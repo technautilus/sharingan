@@ -73,19 +73,26 @@ TalkEvent TalkInput::updatePress(uint32_t now)
             if (_held) dropOverlapping(contact);
             return _held ? TalkEvent::HoldEnd : TalkEvent::Tap;
         }
-        if (_held || !contact.isHold(now)) return TalkEvent::None;
+        if (_held || !canHold(contact, now)) return TalkEvent::None;
         _held = true;
         return TalkEvent::Hold;
     }
 
     for (int source = 0; source < SourceCount; ++source) {
         const auto& contact = _contacts[source];
-        if (!contact.down || contact.spent || (contact.quiet && !contact.isHold(now))) continue;
+        if (!contact.down || contact.spent || (contact.quiet && !canHold(contact, now))) continue;
         _press = static_cast<Source>(source);
         _held  = contact.quiet;
-        return _held ? TalkEvent::Hold : TalkEvent::Press;
+        return _held ? TalkEvent::Hold : TalkEvent::None;
     }
     return TalkEvent::None;
+}
+
+bool TalkInput::canHold(const Contact& contact, uint32_t now) const
+{
+    // The second button may have gone down just now, and cancels in a moment.
+    const bool both = _contacts[Yellow].raw && _contacts[Blue].raw;
+    return contact.isHold(now) && !both;
 }
 
 bool TalkInput::hasEnded() const
@@ -111,6 +118,12 @@ void TalkInput::reset()
 {
     _press = NoSource;
     for (auto& contact : _contacts) contact.spent = true;
+}
+
+bool TalkInput::pressing() const
+{
+    if (_press != NoSource && _held) return false;
+    return std::ranges::any_of(_contacts, [](const Contact& contact) { return contact.down && !contact.spent; });
 }
 
 bool TalkInput::active() const

@@ -11,21 +11,21 @@ namespace model {
 
 enum class TalkEvent : uint8_t {
     None,
-    Press,    // Something went down. It is not known yet whether it will be a tap or a hold.
-    Tap,      // It was released soon.
-    Hold,     // It has become a long press, and is still down.
-    HoldEnd,  // The long press was released.
-    Cancel,   // The second button went down: forget the press.
+    Tap,      // Something was pressed and released soon.
+    Hold,     // Something has been down for HoldMs, and still is.
+    HoldEnd,  // It was released.
+    Cancel,   // Both buttons are down: no tap or hold comes from them.
     Leave,    // Both buttons were held.
 };
 
 /**
  * @brief Turns the two buttons and the touch screen into one stream of events; all three work the same.
  *
- * This is the only place that tells a tap from a hold. Every press ends as one of them, unless it is cancelled. One
- * press counts at a time. Something that goes down during another press, or a touch right after the last one, may be
- * an accident: it counts only once it has become a hold. Releasing a hold always ends it: whatever else went down
- * during it must be released before it counts.
+ * The gate for everything a press may do, and the only place that tells a tap from a hold. It says nothing until that
+ * is decided. Every press becomes exactly one of the two, unless it is cancelled. One press counts at a time. Something
+ * that goes down during another press, or a touch right after the last one, may be an accident: it counts only once it
+ * has become a hold. Releasing a hold always ends it: whatever else went down during it must be released before it
+ * counts.
  *
  * What is down at the start or at a reset must be released before it counts. A finger that is still down from the
  * launcher therefore starts nothing.
@@ -35,7 +35,7 @@ public:
     static constexpr uint32_t ButtonDebounceMs = 10;
     static constexpr uint32_t TouchReleaseMs   = 60;   // A shaking finger may lose contact for a moment.
     static constexpr uint32_t TouchCooldownMs  = 200;  // A tap this soon after the last touch is ignored.
-    static constexpr uint32_t TapMs            = 400;  // Still down after this is a hold.
+    static constexpr uint32_t HoldMs           = 300;  // Released sooner is a tap.
     static constexpr uint32_t LeaveMs          = 500;
 
     struct Raw {
@@ -52,6 +52,8 @@ public:
     TalkEvent update(const Raw& raw);
     // Forgets the current press, without an event.
     void reset();
+    // Something is down that may still become a tap or a hold. For the picture only: nothing else may depend on it.
+    bool pressing() const;
     // Anything is pressed or touched.
     bool active() const;
 
@@ -75,13 +77,13 @@ private:
         }
         bool isHold(uint32_t now) const
         {
-            return raw && now - since >= TapMs;
+            return raw && now - since >= HoldMs;
         }
     };
 
     std::array<Contact, SourceCount> _contacts;
     Source _press       = NoSource;  // The press that counts now.
-    bool _held          = false;     // It is a hold.
+    bool _held          = false;     // It is a hold. Otherwise that is not decided yet.
     bool _touched       = false;     // _touch_end is valid.
     uint32_t _touch_end = 0;
     bool _both          = false;
@@ -89,6 +91,7 @@ private:
     uint32_t _both_time = 0;
 
     TalkEvent updatePress(uint32_t now);
+    bool canHold(const Contact& contact, uint32_t now) const;
     bool hasEnded() const;
     void dropOverlapping(const Contact& press);
 };

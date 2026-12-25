@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../component.h"
+#include "../press_gather.h"
 #include "../theme.h"
 #include "dot_sprites.h"
 #include "spring_bank.h"
@@ -47,13 +48,15 @@ private:
     static constexpr int Slots = 32;  // Dots in each ring.
     static_assert(Rings * Slots <= int(theme::VisualCommands));
     static constexpr int LookFields = sizeof(Look) / sizeof(float);
+    static constexpr int RingFields = LookFields + 2;
     static constexpr int SineSteps  = 256;
     static constexpr int TrackSteps = 128;
 
     // What one ring shows. Each ring follows the next inner one, so every change floods outwards from the icon.
     struct Ring {
         Look look;
-        float kick = 0.0f;
+        float kick   = 0.0f;
+        float gather = 0.0f;
     };
 
     // Fast, in 256 steps. Good for light and size, too coarse for the angle of a whole ring.
@@ -72,6 +75,7 @@ private:
     Mode _mode                              = Mode::Starting;
     bool _blocked                           = false;
     mcui::core::SpringState _kick;  // The knock of the button: rests at 0.
+    PressGather _gather{0.5f};
     std::array<Ring, Rings> _rings;
 
     // The voice level of the last seconds, newest first from _track_head.

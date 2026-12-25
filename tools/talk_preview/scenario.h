@@ -23,8 +23,8 @@ struct Step {
     bool blocked   = false;
     bool leaving   = false;
     int battery    = 80;
+    bool pressing  = false;
     bool alarm     = false;  // Another screen had the display for a second and drew over it.
-    bool pressed   = false;
 };
 
 struct Scenario {
