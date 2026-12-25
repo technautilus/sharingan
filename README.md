@@ -20,21 +20,23 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
    - **Hold** to talk, and let go when you are done.
    - **Tap** to keep the microphone open without holding anything. Tap again to close it.
 
-   Speak after the short vibration. Hold both buttons to leave.
+   Speak after the start sound and the light pulse. Hold both buttons to leave.
 
 The microphone opens on the press itself. If you let go within 0.4 seconds it stays open (Listening); after a longer hold it closes when you let go. The press that ends Listening only closes the microphone, even if you hold it. A new touch within 0.2 seconds of the last one is ignored, so a shaky finger does not switch twice; the buttons have no such pause.
 
-When the microphone is closed, the watch sends digital silence, so apps that use the default input hear nothing while Talk is open. The vibration means that the computer is reading the microphone and hears everything you say from then on, about 0.1 seconds after the press. The microphone opens when the motor has stopped, so the pulse itself is not heard. If no app is reading the microphone, nothing starts and there is no vibration, and the screen says why; if an app starts reading while you still hold, the vibration comes then. After you let go or tap to stop, the watch sends another 0.2 seconds so the last word is complete.
+When the microphone is closed, the watch sends digital silence, so apps that use the default input hear nothing while Talk is open. The start sound and the pulse mean that the computer is reading the microphone and hears everything you say after them, about 0.18 seconds after the press. The microphone opens when both have died away, so the computer does not hear them. If no app is reading the microphone, nothing starts, there is no sound and no pulse, and the screen says why; if an app starts reading while you still hold, they come then.
+
+When you let go, the watch sends another 0.2 seconds so the last word is complete, and then plays the end sound. A tap that ends Listening closes the microphone at once, and you hear the end sound and feel a second pulse. The sounds come from the speaker of the watch and follow its volume in **Settings → Volume**; at volume 0 only the pulses remain.
 
 Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, when you leave Talk, and when an alarm rings. Holding is limited to 3 minutes, in case a button is stuck; let go and press again.
 
-Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up.
+Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up. The picture follows the level of what is sent, so it only moves with your voice while the computer hears you.
 
 While Talk is open, the USB port is a microphone, so logs and flashing over USB are not available. Leaving Talk, or restarting the watch, brings the serial port back. If it does not come back, hold the power button for about 2 seconds until the green LED lights to enter download mode.
 
-The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit, and the read-only drive), `scripts/` the files on that drive, `model/` the buttons, touch and talk logic without any hardware, and `view/` the screen. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
+The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit, and the read-only drive), `scripts/` the files on that drive, `model/` the buttons, touch and talk logic without any hardware, `audio/` the start and end sounds, and `view/` the screen. The sounds are calculated, not recorded: `audio/cue_sound.h` holds three pairs, and `Chosen` selects one. `tools/talk_cues/render_cues.cpp` writes them as WAV files on the computer. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
 
-The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout) and three parts: `visual/` (the rings of dots), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it.
+The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout) and three parts: `visual/` (the rings of dots), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The other apps draw as before.
 
 ## Set up, build and flash this version
 

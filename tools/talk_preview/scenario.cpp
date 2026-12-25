@@ -14,7 +14,6 @@ namespace {
 
 constexpr int OwnerBrightness   = 60;
 constexpr uint32_t MicOpensMs   = 85;  // The cue vibration comes first.
-constexpr uint32_t TailMs       = 200;
 constexpr uint32_t AlarmMs      = 1000;
 constexpr uint32_t HourMs       = 60 * 60 * 1000;
 constexpr uint32_t SparseStep60 = 3;  // 3/60 s = 50 ms.
@@ -101,11 +100,10 @@ std::vector<Scenario> make_scenarios()
     add("hold-silence", {{0, Ready}, {800, Talking}, {1800, Tail}, {2000, Ready}}, 4000, Voice::Silence);
     for (const uint32_t press : {17, 50, 150, 390}) {
         all.push_back({"tap-" + std::to_string(press),
-                       {{0, Ready}, {800, Talking}, {800 + press, HandsFree}, {3300, Tail}, {3500, Ready}},
+                       {{0, Ready}, {800, Talking}, {800 + press, HandsFree}, {3300, Ready}},
                        5500});
     }
-    add("tap-silence", {{0, Ready}, {800, Talking}, {950, HandsFree}, {1800, Tail}, {2000, Ready}}, 4000,
-        Voice::Silence);
+    add("tap-silence", {{0, Ready}, {800, Talking}, {950, HandsFree}, {1800, Ready}}, 4000, Voice::Silence);
     add("hands-free-app-stops", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, Ready, false}}, 4300);
     add("hands-free-unplugged", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, NotConnected, false}}, 4300);
     add("talking-app-stops", {{0, Ready}, {600, Talking}, {2300, Ready, false}}, 4300);
@@ -131,18 +129,17 @@ std::vector<Scenario> make_scenarios()
     // Interruptions.
     add("press-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Talking}, {2700, Tail}, {2900, Ready}},
         4900);
-    add("press-in-tail-of-hands-free",
-        {{0, Ready}, {600, Talking}, {750, HandsFree}, {1800, Tail}, {1880, Talking}, {2030, HandsFree}}, 4300);
+    add("press-after-hands-free",
+        {{0, Ready}, {600, Talking}, {750, HandsFree}, {1800, Ready}, {1880, Talking}, {2030, HandsFree}}, 4300);
     for (const uint32_t half : {50, 90}) {
-        // Down, up, down, up: the second press ends it, and the third comes before the tail is over.
+        // Down, up, down, up: the second press ends it, and the third starts again.
         Scenario mash{"mash-" + std::to_string(half), {{0, Ready}}, 0, Voice::Silence};
         uint32_t at = 600;
         for (int i = 0; i < 8; ++i, at += 4 * half) {
             mash.steps.push_back({at, Talking});
             mash.steps.push_back({at + half, HandsFree});
-            mash.steps.push_back({at + 2 * half, Tail});
+            mash.steps.push_back({at + 2 * half, Ready});
         }
-        mash.steps.push_back({at + TailMs - 2 * half, Ready});
         mash.end = at + 2200;
         all.push_back(mash);
     }
@@ -190,7 +187,7 @@ std::vector<Scenario> make_scenarios()
         all.push_back({name, steps, length + 2500, voice, 5000, length - 1000});
     };
     add_long("hour-ready", {{0, Ready}, {100, Talking}, {600, Tail}, {800, Ready}}, 60, Voice::Speech);
-    add_long("hour-hands-free", {{0, HandsFree}, {100, Tail}, {300, Ready}}, 60, Voice::Meeting);
+    add_long("hour-hands-free", {{0, HandsFree}, {100, Ready}}, 60, Voice::Meeting);
     add_long("minutes-not-connected", {{0, NotConnected, false}, {100, Ready, false}, {900, Ready}}, 10, Voice::Speech);
     return all;
 }

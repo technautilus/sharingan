@@ -9,12 +9,32 @@ namespace model {
 
 TalkSession::Output TalkSession::update(const Input& input)
 {
+    Output output{.end = _end_due, .pulse = _end_due && _end_pulse};
+    _end_due = false;
+
+    const Phase before = _phase;
+    const bool was_on  = isOn();
+    if (advance(input)) {
+        _start_time = input.now;
+        output      = {.start = true, .pulse = true};
+    }
+    if (was_on && !isOn()) {
+        _end_due   = true;
+        _end_pulse = before == Phase::HandsFree;
+    }
+    output.open = isOn() && input.now - _start_time >= OpenMs;
+    return output;
+}
+
+// Returns true when talking starts.
+bool TalkSession::advance(const Input& input)
+{
     const uint32_t now = input.now;
     if (!input.allowed) {
         _phase   = Phase::Off;
         _wanted  = false;
         _blocked = false;
-        return {};
+        return false;
     }
 
     handle(input.event, now);
@@ -23,7 +43,6 @@ TalkSession::Output TalkSession::update(const Input& input)
         if (_phase == Phase::Talking) _phase = Phase::LetGo;
     }
 
-    Output output;
     if (!input.listening) {
         if (_phase != Phase::LetGo) _phase = Phase::Off;
         if (_wanted) {
@@ -32,23 +51,18 @@ TalkSession::Output TalkSession::update(const Input& input)
         } else if (now - _blocked_time >= BlockedMs) {
             _blocked = false;
         }
-        return output;
+        return false;
     }
 
     _blocked = false;
     if (_wanted) {
         // Pressing again during the tail just continues.
-        if (_phase == Phase::Off) {
-            output.start = true;
-            _start_time  = now;
-        }
-        _phase = Phase::Talking;
-    } else if (_phase == Phase::Tail && now - _end_time >= TailMs) {
-        _phase = Phase::Off;
+        const bool starts = _phase == Phase::Off;
+        _phase            = Phase::Talking;
+        return starts;
     }
-    const bool on = _phase == Phase::Talking || _phase == Phase::HandsFree || _phase == Phase::Tail;
-    output.open   = on && now - _start_time >= CueMs + CueSettleMs;
-    return output;
+    if (_phase == Phase::Tail && now - _end_time >= TailMs) _phase = Phase::Off;
+    return false;
 }
 
 void TalkSession::handle(TalkEvent event, uint32_t now)
@@ -58,8 +72,8 @@ void TalkSession::handle(TalkEvent event, uint32_t now)
             break;
         case TalkEvent::Press:
             if (_phase == Phase::HandsFree) {
-                // This press only closes. Holding it must not start talking again.
-                beginTail(now);
+                // This press only closes, at once. Holding it must not start talking again.
+                _phase = Phase::Off;
             } else {
                 _wanted     = true;
                 _press_time = now;
@@ -71,8 +85,12 @@ void TalkSession::handle(TalkEvent event, uint32_t now)
             break;
         case TalkEvent::HoldEnd:
             _wanted = false;
-            if (_phase == Phase::Talking) beginTail(now);
-            if (_phase == Phase::LetGo) _phase = Phase::Off;
+            if (_phase == Phase::Talking) {
+                _phase    = Phase::Tail;
+                _end_time = now;
+            } else if (_phase == Phase::LetGo) {
+                _phase = Phase::Off;
+            }
             break;
         case TalkEvent::Cancel:
         case TalkEvent::Leave:
@@ -80,12 +98,6 @@ void TalkSession::handle(TalkEvent event, uint32_t now)
             _phase  = Phase::Off;
             break;
     }
-}
-
-void TalkSession::beginTail(uint32_t now)
-{
-    _phase    = Phase::Tail;
-    _end_time = now;
 }
 
 }  // namespace model

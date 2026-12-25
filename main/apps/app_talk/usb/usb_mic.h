@@ -18,8 +18,8 @@ void restoreSerialPort();
  * @brief Turns the USB port from the built-in serial port into a microphone named "StopWatch Mic", and back.
  *
  * Audio streams for as long as the computer asks for it. It is digital silence unless the owner is talking.
- * The audio task reads the buttons and the touch screen and gives the cue vibration itself, so drawing on the screen
- * can neither delay the start nor cut the end. Samples only pass through short RAM buffers.
+ * The audio task reads the buttons and the touch screen and gives the cues itself, a light pulse and a short sound, so
+ * drawing on the screen can neither delay the start nor cut the end. Samples only pass through short RAM buffers.
  */
 class UsbMic {
 public:

@@ -5,6 +5,7 @@
  */
 #include "usb_mic.h"
 #include "script_drive.h"
+#include "../audio/cue_sound.h"
 #include "../model/talk_gate.h"
 #include <hal/hal.h>
 #include <esp_private/usb_phy.h>
@@ -21,14 +22,19 @@
 #include <string_view>
 
 static_assert(model::TalkGate::SampleRate == USB_MIC_SAMPLE_RATE);
+static_assert(audio_cue::Chosen.start.length < model::TalkSession::OpenMs);
 
 namespace {
 
-constexpr const char* Tag          = "UsbMic";
-constexpr int BlockSamples         = USB_MIC_SAMPLE_RATE / 200;  // 5 ms
-constexpr int QueueSamples         = USB_MIC_SAMPLE_RATE / 125;  // 8 ms, absorbs the block size and clock drift
-constexpr uint32_t AllowMs         = 300;
-constexpr uint8_t CueStrength      = 60;
+constexpr const char* Tag  = "UsbMic";
+constexpr int BlockSamples = USB_MIC_SAMPLE_RATE / 200;  // 5 ms
+constexpr int QueueSamples = USB_MIC_SAMPLE_RATE / 125;  // 8 ms, absorbs the block size and clock drift
+constexpr uint32_t AllowMs = 300;
+// The lightest pulse this motor gives reliably. It only hums below a strength of about 15.
+constexpr uint32_t PulseMs         = 25;
+constexpr uint8_t PulseStrength    = 20;
+constexpr int SpeakerLead          = 2;    // Blocks. Covers a late turn of the audio task.
+constexpr int SpeakerBlocks        = 7;    // One more than the driver holds.
 constexpr uint32_t DetachMs        = 100;  // Long enough for the computer to notice that the old device left.
 constexpr uint32_t TaskStackBytes  = 4096;
 constexpr UBaseType_t UsbPriority  = 12;
@@ -201,6 +207,9 @@ private:
     model::TalkInput _input;
     model::TalkSession _talk;
     model::TalkGate _gate;
+    audio_cue::Player _cues{audio_cue::Chosen, USB_MIC_SAMPLE_RATE};
+    int _speaker_rest   = 0;  // Blocks to leave out.
+    bool _speaker_ahead = false;
 
     template <Body body>
     bool startTask(const char* name, UBaseType_t priority);
@@ -209,6 +218,7 @@ private:
     bool updateTalk();
     void alignQueue();
     void send(const int16_t* samples, std::size_t count);
+    void feedSpeaker();
 };
 
 bool UsbMic::Session::start()
@@ -279,7 +289,12 @@ void UsbMic::Session::micTask()
         _gate.process(input.data(), output.data(), output.size(), updateTalk());
         level = std::max(level.load(), _gate.peak());
         send(output.data(), output.size());
+        feedSpeaker();
     }
+
+    // Let a last cue end by itself. The writes wait until the speaker has room.
+    while (_cues.playing() && _speaker_rest == 0) feedSpeaker();
+    for (int i = 0; i < SpeakerBlocks; ++i) feedSpeaker();
 }
 
 bool UsbMic::Session::isListening() const
@@ -304,10 +319,10 @@ bool UsbMic::Session::updateTalk()
         .allowed   = is_allowed,
         .listening = isListening(),
     });
-    if (output.start) {
-        GetHAL().vibrate(model::TalkSession::CueMs, CueStrength);
-        alignQueue();
-    }
+    if (output.start) alignQueue();
+    if (output.start || output.end)
+        _cues.play(output.start ? audio_cue::Player::Cue::Start : audio_cue::Player::Cue::End);
+    if (output.pulse) GetHAL().vibrate(PulseMs, PulseStrength);
     blocked = _talk.blocked();
     phase   = _talk.phase();
     return output.open;
@@ -328,6 +343,22 @@ void UsbMic::Session::send(const int16_t* samples, std::size_t count)
 
     if (stream_restarted.exchange(false)) alignQueue();
     tud_audio_write(samples, count * sizeof(int16_t));
+}
+
+void UsbMic::Session::feedSpeaker()
+{
+    // Another sound of the watch is playing or has just ended. Its last samples must run out first.
+    if (_speaker_rest > 0) {
+        --_speaker_rest;
+        return;
+    }
+    std::array<int16_t, BlockSamples> samples{};
+    if (!_speaker_ahead) {
+        for (int i = 0; i < SpeakerLead; ++i) GetHAL().writeSpeakerStream(samples.data(), samples.size());
+    }
+    _cues.next(samples.data(), samples.size());
+    _speaker_ahead = GetHAL().writeSpeakerStream(samples.data(), samples.size());
+    if (!_speaker_ahead) _speaker_rest = SpeakerBlocks;
 }
 
 /* -------------------------------------------------------------------------- */

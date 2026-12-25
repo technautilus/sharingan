@@ -177,6 +177,9 @@ public:
     // readMicStream(), and audioRecord() and updateAudioSpectrum() must not be used.
     bool startMicStream(int sampleRate);
     bool readMicStream(int16_t* samples, std::size_t count);
+    // Plays at the rate of the microphone stream, for the same task. Once begun, keep writing, silence too: the driver
+    // repeats its last 30 ms when it gets nothing. False, and nothing is written, while audioPlay() is sounding.
+    bool writeSpeakerStream(const int16_t* samples, std::size_t count);
     void stopMicStream();
 
     void playBootSfx();

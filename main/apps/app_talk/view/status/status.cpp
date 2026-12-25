@@ -211,7 +211,7 @@ void Status::animateTo(const State& state)
     const bool open      = state.mode == Mode::Talking || state.mode == Mode::HandsFree;
     const bool was_open  = _mode == Mode::Talking || _mode == Mode::HandsFree;
     const bool push      = (open && !was_open) || (state.blocked && !_blocked) || state.mode == Mode::LetGo;
-    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Tail;
+    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready;
     if (state.mode != _mode || state.blocked != _blocked) {
         if (push || stop_push) {
             _push.velocity -= PushSpeed;

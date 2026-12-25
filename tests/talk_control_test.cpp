@@ -25,7 +25,7 @@ using Phase = TalkSession::Phase;
 namespace {
 
 constexpr uint32_t StepMs = 5;  // As on the watch.
-constexpr uint32_t OpenMs = TalkSession::CueMs + TalkSession::CueSettleMs;
+constexpr uint32_t OpenMs = TalkSession::OpenMs;
 
 // The input and the session together, as the audio task runs them.
 struct Watch {
@@ -37,6 +37,8 @@ struct Watch {
     bool listening     = true;
     bool open          = false;
     int starts         = 0;
+    int ends           = 0;
+    int pulses         = 0;
     int leaves         = 0;
     int events         = 0;
     uint32_t opened_ms = 0;
@@ -52,8 +54,13 @@ struct Watch {
             if (!allowed) input.reset();
             const auto event  = input.update(raw);
             const auto output = session.update({raw.now, event, allowed, listening});
-            open              = output.open;
+            // No cue may be given while the microphone is open, nor in the 5 ms in which it fades out.
+            CHECK(!((output.start || output.end) && (output.open || open)));
+            CHECK(!(output.start && output.end) && (!output.pulse || output.start || output.end));
             starts += output.start;
+            ends += output.end;
+            pulses += output.pulse;
+            open = output.open;
             leaves += event == TalkEvent::Leave;
             events += event != TalkEvent::None;
             opened_ms += open ? StepMs : 0;
@@ -93,6 +100,11 @@ void hold_talks_until_release()
         CHECK(watch.phase() == Phase::Tail && watch.open);
         watch.run(TalkSession::TailMs);
         CHECK(watch.phase() == Phase::Off && !watch.open && watch.starts == 1);
+        // Push-to-talk: a pulse at the start only, and the end cue after the tail.
+        watch.run(StepMs);
+        CHECK(watch.ends == 1 && watch.pulses == 1);
+        watch.run(1000);
+        CHECK(watch.ends == 1 && watch.pulses == 1);
     }
 }
 
@@ -103,14 +115,20 @@ void tap_opens_and_tap_closes()
             Watch watch;
             watch.press(on, 60);
             watch.run(100);
-            CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.starts == 1);
+            CHECK(watch.phase() == Phase::HandsFree && watch.starts == 1);
             watch.run(2 * TalkSession::LimitMs);
-            CHECK(watch.phase() == Phase::HandsFree && watch.open);
+            CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.ends == 0 && watch.pulses == 1);
 
-            watch.press(off, 60);
-            CHECK(watch.phase() == Phase::Tail && watch.open);
+            // The closing press works at once, without a tail, and is felt and heard straight after the fade.
+            watch.raw.*off = true;
+            watch.run(StepMs + TalkInput::ButtonDebounceMs);
+            CHECK(watch.phase() == Phase::Off && !watch.open && watch.ends == 0);
+            watch.run(StepMs);
+            CHECK(watch.ends == 1 && watch.pulses == 2);
+            watch.raw.*off = false;
             watch.run(500);
-            CHECK(watch.phase() == Phase::Off && !watch.open && watch.starts == 1);
+            CHECK(watch.phase() == Phase::Off && !watch.open);
+            CHECK(watch.starts == 1 && watch.ends == 1 && watch.pulses == 2);
         }
     }
 }
@@ -197,22 +215,23 @@ void touch_cooldown()
     early.press(&TalkInput::Raw::touch, 1000);
     early.run(200);
     CHECK(early.phase() == Phase::HandsFree && early.open);
+    CHECK(early.pulses == 1 && early.ends == 0);
     // An ignored touch does not extend the cooldown.
     early.press(&TalkInput::Raw::touch, 100);
-    CHECK(early.phase() == Phase::Tail);
+    CHECK(early.phase() == Phase::Off && early.pulses == 2 && early.ends == 1);
 
     Watch later;
     later.press(&TalkInput::Raw::touch, 100);
     later.run(TalkInput::TouchCooldownMs);
     later.press(&TalkInput::Raw::touch, 100);
-    CHECK(later.phase() == Phase::Tail);
+    CHECK(later.phase() == Phase::Off && later.ends == 1);
 
     // The buttons have no cooldown.
     Watch button;
     button.press(&TalkInput::Raw::touch, 100);
     button.run(80);
     button.press(&TalkInput::Raw::yellow, 50);
-    CHECK(button.phase() == Phase::Tail);
+    CHECK(button.phase() == Phase::Off && button.ends == 1);
 }
 
 void a_second_input_changes_nothing()
@@ -267,7 +286,8 @@ void both_buttons_leave_and_cancel()
     watch.run(50);
     watch.raw.blue = true;
     watch.run(20);
-    CHECK(watch.phase() == Phase::Off && !watch.open);
+    watch.run(StepMs);
+    CHECK(watch.phase() == Phase::Off && !watch.open && watch.ends == 1);
 }
 
 void nothing_starts_unless_the_computer_reads()
@@ -278,6 +298,7 @@ void nothing_starts_unless_the_computer_reads()
         watch.press(source, 100);
         watch.run(100);
         CHECK(watch.phase() == Phase::Off && watch.starts == 0 && watch.session.blocked());
+        CHECK(watch.ends == 0 && watch.pulses == 0);
         watch.run(TalkSession::BlockedMs);
         CHECK(!watch.session.blocked());
         // The tap is over and must not come back to life.
@@ -307,9 +328,23 @@ void ends_when_the_computer_stops_reading()
     watch.listening = false;
     watch.run(StepMs);
     CHECK(watch.phase() == Phase::Off && !watch.open && !watch.session.blocked());
+    watch.run(StepMs);
+    CHECK(watch.ends == 1 && watch.pulses == 2);
     watch.listening = true;
     watch.run(1000);
-    CHECK(watch.phase() == Phase::Off && watch.starts == 1);
+    CHECK(watch.phase() == Phase::Off && watch.starts == 1 && watch.ends == 1);
+
+    // Push-to-talk gives the end cue without a pulse, and only once, also when this happens in the tail.
+    for (uint32_t tail : {0u, 100u}) {
+        Watch held;
+        held.raw.yellow = true;
+        held.run(1000);
+        held.raw.yellow = tail == 0;
+        held.run(tail);
+        held.listening = false;
+        held.run(1000);
+        CHECK(held.phase() == Phase::Off && held.starts == 1 && held.ends == 1 && held.pulses == 1);
+    }
 }
 
 void losing_permission_needs_a_new_press()
@@ -351,7 +386,7 @@ void a_stuck_button_is_cut()
         watch.run(TalkSession::LimitMs);
         CHECK(watch.phase() == Phase::Talking);
         watch.run(100);
-        CHECK(watch.phase() == Phase::LetGo && !watch.open);
+        CHECK(watch.phase() == Phase::LetGo && !watch.open && watch.ends == 1 && watch.pulses == 1);
         watch.run(2 * TalkSession::LimitMs);
         CHECK(watch.phase() == Phase::LetGo && watch.starts == 1);
         watch.raw.*source = false;

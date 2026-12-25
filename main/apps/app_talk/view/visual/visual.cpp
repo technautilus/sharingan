@@ -166,7 +166,8 @@ void Visual::animateTo(const State& state)
     };
     if (state.mode != _mode) {
         if (state.mode == Mode::Talking) knock(KnockOpen);
-        if (state.mode == Mode::Tail) knock(KnockClose);
+        const bool closed = _mode == Mode::HandsFree && state.mode == Mode::Ready;
+        if (state.mode == Mode::Tail || closed) knock(KnockClose);
     } else if (state.blocked && !_blocked) {
         knock(KnockBlocked);
     }

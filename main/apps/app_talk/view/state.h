@@ -15,7 +15,7 @@ enum class Mode : uint8_t {
     Ready,         // The microphone is closed; the computer hears silence.
     Talking,       // Push-to-talk, held. Every start begins like this, together with the cue vibration.
     HandsFree,     // Shown as "Listening": after a short press the microphone stays open until the next press.
-    Tail,          // Ending: the last 0.2 s are still being sent.
+    Tail,          // Push-to-talk ends: the last 0.2 s are still being sent.
     LetGo,         // Held for too long: the microphone is off until the button is released.
 };
 

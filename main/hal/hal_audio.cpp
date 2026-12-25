@@ -104,6 +104,14 @@ public:
         return esp_codec_dev_read(_codec_dev, samples, count * sizeof(int16_t)) == ESP_CODEC_DEV_OK;
     }
 
+    bool write(const int16_t* samples, std::size_t count)
+    {
+        std::unique_lock<std::mutex> lock(_mutex, std::try_to_lock);
+        if (!lock || _is_playing) return false;
+        return esp_codec_dev_write(_codec_dev, const_cast<int16_t*>(samples), count * sizeof(int16_t)) ==
+               ESP_CODEC_DEV_OK;
+    }
+
     void updateSpectrum(Hal::AudioSpectrumFrame& frame)
     {
         if (_spectrum_available == false) {
@@ -540,6 +548,11 @@ bool Hal::startMicStream(int sampleRate)
 bool Hal::readMicStream(int16_t* samples, std::size_t count)
 {
     return _audio_codec.read(samples, count);
+}
+
+bool Hal::writeSpeakerStream(const int16_t* samples, std::size_t count)
+{
+    return _audio_codec.write(samples, count);
 }
 
 void Hal::stopMicStream()
