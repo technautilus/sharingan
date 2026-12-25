@@ -24,8 +24,8 @@ SUPPORT = (
     "Stop code: I_DONT_REALLY_KNOW",
 )
 # Every character in the texts of main/apps/app_talk/view/status/status.cpp.
-TALK_HEADING = " MNRSTacdefgiklnoprsty"
-TALK_DETAIL = " ,HLMNPSTUabcdefghiklmnoprstuwy"
+TALK_HEADING = " LMNRSTacdefgiklnorsty"
+TALK_DETAIL = " ,HLMNPSTabcdeghiklmnoprstuvy"
 # These heights and baselines are the existing screen layout metrics.
 SIZES = (
     ("UiMontserrat16", 16, 18, 15, " %-.0123456789:XYZ"),

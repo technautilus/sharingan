@@ -29,7 +29,7 @@ class Component {
 public:
     virtual ~Component() = default;
 
-    // Mode, leaving, connected, listening or pressed changed. Also called once before the first update. Move targets
+    // Mode, leaving, connected, listening or blocked changed. Also called once before the first update. Move targets
     // here; the current values stay as they are, so an animation that is interrupted goes on from where it is.
     virtual void animateTo(const State& state) = 0;
     // Advances the animation. dt is at most theme::MaxStepMs.

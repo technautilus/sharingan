@@ -11,29 +11,35 @@
 namespace talk {
 
 /**
- * @brief Replaces one content with another: the old one drifts away and fades, then the new one drifts in from the
- * other side and carries on the same movement.
+ * @brief Replaces one content with another: the old one drifts up and fades, then the new one comes from below and
+ * carries on the same movement.
  *
  * Only one content is ever visible. A change halfway starts from what is visible, and only the latest content follows.
  */
 template <typename Content>
 class Swap {
 public:
-    // Asks for a content. dim makes it start to leave, 0..1, without going.
-    void show(Content content, float dim = 0.0f)
+    void show(Content content)
     {
         _next = content;
-        _rest = -dim;
+        aim();
+    }
+
+    // How far the content begins to leave without going, 0..1.
+    void lean(float amount)
+    {
+        _rest = -amount;
         aim();
     }
 
     void update(uint32_t dtMs, const mcui::core::SpringConfig& spring)
     {
         _place.Step(dtMs, spring);
-        if (_next == _shown || std::fabs(_place.value) < 1.0f) return;
-        // Invisible now, so it can change sides unseen. The speed stays.
-        _shown       = _next;
-        _place.value = _place.value < 0.0f ? std::max(_place.value + 2.0f, 0.0f) : std::min(_place.value - 2.0f, 0.0f);
+        if (_next == _shown || opacity() > 0.0f) return;
+        // Invisible now, so the new content can start below unseen. The speed stays if it leads upwards.
+        _shown          = _next;
+        _place.value    = _place.value < 0.0f ? std::max(_place.value + 2.0f, 0.0f) : 1.0f;
+        _place.velocity = std::min(_place.velocity, 0.0f);
         aim();
     }
 
@@ -60,15 +66,15 @@ private:
         if (_next == _shown) {
             _place.SetTarget(_rest);
         } else {
-            // One that is still arriving turns back.
-            _place.SetTarget(_place.value > 0.0f ? Away : -Away);
+            // One that has hardly arrived sinks back. Otherwise it would flash on its way through.
+            _place.SetTarget(_place.value > 0.5f ? Away : -Away);
         }
     }
 
     Content _shown{};
     Content _next{};
     float _rest = 0.0f;
-    mcui::core::SpringState _place{.value = -1.0f, .target = -1.0f};  // Starts invisible.
+    mcui::core::SpringState _place{.value = 1.0f, .target = 1.0f};  // Starts invisible.
 };
 
 }  // namespace talk
