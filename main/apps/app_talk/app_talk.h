@@ -30,22 +30,15 @@ private:
     std::unique_ptr<talk::TalkUi> _ui;
     Hal::ButtonConfig _button_config;
     talk::State _state;
-    bool _failed           = false;
-    bool _held             = false;  // The button is held and the press counts.
-    bool _live             = false;  // The computer hears the microphone: cue, speech and tail.
-    bool _let_go           = false;
-    bool _leaving          = false;
-    int _brightness        = 0;
-    int _shown_brightness  = 0;
-    uint32_t _open_time    = 0;
-    uint32_t _leave_time   = 0;
-    uint32_t _last_loop    = 0;
-    uint32_t _last_active  = 0;
-    uint32_t _last_frame   = 0;
-    uint32_t _press_time   = 0;
-    uint32_t _release_time = 0;
+    bool _failed          = false;
+    bool _leaving         = false;
+    int _brightness       = 0;
+    int _shown_brightness = 0;
+    uint32_t _open_time   = 0;
+    uint32_t _leave_time  = 0;
+    uint32_t _last_active = 0;
+    uint32_t _last_frame  = 0;
 
-    void updateTalk(const usb::UsbMic::Status& status, uint32_t now);
     void updateScreen(const usb::UsbMic::Status& status, uint32_t now);
     void setBrightness(int brightness);
 };

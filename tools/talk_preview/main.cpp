@@ -63,7 +63,6 @@ int main(int argc, char** argv)
         while (step < std::size(Script) && Script[step].at <= state.now) {
             state.mode      = Script[step].mode;
             state.listening = Script[step].listening;
-            state.pressed   = state.mode == Mode::Talking || state.mode == Mode::LetGo;
             state.leaving   = Script[step].leaving;
             state.connected = state.mode != Mode::NotConnected && state.mode != Mode::Starting;
             ++step;

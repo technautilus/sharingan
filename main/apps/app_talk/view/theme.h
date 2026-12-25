@@ -28,6 +28,10 @@ inline constexpr Color Talk       = Color::FromHex(0xFF4050);
 inline constexpr Color TalkWarm   = Color::FromHex(0xFF8A3C);
 inline constexpr Color Warning    = Color::FromHex(0xFFB020);
 
+// Listening. Far from both red and green, so that an open microphone is never missed.
+inline constexpr Color HandsFree     = Color::FromHex(0x3AA0FF);
+inline constexpr Color HandsFreeDeep = Color::FromHex(0x8A6CFF);
+
 // The background is black, so fading a colour towards it equals opacity, and stays on the fast opaque path.
 constexpr Color faded(Color color, float opacity)
 {

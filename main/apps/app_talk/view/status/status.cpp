@@ -28,6 +28,9 @@ void Status::animateTo(const State& state)
         case Mode::Talking:
             _heading = "Talking";
             break;
+        case Mode::HandsFree:
+            _heading = "Listening";
+            break;
         case Mode::LetGo:
             _heading = "Mic is off";
             break;

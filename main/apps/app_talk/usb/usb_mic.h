@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../model/talk_control.h"
 #include <cstdint>
 #include <memory>
 
@@ -16,14 +17,16 @@ void restoreSerialPort();
 /**
  * @brief Turns the USB port from the built-in serial port into a microphone named "StopWatch Mic", and back.
  *
- * Audio streams for as long as the computer asks for it. It is digital silence unless talk is held. Samples
- * only pass through short RAM buffers.
+ * Audio streams for as long as the computer asks for it. It is digital silence unless the yellow button is held.
+ * The audio task reads the button and gives the cue vibration itself, so drawing on the screen can neither delay the
+ * start nor cut the end. Samples only pass through short RAM buffers.
  */
 class UsbMic {
 public:
     struct Status {
-        bool connected = false;  // The computer has configured the microphone and the bus is active.
-        bool listening = false;  // An app on the computer is reading the microphone.
+        bool connected                  = false;  // The computer has configured the microphone and the bus is active.
+        bool listening                  = false;  // An app on the computer is reading the microphone.
+        model::TalkControl::Phase phase = model::TalkControl::Phase::Off;
     };
 
     UsbMic();
@@ -35,12 +38,10 @@ public:
     void stop();
 
     Status status() const;
-    // Opens the microphone after the given time; until then the computer hears silence.
-    void startTalk(uint32_t silenceMs);
-    // Keeps it open for a moment. Call it on every loop while the button is held: if the caller stalls, the
-    // microphone closes by itself.
-    void holdTalk();
-    void releaseTalk();
+    // Lets the button open the microphone for a moment. Call it on every loop: if the caller stalls, for example
+    // because an alarm is ringing on the screen, the microphone closes by itself.
+    void allowTalk();
+    void forbidTalk();
     // Peak level of what is being sent, 0..32768.
     int level() const;
 
