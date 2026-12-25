@@ -6,6 +6,8 @@
 #pragma once
 #include "../component.h"
 #include "../theme.h"
+#include "drift.h"
+#include "panel_brightness.h"
 
 namespace talk {
 
@@ -23,9 +25,13 @@ public:
     bool closed() const;
 
 private:
-    mcui::core::SpringState _opacity;
+    mcui::core::SpringState _presence;  // 0: not there, 1: fully open.
+    mcui::core::SpringState _shake;     // Pixels to the right.
+    Drift _drift;
+    PanelBrightness _brightness;
+    Mode _mode      = Mode::Starting;
     bool _leaving   = false;
-    int _brightness = 0;
+    bool _shake_due = false;
 };
 
 }  // namespace talk
