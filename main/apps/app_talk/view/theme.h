@@ -43,9 +43,9 @@ constexpr Color faded(Color color, float opacity)
 inline constexpr SpringConfig PressSpring{.stiffness = 900.0f, .damping = 52.0f, .rest_epsilon = 0.002f};
 // Every other change of state. Settles in about 350 ms.
 inline constexpr SpringConfig StateSpring{.stiffness = 260.0f, .damping = 30.0f, .rest_epsilon = 0.002f};
-// Voice level: quick attack, smooth decay. Time constants of a one-pole filter.
-inline constexpr float LevelAttackMs = 25.0f;
-inline constexpr float LevelDecayMs  = 180.0f;
+// Voice level: comes alive smoothly, and settles gently between words. Time constants of a one-pole filter.
+inline constexpr float LevelAttackMs = 70.0f;
+inline constexpr float LevelDecayMs  = 420.0f;
 inline constexpr uint32_t OpenMs     = 350;
 inline constexpr uint32_t LeaveMs    = 220;
 inline constexpr uint32_t MaxStepMs  = 50;

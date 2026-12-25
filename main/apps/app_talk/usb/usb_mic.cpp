@@ -13,6 +13,7 @@
 #include <mooncake_log.h>
 #include <soc/rtc_cntl_struct.h>
 #include <tusb.h>
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cstring>
@@ -276,7 +277,7 @@ void UsbMic::Session::micTask()
             GetHAL().delay(BlockSamples * 1000 / USB_MIC_SAMPLE_RATE);
         }
         _gate.process(input.data(), output.data(), output.size(), updateTalk());
-        level = _gate.peak();
+        level = std::max(level.load(), _gate.peak());
         send(output.data(), output.size());
     }
 }
@@ -375,9 +376,9 @@ void UsbMic::forbidTalk()
     if (_session) _session->allowed = false;
 }
 
-int UsbMic::level() const
+int UsbMic::takeLevel()
 {
-    return _session ? _session->level.load() : 0;
+    return _session ? _session->level.exchange(0) : 0;
 }
 
 }  // namespace usb

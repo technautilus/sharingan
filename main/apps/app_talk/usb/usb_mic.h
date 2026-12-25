@@ -43,8 +43,8 @@ public:
     // because an alarm is ringing on the screen, the microphone closes by itself.
     void allowTalk();
     void forbidTalk();
-    // Peak level of what is being sent, 0..32768.
-    int level() const;
+    // Peak level of what has been sent since the last call, 0..32768.
+    int takeLevel();
 
 private:
     struct Session;

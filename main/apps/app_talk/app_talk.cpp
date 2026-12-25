@@ -17,14 +17,18 @@ namespace {
 
 constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
-constexpr float LevelMinDb   = -48.0f;
-constexpr float LevelMaxDb   = -6.0f;
 
+// Peaks of a quiet room stay below the first, normal speech near the watch comes close to the second.
+constexpr float QuietDb = -44.0f;
+constexpr float VoiceDb = -18.0f;
+
+// How lively the picture is, not how loud the sound is: flat at both ends, so that noise leaves it calm.
 float level_to_unit(int level)
 {
     if (level <= 0) return 0.0f;
-    const float db = 20.0f * std::log10(level / 32768.0f);
-    return std::clamp((db - LevelMinDb) / (LevelMaxDb - LevelMinDb), 0.0f, 1.0f);
+    const float db   = 20.0f * std::log10(level / 32768.0f);
+    const float part = std::clamp((db - QuietDb) / (VoiceDb - QuietDb), 0.0f, 1.0f);
+    return part * part * (3.0f - 2.0f * part);
 }
 
 // Drawing from PSRAM would be too slow for a smooth picture.
@@ -146,7 +150,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .connected  = status.connected,
         .listening  = status.listening,
         .blocked    = mode == Mode::Ready && status.blocked,
-        .level      = level_to_unit(_mic->level()),
+        .level      = level_to_unit(_mic->takeLevel()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,
         .now        = now,
