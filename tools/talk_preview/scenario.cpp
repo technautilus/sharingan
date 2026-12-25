@@ -98,11 +98,14 @@ std::vector<Scenario> make_scenarios()
     add("plug-and-unplug", {{0, NotConnected, false}, {800, Ready, false}, {2300, NotConnected, false}}, 4300);
     add("app-starts-and-stops", {{0, Ready, false}, {800, Ready}, {2300, Ready, false}}, 4300);
     add("hold", {{0, Ready}, {800, Talking}, {3300, Tail}, {3500, Ready}}, 5500);
+    add("hold-silence", {{0, Ready}, {800, Talking}, {1800, Tail}, {2000, Ready}}, 4000, Voice::Silence);
     for (const uint32_t press : {17, 50, 150, 390}) {
         all.push_back({"tap-" + std::to_string(press),
                        {{0, Ready}, {800, Talking}, {800 + press, HandsFree}, {3300, Tail}, {3500, Ready}},
                        5500});
     }
+    add("tap-silence", {{0, Ready}, {800, Talking}, {950, HandsFree}, {1800, Tail}, {2000, Ready}}, 4000,
+        Voice::Silence);
     add("hands-free-app-stops", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, Ready, false}}, 4300);
     add("hands-free-unplugged", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, NotConnected, false}}, 4300);
     add("talking-app-stops", {{0, Ready}, {600, Talking}, {2300, Ready, false}}, 4300);
@@ -132,7 +135,7 @@ std::vector<Scenario> make_scenarios()
         {{0, Ready}, {600, Talking}, {750, HandsFree}, {1800, Tail}, {1880, Talking}, {2030, HandsFree}}, 4300);
     for (const uint32_t half : {50, 90}) {
         // Down, up, down, up: the second press ends it, and the third comes before the tail is over.
-        Scenario mash{"mash-" + std::to_string(half), {{0, Ready}}, 0};
+        Scenario mash{"mash-" + std::to_string(half), {{0, Ready}}, 0, Voice::Silence};
         uint32_t at = 600;
         for (int i = 0; i < 8; ++i, at += 4 * half) {
             mash.steps.push_back({at, Talking});
@@ -170,7 +173,7 @@ std::vector<Scenario> make_scenarios()
     add("leave-failed", {{0, Failed, false}, {1000, Failed, false, false, true}}, 2200);
     add("leave-while-opening", {{0, Starting, false}, {120, Starting, false, false, true}}, 1320);
     add("leave-on-first-frames", {{0, Ready}, {17, Ready, true, false, true}}, 1220);
-    add("leave-talking", {{0, Ready}, {600, Talking}, {1600, Ready, true, false, true}}, 2800);
+    add("leave-talking", {{0, Ready}, {600, Talking}, {1600, Ready, true, false, true}}, 2800, Voice::Silence);
     add("leave-hands-free", {{0, Ready}, {600, Talking}, {750, HandsFree}, {1600, Ready, true, false, true}}, 2800);
     add("leave-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1650, Ready, true, false, true}}, 2850);
     add("leave-let-go", {{0, Ready}, {600, Talking}, {1600, LetGo}, {2600, LetGo, true, false, true}}, 3800);

@@ -3,6 +3,7 @@
 #   cmake -S tools/talk_preview -B build/talk_preview -G Ninja && cmake --build build/talk_preview
 #   build/talk_preview/talk_preview build/talk_preview/out                  every scenario: sheets, checks, costs
 #   build/talk_preview/talk_preview build/talk_preview/out hold             one scenario, and all of its frames
+#   python3 tools/talk_preview/animate.py build/talk_preview/out/hold       makes a film of them, needs Pillow
 cmake_minimum_required(VERSION 3.21)
 project(talk_preview LANGUAGES CXX)
 
@@ -16,8 +17,8 @@ add_subdirectory("${mooncake_ui}" mooncake-ui EXCLUDE_FROM_ALL)
 find_package(ZLIB REQUIRED)  # Part of macOS.
 
 file(GLOB_RECURSE view_sources CONFIGURE_DEPENDS "${repo}/main/apps/app_talk/view/*.cpp")
-add_executable(talk_preview main.cpp player.cpp scenario.cpp sheet.cpp command_log.cpp library_display_list.cpp
-               ${view_sources})
+add_executable(talk_preview main.cpp player.cpp scenario.cpp sheet.cpp picture_checks.cpp command_log.cpp
+               library_display_list.cpp heap_watch.cpp ${view_sources})
 target_compile_features(talk_preview PRIVATE cxx_std_20)
 target_compile_options(talk_preview PRIVATE -Wall -Wextra)
 target_include_directories(talk_preview PRIVATE "${repo}/main/apps/app_talk" "${repo}/main/assets/fonts")

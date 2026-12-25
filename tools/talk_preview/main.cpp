@@ -5,6 +5,7 @@
  */
 // Plays the Talk screen through every state and change, saves pictures of it and checks it.
 // Usage: talk_preview <output directory> [scenario]
+// The exit code is 1 when a check fails.
 #include "player.h"
 #include <view/theme.h>
 #include <pthread.h>
@@ -12,6 +13,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <iterator>
 #include <numeric>
 #include <string_view>
 #include <thread>
@@ -21,6 +23,36 @@ using namespace preview;
 namespace {
 
 constexpr float PushLimitMs = 6.0f;
+
+constexpr char ChecksIntro[] = R"(CHECKS
+region, whole  largest change of a 32x32 region and of the whole picture between two frames that motion does not
+               explain, and when; while there is a voice, the visual is left out
+voice          the same for the regions of the visual while there is a voice; not judged
+edge           lit pixels less than 4 px from the edge of the round screen
+stale          pixels that a full repaint draws differently
+text           pixels of the text area that differ from reaching the last state directly
+new            heap allocations in TalkUi::update
+leave          time until the app may close
+
+)";
+
+constexpr char CostsIntro[] = R"(
+COST PER FRAME: average, 95th percentile, maximum
+painted        1000 pixels that are painted again
+drawn          the same, but a pixel counts once for every command that touches it; average only
+push           ms to send the one box around all changes to the panel, estimated at 11 ms for the full screen
+steady         95th percentile of push from 0.5 s after a change of state
+Mac            us for TalkUi::update on this computer, only to compare two versions. This is NOT a time of the watch.
+
+)";
+
+constexpr char BurnInIntro[] = R"(
+BURN-IN over the long scenarios, with the brightness of the panel applied. The owner's setting is 60%.
+light          average of the pixel that shines most and of the whole screen; 100% is always white at full brightness
+always lit     share of the round screen that is never dark
+panel          lowest brightness
+
+)";
 
 struct Spread {
     float average = 0, p95 = 0, most = 0;
@@ -38,17 +70,57 @@ Spread spread(const std::vector<Cost>& costs, float Cost::* member, bool steady_
             values.back()};
 }
 
+// Returns the number of scenarios that failed.
+int print_checks(const std::vector<Result>& results)
+{
+    std::printf("%s", ChecksIntro);
+    std::printf("%-28s %-6s %-18s %-18s %5s %5s %6s %5s %4s %6s\n", "scenario", "", "region, ms", "whole, ms", "voice",
+                "edge", "stale", "text", "new", "leave");
+    int failed = 0;
+    for (const auto& result : results) {
+        const auto optional = [](int value) { return value < 0 ? std::string("-") : std::to_string(value); };
+        std::printf("%-28s %-6s %3.0f%% at %-10u %3.0f%% at %-10u %4.0f%% %5.0f %6.0f %5s %4d %6s\n",
+                    result.scenario->name.c_str(), result.failures.empty() ? "ok" : "FAILED", 100 * result.region.value,
+                    result.region.ms, 100 * result.whole.value, result.whole.ms, 100 * result.voice.value,
+                    result.outside.value, result.stale.value, optional(result.text_difference).c_str(),
+                    result.allocations, optional(result.leave_ms).c_str());
+        failed += !result.failures.empty();
+    }
+    std::printf("\n");
+    for (const auto& result : results) {
+        for (const auto& failure : result.failures) {
+            std::printf("FAILED %s: %s\n", result.scenario->name.c_str(), failure.c_str());
+        }
+    }
+    int stage = 0, visual = 0, status = 0;
+    for (const auto& result : results) {
+        stage  = std::max(stage, result.stage_commands);
+        visual = std::max(visual, result.visual_commands);
+        status = std::max(status, result.status_commands);
+    }
+    std::printf("%d of %zu scenarios failed. Most commands in a frame: stage %d, visual %d, status %d.\n", failed,
+                results.size(), stage, visual, status);
+    return failed;
+}
+
+void print_burn_in(const std::vector<Result>& results)
+{
+    std::printf("%s", BurnInIntro);
+    std::printf("%-28s %-26s %-8s %-11s %s\n", "scenario", "light, brightest pixel", "screen", "always lit", "panel");
+    for (const auto& result : results) {
+        if (!result.scenario->is_long()) continue;
+        const auto& report = result.burn_in;
+        std::printf("%-28s %5.1f%% at (%3d, %3d)        %5.2f%%   %5.1f%%      %3d%%\n", result.scenario->name.c_str(),
+                    100 * report.highest, report.x, report.y, 100 * report.average, 100 * report.always_lit,
+                    report.brightness);
+    }
+}
+
 void print_costs(const std::vector<Result>& results)
 {
-    std::printf(
-        "\nCOST PER FRAME (average / 95th percentile / maximum). \"push\" is estimated from the box that the watch "
-        "must\n"
-        "send, at 11 ms for the full screen. \"drawn\" counts a pixel once for every command that touches it. \"Mac\" "
-        "is\n"
-        "the time of TalkUi::update on this computer: use it only to compare two versions, it is NOT a time of the "
-        "watch.\n\n");
-    std::printf("%-28s %-13s %-19s %-11s %-16s %-8s %s\n", "scenario", "commands", "painted, 1000 px", "drawn avg",
-                "push, ms", "steady", "Mac, us");
+    std::printf("%s", CostsIntro);
+    std::printf("%-28s %-13s %-19s %-7s %-16s %-7s %s\n", "scenario", "commands", "painted", "drawn", "push", "steady",
+                "Mac");
     std::vector<const Result*> heavy;
     for (const auto& result : results) {
         const auto commands = spread(result.costs, &Cost::commands);
@@ -59,11 +131,14 @@ void print_costs(const std::vector<Result>& results)
         const auto cpu      = spread(result.costs, &Cost::cpu_us);
         const bool slow     = steady.p95 > PushLimitMs;
         if (slow) heavy.push_back(&result);
-        std::printf(
-            "%-28s %3.0f %3.0f %3.0f   %5.1f %5.1f %5.1f   %7.1f     %4.1f %4.1f %4.1f   %4.1f%s   %5.0f %5.0f %5.0f\n",
-            result.scenario->name.c_str(), commands.average, commands.p95, commands.most, painted.average / 1000,
-            painted.p95 / 1000, painted.most / 1000, drawn.average / 1000, push.average, push.p95, push.most,
-            steady.p95, slow ? "!" : " ", cpu.average, cpu.p95, cpu.most);
+        char mac[40] = "    -     -     -";
+        if (!result.scenario->is_long()) {
+            std::snprintf(mac, sizeof(mac), "%5.0f %5.0f %5.0f", cpu.average, cpu.p95, cpu.most);
+        }
+        std::printf("%-28s %3.0f %3.0f %3.0f   %5.1f %5.1f %5.1f   %5.1f   %4.1f %4.1f %4.1f   %4.1f%s  %s\n",
+                    result.scenario->name.c_str(), commands.average, commands.p95, commands.most,
+                    painted.average / 1000, painted.p95 / 1000, painted.most / 1000, drawn.average / 1000, push.average,
+                    push.p95, push.most, steady.p95, slow ? "!" : " ", mac);
     }
     std::printf("\nMore than %.0f ms for the push alone while steady (95th percentile, from 0.5 s after a change):",
                 PushLimitMs);
@@ -128,11 +203,26 @@ int main(int argc, char** argv)
         });
     }
     for (auto& thread : threads) thread.join();
-    if (chosen.size() > 1 && !write_overview(output, results)) saved = false;
+    if (chosen.size() > 1) {
+        std::vector<Shot> changes;
+        for (auto& result : results) {
+            std::move(result.worst_shots.begin(), result.worst_shots.end(), std::back_inserter(changes));
+        }
+        if (!write_overview(output, results) || !write_sheets(output, "largest-changes", changes, 6, 5)) saved = false;
+    }
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+    for (auto& result : results) {
+        if (!result.scenario->is_long()) time_frames(result);
+    }
+
+    const int failed = print_checks(results);
 
     print_costs(results);
+    if (std::any_of(chosen.begin(), chosen.end(), [](auto* scenario) { return scenario->is_long(); })) {
+        print_burn_in(results);
+    }
     if (!saved) std::fprintf(stderr, "cannot write to %s\n", output.c_str());
     const std::chrono::duration<float> elapsed = std::chrono::steady_clock::now() - start;
     std::printf("\nPictures: %s   (%.1f s)\n", std::filesystem::absolute(output).c_str(), elapsed.count());
-    return saved ? 0 : 1;
+    return saved && failed == 0 ? 0 : 1;
 }

@@ -6,7 +6,11 @@
 #include "player.h"
 #include "command_log.h"
 #include "display.h"
+#include "heap_watch.h"
 #include <view/talk_ui.h>
+#include <mooncake_ui/render/compositor.h>
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -21,6 +25,19 @@ constexpr int ShotSize          = 310;
 constexpr uint32_t SteadyMs     = 500;    // Every change of state has settled by then.
 constexpr float FullPushMs      = 11.0f;  // Measured on the watch for the full screen; in proportion for less.
 constexpr std::size_t ManySteps = 10;
+constexpr uint32_t LeaveMs      = 1000;  // The app closes then in any case.
+constexpr uint32_t CompareMs    = 1500;  // A state that lasted this long must look as if it had been reached directly.
+constexpr int BurnInFrames      = 17;    // Not a round time, so that it does not fall in step with an animation.
+constexpr int SparseRepaints    = 20;
+
+// The fastest spring of the theme goes 18% of its way in one frame, so a cross-fade that uses it changes a region by at
+// most 18% for what goes and 18% for what comes. Something that appears, vanishes or is replaced at once gives 100%.
+constexpr float RegionLimit = 0.40f;
+// Of the light of the whole picture. A thin ring that moves, changes colour and fades at once, all smoothly, reaches
+// 42%.
+constexpr float WholeLimit = 0.50f;
+// When the app has closed, nothing may be left to disappear at once.
+constexpr float DarkLimit = 0.0005f;
 
 double cpu_us()
 {
@@ -31,7 +48,7 @@ double cpu_us()
 
 std::string format(const char* pattern, auto... values)
 {
-    char text[200];
+    char text[2000];
     std::snprintf(text, sizeof(text), pattern, values...);
     return text;
 }
@@ -69,7 +86,7 @@ private:
     int _brightness = 0;
 };
 
-Shot label(const std::vector<uint16_t>& screen, const Script& script, int brightness)
+Shot label(const Screen& screen, const Script& script, int brightness)
 {
     const auto& state = script.state();
     std::string title = format("%u ms  %s", unsigned(state.now), mode_name(state.mode));
@@ -77,6 +94,96 @@ Shot label(const std::vector<uint16_t>& screen, const Script& script, int bright
         format("%s%s%slevel %.2f  light %d%%", state.leaving ? "leaving  " : "", state.blocked ? "blocked  " : "",
                state.listening ? "" : "no app  ", state.level, brightness);
     return make_shot(screen, ShotSize, title, detail, script.step_begins());
+}
+
+void keep_worst(Worst& worst, float value, uint32_t ms, int x = 0, int y = 0)
+{
+    if (value > worst.value) worst = {value, ms, x, y};
+}
+
+Shot mark_region(Screen screen, const Worst& worst, const std::string& title, const std::string& detail)
+{
+    constexpr int Half       = 20;
+    constexpr uint16_t Color = 0xFFE0;
+    const int left = std::max(0, worst.x - Half), right = std::min(ScreenSize - 1, worst.x + Half);
+    const int top = std::max(0, worst.y - Half), bottom = std::min(ScreenSize - 1, worst.y + Half);
+    for (int x = left; x <= right; ++x) screen[top * ScreenSize + x] = screen[bottom * ScreenSize + x] = Color;
+    for (int y = top; y <= bottom; ++y) screen[y * ScreenSize + left] = screen[y * ScreenSize + right] = Color;
+    return make_shot(screen, ShotSize, title, detail);
+}
+
+/**
+ * @brief Draws the commands of the last frame from scratch.
+ */
+class Repainter {
+public:
+    Repainter() : _pixels(ScreenSize * ScreenSize)
+    {
+        _rasterizer.SetVectorScratch({_scratch.data(), _scratch.size() * sizeof(float)});
+    }
+
+    const Screen& paint(const mcui::render::DisplayList& list)
+    {
+        mcui::render::RenderToSurface(_rasterizer, {_pixels.data(), ScreenSize, ScreenSize, ScreenSize}, list,
+                                      talk::theme::Background);
+        return _pixels;
+    }
+
+private:
+    Screen _pixels;
+    std::array<float, 4 * ScreenSize> _scratch{};
+    mcui::render::SoftwareRasterizer _rasterizer;
+};
+
+// How the last state of the scenario looks when it is reached directly and lasts equally long.
+Screen reach_directly(const Scenario& scenario, uint32_t settled_ms)
+{
+    Step step  = scenario.steps.back();
+    step.at    = 0;
+    step.alarm = false;
+    const Scenario direct{scenario.name, {step}, settled_ms + 1, scenario.voice};
+    Display display(ScreenSize);
+    talk::TalkUi ui(display);
+    Script script(direct);
+    while (script.next(false)) ui.update(script.state());
+    return display.pixels();
+}
+
+void judge(Result& result, const CommandLog& log)
+{
+    const auto fail = [&](const char* pattern, auto... values) {
+        result.failures.push_back(format(pattern, values...));
+    };
+    namespace theme = talk::theme;
+    if (log.duplicates > 0) fail("%u commands dropped: id %u is used twice in a frame", log.duplicates, log.bad_id);
+    if (log.overflows > 0) fail("%u commands dropped: the display list is full", log.overflows);
+    if (log.cut_texts > 0) fail("%u texts cut to 24 bytes, id %u", log.cut_texts, log.bad_id);
+    const auto budget = [&](const char* name, int count, std::size_t limit) {
+        if (count > int(limit)) fail("%s uses %d commands, its budget is %d", name, count, int(limit));
+    };
+    budget("stage", result.stage_commands, theme::StageCommands);
+    budget("visual", result.visual_commands, theme::VisualCommands);
+    budget("status", result.status_commands, theme::StatusCommands);
+    if (result.region.value > RegionLimit) {
+        fail("pop: %.0f%% of the region around (%d, %d) changes at once at %u ms", 100 * result.region.value,
+             result.region.x, result.region.y, result.region.ms);
+    }
+    if (result.whole.value > WholeLimit) {
+        fail("pop: %.0f%% of the whole picture changes at once at %u ms", 100 * result.whole.value, result.whole.ms);
+    }
+    if (result.outside.value > 0) {
+        fail("%.0f lit pixels less than 4 px from the edge at %u ms", result.outside.value, result.outside.ms);
+    }
+    if (result.stale.value > 0) {
+        fail("%.0f stale pixels: a full repaint differs at %u ms", result.stale.value, result.stale.ms);
+    }
+    if (result.text_difference > 0) {
+        fail("%d pixels of the text area differ from reaching the last state directly", result.text_difference);
+    }
+    if (result.allocations > 0) {
+        fail("%d heap allocations in TalkUi::update, the first one from\n%s", result.allocations,
+             first_heap_allocation().c_str());
+    }
 }
 
 }  // namespace
@@ -88,22 +195,41 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
     talk::TalkUi ui(display);
     Script script(scenario);
     ShotTimer shot_timer(scenario);
-    command_log = {};
+    Repainter repainter;
+    BurnIn burn_in;
+    Screen before(ScreenSize * ScreenSize);  // The launcher fades out, so the first frame follows a dark screen.
+    Screen worst_before, worst_after;
+    uint32_t leave_time = 0;
+    uint32_t burn_time  = 0;
+    int brightness      = -1;
+    int frame           = 0;
+    bool dimming        = false;
+    command_log         = {};
+    reset_heap_watch();
 
-    while (script.next(false)) {
-        const auto& state = script.state();
-        if (script.step().alarm && script.step_begins()) {
+    // Changes of the panel brightness are shown at 60 fps, wherever they happen.
+    for (; script.next(dimming); ++frame) {
+        const auto& state     = script.state();
+        const uint32_t now    = state.now;
+        const auto& screen    = display.pixels();
+        const bool overdrawn  = script.step().alarm && script.step_begins();
+        const int last_bright = brightness;
+        if (overdrawn) {
             std::fill(display.pixels().begin(), display.pixels().end(), 0xFFFF);
             ui.compositor().InvalidateAll();
         }
 
         display.clear_box();
-        const double start = cpu_us();
-        const auto stats   = ui.update(state);
-        const double end   = cpu_us();
+        mcui::render::FrameStats stats;
+        {
+            const HeapWatch watch;
+            stats = ui.update(state);
+        }
+        brightness = ui.brightness();
+        dimming    = last_bright >= 0 && brightness != last_bright;
 
         if (stats.status != RenderStatus::kOk && stats.status != RenderStatus::kIdle && result.failures.empty()) {
-            result.failures.push_back(format("status %d at %u ms", int(stats.status), unsigned(state.now)));
+            result.failures.push_back(format("render status %d at %u ms", int(stats.status), now));
         }
         const auto* list = command_log.list;
         int stage = 0, visual = 0, status = 0;
@@ -115,27 +241,85 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
         result.visual_commands = std::max(result.visual_commands, visual);
         result.status_commands = std::max(result.status_commands, status);
 
+        if (brightness > 0) {
+            keep_worst(result.outside, count_outside(screen), now);
+            if (list != nullptr && (script.at_60fps() || frame % SparseRepaints == 0)) {
+                keep_worst(result.stale, count_different(screen, repainter.paint(*list)), now);
+            }
+        }
         if (script.at_60fps()) {
+            // The voice may move the visual by half its size in one frame, as the attack in theme.h wants it. The
+            // silent scenarios show whether the changes of state themselves are smooth.
+            const bool voice     = state.level > 0;
+            const Change judged  = find_change(before, screen, voice ? Part::Text : Part::All);
+            const float dimmed   = last_bright < 0 ? 0 : std::abs(brightness - last_bright) / float(state.brightness);
+            const bool new_worst = judged.region > result.region.value;
+            keep_worst(result.region, judged.region, now, judged.x, judged.y);
+            keep_worst(result.whole, std::max(judged.whole, dimmed), now);
+            if (voice) keep_worst(result.voice, find_change(before, screen, Part::Visual).region, now);
+            if (new_worst) {
+                worst_before = before;
+                worst_after  = screen;
+            }
             result.costs.push_back({
                 .commands = float(stage + visual + status),
                 .painted  = float(stats.dirty_pixels),
                 .drawn    = float(stats.replayed_pixels),
                 .push_ms  = FullPushMs * display.box().Area() / (ScreenSize * ScreenSize),
-                .cpu_us   = float(end - start),
                 .steady   = script.settled_ms() >= SteadyMs,
             });
-            if (!frames.empty() && !write_png(frames / format("%08u.png", unsigned(state.now)), ScreenSize, ScreenSize,
-                                              display.pixels().data())) {
+            if (!frames.empty() &&
+                !write_png(frames / format("%08u.png", now), ScreenSize, ScreenSize, screen.data())) {
                 result.failures.push_back("cannot save " + frames.string());
                 return result;
             }
         }
-        if (shot_timer.wants(script, ui.brightness())) {
-            result.shots.push_back(label(display.pixels(), script, ui.brightness()));
+        before = screen;
+        if (now >= scenario.sparse_from && now < scenario.sparse_until && frame % BurnInFrames == 0) {
+            if (burn_time > 0) burn_in.add(screen, brightness, now - burn_time);
+            burn_time = now;
+        }
+        if (shot_timer.wants(script, brightness)) result.shots.push_back(label(screen, script, brightness));
+
+        if (state.leaving && leave_time == 0) leave_time = now;
+        if (ui.closed()) {
+            result.leave_ms   = now - leave_time;
+            const float light = brightness > 0 ? total_light(screen) : 0;
+            if (light > DarkLimit) result.failures.push_back("the picture is not dark when the app closes");
+            break;
         }
     }
+    const auto& end = script.step();
+    if (end.leaving && (result.leave_ms < 0 || result.leave_ms > int(LeaveMs))) {
+        result.failures.push_back("the leaving animation does not end within 1 s");
+    }
     result.last_screen = display.pixels();
+    if (!scenario.single() && !end.leaving && script.settled_ms() >= CompareMs) {
+        result.text_difference = compare_text(result.last_screen, reach_directly(scenario, script.settled_ms()));
+    }
+    if (result.region.value > 0) {
+        const std::string detail = format("%.0f%% of the marked region", 100 * result.region.value);
+        result.worst_shots.push_back(mark_region(worst_before, result.region, scenario.name, "the frame before"));
+        result.worst_shots.push_back(
+            mark_region(worst_after, result.region, format("%u ms", unsigned(result.region.ms)), detail));
+    }
+    result.allocations = heap_allocations();
+    result.burn_in     = burn_in.report();
+    judge(result, command_log);
     return result;
+}
+
+void time_frames(Result& result)
+{
+    Display display(ScreenSize);
+    talk::TalkUi ui(display);
+    Script script(*result.scenario);
+    for (std::size_t i = 0; script.next(false) && i < result.costs.size();) {
+        const double start = cpu_us();
+        ui.update(script.state());
+        const double end = cpu_us();
+        if (script.at_60fps()) result.costs[i++].cpu_us = end - start;
+    }
 }
 
 }  // namespace preview
