@@ -68,7 +68,7 @@ inline constexpr int BatteryY     = 429;
 
 // The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they are pressed together
 // where it goes, and never cross.
-inline constexpr std::array<float, 4> RingRadius{77.0f, 99.0f, 121.0f, 143.0f};
+inline constexpr std::array<float, 4> RingRadius{71.0f, 95.0f, 119.0f, 143.0f};
 inline constexpr std::array<float, 4> RingRoom{69.0f, 79.0f, 89.0f, 99.0f};    // With hints around them.
 inline constexpr float RoomThrow = 8.0f;                                       // The voice moves them no farther then.
 inline constexpr std::array<float, 4> RingSlid{68.0f, 85.0f, 102.0f, 118.0f};  // With the icon at an end.

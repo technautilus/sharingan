@@ -91,15 +91,15 @@ constexpr int Detail2Drop = 25;
 constexpr int SecondRise  = 9;  // With two of them, everything moves up by this much more.
 
 constexpr float GatherDip = 0.09f;  // Of the icon, under a press that may become a tap or a hold.
-constexpr float IconScale = 1.65f;  // Of the drawing in distance_to_microphone().
-constexpr int StrikeReach = 43;     // The line runs from (-43, -43) to (43, 43) about the centre of the icon.
-constexpr int StrikeWidth = 8;
-constexpr int StrikeGap   = 22;     // Width of the dark line below it, which cuts the microphone.
+constexpr float IconScale = 1.3f;   // Of the drawing in distance_to_microphone().
+constexpr int StrikeReach = 34;     // The line runs from (-34, -34) to (34, 34) about the centre of the icon.
+constexpr int StrikeWidth = 6;
+constexpr int StrikeGap   = 17;     // Width of the dark line below it, which cuts the microphone.
 constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
-constexpr int WaveY       = -6;     // Centre of the sound waves, level with the cup of the microphone.
-constexpr int WaveRadius  = 55;
-constexpr int WaveStroke  = 7;
-constexpr int WaveInset   = 41;   // From the centre of the icon to the picture of a wave.
+constexpr int WaveY       = -5;     // Centre of the sound waves, level with the cup of the microphone.
+constexpr int WaveRadius  = 43;
+constexpr int WaveStroke  = 6;
+constexpr int WaveInset   = 31;   // From the centre of the icon to the picture of a wave.
 constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
 
 // Distance from a point to the line segment a-b.

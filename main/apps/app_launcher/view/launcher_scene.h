@@ -17,8 +17,8 @@
 
 namespace view {
 
-inline constexpr int IconSize              = 280;
-inline constexpr int IconStep              = 380;
+inline constexpr int IconSize              = 200;
+inline constexpr int IconStep              = 350;
 inline constexpr int ArrowOffset           = 200;
 inline constexpr int LauncherFixedCommands = 23;
 

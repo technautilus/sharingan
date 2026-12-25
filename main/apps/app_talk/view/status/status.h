@@ -27,10 +27,10 @@ public:
 
 private:
     // Even, so that the middle of the mask can lie on a whole pixel.
-    static constexpr int IconWidth  = 88;
-    static constexpr int IconHeight = 128;
-    static constexpr int WaveWidth  = 18;
-    static constexpr int WaveHeight = 70;
+    static constexpr int IconWidth  = 70;
+    static constexpr int IconHeight = 102;
+    static constexpr int WaveWidth  = 16;
+    static constexpr int WaveHeight = 56;
     using Wave                      = std::array<uint8_t, WaveWidth * WaveHeight>;
 
     // A colour that eases, one spring for each channel, 0..1.
