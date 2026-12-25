@@ -14,6 +14,7 @@ enum class TalkEvent : uint8_t {
     Tap,      // A button was released soon, or a finger slid down.
     Hold,     // A button has been down for HoldMs, or a finger slid up. It is still there.
     HoldEnd,  // It was released.
+    Undo,     // The finger slid back: as it was before the last Tap or Hold.
     Cancel,   // Both buttons are down: no tap or hold comes from them.
     Leave,    // Both buttons were held.
 };

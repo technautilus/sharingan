@@ -14,8 +14,8 @@ namespace talk {
 /**
  * @brief Where the slider is: 0 in the middle, 1 at the upper end, -1 at the lower one.
  *
- * It follows the finger without delay. Otherwise it goes to its place by itself: up while push-to-talk is held, else
- * to the middle. Whenever that changes, it goes on from its place and speed.
+ * It is exactly where the finger has it, in every mode. Otherwise it goes to its place by itself: up while push-to-talk
+ * is held, else to the middle. Whenever that changes, it goes on from its place and speed.
  */
 class SlideMotion {
 public:
@@ -26,7 +26,8 @@ public:
 
     void update(const State& state, uint32_t dtMs)
     {
-        const bool slides  = state.mode == Mode::Ready || state.mode == Mode::HandsFree || state.mode == Mode::Tail;
+        const bool slides = state.mode == Mode::Ready || state.mode == Mode::HandsFree || state.mode == Mode::Tail ||
+                            state.mode == Mode::Talking || state.mode == Mode::LetGo;
         const bool follows = state.slide.follows && slides && !state.leaving;
         const float target = follows ? state.slide.lift : state.mode == Mode::Talking ? 1.0f : 0.0f;
         const float moved  = target - _target;

@@ -62,7 +62,8 @@ struct Watch {
             CHECK(!(output.end && (output.open || open)));
             // The start cue does only if nothing waits for it.
             CHECK(OpensAtOnce || !(output.start && (output.open || open)));
-            CHECK(!(output.start && output.end) && (!output.pulse || output.start || output.end));
+            CHECK(!(output.start && output.end) &&
+                  (!output.pulse || output.start || output.end || event == TalkEvent::Undo));
             // Only silence may be dropped.
             CHECK(!output.align || (output.start && !open));
             aligns += output.align;

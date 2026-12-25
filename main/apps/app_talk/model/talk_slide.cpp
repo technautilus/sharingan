@@ -11,13 +11,10 @@ namespace model {
 
 namespace {
 
-constexpr float SettleMs        = 400.0f;  // The start follows a resting finger with this time constant.
-constexpr float SlackMs         = 90.0f;   // The same for the picture, after a slide that took too long.
-constexpr int JumpPx            = 80;      // Between two reports. No finger is that fast, so it is another one.
+constexpr float SlackMs         = 90.0f;  // How fast the picture gives it back: a time constant.
+constexpr int JumpPx            = 80;     // Between two reports. No finger is that fast, so it is another one.
 constexpr int SamePlacePx       = 25;
 constexpr uint32_t SameFingerMs = 400;  // A resting finger that comes back this soon is not a new one.
-constexpr uint32_t SpeedMs      = 60;   // The speed of a flick is measured over this time,
-constexpr uint32_t SpeedMinMs   = 10;   // or over less, but not less than this.
 
 }  // namespace
 
@@ -45,76 +42,71 @@ TalkEvent TalkSlide::update(const Raw& raw, bool enabled)
 
 TalkEvent TalkSlide::follow(int x, int y, uint32_t dtMs, bool enabled)
 {
-    const bool near = std::abs(x - _x) <= SamePlacePx && std::abs(y - _y) <= SamePlacePx;
-    const bool jump = std::abs(x - _x) > JumpPx || std::abs(y - _y) > JumpPx;
     if (!_down) {
-        const bool same = near && _now - _seen < SameFingerMs && _seen - _came >= HintMs;
-        _down           = true;
-        _spent          = false;
-        if (!same) {
+        const bool same_place = std::abs(x - _x) <= SamePlacePx && std::abs(y - _y) <= SamePlacePx;
+        const bool rested     = same_place && _now - _seen < SameFingerMs && _seen - _came >= HintMs;
+        _down                 = true;
+        _spent                = false;
+        if (!rested) {
             _came = _now;
             showHints();
         }
-        anchor(y);
-    } else if (jump || !enabled) {
-        anchor(y);
+        begin(y);
+    } else if (std::abs(x - _x) > JumpPx || std::abs(y - _y) > JumpPx) {
+        // Another finger takes over the slider where it is.
+        _middle += y - _y;
+        beginStep(y);
     }
-    _raw  = true;
     _seen = _now;
     _x    = x;
     _y    = y;
-    if (_holding || _spent || !enabled) {
-        _follows = false;
-        _lift    = 0.0f;
-        return TalkEvent::None;
-    }
+    if (!enabled && !holding()) begin(y);
+    _follows = !_spent && (enabled || holding());
+    if (!_follows) return TalkEvent::None;
 
-    _track_head         = (_track_head + _track.size() - 1) % _track.size();
-    _track[_track_head] = {_now, y};
-    _track_count        = std::min(_track_count + 1, _track.size());
-
-    if (std::fabs(_origin - y) <= StillPx) {
-        _origin += (y - _origin) * std::min(1.0f, dtMs / SettleMs);
-        _still = _now;
-    } else if (_now - _still > SlideMs) {
-        _slack += _origin - y;
-        _origin = y;
-        _still  = _now;
-    }
     _slack *= std::exp(-float(dtMs) / SlackMs);
+    return move(y);
+}
 
-    const float way = _origin - y;
-    _follows        = true;
-    _lift           = std::clamp((way + _slack) / TravelPx, -1.0f, 1.0f);
-    if (std::fabs(way) >= HintPart * TravelPx) showHints();
-    if (std::fabs(way) < TravelPx - SnapPx) return TalkEvent::None;
+TalkEvent TalkSlide::move(int y)
+{
+    // The slider stops at its ends, and turns back together with the finger.
+    _middle = std::clamp(_middle, y - TravelPx, y + TravelPx);
 
-    _spent   = true;
-    _holding = way > 0.0f;
-    _follows = false;
-    _hints   = false;
-    _lift    = 0.0f;
-    return _holding ? TalkEvent::Hold : TalkEvent::Tap;
+    if (std::fabs(float(y - _step_y)) >= StepPx) {
+        beginStep(y);
+    } else if (_now - _step >= StepMs) {
+        const float rest = _place == Place::Up ? TravelPx : _place == Place::Down ? -TravelPx : 0.0f;
+        _slack += _middle - (y + rest);
+        _middle = y + rest;
+        beginStep(y);
+    }
+
+    const float up = _middle - y;
+    if (_place != Place::Middle) {
+        if (std::fabs(up) > TravelPx - BackPx) return TalkEvent::None;
+        _place = Place::Middle;
+        showHints();
+        return TalkEvent::Undo;
+    }
+    if (std::fabs(up) >= HintPx) showHints();
+    if (std::fabs(up) < TravelPx) return TalkEvent::None;
+    _place = up > 0.0f ? Place::Up : Place::Down;
+    _hints = false;
+    return up > 0.0f ? TalkEvent::Hold : TalkEvent::Tap;
 }
 
 // The panel does not report the finger.
 TalkEvent TalkSlide::lose()
 {
-    const bool flicked = _raw && _follows && _y - _origin >= FlickPart * TravelPx && speed() >= FlickSpeed;
-    _raw               = false;
-    _follows           = false;
-    _lift              = 0.0f;
-    _slack             = 0.0f;
-    if (flicked) {
-        _spent = true;
-        _hints = false;
-        return TalkEvent::Tap;
-    }
+    // During a hold, the picture waits too: a light finger may be back in a moment.
+    _follows = _follows && holding();
     if (!_down || _now - _seen < ReleaseMs) return TalkEvent::None;
-    _down          = false;
-    const bool end = _holding;
-    _holding       = false;
-    return end ? TalkEvent::HoldEnd : TalkEvent::None;
+    const bool held = holding();
+    _down           = false;
+    _follows        = false;
+    _place          = Place::Middle;
+    return held ? TalkEvent::HoldEnd : TalkEvent::None;
 }
 
 void TalkSlide::reset()
@@ -122,39 +114,30 @@ void TalkSlide::reset()
     _down    = true;
     _spent   = true;
     _seen    = _now;
-    _holding = false;
+    _place   = Place::Middle;
     _follows = false;
     _hints   = false;
-    _lift    = 0.0f;
 }
 
-void TalkSlide::anchor(int y)
+// The slider is in the middle, wherever the finger is.
+void TalkSlide::begin(int y)
 {
-    _origin      = y;
-    _still       = _now;
-    _slack       = 0.0f;
-    _track_count = 0;
+    _place  = Place::Middle;
+    _middle = y;
+    _slack  = 0.0f;
+    beginStep(y);
+}
+
+void TalkSlide::beginStep(int y)
+{
+    _step_y = y;
+    _step   = _now;
 }
 
 void TalkSlide::showHints()
 {
     _hints    = true;
     _hints_at = _now;
-}
-
-// Downwards, in pixels per millisecond.
-float TalkSlide::speed() const
-{
-    if (_track_count == 0) return 0.0f;
-    const Sample& last = _track[_track_head];
-    Sample first       = last;
-    for (std::size_t i = 1; i < _track_count; ++i) {
-        const Sample& sample = _track[(_track_head + i) % _track.size()];
-        if (last.time - sample.time > SpeedMs) break;
-        first = sample;
-    }
-    const uint32_t ms = last.time - first.time;
-    return ms < SpeedMinMs ? 0.0f : float(last.y - first.y) / ms;
 }
 
 }  // namespace model

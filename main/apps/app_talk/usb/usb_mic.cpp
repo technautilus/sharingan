@@ -31,8 +31,8 @@ constexpr uint32_t AllowMs = 300;
 // Clear on the wrist, but short enough to die away before the microphone opens.
 constexpr uint32_t PulseMs         = 40;
 constexpr uint8_t PulseStrength    = 45;
-constexpr int SpeakerLead          = 2;    // Blocks. Covers a late turn of the audio task.
-constexpr int SpeakerBlocks        = 7;    // One more than the driver holds.
+constexpr int SpeakerLead          = 2;  // Blocks. Covers a late turn of the audio task.
+constexpr int SpeakerBlocks        = 7;  // One more than the driver holds.
 constexpr uint32_t TaskStackBytes  = 4096;
 constexpr UBaseType_t MicPriority  = usb::Device::Priority - 1;
 constexpr uint8_t EndpointIn       = 0x81;
@@ -108,10 +108,10 @@ namespace {
 
 // What the picture shows of a slide. Small enough to be read as a whole while the audio task writes it.
 struct SlidePicture {
-    static constexpr float One = 10000.0f;
-    int16_t lift               = 0;
-    bool follows               = false;
-    bool hints                 = false;
+    static constexpr float Pixel = 16.0f;
+    int16_t middle               = 0;
+    bool follows                 = false;
+    bool hints                   = false;
 };
 
 }  // namespace
@@ -245,7 +245,7 @@ bool UsbMic::Session::updateTalk()
     pressing = _controls.buttons().pressing();
     // After the phase, so that the picture never sees a slide end before it sees what has come of it.
     const auto& finger = _controls.slide();
-    slide              = SlidePicture{int16_t(finger.lift() * SlidePicture::One), finger.follows(), finger.hints()};
+    slide              = SlidePicture{int16_t(finger.middle() * SlidePicture::Pixel), finger.follows(), finger.hints()};
     return output.open;
 }
 
@@ -317,7 +317,7 @@ UsbMic::Status UsbMic::status() const
     const SlidePicture slide = _session->slide;  // Before the phase: see updateTalk().
     status.hints             = slide.hints;
     status.follows           = slide.follows;
-    status.lift              = slide.lift / SlidePicture::One;
+    status.middle            = slide.middle / SlidePicture::Pixel;
     status.phase             = _session->phase;
     return status;
 }

@@ -28,6 +28,8 @@ TalkSession::Output TalkSession::update(const Input& input)
         _end_due   = true;
         _end_pulse = before == Phase::HandsFree;
     }
+    // Sliding back is felt at once. The end cue waits for the tail.
+    if (input.event == TalkEvent::Undo && before == Phase::Talking && _phase == Phase::Tail) output.pulse = true;
     output.open = isOn() && input.now - _start_time >= OpenMs;
     return output;
 }
@@ -43,6 +45,8 @@ void TalkSession::advance(const Input& input)
     }
 
     const bool tap_starts = input.event == TalkEvent::Tap && (_phase == Phase::Off || _phase == Phase::Tail);
+    const bool relistens =
+        input.event == TalkEvent::Undo && _undo == Undo::Listen && (_phase == Phase::Off || _phase == Phase::Talking);
     handle(input.event, now);
     if (_held && now - _press_time >= LimitMs) {
         _held = false;
@@ -63,7 +67,7 @@ void TalkSession::advance(const Input& input)
     _blocked = false;
     if (_held) {
         _phase = Phase::Talking;
-    } else if (tap_starts) {
+    } else if (tap_starts || relistens) {
         _phase = Phase::HandsFree;
     } else if (_phase == Phase::Tail && now - _end_time >= TailMs) {
         _phase = Phase::Off;
@@ -77,12 +81,17 @@ void TalkSession::handle(TalkEvent event, uint32_t now)
         case TalkEvent::None:
             break;
         case TalkEvent::Tap:
+            _undo = _phase == Phase::HandsFree ? Undo::Listen : Undo::Stop;
             if (_phase == Phase::HandsFree) _phase = Phase::Off;
             break;
         case TalkEvent::Hold:
+            _undo       = _phase == Phase::HandsFree ? Undo::Listen : Undo::Stop;
             _held       = true;
             _press_time = now - TalkInput::HoldMs;
             break;
+        case TalkEvent::Undo:
+            if (_phase == Phase::HandsFree) _phase = Phase::Off;
+            [[fallthrough]];
         case TalkEvent::HoldEnd:
             _held = false;
             if (_phase == Phase::Talking) {

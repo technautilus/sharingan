@@ -5,35 +5,33 @@
  */
 #pragma once
 #include "talk_input.h"
-#include <array>
-#include <cstddef>
 #include <cstdint>
 
 namespace model {
 
 /**
- * @brief Tells a slide up or down from a finger that only touches the screen.
+ * @brief Moves the slider with the finger, and tells when it reaches an end or leaves it again.
  *
- * A finger may rest on the glass for as long as it likes, because that is how the watch is held. Only a movement of
- * TravelPx within SlideMs counts, from wherever the finger rests at that time. Slower than that, the start of the
- * slide follows the finger.
+ * The slider moves exactly as far as the finger, wherever that is on the screen. Hold comes at the upper end and Tap at
+ * the lower one. As long as the finger stays, every one of them can be taken back: Undo comes when the slider has gone
+ * back by BackPx. Letting go ends a hold with HoldEnd, and keeps what the lower end has switched.
  *
- * Up gives Hold at the end of the way, and HoldEnd when the finger leaves; where it goes in between does not matter.
- * Down gives Tap, at the end of the way or by a flick. One touch gives only one of them.
+ * A finger may rest on the glass for as long as it likes, because that is how the watch is held. One that rests or only
+ * drifts, by less than StepPx in StepMs, does nothing: the slider goes back to where it belongs, and a slide starts
+ * from wherever the finger is then.
  *
  * A finger that is down at the start or at a reset must leave before it counts.
  */
 class TalkSlide {
 public:
-    static constexpr float TravelPx     = 80.0f;
-    static constexpr float SnapPx       = 6.0f;   // The end draws the slider in from here.
-    static constexpr float StillPx      = 10.0f;  // A resting finger moves less than this.
-    static constexpr float FlickPart    = 0.4f;   // Of the way, which a flick must have covered.
-    static constexpr float FlickSpeed   = 0.5f;   // Pixels per millisecond.
-    static constexpr float HintPart     = 0.35f;  // Of the way. A slide this long shows the hints again.
-    static constexpr uint32_t SlideMs   = 800;
-    static constexpr uint32_t ReleaseMs = 100;  // A light finger may lose contact for a moment.
+    static constexpr float TravelPx     = 80.0f;  // From the middle to an end.
+    static constexpr float BackPx       = 30.0f;  // From an end, to take back what it did.
+    static constexpr float StepPx       = 25.0f;
+    static constexpr uint32_t StepMs    = 800;
+    static constexpr float HintPx       = 28.0f;  // A slide this long shows the hints again.
     static constexpr uint32_t HintMs    = 2000;
+    static constexpr uint32_t ReleaseMs = 100;  // A light finger may lose contact for a moment.
+    static_assert(StepPx < BackPx);             // Or a slow drift would add up.
 
     struct Raw {
         uint32_t now = 0;  // Milliseconds.
@@ -50,10 +48,10 @@ public:
     // Forgets the current touch, without an event.
     void reset();
 
-    // Between Hold and HoldEnd.
+    // The slider is at the upper end.
     bool holding() const
     {
-        return _holding;
+        return _place == Place::Up;
     }
 
     /* For the picture only: nothing else may depend on these. */
@@ -62,10 +60,10 @@ public:
     {
         return _follows;
     }
-    // Where it has moved it: 1 is the upper end, -1 the lower one.
-    float lift() const
+    // The height on the screen where the finger has the slider in the middle, in pixels.
+    float middle() const
     {
-        return _lift;
+        return _middle + _slack;
     }
     // The finger came or slid a short time ago.
     bool hints() const
@@ -74,38 +72,31 @@ public:
     }
 
 private:
-    struct Sample {
-        uint32_t time;
-        int y;
-    };
+    enum class Place : uint8_t { Middle, Up, Down };
 
     bool _started      = false;  // _now is valid.
     uint32_t _now      = 0;
-    bool _raw          = false;  // The panel reports the finger.
-    bool _down         = true;   // The same, but short gaps do not count.
-    bool _spent        = true;   // It must leave before it can count.
-    bool _holding      = false;
-    uint32_t _seen     = 0;  // When the panel reported it last.
-    uint32_t _came     = 0;  // When it came.
-    int _x             = 0;  // Where it was then.
+    bool _down         = true;  // The finger is there. Short gaps do not count.
+    bool _spent        = true;  // It must leave before it can count.
+    uint32_t _seen     = 0;     // When the panel reported it last.
+    uint32_t _came     = 0;     // When it came.
+    int _x             = 0;     // Where it was then.
     int _y             = 0;
-    float _origin      = 0.0f;  // Height at which the slide starts.
-    uint32_t _still    = 0;     // When the finger was last near it.
-    float _slack       = 0.0f;  // What the picture still has to give back after the start has followed the finger.
-    float _lift        = 0.0f;
+    Place _place       = Place::Middle;
+    float _middle      = 0.0f;  // Height at which the finger has the slider in the middle.
+    float _slack       = 0.0f;  // What the picture still has to give back after the slider was put in its place.
+    int _step_y        = 0;     // Where the current step began,
+    uint32_t _step     = 0;     // and when.
     bool _follows      = false;
     bool _hints        = false;
     uint32_t _hints_at = 0;
 
-    std::array<Sample, 16> _track{};  // The last positions, newest first from _track_head.
-    std::size_t _track_head  = 0;
-    std::size_t _track_count = 0;
-
     TalkEvent follow(int x, int y, uint32_t dtMs, bool enabled);
+    TalkEvent move(int y);
     TalkEvent lose();
-    void anchor(int y);
+    void begin(int y);
+    void beginStep(int y);
     void showHints();
-    float speed() const;
 };
 
 }  // namespace model

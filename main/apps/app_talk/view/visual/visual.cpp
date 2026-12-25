@@ -187,7 +187,7 @@ void Visual::update(const State& state, uint32_t dtMs)
     _gather.update(state, dtMs);
     _slide.update(state, dtMs);
 
-    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value(), _slide.value()};
+    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value()};
     const float flood = follow(dtMs, RingDelayMs);
     for (int ring = 1; ring < Rings; ++ring) {
         const auto from = std::bit_cast<std::array<float, RingFields>>(_rings[ring - 1]);
@@ -235,9 +235,10 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 {
     const float cx   = theme::CenterX + frame.dx;
     const float lean = 0.022f * std::sin(_lean * FullTurn);
+    const float lift = _slide.value();  // The same for all rings: none may lag behind the finger.
 
     for (int ring = 0; ring < Rings; ++ring) {
-        const auto& [look, kick, gather, lift] = _rings[ring];
+        const auto& [look, kick, gather] = _rings[ring];
         const float cy     = theme::placeY(theme::VisualY - theme::RingTravel[ring] * lift, frame.scale) + frame.dy;
         const float turn   = _spin + (0.5f / Slots + lean) * ring;
         const float turn_x = std::cos(turn * FullTurn);

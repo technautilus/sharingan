@@ -58,6 +58,7 @@ inline constexpr int CenterX      = 233;
 inline constexpr int VisualY      = 184;  // Centre of the visual and of the microphone icon at rest.
 inline constexpr int VisualRadius = 104;  // The visual stays inside this circle.
 inline constexpr int TravelPx     = 80;   // The icon moves this far up or down with the finger.
+inline constexpr int BackPx       = 30;   // Back from an end, this far takes back what it did.
 inline constexpr int TextTop      = 330;  // Texts lie below this, except the upper hint.
 inline constexpr int HeadingY     = 376;  // Vertical centres of the text lines.
 inline constexpr int DetailY      = 407;

@@ -9,7 +9,9 @@
 //       /tmp/talk_slide_test
 #include "talk_watch.h"
 #include <cmath>
+#include <initializer_list>
 #include <iterator>
+#include <utility>
 
 using model::TalkSlide;
 
@@ -38,6 +40,11 @@ struct Hand : Watch {
         raw.x     = Middle;
         raw.y     = y;
         run(StepMs);
+    }
+    // Where the picture has the slider: 1 is the upper end.
+    float shown() const
+    {
+        return slider().follows() ? (slider().middle() - raw.y) / TalkSlide::TravelPx : 0.0f;
     }
     // Moves the finger in a straight line. Up is positive.
     void move(int up, uint32_t ms, int right = 0)
@@ -102,12 +109,12 @@ constexpr Action Actions[] = {
     {"almost up", Effect::None,
      [](Hand& h) {
          h.touch();
-         h.move(72, 200);
+         h.move(78, 200);
      }},
     {"almost down, then still", Effect::None,
      [](Hand& h) {
          h.touch();
-         h.move(-72, 200);
+         h.move(-78, 200);
          h.run(150);
      }},
     {"flick up", Effect::None,
@@ -116,17 +123,10 @@ constexpr Action Actions[] = {
          h.move(60, 50);
          h.lift();
      }},
-    {"short flick down", Effect::None,
+    {"flick down", Effect::None,
      [](Hand& h) {
          h.touch();
-         h.move(-25, 25);
-         h.lift();
-     }},
-    {"flick up that was a slide down", Effect::None,
-     [](Hand& h) {
-         h.touch();
-         h.move(-60, 200);
-         h.move(30, 30);
+         h.move(-60, 50);
          h.lift();
      }},
     {"sideways", Effect::None,
@@ -140,13 +140,13 @@ constexpr Action Actions[] = {
          h.move(-10, 60, 200);
          h.lift();
      }},
-    {"up and back", Effect::None,
+    {"half up and back", Effect::None,
      [](Hand& h) {
          h.touch();
          h.move(65, 150);
          h.move(-65, 150);
      }},
-    {"up and down, twice", Effect::None,
+    {"half up and down, twice", Effect::None,
      [](Hand& h) {
          h.touch();
          for (int i = 0; i < 2; ++i) {
@@ -166,17 +166,12 @@ constexpr Action Actions[] = {
     {"slowly up", Effect::None,
      [](Hand& h) {
          h.touch(420);
-         h.move(380, 8000);
+         h.move(380, 14000);
      }},
     {"slowly down", Effect::None,
      [](Hand& h) {
          h.touch(40);
-         h.move(-380, 8000);
-     }},
-    {"up in too long", Effect::None,
-     [](Hand& h) {
-         h.touch();
-         h.move(100, 1800);
+         h.move(-380, 14000);
      }},
     {"up in steps", Effect::None,
      [](Hand& h) {
@@ -207,7 +202,7 @@ constexpr Action Actions[] = {
     {"up, calmly", Effect::Up,
      [](Hand& h) {
          h.touch();
-         h.move(90, 600);
+         h.move(90, 1500);
      }},
     {"up from low", Effect::Up,
      [](Hand& h) {
@@ -217,7 +212,7 @@ constexpr Action Actions[] = {
     {"up and off the glass", Effect::Up,
      [](Hand& h) {
          h.touch(80);
-         h.move(79, 150);
+         h.move(80, 150);
          h.run(300);
      }},
     {"up, slanting", Effect::Up,
@@ -237,20 +232,26 @@ constexpr Action Actions[] = {
          h.move(-50, 150);
          h.move(140, 250);
      }},
-    {"up and back down", Effect::Up,
+    {"up and a little back", Effect::Up,
      [](Hand& h) {
          h.touch();
          h.move(90, 200);
-         h.move(-250, 200);
+         h.move(-24, 100);
          h.run(500);
      }},
-    {"up, then anywhere", Effect::Up,
+    {"up and drifting back", Effect::Up,
      [](Hand& h) {
          h.touch();
+         h.move(90, 200);
+         h.move(-200, 8000);
+     }},
+    {"up, further and sideways", Effect::Up,
+     [](Hand& h) {
+         h.touch(400);
          h.move(90, 150);
-         h.move(-200, 100, 150);
-         h.move(150, 1500, -250);
-         h.move(-90, 200);
+         h.move(200, 300, 100);
+         h.move(0, 300, -200);
+         h.move(-25, 100);
      }},
     {"up with a light touch", Effect::Up,
      [](Hand& h) {
@@ -277,13 +278,7 @@ constexpr Action Actions[] = {
     {"down, calmly", Effect::Down,
      [](Hand& h) {
          h.touch();
-         h.move(-90, 600);
-     }},
-    {"flick down", Effect::Down,
-     [](Hand& h) {
-         h.touch();
-         h.move(-45, 45);
-         h.lift();
+         h.move(-90, 1500);
      }},
     {"down after a minute", Effect::Down,
      [](Hand& h) {
@@ -296,19 +291,6 @@ constexpr Action Actions[] = {
          h.touch();
          h.move(50, 150);
          h.move(-140, 250);
-     }},
-    {"down, then all the way up", Effect::Down,
-     [](Hand& h) {
-         h.touch();
-         h.move(-90, 200);
-         h.move(200, 200);
-     }},
-    {"down, up and down again", Effect::Down,
-     [](Hand& h) {
-         h.touch(150);
-         h.move(-90, 150);
-         h.move(120, 200);
-         h.move(-150, 200);
      }},
     {"down, and stays for a minute", Effect::Down,
      [](Hand& h) {
@@ -409,7 +391,7 @@ void check(const Row& row, const Action& action)
     CHECK(hand.open == (row.after == Listening || row.after == Talking));
     CHECK(hand.talked ==
           (by_button ? row.from == From::HeldButton : row.effect == Effect::Up && row.from != From::NoApp));
-    CHECK(!hand.slider().holding() && !hand.slider().follows() && hand.slider().lift() == 0.0f);
+    CHECK(!hand.slider().holding() && !hand.slider().follows() && hand.shown() == 0.0f);
 
     // Whatever happened, the next slide works.
     hand.raw.blue  = false;
@@ -449,7 +431,7 @@ void it_starts_at_the_end_and_stops_with_the_finger()
         --hand.raw.y;
         hand.run(1);
     }
-    CHECK(way >= TalkSlide::TravelPx - TalkSlide::SnapPx);
+    CHECK(way == int(TalkSlide::TravelPx));
     CHECK(hand.phase() == Talking && hand.starts == 1 && hand.pulses == 1 && hand.open == OpensAtOnce);
     hand.run(2000);
     CHECK(hand.open);
@@ -482,9 +464,6 @@ void it_ends_after_three_minutes()
     hand.move(90, 200);
     hand.run(TalkSession::LimitMs + 100);
     CHECK(hand.phase() == LetGo && !hand.open && hand.ends == 1);
-    hand.move(-200, 300);
-    hand.move(150, 300);
-    CHECK(hand.phase() == LetGo && hand.starts == 1);
     hand.lift();
     hand.run(500);
     CHECK(hand.phase() == Off && hand.starts == 1 && hand.ends == 1);
@@ -503,6 +482,157 @@ void a_lost_contact_is_no_release()
         hand.run(1000);
         CHECK((hand.phase() == Talking) == (gap < ReleaseMs) && hand.starts == 1);
     }
+}
+
+/* ------------------------------- Taking back ------------------------------- */
+constexpr int Travel = TalkSlide::TravelPx;
+constexpr int Back   = TalkSlide::BackPx;
+
+struct Step {
+    int up;       // Pixels.
+    Phase phase;  // Afterwards.
+    int starts, ends, pulses;
+};
+
+void check_path(From from, std::initializer_list<Step> path, Phase after)
+{
+    Hand hand;
+    enter(hand, from);
+    hand.touch();
+    int number = 0;
+    for (const Step& step : path) {
+        hand.forget();
+        hand.move(step.up, 150);
+        hand.run(300);  // The tail is over.
+        if (hand.phase() != step.phase || hand.starts != step.starts || hand.ends != step.ends ||
+            hand.pulses != step.pulses) {
+            std::printf("from %d, step %d: phase %d, starts %d, ends %d, pulses %d\n", int(from), number,
+                        int(hand.phase()), hand.starts, hand.ends, hand.pulses);
+            std::exit(1);
+        }
+        ++number;
+    }
+    hand.lift();
+    hand.run(1000);
+    CHECK(hand.phase() == after);
+}
+
+void every_switch_can_be_taken_back()
+{
+    for (const From from : {From::Ready, From::Listening}) {
+        const bool listens = from == From::Listening;
+        const Phase before = listens ? Listening : Off;
+        const Phase other  = listens ? Off : Listening;
+        const Step up{Travel, Talking, 1, 0, 1};
+        const Step up_back{-Back, before, listens, !listens, 1};
+        const Step up_again{Back, Talking, 1, 0, 1};
+        const Step down{-Travel, other, !listens, listens, 1};
+        const Step down_back{Back, before, listens, !listens, 1};
+        const Step down_again{-Back, other, !listens, listens, 1};
+        check_path(from, {up}, Off);
+        check_path(from, {down}, other);
+        check_path(from, {up, up_back}, before);
+        check_path(from, {down, down_back}, before);
+        check_path(from, {up, up_back, up_again, up_back, up_again}, Off);
+        check_path(from, {down, down_back, down_again, down_back}, before);
+        // Less than it takes: nothing.
+        check_path(from, {up, {-Back + 6, Talking, 0, 0, 0}, {Back - 6, Talking, 0, 0, 0}}, Off);
+        check_path(from, {up, up_back, {10, before, 0, 0, 0}, {-10, before, 0, 0, 0}}, before);
+        // On to the other end.
+        Step across = down;
+        across.up   = -(2 * Travel - Back);
+        check_path(from, {up, up_back, across, down_back}, before);
+        across    = up;
+        across.up = 2 * Travel - Back;
+        check_path(from, {down, down_back, across, up_back}, before);
+    }
+}
+
+void one_slide_goes_from_end_to_end()
+{
+    for (const From from : {From::Ready, From::Listening}) {
+        for (const uint32_t ms : {60u, 150u, 400u}) {
+            Hand hand;
+            enter(hand, from);
+            const Phase down = hand.phase() == Listening ? Off : Listening;
+            hand.touch(300);
+            for (int i = 0; i < 3; ++i) {
+                hand.move(i ? 2 * Travel : Travel, ms);
+                hand.run(StepMs);
+                CHECK(hand.phase() == Talking);
+                hand.move(-2 * Travel, ms);
+                hand.run(StepMs);
+                CHECK(hand.phase() == down);
+            }
+        }
+    }
+}
+
+void back_to_listening_without_a_gap()
+{
+    Hand hand;
+    enter(hand, From::Listening);
+    const uint32_t before = hand.opened_ms;
+    const uint32_t from   = hand.raw.now;
+    hand.touch();
+    for (int i = 0; i < 5; ++i) {
+        hand.move(Travel, 150);
+        CHECK(hand.phase() == Talking);
+        hand.move(-Travel, 150);
+        CHECK(hand.phase() == Listening);
+    }
+    CHECK(hand.aligns == 1);
+    if (OpensAtOnce) CHECK(hand.opened_ms - before == hand.raw.now - from);
+}
+
+void trembling_at_the_edges_switches_once()
+{
+    for (const int side : {1, -1}) {
+        Hand hand;
+        hand.touch();
+        hand.move(side * (Travel + 1), 150);
+        for (int i = 0; i < 30; ++i) {
+            hand.move(-side * 8, 20);
+            hand.move(side * 8, 20);
+        }
+        CHECK(hand.events == 1);
+        hand.move(-side * (Back + 1), 60);
+        for (int i = 0; i < 30; ++i) {
+            hand.move(side * 8, 20);
+            hand.move(-side * 8, 20);
+        }
+        CHECK(hand.events == 2);
+    }
+}
+
+void nothing_to_take_back()
+{
+    // No app reads the microphone.
+    Hand hand;
+    enter(hand, From::NoApp);
+    hand.touch();
+    for (const int up : {Travel, -Travel, -Travel, Travel}) hand.move(up, 150);
+    CHECK(hand.phase() == Off && hand.signals() == 0);
+
+    // It stops while the slider is at the lower end.
+    Hand stops;
+    stops.touch();
+    stops.move(-Travel, 150);
+    CHECK(stops.phase() == Listening);
+    stops.listening = false;
+    stops.run(100);
+    stops.listening = true;
+    stops.move(Travel, 150);
+    CHECK(stops.phase() == Off && stops.starts == 1 && stops.ends == 1);
+
+    // After the limit, sliding back is as good as letting go.
+    Hand limit;
+    limit.touch();
+    limit.move(Travel, 150);
+    limit.run(TalkSession::LimitMs + 100);
+    CHECK(limit.phase() == LetGo);
+    limit.move(-Back, 100);
+    CHECK(limit.phase() == Off && limit.ends == 1);
 }
 
 /* ---------------------------- A finger that rests ---------------------------- */
@@ -525,7 +655,7 @@ void resting_changes_nothing()
             hand.run(i % 3 * 40);
             hand.raw.touch = true;
             hand.run(100);
-            CHECK(!hand.slider().hints() && std::fabs(hand.slider().lift()) < 0.2f);
+            CHECK(!hand.slider().hints() && std::fabs(hand.shown()) < 0.3f);
         }
         CHECK(hand.phase() == phase && hand.signals() == 0 && hand.events == 0);
         // Without lifting it, a slide works.
@@ -536,35 +666,16 @@ void resting_changes_nothing()
 
 void a_drift_never_adds_up()
 {
-    // From 380 px in 60 s to 380 px in 5 s, both ways.
-    for (const uint32_t ms : {60000u, 20000u, 8000u, 5000u}) {
+    // Up to 3 mm per second, both ways.
+    for (const uint32_t ms : {60000u, 20000u, 14000u}) {
         for (const int way : {380, -380}) {
             Hand hand;
             hand.touch(way > 0 ? 425 : 40);
             hand.move(way, ms);
             CHECK(hand.events == 0 && hand.phase() == Off);
+            hand.run(TalkSlide::StepMs);
             hand.move(way > 0 ? -90 : 90, 200);
             CHECK(hand.phase() == (way > 0 ? Listening : Talking));
-        }
-    }
-}
-
-void only_a_slide_in_time_counts()
-{
-    for (const int way : {80, -80}) {
-        for (const uint32_t ms : {30u, 100u, 300u, 700u}) {
-            Hand hand;
-            hand.touch();
-            hand.run(500);
-            hand.move(way, ms);
-            CHECK(hand.events == 1);
-        }
-        for (const uint32_t ms : {1200u, 2000u, 5000u}) {
-            Hand hand;
-            hand.touch();
-            hand.run(500);
-            hand.move(way, ms);
-            CHECK(hand.events == 0);
         }
     }
 }
@@ -623,16 +734,16 @@ void the_slider_follows_the_finger()
 {
     Hand hand;
     hand.touch();
-    const int steps[] = {20, 30, 20, -50, -60, -30, 80};
+    const int steps[] = {1, 1, 1, 17, 30, 20, -50, -60, -30, 80};
     int way           = 0;
     for (const int step : steps) {
         hand.move(step, 60);
         way += step;
-        // One to one, wherever it is. A finger that has just come may have moved the start by a few pixels.
-        CHECK(std::fabs(hand.slider().lift() * TalkSlide::TravelPx - way) <= 4.0f);
+        // One to one from the first pixel, wherever it is.
+        CHECK(std::fabs(hand.shown() * TalkSlide::TravelPx - way) < 0.01f);
     }
     hand.lift();
-    CHECK(hand.slider().lift() == 0.0f && !hand.slider().follows() && hand.events == 0);
+    CHECK(hand.shown() == 0.0f && !hand.slider().follows() && hand.events == 0);
 }
 
 void the_slider_never_jumps_under_a_finger()
@@ -641,11 +752,11 @@ void the_slider_never_jumps_under_a_finger()
     hand.touch();
     // Half up, and stays there: the slide has taken too long, so the slider goes back.
     hand.move(45, 150);
-    float last = hand.slider().lift();
+    float last = hand.shown();
     for (int i = 0; i < 400; ++i) {
         hand.run(StepMs);
-        CHECK(std::fabs(hand.slider().lift() - last) < 0.06f && hand.slider().lift() >= 0.0f);
-        last = hand.slider().lift();
+        CHECK(std::fabs(hand.shown() - last) < 0.06f && hand.shown() >= 0.0f);
+        last = hand.shown();
     }
     CHECK(last < 0.01f && hand.events == 0);
 }
@@ -682,7 +793,7 @@ void a_button_ends_a_slide_that_has_not_arrived()
         Hand hand;
         hand.touch();
         hand.move(60, 100);
-        CHECK(hand.slider().lift() > 0.6f);
+        CHECK(hand.shown() > 0.6f);
         hand.raw.yellow = true;
         hand.run(StepMs);
         CHECK(!hand.slider().follows());
@@ -821,10 +932,14 @@ int main()
     it_starts_at_the_end_and_stops_with_the_finger();
     the_sound_goes_on_from_listening();
     it_ends_after_three_minutes();
+    every_switch_can_be_taken_back();
+    one_slide_goes_from_end_to_end();
+    back_to_listening_without_a_gap();
+    trembling_at_the_edges_switches_once();
+    nothing_to_take_back();
     a_lost_contact_is_no_release();
     resting_changes_nothing();
     a_drift_never_adds_up();
-    only_a_slide_in_time_counts();
     nothing_starts_by_accident();
     a_touch_only_shows_hints();
     the_slider_follows_the_finger();

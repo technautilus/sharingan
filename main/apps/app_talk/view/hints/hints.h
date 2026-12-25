@@ -15,7 +15,8 @@ namespace talk {
 
 /**
  * @brief What a slide up or down does. The two lines come out of the ends of the slider when the screen is touched, and
- * fade a short time later. The one that the slider moves to stands out.
+ * fade a short time later. The one that the slider moves to stands out. While the finger holds push-to-talk, the lower
+ * one stays and says how to stop.
  */
 class Hints : public Component {
 public:
@@ -40,15 +41,20 @@ private:
 
     const DotSprites& _dots;
     SlideMotion _slide;
-    mcui::core::SpringState _arrows;  // 0..1, there is something to slide.
-    mcui::core::SpringState _shown;   // 0..1, the text.
-    Swap<Hint> _down;                 // What a slide down does.
-    Mode _mode  = Mode::Starting;
-    bool _done  = false;  // The slide has switched the mode, so its hint leaves quickly.
-    float _wave = 0.0f;   // Light that runs outwards along the arrows, in turns.
+    struct Side {
+        mcui::core::SpringState arrows;  // 0..1, there is something to slide to.
+        mcui::core::SpringState text;    // 0..1
+    };
+    Side _up;
+    Side _below;
+    Swap<Hint> _below_hint;  // What a slide down does.
+    Mode _mode = Mode::Starting;
+    bool _done = false;  // The slide has switched the mode, so its hint leaves quickly.
+    Hint _back;          // Of push-to-talk: it goes back to the mode before.
+    float _wave = 0.0f;  // Light that runs outwards along the arrows, in turns.
 
-    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int side, const Hint& hint,
-                  float opacity) const;
+    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction, const Side& side,
+                  const Hint& hint, float opacity) const;
 };
 
 }  // namespace talk

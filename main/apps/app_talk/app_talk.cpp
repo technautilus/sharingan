@@ -17,6 +17,7 @@ namespace {
 
 static_assert(talk::theme::PressMs == model::TalkInput::HoldMs);
 static_assert(talk::theme::TravelPx == model::TalkSlide::TravelPx);
+static_assert(talk::theme::BackPx == model::TalkSlide::BackPx);
 
 constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
@@ -112,6 +113,7 @@ void AppTalk::onRunning()
     } else {
         _mic->allowTalk();
     }
+    if (touch.num > 0) _finger_y = touch.y;
     updateScreen(_mic->status(), now);
     if (_leaving && (_ui->closed() || now - _leave_time >= LeaveMs)) close();
 }
@@ -150,6 +152,9 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
     }
     if (mode != _state.mode) _last_active = now;
 
+    // From the newest place of the finger, so that the slider is there in this very frame.
+    const float lift = std::clamp((status.middle - _finger_y) / model::TalkSlide::TravelPx, -1.0f, 1.0f);
+
     _state = {
         .mode       = mode,
         .leaving    = _leaving,
@@ -157,7 +162,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .listening  = status.listening,
         .blocked    = mode == Mode::Ready && status.blocked,
         .pressing   = status.pressing,
-        .slide      = {.hints = status.hints, .follows = status.follows, .lift = status.lift},
+        .slide      = {.hints = status.hints, .follows = status.follows, .lift = lift},
         .level      = level_to_unit(_mic->takeLevel()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,

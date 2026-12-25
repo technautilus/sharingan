@@ -12,7 +12,8 @@ namespace model {
 /**
  * @brief Decides when the microphone is open: push-to-talk during a hold, or hands-free from one tap to the next.
  *
- * It learns of a press only when TalkInput has decided what it is. Until then, everything stays as it was.
+ * It learns of a press or a slide only when that is decided. Until then, everything stays as it was. An Undo goes back
+ * to what was before the last tap or hold: to Listening without a gap, or to Off, as if that had been ended.
  *
  * Both begin with the start cue, which waits until the computer is reading the microphone. The microphone opens
  * together with it, so the computer hears it faintly; if the microphone is open already, it stays open. With OpenMs
@@ -45,7 +46,7 @@ public:
         bool start = false;  // Give the start cue now. The microphone opens OpenMs later.
         bool align = false;  // Realign the audio queue now. It holds nothing but silence.
         bool end   = false;  // Give the end cue now. The last call already closed the microphone.
-        bool pulse = false;  // The cue comes with a vibration.
+        bool pulse = false;  // Vibrate now.
     };
 
     // Call it every few milliseconds.
@@ -72,6 +73,9 @@ private:
     uint32_t _start_time   = 0;
     uint32_t _end_time     = 0;
     uint32_t _blocked_time = 0;
+
+    enum class Undo : uint8_t { Stop, Listen };
+    Undo _undo = Undo::Stop;  // What takes back the last tap or hold.
 
     void advance(const Input& input);
     void handle(TalkEvent event, uint32_t now);

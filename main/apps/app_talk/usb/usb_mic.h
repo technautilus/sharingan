@@ -26,8 +26,8 @@ public:
         // For the picture only.
         bool pressing                   = false;  // A button is pressed, and may still become a tap or a hold.
         bool hints                      = false;  // A finger came to the screen or slid a short time ago.
-        bool follows                    = false;  // It is there and moves the slider,
-        float lift                      = 0.0f;   // to here: 1 is the upper end, -1 the lower one.
+        bool follows                    = false;  // It is there and moves the slider.
+        float middle                    = 0.0f;   // The height where it has the slider in the middle, in pixels.
         model::TalkSession::Phase phase = model::TalkSession::Phase::Off;
     };
 

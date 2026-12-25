@@ -154,7 +154,21 @@ std::vector<Scenario> make_scenarios()
     add("rest-listening", {{0, HandsFree}, rest(800, HandsFree), rest(2800, HandsFree, false), {4000, HandsFree}},
         5600);
     add("slide-up",
-        {{0, Ready}, rest(800, Ready), slide(900, Ready, 0, 0.93f, 250), {1150, Talking}, {2600, Tail}, {2800, Ready}},
+        {{0, Ready},
+         rest(800, Ready),
+         slide(900, Ready, 0, 1.0f, 250),
+         rest(1150, Talking, false, 1.0f),
+         {2600, Tail},
+         {2800, Ready}},
+        4800);
+    add("slide-back",
+        {{0, HandsFree},
+         slide(800, HandsFree, 0, 1.0f, 250),
+         rest(1050, Talking, false, 1.0f),
+         slide(2000, Talking, 1.0f, 0.62f, 200, false),
+         slide(2200, HandsFree, 0.62f, -1.0f, 300),
+         rest(2500, Ready, false, -1.0f),
+         {3300, Ready}},
         4800);
     add("slide-up-slowly",
         {{0, Ready}, rest(800, Ready), slide(900, Ready, 0, 0.93f, 700), {1600, Talking}, {2600, Tail}, {2800, Ready}},

@@ -33,6 +33,7 @@ private:
     std::unique_ptr<talk::TalkUi, void (*)(talk::TalkUi*)> _ui{nullptr, nullptr};
     Hal::ButtonConfig _button_config;
     talk::State _state;
+    int _finger_y         = 0;
     bool _failed          = false;
     bool _leaving         = false;
     int _brightness       = 0;

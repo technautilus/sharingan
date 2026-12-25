@@ -15,8 +15,9 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
 5. Talk, with the screen or with a button.
 
    **On the screen**, slide the round figure. It rests in the middle, and your finger can start anywhere:
-   - **Slide up** to talk. It starts as soon as the figure reaches the top, and goes on for as long as the finger stays on the screen, wherever it moves. Lift the finger to stop.
+   - **Slide up** to talk. It starts as soon as the figure reaches the top. Lift the finger, or slide back, to stop.
    - **Slide down** to start or stop Listening, which keeps the microphone open without holding anything.
+   - **Slide back**, without lifting, to take back either of them: the watch returns to what it did before.
 
    **The yellow and the blue button** work the same:
    - **Hold** to talk, and let go when you are done.
@@ -24,9 +25,9 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
 
    Speak once the start sound and the pulse begin. Hold both buttons to leave.
 
-A touch alone changes nothing. It only shows for 2 seconds what a slide up or down does, so a finger may rest on the screen while you hold the watch, and slide from there without lifting. A slide is 80 pixels, about 8 mm, within about 0.8 seconds; a slower movement never adds up to one. Let go before the end, and the figure springs back. A quick flick down also counts; a flick up does not, because the finger has already gone. One touch switches only once: lift the finger before the next slide. While you talk, the screen may lose the finger for up to 0.1 seconds, so a light touch is enough.
+The figure moves exactly as far as the finger. The top and the bottom are 80 pixels away, about 8 mm, and going back by 30 pixels takes back what was reached there, so one finger can go from one end to the other and change its mind at any time. Let go in between, and the figure springs back. A touch alone changes nothing. It only shows for 2 seconds what a slide up or down does, so a finger may rest on the screen while you hold the watch, and slide from there: one that moves less than 25 pixels in 0.8 seconds counts as resting, and the figure goes back to its place. The distances are constants in `model/talk_slide.h`. While you talk, the screen may lose the finger for up to 0.1 seconds, so a light touch is enough.
 
-For a button, the watch first decides whether a press is a tap or a hold: let go within 0.2 seconds and it is a tap. After 0.2 seconds it is a hold, and push-to-talk begins without waiting for you to let go. No mode, sound, pulse or recording changes until a slide or a press is decided; only the picture answers at once. Push-to-talk also takes over from Listening, with the usual start sound and pulse, and the recording goes on without a gap. What started push-to-talk also ends it: a button does nothing while you talk with the screen, and the other way round. Pressing both buttons cancels.
+For a button, the watch first decides whether a press is a tap or a hold: let go within 0.2 seconds and it is a tap. After 0.2 seconds it is a hold, and push-to-talk begins without waiting for you to let go. No mode, sound, pulse or recording changes until a slide or a press is decided; only the picture answers at once. Push-to-talk also takes over from Listening, with the usual start sound and pulse, and the recording goes on without a gap. Sliding back to Listening keeps the recording going in the same way. What started push-to-talk also ends it: a button does nothing while you talk with the screen, and the other way round. Pressing both buttons cancels.
 
 When the microphone is closed, the watch sends digital silence, so apps that use the default input hear nothing while Talk is open. The start sound and the pulse mean that the computer is reading the microphone. The microphone opens at the moment they begin, so the computer hears them faintly. To keep them out of the recording, set `OpenMs` in `model/talk_session.h` to 165: the microphone then opens when both have died away. If no app is reading the microphone, nothing starts, there is no sound and no pulse, and the screen says why; if an app starts reading while you still hold, they come then.
 

@@ -49,7 +49,7 @@ private:
     static constexpr int Slots = 32;  // Dots in each ring.
     static_assert(Rings * Slots <= int(theme::VisualCommands));
     static constexpr int LookFields = sizeof(Look) / sizeof(float);
-    static constexpr int RingFields = LookFields + 3;
+    static constexpr int RingFields = LookFields + 2;
     static constexpr int SineSteps  = 256;
     static constexpr int TrackSteps = 128;
 
@@ -58,7 +58,6 @@ private:
         Look look;
         float kick   = 0.0f;
         float gather = 0.0f;
-        float lift   = 0.0f;
     };
 
     // Fast, in 256 steps. Good for light and size, too coarse for the angle of a whole ring.
