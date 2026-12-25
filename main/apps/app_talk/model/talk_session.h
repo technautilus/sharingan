@@ -16,7 +16,7 @@ namespace model {
  * to what was before the last tap or hold: to Listening without a gap, or to Off, as if that had been ended.
  *
  * Both begin with the start cue, which waits until the computer is reading the microphone. The microphone opens
- * together with it, so the computer hears it faintly; if the microphone is open already, it stays open. With OpenMs
+ * together with it, so the computer hears it too; if the microphone is open already, it stays open. With OpenMs
  * above 0 it opens only that much later, and closes for that time if it was open. The end cue comes when nothing is
  * sent any more.
  */

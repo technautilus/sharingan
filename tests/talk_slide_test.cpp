@@ -8,6 +8,7 @@
 //       main/apps/app_talk/model/talk_slide.cpp main/apps/app_talk/model/talk_session.cpp -o /tmp/talk_slide_test && \
 //       /tmp/talk_slide_test
 #include "talk_watch.h"
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
 #include <iterator>
@@ -680,6 +681,65 @@ void a_drift_never_adds_up()
     }
 }
 
+// Pixels until something happens, for a finger that already moves on the glass.
+int way_until_event(Hand& hand, int side, int speed)
+{
+    const int from   = hand.raw.y;
+    const int events = hand.events;
+    int way          = 0;
+    for (uint32_t ms = StepMs; hand.events == events && way < 200; ms += StepMs) {
+        way        = int(ms) * speed / 1000;
+        hand.raw.y = from - side * way;
+        hand.run(StepMs);
+    }
+    return way;
+}
+
+// However long the finger has rested, and at whatever moment it starts.
+void a_slide_counts_every_pixel_after_any_rest()
+{
+    int longest = 0;
+    int longer  = 0;
+    int slides  = 0;
+    // Exact after a still rest. A finger that has drifted or trembled has no exact start.
+    const auto check = [&](Hand& hand, int side, int speed, int wanted, int margin, uint32_t rest) {
+        const int way  = way_until_event(hand, side, speed);
+        const int tick = speed * int(StepMs) / 1000 + 1;
+        ++slides;
+        if (way >= wanted - margin && way <= wanted + tick + margin) return;
+        if (++longer == 1)
+            std::printf("rest %d ms, %d pixels per second: %d instead of %d\n", int(rest), speed, way, wanted);
+        longest = std::max(longest, way - wanted);
+    };
+    for (uint32_t rest = 0; rest <= 2000; rest += StepMs) {
+        for (const int speed : {40, 60, 120, 240, 360, 600, 1500}) {
+            for (const int side : {1, -1}) {
+                Hand still;
+                still.touch();
+                still.run(rest);
+                check(still, side, speed, Travel, 0, rest);
+                // The way back begins at the end, or beyond it.
+                still.move(side * 12, 40);
+                still.run(rest);
+                check(still, -side, speed, Back, 0, rest);
+                CHECK(still.events == 2);
+
+                if (speed < 120) continue;
+                for (const int drift : {12, -12}) {
+                    Hand drifts;
+                    drifts.touch();
+                    drifts.move(drift, 700);
+                    drifts.move(drift * int(rest) / 700, rest);
+                    CHECK(drifts.events == 0);
+                    check(drifts, side, speed, Travel, 8, rest);
+                }
+            }
+        }
+    }
+    if (longer) std::printf("%d of %d slides are wrong, by up to %d pixels\n", longer, slides, longest);
+    CHECK(longer == 0);
+}
+
 // Random movements that are too slow or too short, for a long time.
 void nothing_starts_by_accident()
 {
@@ -744,6 +804,21 @@ void the_slider_follows_the_finger()
     }
     hand.lift();
     CHECK(hand.shown() == 0.0f && !hand.slider().follows() && hand.events == 0);
+}
+
+void the_slider_follows_after_any_rest()
+{
+    for (uint32_t rest = 0; rest <= 2000; rest += StepMs) {
+        for (const int side : {1, -1}) {
+            Hand hand;
+            hand.touch();
+            hand.run(rest);
+            for (int way = 2; way <= Travel; way += 2) {
+                hand.move(side * 2, StepMs);
+                CHECK(std::fabs(hand.shown() * TalkSlide::TravelPx - side * way) < 0.01f);
+            }
+        }
+    }
 }
 
 void the_slider_never_jumps_under_a_finger()
@@ -940,9 +1015,11 @@ int main()
     a_lost_contact_is_no_release();
     resting_changes_nothing();
     a_drift_never_adds_up();
+    a_slide_counts_every_pixel_after_any_rest();
     nothing_starts_by_accident();
     a_touch_only_shows_hints();
     the_slider_follows_the_finger();
+    the_slider_follows_after_any_rest();
     the_slider_never_jumps_under_a_finger();
     the_buttons_work_with_a_finger_on_the_screen();
     a_button_ends_a_slide_that_has_not_arrived();

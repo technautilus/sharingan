@@ -15,6 +15,9 @@ constexpr float SlackMs         = 90.0f;  // How fast the picture gives it back:
 constexpr int JumpPx            = 80;     // Between two reports. No finger is that fast, so it is another one.
 constexpr int SamePlacePx       = 25;
 constexpr uint32_t SameFingerMs = 400;  // A resting finger that comes back this soon is not a new one.
+// Faster than any drift: this many pixels in so many traces, that is 0.1 s.
+constexpr int ClearPx     = 5;
+constexpr int ClearTraces = 5;
 
 }  // namespace
 
@@ -55,7 +58,11 @@ TalkEvent TalkSlide::follow(int x, int y, uint32_t dtMs, bool enabled)
     } else if (std::abs(x - _x) > JumpPx || std::abs(y - _y) > JumpPx) {
         // Another finger takes over the slider where it is.
         _middle += y - _y;
-        beginStep(y);
+        for (Trace& trace : _trace) {
+            trace.y += y - _y;
+            trace.highest += y - _y;
+            trace.lowest += y - _y;
+        }
     }
     _seen = _now;
     _x    = x;
@@ -73,14 +80,8 @@ TalkEvent TalkSlide::move(int y)
     // The slider stops at its ends, and turns back together with the finger.
     _middle = std::clamp(_middle, y - TravelPx, y + TravelPx);
 
-    if (std::fabs(float(y - _step_y)) >= StepPx) {
-        beginStep(y);
-    } else if (_now - _step >= StepMs) {
-        const float rest = _place == Place::Up ? TravelPx : _place == Place::Down ? -TravelPx : 0.0f;
-        _slack += _middle - (y + rest);
-        _middle = y + rest;
-        beginStep(y);
-    }
+    trace(y);
+    settle(y);
 
     const float up = _middle - y;
     if (_place != Place::Middle) {
@@ -125,13 +126,66 @@ void TalkSlide::begin(int y)
     _place  = Place::Middle;
     _middle = y;
     _slack  = 0.0f;
-    beginStep(y);
+    _slides = false;
+    _traces = 0;
+    trace(y);
 }
 
-void TalkSlide::beginStep(int y)
+void TalkSlide::trace(int y)
 {
-    _step_y = y;
-    _step   = _now;
+    if (_traces > 0 && _now - _trace[_traces - 1].ms < TraceMs) {
+        Trace& last  = _trace[_traces - 1];
+        last.highest = std::min(last.highest, y);
+        last.lowest  = std::max(last.lowest, y);
+        return;
+    }
+    // Keeps one that is StepMs old.
+    int old = 0;
+    while (old + 1 < _traces && _now - _trace[old + 1].ms >= StepMs) ++old;
+    if (old == 0 && _traces == int(_trace.size())) old = 1;
+    std::copy(_trace.begin() + old, _trace.begin() + _traces, _trace.begin());
+    _traces -= old;
+    _trace[_traces++] = {_now, y, y, y};
+}
+
+// Where the finger was 0.1 s ago.
+int TalkSlide::yBefore(int y) const
+{
+    return _traces > ClearTraces ? _trace[_traces - 1 - ClearTraces].y : _traces > 0 ? _trace[0].y : y;
+}
+
+// Where the finger was before it became faster than a drift. The slider stays exactly with the finger if that is hardly
+// another place, and if the finger never was faster, because then it slides slowly all the time.
+int TalkSlide::slideStart(int y) const
+{
+    for (int i = 0; i < _traces; ++i) {
+        const int later = i + ClearTraces < _traces ? _trace[i + ClearTraces].y : y;
+        if (std::abs(later - _trace[i].y) < ClearPx) continue;
+        return std::abs(_trace[i].y - _trace[0].y) < ClearPx ? _trace[0].y : _trace[i].y;
+    }
+    return _trace[0].y;
+}
+
+// Puts the slider back where it belongs while the finger rests, and leaves it alone while the finger slides.
+void TalkSlide::settle(int y)
+{
+    int highest = y;
+    int lowest  = y;
+    for (int i = 0; i < _traces; ++i) {
+        highest = std::min(highest, _trace[i].highest);
+        lowest  = std::max(lowest, _trace[i].lowest);
+    }
+    const bool slid = _slides;
+    _slides         = lowest - highest >= StepPx || (slid && std::abs(y - yBefore(y)) >= ClearPx);
+    if (_slides && slid) return;
+
+    float middle = _slides ? slideStart(y) : _trace[0].y;
+    // At an end, the way back counts from the furthest point, as during a slide.
+    if (_place == Place::Up) middle = highest + TravelPx;
+    if (_place == Place::Down) middle = lowest - TravelPx;
+    middle = std::clamp(middle, y - TravelPx, y + TravelPx);
+    _slack += _middle - middle;
+    _middle = middle;
 }
 
 void TalkSlide::showHints()

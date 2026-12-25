@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "talk_input.h"
+#include <array>
 #include <cstdint>
 
 namespace model {
@@ -17,8 +18,9 @@ namespace model {
  * back by BackPx. Letting go ends a hold with HoldEnd, and keeps what the lower end has switched.
  *
  * A finger may rest on the glass for as long as it likes, because that is how the watch is held. One that rests or only
- * drifts, by less than StepPx in StepMs, does nothing: the slider goes back to where it belongs, and a slide starts
- * from wherever the finger is then.
+ * drifts, by less than StepPx in StepMs, does nothing: the slider goes back to where it belongs. It belongs where the
+ * finger was StepMs ago, not where it is now, so that a slide which has just begun loses nothing. A slide counts from
+ * where it began, and the slider never goes back during one.
  *
  * A finger that is down at the start or at a reset must leave before it counts.
  */
@@ -83,19 +85,31 @@ private:
     int _x             = 0;     // Where it was then.
     int _y             = 0;
     Place _place       = Place::Middle;
-    float _middle      = 0.0f;  // Height at which the finger has the slider in the middle.
-    float _slack       = 0.0f;  // What the picture still has to give back after the slider was put in its place.
-    int _step_y        = 0;     // Where the current step began,
-    uint32_t _step     = 0;     // and when.
+    float _middle      = 0.0f;   // Height at which the finger has the slider in the middle.
+    float _slack       = 0.0f;   // What the picture still has to give back after the slider was put in its place.
+    bool _slides       = false;  // The finger has moved by StepPx in the last StepMs.
     bool _follows      = false;
     bool _hints        = false;
     uint32_t _hints_at = 0;
+
+    // Where the finger was in the last StepMs, the oldest first.
+    struct Trace {
+        uint32_t ms;
+        int y;
+        int highest, lowest;  // From then until the next one.
+    };
+    static constexpr uint32_t TraceMs = 20;
+    std::array<Trace, StepMs / TraceMs + 2> _trace{};
+    int _traces = 0;
 
     TalkEvent follow(int x, int y, uint32_t dtMs, bool enabled);
     TalkEvent move(int y);
     TalkEvent lose();
     void begin(int y);
-    void beginStep(int y);
+    void trace(int y);
+    int yBefore(int y) const;
+    int slideStart(int y) const;
+    void settle(int y);
     void showHints();
 };
 
