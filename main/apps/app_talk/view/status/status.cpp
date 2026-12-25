@@ -6,8 +6,6 @@
 #include "status.h"
 #include <TalkDetailFont.h>
 #include <TalkHeadingFont.h>
-#include <mooncake_ui/render/compositor.h>
-#include <mooncake_ui/render/software_rasterizer.h>
 #include <algorithm>
 #include <cmath>
 
@@ -88,16 +86,23 @@ constexpr int Detail2Drop = 25;
 constexpr int SecondRise  = 9;  // With two of them, everything moves up by this much more.
 
 constexpr float GatherDip = 0.09f;  // Of the icon, under a press that may become a tap or a hold.
-constexpr float IconScale = 1.3f;   // Of the drawing in distance_to_microphone().
-constexpr int StrikeReach = 34;     // The line runs from (-34, -34) to (34, 34) about the centre of the icon.
-constexpr int StrikeWidth = 6;
-constexpr int StrikeGap   = 17;     // Width of the dark line below it, which cuts the microphone.
-constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
-constexpr int WaveY       = -5;     // Centre of the sound waves, level with the cup of the microphone.
-constexpr int WaveRadius  = 43;
-constexpr int WaveStroke  = 6;
-constexpr int WaveInset   = 31;   // From the centre of the icon to the picture of a wave.
-constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
+// The microphone, in pixels. (0, 0) is the middle of its height. All lines are equally wide, and the cup runs around
+// the lower end of the capsule with the same distance everywhere.
+struct Drawing {
+    float line;  // Half the width of the lines.
+    float capsule_top, capsule_radius;
+    float cup_y, cup_radius;
+    float foot_y, foot;  // Half the length of the foot.
+    float wave_radius;   // The waves have the same centre as the cup.
+    int strike;          // The line runs from (-strike, -strike) to (strike, strike).
+    int gap;             // Width of the dark line below it, which cuts the microphone.
+};
+constexpr Drawing Icon{2.2f, -21.5f, 12.5f, -4.0f, 21.0f, 31.8f, 10.0f, 31.4f, 25, 12};
+constexpr float Fine = 1.5f;  // The pictures have this many pixels for one on the screen, to stay sharp when scaled.
+constexpr float LineFade   = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
+constexpr float WaveAngle  = 0.58f;  // Half the length of a wave, in radians.
+constexpr float WaveX      = Icon.wave_radius - 2.6f;  // The middle of its picture.
+constexpr float StrikeFull = 0.995f;                   // From here on, the line is part of the picture.
 
 // Distance from a point to the line segment a-b.
 float distance_to_segment(float x, float y, PointF a, PointF b)
@@ -108,19 +113,47 @@ float distance_to_segment(float x, float y, PointF a, PointF b)
     return std::hypot(x - a.x - t * dx, y - a.y - t * dy);
 }
 
-// Distance to the outline of the microphone, negative inside. (0, 0) is the centre of the icon.
+// Distance to the outline of the microphone, negative inside.
 float distance_to_microphone(float x, float y)
 {
-    constexpr float Stroke    = 2.5f;  // Half the line width.
-    constexpr float CupY      = -4.0f;
-    constexpr float CupRadius = 22.0f;
+    const float below   = y - Icon.cup_y;
+    const float capsule = distance_to_segment(x, y, {0.0f, Icon.capsule_top}, {0.0f, Icon.cup_y}) - Icon.capsule_radius;
+    const float cup     = below > 0.0f ? std::fabs(std::hypot(x, below) - Icon.cup_radius)
+                                       : std::hypot(std::fabs(x) - Icon.cup_radius, below);
+    const float stem    = distance_to_segment(x, y, {0.0f, Icon.cup_y + Icon.cup_radius}, {0.0f, Icon.foot_y});
+    const float foot    = distance_to_segment(x, y, {-Icon.foot, Icon.foot_y}, {Icon.foot, Icon.foot_y});
+    return std::min(capsule, std::min({cup, stem, foot}) - Icon.line);
+}
 
-    const float capsule = distance_to_segment(x, y, {0.0f, -22.0f}, {0.0f, -5.0f}) - 13.0f;
-    const float cup =
-        y > CupY ? std::fabs(std::hypot(x, y - CupY) - CupRadius) : std::hypot(std::fabs(x) - CupRadius, y - CupY);
-    const float stem = distance_to_segment(x, y, {0.0f, CupY + CupRadius}, {0.0f, 33.0f});
-    const float foot = distance_to_segment(x, y, {-11.0f, 33.0f}, {11.0f, 33.0f});
-    return std::min(capsule, std::min({cup, stem, foot}) - Stroke);
+// Distance to the middle of the line through the microphone.
+float distance_to_strike(float x, float y)
+{
+    constexpr float Reach = Icon.strike;
+    return distance_to_segment(x, y, {-Reach, -Reach}, {Reach, Reach});
+}
+
+// Distance to the outline of the right sound wave. (0, 0) is the centre of the cup.
+float distance_to_wave(float x, float y)
+{
+    y                    = std::fabs(y);
+    const float end_x    = Icon.wave_radius * std::cos(WaveAngle);
+    const float end_y    = Icon.wave_radius * std::sin(WaveAngle);
+    const bool beside    = y * end_x <= x * end_y;
+    const float distance = beside ? std::fabs(std::hypot(x, y) - Icon.wave_radius) : std::hypot(x - end_x, y - end_y);
+    return distance - Icon.line;
+}
+
+// Distance to what two shapes have in common, with its corners rounded.
+float distance_to_both(float a, float b)
+{
+    constexpr float Round = 0.8f * Icon.line;
+    return std::min(std::max(a, b), -Round) + std::hypot(std::max(a + Round, 0.0f), std::max(b + Round, 0.0f));
+}
+
+// How much of a pixel is inside an outline at this distance.
+float coverage(float distance)
+{
+    return std::clamp(0.5f - distance, 0.0f, 1.0f);
 }
 
 // Where the icon is and how large.
@@ -129,14 +162,16 @@ struct Shape {
     float width, height;
 };
 
-// Draws a picture of width x height, with its corner at (left, top) from the centre before scaling.
-void draw_mask(Canvas& canvas, uint32_t id, const uint8_t* mask, int width, int height, const Shape& shape, int left,
-               int top, Color color)
+// Draws a picture of width x height. Its middle is at (x, y) from the centre of the icon.
+void draw_mask(Canvas& canvas, uint32_t id, const uint8_t* mask, int width, int height, const Shape& shape, float x,
+               float y, Color color)
 {
-    canvas.AlphaMaskTransform(
-        id, SurfaceView::FromAlpha8(mask, width, height, width),
-        {.a = shape.width, .d = shape.height, .tx = shape.x + shape.width * left, .ty = shape.y + shape.height * top},
-        color);
+    canvas.AlphaMaskTransform(id, SurfaceView::FromAlpha8(mask, width, height, width),
+                              {.a  = shape.width / Fine,
+                               .d  = shape.height / Fine,
+                               .tx = shape.x + shape.width * (x - width / Fine / 2),
+                               .ty = shape.y + shape.height * (y - height / Fine / 2)},
+                              color);
 }
 
 // Uses id, and id + 1 for a long text: a command holds only 24 characters.
@@ -179,29 +214,27 @@ theme::Color Status::EasedColor::value() const
 }
 
 /* --------------------------------- Status --------------------------------- */
-Status::Status() : _icon(IconWidth * IconHeight)
+Status::Status() : _icon(IconWidth * IconHeight), _struck_icon(IconWidth * IconHeight)
 {
-    for (int y = 0; y < IconHeight; ++y) {
-        for (int x = 0; x < IconWidth; ++x) {
-            const float left         = (x + 0.5f - IconWidth / 2) / IconScale;
-            const float top          = (y + 0.5f - IconHeight / 2) / IconScale;
-            const float distance     = distance_to_microphone(left, top) * IconScale;
-            _icon[y * IconWidth + x] = uint8_t(std::clamp(0.5f - distance, 0.0f, 1.0f) * 255.0f + 0.5f);
+    // Calls draw with every pixel and its place from the middle of the picture.
+    const auto each_pixel = [](int width, int height, auto draw) {
+        for (int i = 0; i < width * height; ++i) {
+            draw(i, (i % width + 0.5f - width / 2) / Fine, (i / width + 0.5f - height / 2) / Fine);
         }
-    }
-
-    const auto draw_wave = [](Wave& wave, int center_x, int middle) {
-        DrawCmd command;
-        DisplayList list(&command, 1);
-        Canvas canvas(list, {0, 0, WaveWidth, WaveHeight});
-        canvas.Arc(1, {int16_t(center_x), WaveHeight / 2}, WaveRadius, WaveStroke, middle - WaveAngle,
-                   middle + WaveAngle, Color::FromHex(0xFFFFFF));
-        SoftwareRasterizer rasterizer;
-        RenderToSurface(rasterizer, Surface::FromAlpha8(wave.data(), WaveWidth, WaveHeight, WaveWidth), list,
-                        {0, 0, 0, 0});
     };
-    draw_wave(_left_wave, WaveInset + WaveWidth, 1800);
-    draw_wave(_right_wave, -WaveInset, 0);
+    const auto alpha = [](float part) { return uint8_t(part * 255.0f + 0.5f); };
+
+    each_pixel(IconWidth, IconHeight, [&](int i, float x, float y) {
+        const float icon   = distance_to_microphone(x, y);
+        const float strike = distance_to_strike(x, y);
+        const float rest   = distance_to_both(icon, Icon.gap / 2.0f - strike);
+        _icon[i]           = alpha(coverage(icon));
+        _struck_icon[i]    = alpha(coverage(std::min(rest, strike - Icon.line)));
+    });
+    each_pixel(WaveWidth, WaveHeight, [&](int i, float x, float y) {
+        _right_wave[i]                                      = alpha(coverage(distance_to_wave(x + WaveX, y)));
+        _left_wave[i + WaveWidth - 1 - 2 * (i % WaveWidth)] = _right_wave[i];
+    });
 }
 
 void Status::animateTo(const State& state)
@@ -274,32 +307,34 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     };
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 
-    draw_mask(canvas, theme::ids::Status, _icon.data(), IconWidth, IconHeight, shape, -IconWidth / 2, -IconHeight / 2,
-              color);
+    const bool struck = _strike.value >= StrikeFull;
+    draw_mask(canvas, theme::ids::Status, (struck ? _struck_icon : _icon).data(), IconWidth, IconHeight, shape, 0.0f,
+              0.0f, color);
 
     if (_waves.value > 0.0f) {
         const Color wave = theme::faded(color, _waves.value / LineFade);
         // The waves grow from their middle.
-        const float middle = shape.y + WaveY * shape.height;
-        const int reach    = std::lround(WaveHeight / 2 * shape.height * std::min(_waves.value, 1.0f)) + 1;
+        const float middle = shape.y + Icon.cup_y * shape.height;
+        const int reach    = std::lround(WaveHeight / Fine / 2 * shape.height * std::min(_waves.value, 1.0f)) + 1;
         canvas.SetClip({0, int16_t(std::lround(middle) - reach), theme::ScreenSize, int16_t(2 * reach)});
-        draw_mask(canvas, theme::ids::Status + 1, _right_wave.data(), WaveWidth, WaveHeight, shape, WaveInset,
-                  WaveY - WaveHeight / 2, wave);
-        draw_mask(canvas, theme::ids::Status + 2, _left_wave.data(), WaveWidth, WaveHeight, shape,
-                  -WaveInset - WaveWidth, WaveY - WaveHeight / 2, wave);
+        draw_mask(canvas, theme::ids::Status + 1, _right_wave.data(), WaveWidth, WaveHeight, shape, WaveX, Icon.cup_y,
+                  wave);
+        draw_mask(canvas, theme::ids::Status + 2, _left_wave.data(), WaveWidth, WaveHeight, shape, -WaveX, Icon.cup_y,
+                  wave);
         canvas.ResetClip();
     }
 
-    if (_strike.value <= 0.0f) return;
+    if (struck || _strike.value <= 0.0f) return;
     // Whole pixels along 45 degrees lie exactly on the line, so it grows without wobbling.
     const int x      = std::lround(shape.x);
     const int y      = std::lround(shape.y);
-    const int reach  = std::lround(StrikeReach * std::min(shape.width, shape.height));
+    const int reach  = std::lround(Icon.strike * std::min(shape.width, shape.height));
     const int length = std::lround(2 * reach * std::min(_strike.value, 1.0f));
     const Point from{int16_t(x - reach), int16_t(y - reach)};
     const Point to{int16_t(from.x + length), int16_t(from.y + length)};
-    canvas.Line(theme::ids::Status + 3, from, to, StrikeGap, theme::Background);
-    canvas.Line(theme::ids::Status + 4, from, to, StrikeWidth, theme::faded(color, _strike.value / LineFade));
+    canvas.Line(theme::ids::Status + 3, from, to, Icon.gap, theme::Background);
+    canvas.Line(theme::ids::Status + 4, from, to, std::lround(2 * Icon.line),
+                theme::faded(color, _strike.value / LineFade));
 }
 
 }  // namespace talk

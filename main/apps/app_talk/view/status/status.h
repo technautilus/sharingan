@@ -27,11 +27,11 @@ public:
     void draw(mcui::render::Canvas& canvas, const Frame& frame) override;
 
 private:
-    // Even, so that the middle of the mask can lie on a whole pixel.
-    static constexpr int IconWidth  = 70;
-    static constexpr int IconHeight = 102;
-    static constexpr int WaveWidth  = 16;
-    static constexpr int WaveHeight = 56;
+    // Even, so that the middle lies between two pixels.
+    static constexpr int IconWidth  = 88;
+    static constexpr int IconHeight = 108;
+    static constexpr int WaveWidth  = 18;
+    static constexpr int WaveHeight = 62;
     using Wave                      = std::array<uint8_t, WaveWidth * WaveHeight>;
 
     // A colour that eases, one spring for each channel, 0..1.
@@ -62,7 +62,8 @@ private:
     // Drawn once, because the visual moves around the icon and makes it repaint on every frame.
     // Apart from the rest, so that one block of fast memory need not be larger for it.
     std::vector<uint8_t> _icon;
-    Wave _left_wave{};  // The waves at rest.
+    std::vector<uint8_t> _struck_icon;  // With the whole line through it.
+    Wave _left_wave{};                  // The waves at rest.
     Wave _right_wave{};
     EasedColor _icon_color;
     Spring _strike;  // Length of the line through the icon, 0..1.

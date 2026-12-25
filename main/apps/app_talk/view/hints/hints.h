@@ -16,8 +16,9 @@ namespace talk {
 /**
  * @brief Says in whole sentences what the finger can do now, curved along the edge above and below the figure.
  *
- * The sentences are always there, a little dim, so that nobody has to try something to find them. A touch only makes
- * them brighter: no new text ever comes from it. While the finger slides, the one that it goes to stands out.
+ * As long as an app on the computer reads the microphone, the sentences are there, a little dim, so that nobody has to
+ * try something to find them. A touch only makes them brighter: no new text ever comes from it. While the finger
+ * slides, the one that it goes to stands out.
  */
 class Hints : public Component {
 public:

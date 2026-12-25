@@ -96,6 +96,17 @@ std::vector<Scenario> make_scenarios()
     add("open-to-not-connected", {{0, Starting, false}, {1500, NotConnected, false}}, 3500);
     add("plug-and-unplug", {{0, NotConnected, false}, {800, Muted, false}, {2300, NotConnected, false}}, 4300);
     add("app-starts-and-stops", {{0, Muted, false}, {800, Muted}, {2300, Muted, false}}, 4300);
+    {
+        // An app that closes the microphone and opens it again at once, and then stays, first gone, then there.
+        Scenario flap{"app-flapping", {{0, Muted}}, 6500};
+        for (uint32_t at = 1000; at < 2500; at += 300) {
+            flap.steps.push_back({at, Muted, false});
+            flap.steps.push_back({at + 150, Muted});
+        }
+        flap.steps.push_back({2500, Muted, false});
+        flap.steps.push_back({4500, Muted});
+        all.push_back(flap);
+    }
     add("hold", {{0, Muted}, {800, Talking}, {3300, Tail}, {3500, Muted}}, 5500);
     add("hold-silence", {{0, Muted}, {800, Talking}, {1800, Tail}, {2000, Muted}}, 4000, Voice::Silence);
     add("tap", {{0, Muted}, {800, HandsFree}, {3300, Muted}}, 5500);

@@ -20,8 +20,11 @@ TalkUi::TalkUi(IDisplayBackend& display, const std::array<Surface, 2>& strips)
     _rasterizer.SetVectorScratch({_vector_scratch.data(), _vector_scratch.size() * sizeof(float)});
 }
 
-FrameStats TalkUi::update(const State& state)
+FrameStats TalkUi::update(const State& now)
 {
+    State state     = now;
+    state.listening = _use.update(now);
+
     const bool changed = !_started || state.mode != _state.mode || state.leaving != _state.leaving ||
                          state.connected != _state.connected || state.listening != _state.listening ||
                          state.blocked != _state.blocked;

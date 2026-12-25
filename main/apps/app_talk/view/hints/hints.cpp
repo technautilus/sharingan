@@ -38,8 +38,9 @@ void Hints::animateTo(const State& state)
     static constexpr Hint Listen{talk_hint::SlideDownToListen, theme::HandsFree};
     static constexpr Hint Mute{talk_hint::SlideDownToMute, theme::Muted};
     static constexpr Hint Release{talk_hint::ReleaseToMute, theme::Muted};
-    const bool muted     = state.mode == Mode::Muted && !state.blocked;
-    const bool listening = state.mode == Mode::HandsFree;
+    // Without an app that reads the microphone, sliding starts nothing.
+    const bool muted     = state.mode == Mode::Muted && !state.blocked && state.listening;
+    const bool listening = state.mode == Mode::HandsFree && state.listening;
     _above.show(muted || listening ? Talk : Hint{});
     _below.show(muted ? Listen : listening ? Mute : state.mode == Mode::Talking ? Release : Hint{});
 }

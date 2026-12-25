@@ -7,6 +7,7 @@
 #include "body.h"
 #include "component.h"
 #include "mask_rasterizer.h"
+#include "steady_use.h"
 #include "theme.h"
 #include "hints/hints.h"
 #include "paint/painter.h"
@@ -31,7 +32,7 @@ public:
     TalkUi(mcui::render::IDisplayBackend& display, const std::array<mcui::render::Surface, 2>& strips);
 
     // Advances to state.now and paints what changed.
-    mcui::render::FrameStats update(const State& state);
+    mcui::render::FrameStats update(const State& now);
 
     // The brightness the panel should have now, 0..100.
     int brightness() const
@@ -58,6 +59,7 @@ private:
 
     Stage _stage;
     Body _body;
+    SteadyUse _use;
     Rim _rim;
     const DotSprites _dots;
     Visual _visual{_dots};
