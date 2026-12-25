@@ -5,14 +5,13 @@
  */
 #include "app_talk.h"
 #include <icon_talk.h>
-#include <hal/hal.h>
 #include <mooncake_log.h>
 #include <algorithm>
 #include <cmath>
 
 using namespace mooncake;
 using talk::Mode;
-using Phase = model::TalkControl::Phase;
+using Phase = model::TalkSession::Phase;
 
 namespace {
 
@@ -46,9 +45,9 @@ void AppTalk::onOpen()
 {
     mclog::tagInfo(getAppInfo().name, "on open");
 
-    _key_manager = std::make_unique<input::KeyManager>();
-    _ui          = std::make_unique<talk::TalkUi>(GetHAL().getMooncakeDisplay());
-    _mic         = std::make_unique<usb::UsbMic>();
+    _input = {};
+    _ui    = std::make_unique<talk::TalkUi>(GetHAL().getMooncakeDisplay());
+    _mic   = std::make_unique<usb::UsbMic>();
 
     // The usual click and vibration of a button press would be heard in the recording.
     _button_config = GetHAL().getButtonConfig();
@@ -67,11 +66,17 @@ void AppTalk::onOpen()
 
 void AppTalk::onRunning()
 {
+    // Keeps the button state fresh for the launcher.
     GetHAL().updateButtonStates();
-    const bool go_home = _key_manager->update(false) == input::KeyEvent::GoHome;
 
-    const auto now = GetHAL().millis();
-    if (go_home && !_leaving) {
+    const auto now   = GetHAL().millis();
+    const auto event = _input.update({
+        .now    = now,
+        .yellow = GetHAL().isButtonADown(),
+        .blue   = GetHAL().isButtonBDown(),
+        .touch  = GetHAL().getTouchPoint().num > 0,
+    });
+    if (event == model::TalkEvent::Leave && !_leaving) {
         _leaving    = true;
         _leave_time = now;
     }
@@ -90,7 +95,6 @@ void AppTalk::onClose()
 
     _mic.reset();
     _ui.reset();
-    _key_manager.reset();
     GetHAL().setButtonConfig(_button_config);
     setBrightness(_brightness);
 
@@ -100,9 +104,7 @@ void AppTalk::onClose()
 
 void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
 {
-    if (GetHAL().btnA.isPressed() || GetHAL().btnB.isPressed() || GetHAL().getTouchPoint().num > 0) {
-        _last_active = now;
-    }
+    if (_input.active()) _last_active = now;
     if (now - _last_frame < FrameMs) return;
     _last_frame = now;
 
@@ -115,6 +117,8 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         mode = Mode::LetGo;
     } else if (status.phase == Phase::Talking) {
         mode = Mode::Talking;
+    } else if (status.phase == Phase::HandsFree) {
+        mode = Mode::HandsFree;
     } else if (status.phase == Phase::Tail) {
         mode = Mode::Tail;
     }
@@ -125,7 +129,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .leaving    = _leaving,
         .connected  = status.connected,
         .listening  = status.listening,
-        .blocked    = GetHAL().btnA.isPressed() && status.connected && !status.listening,
+        .blocked    = mode == Mode::Ready && status.blocked,
         .level      = level_to_unit(_mic->level()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,

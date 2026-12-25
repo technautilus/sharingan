@@ -178,7 +178,8 @@ struct UsbMic::Session {
 
     std::atomic_bool allowed{false};
     std::atomic<uint32_t> allowed_until{0};
-    std::atomic<model::TalkControl::Phase> phase{model::TalkControl::Phase::Off};
+    std::atomic_bool blocked{false};
+    std::atomic<model::TalkSession::Phase> phase{model::TalkSession::Phase::Off};
     std::atomic_int level{0};
 
 private:
@@ -190,7 +191,8 @@ private:
     bool _stack_started   = false;
     usb_phy_handle_t _phy = nullptr;
 
-    model::TalkControl _control;
+    model::TalkInput _input;
+    model::TalkSession _talk;
     model::TalkGate _gate;
 
     template <Body body>
@@ -198,6 +200,7 @@ private:
     void usbTask();
     void micTask();
     bool updateTalk();
+    void alignQueue();
     void send(const int16_t* samples, std::size_t count);
 };
 
@@ -278,27 +281,44 @@ bool UsbMic::Session::isListening() const
 
 bool UsbMic::Session::updateTalk()
 {
-    const uint32_t now = GetHAL().millis();
-    const auto output  = _control.update({
-         .now       = now,
-         .button    = GetHAL().isButtonADown(),
-         .allowed   = allowed && static_cast<int32_t>(now - allowed_until) < 0,
-         .listening = isListening(),
+    const uint32_t now    = GetHAL().millis();
+    const bool is_allowed = allowed && static_cast<int32_t>(now - allowed_until) < 0;
+    if (!is_allowed) _input.reset();
+    const auto event  = _input.update({
+         .now    = now,
+         .yellow = GetHAL().isButtonADown(),
+         .blue   = GetHAL().isButtonBDown(),
+         .touch  = GetHAL().getTouchPoint().num > 0,
     });
-    if (output.cue) GetHAL().vibrate(model::TalkControl::CueMs, CueStrength);
-    phase = _control.phase();
+    const auto output = _talk.update({
+        .now       = now,
+        .event     = event,
+        .allowed   = is_allowed,
+        .listening = isListening(),
+    });
+    if (output.start) {
+        GetHAL().vibrate(model::TalkSession::CueMs, CueStrength);
+        alignQueue();
+    }
+    blocked = _talk.blocked();
+    phase   = _talk.phase();
     return output.open;
+}
+
+// Drops what is waiting and fills the queue to its target. Only silence is waiting when this is called.
+void UsbMic::Session::alignQueue()
+{
+    static constexpr std::array<int16_t, QueueSamples> silence = {};
+    tud_audio_clear_ep_in_ff();
+    tud_audio_n_set_ep_in_fifo_threshold(0, sizeof(silence));
+    tud_audio_write(silence.data(), sizeof(silence));
 }
 
 void UsbMic::Session::send(const int16_t* samples, std::size_t count)
 {
     if (!stream_open || tud_suspended()) return;
 
-    if (stream_restarted.exchange(false)) {
-        static constexpr std::array<int16_t, QueueSamples> silence = {};
-        tud_audio_n_set_ep_in_fifo_threshold(0, sizeof(silence));
-        tud_audio_write(silence.data(), sizeof(silence));
-    }
+    if (stream_restarted.exchange(false)) alignQueue();
     tud_audio_write(samples, count * sizeof(int16_t));
 }
 
@@ -331,6 +351,7 @@ UsbMic::Status UsbMic::status() const
     if (!_session) return status;
     status.connected = tud_mounted() && !tud_suspended();
     status.listening = _session->isListening();
+    status.blocked   = _session->blocked;
     status.phase     = _session->phase;
     return status;
 }

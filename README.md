@@ -10,21 +10,29 @@ The code is in `main/apps/app_sweep/`; the icon is `main/assets/images/icon_swee
 
 ## Talk
 
-Talk turns the watch into a wired USB microphone. The computer hears you only while you hold the yellow button. Nothing has to be installed on the Mac.
+Talk turns the watch into a wired USB microphone. It is a normal system microphone: every app on the computer can use it, several at once. The computer hears you only while you talk. Nothing has to be installed.
 
 1. Connect the watch to the Mac with a USB-C data cable and open **Talk** from the launcher (after Sweep).
 2. The first time, macOS asks whether to allow the accessory. Unlock the Mac and choose **Allow**.
 3. Check the microphone. macOS makes **StopWatch Mic** the default input by itself while Talk is open, and goes back to the previous one when you leave. If an app such as ChatGPT or the browser has its own microphone setting, choose **StopWatch Mic** there. To set it by hand, use **System Settings → Sound → Input**.
 4. Leave **System Settings → Sound → Output** on the Mac speakers. The watch has no USB sound output, so it never appears there.
-5. Hold the yellow button, wait for the short vibration, speak, and let go. Hold both buttons to leave.
+5. Talk. The yellow button, the blue button and the touch screen all work the same:
+   - **Hold** to talk, and let go when you are done.
+   - **Tap** to keep the microphone open without holding anything. Tap again to close it.
 
-The screen shows Not connected, Ready or Talking, with a level meter while you talk. "Mac is listening" means that an app is reading the microphone. The screen dims after 20 seconds and turns off after 2 minutes; pressing the yellow button wakes it and starts talking. The microphone switches off after 3 minutes of continuous holding, in case the button is stuck; let go and press again.
+   Speak after the short vibration. Hold both buttons to leave.
 
-When the button is not held, the watch sends digital silence, so every Mac app that uses the default input hears nothing while Talk is open. The vibration means that the Mac is reading the microphone and hears everything you say from then on, about 0.1 seconds after the press. The microphone opens when the motor has stopped, so the pulse itself is not heard. If no app is reading the microphone there is no vibration; if one starts while you hold the button, the vibration comes then. After you let go, the watch sends another 0.2 seconds so the last word is complete. Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up.
+The microphone opens on the press itself. If you let go within 0.4 seconds it stays open (Listening); after a longer hold it closes when you let go. The press that ends Listening only closes the microphone, even if you hold it. A new touch within 0.2 seconds of the last one is ignored, so a shaky finger does not switch twice; the buttons have no such pause.
+
+When the microphone is closed, the watch sends digital silence, so apps that use the default input hear nothing while Talk is open. The vibration means that the computer is reading the microphone and hears everything you say from then on, about 0.1 seconds after the press. The microphone opens when the motor has stopped, so the pulse itself is not heard. If no app is reading the microphone, nothing starts and there is no vibration, and the screen says why; if an app starts reading while you still hold, the vibration comes then. After you let go or tap to stop, the watch sends another 0.2 seconds so the last word is complete.
+
+Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, when you leave Talk, and when an alarm rings. Holding is limited to 3 minutes, in case a button is stuck; let go and press again.
+
+Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up.
 
 While Talk is open, the USB port is a microphone, so logs and flashing over USB are not available. Leaving Talk, or restarting the watch, brings the serial port back. If it does not come back, hold the power button for about 2 seconds until the green LED lights to enter download mode.
 
-The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit), `model/` the push-to-talk logic. The test for that logic runs on the computer; the command is at the top of `tests/talk_gate_test.cpp`.
+The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit), `model/` the buttons, touch and talk logic without any hardware, and `view/` the screen. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each.
 
 ## Set up, build and flash this version
 

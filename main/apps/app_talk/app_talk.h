@@ -4,15 +4,16 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "model/talk_input.h"
 #include "usb/usb_mic.h"
 #include "view/talk_ui.h"
-#include <apps/common/key_manager/key_manager.h>
+#include <hal/hal.h>
 #include <mooncake.h>
 #include <cstdint>
 #include <memory>
 
 /**
- * @brief Push-to-talk USB microphone: the computer hears the watch only while the yellow button is held.
+ * @brief Push-to-talk USB microphone: the computer hears the watch only while the owner talks.
  *
  */
 class AppTalk : public mooncake::AppAbility {
@@ -25,7 +26,7 @@ public:
     void onClose() override;
 
 private:
-    std::unique_ptr<input::KeyManager> _key_manager;
+    model::TalkInput _input;  // Only for leaving and for waking the screen; the audio task has its own.
     std::unique_ptr<usb::UsbMic> _mic;
     std::unique_ptr<talk::TalkUi> _ui;
     Hal::ButtonConfig _button_config;

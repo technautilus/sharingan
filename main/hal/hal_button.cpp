@@ -37,6 +37,11 @@ bool Hal::isButtonADown() const
     return !gpio_get_level(USER_BUTTONA_PIN);
 }
 
+bool Hal::isButtonBDown() const
+{
+    return !gpio_get_level(USER_BUTTONB_PIN);
+}
+
 void Hal::updateButtonStates()
 {
     btnA.setRawState(millis(), !gpio_get_level(USER_BUTTONA_PIN));

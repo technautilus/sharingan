@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../model/talk_control.h"
+#include "../model/talk_session.h"
 #include <cstdint>
 #include <memory>
 
@@ -17,16 +17,17 @@ void restoreSerialPort();
 /**
  * @brief Turns the USB port from the built-in serial port into a microphone named "StopWatch Mic", and back.
  *
- * Audio streams for as long as the computer asks for it. It is digital silence unless the yellow button is held.
- * The audio task reads the button and gives the cue vibration itself, so drawing on the screen can neither delay the
- * start nor cut the end. Samples only pass through short RAM buffers.
+ * Audio streams for as long as the computer asks for it. It is digital silence unless the owner is talking.
+ * The audio task reads the buttons and the touch screen and gives the cue vibration itself, so drawing on the screen
+ * can neither delay the start nor cut the end. Samples only pass through short RAM buffers.
  */
 class UsbMic {
 public:
     struct Status {
-        bool connected                  = false;  // The computer has configured the microphone and the bus is active.
-        bool listening                  = false;  // An app on the computer is reading the microphone.
-        model::TalkControl::Phase phase = model::TalkControl::Phase::Off;
+        bool connected = false;  // The computer has configured the microphone and the bus is active.
+        bool listening = false;  // An app on the computer is reading the microphone.
+        bool blocked   = false;  // A press just started nothing, because no app is reading the microphone.
+        model::TalkSession::Phase phase = model::TalkSession::Phase::Off;
     };
 
     UsbMic();
@@ -38,7 +39,7 @@ public:
     void stop();
 
     Status status() const;
-    // Lets the button open the microphone for a moment. Call it on every loop: if the caller stalls, for example
+    // Lets a press open the microphone, for a moment. Call it on every loop: if the caller stalls, for example
     // because an alarm is ringing on the screen, the microphone closes by itself.
     void allowTalk();
     void forbidTalk();
