@@ -27,6 +27,9 @@ private:
     // Even, so that the middle of the mask can lie on a whole pixel.
     static constexpr int IconWidth  = 52;
     static constexpr int IconHeight = 76;
+    static constexpr int WaveWidth  = 14;
+    static constexpr int WaveHeight = 48;
+    using Wave                      = std::array<uint8_t, WaveWidth * WaveHeight>;
 
     // A colour that eases, one spring for each channel, 0..1.
     class EasedColor {
@@ -54,6 +57,8 @@ private:
 
     // Drawn once, because the visual moves around the icon and makes it repaint on every frame.
     std::array<uint8_t, IconWidth * IconHeight> _icon;
+    Wave _left_wave{};  // The waves at rest.
+    Wave _right_wave{};
     EasedColor _icon_color;
     mcui::core::SpringState _strike;                               // Length of the line through the icon, 0..1.
     mcui::core::SpringState _waves;                                // Length of the sound waves beside the icon, 0..1.

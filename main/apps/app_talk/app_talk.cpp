@@ -15,7 +15,6 @@ using Phase = model::TalkSession::Phase;
 
 namespace {
 
-constexpr uint32_t FrameMs   = 16;
 constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
 constexpr float LevelMinDb   = -48.0f;
@@ -26,6 +25,17 @@ float level_to_unit(int level)
     if (level <= 0) return 0.0f;
     const float db = 20.0f * std::log10(level / 32768.0f);
     return std::clamp((db - LevelMinDb) / (LevelMaxDb - LevelMinDb), 0.0f, 1.0f);
+}
+
+// Drawing from PSRAM would be too slow for a smooth picture.
+template <typename T, typename... Args>
+std::unique_ptr<T, void (*)(T*)> make_in_fast_memory(Args&&... args)
+{
+    void* memory = heap_caps_malloc_prefer(sizeof(T), 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
+    return {new (memory) T(std::forward<Args>(args)...), [](T* object) {
+                object->~T();
+                heap_caps_free(object);
+            }};
 }
 
 }  // namespace
@@ -45,10 +55,6 @@ void AppTalk::onOpen()
 {
     mclog::tagInfo(getAppInfo().name, "on open");
 
-    _input = {};
-    _ui    = std::make_unique<talk::TalkUi>(GetHAL().getMooncakeDisplay());
-    _mic   = std::make_unique<usb::UsbMic>();
-
     // The usual click and vibration of a button press would be heard in the recording.
     _button_config = GetHAL().getButtonConfig();
     GetHAL().setButtonConfig({.sfxEnabled = false, .vibrateEnabled = false});
@@ -57,15 +63,26 @@ void AppTalk::onOpen()
     _shown_brightness = _brightness;
     _leaving          = false;
     _state            = {};
+    _input            = {};
+
+    _display = GetHAL().openDirectDisplay();
+    if (!_display) {
+        close();
+        return;
+    }
+    _ui  = make_in_fast_memory<talk::TalkUi>(*_display, _display->strips());
+    _mic = std::make_unique<usb::UsbMic>();
 
     _failed      = !_mic->start();
     _open_time   = GetHAL().millis();
     _last_active = _open_time;
-    _last_frame  = _open_time - FrameMs;
 }
 
 void AppTalk::onRunning()
 {
+    // One turn per refresh of the panel. Only drawing waits here: audio, buttons and touch have their own task.
+    _display->waitForRefresh();
+
     // Keeps the button state fresh for the launcher.
     GetHAL().updateButtonStates();
 
@@ -95,6 +112,7 @@ void AppTalk::onClose()
 
     _mic.reset();
     _ui.reset();
+    _display.reset();
     GetHAL().setButtonConfig(_button_config);
     setBrightness(_brightness);
 
@@ -105,8 +123,6 @@ void AppTalk::onClose()
 void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
 {
     if (_input.active()) _last_active = now;
-    if (now - _last_frame < FrameMs) return;
-    _last_frame = now;
 
     Mode mode = Mode::Ready;
     if (_failed) {

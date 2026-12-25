@@ -116,6 +116,12 @@ const Look& look_for(const State& state)
     return ReadyLook;
 }
 
+// std::lerp takes care of cases that do not occur here, and is slow.
+float mix(float from, float to, float part)
+{
+    return from + (to - from) * part;
+}
+
 float follow(float dtMs, float timeMs)
 {
     return 1.0f - std::exp(-dtMs / timeMs);
@@ -247,7 +253,7 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 
             // Hands-free: 0 at a head, 1 at the end of its tail. Dots keep the level that the head left there.
             float behind = Heads * (_orbit - angle) - 0.13f * ring;
-            behind -= std::floor(behind);
+            behind -= int(behind) - (behind < 0.0f);
             const float rise = std::max(0.0f, (behind - (1.0f - HeadRise)) / HeadRise);
             const float tail = std::max(rise, 1.0f - behind / (1.0f - HeadRise));
             const float old  = rise > 0.0f ? _level : levelBefore(behind * TailMs);
@@ -266,9 +272,9 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 
             const float slot_x = _sine[(slot * (SineSteps / Slots) + SineSteps / 4) % SineSteps];
             const float slot_y = _sine[slot * (SineSteps / Slots)];
-            const Color color  = clear_color(std::lerp(look.red, look.accentRed, accent),
-                                             std::lerp(look.green, look.accentGreen, accent),
-                                             std::lerp(look.blue, look.accentBlue, accent), look.vivid);
+            const Color color =
+                clear_color(mix(look.red, look.accentRed, accent), mix(look.green, look.accentGreen, accent),
+                            mix(look.blue, look.accentBlue, accent), look.vivid);
             _dots.draw(canvas, theme::ids::Visual + ring * Slots + slot,
                        cx + reach * (slot_x * turn_x - slot_y * turn_y),
                        cy + reach * (slot_x * turn_y + slot_y * turn_x), diameter * frame.scale,

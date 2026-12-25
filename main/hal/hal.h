@@ -105,6 +105,8 @@ namespace mcui::render {
 class IDisplayBackend;
 }
 
+class DirectDisplay;
+
 class Hal {
 public:
     void init();
@@ -133,6 +135,8 @@ public:
     void beginDisplayFrame();
     void presentDisplayFrame();
     mcui::render::IDisplayBackend& getMooncakeDisplay();
+    // For animation at full speed, see direct_display.h. Null if there is no memory.
+    std::unique_ptr<DirectDisplay> openDirectDisplay();
     void invalidateMooncakeFrame()
     {
         _mooncake_frame_overwritten = true;

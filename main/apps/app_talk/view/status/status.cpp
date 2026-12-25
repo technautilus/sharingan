@@ -7,6 +7,8 @@
 #include <TalkDetailFont.h>
 #include <TalkHeadingFont.h>
 #include <UiMontserrat16.h>
+#include <mooncake_ui/render/compositor.h>
+#include <mooncake_ui/render/software_rasterizer.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -104,7 +106,8 @@ constexpr int StrikeGap   = 13;     // Width of the dark line below it, which cu
 constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
 constexpr int WaveY       = -4;     // Centre of the sound waves, level with the cup of the microphone.
 constexpr int WaveRadius  = 37;
-constexpr int WaveWidth   = 5;
+constexpr int WaveStroke  = 5;
+constexpr int WaveInset   = 28;   // From the centre of the icon to the picture of a wave.
 constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
 
 // Distance from a point to the line segment a-b.
@@ -129,6 +132,13 @@ float distance_to_microphone(float x, float y)
     const float stem = distance_to_segment(x, y, {0.0f, CupY + CupRadius}, {0.0f, 33.0f});
     const float foot = distance_to_segment(x, y, {-11.0f, 33.0f}, {11.0f, 33.0f});
     return std::min(capsule, std::min({cup, stem, foot}) - Stroke);
+}
+
+void draw_waves(Canvas& canvas, uint32_t id, Point center, float scale, int angle, Color color)
+{
+    const int16_t radius = std::lround(WaveRadius * scale);
+    canvas.Arc(id, center, radius, WaveStroke, -angle, angle, color);
+    canvas.Arc(id + 1, center, radius, WaveStroke, 1800 - angle, 1800 + angle, color);
 }
 
 // Uses id, and id + 1 for a long text: a command holds only 24 characters.
@@ -179,6 +189,18 @@ Status::Status()
             _icon[y * IconWidth + x] = uint8_t(std::clamp(0.5f - distance, 0.0f, 1.0f) * 255.0f + 0.5f);
         }
     }
+
+    const auto draw_wave = [](Wave& wave, int center_x) {
+        std::array<DrawCmd, 2> commands;
+        DisplayList list(commands.data(), commands.size());
+        Canvas canvas(list, {0, 0, WaveWidth, WaveHeight});
+        draw_waves(canvas, 1, {int16_t(center_x), WaveHeight / 2}, 1.0f, WaveAngle, Color::FromHex(0xFFFFFF));
+        SoftwareRasterizer rasterizer;
+        RenderToSurface(rasterizer, Surface::FromAlpha8(wave.data(), WaveWidth, WaveHeight, WaveWidth), list,
+                        {0, 0, 0, 0});
+    };
+    draw_wave(_left_wave, WaveInset + WaveWidth);
+    draw_wave(_right_wave, -WaveInset);
 }
 
 void Status::animateTo(const State& state)
@@ -267,17 +289,30 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     const float scale = _push.value * frame.scale;
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 
-    canvas.AlphaMaskTransform(
-        theme::ids::Status, SurfaceView::FromAlpha8(_icon.data(), IconWidth, IconHeight, IconWidth),
-        {.a = scale, .d = scale, .tx = x - scale * (IconWidth / 2), .ty = y - scale * (IconHeight / 2)}, color);
+    if (scale == 1.0f) {
+        // The same pixels, many times faster. The icon is drawn again whenever dots move around it.
+        canvas.AlphaMask(theme::ids::Status, {int16_t(x - IconWidth / 2), int16_t(y - IconHeight / 2)}, _icon.data(),
+                         IconWidth, IconHeight, IconWidth, 8, color);
+    } else {
+        canvas.AlphaMaskTransform(
+            theme::ids::Status, SurfaceView::FromAlpha8(_icon.data(), IconWidth, IconHeight, IconWidth),
+            {.a = scale, .d = scale, .tx = x - scale * (IconWidth / 2), .ty = y - scale * (IconHeight / 2)}, color);
+    }
 
     const int angle = std::lround(WaveAngle * _waves.value);
     if (angle > 0) {
         const Point center{int16_t(x), int16_t(y + std::lround(WaveY * scale))};
-        const int16_t radius = std::lround(WaveRadius * scale);
-        const Color wave     = theme::faded(color, _waves.value / LineFade);
-        canvas.Arc(theme::ids::Status + 1, center, radius, WaveWidth, -angle, angle, wave);
-        canvas.Arc(theme::ids::Status + 2, center, radius, WaveWidth, 1800 - angle, 1800 + angle, wave);
+        const Color wave = theme::faded(color, _waves.value / LineFade);
+        if (scale == 1.0f && angle == WaveAngle) {
+            const auto draw_wave = [&](uint32_t id, const Wave& picture, int left) {
+                canvas.AlphaMask(id, {int16_t(center.x + left), int16_t(center.y - WaveHeight / 2)}, picture.data(),
+                                 WaveWidth, WaveHeight, WaveWidth, 8, wave);
+            };
+            draw_wave(theme::ids::Status + 1, _right_wave, WaveInset);
+            draw_wave(theme::ids::Status + 2, _left_wave, -WaveInset - WaveWidth);
+        } else {
+            draw_waves(canvas, theme::ids::Status + 1, center, scale, angle, wave);
+        }
     }
 
     if (_strike.value <= 0.0f) return;

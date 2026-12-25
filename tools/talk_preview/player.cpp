@@ -138,7 +138,7 @@ Screen reach_directly(const Scenario& scenario, uint32_t settled_ms)
     step.alarm = false;
     const Scenario direct{scenario.name, {step}, settled_ms + 1, scenario.voice};
     Display display(ScreenSize);
-    talk::TalkUi ui(display);
+    talk::TalkUi ui(display, display.strips());
     Script script(direct);
     while (script.next(false)) ui.update(script.state());
     return display.pixels();
@@ -190,7 +190,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
 {
     Result result{.scenario = &scenario};
     Display display(ScreenSize);
-    talk::TalkUi ui(display);
+    talk::TalkUi ui(display, display.strips());
     Script script(scenario);
     ShotTimer shot_timer(scenario);
     Repainter repainter;
@@ -306,7 +306,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
 void time_frames(Result& result)
 {
     Display display(ScreenSize);
-    talk::TalkUi ui(display);
+    talk::TalkUi ui(display, display.strips());
     Script script(*result.scenario);
     for (std::size_t i = 0; script.next(false) && i < result.costs.size();) {
         const double start = cpu_us();

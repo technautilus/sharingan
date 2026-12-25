@@ -7,21 +7,23 @@
 #include "component.h"
 #include "stage/stage.h"
 #include "status/status.h"
+#include "visual/dot_rasterizer.h"
 #include "visual/visual.h"
 #include "theme.h"
 #include <mooncake_ui/render/compositor.h>
-#include <mooncake_ui/render/software_rasterizer.h>
 #include <array>
 #include <vector>
 
 namespace talk {
 
 /**
- * @brief Owns the components and paints them as one picture.
+ * @brief Owns the components and paints them as one picture. Every frame reads most of this object, so keep it in fast
+ * memory.
  */
 class TalkUi {
 public:
-    explicit TalkUi(mcui::render::IDisplayBackend& display);
+    // Draws into the strips in turn. The display may still be sending one while the other is drawn.
+    TalkUi(mcui::render::IDisplayBackend& display, const std::array<mcui::render::Surface, 2>& strips);
 
     // Advances to state.now and paints what changed.
     mcui::render::FrameStats update(const State& state);
@@ -42,7 +44,6 @@ public:
     }
 
 private:
-    static constexpr int StripRows            = 16;
     static constexpr std::size_t CommandCount = theme::StageCommands + theme::VisualCommands + theme::StatusCommands;
     static constexpr std::size_t IndexSlots   = mcui::render::DisplayList::RecommendedIndexCapacity(CommandCount);
     using Commands                            = std::array<mcui::render::DrawCmd, CommandCount>;
@@ -56,14 +57,13 @@ private:
     bool _started = false;
 
     const mcui::render::DisplayCaps _caps;
-    std::vector<uint16_t> _strip;
     std::vector<float> _vector_scratch;
     Commands _commands{};
     Commands _previous{};
     Index _index{};
     Index _previous_index{};
     mcui::render::DisplayList _list;
-    mcui::render::SoftwareRasterizer _rasterizer;
+    DotRasterizer _rasterizer;
     mcui::render::Compositor _compositor;
 };
 

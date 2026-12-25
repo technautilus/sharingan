@@ -10,14 +10,14 @@ using namespace mcui::render;
 
 namespace talk {
 
-TalkUi::TalkUi(IDisplayBackend& display)
+TalkUi::TalkUi(IDisplayBackend& display, const std::array<Surface, 2>& strips)
     : _caps(display.Caps()),
-      _strip(_caps.width * StripRows),
       _vector_scratch(_caps.width + 256),
       _list(_commands.data(), _commands.size(), _index.data(), _index.size()),
       _compositor(display, _rasterizer,
                   {.mode                    = RenderMode::kPartialStrip,
-                   .primary_surface         = {_strip.data(), _caps.width, StripRows, _caps.width, _caps.format},
+                   .primary_surface         = strips[0],
+                   .secondary_surface       = strips[1],
                    .prev_cmd_storage        = _previous.data(),
                    .prev_cmd_capacity       = _previous.size(),
                    .clear_color             = theme::Background,

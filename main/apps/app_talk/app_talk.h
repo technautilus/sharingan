@@ -7,6 +7,7 @@
 #include "model/talk_input.h"
 #include "usb/usb_mic.h"
 #include "view/talk_ui.h"
+#include <hal/direct_display.h>
 #include <hal/hal.h>
 #include <mooncake.h>
 #include <cstdint>
@@ -28,7 +29,8 @@ public:
 private:
     model::TalkInput _input;  // Only for leaving and for waking the screen; the audio task has its own.
     std::unique_ptr<usb::UsbMic> _mic;
-    std::unique_ptr<talk::TalkUi> _ui;
+    std::unique_ptr<DirectDisplay> _display;
+    std::unique_ptr<talk::TalkUi, void (*)(talk::TalkUi*)> _ui{nullptr, nullptr};
     Hal::ButtonConfig _button_config;
     talk::State _state;
     bool _failed          = false;
@@ -38,7 +40,6 @@ private:
     uint32_t _open_time   = 0;
     uint32_t _leave_time  = 0;
     uint32_t _last_active = 0;
-    uint32_t _last_frame  = 0;
 
     void updateScreen(const usb::UsbMic::Status& status, uint32_t now);
     void setBrightness(int brightness);

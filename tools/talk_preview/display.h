@@ -7,6 +7,7 @@
 #include <mooncake_ui/render/display_backend.h>
 #include <mooncake_ui/render/software_rasterizer.h>
 #include <algorithm>
+#include <array>
 #include <vector>
 
 namespace preview {
@@ -19,10 +20,18 @@ class Display final : public mcui::render::IDisplayBackend {
 public:
     using Rect = mcui::render::Rect;
 
-    explicit Display(int16_t size) : _size(size), _pixels(std::size_t(size) * size)
+    explicit Display(int16_t size)
+        : _size(size), _pixels(std::size_t(size) * size), _strips(2 * StripRows * std::size_t(size))
     {
     }
 
+    std::array<mcui::render::Surface, 2> strips()
+    {
+        const auto surface = [this](int index) {
+            return mcui::render::Surface{_strips.data() + index * StripRows * _size, _size, StripRows, _size};
+        };
+        return {surface(0), surface(1)};
+    }
     mcui::render::DisplayCaps Caps() const override
     {
         return {.width = _size, .height = _size, .align_x = 2, .align_y = 2};
@@ -49,8 +58,11 @@ public:
     }
 
 private:
+    static constexpr int16_t StripRows = 16;
+
     const int16_t _size;
     std::vector<uint16_t> _pixels;
+    std::vector<uint16_t> _strips;
     Rect _box;
 };
 

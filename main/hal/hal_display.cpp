@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "hal.h"
+#include "direct_display.h"
 #include "mooncake_display.h"
 #include "boot_logo/boot_logo.h"
 #include "display_probe/display_probe.h"
@@ -160,6 +161,14 @@ public:
         }
     }
 
+    // Draw straight to the panel, or into the frame buffer again.
+    void bypassFrameBuffer(bool bypass)
+    {
+        waitDisplay();
+        auto fbPanel = _panel_instance.getPanelFb();
+        if (fbPanel) setPanel(bypass ? static_cast<lgfx::Panel_Device *>(&_panel_instance) : fbPanel);
+    }
+
     void setBrightness(uint8_t brightness)
     {
         _panel_instance.setBrightness(brightness);
@@ -275,6 +284,23 @@ void Hal::display_init()
 LGFX_Device &Hal::getDisplay()
 {
     return *_display;
+}
+
+std::unique_ptr<DirectDisplay> Hal::openDirectDisplay()
+{
+    // The panel reads its lines from the top once per refresh. The signal comes when it has read this many. The first
+    // strip is ready later than that, so drawing stays behind the reading, and far ahead of the next refresh.
+    constexpr uint16_t start_scanline   = 40;
+    constexpr uint16_t default_scanline = 0x1D2;
+
+    _display->bypassFrameBuffer(true);
+    _display->setTearScanline(start_scanline);
+    auto direct = std::make_unique<DirectDisplay>(*_display, cfg_pin_te, [] {
+        _display->setTearScanline(default_scanline);
+        _display->bypassFrameBuffer(false);
+    });
+    if (!direct->start()) direct.reset();
+    return direct;
 }
 
 void Hal::beginDisplayFrame()
