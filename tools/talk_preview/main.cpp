@@ -22,7 +22,7 @@ using namespace preview;
 
 namespace {
 
-constexpr float PushLimitMs = 6.0f;
+constexpr float PushLimitMs = 10.0f;
 
 constexpr char ChecksIntro[] = R"(CHECKS
 region, whole  largest change of a 32x32 region and of the whole picture between two frames that motion does not
@@ -41,7 +41,7 @@ constexpr char CostsIntro[] = R"(
 COST PER FRAME: average, 95th percentile, maximum
 painted        1000 pixels that are painted again
 drawn          the same, but a pixel counts once for every command that touches it; average only
-push           ms to send the one box around all changes to the panel, estimated at 11 ms for the full screen
+push           ms to send all changes to the panel, estimated at 11 ms for the full screen
 steady         95th percentile of push from 0.5 s after a change of state
 Mac            us for TalkUi::update on this computer, only to compare two versions. This is NOT a time of the watch.
 

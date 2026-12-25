@@ -136,7 +136,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
 {
     if (_controls.active()) _last_active = now;
 
-    Mode mode = Mode::Ready;
+    Mode mode = Mode::Muted;
     if (_failed) {
         mode = Mode::Failed;
     } else if (!status.connected) {
@@ -160,7 +160,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .leaving    = _leaving,
         .connected  = status.connected,
         .listening  = status.listening,
-        .blocked    = mode == Mode::Ready && status.blocked,
+        .blocked    = mode == Mode::Muted && status.blocked,
         .pressing   = status.pressing,
         .slide      = {.hints = status.hints, .follows = status.follows, .lift = lift},
         .level      = level_to_unit(_mic->takeLevel()),
@@ -170,7 +170,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .idleMs     = now - _last_active,
     };
 
-    GetHAL().refreshMooncakeFrameIfNeeded(_ui->compositor());
+    if (GetHAL().takeMooncakeFrameOverwritten()) _ui->invalidate();
     _ui->update(_state);
     setBrightness(_ui->brightness());
 }

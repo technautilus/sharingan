@@ -24,12 +24,13 @@ inline constexpr Color Text       = Color::FromHex(0xE8ECF0);
 inline constexpr Color Faint      = Color::FromHex(0x808890);
 inline constexpr Color Off        = Color::FromHex(0x1C2430);
 inline constexpr Color Idle       = Color::FromHex(0x5A6672);
-inline constexpr Color Ready      = Color::FromHex(0x20D080);
-inline constexpr Color Talk       = Color::FromHex(0xFF4050);
-inline constexpr Color TalkWarm   = Color::FromHex(0xFF8A3C);
-inline constexpr Color Warning    = Color::FromHex(0xFFB020);
+// Muted. Neutral, because colours mean that the computer hears something.
+inline constexpr Color Muted    = Color::FromHex(0xD6DCE2);
+inline constexpr Color Talk     = Color::FromHex(0xFF4050);
+inline constexpr Color TalkWarm = Color::FromHex(0xFF8A3C);
+inline constexpr Color Warning  = Color::FromHex(0xFFB020);
 
-// Listening. Far from both red and green, so that an open microphone is never missed.
+// Listening. Far from red and from the neutral one, so that an open microphone is never missed.
 inline constexpr Color HandsFree     = Color::FromHex(0x3AA0FF);
 inline constexpr Color HandsFreeDeep = Color::FromHex(0x8A6CFF);
 
@@ -55,26 +56,30 @@ inline constexpr uint32_t MaxStepMs  = 50;
 /* --------------------------------- Layout --------------------------------- */
 inline constexpr int ScreenSize   = 466;
 inline constexpr int CenterX      = 233;
-inline constexpr int VisualY      = 184;  // Centre of the visual and of the microphone icon at rest.
-inline constexpr int VisualRadius = 104;  // The visual stays inside this circle.
+inline constexpr int VisualY      = 205;  // Centre of the figure at rest: the microphone icon with its rings.
+inline constexpr int VisualRadius = 166;  // The rings stay inside this circle.
+inline constexpr int VisualTop    = 33;   // They also stay out of the light along the edge,
+inline constexpr int TextTop      = 372;  // and above the lines of text.
 inline constexpr int TravelPx     = 80;   // The icon moves this far up or down with the finger.
 inline constexpr int BackPx       = 30;   // Back from an end, this far takes back what it did.
-inline constexpr int TextTop      = 330;  // Texts lie below this, except the upper hint.
-inline constexpr int HeadingY     = 376;  // Vertical centres of the text lines.
-inline constexpr int DetailY      = 407;
-inline constexpr int BatteryY     = 436;
+inline constexpr int HeadingY     = 393;  // Vertical centres of the text lines.
+inline constexpr int DetailY      = 396;  // Below a heading that has made room for it.
+inline constexpr int BatteryY     = 429;
 
 // The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they are pressed together
 // where it goes, and never cross.
-inline constexpr std::array<float, 4> RingRadius{46.0f, 57.0f, 70.0f, 85.0f};
-inline constexpr std::array<float, 4> RingSlid{40.0f, 56.0f, 73.0f, 91.0f};    // Radius with the icon at an end.
-inline constexpr std::array<float, 4> RingTravel{80.0f, 72.0f, 63.0f, 53.0f};  // How far they move, in pixels.
+inline constexpr std::array<float, 4> RingRadius{77.0f, 99.0f, 121.0f, 143.0f};
+inline constexpr std::array<float, 4> RingRoom{69.0f, 79.0f, 89.0f, 99.0f};    // With hints around them.
+inline constexpr float RoomThrow = 8.0f;                                       // The voice moves them no farther then.
+inline constexpr std::array<float, 4> RingSlid{68.0f, 85.0f, 102.0f, 118.0f};  // With the icon at an end.
+inline constexpr std::array<float, 4> RingTravel{80.0f, 67.0f, 54.0f, 42.0f};  // How far they move, in pixels.
 static_assert(RingTravel[0] == TravelPx);
 
 // How far the outer ring reaches from its middle at rest, on the side that the slider goes to.
-constexpr float sliderReach(float lift)
+constexpr float sliderReach(float lift, float room)
 {
-    return RingRadius[3] + (RingSlid[3] + RingTravel[3] - RingRadius[3]) * lift;
+    const float still = RingRadius[3] + (RingRoom[3] - RingRadius[3]) * room;
+    return lift > 0.0f ? still + (RingSlid[3] + RingTravel[3] - still) * lift : still;
 }
 // The scale of a frame is about the centre of the screen.
 constexpr float placeY(float y, float scale)
@@ -90,9 +95,9 @@ inline constexpr uint32_t Visual = 100;
 inline constexpr uint32_t Hints  = 300;
 inline constexpr uint32_t Status = 400;
 }  // namespace ids
-inline constexpr std::size_t StageCommands  = 16;
-inline constexpr std::size_t VisualCommands = 128;
-inline constexpr std::size_t HintsCommands  = 24;
-inline constexpr std::size_t StatusCommands = 48;
+inline constexpr std::size_t StageCommands  = 1;
+inline constexpr std::size_t VisualCommands = 136;
+inline constexpr std::size_t HintsCommands  = 16;
+inline constexpr std::size_t StatusCommands = 16;
 
 }  // namespace talk::theme

@@ -13,7 +13,8 @@ namespace usb {
 /**
  * @brief Turns the USB port from the built-in serial port into a microphone named "StopWatch Mic", and back.
  *
- * Audio streams for as long as the computer asks for it. It is digital silence unless the owner is talking.
+ * Audio streams for as long as the computer asks for it. It is digital silence unless the owner is talking. Meanwhile
+ * the microphone is only measured for the picture, so that everybody sees that it works.
  * The audio task reads the buttons and the touch screen and gives the cues itself, a light pulse and a short sound, so
  * drawing on the screen can neither delay the start nor cut the end. Samples only pass through short RAM buffers.
  */
@@ -44,7 +45,7 @@ public:
     // microphone closes by itself.
     void allowTalk();
     void forbidTalk();
-    // Peak level of what has been sent since the last call, 0..32768.
+    // Peak level of what the microphone heard since the last call, sent or not, 0..32768. For the picture only.
     int takeLevel();
 
 private:

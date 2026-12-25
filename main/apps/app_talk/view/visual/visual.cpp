@@ -18,7 +18,7 @@ constexpr float FullTurn = 2.0f * std::numbers::pi_v<float>;
 
 using theme::RingRadius;
 // How far a loud voice throws each ring.
-constexpr std::array<float, 4> RingThrow{3.0f, 6.0f, 10.0f, 15.0f};
+constexpr std::array<float, 4> RingThrow{4.0f, 8.0f, 13.0f, 18.0f};
 
 constexpr float RingDelayMs  = 16.0f;    // Changes of state flood outwards.
 constexpr float VoiceDelayMs = 38.0f;    // The voice travels outwards, from ring to ring.
@@ -57,25 +57,26 @@ constexpr Look FailedLook = colored(Color::Lerp(theme::Idle, theme::Talk, 0.55f)
 constexpr Look AsleepLook =
     colored(Color::Lerp(theme::Off, theme::Idle, 0.75f), theme::Off,
             {.glow = 0.62f, .size = 0.28f, .spread = 0.62f, .breath = 0.34f, .spin = 0.004f, .flow = 0.13f});
-// Ready, but no app on the computer listens.
-constexpr Look QuietLook = colored(theme::Ready, theme::Ready,
-                                   {.vivid  = 0.72f,
-                                    .glow   = 0.32f,
-                                    .size   = 0.28f,
-                                    .spread = 0.8f,
+// Muted: calm and without colour, but the voice throws the rings about. So everybody sees that the microphone works.
+constexpr Look MutedLook = colored(theme::Muted, Color::FromHex(0xFFFFFF),
+                                   {.glow   = 0.34f,
+                                    .size   = 0.33f,
+                                    .spread = 0.90f,
+                                    .breath = 0.08f,
+                                    .swirl  = 0.18f,
+                                    .spin   = 0.016f,
+                                    .flow   = 0.30f,
+                                    .out    = 0.95f});
+// The same, but no app on the computer listens.
+constexpr Look QuietLook = colored(theme::Muted, theme::Muted,
+                                   {.glow   = 0.26f,
+                                    .size   = 0.29f,
+                                    .spread = 0.62f,
                                     .breath = 0.05f,
                                     .swirl  = 0.08f,
                                     .spin   = 0.010f,
-                                    .flow   = 0.12f});
-constexpr Look ReadyLook = colored(theme::Ready, theme::Ready,
-                                   {.vivid  = 0.72f,
-                                    .glow   = 0.40f,
-                                    .size   = 0.32f,
-                                    .spread = 0.95f,
-                                    .breath = 0.06f,
-                                    .swirl  = 0.22f,
-                                    .spin   = 0.016f,
-                                    .flow   = 0.16f});
+                                    .flow   = 0.20f,
+                                    .out    = 0.50f});
 // A press that started nothing: the figure pulls itself together for a moment.
 constexpr Look BlockedLook =
     colored(theme::Warning, theme::Warning,
@@ -84,14 +85,14 @@ constexpr Look TalkingLook   = colored(theme::Talk, theme::TalkWarm,
                                        {.vivid  = 0.72f,
                                         .glow   = 0.68f,
                                         .size   = 0.38f,
-                                        .spread = 1.12f,
+                                        .spread = 1.0f,
                                         .breath = 0.18f,
                                         .spin   = 0.03f,
                                         .flow   = 1.1f,
                                         .out    = 1.0f});
 constexpr Look HandsFreeLook = colored(
     theme::HandsFree, theme::HandsFreeDeep,
-    {.vivid = 0.55f, .glow = 0.42f, .size = 0.36f, .spread = 1.25f, .trail = 0.6f, .spin = -0.02f, .around = 1.0f});
+    {.vivid = 0.55f, .glow = 0.42f, .size = 0.36f, .spread = 1.0f, .trail = 0.6f, .spin = -0.02f, .around = 1.0f});
 constexpr Look TailLook =
     colored(theme::Talk, theme::Talk,
             {.vivid = 0.72f, .glow = 0.46f, .size = 0.31f, .spread = 1.0f, .spin = 0.02f, .flow = 0.5f});
@@ -107,8 +108,8 @@ const Look& look_for(const State& state)
             return FailedLook;
         case Mode::NotConnected:
             return AsleepLook;
-        case Mode::Ready:
-            return state.blocked ? BlockedLook : state.listening ? ReadyLook : QuietLook;
+        case Mode::Muted:
+            return state.blocked ? BlockedLook : state.listening ? MutedLook : QuietLook;
         case Mode::Talking:
             return TalkingLook;
         case Mode::HandsFree:
@@ -118,7 +119,7 @@ const Look& look_for(const State& state)
         case Mode::LetGo:
             return LetGoLook;
     }
-    return ReadyLook;
+    return MutedLook;
 }
 
 // std::lerp takes care of cases that do not occur here, and is slow.
@@ -157,6 +158,13 @@ Visual::Visual(const DotSprites& dots) : _dots(dots)
     static_assert(RingRadius.size() == Rings && RingThrow.size() == Rings);
     static_assert(TrackSteps * TrackMs > TailMs);
     for (int i = 0; i < SineSteps; ++i) _sine[i] = std::sin(FullTurn * i / SineSteps);
+    auto* place = _places.data();
+    for (const int slots : Slots) {
+        for (int slot = 0; slot < slots; ++slot) {
+            const float angle = FullTurn * slot / slots;
+            *place++          = {std::cos(angle), std::sin(angle)};
+        }
+    }
 }
 
 void Visual::animateTo(const State& state)
@@ -171,7 +179,7 @@ void Visual::animateTo(const State& state)
     };
     if (state.mode != _mode) {
         if (state.mode == Mode::Talking || state.mode == Mode::HandsFree) knock(KnockOpen);
-        const bool closed = _mode == Mode::HandsFree && state.mode == Mode::Ready;
+        const bool closed = _mode == Mode::HandsFree && state.mode == Mode::Muted;
         if (state.mode == Mode::Tail || closed) knock(KnockClose);
     } else if (state.blocked && !_blocked) {
         knock(KnockBlocked);
@@ -185,7 +193,6 @@ void Visual::update(const State& state, uint32_t dtMs)
     _springs.step(dtMs, *_motion);
     _kick.Step(dtMs, theme::PressSpring);
     _gather.update(state, dtMs);
-    _slide.update(state, dtMs);
 
     _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value()};
     const float flood = follow(dtMs, RingDelayMs);
@@ -235,22 +242,33 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 {
     const float cx   = theme::CenterX + frame.dx;
     const float lean = 0.022f * std::sin(_lean * FullTurn);
-    const float lift = _slide.value();  // The same for all rings: none may lag behind the finger.
+    const Pose& pose = frame.pose;
+    const float lift = pose.lift;  // The same for all rings: none may lag behind the finger.
+    // The rings swell a little less than the icon.
+    const float wide = mix(1.0f, pose.width, 0.8f);
+    const float high = mix(1.0f, pose.height, 0.8f);
 
+    int dot = 0;
     for (int ring = 0; ring < Rings; ++ring) {
+        const int slots                  = Slots[ring];
         const auto& [look, kick, gather] = _rings[ring];
         const float cy     = theme::placeY(theme::VisualY - theme::RingTravel[ring] * lift, frame.scale) + frame.dy;
-        const float turn   = _spin + (0.5f / Slots + lean) * ring;
+        const float turn   = _spin + (0.5f / slots + lean) * ring;
         const float turn_x = std::cos(turn * FullTurn);
         const float turn_y = std::sin(turn * FullTurn);
         const float breath = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
         const float still  = RingRadius[0] * (1.0f - GatherIn * gather) +
                             (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
-        const float radius = mix(still, theme::RingSlid[ring], std::min(std::fabs(lift), 1.0f));
-        const float voice  = look.out * levelBefore(VoiceDelayMs * ring);
+        const float open   = mix(still, std::min(still, theme::RingRoom[ring]), pose.room);
+        const float radius = mix(open, theme::RingSlid[ring], std::min(std::fabs(lift), 1.0f));
+        const float middle = theme::VisualY - theme::RingTravel[ring] * lift;
+        const float limit  = std::min({mix(theme::VisualRadius, radius + theme::RoomThrow, pose.room),
+                                       middle - theme::VisualTop, theme::TextTop - middle}) -
+                            1.0f;
+        const float voice = look.out * levelBefore(VoiceDelayMs * ring);
 
-        for (int slot = 0; slot < Slots; ++slot) {
-            const float angle = turn + float(slot) / Slots;
+        for (int slot = 0; slot < slots; ++slot, ++dot) {
+            const float angle = turn + float(slot) / slots;
 
             // Talking: petals wander around, so that the figure is not a plain circle.
             const float petal =
@@ -270,22 +288,22 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
             const float accent     = std::clamp(look.out * energy + look.around * (1.0f - tail), 0.0f, 1.0f);
 
             const float distance = radius + RingThrow[ring] * (energy + 0.3f * breath);
-            const float room     = distance * FullTurn / Slots;
-            const float slot_x   = _sine[(slot * (SineSteps / Slots) + SineSteps / 4) % SineSteps];
-            const float slot_y   = _sine[slot * (SineSteps / Slots)];
-            const float x        = slot_x * turn_x - slot_y * turn_y;
-            const float y        = slot_x * turn_y + slot_y * turn_x;
+            const float room     = distance * FullTurn / slots;
+            const auto& place    = _places[dot];
+            const float x        = place.x * turn_x - place.y * turn_y;
+            const float y        = place.x * turn_y + place.y * turn_x;
             const float squeeze  = 1.0f - SlideSqueeze * std::max(0.0f, -y * lift);
             const float diameter =
                 std::clamp(room * (look.size * (0.7f + 0.5f * brightness) + 0.30f * energy) * squeeze,
                            DotSprites::MinDiameter, DotSprites::MaxDiameter);
-            const float reach = std::min(distance, theme::VisualRadius - 1.0f - diameter / 2) * frame.scale;
+            const float reach_x = std::min(distance * wide, limit - diameter / 2) * frame.scale;
+            const float reach_y = std::min(distance * high, limit - diameter / 2) * frame.scale;
 
             const Color color =
                 clear_color(mix(look.red, look.accentRed, accent), mix(look.green, look.accentGreen, accent),
                             mix(look.blue, look.accentBlue, accent), look.vivid);
-            _dots.draw(canvas, theme::ids::Visual + ring * Slots + slot, cx + reach * x, cy + reach * y,
-                       diameter * frame.scale, theme::faded(color, brightness * frame.opacity));
+            _dots.draw(canvas, theme::ids::Visual + dot, cx + reach_x * x, cy + reach_y * y, diameter * frame.scale,
+                       theme::faded(color, brightness * frame.opacity));
         }
     }
 }

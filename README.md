@@ -16,12 +16,12 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
 
    **On the screen**, slide the round figure. It rests in the middle, and your finger can start anywhere:
    - **Slide up** to talk. It starts as soon as the figure reaches the top. Lift the finger, or slide back, to stop.
-   - **Slide down** to start or stop Listening, which keeps the microphone open without holding anything.
+   - **Slide down** to start Listening, which keeps the microphone open without holding anything, or to mute it again.
    - **Slide back**, without lifting, to take back either of them: the watch returns to what it did before.
 
    **The yellow and the blue button** work the same:
    - **Hold** to talk, and let go when you are done.
-   - **Tap** to start or stop Listening.
+   - **Tap** to start Listening, or to mute it again.
 
    Speak once the start sound and the pulse begin. Hold both buttons to leave.
 
@@ -33,6 +33,8 @@ When the microphone is closed, the watch sends digital silence, so apps that use
 
 When you let go, the watch sends another 0.2 seconds so the last word is complete, and then plays the end sound. A tap or slide that ends Listening closes the microphone at once, and you hear the end sound and feel a second pulse. The sounds come from the speaker of the watch and follow its volume in **Settings → Volume**; at volume 0 only the pulses remain.
 
+While **Muted**, the computer gets digital silence. The microphone still works, and the rings on the screen move with your voice to show it, but the watch only measures how loud it is: no sample leaves it, and nothing is stored. The light around the edge of the screen shines only while the computer gets sound: blue while listening, red while you talk.
+
 Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, and when you leave Talk. Holding is limited to 3 minutes, in case a button is stuck; let go and start again.
 
 Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up. The picture follows the level of what is sent, so it only moves with your voice while the computer hears you.
@@ -41,7 +43,7 @@ While Talk is open, the USB port is a microphone, so logs and flashing over USB 
 
 The code is in `main/apps/app_talk/`: `usb/` holds the microphone (USB Audio Class 1, 48 kHz mono 16-bit), `scripts/` its files on the drive, `model/` the logic without any hardware (`talk_input` the buttons, `talk_slide` the screen, `talk_controls.h` both together, `talk_session` when the microphone is open), `audio/` the start and end sounds, and `view/` the screen. The sounds are calculated, not recorded: `audio/cue_sound.h` holds three pairs, and `Chosen` selects one. `tools/talk_cues/render_cues.cpp` writes them as WAV files on the computer. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
 
-The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout), `view/press_gather.h` (the answer to a press), `view/slide_motion.h` (where the slider is) and four parts: `visual/` (the rings of dots), `hints/` (what a slide does), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The launcher and Settings draw as before.
+The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout), `view/press_gather.h` (the answer to a press), `view/slide_motion.h` (where the slider is), `view/body.h` (how the figure breathes and swells), `view/paint/` (paints only what changed) and five parts: `rim/` (the light around the edge), `visual/` (the rings of dots), `hints/` (what a slide does), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The launcher and Settings draw as before.
 
 ## Monitor
 

@@ -26,7 +26,7 @@ public:
 
     void update(const State& state, uint32_t dtMs)
     {
-        const bool slides = state.mode == Mode::Ready || state.mode == Mode::HandsFree || state.mode == Mode::Tail ||
+        const bool slides = state.mode == Mode::Muted || state.mode == Mode::HandsFree || state.mode == Mode::Tail ||
                             state.mode == Mode::Talking || state.mode == Mode::LetGo;
         const bool follows = state.slide.follows && slides && !state.leaving;
         const float target = follows ? state.slide.lift : state.mode == Mode::Talking ? 1.0f : 0.0f;

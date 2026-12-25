@@ -40,7 +40,7 @@ public:
         _mode  = state.mode;
         _carry = state.mode == Mode::Talking ? _carry - std::min(_carry, dtMs) : 0;
 
-        const bool resting = state.mode == Mode::Ready || state.mode == Mode::Tail;
+        const bool resting = state.mode == Mode::Muted || state.mode == Mode::Tail;
         const float share  = resting ? 1.0f : state.mode == Mode::HandsFree ? _listening : 0.0f;
         const bool pressed = state.pressing && !state.leaving && share > 0.0f;
         const bool touched = state.slide.hints && state.slide.follows && !state.leaving;

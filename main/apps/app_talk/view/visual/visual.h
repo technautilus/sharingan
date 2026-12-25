@@ -6,7 +6,6 @@
 #pragma once
 #include "../component.h"
 #include "../press_gather.h"
-#include "../slide_motion.h"
 #include "../theme.h"
 #include "dot_sprites.h"
 #include "spring_bank.h"
@@ -46,8 +45,9 @@ public:
 
 private:
     static constexpr int Rings = 4;
-    static constexpr int Slots = 32;  // Dots in each ring.
-    static_assert(Rings * Slots <= int(theme::VisualCommands));
+    static constexpr std::array<int, Rings> Slots{28, 32, 36, 40};  // Dots in each ring.
+    static constexpr int Dots = Slots[0] + Slots[1] + Slots[2] + Slots[3];
+    static_assert(Dots <= int(theme::VisualCommands));
     static constexpr int LookFields = sizeof(Look) / sizeof(float);
     static constexpr int RingFields = LookFields + 2;
     static constexpr int SineSteps  = 256;
@@ -70,6 +70,7 @@ private:
 
     const DotSprites& _dots;
     std::array<float, SineSteps> _sine;
+    std::array<mcui::render::PointF, Dots> _places;  // Of each dot in its ring, before the ring turns.
 
     SpringBank<LookFields> _springs;
     const mcui::core::SpringConfig* _motion = &theme::StateSpring;
@@ -77,7 +78,6 @@ private:
     bool _blocked                           = false;
     mcui::core::SpringState _kick;  // The knock of the button: rests at 0.
     PressGather _gather{0.5f};
-    SlideMotion _slide;
     std::array<Ring, Rings> _rings;
 
     // The voice level of the last seconds, newest first from _track_head.

@@ -12,7 +12,7 @@ enum class Mode : uint8_t {
     Starting,      // The USB microphone is being set up.
     Failed,        // It could not be set up. The only way on is to leave.
     NotConnected,  // No computer.
-    Ready,         // The microphone is closed; the computer hears silence.
+    Muted,         // The microphone works and moves the picture, but the computer gets silence.
     Talking,       // Push-to-talk, held. Begins when a press has become a hold.
     HandsFree,     // Shown as "Listening": from one tap to the next.
     Tail,          // Push-to-talk ends: the last 0.2 s are still being sent.
@@ -39,7 +39,7 @@ struct State {
     bool blocked   = false;  // A press just started nothing: no app reads the microphone. Lasts a moment.
     bool pressing  = false;  // A button is pressed, and may still become a tap or a hold. For the picture only.
     Slide slide;
-    float level     = 0.0f;  // Voice level, 0..1, linear in decibels. Raw: smooth it where it is used.
+    float level     = 0.0f;  // What the microphone hears, also while muted: 0..1, linear in decibels. Not smoothed.
     int battery     = 0;     // Percent.
     int brightness  = 100;   // The owner's brightness setting, 0..100.
     uint32_t now    = 0;     // Milliseconds.

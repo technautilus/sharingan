@@ -13,19 +13,11 @@ namespace talk {
 TalkUi::TalkUi(IDisplayBackend& display, const std::array<Surface, 2>& strips)
     : _caps(display.Caps()),
       _vector_scratch(_caps.width + 256),
-      _list(_commands.data(), _commands.size(), _index.data(), _index.size()),
-      _compositor(display, _rasterizer,
-                  {.mode                    = RenderMode::kPartialStrip,
-                   .primary_surface         = strips[0],
-                   .secondary_surface       = strips[1],
-                   .prev_cmd_storage        = _previous.data(),
-                   .prev_cmd_capacity       = _previous.size(),
-                   .clear_color             = theme::Background,
-                   .prev_cmd_index_slots    = _previous_index.data(),
-                   .prev_cmd_index_capacity = _previous_index.size()})
+      _lists{DisplayList(_commands.data(), _commands.size(), _index.data(), _index.size()),
+             DisplayList(_previous.data(), _previous.size(), _previous_index.data(), _previous_index.size())},
+      _painter(display, strips, _rasterizer)
 {
     _rasterizer.SetVectorScratch({_vector_scratch.data(), _vector_scratch.size() * sizeof(float)});
-    _compositor.InvalidateAll();
 }
 
 FrameStats TalkUi::update(const State& state)
@@ -41,15 +33,26 @@ FrameStats TalkUi::update(const State& state)
         if (changed) component->animateTo(state);
         component->update(state, dt);
     }
+    _body.update(state, dt);
+    Frame frame = _stage.frame();
+    frame.pose  = _body.pose();
+    _rim.update(state, frame.pose, frame.opacity, dt);
 
     // Nothing can be seen while the panel is off.
     if (_stage.brightness() == 0) return {.status = RenderStatus::kIdle};
 
-    _list.Clear();
-    Canvas canvas(_list, {0, 0, _caps.width, _caps.height});
-    const Frame frame = _stage.frame();
+    const DisplayList& before = _lists[_current];
+    _current                  = 1 - _current;
+    DisplayList& list         = _lists[_current];
+    list.Clear();
+    Canvas canvas(list, {0, 0, _caps.width, _caps.height});
     for (auto* component : _components) component->draw(canvas, frame);
-    return _compositor.RenderFrame(_list);
+    return _painter.paint(before, list, _rim);
+}
+
+void TalkUi::redraw(const Surface& target, bool rim)
+{
+    Painter::drawArea(_rasterizer, _lists[_current], rim ? &_rim : nullptr, target, {0, 0, _caps.width, _caps.height});
 }
 
 }  // namespace talk

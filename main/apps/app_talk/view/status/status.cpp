@@ -32,17 +32,16 @@ struct Look {
 
 constexpr Look Starting{.heading = "Starting", .icon = theme::Idle};
 constexpr Look Failed{.heading = "Mic failed",
-                      .detail  = "Hold both buttons to leave,",
-                      .detail2 = "then open Talk again",
+                      .detail  = "Hold both buttons",
+                      .detail2 = "and open it again",
                       .icon    = theme::Warning,
                       .text    = theme::Warning,
                       .strike  = true};
 constexpr Look NotConnected{.heading = "Not connected", .detail = "Plug into a computer", .icon = theme::Idle};
-constexpr Look Ready{.heading = "Ready", .icon = theme::Ready};
-constexpr Look Unused{.heading = "Ready", .detail = "No app is recording yet", .icon = theme::Faint};
+constexpr Look Muted{.heading = "Muted", .icon = theme::Muted, .strike = true};
+constexpr Look Unused{.heading = "Muted", .detail = "No app is recording", .icon = theme::Faint, .strike = true};
 constexpr Look Blocked{.heading = "Not started",
                        .detail  = "No app is recording",
-                       .detail2 = "Start one, then try again",
                        .icon    = theme::Warning,
                        .text    = theme::Warning,
                        .strike  = true};
@@ -64,9 +63,9 @@ const Look& look_of(const State& state)
             return Failed;
         case Mode::NotConnected:
             return NotConnected;
-        case Mode::Ready:
+        case Mode::Muted:
             if (state.blocked) return Blocked;
-            return state.listening ? Ready : Unused;
+            return state.listening ? Muted : Unused;
         case Mode::Talking:
         case Mode::Tail:
             return Talking;
@@ -78,7 +77,7 @@ const Look& look_of(const State& state)
     return Starting;
 }
 
-// While the last sound is sent, the text only begins to leave. Ready completes it, or a new press brings it back.
+// While the last sound is sent, the text only begins to leave. Muted completes it, or a new press brings it back.
 constexpr float TailLean = 0.4f;
 
 // How far a text moves until it is invisible, in pixels.
@@ -86,23 +85,21 @@ constexpr int HeadingTravel = 10;
 constexpr int DetailTravel  = 7;
 constexpr int Detail2Travel = 4;  // More would touch the battery level.
 constexpr int BatteryTravel = 5;
-// With two detail lines, the heading and the first line move up by this much. The second is this far below DetailY.
-constexpr int HeadingRise = 12;
-constexpr int DetailRise  = 17;
-constexpr int Detail2Drop = 4;
+// With a detail line, the heading moves up by this much. The second line is this far below the first.
+constexpr int HeadingRise = 32;
+constexpr int Detail2Drop = 25;
+constexpr int SecondRise  = 9;  // With two of them, everything moves up by this much more.
 
-constexpr float PushSpeed = 7.0f;   // Scale per second at the moment of a press: a dip of about 9 %.
 constexpr float GatherDip = 0.09f;  // Of the icon, under a press that may become a tap or a hold.
-constexpr float LiftSpeed = 3.0f;   // The same for a release, outwards.
-constexpr float IconScale = 0.8f;   // Of the drawing in distance_to_microphone().
-constexpr int StrikeReach = 21;     // The line runs from (-21, -21) to (21, 21) about the centre of the icon.
-constexpr int StrikeWidth = 4;
-constexpr int StrikeGap   = 11;     // Width of the dark line below it, which cuts the microphone.
+constexpr float IconScale = 1.65f;  // Of the drawing in distance_to_microphone().
+constexpr int StrikeReach = 43;     // The line runs from (-43, -43) to (43, 43) about the centre of the icon.
+constexpr int StrikeWidth = 8;
+constexpr int StrikeGap   = 22;     // Width of the dark line below it, which cuts the microphone.
 constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
-constexpr int WaveY       = -3;     // Centre of the sound waves, level with the cup of the microphone.
-constexpr int WaveRadius  = 29;
-constexpr int WaveStroke  = 4;
-constexpr int WaveInset   = 21;   // From the centre of the icon to the picture of a wave.
+constexpr int WaveY       = -6;     // Centre of the sound waves, level with the cup of the microphone.
+constexpr int WaveRadius  = 55;
+constexpr int WaveStroke  = 7;
+constexpr int WaveInset   = 41;   // From the centre of the icon to the picture of a wave.
 constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
 
 // Distance from a point to the line segment a-b.
@@ -129,17 +126,20 @@ float distance_to_microphone(float x, float y)
     return std::min(capsule, std::min({cup, stem, foot}) - Stroke);
 }
 
+// Where the icon is and how large.
+struct Shape {
+    float x, y;
+    float width, height;
+};
+
 // Draws a picture of width x height, with its corner at (left, top) from the centre before scaling.
-void draw_mask(Canvas& canvas, uint32_t id, const uint8_t* mask, int width, int height, Point center, int left, int top,
-               float scale, Color color)
+void draw_mask(Canvas& canvas, uint32_t id, const uint8_t* mask, int width, int height, const Shape& shape, int left,
+               int top, Color color)
 {
-    if (scale == 1.0f) {
-        canvas.AlphaMask(id, {int16_t(center.x + left), int16_t(center.y + top)}, mask, width, height, width, 8, color);
-    } else {
-        canvas.AlphaMaskTransform(id, SurfaceView::FromAlpha8(mask, width, height, width),
-                                  {.a = scale, .d = scale, .tx = center.x + scale * left, .ty = center.y + scale * top},
-                                  color);
-    }
+    canvas.AlphaMaskTransform(
+        id, SurfaceView::FromAlpha8(mask, width, height, width),
+        {.a = shape.width, .d = shape.height, .tx = shape.x + shape.width * left, .ty = shape.y + shape.height * top},
+        color);
 }
 
 // Uses id, and id + 1 for a long text: a command holds only 24 characters.
@@ -182,7 +182,7 @@ theme::Color Status::EasedColor::value() const
 }
 
 /* --------------------------------- Status --------------------------------- */
-Status::Status()
+Status::Status() : _icon(IconWidth * IconHeight)
 {
     for (int y = 0; y < IconHeight; ++y) {
         for (int x = 0; x < IconWidth; ++x) {
@@ -212,22 +212,11 @@ void Status::animateTo(const State& state)
     // The microphone closes as the app leaves. The picture fades as it is, without announcing that.
     if (state.leaving) return;
 
-    const bool open      = state.mode == Mode::Talking || state.mode == Mode::HandsFree;
-    const bool was_open  = _mode == Mode::Talking || _mode == Mode::HandsFree;
-    const bool push      = (open && !was_open) || (state.blocked && !_blocked) || state.mode == Mode::LetGo;
-    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready;
-    if (state.mode != _mode || state.blocked != _blocked) {
-        if (_gather.visible()) {
-            // The press moves the icon already.
-        } else if (push || stop_push) {
-            _push.velocity -= PushSpeed;
-        } else if (_mode == Mode::Talking) {
-            _push.velocity += LiftSpeed;
-        }
-        _push.active = true;
-    }
-    _mode    = state.mode;
-    _blocked = state.blocked;
+    const bool open     = state.mode == Mode::Talking || state.mode == Mode::HandsFree;
+    const bool was_open = _mode == Mode::Talking || _mode == Mode::HandsFree;
+    const bool push     = (open && !was_open) || (state.blocked && !_blocked) || state.mode == Mode::LetGo;
+    _mode               = state.mode;
+    _blocked            = state.blocked;
 
     _spring = push ? theme::PressSpring : theme::StateSpring;
     _heading.lean(state.mode == Mode::Tail ? TailLean : 0.0f);
@@ -235,14 +224,17 @@ void Status::animateTo(const State& state)
     // The tail keeps the look of what it ends.
     if (state.mode == Mode::Tail) return;
 
-    const Look& look     = look_of(state);
-    const bool two_lines = !look.detail2.empty();
-    _heading.show({look.heading, look.text, theme::HeadingY - (two_lines ? HeadingRise : 0)});
-    _detail.show({look.detail, theme::Faint, theme::DetailY - (two_lines ? DetailRise : 0)});
-    _detail2.show({look.detail2, theme::Faint, theme::DetailY + Detail2Drop});
+    const Look& look = look_of(state);
+    const bool more  = !look.detail.empty();
+    const int rise   = look.detail2.empty() ? 0 : SecondRise;
+    _heading.show({look.heading, look.text, theme::HeadingY - (more ? HeadingRise : 0) - rise});
+    _detail.show({look.detail, theme::Faint, theme::DetailY - rise});
+    _detail2.show({look.detail2, theme::Faint, theme::DetailY + Detail2Drop - rise});
     _icon_color.setTarget(look.icon);
     _strike.SetTarget(look.strike ? 1.0f : 0.0f);
     _waves.SetTarget(look.waves ? 1.0f : 0.0f);
+    // The light along the edge needs its place then, and so does a second line.
+    _power.SetTarget(open || !look.detail.empty() ? 0.0f : 1.0f);
 }
 
 void Status::update(const State& state, uint32_t dtMs)
@@ -253,9 +245,8 @@ void Status::update(const State& state, uint32_t dtMs)
     _icon_color.update(dtMs, _spring);
     _strike.Step(dtMs, theme::StateSpring);
     _waves.Step(dtMs, theme::StateSpring);
-    _push.Step(dtMs, theme::PressSpring);
+    _power.Step(dtMs, theme::StateSpring);
     _gather.update(state, dtMs);
-    _slide.update(state, dtMs);
 
     _battery.show(state.battery);
     _battery.update(dtMs, theme::StateSpring);
@@ -281,37 +272,47 @@ void Status::draw(Canvas& canvas, const Frame& frame)
     draw_line(theme::ids::Status + 6, _detail, TalkDetailFont, DetailTravel);
     draw_line(theme::ids::Status + 8, _detail2, TalkDetailFont, Detail2Travel);
 
+    const float power = std::clamp(_power.value, 0.0f, 1.0f);
+    if (power <= 0.0f) return;
     char battery[8];
     std::snprintf(battery, sizeof(battery), "%d%%", _battery.shown());
-    draw_swap(theme::ids::Status + 10, _battery, battery, UiMontserrat16, theme::Faint, theme::BatteryY, BatteryTravel);
+    draw_swap(theme::ids::Status + 10, _battery, battery, UiMontserrat16, theme::faded(theme::Faint, power),
+              theme::BatteryY, BatteryTravel);
 }
 
 void Status::drawIcon(Canvas& canvas, const Frame& frame) const
 {
-    const int x = theme::CenterX + std::lround(frame.dx);
-    const int y = std::lround(theme::placeY(theme::VisualY - theme::TravelPx * _slide.value(), frame.scale) + frame.dy);
-    const float scale = _push.value * (1.0f - GatherDip * _gather.value()) * frame.scale;
+    const Pose& pose   = frame.pose;
+    const float shrink = (1.0f - GatherDip * _gather.value()) * frame.scale;
+    const Shape shape{
+        .x      = theme::CenterX + frame.dx,
+        .y      = theme::placeY(theme::VisualY - theme::TravelPx * pose.lift, frame.scale) + frame.dy,
+        .width  = pose.width * shrink,
+        .height = pose.height * shrink,
+    };
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 
-    draw_mask(canvas, theme::ids::Status, _icon.data(), IconWidth, IconHeight, {int16_t(x), int16_t(y)}, -IconWidth / 2,
-              -IconHeight / 2, scale, color);
+    draw_mask(canvas, theme::ids::Status, _icon.data(), IconWidth, IconHeight, shape, -IconWidth / 2, -IconHeight / 2,
+              color);
 
     if (_waves.value > 0.0f) {
-        const Point center{int16_t(x), int16_t(y + std::lround(WaveY * scale))};
         const Color wave = theme::faded(color, _waves.value / LineFade);
         // The waves grow from their middle.
-        const int reach = std::lround(WaveHeight / 2 * scale * std::min(_waves.value, 1.0f));
-        canvas.SetClip({0, int16_t(center.y - reach), theme::ScreenSize, int16_t(2 * reach)});
-        draw_mask(canvas, theme::ids::Status + 1, _right_wave.data(), WaveWidth, WaveHeight, center, WaveInset,
-                  -WaveHeight / 2, scale, wave);
-        draw_mask(canvas, theme::ids::Status + 2, _left_wave.data(), WaveWidth, WaveHeight, center,
-                  -WaveInset - WaveWidth, -WaveHeight / 2, scale, wave);
+        const float middle = shape.y + WaveY * shape.height;
+        const int reach    = std::lround(WaveHeight / 2 * shape.height * std::min(_waves.value, 1.0f)) + 1;
+        canvas.SetClip({0, int16_t(std::lround(middle) - reach), theme::ScreenSize, int16_t(2 * reach)});
+        draw_mask(canvas, theme::ids::Status + 1, _right_wave.data(), WaveWidth, WaveHeight, shape, WaveInset,
+                  WaveY - WaveHeight / 2, wave);
+        draw_mask(canvas, theme::ids::Status + 2, _left_wave.data(), WaveWidth, WaveHeight, shape,
+                  -WaveInset - WaveWidth, WaveY - WaveHeight / 2, wave);
         canvas.ResetClip();
     }
 
     if (_strike.value <= 0.0f) return;
     // Whole pixels along 45 degrees lie exactly on the line, so it grows without wobbling.
-    const int reach  = std::lround(StrikeReach * scale);
+    const int x      = std::lround(shape.x);
+    const int y      = std::lround(shape.y);
+    const int reach  = std::lround(StrikeReach * std::min(shape.width, shape.height));
     const int length = std::lround(2 * reach * std::min(_strike.value, 1.0f));
     const Point from{int16_t(x - reach), int16_t(y - reach)};
     const Point to{int16_t(from.x + length), int16_t(from.y + length)};

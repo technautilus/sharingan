@@ -24,7 +24,7 @@ SUPPORT = (
     "Stop code: I_DONT_REALLY_KNOW",
 )
 # Every character in the texts of main/apps/app_talk/view/status/status.cpp.
-TALK_HEADING = " LMNRSTacdefgiklnorsty"
+TALK_HEADING = " LMNSTacdefgiklnorstu"
 TALK_DETAIL = " ,HLMNPSTabcdeghiklmnoprstuvy"
 # Every character in the headings of main/apps/app_monitor/view/monitor_ui.cpp.
 MONITOR_HEADING = " %BCMNSU\u00b0acdefgilnopsty"
@@ -36,7 +36,7 @@ SIZES = (
     ("UiMontserrat24", 24, 27, 22, UI),
     ("UiMontserrat28", 28, 30, 25, UI),
     ("SettingsDateFont", 22, 24, 20, " 0123456789:-Savefild"),
-    ("TalkDetailFont", 19, 23, 18, TALK_DETAIL),
+    ("TalkDetailFont", 22, 26, 21, TALK_DETAIL),
     ("MonitorTextFont", 21, 25, 20, UI + ","),
 )
 
@@ -117,7 +117,7 @@ def main():
     launcher = bitmap_font("LauncherTitleFont", load_font(26, "SemiBold"), 27, 22,
                            "".join(chr(cp) for cp in range(32, 127)), coverage_levels=4)
     write(FONTS / "LauncherTitleFont.h", launcher)
-    heading = bitmap_font("TalkHeadingFont", load_font(32, "SemiBold"), 36, 29, TALK_HEADING)
+    heading = bitmap_font("TalkHeadingFont", load_font(38, "SemiBold"), 42, 34, TALK_HEADING)
     write(FONTS / "TalkHeadingFont.h", heading)
     for name, size, line_height, baseline, chars in (
         ("MonitorHeadingFont", 32, 36, 29, MONITOR_HEADING),

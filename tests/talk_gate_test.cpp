@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <random>
 #include <vector>
 
 using model::TalkGate;
@@ -55,7 +56,7 @@ void silentWhenNotPressed()
     TalkGate gate;
     const std::vector<int16_t> loud(Block * 100, -32768);
     CHECK(allZero(run(gate, loud, -1, -1), 0, Block * 100));
-    CHECK(gate.peak() == 0);
+    CHECK(gate.peak() == 32768);  // But the picture shows that the microphone works.
 }
 
 void sendsExactlyWhatWasHeld()
@@ -78,6 +79,40 @@ void fadesWithoutClicks()
     for (std::size_t i = 1; i < output.size(); ++i) CHECK(std::abs(output[i] - output[i - 1]) <= step);
 }
 
+// Whatever the microphone hears while muted, the computer gets the very same samples. So nothing of it can leak, also
+// not around a switch, or when one follows another quickly.
+void sendsNothingHeardWhileMuted()
+{
+    constexpr int Blocks = 20000;
+    std::mt19937 random(1);
+    std::uniform_int_distribution<int> sample(-32768, 32767);
+    TalkGate quiet_gate, loud_gate;
+    std::vector<int16_t> quiet(Block), loud(Block), quiet_output(Block), loud_output(Block);
+    bool open       = false;
+    int closed_for  = 0;
+    int switches    = 0;
+    int muted_total = 0;
+    for (int block = 0; block < Blocks; ++block) {
+        const bool before = open;
+        if (random() % 5 == 0) open = !open;
+        switches += open != before;
+        closed_for = open ? 0 : closed_for + 1;
+        for (int i = 0; i < Block; ++i) {
+            loud[i]  = static_cast<int16_t>(sample(random));
+            quiet[i] = open ? loud[i] : int16_t{0};
+        }
+        quiet_gate.process(quiet.data(), quiet_output.data(), Block, open);
+        loud_gate.process(loud.data(), loud_output.data(), Block, open);
+        CHECK(quiet_output == loud_output);
+        if (!open) CHECK(loud_gate.peak() > 0);
+        if (closed_for > 1) {
+            CHECK(allZero(loud_output, 0, Block));
+            ++muted_total;
+        }
+    }
+    CHECK(switches > 1000 && muted_total > 1000);
+}
+
 void reportsPeak()
 {
     TalkGate gate;
@@ -93,6 +128,7 @@ int main()
     silentWhenNotPressed();
     sendsExactlyWhatWasHeld();
     fadesWithoutClicks();
+    sendsNothingHeardWhileMuted();
     reportsPeak();
     std::puts("talk_gate: all tests passed");
 }

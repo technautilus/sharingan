@@ -51,7 +51,7 @@ constexpr float SideStep    = 4.4f;
 // Drives Stage as TalkUi and AppTalk do, and checks in every frame what must always be true.
 class Screen {
 public:
-    State state{.mode = Mode::Ready, .connected = true, .brightness = 80};
+    State state{.mode = Mode::Muted, .connected = true, .brightness = 80};
     bool touched = false;  // A button or the screen.
     int commands = 0;      // Changes of brightness.
 
@@ -134,7 +134,7 @@ private:
     bool _started    = false;
 };
 
-Screen opened(Mode mode = Mode::Ready, bool connected = true, int brightness = 80)
+Screen opened(Mode mode = Mode::Muted, bool connected = true, int brightness = 80)
 {
     Screen screen;
     screen.state.mode       = mode;
@@ -171,7 +171,7 @@ void opensFromBlack()
 void leavesFromEveryPoint()
 {
     // Whole life of the picture, with an error shake after the opening.
-    for (const Mode mode : {Mode::Ready, Mode::Failed}) {
+    for (const Mode mode : {Mode::Muted, Mode::Failed}) {
         for (int frames = 0; frames < 100; ++frames) {
             Screen screen;
             screen.state.mode = mode;
@@ -196,7 +196,7 @@ void leavesWhateverThePanelShows()
     for (const bool connected : {false, true}) {
         for (const int brightness : {0, 1, 10, 80, 100}) {
             for (uint32_t idle = 19 * Second; idle < 125 * Second; idle += 487) {
-                Screen screen = opened(connected ? Mode::Ready : Mode::NotConnected, connected, brightness);
+                Screen screen = opened(connected ? Mode::Muted : Mode::NotConnected, connected, brightness);
                 screen.idle(idle);
                 const int light = screen.brightness();
                 const int count = screen.leave();
@@ -254,8 +254,8 @@ void staysPutForEverythingElse()
 {
     Screen screen       = opened();
     const Frame picture = screen.picture();
-    for (const Mode mode : {Mode::Talking, Mode::Tail, Mode::Ready, Mode::Talking, Mode::HandsFree, Mode::Tail,
-                            Mode::Talking, Mode::LetGo, Mode::Ready, Mode::NotConnected, Mode::Starting}) {
+    for (const Mode mode : {Mode::Talking, Mode::Tail, Mode::Muted, Mode::Talking, Mode::HandsFree, Mode::Tail,
+                            Mode::Talking, Mode::LetGo, Mode::Muted, Mode::NotConnected, Mode::Starting}) {
         screen.state.mode = mode;
         screen.touched    = mode == Mode::Talking || mode == Mode::LetGo;
         for (uint32_t at = 0; at < 800; at += FrameMs) {
@@ -264,7 +264,7 @@ void staysPutForEverythingElse()
         }
     }
     screen.touched       = false;
-    screen.state.mode    = Mode::Ready;
+    screen.state.mode    = Mode::Muted;
     screen.state.blocked = true;
     for (uint32_t at = 0; at < 2 * Second; at += FrameMs) {
         screen.frame();
@@ -318,7 +318,7 @@ void checkWakeUp(Screen& screen, int to)
 void savesPower()
 {
     for (int brightness = 0; brightness <= 100; ++brightness) {
-        Screen plugged = opened(Mode::Ready, true, brightness);
+        Screen plugged = opened(Mode::Muted, true, brightness);
         plugged.idle(PanelBrightness::ConnectedDimMs - FrameMs);
         const int readable = PanelBrightness::choose({.connected = true, .brightness = brightness, .idleMs = Hour});
         CHECK(readable >= std::min(brightness, 15) && readable <= std::max(15, brightness / 2));
@@ -407,7 +407,7 @@ void listensForHours()
     CHECK(screen.brightness() == 48 && screen.commands == 0);
 
     // It ends with a tap, because the Mac app stops, or because the cable is pulled out.
-    for (const Mode next : {Mode::Tail, Mode::Ready, Mode::NotConnected}) {
+    for (const Mode next : {Mode::Tail, Mode::Muted, Mode::NotConnected}) {
         Screen end          = screen;
         end.touched         = next == Mode::Tail;
         end.state.mode      = next;
@@ -454,7 +454,7 @@ void doesNotDriftWhileTalking()
             CHECK(still(screen.picture(), before));
         }
     }
-    screen.state.mode = Mode::Ready;
+    screen.state.mode = Mode::Muted;
     screen.run(Drift::StepMs);
     const Frame after = screen.picture();
     CHECK(std::abs(after.dx - before.dx) + std::abs(after.dy - before.dy) == 1.0f);

@@ -13,7 +13,7 @@
 namespace preview {
 
 /**
- * @brief The panel: keeps the picture and notes the one box that the watch would send for a frame. Never allocates
+ * @brief The panel: keeps the picture and counts what the watch would send for a frame. Never allocates
  * after construction, so that it does not disturb the check for allocations.
  */
 class Display final : public mcui::render::IDisplayBackend {
@@ -41,16 +41,21 @@ public:
         for (int16_t y = 0; y < area.height; ++y) {
             std::copy_n(source.RowPtr(y), area.width, _pixels.data() + (area.y + y) * _size + area.x);
         }
-        _box = _box.Union(area);
+        _sent += area.Area();
+        ++_pieces;
     }
 
-    void clear_box()
+    void clear_counts()
     {
-        _box = {};
+        _sent = _pieces = 0;
     }
-    const Rect& box() const
+    int sent() const  // Pixels.
     {
-        return _box;
+        return _sent;
+    }
+    int pieces() const
+    {
+        return _pieces;
     }
     std::vector<uint16_t>& pixels()
     {
@@ -63,7 +68,8 @@ private:
     const int16_t _size;
     std::vector<uint16_t> _pixels;
     std::vector<uint16_t> _strips;
-    Rect _box;
+    int _sent   = 0;
+    int _pieces = 0;
 };
 
 }  // namespace preview

@@ -4,14 +4,18 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "body.h"
 #include "component.h"
 #include "mask_rasterizer.h"
 #include "theme.h"
 #include "hints/hints.h"
+#include "paint/painter.h"
+#include "rim/rim.h"
 #include "stage/stage.h"
 #include "status/status.h"
 #include "visual/visual.h"
 #include <mooncake_ui/render/compositor.h>
+#include <mooncake_ui/render/display_backend.h>
 #include <array>
 #include <vector>
 
@@ -39,10 +43,13 @@ public:
     {
         return _stage.closed();
     }
-    mcui::render::Compositor& compositor()
+    // Something else has drawn on the screen.
+    void invalidate()
     {
-        return _compositor;
+        _painter.invalidate();
     }
+    // Draws the last picture once more from scratch, with or without the light along the edge.
+    void redraw(const mcui::render::Surface& target, bool rim);
 
 private:
     static constexpr std::size_t CommandCount =
@@ -52,6 +59,8 @@ private:
     using Index                             = std::array<int32_t, IndexSlots>;
 
     Stage _stage;
+    Body _body;
+    Rim _rim;
     const DotSprites _dots;
     Visual _visual{_dots};
     Hints _hints{_dots};
@@ -66,9 +75,10 @@ private:
     Commands _previous{};
     Index _index{};
     Index _previous_index{};
-    mcui::render::DisplayList _list;
+    std::array<mcui::render::DisplayList, 2> _lists;  // Of this frame and of the last one, in turns.
+    int _current = 0;
     MaskRasterizer _rasterizer;
-    mcui::render::Compositor _compositor;
+    Painter _painter;
 };
 
 }  // namespace talk

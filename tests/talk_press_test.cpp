@@ -33,7 +33,7 @@ constexpr uint32_t FrameMs = 4;  // Finer than the screen, so that a jump cannot
 
 struct Picture {
     PressGather gather;
-    State state{.mode = Mode::Ready};
+    State state{.mode = Mode::Muted};
     float speed   = 0.0f;  // Per millisecond.
     float highest = 0.0f;
 
@@ -64,7 +64,7 @@ struct Picture {
 
 void answers_in_the_first_frame()
 {
-    for (const Mode mode : {Mode::Ready, Mode::HandsFree, Mode::Tail}) {
+    for (const Mode mode : {Mode::Muted, Mode::HandsFree, Mode::Tail}) {
         Picture picture(mode);
         CHECK(picture.gather.value() == 0.0f);
         picture.state.pressing = true;
@@ -75,7 +75,7 @@ void answers_in_the_first_frame()
 
 void gathers_until_it_is_decided()
 {
-    Picture picture(Mode::Ready);
+    Picture picture(Mode::Muted);
     picture.state.pressing = true;
     float before           = 0.0f;
     for (int t = 0; t < int(PressMs); t += FrameMs) {
@@ -92,11 +92,11 @@ void gathers_until_it_is_decided()
 
 void flows_on_whatever_becomes_of_it()
 {
-    for (const Mode from : {Mode::Ready, Mode::HandsFree}) {
+    for (const Mode from : {Mode::Muted, Mode::HandsFree}) {
         for (uint32_t ms = FrameMs; ms <= PressMs; ms += FrameMs) {
             // A tap, a hold, a cancelled press, the cable pulled, and leaving.
             for (const Mode to :
-                 {from == Mode::Ready ? Mode::HandsFree : Mode::Ready, Mode::Talking, from, Mode::NotConnected}) {
+                 {from == Mode::Muted ? Mode::HandsFree : Mode::Muted, Mode::Talking, from, Mode::NotConnected}) {
                 Picture picture(from);
                 picture.press(ms);
                 const float decided = picture.gather.value();
@@ -119,7 +119,7 @@ void flows_on_whatever_becomes_of_it()
 
 void a_quick_tap_can_be_seen()
 {
-    Picture picture(Mode::Ready);
+    Picture picture(Mode::Muted);
     picture.press(50);
     picture.state.mode = Mode::HandsFree;
     picture.run(1000);
@@ -140,7 +140,7 @@ void nothing_moves_where_a_press_does_nothing()
 
 void a_finger_gathers_a_little()
 {
-    Picture picture(Mode::Ready);
+    Picture picture(Mode::Muted);
     picture.state.slide = {.hints = true, .follows = true};
     picture.gather.update(picture.state, 16);
     CHECK(picture.gather.value() > 0.02f);
@@ -155,7 +155,7 @@ void a_finger_gathers_a_little()
 /* ------------------------------- The slider ------------------------------- */
 struct Slider {
     SlideMotion motion;
-    State state{.mode = Mode::Ready};
+    State state{.mode = Mode::Muted};
     float last = 0.0f;
 
     // Plays one step and checks that nothing jumps. "finger" is how far the finger moves in it.
@@ -201,10 +201,10 @@ void the_slider_is_where_the_finger_is()
 
 void the_slider_goes_to_its_place()
 {
-    for (const Mode from : {Mode::Ready, Mode::HandsFree, Mode::Tail}) {
+    for (const Mode from : {Mode::Muted, Mode::HandsFree, Mode::Tail}) {
         for (const float way : {-0.93f, -0.5f, 0.0f, 0.5f, 0.93f}) {
             for (const uint32_t ms : {40u, 100u, 400u}) {
-                for (const Mode to : {Mode::Ready, Mode::HandsFree, Mode::Talking, Mode::NotConnected}) {
+                for (const Mode to : {Mode::Muted, Mode::HandsFree, Mode::Talking, Mode::NotConnected}) {
                     Slider slider;
                     slider.state.mode = from;
                     slider.run(100);
@@ -229,7 +229,7 @@ void the_slider_can_be_taken_on_its_way()
             Slider slider;
             slider.run(100);
             slider.slide(0.8f, 120);
-            slider.release(Mode::Ready);
+            slider.release(Mode::Muted);
             slider.run(after);
             slider.slide(again, 160);
             // What was left of the way back is gone soon.

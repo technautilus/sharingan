@@ -5,7 +5,6 @@
  */
 #pragma once
 #include "../component.h"
-#include "../slide_motion.h"
 #include "../status/swap.h"
 #include "../theme.h"
 #include "../visual/dot_sprites.h"
@@ -14,9 +13,9 @@
 namespace talk {
 
 /**
- * @brief What a slide up or down does. The two lines come out of the ends of the slider when the screen is touched, and
- * fade a short time later. The one that the slider moves to stands out. While the finger holds push-to-talk, the lower
- * one stays and says how to stop.
+ * @brief What a slide up or down does. The rings make room for the two lines when the screen is touched, and take it
+ * back a short time later. The one that the slider moves to stands out until the slider swallows it. While the finger
+ * holds push-to-talk, the lower one stays and says how to stop.
  */
 class Hints : public Component {
 public:
@@ -40,7 +39,6 @@ private:
     };
 
     const DotSprites& _dots;
-    SlideMotion _slide;
     struct Side {
         mcui::core::SpringState arrows;  // 0..1, there is something to slide to.
         mcui::core::SpringState text;    // 0..1

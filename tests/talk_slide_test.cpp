@@ -75,7 +75,7 @@ struct Hand : Watch {
 };
 
 /* -------------------------------- The table -------------------------------- */
-enum class From { Ready, Listening, Tail, NoApp, HeldButton, LimitOfButton };
+enum class From { Muted, Listening, Tail, NoApp, HeldButton, LimitOfButton };
 enum class Effect { None, Up, Down };
 
 struct Action {
@@ -311,9 +311,9 @@ struct Row {
 };
 
 constexpr Row Rows[] = {
-    {From::Ready, Effect::None, Off, Off, 0, 0, 0},
-    {From::Ready, Effect::Up, Talking, Off, 1, 1, 1},
-    {From::Ready, Effect::Down, Listening, Listening, 1, 0, 1},
+    {From::Muted, Effect::None, Off, Off, 0, 0, 0},
+    {From::Muted, Effect::Up, Talking, Off, 1, 1, 1},
+    {From::Muted, Effect::Down, Listening, Listening, 1, 0, 1},
 
     {From::Listening, Effect::None, Listening, Listening, 0, 0, 0},
     {From::Listening, Effect::Up, Talking, Off, 1, 1, 1},
@@ -340,7 +340,7 @@ constexpr Row Rows[] = {
 void enter(Hand& hand, From from)
 {
     switch (from) {
-        case From::Ready:
+        case From::Muted:
             break;
         case From::Listening:
             hand.press(&TalkControls::Raw::blue, 100);
@@ -519,7 +519,7 @@ void check_path(From from, std::initializer_list<Step> path, Phase after)
 
 void every_switch_can_be_taken_back()
 {
-    for (const From from : {From::Ready, From::Listening}) {
+    for (const From from : {From::Muted, From::Listening}) {
         const bool listens = from == From::Listening;
         const Phase before = listens ? Listening : Off;
         const Phase other  = listens ? Off : Listening;
@@ -550,7 +550,7 @@ void every_switch_can_be_taken_back()
 
 void one_slide_goes_from_end_to_end()
 {
-    for (const From from : {From::Ready, From::Listening}) {
+    for (const From from : {From::Muted, From::Listening}) {
         for (const uint32_t ms : {60u, 150u, 400u}) {
             Hand hand;
             enter(hand, from);
@@ -638,7 +638,7 @@ void nothing_to_take_back()
 /* ---------------------------- A finger that rests ---------------------------- */
 void resting_changes_nothing()
 {
-    for (const From from : {From::Ready, From::Listening}) {
+    for (const From from : {From::Muted, From::Listening}) {
         Hand hand;
         enter(hand, from);
         const Phase phase = hand.phase();

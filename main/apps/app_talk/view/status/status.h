@@ -6,11 +6,11 @@
 #pragma once
 #include "../component.h"
 #include "../press_gather.h"
-#include "../slide_motion.h"
 #include "../theme.h"
 #include "swap.h"
 #include <array>
 #include <string_view>
+#include <vector>
 
 namespace talk {
 
@@ -27,10 +27,10 @@ public:
 
 private:
     // Even, so that the middle of the mask can lie on a whole pixel.
-    static constexpr int IconWidth  = 42;
-    static constexpr int IconHeight = 62;
-    static constexpr int WaveWidth  = 12;
-    static constexpr int WaveHeight = 38;
+    static constexpr int IconWidth  = 88;
+    static constexpr int IconHeight = 128;
+    static constexpr int WaveWidth  = 18;
+    static constexpr int WaveHeight = 70;
     using Wave                      = std::array<uint8_t, WaveWidth * WaveHeight>;
 
     // A colour that eases, one spring for each channel, 0..1.
@@ -52,23 +52,23 @@ private:
 
         bool operator==(const Line& other) const
         {
-            return text == other.text;
+            return text == other.text && y == other.y;
         }
     };
 
     void drawIcon(mcui::render::Canvas& canvas, const Frame& frame) const;
 
     // Drawn once, because the visual moves around the icon and makes it repaint on every frame.
-    std::array<uint8_t, IconWidth * IconHeight> _icon;
+    // Apart from the rest, so that one block of fast memory need not be larger for it.
+    std::vector<uint8_t> _icon;
     Wave _left_wave{};  // The waves at rest.
     Wave _right_wave{};
     EasedColor _icon_color;
-    mcui::core::SpringState _strike;                               // Length of the line through the icon, 0..1.
-    mcui::core::SpringState _waves;                                // Length of the sound waves beside the icon, 0..1.
-    mcui::core::SpringState _push{.value = 1.0f, .target = 1.0f};  // Scale of the icon. Answers the owner.
+    mcui::core::SpringState _strike;                                // Length of the line through the icon, 0..1.
+    mcui::core::SpringState _waves;                                 // Length of the sound waves beside the icon, 0..1.
+    mcui::core::SpringState _power{.value = 1.0f, .target = 1.0f};  // Of the battery level. Away while listening.
 
     PressGather _gather{0.0f};  // Not while listening: the waves are beside the icon.
-    SlideMotion _slide;
 
     Swap<Line> _heading;
     Swap<Line> _detail;

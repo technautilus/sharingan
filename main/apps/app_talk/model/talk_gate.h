@@ -12,8 +12,9 @@ namespace model {
 /**
  * @brief Decides which microphone samples leave the watch, independent of audio and USB drivers.
  *
- * While open, samples pass unchanged and without delay. While closed, the output is exactly zero. A short fade
- * joins the two without a click.
+ * While open, samples pass unchanged and without delay, after a short fade at the start. As soon as it is closed,
+ * nothing of what the microphone hears passes any more: the last sample that was sent sinks to zero within 5 ms, so
+ * that there is no click, and then the output is exactly zero.
  */
 class TalkGate {
 public:
@@ -22,15 +23,19 @@ public:
 
     void process(const int16_t* input, int16_t* output, std::size_t count, bool open);
 
-    // Peak of the last processed block after the gate, 0..32768.
+    // Peak of what the microphone heard in the last block, sent or not, 0..32768. For the picture only.
     int peak() const
     {
         return _peak;
     }
 
 private:
-    int _gain = 0;  // 0..FadeSamples
-    int _peak = 0;
+    int _gain  = 0;  // Of the microphone, 0..FadeSamples.
+    int _sent  = 0;  // The last sample.
+    int _last  = 0;  // The same, when the gate was closed,
+    int _rest  = 0;  // and how much of it is left, 0..FadeSamples.
+    bool _open = false;
+    int _peak  = 0;
 };
 
 }  // namespace model

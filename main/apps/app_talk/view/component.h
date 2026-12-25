@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "body.h"
 #include "state.h"
 #include <mooncake_ui/render/canvas.h>
 
@@ -17,6 +18,7 @@ struct Frame {
     float scale   = 1.0f;  // For geometry, about the screen centre. Bitmap text cannot scale and ignores it.
     float dx      = 0.0f;  // Added to every position, in pixels.
     float dy      = 0.0f;
+    Pose pose;  // Of the figure.
 };
 
 /**

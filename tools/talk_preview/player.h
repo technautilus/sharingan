@@ -22,7 +22,7 @@ struct Cost {
     float commands = 0;
     float painted  = 0;  // Pixels.
     float drawn    = 0;  // Pixels, counted once for every command that touches them.
-    float push_ms  = 0;  // To send the one box around everything that changed to the panel of the watch.
+    float push_ms  = 0;  // To send everything that changed to the panel of the watch.
     float cpu_us   = 0;  // TalkUi::update on this computer.
     bool steady    = false;
 };

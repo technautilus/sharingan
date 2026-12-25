@@ -24,6 +24,7 @@ constexpr int ScreenSize        = talk::theme::ScreenSize;
 constexpr int ShotSize          = 310;
 constexpr uint32_t SteadyMs     = 500;    // Every change of state has settled by then.
 constexpr float FullPushMs      = 11.0f;  // Measured on the watch for the full screen; in proportion for less.
+constexpr float PieceMs         = 0.02f;  // To begin a new place on the panel. Estimated.
 constexpr std::size_t ManySteps = 10;
 constexpr uint32_t LeaveMs      = 1000;  // The app closes then in any case.
 constexpr uint32_t CompareMs    = 1500;  // A state that lasted this long must look as if it had been reached directly.
@@ -32,9 +33,9 @@ constexpr int SparseRepaints    = 20;
 
 // The fastest spring of the theme goes 18% of its way in one frame. A change that takes twice that is worth a look.
 // What appears, vanishes or is replaced at once has about 100% (85% to 118% with different words in the same place);
-// quick fades through two or three frames stay below 70%.
+// quick fades through two or three frames stay below 70%, and the large figure on its way a little above.
 constexpr float LookLimit = 0.40f;
-constexpr float PopLimit  = 0.70f;
+constexpr float PopLimit  = 0.75f;
 // When the app has closed, nothing may be left to disappear at once.
 constexpr float DarkLimit = 0.0005f;
 
@@ -107,28 +108,12 @@ Shot mark_region(Screen screen, const ChangeFinder::Worst& worst, const std::str
     return make_shot(screen, ShotSize, title, detail);
 }
 
-/**
- * @brief Draws the commands of the last frame from scratch.
- */
-class Repainter {
-public:
-    Repainter() : _pixels(ScreenSize * ScreenSize)
-    {
-        _rasterizer.SetVectorScratch({_scratch.data(), _scratch.size() * sizeof(float)});
-    }
-
-    const Screen& paint(const mcui::render::DisplayList& list)
-    {
-        mcui::render::RenderToSurface(_rasterizer, {_pixels.data(), ScreenSize, ScreenSize, ScreenSize}, list,
-                                      talk::theme::Background);
-        return _pixels;
-    }
-
-private:
-    Screen _pixels;
-    std::array<float, 4 * ScreenSize> _scratch{};
-    talk::MaskRasterizer _rasterizer;
-};
+// The last picture, drawn from scratch.
+const Screen& repaint(talk::TalkUi& ui, Screen& pixels, bool rim)
+{
+    ui.redraw({pixels.data(), ScreenSize, ScreenSize, ScreenSize}, rim);
+    return pixels;
+}
 
 // How the last state of the scenario looks when it is reached directly and lasts equally long.
 Screen reach_directly(const Scenario& scenario, uint32_t settled_ms)
@@ -141,7 +126,8 @@ Screen reach_directly(const Scenario& scenario, uint32_t settled_ms)
     talk::TalkUi ui(display, display.strips());
     Script script(direct);
     while (script.next(false)) ui.update(script.state());
-    return display.pixels();
+    Screen pixels(ScreenSize * ScreenSize);
+    return repaint(ui, pixels, false);
 }
 
 void judge(Result& result, const CommandLog& log)
@@ -194,7 +180,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
     talk::TalkUi ui(display, display.strips());
     Script script(scenario);
     ShotTimer shot_timer(scenario);
-    Repainter repainter;
+    Screen fresh(ScreenSize * ScreenSize);
     BurnIn burn_in;
     ChangeFinder changes;
     ChangeFinder::Worst largest_dimming;
@@ -215,10 +201,10 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
         const int last_bright = brightness;
         if (overdrawn) {
             std::fill(display.pixels().begin(), display.pixels().end(), 0xFFFF);
-            ui.compositor().InvalidateAll();
+            ui.invalidate();
         }
 
-        display.clear_box();
+        display.clear_counts();
         mcui::render::FrameStats stats;
         {
             const HeapWatch watch;
@@ -243,9 +229,10 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
         result.status_commands = std::max(result.status_commands, status);
 
         if (brightness > 0) {
-            result.outside.add(count_outside(screen), now);
             if (list != nullptr && (script.at_60fps() || frame % SparseRepaints == 0)) {
-                result.stale.add(count_different(screen, repainter.paint(*list)), now);
+                result.stale.add(count_different(screen, repaint(ui, fresh, true)), now);
+                // The light along the edge belongs there, everything else does not.
+                result.outside.add(count_outside(repaint(ui, fresh, false)), now);
             }
         }
         if (script.at_60fps()) {
@@ -253,7 +240,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
                 .commands = float(stage + visual + hints + status),
                 .painted  = float(stats.dirty_pixels),
                 .drawn    = float(stats.replayed_pixels),
-                .push_ms  = FullPushMs * display.box().Area() / (ScreenSize * ScreenSize),
+                .push_ms  = FullPushMs * display.sent() / (ScreenSize * ScreenSize) + PieceMs * display.pieces(),
                 .steady   = script.settled_ms() >= SteadyMs,
             });
             if (!frames.empty() &&
@@ -288,7 +275,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
     }
     result.last_screen = display.pixels();
     if (!scenario.single() && !end.leaving && script.settled_ms() >= CompareMs) {
-        result.text_difference = compare_text(result.last_screen, reach_directly(scenario, script.settled_ms()));
+        result.text_difference = compare_text(repaint(ui, fresh, false), reach_directly(scenario, script.settled_ms()));
     }
     changes.finish();
     result.region = changes.region();

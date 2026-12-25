@@ -86,4 +86,49 @@ private:
     float _drag_velocity       = 0;
 };
 
+/**
+ * @brief The selected icon breathes while nobody touches anything. It stops after a while, to save the battery.
+ */
+class IconBreath {
+public:
+    explicit IconBreath(uint32_t now) : _last_touch(now), _last_step(now)
+    {
+    }
+
+    float scale() const
+    {
+        return _scale;
+    }
+
+    void update(uint32_t now, bool resting)
+    {
+        if (!resting) _last_touch = now;
+        const uint32_t elapsed = now - _last_step;
+        // Drawing a scaled icon takes a while, and it moves slowly. The way back must be over before a drag begins.
+        if (elapsed < (resting ? StepMs : 0)) return;
+        _last_step          = now;
+        const uint32_t idle = now - _last_touch;
+        const bool breathes = resting && idle >= PauseMs && idle < AwakeMs;
+        if (_depth == 0) _phase = 0;
+        _phase = std::fmod(_phase + elapsed / BreathMs, 1.0F);
+        _depth +=
+            ((breathes ? Depth : 0.0F) - _depth) * (1.0F - std::exp(-float(elapsed) / (resting ? 500.0F : 30.0F)));
+        if (!breathes && _depth < Depth / 40) _depth = 0;
+        _scale = 1.0F + _depth * (0.5F - 0.5F * std::cos(_phase * 6.2831853F));
+    }
+
+private:
+    static constexpr float Depth      = 0.045F;
+    static constexpr float BreathMs   = 3000;
+    static constexpr uint32_t StepMs  = 45;
+    static constexpr uint32_t PauseMs = 250;
+    static constexpr uint32_t AwakeMs = 60 * 1000;
+
+    uint32_t _last_touch;
+    uint32_t _last_step;
+    float _phase = 0;
+    float _depth = 0;
+    float _scale = 1;
+};
+
 }  // namespace view
