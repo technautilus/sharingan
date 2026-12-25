@@ -35,15 +35,15 @@ constexpr Look Failed{.heading = "Mic failed",
                       .icon    = theme::Warning,
                       .text    = theme::Warning,
                       .strike  = true};
-constexpr Look NotConnected{.heading = "Not connected", .detail = "Plug the cable into the Mac", .icon = theme::Idle};
+constexpr Look NotConnected{.heading = "Not connected", .detail = "Plug into a computer", .icon = theme::Idle};
 constexpr Look Ready{.heading = "Ready", .detail = "Tap to listen, hold to talk", .icon = theme::Ready};
 constexpr Look Unused{.heading = "Ready",
                       .detail  = "Tap to listen, hold to talk",
-                      .detail2 = "No app is using the mic yet",
+                      .detail2 = "No app is recording yet",
                       .icon    = theme::Faint};
 constexpr Look Blocked{.heading = "Not started",
-                       .detail  = "No app is using the mic",
-                       .detail2 = "Start recording on the Mac",
+                       .detail  = "No app is recording",
+                       .detail2 = "Start one, then try again",
                        .icon    = theme::Warning,
                        .text    = theme::Warning,
                        .strike  = true};
