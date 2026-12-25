@@ -8,110 +8,61 @@
 
 namespace model {
 
-bool TalkInput::Contact::update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms)
+void TalkInput::Contact::update(bool now_down, uint32_t now)
 {
     const bool was_down = down;
     if (now_down != raw) {
         raw     = now_down;
         changed = now;
     }
-    if (now - changed >= (raw ? press_ms : release_ms)) down = raw;
+    if (now - changed >= DebounceMs) down = raw;
     if (!raw && !down) spent = false;
-    if (!down || was_down) return false;
-    since = changed;
-    return true;
+    if (down && !was_down) since = changed;
 }
 
-bool TalkInput::isOnGlass(int x, int y)
+TalkEvent TalkInput::update(uint32_t now, bool yellow, bool blue)
 {
-    constexpr int Center = 233;
-    constexpr int Radius = 225;  // Leaves out the rim.
-    const int dx         = x - Center;
-    const int dy         = y - Center;
-    return dx * dx + dy * dy <= Radius * Radius;
-}
-
-TalkEvent TalkInput::update(const Raw& raw)
-{
-    const std::array<bool, SourceCount> down = {raw.yellow, raw.blue, raw.touch};
-    for (int source = 0; source < SourceCount; ++source) {
-        auto& contact = _contacts[source];
-        if (!contact.update(down[source], raw.now, ButtonDebounceMs,
-                            source == Touch ? TouchReleaseMs : ButtonDebounceMs))
-            continue;
-        const bool too_soon = source == Touch && _touched && contact.since - _touch_end < TouchCooldownMs;
-        contact.quiet       = too_soon || (_press != NoSource && _contacts[_press].covers(contact.since));
-    }
+    _contacts[Yellow].update(yellow, now);
+    _contacts[Blue].update(blue, now);
 
     if (!_contacts[Yellow].down || !_contacts[Blue].down) {
         _both = false;
-        return updatePress(raw.now);
+        return updatePress(now);
     }
     if (!_both) {
         _both      = true;
         _left      = false;
-        _both_time = raw.now;
+        _both_time = now;
         reset();
         return TalkEvent::Cancel;
     }
-    if (_left || raw.now - _both_time < LeaveMs) return TalkEvent::None;
+    if (_left || now - _both_time < LeaveMs) return TalkEvent::None;
     _left = true;
     return TalkEvent::Leave;
 }
 
 TalkEvent TalkInput::updatePress(uint32_t now)
 {
-    if (_press != NoSource) {
-        auto& contact = _contacts[_press];
-        if (hasEnded()) {
-            if (_press == Touch) {
-                _touched   = true;
-                _touch_end = contact.changed;
-            }
-            contact.spent = contact.down;
-            _press        = NoSource;
-            if (_held) dropOverlapping(contact);
-            return _held ? TalkEvent::HoldEnd : TalkEvent::Tap;
+    if (_press == NoSource) {
+        for (int source = 0; source < SourceCount; ++source) {
+            if (!_contacts[source].down || _contacts[source].spent) continue;
+            _press = static_cast<Source>(source);
+            _held  = false;
+            break;
         }
-        if (_held || !canHold(contact, now)) return TalkEvent::None;
-        _held = true;
-        return TalkEvent::Hold;
+        return TalkEvent::None;
     }
 
-    for (int source = 0; source < SourceCount; ++source) {
-        const auto& contact = _contacts[source];
-        if (!contact.down || contact.spent || (contact.quiet && !canHold(contact, now))) continue;
-        _press = static_cast<Source>(source);
-        _held  = contact.quiet;
-        return _held ? TalkEvent::Hold : TalkEvent::None;
+    const auto& contact = _contacts[_press];
+    if (!contact.down) {
+        _press = NoSource;
+        return _held ? TalkEvent::HoldEnd : TalkEvent::Tap;
     }
-    return TalkEvent::None;
-}
-
-bool TalkInput::canHold(const Contact& contact, uint32_t now) const
-{
     // The second button may have gone down just now, and cancels in a moment.
     const bool both = _contacts[Yellow].raw && _contacts[Blue].raw;
-    return contact.isHold(now) && !both;
-}
-
-bool TalkInput::hasEnded() const
-{
-    const auto& press = _contacts[_press];
-    if (!press.down) return true;
-    // A shaking finger may come back, unless something else has gone down since.
-    return !press.raw && std::ranges::any_of(_contacts, [&press](const Contact& contact) {
-        return &contact != &press && contact.down && !contact.spent && !contact.quiet;
-    });
-}
-
-void TalkInput::dropOverlapping(const Contact& press)
-{
-    for (auto& contact : _contacts) {
-        if (&contact == &press) continue;
-        const bool just_down = contact.raw && !contact.down && press.covers(contact.changed);
-        if (just_down || (contact.down && contact.quiet)) contact.spent = true;
-    }
+    if (_held || both || !contact.raw || now - contact.since < HoldMs) return TalkEvent::None;
+    _held = true;
+    return TalkEvent::Hold;
 }
 
 void TalkInput::reset()
@@ -122,8 +73,7 @@ void TalkInput::reset()
 
 bool TalkInput::pressing() const
 {
-    if (_press != NoSource && _held) return false;
-    return std::ranges::any_of(_contacts, [](const Contact& contact) { return contact.down && !contact.spent; });
+    return _press != NoSource && !_held;
 }
 
 bool TalkInput::active() const

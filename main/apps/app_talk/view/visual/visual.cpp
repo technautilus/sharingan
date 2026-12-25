@@ -16,10 +16,9 @@ using theme::Color;
 
 constexpr float FullTurn = 2.0f * std::numbers::pi_v<float>;
 
-// The space between neighbours grows with the radius, so the staggered dots line up in spirals.
-constexpr std::array<float, 4> RingRadius{58.0f, 71.0f, 86.0f, 104.0f};
+using theme::RingRadius;
 // How far a loud voice throws each ring.
-constexpr std::array<float, 4> RingThrow{4.0f, 8.0f, 13.0f, 20.0f};
+constexpr std::array<float, 4> RingThrow{3.0f, 6.0f, 10.0f, 15.0f};
 
 constexpr float RingDelayMs  = 16.0f;    // Changes of state flood outwards.
 constexpr float VoiceDelayMs = 38.0f;    // The voice travels outwards, from ring to ring.
@@ -37,6 +36,8 @@ constexpr float KnockBlocked = -26.0f;
 // How far a press gathers the rings: all of them towards the icon, and closer to each other.
 constexpr float GatherIn    = 0.06f;
 constexpr float GatherClose = 0.38f;
+// Dots are smaller by this much where a slide presses the rings together.
+constexpr float SlideSqueeze = 0.32f;
 
 constexpr Look colored(Color color, Color accent, Look look)
 {
@@ -151,7 +152,7 @@ void advance(float& phase, float turns)
 
 }  // namespace
 
-Visual::Visual()
+Visual::Visual(const DotSprites& dots) : _dots(dots)
 {
     static_assert(RingRadius.size() == Rings && RingThrow.size() == Rings);
     static_assert(TrackSteps * TrackMs > TailMs);
@@ -184,8 +185,9 @@ void Visual::update(const State& state, uint32_t dtMs)
     _springs.step(dtMs, *_motion);
     _kick.Step(dtMs, theme::PressSpring);
     _gather.update(state, dtMs);
+    _slide.update(state, dtMs);
 
-    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value()};
+    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value(), _slide.value()};
     const float flood = follow(dtMs, RingDelayMs);
     for (int ring = 1; ring < Rings; ++ring) {
         const auto from = std::bit_cast<std::array<float, RingFields>>(_rings[ring - 1]);
@@ -231,21 +233,20 @@ float Visual::levelBefore(float ms) const
 
 void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 {
-    const float cx = theme::CenterX + frame.dx;
-    // The scale is about the screen centre.
-    constexpr float ScreenY = theme::ScreenSize / 2.0f;
-    const float cy          = ScreenY + (theme::VisualY - ScreenY) * frame.scale + frame.dy;
-    const float lean        = 0.022f * std::sin(_lean * FullTurn);
+    const float cx   = theme::CenterX + frame.dx;
+    const float lean = 0.022f * std::sin(_lean * FullTurn);
 
     for (int ring = 0; ring < Rings; ++ring) {
-        const auto& [look, kick, gather] = _rings[ring];
-        const float turn                 = _spin + (0.5f / Slots + lean) * ring;
-        const float turn_x               = std::cos(turn * FullTurn);
-        const float turn_y               = std::sin(turn * FullTurn);
-        const float breath               = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
-        const float radius               = RingRadius[0] * (1.0f - GatherIn * gather) +
-                             (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
-        const float voice = look.out * levelBefore(VoiceDelayMs * ring);
+        const auto& [look, kick, gather, lift] = _rings[ring];
+        const float cy     = theme::placeY(theme::VisualY - theme::RingTravel[ring] * lift, frame.scale) + frame.dy;
+        const float turn   = _spin + (0.5f / Slots + lean) * ring;
+        const float turn_x = std::cos(turn * FullTurn);
+        const float turn_y = std::sin(turn * FullTurn);
+        const float breath = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
+        const float still  = RingRadius[0] * (1.0f - GatherIn * gather) +
+                            (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
+        const float radius = mix(still, theme::RingSlid[ring], std::min(std::fabs(lift), 1.0f));
+        const float voice  = look.out * levelBefore(VoiceDelayMs * ring);
 
         for (int slot = 0; slot < Slots; ++slot) {
             const float angle = turn + float(slot) / Slots;
@@ -269,19 +270,21 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
 
             const float distance = radius + RingThrow[ring] * (energy + 0.3f * breath);
             const float room     = distance * FullTurn / Slots;
-            const float diameter = std::clamp(room * (look.size * (0.7f + 0.5f * brightness) + 0.30f * energy),
-                                              DotSprites::MinDiameter, DotSprites::MaxDiameter);
-            const float reach    = std::min(distance, theme::VisualRadius - 1.0f - diameter / 2) * frame.scale;
+            const float slot_x   = _sine[(slot * (SineSteps / Slots) + SineSteps / 4) % SineSteps];
+            const float slot_y   = _sine[slot * (SineSteps / Slots)];
+            const float x        = slot_x * turn_x - slot_y * turn_y;
+            const float y        = slot_x * turn_y + slot_y * turn_x;
+            const float squeeze  = 1.0f - SlideSqueeze * std::max(0.0f, -y * lift);
+            const float diameter =
+                std::clamp(room * (look.size * (0.7f + 0.5f * brightness) + 0.30f * energy) * squeeze,
+                           DotSprites::MinDiameter, DotSprites::MaxDiameter);
+            const float reach = std::min(distance, theme::VisualRadius - 1.0f - diameter / 2) * frame.scale;
 
-            const float slot_x = _sine[(slot * (SineSteps / Slots) + SineSteps / 4) % SineSteps];
-            const float slot_y = _sine[slot * (SineSteps / Slots)];
             const Color color =
                 clear_color(mix(look.red, look.accentRed, accent), mix(look.green, look.accentGreen, accent),
                             mix(look.blue, look.accentBlue, accent), look.vivid);
-            _dots.draw(canvas, theme::ids::Visual + ring * Slots + slot,
-                       cx + reach * (slot_x * turn_x - slot_y * turn_y),
-                       cy + reach * (slot_x * turn_y + slot_y * turn_x), diameter * frame.scale,
-                       theme::faded(color, brightness * frame.opacity));
+            _dots.draw(canvas, theme::ids::Visual + ring * Slots + slot, cx + reach * x, cy + reach * y,
+                       diameter * frame.scale, theme::faded(color, brightness * frame.opacity));
         }
     }
 }

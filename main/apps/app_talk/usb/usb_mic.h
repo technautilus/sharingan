@@ -27,7 +27,11 @@ public:
         bool connected = false;  // The computer has configured the microphone and the bus is active.
         bool listening = false;  // An app on the computer is reading the microphone.
         bool blocked   = false;  // A press just started nothing, because no app is reading the microphone.
-        bool pressing  = false;  // Something is pressed, and may still become a tap or a hold. For the picture only.
+        // For the picture only.
+        bool pressing                   = false;  // A button is pressed, and may still become a tap or a hold.
+        bool hints                      = false;  // A finger came to the screen or slid a short time ago.
+        bool follows                    = false;  // It is there and moves the slider,
+        float lift                      = 0.0f;   // to here: 1 is the upper end, -1 the lower one.
         model::TalkSession::Phase phase = model::TalkSession::Phase::Off;
     };
 

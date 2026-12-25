@@ -6,6 +6,7 @@
 #pragma once
 #include <mooncake_ui/core/animator.h>
 #include <mooncake_ui/render/types.h>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -54,21 +55,43 @@ inline constexpr uint32_t MaxStepMs  = 50;
 /* --------------------------------- Layout --------------------------------- */
 inline constexpr int ScreenSize   = 466;
 inline constexpr int CenterX      = 233;
-inline constexpr int VisualY      = 188;  // Centre of the visual and of the microphone icon.
-inline constexpr int VisualRadius = 140;  // The visual stays inside this circle.
-inline constexpr int IconRadius   = 44;   // The visual leaves this circle to the icon, on one flat colour.
-inline constexpr int HeadingY     = 352;  // Vertical centres of the text lines.
-inline constexpr int DetailY      = 389;
-inline constexpr int BatteryY     = 424;
+inline constexpr int VisualY      = 184;  // Centre of the visual and of the microphone icon at rest.
+inline constexpr int VisualRadius = 104;  // The visual stays inside this circle.
+inline constexpr int TravelPx     = 80;   // The icon moves this far up or down with the finger.
+inline constexpr int TextTop      = 330;  // Texts lie below this, except the upper hint.
+inline constexpr int HeadingY     = 376;  // Vertical centres of the text lines.
+inline constexpr int DetailY      = 407;
+inline constexpr int BatteryY     = 436;
+
+// The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they are pressed together
+// where it goes, and never cross.
+inline constexpr std::array<float, 4> RingRadius{46.0f, 57.0f, 70.0f, 85.0f};
+inline constexpr std::array<float, 4> RingSlid{40.0f, 56.0f, 73.0f, 91.0f};    // Radius with the icon at an end.
+inline constexpr std::array<float, 4> RingTravel{80.0f, 72.0f, 63.0f, 53.0f};  // How far they move, in pixels.
+static_assert(RingTravel[0] == TravelPx);
+
+// How far the outer ring reaches from its middle at rest, on the side that the slider goes to.
+constexpr float sliderReach(float lift)
+{
+    return RingRadius[3] + (RingSlid[3] + RingTravel[3] - RingRadius[3]) * lift;
+}
+// The scale of a frame is about the centre of the screen.
+constexpr float placeY(float y, float scale)
+{
+    constexpr float Middle = ScreenSize / 2.0f;
+    return Middle + (y - Middle) * scale;
+}
 
 /* -------------------------------- Commands -------------------------------- */
 namespace ids {
 inline constexpr uint32_t Stage  = 1;
 inline constexpr uint32_t Visual = 100;
+inline constexpr uint32_t Hints  = 300;
 inline constexpr uint32_t Status = 400;
 }  // namespace ids
 inline constexpr std::size_t StageCommands  = 16;
 inline constexpr std::size_t VisualCommands = 128;
+inline constexpr std::size_t HintsCommands  = 24;
 inline constexpr std::size_t StatusCommands = 48;
 
 }  // namespace talk::theme

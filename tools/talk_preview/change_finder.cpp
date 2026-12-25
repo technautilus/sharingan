@@ -14,7 +14,7 @@ namespace {
 
 constexpr int Size    = theme::ScreenSize;
 constexpr int Region  = 32;
-constexpr int TextTop = theme::VisualY + theme::VisualRadius;
+constexpr int TextTop = theme::TextTop;
 
 // Less light than this counts as this much, so that something faint may appear at once: a sixth of a white region, a
 // hundredth of a white screen.

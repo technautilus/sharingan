@@ -6,6 +6,7 @@
 #pragma once
 #include "../component.h"
 #include "../press_gather.h"
+#include "../slide_motion.h"
 #include "../theme.h"
 #include "dot_sprites.h"
 #include "spring_bank.h"
@@ -38,7 +39,7 @@ struct Look {
  */
 class Visual : public Component {
 public:
-    Visual();
+    explicit Visual(const DotSprites& dots);
     void animateTo(const State& state) override;
     void update(const State& state, uint32_t dtMs) override;
     void draw(mcui::render::Canvas& canvas, const Frame& frame) override;
@@ -48,7 +49,7 @@ private:
     static constexpr int Slots = 32;  // Dots in each ring.
     static_assert(Rings * Slots <= int(theme::VisualCommands));
     static constexpr int LookFields = sizeof(Look) / sizeof(float);
-    static constexpr int RingFields = LookFields + 2;
+    static constexpr int RingFields = LookFields + 3;
     static constexpr int SineSteps  = 256;
     static constexpr int TrackSteps = 128;
 
@@ -57,6 +58,7 @@ private:
         Look look;
         float kick   = 0.0f;
         float gather = 0.0f;
+        float lift   = 0.0f;
     };
 
     // Fast, in 256 steps. Good for light and size, too coarse for the angle of a whole ring.
@@ -67,7 +69,7 @@ private:
     void record(float level, uint32_t dtMs);
     float levelBefore(float ms) const;
 
-    const DotSprites _dots;
+    const DotSprites& _dots;
     std::array<float, SineSteps> _sine;
 
     SpringBank<LookFields> _springs;
@@ -76,6 +78,7 @@ private:
     bool _blocked                           = false;
     mcui::core::SpringState _kick;  // The knock of the button: rests at 0.
     PressGather _gather{0.5f};
+    SlideMotion _slide;
     std::array<Ring, Rings> _rings;
 
     // The voice level of the last seconds, newest first from _track_head.

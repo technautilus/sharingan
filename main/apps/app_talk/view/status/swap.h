@@ -51,10 +51,6 @@ public:
     {
         return _shown;
     }
-    const Content& next() const
-    {
-        return _next;
-    }
     float opacity() const
     {
         return std::max(1.0f - std::fabs(_place.value), 0.0f);

@@ -20,20 +20,30 @@ enum class Mode : uint8_t {
 };
 
 /**
+ * @brief The finger on the screen. For the picture only.
+ */
+struct Slide {
+    bool hints   = false;  // It came or slid a short time ago.
+    bool follows = false;  // It is there and moves the slider,
+    float lift   = 0.0f;   // to here: 1 is the upper end, -1 the lower one.
+};
+
+/**
  * @brief Everything the screen may know. AppTalk fills it in on every frame; components only read it.
  */
 struct State {
-    Mode mode       = Mode::Starting;
-    bool leaving    = false;  // The app is closing. It waits for Stage::closed().
-    bool connected  = false;  // USB is connected, so there is power.
-    bool listening  = false;  // An app on the computer is reading the microphone.
-    bool blocked    = false;  // A press just started nothing: no app reads the microphone. Lasts a moment.
-    bool pressing   = false;  // Something is pressed, and may still become a tap or a hold. For the picture only.
-    float level     = 0.0f;   // Voice level, 0..1, linear in decibels. Raw: smooth it where it is used.
-    int battery     = 0;      // Percent.
-    int brightness  = 100;    // The owner's brightness setting, 0..100.
-    uint32_t now    = 0;      // Milliseconds.
-    uint32_t idleMs = 0;      // Time since the last button press, touch or change of mode.
+    Mode mode      = Mode::Starting;
+    bool leaving   = false;  // The app is closing. It waits for Stage::closed().
+    bool connected = false;  // USB is connected, so there is power.
+    bool listening = false;  // An app on the computer is reading the microphone.
+    bool blocked   = false;  // A press just started nothing: no app reads the microphone. Lasts a moment.
+    bool pressing  = false;  // A button is pressed, and may still become a tap or a hold. For the picture only.
+    Slide slide;
+    float level     = 0.0f;  // Voice level, 0..1, linear in decibels. Raw: smooth it where it is used.
+    int battery     = 0;     // Percent.
+    int brightness  = 100;   // The owner's brightness setting, 0..100.
+    uint32_t now    = 0;     // Milliseconds.
+    uint32_t idleMs = 0;     // Time since the last button press, touch or change of mode.
 };
 
 }  // namespace talk

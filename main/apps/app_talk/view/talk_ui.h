@@ -6,10 +6,11 @@
 #pragma once
 #include "component.h"
 #include "mask_rasterizer.h"
+#include "theme.h"
+#include "hints/hints.h"
 #include "stage/stage.h"
 #include "status/status.h"
 #include "visual/visual.h"
-#include "theme.h"
 #include <mooncake_ui/render/compositor.h>
 #include <array>
 #include <vector>
@@ -44,15 +45,18 @@ public:
     }
 
 private:
-    static constexpr std::size_t CommandCount = theme::StageCommands + theme::VisualCommands + theme::StatusCommands;
-    static constexpr std::size_t IndexSlots   = mcui::render::DisplayList::RecommendedIndexCapacity(CommandCount);
-    using Commands                            = std::array<mcui::render::DrawCmd, CommandCount>;
-    using Index                               = std::array<int32_t, IndexSlots>;
+    static constexpr std::size_t CommandCount =
+        theme::StageCommands + theme::VisualCommands + theme::HintsCommands + theme::StatusCommands;
+    static constexpr std::size_t IndexSlots = mcui::render::DisplayList::RecommendedIndexCapacity(CommandCount);
+    using Commands                          = std::array<mcui::render::DrawCmd, CommandCount>;
+    using Index                             = std::array<int32_t, IndexSlots>;
 
     Stage _stage;
-    Visual _visual;
+    const DotSprites _dots;
+    Visual _visual{_dots};
+    Hints _hints{_dots};
     Status _status;
-    const std::array<Component*, 3> _components{&_stage, &_visual, &_status};  // In drawing order.
+    const std::array<Component*, 4> _components{&_stage, &_visual, &_hints, &_status};  // In drawing order.
     State _state;
     bool _started = false;
 

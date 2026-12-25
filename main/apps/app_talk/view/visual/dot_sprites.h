@@ -20,7 +20,7 @@ namespace talk {
 class DotSprites {
 public:
     static constexpr float MinDiameter = 2.0f;
-    static constexpr float MaxDiameter = 15.0f;
+    static constexpr float MaxDiameter = 12.0f;
 
     DotSprites();
     // The background must be black: a dot between two sizes is drawn a little larger and darker.

@@ -158,6 +158,7 @@ void judge(Result& result, const CommandLog& log)
     };
     budget("stage", result.stage_commands, theme::StageCommands);
     budget("visual", result.visual_commands, theme::VisualCommands);
+    budget("hints", result.hints_commands, theme::HintsCommands);
     budget("status", result.status_commands, theme::StatusCommands);
     if (result.region.change > LookLimit) {
         const auto text = format("%.0f%% of the region around (%d, %d) changes at once at %u ms",
@@ -230,13 +231,15 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
             result.failures.push_back(format("render status %d at %u ms", int(stats.status), now));
         }
         const auto* list = command_log.list;
-        int stage = 0, visual = 0, status = 0;
+        int stage = 0, visual = 0, hints = 0, status = 0;
         for (std::size_t i = 0; list != nullptr && i < list->Count(); ++i) {
             const uint32_t id = list->Data()[i].id;
-            ++(id >= talk::theme::ids::Status ? status : id >= talk::theme::ids::Visual ? visual : stage);
+            namespace ids     = talk::theme::ids;
+            ++(id >= ids::Status ? status : id >= ids::Hints ? hints : id >= ids::Visual ? visual : stage);
         }
         result.stage_commands  = std::max(result.stage_commands, stage);
         result.visual_commands = std::max(result.visual_commands, visual);
+        result.hints_commands  = std::max(result.hints_commands, hints);
         result.status_commands = std::max(result.status_commands, status);
 
         if (brightness > 0) {
@@ -247,7 +250,7 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
         }
         if (script.at_60fps()) {
             result.costs.push_back({
-                .commands = float(stage + visual + status),
+                .commands = float(stage + visual + hints + status),
                 .painted  = float(stats.dirty_pixels),
                 .drawn    = float(stats.replayed_pixels),
                 .push_ms  = FullPushMs * display.box().Area() / (ScreenSize * ScreenSize),

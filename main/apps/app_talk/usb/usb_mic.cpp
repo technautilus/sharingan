@@ -6,6 +6,7 @@
 #include "usb_mic.h"
 #include "script_drive.h"
 #include "../audio/cue_sound.h"
+#include "../model/talk_controls.h"
 #include "../model/talk_gate.h"
 #include <hal/hal.h>
 #include <esp_private/usb_phy.h>
@@ -182,6 +183,18 @@ void restoreSerialPort()
     if (RTCCNTL.usb_conf.sw_hw_usb_phy_sel && RTCCNTL.usb_conf.sw_usb_phy_sel) selectSerialPort();
 }
 
+namespace {
+
+// What the picture shows of a slide. Small enough to be read as a whole while the audio task writes it.
+struct SlidePicture {
+    static constexpr float One = 10000.0f;
+    int16_t lift               = 0;
+    bool follows               = false;
+    bool hints                 = false;
+};
+
+}  // namespace
+
 struct UsbMic::Session {
     ~Session();
 
@@ -194,6 +207,7 @@ struct UsbMic::Session {
     std::atomic_bool blocked{false};
     std::atomic<model::TalkSession::Phase> phase{model::TalkSession::Phase::Off};
     std::atomic_bool pressing{false};
+    std::atomic<SlidePicture> slide{SlidePicture{}};
     std::atomic_int level{0};
 
 private:
@@ -205,7 +219,7 @@ private:
     bool _stack_started   = false;
     usb_phy_handle_t _phy = nullptr;
 
-    model::TalkInput _input;
+    model::TalkControls _controls;
     model::TalkSession _talk;
     model::TalkGate _gate;
     audio_cue::Player _cues{audio_cue::Chosen, USB_MIC_SAMPLE_RATE};
@@ -307,13 +321,15 @@ bool UsbMic::Session::updateTalk()
 {
     const uint32_t now    = GetHAL().millis();
     const bool is_allowed = allowed && static_cast<int32_t>(now - allowed_until) < 0;
-    if (!is_allowed) _input.reset();
+    if (!is_allowed) _controls.reset();
     const auto touch  = GetHAL().getTouchPoint();
-    const auto event  = _input.update({
+    const auto event  = _controls.update({
          .now    = now,
          .yellow = GetHAL().isButtonADown(),
          .blue   = GetHAL().isButtonBDown(),
-         .touch  = touch.num > 0 && model::TalkInput::isOnGlass(touch.x, touch.y),
+         .touch  = touch.num > 0,
+         .x      = touch.x,
+         .y      = touch.y,
     });
     const auto output = _talk.update({
         .now       = now,
@@ -327,7 +343,10 @@ bool UsbMic::Session::updateTalk()
     if (output.pulse) GetHAL().vibrate(PulseMs, PulseStrength);
     blocked  = _talk.blocked();
     phase    = _talk.phase();
-    pressing = _input.pressing();
+    pressing = _controls.buttons().pressing();
+    // After the phase, so that the picture never sees a slide end before it sees what has come of it.
+    const auto& finger = _controls.slide();
+    slide              = SlidePicture{int16_t(finger.lift() * SlidePicture::One), finger.follows(), finger.hints()};
     return output.open;
 }
 
@@ -394,8 +413,13 @@ UsbMic::Status UsbMic::status() const
     status.connected = tud_mounted() && !tud_suspended();
     status.listening = _session->isListening();
     status.blocked   = _session->blocked;
-    status.phase     = _session->phase;
     status.pressing  = _session->pressing;
+
+    const SlidePicture slide = _session->slide;  // Before the phase: see updateTalk().
+    status.hints             = slide.hints;
+    status.follows           = slide.follows;
+    status.lift              = slide.lift / SlidePicture::One;
+    status.phase             = _session->phase;
     return status;
 }
 

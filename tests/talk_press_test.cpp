@@ -8,12 +8,15 @@
 //       tests/talk_press_test.cpp components/mooncake-ui/src/core/animator.cc -o /tmp/talk_press_test && \
 //       /tmp/talk_press_test
 #include "../main/apps/app_talk/view/press_gather.h"
+#include "../main/apps/app_talk/view/slide_motion.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
 using talk::Mode;
 using talk::PressGather;
+using talk::SlideMotion;
 using talk::State;
 
 #define CHECK(condition)                                                         \
@@ -135,10 +138,115 @@ void nothing_moves_where_a_press_does_nothing()
     CHECK(still.highest == 0.0f);
 }
 
+void a_finger_gathers_a_little()
+{
+    Picture picture(Mode::Ready);
+    picture.state.slide = {.hints = true, .follows = true};
+    picture.gather.update(picture.state, 16);
+    CHECK(picture.gather.value() > 0.02f);
+    picture.run(500);
+    CHECK(picture.gather.value() > 0.3f && picture.gather.value() < 0.4f);
+    // It rests there: the hints go, and the picture with them.
+    picture.state.slide.hints = false;
+    picture.run(1000);
+    CHECK(picture.gather.value() == 0.0f);
+}
+
+/* ------------------------------- The slider ------------------------------- */
+struct Slider {
+    SlideMotion motion;
+    State state{.mode = Mode::Ready};
+    float last = 0.0f;
+
+    // Plays one step and checks that nothing jumps. "finger" is how far the finger moves in it.
+    void step(float finger = 0.0f)
+    {
+        state.slide.lift   = std::clamp(state.slide.lift + finger, -1.0f, 1.0f);
+        const float before = motion.value();
+        motion.update(state, FrameMs);
+        // The springs alone move it by less than 1.3 % of the way in one millisecond, or as fast as it was already.
+        const float moved = std::fabs(motion.value() - before);
+        CHECK(moved <= std::fabs(finger) + std::max(0.013f * FrameMs, last));
+        last = moved + 0.0001f;
+        CHECK(std::fabs(motion.value()) <= 1.051f);
+    }
+    void run(uint32_t ms)
+    {
+        for (uint32_t t = 0; t < ms; t += FrameMs) step();
+    }
+    void slide(float to, uint32_t ms)
+    {
+        if (!state.slide.follows) state.slide.lift = 0.0f;
+        state.slide.follows = true;
+        const float each    = (to - state.slide.lift) * FrameMs / ms;
+        for (uint32_t t = 0; t < ms; t += FrameMs) step(each);
+    }
+    void release(Mode mode)
+    {
+        state.slide.follows = false;
+        state.slide.lift    = 0.0f;
+        state.mode          = mode;
+    }
+};
+
+void the_slider_is_where_the_finger_is()
+{
+    Slider slider;
+    slider.run(100);
+    slider.slide(0.6f, 100);
+    CHECK(std::fabs(slider.motion.value() - 0.6f) < 0.005f);
+    slider.slide(-0.9f, 200);
+    CHECK(std::fabs(slider.motion.value() + 0.9f) < 0.005f);
+}
+
+void the_slider_goes_to_its_place()
+{
+    for (const Mode from : {Mode::Ready, Mode::HandsFree, Mode::Tail}) {
+        for (const float way : {-0.93f, -0.5f, 0.0f, 0.5f, 0.93f}) {
+            for (const uint32_t ms : {40u, 100u, 400u}) {
+                for (const Mode to : {Mode::Ready, Mode::HandsFree, Mode::Talking, Mode::NotConnected}) {
+                    Slider slider;
+                    slider.state.mode = from;
+                    slider.run(100);
+                    slider.slide(way, ms);
+                    slider.release(to);
+                    slider.run(1200);
+                    CHECK(slider.motion.value() == (to == Mode::Talking ? 1.0f : 0.0f));
+                    // Held by a button or by the finger, it goes back the same way.
+                    slider.release(Mode::Tail);
+                    slider.run(1200);
+                    CHECK(slider.motion.value() == 0.0f);
+                }
+            }
+        }
+    }
+}
+
+void the_slider_can_be_taken_on_its_way()
+{
+    for (uint32_t after = FrameMs; after < 400; after += FrameMs) {
+        for (const float again : {-0.93f, 0.93f}) {
+            Slider slider;
+            slider.run(100);
+            slider.slide(0.8f, 120);
+            slider.release(Mode::Ready);
+            slider.run(after);
+            slider.slide(again, 160);
+            // What was left of the way back is gone soon.
+            slider.run(200);
+            CHECK(std::fabs(slider.motion.value() - again) < 0.02f);
+        }
+    }
+}
+
 }  // namespace
 
 int main()
 {
+    a_finger_gathers_a_little();
+    the_slider_is_where_the_finger_is();
+    the_slider_goes_to_its_place();
+    the_slider_can_be_taken_on_its_way();
     answers_in_the_first_frame();
     gathers_until_it_is_decided();
     flows_on_whatever_becomes_of_it();

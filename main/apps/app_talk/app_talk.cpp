@@ -16,6 +16,7 @@ using Phase = model::TalkSession::Phase;
 namespace {
 
 static_assert(talk::theme::PressMs == model::TalkInput::HoldMs);
+static_assert(talk::theme::TravelPx == model::TalkSlide::TravelPx);
 
 constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
@@ -69,7 +70,7 @@ void AppTalk::onOpen()
     _shown_brightness = _brightness;
     _leaving          = false;
     _state            = {};
-    _input            = {};
+    _controls         = {};
 
     _display = GetHAL().openDirectDisplay();
     if (!_display) {
@@ -94,11 +95,13 @@ void AppTalk::onRunning()
 
     const auto now   = GetHAL().millis();
     const auto touch = GetHAL().getTouchPoint();
-    const auto event = _input.update({
+    const auto event = _controls.update({
         .now    = now,
         .yellow = GetHAL().isButtonADown(),
         .blue   = GetHAL().isButtonBDown(),
-        .touch  = touch.num > 0 && model::TalkInput::isOnGlass(touch.x, touch.y),
+        .touch  = touch.num > 0,
+        .x      = touch.x,
+        .y      = touch.y,
     });
     if (event == model::TalkEvent::Leave && !_leaving) {
         _leaving    = true;
@@ -129,7 +132,7 @@ void AppTalk::onClose()
 
 void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
 {
-    if (_input.active()) _last_active = now;
+    if (_controls.active()) _last_active = now;
 
     Mode mode = Mode::Ready;
     if (_failed) {
@@ -154,6 +157,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .listening  = status.listening,
         .blocked    = mode == Mode::Ready && status.blocked,
         .pressing   = status.pressing,
+        .slide      = {.hints = status.hints, .follows = status.follows, .lift = status.lift},
         .level      = level_to_unit(_mic->takeLevel()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,

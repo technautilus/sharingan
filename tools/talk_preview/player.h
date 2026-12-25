@@ -50,6 +50,7 @@ struct Result {
     Screen last_screen;
     int stage_commands  = 0;  // Most in one frame.
     int visual_commands = 0;
+    int hints_commands  = 0;
     int status_commands = 0;
 
     ChangeFinder::Worst region;  // Changes between two frames.

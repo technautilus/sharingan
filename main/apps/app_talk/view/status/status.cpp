@@ -38,11 +38,8 @@ constexpr Look Failed{.heading = "Mic failed",
                       .text    = theme::Warning,
                       .strike  = true};
 constexpr Look NotConnected{.heading = "Not connected", .detail = "Plug into a computer", .icon = theme::Idle};
-constexpr Look Ready{.heading = "Ready", .detail = "Tap to listen, hold to talk", .icon = theme::Ready};
-constexpr Look Unused{.heading = "Ready",
-                      .detail  = "Tap to listen, hold to talk",
-                      .detail2 = "No app is recording yet",
-                      .icon    = theme::Faint};
+constexpr Look Ready{.heading = "Ready", .icon = theme::Ready};
+constexpr Look Unused{.heading = "Ready", .detail = "No app is recording yet", .icon = theme::Faint};
 constexpr Look Blocked{.heading = "Not started",
                        .detail  = "No app is recording",
                        .detail2 = "Start one, then try again",
@@ -51,13 +48,9 @@ constexpr Look Blocked{.heading = "Not started",
                        .strike  = true};
 // No detail: the finger is down, and letting go is the only thing to do.
 constexpr Look Talking{.heading = "Talking", .icon = theme::Talk, .text = theme::Talk};
-constexpr Look HandsFree{.heading = "Listening",
-                         .detail  = "Tap to stop, hold to talk",
-                         .icon    = theme::HandsFree,
-                         .text    = theme::HandsFree,
-                         .waves   = true};
+constexpr Look HandsFree{.heading = "Listening", .icon = theme::HandsFree, .text = theme::HandsFree, .waves = true};
 constexpr Look LetGo{.heading = "Mic is off",
-                     .detail  = "Let go, then press again",
+                     .detail  = "Let go, then try again",
                      .icon    = theme::Warning,
                      .text    = theme::Warning,
                      .strike  = true};
@@ -101,14 +94,15 @@ constexpr int Detail2Drop = 4;
 constexpr float PushSpeed = 7.0f;   // Scale per second at the moment of a press: a dip of about 9 %.
 constexpr float GatherDip = 0.09f;  // Of the icon, under a press that may become a tap or a hold.
 constexpr float LiftSpeed = 3.0f;   // The same for a release, outwards.
-constexpr int StrikeReach = 26;     // The line runs from (-26, -26) to (26, 26) about the centre of the icon.
-constexpr int StrikeWidth = 5;
-constexpr int StrikeGap   = 13;     // Width of the dark line below it, which cuts the microphone.
+constexpr float IconScale = 0.8f;   // Of the drawing in distance_to_microphone().
+constexpr int StrikeReach = 21;     // The line runs from (-21, -21) to (21, 21) about the centre of the icon.
+constexpr int StrikeWidth = 4;
+constexpr int StrikeGap   = 11;     // Width of the dark line below it, which cuts the microphone.
 constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
-constexpr int WaveY       = -4;     // Centre of the sound waves, level with the cup of the microphone.
-constexpr int WaveRadius  = 37;
-constexpr int WaveStroke  = 5;
-constexpr int WaveInset   = 28;   // From the centre of the icon to the picture of a wave.
+constexpr int WaveY       = -3;     // Centre of the sound waves, level with the cup of the microphone.
+constexpr int WaveRadius  = 29;
+constexpr int WaveStroke  = 4;
+constexpr int WaveInset   = 21;   // From the centre of the icon to the picture of a wave.
 constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
 
 // Distance from a point to the line segment a-b.
@@ -192,7 +186,9 @@ Status::Status()
 {
     for (int y = 0; y < IconHeight; ++y) {
         for (int x = 0; x < IconWidth; ++x) {
-            const float distance     = distance_to_microphone(x + 0.5f - IconWidth / 2, y + 0.5f - IconHeight / 2);
+            const float left         = (x + 0.5f - IconWidth / 2) / IconScale;
+            const float top          = (y + 0.5f - IconHeight / 2) / IconScale;
+            const float distance     = distance_to_microphone(left, top) * IconScale;
             _icon[y * IconWidth + x] = uint8_t(std::clamp(0.5f - distance, 0.0f, 1.0f) * 255.0f + 0.5f);
         }
     }
@@ -239,10 +235,11 @@ void Status::animateTo(const State& state)
     // The tail keeps the look of what it ends.
     if (state.mode == Mode::Tail) return;
 
-    const Look& look = look_of(state);
-    _heading.show({look.heading, look.text});
-    _detail.show(look.detail);
-    _detail2.show(look.detail2);
+    const Look& look     = look_of(state);
+    const bool two_lines = !look.detail2.empty();
+    _heading.show({look.heading, look.text, theme::HeadingY - (two_lines ? HeadingRise : 0)});
+    _detail.show({look.detail, theme::Faint, theme::DetailY - (two_lines ? DetailRise : 0)});
+    _detail2.show({look.detail2, theme::Faint, theme::DetailY + Detail2Drop});
     _icon_color.setTarget(look.icon);
     _strike.SetTarget(look.strike ? 1.0f : 0.0f);
     _waves.SetTarget(look.waves ? 1.0f : 0.0f);
@@ -253,14 +250,12 @@ void Status::update(const State& state, uint32_t dtMs)
     _heading.update(dtMs, _spring);
     _detail.update(dtMs, _spring);
     _detail2.update(dtMs, _spring);
-    // The first line is out of the way before the second can be read, and comes back only when the second has gone.
-    _rise.SetTarget(_detail2.shown().empty() && _detail2.next().empty() ? 0.0f : 1.0f);
-    _rise.Step(dtMs, _rise.target > 0.0f ? theme::PressSpring : theme::StateSpring);
     _icon_color.update(dtMs, _spring);
     _strike.Step(dtMs, theme::StateSpring);
     _waves.Step(dtMs, theme::StateSpring);
     _push.Step(dtMs, theme::PressSpring);
     _gather.update(state, dtMs);
+    _slide.update(state, dtMs);
 
     _battery.show(state.battery);
     _battery.update(dtMs, theme::StateSpring);
@@ -272,20 +267,19 @@ void Status::draw(Canvas& canvas, const Frame& frame)
 
     const int x          = theme::CenterX + std::lround(frame.dx);
     const int dy         = std::lround(frame.dy);
-    const float rise     = _rise.value;
     const auto draw_swap = [&](uint32_t id, const auto& swap, std::string_view text, const BitmapFont& font,
                                Color color, int y, int travel) {
         const float opacity = swap.opacity() * frame.opacity;
         if (opacity <= 0.0f) return;
         draw_text(canvas, id, text, font, theme::faded(color, opacity), x, y + dy + std::lround(swap.place() * travel));
     };
-
-    draw_swap(theme::ids::Status + 5, _heading, _heading.shown().text, TalkHeadingFont, _heading.shown().color,
-              theme::HeadingY - std::lround(HeadingRise * rise), HeadingTravel);
-    draw_swap(theme::ids::Status + 6, _detail, _detail.shown(), TalkDetailFont, theme::Faint,
-              theme::DetailY - std::lround(DetailRise * rise), DetailTravel);
-    draw_swap(theme::ids::Status + 8, _detail2, _detail2.shown(), TalkDetailFont, theme::Faint,
-              theme::DetailY + Detail2Drop, Detail2Travel);
+    const auto draw_line = [&](uint32_t id, const Swap<Line>& swap, const BitmapFont& font, int travel) {
+        const Line& line = swap.shown();
+        draw_swap(id, swap, line.text, font, line.color, line.y, travel);
+    };
+    draw_line(theme::ids::Status + 5, _heading, TalkHeadingFont, HeadingTravel);
+    draw_line(theme::ids::Status + 6, _detail, TalkDetailFont, DetailTravel);
+    draw_line(theme::ids::Status + 8, _detail2, TalkDetailFont, Detail2Travel);
 
     char battery[8];
     std::snprintf(battery, sizeof(battery), "%d%%", _battery.shown());
@@ -295,8 +289,7 @@ void Status::draw(Canvas& canvas, const Frame& frame)
 void Status::drawIcon(Canvas& canvas, const Frame& frame) const
 {
     const int x = theme::CenterX + std::lround(frame.dx);
-    const int y =
-        std::lround(theme::ScreenSize / 2 + (theme::VisualY - theme::ScreenSize / 2) * frame.scale + frame.dy);
+    const int y = std::lround(theme::placeY(theme::VisualY - theme::TravelPx * _slide.value(), frame.scale) + frame.dy);
     const float scale = _push.value * (1.0f - GatherDip * _gather.value()) * frame.scale;
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 

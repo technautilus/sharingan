@@ -25,6 +25,11 @@ struct Step {
     int battery    = 80;
     bool pressing  = false;
     bool alarm     = false;  // Another screen had the display for a second and drew over it.
+    bool hints     = false;
+    bool follows   = false;  // The finger moves the slider,
+    float from     = 0.0f;   // from here
+    float to       = 0.0f;   // to here,
+    uint32_t way   = 0;      // in so many milliseconds.
 };
 
 struct Scenario {

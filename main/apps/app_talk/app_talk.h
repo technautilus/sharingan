@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "model/talk_input.h"
+#include "model/talk_controls.h"
 #include "usb/usb_mic.h"
 #include "view/talk_ui.h"
 #include <hal/direct_display.h>
@@ -27,7 +27,7 @@ public:
     void onClose() override;
 
 private:
-    model::TalkInput _input;  // Only for leaving and for waking the screen; the audio task has its own.
+    model::TalkControls _controls;  // Only for leaving and for waking the screen; the audio task has its own.
     std::unique_ptr<usb::UsbMic> _mic;
     std::unique_ptr<DirectDisplay> _display;
     std::unique_ptr<talk::TalkUi, void (*)(talk::TalkUi*)> _ui{nullptr, nullptr};

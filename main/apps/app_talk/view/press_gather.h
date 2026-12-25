@@ -12,7 +12,7 @@ namespace talk {
 
 /**
  * @brief How far the picture has gathered towards its centre under a press that is not yet a tap or a hold: 0 at rest,
- * 1 when the press is about to become a hold.
+ * 1 when the press is about to become a hold. A finger that has just come to the screen gathers it a little.
  *
  * Only the target of one spring ever changes. So the picture flows on from its place and speed, whatever becomes of the
  * press: a tap lets go, a hold gathers a little further first, a cancelled press sinks back.
@@ -43,9 +43,10 @@ public:
         const bool resting = state.mode == Mode::Ready || state.mode == Mode::Tail;
         const float share  = resting ? 1.0f : state.mode == Mode::HandsFree ? _listening : 0.0f;
         const bool pressed = state.pressing && !state.leaving && share > 0.0f;
+        const bool touched = state.slide.hints && state.slide.follows && !state.leaving;
         _pressed           = pressed ? _pressed + dtMs : 0;
 
-        float target = 0.0f;
+        float target = touched ? share * Touch : 0.0f;
         if (pressed) target = share * (Start + (1.0f - Start) * std::min(1.0f, float(_pressed) / theme::PressMs));
         if (_carry > 0) target = Carry;
         _spring.SetTarget(target);
@@ -54,6 +55,7 @@ public:
 
 private:
     static constexpr float Start      = 0.55f;  // The first pull, so that the picture answers in the next frame.
+    static constexpr float Touch      = 0.35f;
     static constexpr float Carry      = 1.25f;  // A hold gathers further,
     static constexpr uint32_t CarryMs = 65;     // for this long, and then opens with the voice.
 

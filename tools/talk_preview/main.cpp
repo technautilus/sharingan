@@ -99,14 +99,15 @@ int print_checks(const std::vector<Result>& results)
             std::printf("look   %s: %s\n", result.scenario->name.c_str(), remark.c_str());
         }
     }
-    int stage = 0, visual = 0, status = 0;
+    int stage = 0, visual = 0, hints = 0, status = 0;
     for (const auto& result : results) {
         stage  = std::max(stage, result.stage_commands);
         visual = std::max(visual, result.visual_commands);
+        hints  = std::max(hints, result.hints_commands);
         status = std::max(status, result.status_commands);
     }
-    std::printf("%d of %zu scenarios failed. Most commands in a frame: stage %d, visual %d, status %d.\n", failed,
-                results.size(), stage, visual, status);
+    std::printf("%d of %zu scenarios failed. Most commands in a frame: stage %d, visual %d, hints %d, status %d.\n",
+                failed, results.size(), stage, visual, hints, status);
     return failed;
 }
 

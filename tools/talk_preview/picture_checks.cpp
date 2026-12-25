@@ -16,7 +16,7 @@ namespace preview {
 namespace {
 
 constexpr int Size       = theme::ScreenSize;
-constexpr int TextTop    = theme::VisualY + theme::VisualRadius;
+constexpr int TextTop    = theme::TextTop;
 constexpr int LitLevel   = 24;  // Of 255. Darker than this cannot be seen next to anything else.
 constexpr int EdgeMargin = 4;
 constexpr int MaxDrift   = 8;

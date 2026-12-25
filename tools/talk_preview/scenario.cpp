@@ -139,6 +139,79 @@ std::vector<Scenario> make_scenarios()
         5500);
     add("listening-cancel", {{0, HandsFree}, pressed(1500, HandsFree), {1650, HandsFree}}, 3600);
 
+    // A finger on the screen. Hints last for 2 s.
+    const auto rest = [](uint32_t at, Mode mode, bool hints = true, float lift = 0.0f) {
+        return Step{.at = at, .mode = mode, .hints = hints, .follows = true, .from = lift, .to = lift};
+    };
+    const auto slide = [](uint32_t at, Mode mode, float from, float to, uint32_t way, bool hints = true) {
+        return Step{.at = at, .mode = mode, .hints = hints, .follows = true, .from = from, .to = to, .way = way};
+    };
+    const auto gone = [](uint32_t at, Mode mode) { return Step{.at = at, .mode = mode, .hints = true}; };
+    add("touch-ready", {{0, Ready}, rest(800, Ready), gone(900, Ready), {2800, Ready}}, 4400);
+    add("touch-listening", {{0, HandsFree}, rest(800, HandsFree), gone(900, HandsFree), {2800, HandsFree}}, 4400,
+        Voice::Silence);
+    add("rest-ready", {{0, Ready}, rest(800, Ready), rest(2800, Ready, false), {4000, Ready}}, 5600);
+    add("rest-listening", {{0, HandsFree}, rest(800, HandsFree), rest(2800, HandsFree, false), {4000, HandsFree}},
+        5600);
+    add("slide-up",
+        {{0, Ready}, rest(800, Ready), slide(900, Ready, 0, 0.93f, 250), {1150, Talking}, {2600, Tail}, {2800, Ready}},
+        4800);
+    add("slide-up-slowly",
+        {{0, Ready}, rest(800, Ready), slide(900, Ready, 0, 0.93f, 700), {1600, Talking}, {2600, Tail}, {2800, Ready}},
+        4800);
+    add("slide-up-no-app",
+        {{.at = 0, .mode = Ready, .listening = false},
+         {.at = 800, .mode = Ready, .listening = false, .hints = true, .follows = true, .to = 0.93f, .way = 250},
+         {.at = 1050, .mode = Ready, .listening = false, .blocked = true},
+         {.at = 3050, .mode = Ready, .listening = false}},
+        5000);
+    add("slide-down", {{0, Ready}, rest(800, Ready), slide(900, Ready, 0, -0.93f, 250), {1150, HandsFree}}, 3500);
+    add("listening-slide-up",
+        {{0, HandsFree},
+         rest(800, HandsFree),
+         slide(900, HandsFree, 0, 0.93f, 250),
+         {1150, Talking},
+         {2600, Tail},
+         {2800, Ready}},
+        4800);
+    add("listening-slide-down",
+        {{0, HandsFree}, rest(800, HandsFree), slide(900, HandsFree, 0, -0.93f, 250), {1150, Ready}}, 3500);
+    add("flick-down", {{0, Ready}, slide(800, Ready, 0, -0.5f, 60), {860, HandsFree}}, 3000);
+    add("flick-up", {{0, Ready}, slide(800, Ready, 0, 0.6f, 70), gone(870, Ready), {2870, Ready}}, 4500);
+    add("half-up",
+        {{0, Ready}, slide(800, Ready, 0, 0.5f, 200), rest(1000, Ready, true, 0.5f), gone(1300, Ready), {3000, Ready}},
+        4700);
+    add("half-down",
+        {{0, HandsFree},
+         slide(800, HandsFree, 0, -0.5f, 200),
+         rest(1000, HandsFree, true, -0.5f),
+         gone(1300, HandsFree),
+         {3000, HandsFree}},
+        4700, Voice::Silence);
+    add("up-and-down",
+        {{0, Ready},
+         slide(800, Ready, 0, 0.8f, 200),
+         slide(1000, Ready, 0.8f, -0.8f, 350),
+         slide(1350, Ready, -0.8f, 0.3f, 200),
+         gone(1550, Ready),
+         {3550, Ready}},
+        5100);
+    // The finger takes the slider again while it is still on its way back.
+    add("slide-again",
+        {{0, Ready},
+         slide(800, Ready, 0, 0.8f, 150),
+         gone(950, Ready),
+         slide(1050, Ready, 0, -0.93f, 150),
+         {1200, HandsFree},
+         slide(1300, HandsFree, 0, 0.93f, 150),
+         {1450, Talking},
+         {1600, Tail},
+         slide(1650, Tail, 0, -0.93f, 120),
+         {1770, HandsFree}},
+        4000);
+    add("slide-and-leave", {{0, Ready}, slide(800, Ready, 0, 0.7f, 200), {1000, Ready, true, false, true}}, 2200);
+    add("slide-unplugged", {{0, Ready}, slide(800, Ready, 0, 0.7f, 200), {1000, NotConnected, false}}, 3000);
+
     // Interruptions.
     add("tap-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1750, HandsFree}, {2900, Ready}}, 4900);
     add("tap-after-hands-free", {{0, Ready}, {600, HandsFree}, {1800, Ready}, {1880, HandsFree}}, 4300);
@@ -239,15 +312,17 @@ bool Script::next(bool smooth)
     const Mode mode  = step().mode;
     const bool heard = is_open(mode);
     const bool held  = mode == Mode::Talking || mode == Mode::LetGo;
+    const float way  = step().way > 0 ? std::min(1.0f, float(now - _step_time) / step().way) : 1.0f;
     _state           = {
-                  .mode       = mode,
-                  .leaving    = step().leaving,
-                  .connected  = mode != Mode::Starting && mode != Mode::NotConnected && mode != Mode::Failed,
-                  .listening  = step().listening,
-                  .blocked    = step().blocked,
-                  .pressing   = step().pressing,
-                  .level      = heard ? level(_scenario.voice, now) : 0.0f,
-                  .battery    = step().battery,
+                  .mode      = mode,
+                  .leaving   = step().leaving,
+                  .connected = mode != Mode::Starting && mode != Mode::NotConnected && mode != Mode::Failed,
+                  .listening = step().listening,
+                  .blocked   = step().blocked,
+                  .pressing  = step().pressing,
+                  .slide     = {.hints = step().hints, .follows = step().follows, .lift = std::lerp(step().from, step().to, way)},
+                  .level     = heard ? level(_scenario.voice, now) : 0.0f,
+                  .battery   = step().battery,
                   .brightness = OwnerBrightness,
                   .now        = now,
                   .idleMs     = held ? 0 : now - _step_time,
