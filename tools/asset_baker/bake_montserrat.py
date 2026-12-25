@@ -31,10 +31,7 @@ SIZES = (
     ("UiMontserrat16", 16, 18, 15, " %-.0123456789:XYZ"),
     ("UiMontserrat24", 24, 27, 22, UI),
     ("UiMontserrat28", 28, 30, 25, UI),
-    ("UiMontserrat36", 36, 40, 33, "0123456789:"),
     ("SettingsDateFont", 22, 24, 20, " 0123456789:-Savefild"),
-    ("FftUnitFont", 18, 21, 17, "Hz"),
-    ("WatchFaceTipsFont", 20, 22, 18, " Lcdeglnoprst"),
     ("TalkDetailFont", 19, 23, 18, TALK_DETAIL),
 )
 

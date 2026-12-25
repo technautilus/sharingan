@@ -1,18 +1,14 @@
-# M5StopWatch with Sweep and Talk
+# M5StopWatch with Talk
 
-The official M5Stack StopWatch firmware ([M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0) for the C152, plus two extra apps: **Sweep**, a one-button timing game, and **Talk**, a push-to-talk USB microphone. The upstream README follows below.
+Talk turns the M5Stack StopWatch (C152) into a push-to-talk USB microphone. The firmware is based on the official [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0. It holds only the launcher, **Talk** and **Settings**. The upstream README follows below.
 
-## Sweep
-
-Open **Sweep** from the launcher (after LuckyWheel). A needle sweeps around the rim; press the yellow or blue button, or tap the screen, while it is inside the green arc. Each hit reverses the needle, moves the arc, and makes the needle faster and the arc smaller. Pressing outside the arc, or letting the needle pass it, ends the round. The best score is saved. Hold both buttons to leave, as in the other apps. The start and game-over screens dim after 20 seconds.
-
-The code is in `main/apps/app_sweep/`; the icon is `main/assets/images/icon_sweep.pam`. It is registered in `main/main.cpp`, `main/apps/apps.h` and `tools/asset_baker/assets.cmake`.
+The local branch `full-firmware` still has all the official apps and the game Sweep. Their saved data stays on the watch, but no alarm rings: nothing in this firmware reads the saved alarms.
 
 ## Talk
 
 Talk turns the watch into a wired USB microphone. It is a normal system microphone: every app on the computer can use it, several at once. The computer hears you only while you talk. Nothing has to be installed.
 
-1. Connect the watch to the Mac with a USB-C data cable and open **Talk** from the launcher (after Sweep).
+1. Connect the watch to the Mac with a USB-C data cable and open **Talk** from the launcher (the first app).
 2. The first time, macOS asks whether to allow the accessory. Unlock the Mac and choose **Allow**.
 3. Check the microphone. macOS makes **StopWatch Mic** the default input by itself while Talk is open, and goes back to the previous one when you leave. If an app such as ChatGPT or the browser has its own microphone setting, choose **StopWatch Mic** there. To set it by hand, use **System Settings → Sound → Input**. On Windows, or if the input has been changed, open the small **STOPWATCH** drive that appears while Talk is open and double-click **Use StopWatch Mic** for Mac or Windows. The script selects the watch as the system input and installs nothing. The Windows script and the watch on Windows have not been tried yet.
 4. Leave **System Settings → Sound → Output** on the Mac speakers. The watch has no USB sound output, so it never appears there.
@@ -28,7 +24,7 @@ When the microphone is closed, the watch sends digital silence, so apps that use
 
 When you let go, the watch sends another 0.2 seconds so the last word is complete, and then plays the end sound. A tap that ends Listening closes the microphone at once, and you hear the end sound and feel a second pulse. The sounds come from the speaker of the watch and follow its volume in **Settings → Volume**; at volume 0 only the pulses remain.
 
-Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, when you leave Talk, and when an alarm rings. Holding is limited to 3 minutes, in case a button is stuck; let go and press again.
+Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, and when you leave Talk. Holding is limited to 3 minutes, in case a button is stuck; let go and press again.
 
 Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up. The picture follows the level of what is sent, so it only moves with your voice while the computer hears you.
 
@@ -36,7 +32,7 @@ While Talk is open, the USB port is a microphone, so logs and flashing over USB 
 
 The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit, and the read-only drive), `scripts/` the files on that drive, `model/` the buttons, touch and talk logic without any hardware, `audio/` the start and end sounds, and `view/` the screen. The sounds are calculated, not recorded: `audio/cue_sound.h` holds three pairs, and `Chosen` selects one. `tools/talk_cues/render_cues.cpp` writes them as WAV files on the computer. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
 
-The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout) and three parts: `visual/` (the rings of dots), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The other apps draw as before.
+The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout) and three parts: `visual/` (the rings of dots), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The launcher and Settings draw as before.
 
 ## Set up, build and flash this version
 

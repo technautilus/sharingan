@@ -58,42 +58,13 @@ set(MY_INCS
 )
 
 add_executable(m5gfx_cpp_simulator utils/sdl_main.cpp main.cpp ${MY_SRCS})
-set(imu_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_imu")
-set(fft_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_fft")
-set(badge_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_badge")
-set(alarm_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_alarm_clock")
 set(setup_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_setup")
-set(watch_face_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_watch_face")
-set(lucky_wheel_app_dir "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_lucky_wheel")
 target_sources(m5gfx_cpp_simulator PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_stopwatch/model/stopwatch.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_stopwatch/view/view.cpp"
-    "${imu_app_dir}/app_imu.cpp"
-    "${imu_app_dir}/view/view.cpp"
-    "${fft_app_dir}/app_fft.cpp"
-    "${fft_app_dir}/view/view.cpp"
-    "${badge_app_dir}/app_badge.cpp"
-    "${badge_app_dir}/view/badge.cpp"
-    "${alarm_app_dir}/app_alarm_clock.cpp"
-    "${alarm_app_dir}/model/alarm_clock.cpp"
-    "${alarm_app_dir}/view/add_alarm.cpp"
-    "${alarm_app_dir}/view/alarm_list.cpp"
-    "${alarm_app_dir}/view/trigger_alarm.cpp"
     "${setup_app_dir}/app_setup.cpp"
     "${setup_app_dir}/view/view.cpp"
     "${setup_app_dir}/view/about.cpp"
     "${setup_app_dir}/view/datetime.cpp"
-    "${setup_app_dir}/view/touch_grid.cpp"
-    "${lucky_wheel_app_dir}/app_lucky_wheel.cpp"
-    "${lucky_wheel_app_dir}/view/selection.cpp"
-    "${lucky_wheel_app_dir}/view/wheel.cpp"
-    "${watch_face_app_dir}/app_watch_face.cpp"
-    "${watch_face_app_dir}/view/watch_face_manager.cpp"
-    "${watch_face_app_dir}/view/classic.cpp"
-    "${watch_face_app_dir}/view/number_flow.cpp"
-    "${watch_face_app_dir}/view/big_number.cpp"
-    "${watch_face_app_dir}/view/simple.cpp"
-    "${watch_face_app_dir}/view/meridian.cpp")
+    "${setup_app_dir}/view/touch_grid.cpp")
 find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
 stopwatch_bake_assets(m5gfx_cpp_simulator "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main")
@@ -108,14 +79,7 @@ target_include_directories(m5gfx_cpp_simulator PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/common/arc_top_clock"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/common/status_bar"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_launcher/view"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../main/apps/app_stopwatch/view"
-    "${imu_app_dir}"
-    "${fft_app_dir}"
-    "${badge_app_dir}"
-    "${alarm_app_dir}"
     "${setup_app_dir}"
-    "${watch_face_app_dir}"
-    "${lucky_wheel_app_dir}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/hal"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/hal/boot_logo"
     "${CMAKE_CURRENT_SOURCE_DIR}/../main/hal/display_probe"

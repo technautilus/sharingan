@@ -1,6 +1,6 @@
 # StopWatch assets
 
-Images use 8-bit [Netpbm PAM](https://netpbm.sourceforge.net/doc/pam.html). RGB files bake to RGB565, with panel byte order on the C152. RGB_ALPHA files bake to premultiplied ARGB8888. GRAYSCALE files supply Alpha8 coverage. The shared build rules generate the headers and the Lucky Wheel pointer atlas. Python 3.8 or newer and its standard library are sufficient.
+Images use 8-bit [Netpbm PAM](https://netpbm.sourceforge.net/doc/pam.html). RGB files bake to RGB565, with panel byte order on the C152. RGB_ALPHA files bake to premultiplied ARGB8888. GRAYSCALE files supply Alpha8 coverage. The shared build rules generate the headers. Python 3.8 or newer and its standard library are sufficient.
 
 Fonts are MooncakeUI BitmapFont subsets. The Montserrat headers and fixed text masks come from the Medium and SemiBold TTFs in [Montserrat v7.200](https://github.com/JulietaUla/Montserrat/releases/tag/v7.200). The [SIL Open Font License](fonts/montserrat/OFL.txt) covers the source fonts and the generated Montserrat assets, including the startup logo and About text.
 

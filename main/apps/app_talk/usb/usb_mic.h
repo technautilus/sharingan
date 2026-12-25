@@ -40,8 +40,8 @@ public:
     void stop();
 
     Status status() const;
-    // Lets a press open the microphone, for a moment. Call it on every loop: if the caller stalls, for example
-    // because an alarm is ringing on the screen, the microphone closes by itself.
+    // Lets a press open the microphone, for a moment. Call it on every loop: if the caller stalls, the
+    // microphone closes by itself.
     void allowTalk();
     void forbidTalk();
     // Peak level of what has been sent since the last call, 0..32768.
