@@ -12,7 +12,8 @@ namespace model {
 /**
  * @brief Decides when the microphone is open: push-to-talk while held, or hands-free from one tap to the next.
  *
- * A hold is push-to-talk in every state. If the microphone is open already, it just stays open.
+ * A hold is push-to-talk in every state. In hands-free mode it gives the start cue too, and the microphone closes for
+ * that time.
  *
  * It opens on the press, before it is known which of the two it will be, so that nothing said is lost. The start cue
  * promises that everything said after it is heard: it waits until the computer is reading the microphone, and the
@@ -41,7 +42,8 @@ public:
     };
     struct Output {
         bool open  = false;  // Send the microphone; otherwise silence.
-        bool start = false;  // Give the start cue and realign the audio queue now. The microphone opens OpenMs later.
+        bool start = false;  // Give the start cue now. The microphone opens OpenMs later.
+        bool align = false;  // Realign the audio queue now. It holds nothing but silence.
         bool end   = false;  // Give the end cue now. The last call already closed the microphone.
         bool pulse = false;  // The cue comes with a vibration.
     };
@@ -72,6 +74,7 @@ private:
     bool _blocked          = false;
     bool _end_due          = false;  // The end cue comes with the next call, when the output is silent.
     bool _end_pulse        = false;
+    bool _start_due        = false;  // The same for the start cue, when a hold takes over from hands-free mode.
     uint32_t _press_time   = 0;
     uint32_t _start_time   = 0;
     uint32_t _end_time     = 0;

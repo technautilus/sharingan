@@ -321,7 +321,7 @@ bool UsbMic::Session::updateTalk()
         .allowed   = is_allowed,
         .listening = isListening(),
     });
-    if (output.start) alignQueue();
+    if (output.align) alignQueue();
     if (output.start || output.end)
         _cues.play(output.start ? audio_cue::Player::Cue::Start : audio_cue::Player::Cue::End);
     if (output.pulse) GetHAL().vibrate(PulseMs, PulseStrength);
