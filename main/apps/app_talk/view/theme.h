@@ -98,5 +98,6 @@ inline constexpr std::size_t StageCommands  = 1;
 inline constexpr std::size_t VisualCommands = 136;
 inline constexpr std::size_t HintsCommands  = 16;
 inline constexpr std::size_t StatusCommands = 16;
+inline constexpr std::size_t Commands       = StageCommands + VisualCommands + HintsCommands + StatusCommands;
 
 }  // namespace talk::theme

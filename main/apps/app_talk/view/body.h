@@ -6,6 +6,7 @@
 #pragma once
 #include "slide_motion.h"
 #include "state.h"
+#include "spring.h"
 #include "theme.h"
 #include <algorithm>
 #include <cmath>
@@ -122,9 +123,9 @@ private:
     static constexpr float MaxSquash   = 0.14f;
 
     SlideMotion _slide;
-    mcui::core::SpringState _room;
-    mcui::core::SpringState _swell;
-    mcui::core::SpringState _squash;
+    Spring _room;
+    Spring _swell;
+    Spring _squash;
     float _level  = 0.0f;
     float _depth  = 0.0f;
     float _pace   = 0.28f;

@@ -6,6 +6,7 @@
 #pragma once
 #include "../component.h"
 #include "../status/swap.h"
+#include "../spring.h"
 #include "../theme.h"
 #include <string_view>
 
@@ -34,16 +35,16 @@ private:
         }
     };
 
-    mcui::core::SpringState _up;  // How much of the text is there, 0..1.
-    mcui::core::SpringState _below;
+    Spring _up;  // How much of the text is there, 0..1.
+    Spring _below;
     Swap<Hint> _below_hint;  // What a slide down does.
     Mode _mode = Mode::Starting;
     bool _done = false;  // The slide has switched the mode, so its hint leaves quickly.
     Hint _back;          // Of push-to-talk: it goes back to the mode before.
     float _lift = 0.0f;  // Of the slider, in the last frame.
 
-    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction,
-                  const mcui::core::SpringState& side, const Hint& hint, float opacity) const;
+    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction, const Spring& side,
+                  const Hint& hint, float opacity) const;
 };
 
 }  // namespace talk

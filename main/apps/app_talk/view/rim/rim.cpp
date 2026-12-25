@@ -8,6 +8,7 @@
 #include <bit>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 using namespace mcui::render;
 
@@ -102,9 +103,9 @@ void Rim::update(const State& state, bool slides, float opacity, uint32_t dtMs)
     } else {
         target.light = target.depth = target.voiceLight = target.voiceDepth = target.wave = 0.0f;
     }
+    for (auto& part : _parts) part.changed = 0;
     if (dark && !open) {
-        _changed = _depth != 0;
-        _depth   = 0;
+        for (auto& part : _parts) part.changed = std::exchange(part.depth, 0);
         return;
     }
 
@@ -123,17 +124,30 @@ void Rim::update(const State& state, bool slides, float opacity, uint32_t dtMs)
     advance(_wave_b, (0.14f + 0.08f * _level) * seconds);
     advance(_breath, 0.32f * seconds);
 
-    // It moves slowly enough to be painted on some of the frames only. That leaves the time for the figure, which
-    // follows the finger.
-    const int wait = (way > 0.02f || opacity != _opacity ? 0 : slides ? 2 : 1) + (state.slow ? 2 : 0);
-    _changed       = _skipped >= wait;
-    _skipped       = _changed ? 0 : _skipped + 1;
-    if (!_changed) return;
-    _opacity = opacity;
-    light(opacity);
+    // It moves slowly enough to be painted in turns. That leaves the time for the figure, which follows the finger.
+    // When it goes, there is less to paint in every frame, so all of it can go together.
+    const bool quick   = way > (open ? 0.4f : 0.02f) || opacity != _opacity;
+    const bool settled = way < 0.02f;
+    const int count    = quick ? Parts : std::max(1, (settled && slides ? 1 : 2) / (state.slow ? 2 : 1));
+    _opacity           = opacity;
+    // Neighbours are not lit together, so that a quick change does not show as broad steps.
+    static constexpr std::array<uint8_t, Parts> Order{0, 2, 1, 3};
+    const Part& first = _parts[Order[_next]];
+    for (int i = 0; i < count; ++i) {
+        Part& part       = _parts[Order[_next]];
+        const int before = part.depth;
+        if (i == 0) {
+            light(part, opacity);
+        } else {
+            part.angles = first.angles;
+            part.depth  = first.depth;
+        }
+        part.changed = std::max(before, part.depth);
+        _next        = (_next + 1) % Parts;
+    }
 }
 
-void Rim::light(float opacity)
+void Rim::light(Part& part, float opacity) const
 {
     const auto sine     = [this](float turns) { return _sine[int(turns * 256.0f + 1024.0f) & 255]; };
     const float breath  = 1.0f - _look.breath * (0.5f + 0.5f * sine(_breath));
@@ -148,12 +162,13 @@ void Rim::light(float opacity)
         const float depth = std::clamp(reach + wave_px * (wave - 0.5f), 0.5f, float(MaxDepth));
         const float crest = std::clamp(1.5f * (wave - 0.35f), 0.0f, 1.0f);
         const float shown = 247.0f * std::clamp(shine * (0.85f + 0.15f * wave), 0.0f, 1.0f) * opacity;
-        const auto byte   = [&](float base, float top) { return uint8_t(mix(base, top, crest) * shown + 0.5f); };
-        _angles[i]        = {uint32_t(256.0f * 256.0f / (depth * DepthSteps)), byte(_look.red, _look.crestRed),
-                             byte(_look.green, _look.crestGreen), byte(_look.blue, _look.crestBlue)};
+        const auto byte   = [&](float base, float top) { return uint32_t(mix(base, top, crest) * shown + 0.5f); };
+        part.angles[i]    = {byte(_look.red, _look.crestRed) << 16 | byte(_look.blue, _look.crestBlue),
+                             uint16_t(256.0f * 256.0f / (depth * DepthSteps)),
+                             uint16_t(byte(_look.green, _look.crestGreen))};
         deepest           = std::max(deepest, depth);
     }
-    _depth = int(std::ceil(deepest));
+    part.depth = int(std::ceil(deepest));
 }
 
 template <bool Swapped>
@@ -163,45 +178,50 @@ void Rim::drawRows(const Surface& target, Point origin, const Rect& area) const
     static constexpr uint8_t Pattern[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
     for (int y = area.y; y < area.Bottom(); ++y) {
-        const bool upper    = y < Half;
-        const Row& row      = _rows[upper ? y : 2 * Half - 1 - y];
-        const Pixel* pixels = _pixels.data() + row.first;
-        auto* line          = reinterpret_cast<uint16_t*>(target.RowBytes(y - origin.y)) - origin.x;
-        const auto& pattern = Pattern[y & 3];
-        const int deepest   = std::min(_depth * DepthSteps, 255);
+        const Part& part = _parts[y / Band % Parts];
+        if (part.depth == 0) continue;
+        const bool upper       = y < Half;
+        const Row& row         = _rows[upper ? y : 2 * Half - 1 - y];
+        const Pixel* pixels    = _pixels.data() + row.first;
+        const Angle* angles    = part.angles.data();
+        auto* line             = reinterpret_cast<uint16_t*>(target.RowBytes(y - origin.y)) - origin.x;
+        const uint8_t* pattern = Pattern[y & 3];
+        const int deepest      = std::min(part.depth * DepthSteps, 255);
 
-        const auto paint = [&](int x, Pixel pixel, int angle) {
-            const Angle& look   = _angles[angle];
+        const uint8_t* falloff = _falloff.data();
+        const auto paint       = [=](int x, Pixel pixel, const Angle& angle) __attribute__((always_inline)) {
+            const Angle look    = angle;
             const uint32_t part = pixel.depth * look.steepness >> 8;
             if (part >= 255) return;
-            const uint32_t light = _falloff[part];
-            const uint32_t noise = pattern[x & 3];
-            const uint32_t red   = (look.red * light + noise * 128) >> 11;
-            const uint32_t green = (look.green * light + noise * 64) >> 10;
-            const uint32_t blue  = (look.blue * light + noise * 128) >> 11;
-            const uint16_t mixed = uint16_t(red << 11 | green << 5 | blue);
-            line[x]              = Swapped ? uint16_t(mixed << 8 | mixed >> 8) : mixed;
+            const uint32_t light    = falloff[part];
+            const uint32_t noise    = pattern[x & 3];
+            const uint32_t red_blue = look.redBlue * light + noise * (128 << 16 | 128);  // No carry: 247 is the most.
+            const uint32_t green    = (look.green * light + noise * 64) >> 10;
+            const uint32_t mixed    = red_blue >> 27 << 11 | green << 5 | (red_blue & 0xFFFF) >> 11;
+            line[x]                 = Swapped ? uint16_t(mixed << 8 | mixed >> 8) : uint16_t(mixed);
         };
+        // Clockwise from the top: which way the angles run in this quarter.
+        const Angle* const from_left  = angles + (upper ? Angles - 1 : 2 * Quarter);
+        const Angle* const from_right = angles + (upper ? 0 : 2 * Quarter - 1);
 
         const int left_end = std::min<int>(row.left + row.count, area.Right());
         for (int x = std::max<int>(row.left, area.x); x < left_end; ++x) {
             const Pixel pixel = pixels[x - row.left];
             if (pixel.depth > deepest) break;
-            paint(x, pixel, upper ? Angles - 1 - pixel.angle : 2 * Quarter + pixel.angle);
+            paint(x, pixel, from_left[upper ? -int(pixel.angle) : int(pixel.angle)]);
         }
         const int last       = 2 * Half - 1 - row.left;
         const int right_from = std::max<int>(last + 1 - row.count, area.x);
         for (int x = std::min<int>(last, area.Right() - 1); x >= right_from; --x) {
             const Pixel pixel = pixels[last - x];
             if (pixel.depth > deepest) break;
-            paint(x, pixel, upper ? pixel.angle : 2 * Quarter - 1 - pixel.angle);
+            paint(x, pixel, from_right[upper ? int(pixel.angle) : -int(pixel.angle)]);
         }
     }
 }
 
 void Rim::draw(const Surface& target, Point origin, const Rect& area) const
 {
-    if (_depth == 0) return;
     if (target.format == PixelFormat::kRgb565Swapped) {
         drawRows<true>(target, origin, area);
     } else {

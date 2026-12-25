@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include <mooncake_ui/core/animator.h>
+#include "../spring.h"
 #include <algorithm>
 #include <cmath>
 
@@ -80,7 +80,7 @@ private:
     Content _shown{};
     Content _next{};
     float _rest = 0.0f;
-    mcui::core::SpringState _place{.value = 1.0f, .target = 1.0f};  // Starts invisible.
+    Spring _place{.value = 1.0f, .target = 1.0f};  // Starts invisible.
 };
 
 }  // namespace talk

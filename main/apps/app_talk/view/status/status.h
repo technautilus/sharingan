@@ -6,6 +6,7 @@
 #pragma once
 #include "../component.h"
 #include "../press_gather.h"
+#include "../spring.h"
 #include "../theme.h"
 #include "swap.h"
 #include <array>
@@ -41,7 +42,7 @@ private:
         theme::Color value() const;
 
     private:
-        std::array<mcui::core::SpringState, 3> _channels;
+        std::array<Spring, 3> _channels;
     };
 
     // Each line keeps its colour and place while it fades, so the next one does not arrive with those of the old one.
@@ -64,9 +65,9 @@ private:
     Wave _left_wave{};  // The waves at rest.
     Wave _right_wave{};
     EasedColor _icon_color;
-    mcui::core::SpringState _strike;                                // Length of the line through the icon, 0..1.
-    mcui::core::SpringState _waves;                                 // Length of the sound waves beside the icon, 0..1.
-    mcui::core::SpringState _power{.value = 1.0f, .target = 1.0f};  // Of the battery level. Away while listening.
+    Spring _strike;                                // Length of the line through the icon, 0..1.
+    Spring _waves;                                 // Length of the sound waves beside the icon, 0..1.
+    Spring _power{.value = 1.0f, .target = 1.0f};  // Of the battery level. Away while listening.
 
     PressGather _gather{0.0f};  // Not while listening: the waves are beside the icon.
 

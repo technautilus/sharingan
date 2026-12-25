@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "state.h"
+#include "spring.h"
 #include "theme.h"
 #include <algorithm>
 
@@ -60,7 +61,7 @@ private:
     static constexpr uint32_t CarryMs = 65;     // for this long, and then opens with the voice.
 
     float _listening;
-    mcui::core::SpringState _spring;
+    Spring _spring;
     Mode _mode        = Mode::Starting;
     uint32_t _pressed = 0;
     uint32_t _carry   = 0;

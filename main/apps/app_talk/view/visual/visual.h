@@ -6,6 +6,7 @@
 #pragma once
 #include "../component.h"
 #include "../press_gather.h"
+#include "../spring.h"
 #include "../theme.h"
 #include "dot_sprites.h"
 #include "spring_bank.h"
@@ -76,7 +77,7 @@ private:
     const mcui::core::SpringConfig* _motion = &theme::StateSpring;
     Mode _mode                              = Mode::Starting;
     bool _blocked                           = false;
-    mcui::core::SpringState _kick;  // The knock of the button: rests at 0.
+    Spring _kick;  // The knock of the button: rests at 0.
     PressGather _gather{0.5f};
     std::array<Ring, Rings> _rings;
 

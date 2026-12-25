@@ -52,10 +52,8 @@ public:
     void redraw(const mcui::render::Surface& target, bool rim);
 
 private:
-    static constexpr std::size_t CommandCount =
-        theme::StageCommands + theme::VisualCommands + theme::HintsCommands + theme::StatusCommands;
-    static constexpr std::size_t IndexSlots = mcui::render::DisplayList::RecommendedIndexCapacity(CommandCount);
-    using Commands                          = std::array<mcui::render::DrawCmd, CommandCount>;
+    static constexpr std::size_t IndexSlots = mcui::render::DisplayList::RecommendedIndexCapacity(theme::Commands);
+    using Commands                          = std::array<mcui::render::DrawCmd, theme::Commands>;
     using Index                             = std::array<int32_t, IndexSlots>;
 
     Stage _stage;

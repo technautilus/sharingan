@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "state.h"
+#include "spring.h"
 #include "theme.h"
 #include <algorithm>
 #include <cmath>
@@ -60,7 +61,7 @@ private:
     float _target = 0.0f;
     float _speed  = 0.0f;  // Of the finger, per second.
     bool _follows = false;
-    mcui::core::SpringState _rest;  // From the target to where it is.
+    Spring _rest;  // From the target to where it is.
     const mcui::core::SpringConfig* _spring = &theme::StateSpring;
 };
 

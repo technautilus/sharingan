@@ -42,19 +42,18 @@ public:
     void update(const State& state, bool slides, float opacity, uint32_t dtMs);
     void draw(const mcui::render::Surface& target, mcui::render::Point origin, const mcui::render::Rect& area) const;
 
-    // Whether it looks different from the last frame, and how deep it reaches now, in pixels.
-    bool changed() const
+    // The screen in rows of this height. They are lit anew in turns, so that no frame has to paint the whole ring.
+    static constexpr int Band = 16;
+    // How deep a row looks different from the last frame, in pixels from the edge. 0: not at all.
+    int changedDepth(int band) const
     {
-        return _changed;
-    }
-    int depth() const
-    {
-        return _depth;
+        return _parts[band % Parts].changed;
     }
 
 private:
+    static constexpr int Parts   = 4;
     static constexpr int Half    = theme::ScreenSize / 2;
-    static constexpr int Quarter = 128;
+    static constexpr int Quarter = 64;
     static constexpr int Angles  = 4 * Quarter;  // Clockwise from the top.
 
     struct Pixel {
@@ -67,10 +66,17 @@ private:
         uint8_t count;
     };
     struct Angle {
-        uint32_t steepness;
-        uint8_t red, green, blue;
+        uint32_t redBlue;  // Red in the upper half, blue in the lower one.
+        uint16_t steepness;
+        uint16_t green;
     };
-    void light(float opacity);
+    // What every fourth row shows.
+    struct Part {
+        std::array<Angle, Angles> angles{};
+        int depth   = 0;  // In pixels.
+        int changed = 0;
+    };
+    void light(Part& part, float opacity) const;
     template <bool Swapped>
     void drawRows(const mcui::render::Surface& target, mcui::render::Point origin,
                   const mcui::render::Rect& area) const;
@@ -79,7 +85,7 @@ private:
     std::vector<Pixel> _pixels;  // One quarter of the screen. The others are its mirror images.
     std::array<uint8_t, 256> _falloff;
     std::array<float, 256> _sine;
-    std::array<Angle, Angles> _angles{};
+    std::array<Part, Parts> _parts;
 
     RimLook _look;
     float _level   = 0.0f;
@@ -87,9 +93,7 @@ private:
     float _wave_b  = 0.0f;
     float _breath  = 0.0f;
     float _opacity = 0.0f;
-    int _skipped   = 0;  // Frames since it was last lit anew.
-    bool _changed  = true;
-    int _depth     = 0;
+    int _next      = 0;  // The part to light first.
 };
 
 }  // namespace talk

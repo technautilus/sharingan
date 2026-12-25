@@ -43,7 +43,7 @@ void Hints::update(const State& state, uint32_t dtMs)
     const bool talking = state.mode == Mode::Talking && state.slide.follows;
     const bool shows   = state.slide.hints && slides;
     if (shows) _done = false;
-    const auto step = [&](mcui::core::SpringState& side, bool shown) {
+    const auto step = [&](Spring& side, bool shown) {
         side.SetTarget(shown ? 1.0f : 0.0f);
         side.Step(dtMs, shown || _done ? theme::PressSpring : theme::StateSpring);
     };
@@ -59,8 +59,8 @@ void Hints::draw(mcui::render::Canvas& canvas, const Frame& frame)
     drawSide(canvas, frame, theme::ids::Hints + 1, -1, _below, _below_hint.shown(), _below_hint.opacity());
 }
 
-void Hints::drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction,
-                     const mcui::core::SpringState& side, const Hint& hint, float opacity) const
+void Hints::drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction, const Spring& side,
+                     const Hint& hint, float opacity) const
 {
     const auto& [text, color] = hint;
     const float cx            = theme::CenterX + frame.dx;

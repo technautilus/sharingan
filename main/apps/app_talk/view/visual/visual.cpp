@@ -139,7 +139,7 @@ Color clear_color(float red, float green, float blue, float vivid)
 {
     const float high  = std::max({red, green, blue});
     const float range = high - std::min({red, green, blue});
-    const float boost = range > 0.02f ? std::max(1.0f, vivid * high / range) : 1.0f;
+    const float boost = range > 0.02f && vivid > 0.0f ? std::max(1.0f, vivid * high / range) : 1.0f;
     const auto byte   = [&](float value) {
         return uint8_t(std::clamp(high - (high - value) * boost, 0.0f, 1.0f) * 255.0f + 0.5f);
     };
@@ -292,6 +292,7 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
         const float closer_out = closer(next - 1);
         const float closer_in  = closer(before);
         const float voice      = look.out * levelBefore(VoiceDelayMs * ring);
+        const bool tails       = std::fabs(look.trail) + std::fabs(look.around) > 0.001f;
 
         for (int slot = 0; slot < slots; ++slot, ++dot) {
             const float angle = turn + float(slot) / slots;
@@ -301,11 +302,15 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
                 0.72f + 0.16f * sine(3.0f * angle + _petal) + 0.12f * sine(5.0f * angle - 2.0f * _petal);
 
             // Hands-free: 0 at a head, 1 at the end of its tail. Dots keep the level that the head left there.
-            float behind = Heads * (_orbit - angle) - 0.13f * ring;
-            behind -= int(behind) - (behind < 0.0f);
-            const float rise = std::max(0.0f, (behind - (1.0f - HeadRise)) / HeadRise);
-            const float tail = std::max(rise, 1.0f - behind / (1.0f - HeadRise));
-            const float old  = rise > 0.0f ? _level : levelBefore(behind * TailMs);
+            float tail = 0.0f;
+            float old  = 0.0f;
+            if (tails) {
+                float behind = Heads * (_orbit - angle) - 0.13f * ring;
+                behind -= int(behind) - (behind < 0.0f);
+                const float rise = std::max(0.0f, (behind - (1.0f - HeadRise)) / HeadRise);
+                tail             = std::max(rise, 1.0f - behind / (1.0f - HeadRise));
+                old              = rise > 0.0f ? _level : levelBefore(behind * TailMs);
+            }
 
             const float energy = voice * petal + look.around * old * std::min(1.0f, 1.6f * tail) + 0.8f * kick;
             const float light  = look.glow + breath + look.swirl * sine(2.0f * angle - 2.0f * _swirl + 0.16f * ring) +

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstring>
 
 using namespace mcui::render;
 
@@ -21,6 +22,25 @@ constexpr uint8_t Hidden = 255;
 Rect visible_part(const DrawCmd& command)
 {
     return command.bounds.Intersect(command.clip).Intersect(Screen);
+}
+
+void clear(const Surface& target)
+{
+    static_assert(theme::Background.r == 0 && theme::Background.g == 0 && theme::Background.b == 0);
+    const int bytes  = target.width * BytesPerPixel(target.format);
+    const bool whole = target.EffectiveStrideBytes() == bytes;
+    for (int y = 0; y < (whole ? 1 : target.height); ++y) {
+        std::memset(target.RowBytes(y), 0, whole ? bytes * target.height : bytes);
+    }
+}
+
+// Returns the number of pixels it covers.
+uint32_t draw_command(MaskRasterizer& rasterizer, const DrawCmd& command, const Surface& target, const Rect& area)
+{
+    const Rect part = area.Intersect(command.clip).Intersect(command.bounds);
+    if (part.Empty()) return 0;
+    rasterizer.drawInside(target, {area.x, area.y}, part, command);
+    return part.Area();
 }
 
 }  // namespace
@@ -58,6 +78,16 @@ void Painter::mark(const DrawCmd& command)
     for (int y = area.y / Cell; y <= (area.Bottom() - 1) / Cell; ++y) _marked[y] |= bits;
 }
 
+void Painter::sortIntoRows(const DisplayList& list)
+{
+    for (auto& row : _touching) row.fill(0);
+    for (std::size_t i = 0; i < list.Count(); ++i) {
+        const Rect area = visible_part(list.Data()[i]);
+        if (area.Empty()) continue;
+        for (int y = area.y / Cell; y <= (area.Bottom() - 1) / Cell; ++y) _touching[y][i / 32] |= 1u << (i % 32);
+    }
+}
+
 FrameStats Painter::paint(const DisplayList& before, const DisplayList& now, const Rim& rim)
 {
     if (const auto status = _rasterizer.PrepareFrame(now, Screen); status != RenderStatus::kOk)
@@ -78,14 +108,13 @@ FrameStats Painter::paint(const DisplayList& before, const DisplayList& now, con
             mark(command);
         }
         for (; old != old_end; ++old) mark(*old);
-        if (rim.changed()) {
-            const int depth = std::max(rim.depth(), _rim_depth);
-            for (int y = 0; y < Count; ++y) {
-                for (int x = 0; x < Count; ++x) _marked[y] |= uint32_t(_rows[y].depth[x] < depth) << x;
-            }
+        for (int y = 0; y < Count; ++y) {
+            const int depth = rim.changedDepth(y);
+            if (depth == 0) continue;
+            for (int x = 0; x < Count; ++x) _marked[y] |= uint32_t(_rows[y].depth[x] < depth) << x;
         }
     }
-    if (rim.changed()) _rim_depth = rim.depth();
+    sortIntoRows(now);
 
     FrameStats stats{.cmd_count = uint32_t(now.Count()), .full_frame = _all, .status = RenderStatus::kIdle};
     for (int row = 0; row < Count; ++row) {
@@ -119,7 +148,14 @@ FrameStats Painter::paint(const DisplayList& before, const DisplayList& now, con
                                                       area.width * BytesPerPixel(strip.format), strip.format);
             _second              = !_second;
             _display.WaitSurfaceReady(target);
-            stats.replayed_pixels += drawArea(_rasterizer, now, &rim, target, area);
+            clear(target);
+            rim.draw(target, {area.x, area.y}, area);
+            for (std::size_t word = 0; word < _touching[row].size(); ++word) {
+                for (uint32_t rest = _touching[row][word]; rest != 0; rest &= rest - 1) {
+                    const DrawCmd& command = now.Data()[word * 32 + std::countr_zero(rest)];
+                    stats.replayed_pixels += draw_command(_rasterizer, command, target, area);
+                }
+            }
             _display.Present(area, target);
             stats.dirty_pixels += area.Area();
             ++stats.dirty_rect_count;
@@ -133,17 +169,10 @@ FrameStats Painter::paint(const DisplayList& before, const DisplayList& now, con
 uint32_t Painter::drawArea(MaskRasterizer& rasterizer, const DisplayList& list, const Rim* rim, const Surface& target,
                            const Rect& area)
 {
-    const Point origin{area.x, area.y};
-    rasterizer.FillRectRaw(target, origin, area, theme::Background, nullptr);
-    if (rim) rim->draw(target, origin, area);
+    clear(target);
+    if (rim) rim->draw(target, {area.x, area.y}, area);
     uint32_t pixels = 0;
-    for (std::size_t i = 0; i < list.Count(); ++i) {
-        const DrawCmd& command = list.Data()[i];
-        const Rect part        = area.Intersect(command.clip).Intersect(command.bounds);
-        if (part.Empty()) continue;
-        rasterizer.Draw(target, origin, part, command, nullptr);
-        pixels += part.Area();
-    }
+    for (std::size_t i = 0; i < list.Count(); ++i) pixels += draw_command(rasterizer, list.Data()[i], target, area);
     return pixels;
 }
 

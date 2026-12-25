@@ -21,8 +21,8 @@ static_assert(talk::theme::TravelPx == model::TalkSlide::TravelPx);
 static_assert(talk::theme::BackPx == model::TalkSlide::BackPx);
 
 constexpr uint32_t ConnectMs = 1500;   // A connected computer needs about 0.8 s to find the microphone.
-constexpr float SlowMs       = 14.0f;  // A frame lasts 16.9 ms.
-constexpr float FastMs       = 10.0f;
+constexpr float SlowMs       = 15.5f;  // A frame lasts 16.9 ms.
+constexpr float FastMs       = 11.5f;
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
 
 // Peaks of a quiet room stay below the first, normal speech near the watch comes close to the second.

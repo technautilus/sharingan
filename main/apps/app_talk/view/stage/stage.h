@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../component.h"
+#include "../spring.h"
 #include "../theme.h"
 #include "drift.h"
 #include "panel_brightness.h"
@@ -25,8 +26,8 @@ public:
     bool closed() const;
 
 private:
-    mcui::core::SpringState _presence;  // 0: not there, 1: fully open.
-    mcui::core::SpringState _shake;     // Pixels to the right.
+    Spring _presence;  // 0: not there, 1: fully open.
+    Spring _shake;     // Pixels to the right.
     Drift _drift;
     PanelBrightness _brightness;
     Mode _mode      = Mode::Starting;

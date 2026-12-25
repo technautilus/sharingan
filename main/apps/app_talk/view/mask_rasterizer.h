@@ -33,6 +33,9 @@ public:
     void Draw(const mcui::render::Surface& target, const mcui::render::Point& target_origin,
               const mcui::render::Rect& clip_screen, const mcui::render::DrawCmd& cmd,
               const mcui::render::IMaskSpanProvider* mask) override;
+    // The same without a mask, for a part that is known to be inside the target and inside the command.
+    void drawInside(const mcui::render::Surface& target, const mcui::render::Point& target_origin,
+                    const mcui::render::Rect& part, const mcui::render::DrawCmd& cmd);
 
 private:
     mcui::render::SoftwareRasterizer _normal;

@@ -40,12 +40,13 @@ public:
                              const mcui::render::Surface& target, const mcui::render::Rect& area);
 
 private:
-    static constexpr int Cell  = 16;
+    static constexpr int Cell  = Rim::Band;
     static constexpr int Count = (theme::ScreenSize + Cell - 1) / Cell;  // In each direction.
     static_assert(Count <= 32);
     static constexpr int JoinCells = 3;  // Sending a gap of so many cells is quicker than starting again behind it.
 
     void mark(const mcui::render::DrawCmd& command);
+    void sortIntoRows(const DisplayList& list);
 
     mcui::render::IDisplayBackend& _display;
     const std::array<mcui::render::Surface, 2> _strips;
@@ -57,9 +58,10 @@ private:
     };
     std::array<Row, Count> _rows;
     std::array<uint32_t, Count> _marked{};  // One bit for each cell.
-    int _rim_depth = 0;
-    bool _all      = true;
-    bool _second   = false;  // The strip to draw into.
+    // The commands that touch each row of cells, one bit for each, so that a piece need not look at all of them.
+    std::array<std::array<uint32_t, (theme::Commands + 31) / 32>, Count> _touching{};
+    bool _all    = true;
+    bool _second = false;  // The strip to draw into.
 };
 
 }  // namespace talk
