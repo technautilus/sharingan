@@ -33,7 +33,7 @@ When the microphone is closed, the watch sends digital silence, so apps that use
 
 When you let go, the watch sends another 0.2 seconds so the last word is complete, and then plays the end sound. A tap or slide that ends Listening closes the microphone at once, and you hear the end sound and feel a second pulse. The sounds come from the speaker of the watch and follow its volume in **Settings → Volume**; at volume 0 only the pulses remain.
 
-While **Muted**, the computer gets digital silence. The microphone still works, and the rings on the screen move with your voice to show it, but the watch only measures how loud it is: no sample leaves it, and nothing is stored. The light around the edge of the screen shines only while the computer gets sound: blue while listening, red while you talk.
+While **Muted**, the computer gets digital silence. The microphone still works, and the rings on the screen move with your voice to show it, but the watch only measures how loud it is: no sample leaves it, and nothing is stored. The light at the edge of the screen shines only while the computer gets sound: blue while listening, red while you talk.
 
 Listening has no time limit. It ends when the app stops reading the microphone, when the cable is pulled, and when you leave Talk. Holding is limited to 3 minutes, in case a button is stuck; let go and start again.
 

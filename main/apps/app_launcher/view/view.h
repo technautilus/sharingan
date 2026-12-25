@@ -37,7 +37,6 @@ private:
     input::KeyManager _keys;
     int _page = 0;
     LauncherMotion _carousel;
-    IconBreath _breath;
     mcui::core::SpringState _status_y;
 
     Gesture _gesture     = Gesture::None;

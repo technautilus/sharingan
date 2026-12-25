@@ -33,10 +33,11 @@ FrameStats TalkUi::update(const State& state)
         if (changed) component->animateTo(state);
         component->update(state, dt);
     }
+    const float lift = _body.pose().lift;
     _body.update(state, dt);
     Frame frame = _stage.frame();
     frame.pose  = _body.pose();
-    _rim.update(state, frame.pose, frame.opacity, dt);
+    _rim.update(state, frame.pose.lift != lift, frame.opacity, dt);
 
     // Nothing can be seen while the panel is off.
     if (_stage.brightness() == 0) return {.status = RenderStatus::kIdle};

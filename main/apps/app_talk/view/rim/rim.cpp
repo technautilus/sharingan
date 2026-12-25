@@ -16,15 +16,11 @@ namespace {
 
 constexpr float Pi = std::numbers::pi_v<float>;
 
-constexpr float OpenMs      = 340.0f;  // The light needs this long for its way around,
-constexpr float CloseMs     = 220.0f;  // and this long back.
-constexpr float SettleMs    = 70.0f;   // Then each place changes this quickly, so the front is soft.
-constexpr float TravelMs    = 420.0f;  // The voice needs this long to run around.
+constexpr float RiseMs      = 80.0f;  // Out of the edge, and back.
+constexpr float SinkMs      = 60.0f;
 constexpr float LevelUpMs   = 55.0f;
 constexpr float LevelDownMs = 330.0f;
-constexpr float PushLight = 0.35f;  // While there is light, the slider pushes it into the edge that it comes close to.
-constexpr float PushDepth = 9.0f;
-constexpr int DepthSteps  = 8;  // Of one pixel.
+constexpr int DepthSteps    = 8;  // Of one pixel.
 
 constexpr RimLook colored(theme::Color color, theme::Color crest, RimLook look)
 {
@@ -37,38 +33,12 @@ constexpr RimLook colored(theme::Color color, theme::Color crest, RimLook look)
     return look;
 }
 
-// Hardly visible, and it does not move with the voice: a bright edge always means that the computer hears something.
-constexpr RimLook DarkLook =
-    colored(theme::Muted, theme::Muted, {.light = 0.09f, .depth = 6.0f, .wave = 1.0f, .breath = 0.5f, .from = 1.0f});
-constexpr RimLook ListeningLook = colored(theme::HandsFree, theme::HandsFreeDeep,
-                                          {.light      = 0.72f,
-                                           .depth      = 13.0f,
-                                           .wave       = 7.0f,
-                                           .voiceLight = 0.28f,
-                                           .voiceDepth = 13.0f,
-                                           .breath     = 0.22f,
-                                           .from       = 1.0f});
-constexpr RimLook TalkingLook   = colored(theme::Talk, theme::TalkWarm,
-                                          {.light      = 0.88f,
-                                           .depth      = 17.0f,
-                                           .wave       = 9.0f,
-                                           .voiceLight = 0.12f,
-                                           .voiceDepth = 14.0f,
-                                           .breath     = 0.12f,
-                                           .from       = 0.0f});
-
-const RimLook& look_for(const State& state)
-{
-    switch (state.mode) {
-        case Mode::HandsFree:
-            return ListeningLook;
-        case Mode::Talking:
-        case Mode::Tail:
-            return TalkingLook;
-        default:
-            return DarkLook;
-    }
-}
+constexpr RimLook ListeningLook =
+    colored(theme::HandsFree, theme::HandsFreeDeep,
+            {.light = 0.74f, .depth = 9.0f, .wave = 4.0f, .voiceLight = 0.26f, .voiceDepth = 8.0f, .breath = 0.22f});
+constexpr RimLook TalkingLook =
+    colored(theme::Talk, theme::TalkWarm,
+            {.light = 0.90f, .depth = 12.0f, .wave = 5.0f, .voiceLight = 0.10f, .voiceDepth = 8.0f, .breath = 0.12f});
 
 float follow(float dtMs, float timeMs)
 {
@@ -90,7 +60,6 @@ void advance(float& phase, float turns)
 
 Rim::Rim()
 {
-    for (auto& node : _nodes) node = {{}, &DarkLook};
     for (std::size_t i = 0; i < _sine.size(); ++i) _sine[i] = std::sin(2.0f * Pi * i / _sine.size());
     // Solid at the edge, then a glow that ends without a border.
     for (std::size_t i = 0; i < _falloff.size(); ++i) {
@@ -98,7 +67,7 @@ Rim::Rim()
         _falloff[i]      = std::lround(255.0f * std::pow(1.0f - part, 2.1f));
     }
 
-    _pixels.reserve(12000);
+    _pixels.reserve(7800);
     for (int y = 0; y < Half; ++y) {
         const float down = Half - y - 0.5f;
         Row row{uint16_t(_pixels.size()), 0, 0};
@@ -116,115 +85,73 @@ Rim::Rim()
     }
 }
 
-void Rim::turnTo(const RimLook& look, Mode mode)
+void Rim::update(const State& state, bool slides, float opacity, uint32_t dtMs)
 {
-    // Talking lives at the top, everything else at the bottom. What ends goes back to where it came from, so the new
-    // look starts at the other side.
-    const bool opens = mode == Mode::Talking || mode == Mode::HandsFree;
-    const Mode side  = opens ? mode : _mode == Mode::Tail ? Mode::Talking : _mode;
-    _from_top        = (side == Mode::Talking) == opens;
-    // Those that the last front has not reached yet go there at once: the new one comes over them.
-    if (_look) {
-        for (auto& node : _nodes) node.target = _look;
-    }
-    _look  = &look;
-    _front = 0.0f;
-}
+    const bool talks = state.mode == Mode::Talking || state.mode == Mode::Tail;
+    const bool open  = (talks || state.mode == Mode::HandsFree) && !state.leaving;
+    const bool dark  = _look.light < 0.004f;
 
-void Rim::update(const State& state, const Pose& pose, float opacity, uint32_t dtMs)
-{
-    if (!state.leaving) {
-        if (const RimLook& look = look_for(state); &look != _look) turnTo(look, state.mode);
-        _mode = state.mode;
-    }
-
-    const bool sweeps = _front < 1.0f;
-    _front += dtMs / (_look == &DarkLook ? CloseMs : OpenMs);
-    const float settle = follow(dtMs, SettleMs);
-    for (int i = 0; i < Nodes; ++i) {
-        auto& [now, target] = _nodes[i];
-        const float way     = float(i) / (Nodes - 1);
-        if ((_from_top ? way : 1.0f - way) <= _front) target = _look;
-        auto values   = std::bit_cast<std::array<float, sizeof(RimLook) / sizeof(float)>>(now);
-        const auto to = std::bit_cast<std::array<float, sizeof(RimLook) / sizeof(float)>>(*target);
-        for (std::size_t field = 0; field < values.size(); ++field) {
-            values[field] += (to[field] - values[field]) * settle;
+    // In the dark it keeps its colours, so it goes as what it was and comes as what it will be.
+    RimLook target = _look;
+    if (open) {
+        target = talks ? TalkingLook : ListeningLook;
+        if (dark) {
+            _look       = target;
+            _look.light = _look.depth = 0.0f;
         }
-        now = std::bit_cast<RimLook>(values);
+    } else {
+        target.light = target.depth = target.voiceLight = target.voiceDepth = target.wave = 0.0f;
+    }
+    if (dark && !open) {
+        _changed = _depth != 0;
+        _depth   = 0;
+        return;
     }
 
-    record(_level + (state.level - _level) * follow(dtMs, state.level > _level ? LevelUpMs : LevelDownMs), dtMs);
+    using Values       = std::array<float, sizeof(RimLook) / sizeof(float)>;
+    auto values        = std::bit_cast<Values>(_look);
+    const auto to      = std::bit_cast<Values>(target);
+    const float settle = follow(dtMs, open ? RiseMs : SinkMs);
+    for (std::size_t i = 0; i < values.size(); ++i) values[i] += (to[i] - values[i]) * settle;
+    _look = std::bit_cast<RimLook>(values);
+    // How far it still has to go.
+    const float way = std::fabs(target.light - _look.light) + std::fabs(target.red - _look.red);
+
+    _level += (state.level - _level) * follow(dtMs, state.level > _level ? LevelUpMs : LevelDownMs);
     const float seconds = dtMs / 1000.0f;
-    advance(_wave_a, (0.10f + 0.16f * _level) * seconds);
-    advance(_wave_b, (0.14f + 0.12f * _level) * seconds);
+    advance(_wave_a, (0.10f + 0.10f * _level) * seconds);
+    advance(_wave_b, (0.14f + 0.08f * _level) * seconds);
     advance(_breath, 0.32f * seconds);
 
-    // It moves slowly enough for every other frame, or every third one while the slider moves. That leaves the time for
-    // the figure, which follows the finger.
-    const int wait = pose.lift != _lift ? 2 : 1;
-    _changed       = sweeps || opacity != _opacity || _skipped >= wait;
+    // It moves slowly enough to be painted on some of the frames only. That leaves the time for the figure, which
+    // follows the finger.
+    const int wait = (way > 0.02f || opacity != _opacity ? 0 : slides ? 2 : 1) + (state.slow ? 2 : 0);
+    _changed       = _skipped >= wait;
     _skipped       = _changed ? 0 : _skipped + 1;
-    if (_changed) light(pose, opacity);
+    if (!_changed) return;
     _opacity = opacity;
-    _lift    = pose.lift;
+    light(opacity);
 }
 
-void Rim::record(float level, uint32_t dtMs)
+void Rim::light(float opacity)
 {
-    _level = level;
-    _since += dtMs;
-    while (_since >= StepMs) {
-        _since -= StepMs;
-        _head         = (_head + Steps - 1) % Steps;
-        _track[_head] = level;
-    }
-}
-
-float Rim::levelBefore(float ms) const
-{
-    const float position = std::min((ms + _since) / StepMs, Steps - 2.0f);
-    const int step       = int(position);
-    const float newer    = step == 0 ? _level : _track[(_head + step - 1) % Steps];
-    return mix(newer, _track[(_head + step) % Steps], position - step);
-}
-
-void Rim::light(const Pose& pose, float opacity)
-{
-    const auto sine    = [this](float turns) { return _sine[int(turns * 256.0f + 1024.0f) & 255]; };
-    const float breath = 0.5f + 0.5f * sine(_breath);
-    float deepest      = 0.0f;
+    const auto sine     = [this](float turns) { return _sine[int(turns * 256.0f + 1024.0f) & 255]; };
+    const float breath  = 1.0f - _look.breath * (0.5f + 0.5f * sine(_breath));
+    const float shine   = (_look.light + _look.voiceLight * _level) * breath;
+    const float reach   = _look.depth + _look.voiceDepth * _level;
+    const float wave_px = _look.wave * (0.6f + 0.8f * _level);
+    float deepest       = 0.0f;
     for (int i = 0; i < Angles; ++i) {
-        const float turn  = float(i) / Angles;
-        const float way   = 1.0f - std::fabs(1.0f - 2.0f * turn);  // 0 at the top, 1 at the bottom.
-        const float place = way * (Nodes - 1);
-        const int node    = std::min(int(place), Nodes - 2);
-        const auto field  = [&, part = place - node](float RimLook::* member) {
-            return mix(_nodes[node].now.*member, _nodes[node + 1].now.*member, part);
-        };
-
-        const float voice = levelBefore(TravelMs * std::fabs(way - field(&RimLook::from)));
+        const float turn = float(i) / Angles;
         // Two sets of waves that run against each other never repeat.
-        const float wave =
-            0.5f + 0.28f * sine(3.0f * turn - 3.0f * _wave_a) + 0.22f * sine(5.0f * turn + 5.0f * _wave_b);
-        const float side = pose.lift > 0.0f ? way : 1.0f - way;
-        const float lit  = std::clamp(3.0f * (field(&RimLook::light) - 0.2f), 0.0f, 1.0f);
-        const float push = lit * std::fabs(pose.lift) * std::max(0.0f, 1.0f - 2.6f * side);
-
-        const float depth = field(&RimLook::depth) + field(&RimLook::wave) * wave * (0.45f + 0.85f * voice) +
-                            field(&RimLook::voiceDepth) * voice * (0.55f + 0.45f * wave) + PushDepth * push;
-        const float light = (field(&RimLook::light) + field(&RimLook::voiceLight) * voice) *
-                                (1.0f - field(&RimLook::breath) * breath) * (0.80f + 0.20f * wave) +
-                            PushLight * push;
+        const float wave  = 0.5f + 0.28f * sine(3.0f * turn - _wave_a) + 0.22f * sine(5.0f * turn + _wave_b);
+        const float depth = std::clamp(reach + wave_px * (wave - 0.5f), 0.5f, float(MaxDepth));
         const float crest = std::clamp(1.5f * (wave - 0.35f), 0.0f, 1.0f);
-
-        const float shown = 247.0f * std::clamp(light, 0.0f, 1.0f) * opacity;
-        const auto byte   = [shown](float value) { return uint8_t(value * shown + 0.5f); };
-        const float solid = std::clamp(depth, 1.0f, float(MaxDepth));
-        _angles[i]        = {uint32_t(256.0f * 256.0f / (solid * DepthSteps)),
-                             byte(mix(field(&RimLook::red), field(&RimLook::crestRed), crest)),
-                             byte(mix(field(&RimLook::green), field(&RimLook::crestGreen), crest)),
-                             byte(mix(field(&RimLook::blue), field(&RimLook::crestBlue), crest))};
-        deepest           = std::max(deepest, solid);
+        const float shown = 247.0f * std::clamp(shine * (0.85f + 0.15f * wave), 0.0f, 1.0f) * opacity;
+        const auto byte   = [&](float base, float top) { return uint8_t(mix(base, top, crest) * shown + 0.5f); };
+        _angles[i]        = {uint32_t(256.0f * 256.0f / (depth * DepthSteps)), byte(_look.red, _look.crestRed),
+                             byte(_look.green, _look.crestGreen), byte(_look.blue, _look.crestBlue)};
+        deepest           = std::max(deepest, depth);
     }
     _depth = int(std::ceil(deepest));
 }
@@ -274,7 +201,7 @@ void Rim::drawRows(const Surface& target, Point origin, const Rect& area) const
 
 void Rim::draw(const Surface& target, Point origin, const Rect& area) const
 {
-    if (_opacity <= 0.0f) return;
+    if (_depth == 0) return;
     if (target.format == PixelFormat::kRgb565Swapped) {
         drawRows<true>(target, origin, area);
     } else {

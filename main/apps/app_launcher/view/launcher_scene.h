@@ -26,7 +26,6 @@ struct LauncherScene {
     std::span<const mooncake::AppProps_t> apps;
     int page;
     int offset;
-    float icon_scale;  // Of the selected icon, while nothing moves.
     int minute;
     int status_y;
     int battery_level;
@@ -50,15 +49,7 @@ inline void draw_launcher_scene(mcui::render::Canvas& canvas, const mcui::render
             const auto* image = static_cast<const SurfaceView*>(app.info.icon);
             const int16_t x   = cx + i * IconStep - scene.offset - IconSize / 2;
             if (image && x + IconSize > 0 && x < screen.width) {
-                if (i == 0 && scene.offset == 0 && scene.icon_scale != 1.0F) {
-                    const float inset = IconSize * (1.0F - scene.icon_scale) / 2;
-                    canvas.BlitTransform(
-                        i + 2, *image,
-                        {.a = scene.icon_scale, .d = scene.icon_scale, .tx = x + inset, .ty = icon_y + inset},
-                        SampleMode::kBilinear);
-                } else {
-                    canvas.BlitSurface(i + 2, *image, {x, icon_y});
-                }
+                canvas.BlitSurface(i + 2, *image, {x, icon_y});
             }
         }
         if (count > 1) {

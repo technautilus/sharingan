@@ -38,6 +38,7 @@ struct State {
     bool listening = false;  // An app on the computer is reading the microphone.
     bool blocked   = false;  // A press just started nothing: no app reads the microphone. Lasts a moment.
     bool pressing  = false;  // A button is pressed, and may still become a tap or a hold. For the picture only.
+    bool slow      = false;  // Drawing takes nearly as long as a frame lasts. Leave out what can wait.
     Slide slide;
     float level     = 0.0f;  // What the microphone hears, also while muted: 0..1, linear in decibels. Not smoothed.
     int battery     = 0;     // Percent.

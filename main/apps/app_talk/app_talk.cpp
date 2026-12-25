@@ -5,6 +5,7 @@
  */
 #include "app_talk.h"
 #include <icon_talk.h>
+#include <esp_timer.h>
 #include <mooncake_log.h>
 #include <algorithm>
 #include <cmath>
@@ -19,7 +20,9 @@ static_assert(talk::theme::PressMs == model::TalkInput::HoldMs);
 static_assert(talk::theme::TravelPx == model::TalkSlide::TravelPx);
 static_assert(talk::theme::BackPx == model::TalkSlide::BackPx);
 
-constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
+constexpr uint32_t ConnectMs = 1500;   // A connected computer needs about 0.8 s to find the microphone.
+constexpr float SlowMs       = 14.0f;  // A frame lasts 16.9 ms.
+constexpr float FastMs       = 10.0f;
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
 
 // Peaks of a quiet room stay below the first, normal speech near the watch comes close to the second.
@@ -72,6 +75,8 @@ void AppTalk::onOpen()
     _leaving          = false;
     _state            = {};
     _controls         = {};
+    _draw_ms          = 0.0f;
+    _slow             = false;
 
     _display = GetHAL().openDirectDisplay();
     if (!_display) {
@@ -162,6 +167,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .listening  = status.listening,
         .blocked    = mode == Mode::Muted && status.blocked,
         .pressing   = status.pressing,
+        .slow       = _slow,
         .slide      = {.hints = status.hints, .follows = status.follows, .lift = lift},
         .level      = level_to_unit(_mic->takeLevel()),
         .battery    = GetHAL().getBatteryLevel(),
@@ -171,7 +177,11 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
     };
 
     if (GetHAL().takeMooncakeFrameOverwritten()) _ui->invalidate();
+    const int64_t start = esp_timer_get_time();
     _ui->update(_state);
+    _draw_ms += ((esp_timer_get_time() - start) / 1000.0f - _draw_ms) * 0.05f;
+    if (_draw_ms > SlowMs) _slow = true;
+    if (_draw_ms < FastMs) _slow = false;
     setBrightness(_ui->brightness());
 }
 

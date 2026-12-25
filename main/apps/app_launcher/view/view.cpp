@@ -44,7 +44,6 @@ namespace view {
 LauncherView::LauncherView(std::vector<mooncake::AppProps_t> apps, int lastAppId, bool firstOpen)
     : _apps(std::move(apps)),
       _carousel(GetHAL().millis()),
-      _breath(GetHAL().millis()),
       _intro_pending(firstOpen),
       _charging(GetHAL().isBatteryCharging()),
       _wifi_mode(GetHAL().getWifiStatus().mode),
@@ -134,7 +133,6 @@ int LauncherView::update()
         return app_id;
     }
 
-    _breath.update(now, _gesture == Gesture::None && touch.num == 0 && _carousel.value() == 0);
     update_status(now);
     render();
     return -1;
@@ -314,7 +312,6 @@ void LauncherView::render()
                             .apps          = _apps,
                             .page          = page,
                             .offset        = scroll - step * IconStep,
-                            .icon_scale    = _breath.scale(),
                             .minute        = _clock_minute,
                             .status_y      = launcher_status_y(_status_y.value),
                             .battery_level = _battery_level,

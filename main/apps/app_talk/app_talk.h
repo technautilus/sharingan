@@ -34,6 +34,8 @@ private:
     Hal::ButtonConfig _button_config;
     talk::State _state;
     int _finger_y         = 0;
+    float _draw_ms        = 0.0f;  // Time to draw one frame, smoothed.
+    bool _slow            = false;
     bool _failed          = false;
     bool _leaving         = false;
     int _brightness       = 0;
