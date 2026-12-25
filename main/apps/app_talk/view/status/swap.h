@@ -34,7 +34,11 @@ public:
 
     void update(uint32_t dtMs, const mcui::core::SpringConfig& spring)
     {
+        const float before = _place.value;
+        const float reach  = MaxSpeed * dtMs / 1000.0f;
         _place.Step(dtMs, spring);
+        _place.value    = std::clamp(_place.value, before - reach, before + reach);
+        _place.velocity = std::clamp(_place.velocity, -MaxSpeed, MaxSpeed);
         if (_next == _shown || opacity() > 0.0f) return;
         // Invisible now, so the new content can start below unseen. The speed stays if it leads upwards.
         _shown          = _next;
@@ -64,6 +68,8 @@ public:
 private:
     // Far beyond the edge of visibility at 1, so that the old content leaves quickly.
     static constexpr float Away = 2.2f;
+    // Per second. Springs that are pushed again and again would otherwise replace a text within one frame.
+    static constexpr float MaxSpeed = 22.0f;
 
     void aim()
     {
