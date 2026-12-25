@@ -52,7 +52,7 @@ constexpr Look Blocked{.heading = "Not started",
 // No detail: after a tap this is seen for a moment only, and a third text would make the change nervous.
 constexpr Look Talking{.heading = "Talking", .icon = theme::Talk, .text = theme::Talk};
 constexpr Look HandsFree{.heading = "Listening",
-                         .detail  = "Tap or press to stop",
+                         .detail  = "Tap to stop, hold to talk",
                          .icon    = theme::HandsFree,
                          .text    = theme::HandsFree,
                          .waves   = true};
@@ -218,17 +218,23 @@ void Status::animateTo(const State& state)
     const bool open      = state.mode == Mode::Talking || state.mode == Mode::HandsFree;
     const bool was_open  = _mode == Mode::Talking || _mode == Mode::HandsFree;
     const bool push      = (open && !was_open) || (state.blocked && !_blocked) || state.mode == Mode::LetGo;
-    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready;
+    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready && !_pressed;
     if (state.mode != _mode || state.blocked != _blocked) {
         if (push || stop_push) {
             _push.velocity -= PushSpeed;
-        } else if (_mode == Mode::Talking) {
+        } else if (_mode == Mode::Talking || _pressed) {
             _push.velocity += LiftSpeed;
         }
         _push.active = true;
     }
+    // The press itself is answered at once, before it is known what it will be.
+    if (state.pressed && !_pressed) {
+        _push.velocity -= PushSpeed;
+        _push.active = true;
+    }
     _mode    = state.mode;
     _blocked = state.blocked;
+    _pressed = state.pressed;
 
     _spring = push ? theme::PressSpring : theme::StateSpring;
     _heading.lean(state.mode == Mode::Tail ? TailLean : 0.0f);

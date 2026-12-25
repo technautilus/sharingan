@@ -18,11 +18,11 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
 4. Leave **System Settings → Sound → Output** on the Mac speakers. The watch has no USB sound output, so it never appears there.
 5. Talk. The yellow button, the blue button and the touch screen all work the same:
    - **Hold** to talk, and let go when you are done.
-   - **Tap** to keep the microphone open without holding anything. Tap again to close it.
+   - **Tap** to keep the microphone open without holding anything. Tap again to close it. Hold while it is open, and it closes when you let go.
 
    Speak after the start sound and the light pulse. Hold both buttons to leave.
 
-The microphone opens on the press itself. If you let go within 0.4 seconds it stays open (Listening); after a longer hold it closes when you let go. The press that ends Listening only closes the microphone, even if you hold it. A new touch within 0.2 seconds of the last one is ignored, so a shaky finger does not switch twice; the buttons have no such pause.
+The microphone opens on the press itself. If you let go within 0.4 seconds it stays open (Listening); after a longer hold it closes when you let go. A press longer than 0.4 seconds always means push-to-talk. During Listening it takes over without a gap, and without a start sound, which would be recorded. A tap within 0.2 seconds of the last touch is ignored, so a shaky finger does not switch twice; the buttons have no such pause. One press counts at a time: a short touch while you hold a button does nothing, but if you keep it down it takes over when you let go of the button. Pressing both buttons cancels.
 
 When the microphone is closed, the watch sends digital silence, so apps that use the default input hear nothing while Talk is open. The start sound and the pulse mean that the computer is reading the microphone and hears everything you say after them, about 0.18 seconds after the press. The microphone opens when both have died away, so the computer does not hear them. If no app is reading the microphone, nothing starts, there is no sound and no pulse, and the screen says why; if an app starts reading while you still hold, they come then.
 

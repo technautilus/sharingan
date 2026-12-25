@@ -13,7 +13,8 @@ enum class TalkEvent : uint8_t {
     None,
     Press,    // Something went down. It is not known yet whether it will be a tap or a hold.
     Tap,      // It was released soon.
-    HoldEnd,  // It was released after a long press.
+    Hold,     // It has become a long press, and is still down.
+    HoldEnd,  // The long press was released.
     Cancel,   // The second button went down: forget the press.
     Leave,    // Both buttons were held.
 };
@@ -21,15 +22,19 @@ enum class TalkEvent : uint8_t {
 /**
  * @brief Turns the two buttons and the touch screen into one stream of events; all three work the same.
  *
- * After every press, and at the start, everything must be released before the next press counts. A finger that is
- * still down from the launcher therefore starts nothing.
+ * This is the only place that tells a tap from a hold. Every press ends as one of them, unless it is cancelled. One
+ * press counts at a time. Something that goes down during another press, or a touch right after the last one, may be
+ * an accident: it counts only once it has become a hold.
+ *
+ * What is down at the start or at a reset must be released before it counts. A finger that is still down from the
+ * launcher therefore starts nothing.
  */
 class TalkInput {
 public:
     static constexpr uint32_t ButtonDebounceMs = 10;
     static constexpr uint32_t TouchReleaseMs   = 60;   // A shaking finger may lose contact for a moment.
-    static constexpr uint32_t TouchCooldownMs  = 200;  // A new touch this soon after the last one is ignored.
-    static constexpr uint32_t TapMs            = 400;  // Released sooner than this is a tap.
+    static constexpr uint32_t TouchCooldownMs  = 200;  // A tap this soon after the last touch is ignored.
+    static constexpr uint32_t TapMs            = 400;  // Still down after this is a hold.
     static constexpr uint32_t LeaveMs          = 500;
 
     struct Raw {
@@ -50,28 +55,35 @@ public:
     bool active() const;
 
 private:
-    enum Source { Yellow, Blue, Touch, SourceCount };
-    enum class Stage : uint8_t { WaitForRelease, Idle, Pressed };
+    enum Source { Yellow, Blue, Touch, SourceCount, NoSource = SourceCount };
 
     struct Contact {
         bool raw         = false;
         bool down        = false;
-        uint32_t changed = 0;  // When raw changed last.
+        bool spent       = true;   // Must be released before it can count.
+        bool quiet       = false;  // Counts only as a hold.
+        uint32_t changed = 0;      // When raw changed last.
+        uint32_t since   = 0;      // When it went down.
 
-        void update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms);
+        // Returns true when it has just gone down.
+        bool update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms);
+        bool isHold(uint32_t now) const
+        {
+            return raw && now - since >= TapMs;
+        }
     };
 
     std::array<Contact, SourceCount> _contacts;
-    Stage _stage         = Stage::WaitForRelease;
-    Source _source       = Yellow;
-    uint32_t _press_time = 0;
-    bool _touched        = false;  // _touch_end is valid.
-    uint32_t _touch_end  = 0;
-    bool _both           = false;
-    bool _left           = false;
-    uint32_t _both_time  = 0;
+    Source _press       = NoSource;  // The press that counts now.
+    bool _held          = false;     // It is a hold.
+    bool _touched       = false;     // _touch_end is valid.
+    uint32_t _touch_end = 0;
+    bool _both          = false;
+    bool _left          = false;
+    uint32_t _both_time = 0;
 
-    TalkEvent updatePress();
+    TalkEvent updatePress(uint32_t now);
+    bool hasEnded() const;
 };
 
 }  // namespace model

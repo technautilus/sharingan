@@ -12,6 +12,8 @@ namespace model {
 /**
  * @brief Decides when the microphone is open: push-to-talk while held, or hands-free from one tap to the next.
  *
+ * A hold is push-to-talk in every state. If the microphone is open already, it just stays open.
+ *
  * It opens on the press, before it is known which of the two it will be, so that nothing said is lost. The start cue
  * promises that everything said after it is heard: it waits until the computer is reading the microphone, and the
  * microphone opens as soon as the cue has died away. The end cue comes when nothing is sent any more.
@@ -26,7 +28,7 @@ public:
     enum class Phase : uint8_t {
         Off,
         Talking,    // Held, or just pressed.
-        HandsFree,  // Open until the next press.
+        HandsFree,  // Open until the next tap.
         Tail,       // Push-to-talk is ending, but the microphone is still open.
         LetGo,      // Held for too long: off until released.
     };
@@ -57,8 +59,15 @@ public:
         return _blocked;
     }
 
+    // Hands-free, and something is down that will be the closing tap or a hold.
+    bool pressed() const
+    {
+        return _pressed && _phase == Phase::HandsFree;
+    }
+
 private:
     Phase _phase           = Phase::Off;
+    bool _pressed          = false;  // The last event was a press in hands-free mode.
     bool _wanted           = false;  // A press that should talk is held.
     bool _blocked          = false;
     bool _end_due          = false;  // The end cue comes with the next call, when the output is silent.

@@ -72,6 +72,7 @@ private:
     theme::SpringConfig _spring = theme::StateSpring;
     Mode _mode                  = Mode::Starting;
     bool _blocked               = false;
+    bool _pressed               = false;
 };
 
 }  // namespace talk

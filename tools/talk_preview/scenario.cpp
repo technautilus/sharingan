@@ -126,6 +126,19 @@ std::vector<Scenario> make_scenarios()
         6000);
     add("alarm-while-talking", {{0, Ready}, {600, Talking}, {.at = 2600, .mode = Ready, .alarm = true}}, 5600);
 
+    add("tap-ends-hands-free",
+        {{0, Ready}, {600, Talking}, {750, HandsFree}, {.at = 2000, .mode = HandsFree, .pressed = true}, {2120, Ready}},
+        4100);
+    add("hold-in-hands-free",
+        {{0, Ready},
+         {600, Talking},
+         {750, HandsFree},
+         {.at = 2000, .mode = HandsFree, .pressed = true},
+         {2400, Talking},
+         {4000, Tail},
+         {4200, Ready}},
+        6200);
+
     // Interruptions.
     add("press-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Talking}, {2700, Tail}, {2900, Ready}},
         4900);
@@ -237,6 +250,7 @@ bool Script::next(bool smooth)
                   .connected  = mode != Mode::Starting && mode != Mode::NotConnected && mode != Mode::Failed,
                   .listening  = step().listening,
                   .blocked    = step().blocked,
+                  .pressed    = step().pressed,
                   .level      = heard ? level(_scenario.voice, now) : 0.0f,
                   .battery    = step().battery,
                   .brightness = OwnerBrightness,

@@ -32,7 +32,7 @@ FrameStats TalkUi::update(const State& state)
 {
     const bool changed = !_started || state.mode != _state.mode || state.leaving != _state.leaving ||
                          state.connected != _state.connected || state.listening != _state.listening ||
-                         state.blocked != _state.blocked;
+                         state.blocked != _state.blocked || state.pressed != _state.pressed;
     const uint32_t dt = _started ? std::min(state.now - _state.now, theme::MaxStepMs) : 0;
     _state            = state;
     _started          = true;

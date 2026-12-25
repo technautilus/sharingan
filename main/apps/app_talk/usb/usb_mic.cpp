@@ -30,9 +30,9 @@ constexpr const char* Tag  = "UsbMic";
 constexpr int BlockSamples = USB_MIC_SAMPLE_RATE / 200;  // 5 ms
 constexpr int QueueSamples = USB_MIC_SAMPLE_RATE / 125;  // 8 ms, absorbs the block size and clock drift
 constexpr uint32_t AllowMs = 300;
-// The lightest pulse this motor gives reliably. It only hums below a strength of about 15.
-constexpr uint32_t PulseMs         = 25;
-constexpr uint8_t PulseStrength    = 20;
+// Clear on the wrist, but short enough to die away before the microphone opens.
+constexpr uint32_t PulseMs         = 40;
+constexpr uint8_t PulseStrength    = 45;
 constexpr int SpeakerLead          = 2;    // Blocks. Covers a late turn of the audio task.
 constexpr int SpeakerBlocks        = 7;    // One more than the driver holds.
 constexpr uint32_t DetachMs        = 100;  // Long enough for the computer to notice that the old device left.
@@ -192,6 +192,7 @@ struct UsbMic::Session {
     std::atomic_bool allowed{false};
     std::atomic<uint32_t> allowed_until{0};
     std::atomic_bool blocked{false};
+    std::atomic_bool pressed{false};
     std::atomic<model::TalkSession::Phase> phase{model::TalkSession::Phase::Off};
     std::atomic_int level{0};
 
@@ -325,6 +326,7 @@ bool UsbMic::Session::updateTalk()
         _cues.play(output.start ? audio_cue::Player::Cue::Start : audio_cue::Player::Cue::End);
     if (output.pulse) GetHAL().vibrate(PulseMs, PulseStrength);
     blocked = _talk.blocked();
+    pressed = _talk.pressed();
     phase   = _talk.phase();
     return output.open;
 }
@@ -392,6 +394,7 @@ UsbMic::Status UsbMic::status() const
     status.connected = tud_mounted() && !tud_suspended();
     status.listening = _session->isListening();
     status.blocked   = _session->blocked;
+    status.pressed   = _session->pressed;
     status.phase     = _session->phase;
     return status;
 }

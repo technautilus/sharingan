@@ -8,13 +8,18 @@
 
 namespace model {
 
-void TalkInput::Contact::update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms)
+bool TalkInput::Contact::update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms)
 {
+    const bool was_down = down;
     if (now_down != raw) {
         raw     = now_down;
         changed = now;
     }
     if (now - changed >= (raw ? press_ms : release_ms)) down = raw;
+    if (!raw && !down) spent = false;
+    if (!down || was_down) return false;
+    since = changed;
+    return true;
 }
 
 bool TalkInput::isOnGlass(int x, int y)
@@ -28,60 +33,74 @@ bool TalkInput::isOnGlass(int x, int y)
 
 TalkEvent TalkInput::update(const Raw& raw)
 {
-    _contacts[Yellow].update(raw.yellow, raw.now, ButtonDebounceMs, ButtonDebounceMs);
-    _contacts[Blue].update(raw.blue, raw.now, ButtonDebounceMs, ButtonDebounceMs);
-    _contacts[Touch].update(raw.touch, raw.now, ButtonDebounceMs, TouchReleaseMs);
+    const std::array<bool, SourceCount> down = {raw.yellow, raw.blue, raw.touch};
+    for (int source = 0; source < SourceCount; ++source) {
+        auto& contact = _contacts[source];
+        if (!contact.update(down[source], raw.now, ButtonDebounceMs,
+                            source == Touch ? TouchReleaseMs : ButtonDebounceMs))
+            continue;
+        const bool too_soon = source == Touch && _touched && contact.since - _touch_end < TouchCooldownMs;
+        contact.quiet       = too_soon || (_press != NoSource && _contacts[_press].raw);
+    }
 
     if (!_contacts[Yellow].down || !_contacts[Blue].down) {
         _both = false;
-        return updatePress();
+        return updatePress(raw.now);
     }
     if (!_both) {
-        _both              = true;
-        _left              = false;
-        _both_time         = raw.now;
-        const bool pressed = _stage == Stage::Pressed;
+        _both      = true;
+        _left      = false;
+        _both_time = raw.now;
         reset();
-        return pressed ? TalkEvent::Cancel : TalkEvent::None;
+        return TalkEvent::Cancel;
     }
     if (_left || raw.now - _both_time < LeaveMs) return TalkEvent::None;
     _left = true;
     return TalkEvent::Leave;
 }
 
-TalkEvent TalkInput::updatePress()
+TalkEvent TalkInput::updatePress(uint32_t now)
 {
-    if (_stage == Stage::WaitForRelease) {
-        if (!active()) _stage = Stage::Idle;
-        return TalkEvent::None;
-    }
-
-    if (_stage == Stage::Idle) {
-        const auto contact = std::ranges::find_if(_contacts, &Contact::down);
-        if (contact == _contacts.end()) return TalkEvent::None;
-        _source     = static_cast<Source>(contact - _contacts.begin());
-        _press_time = contact->changed;
-        if (_source == Touch && _touched && _press_time - _touch_end < TouchCooldownMs) {
-            _stage = Stage::WaitForRelease;
-            return TalkEvent::None;
+    if (_press != NoSource) {
+        auto& contact = _contacts[_press];
+        if (hasEnded()) {
+            if (_press == Touch) {
+                _touched   = true;
+                _touch_end = contact.changed;
+            }
+            contact.spent = contact.down;
+            _press        = NoSource;
+            return _held ? TalkEvent::HoldEnd : TalkEvent::Tap;
         }
-        _stage = Stage::Pressed;
-        return TalkEvent::Press;
+        if (_held || !contact.isHold(now)) return TalkEvent::None;
+        _held = true;
+        return TalkEvent::Hold;
     }
 
-    const auto& contact = _contacts[_source];
-    if (contact.down) return TalkEvent::None;
-    if (_source == Touch) {
-        _touched   = true;
-        _touch_end = contact.changed;
+    for (int source = 0; source < SourceCount; ++source) {
+        const auto& contact = _contacts[source];
+        if (!contact.down || contact.spent || (contact.quiet && !contact.isHold(now))) continue;
+        _press = static_cast<Source>(source);
+        _held  = contact.quiet;
+        return _held ? TalkEvent::Hold : TalkEvent::Press;
     }
-    _stage = Stage::WaitForRelease;
-    return contact.changed - _press_time < TapMs ? TalkEvent::Tap : TalkEvent::HoldEnd;
+    return TalkEvent::None;
+}
+
+bool TalkInput::hasEnded() const
+{
+    const auto& press = _contacts[_press];
+    if (!press.down) return true;
+    // A shaking finger may come back, unless something else has gone down since.
+    return !press.raw && std::ranges::any_of(_contacts, [&press](const Contact& contact) {
+        return &contact != &press && contact.down && !contact.spent && !contact.quiet;
+    });
 }
 
 void TalkInput::reset()
 {
-    _stage = Stage::WaitForRelease;
+    _press = NoSource;
+    for (auto& contact : _contacts) contact.spent = true;
 }
 
 bool TalkInput::active() const

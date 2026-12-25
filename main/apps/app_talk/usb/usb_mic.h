@@ -27,6 +27,7 @@ public:
         bool connected = false;  // The computer has configured the microphone and the bus is active.
         bool listening = false;  // An app on the computer is reading the microphone.
         bool blocked   = false;  // A press just started nothing, because no app is reading the microphone.
+        bool pressed   = false;  // Hands-free: a press has begun, and will be a tap or a hold.
         model::TalkSession::Phase phase = model::TalkSession::Phase::Off;
     };
 

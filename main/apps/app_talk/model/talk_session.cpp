@@ -67,21 +67,29 @@ bool TalkSession::advance(const Input& input)
 
 void TalkSession::handle(TalkEvent event, uint32_t now)
 {
+    if (event != TalkEvent::None) _pressed = event == TalkEvent::Press && _phase == Phase::HandsFree;
+
     switch (event) {
         case TalkEvent::None:
             break;
         case TalkEvent::Press:
-            if (_phase == Phase::HandsFree) {
-                // This press only closes, at once. Holding it must not start talking again.
-                _phase = Phase::Off;
-            } else {
-                _wanted     = true;
-                _press_time = now;
-            }
+            // In hands-free mode, only a tap or a hold changes something.
+            if (_phase == Phase::HandsFree) break;
+            _wanted     = true;
+            _press_time = now;
             break;
         case TalkEvent::Tap:
             _wanted = false;
-            if (_phase == Phase::Talking) _phase = Phase::HandsFree;
+            if (_phase == Phase::Talking) {
+                _phase = Phase::HandsFree;
+            } else if (_phase == Phase::HandsFree) {
+                _phase = Phase::Off;
+            }
+            break;
+        case TalkEvent::Hold:
+            if (_wanted) break;
+            _wanted     = true;
+            _press_time = now - TalkInput::TapMs;
             break;
         case TalkEvent::HoldEnd:
             _wanted = false;

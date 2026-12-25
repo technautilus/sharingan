@@ -14,7 +14,7 @@ enum class Mode : uint8_t {
     NotConnected,  // No computer.
     Ready,         // The microphone is closed; the computer hears silence.
     Talking,       // Push-to-talk, held. Every start begins like this, together with the cue vibration.
-    HandsFree,     // Shown as "Listening": after a short press the microphone stays open until the next press.
+    HandsFree,     // Shown as "Listening": after a short press the microphone stays open until the next tap.
     Tail,          // Push-to-talk ends: the last 0.2 s are still being sent.
     LetGo,         // Held for too long: the microphone is off until the button is released.
 };
@@ -28,6 +28,7 @@ struct State {
     bool connected  = false;  // USB is connected, so there is power.
     bool listening  = false;  // An app on the computer is reading the microphone.
     bool blocked    = false;  // A press just started nothing: no app reads the microphone. Lasts a moment.
+    bool pressed    = false;  // HandsFree: a press has begun. It will be a tap, which ends it, or a hold: Talking.
     float level     = 0.0f;   // Voice level, 0..1, linear in decibels. Raw: smooth it where it is used.
     int battery     = 0;      // Percent.
     int brightness  = 100;    // The owner's brightness setting, 0..100.
