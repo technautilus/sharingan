@@ -6,6 +6,9 @@
 #pragma once
 #include "../component.h"
 #include "../theme.h"
+#include "swap.h"
+#include <array>
+#include <string_view>
 
 namespace talk {
 
@@ -14,12 +17,44 @@ namespace talk {
  */
 class Status : public Component {
 public:
+    Status();
+
     void animateTo(const State& state) override;
     void update(const State& state, uint32_t dtMs) override;
     void draw(mcui::render::Canvas& canvas, const Frame& frame) override;
 
 private:
-    const char* _heading = "";
+    // Even, so that the middle of the mask can lie on a whole pixel.
+    static constexpr int IconWidth  = 52;
+    static constexpr int IconHeight = 76;
+
+    // A colour that eases, one spring for each channel, 0..1.
+    class EasedColor {
+    public:
+        void setTarget(theme::Color color);
+        void update(uint32_t dtMs, const theme::SpringConfig& spring);
+        theme::Color value() const;
+
+    private:
+        std::array<mcui::core::SpringState, 3> _channels;
+    };
+
+    void drawIcon(mcui::render::Canvas& canvas, const Frame& frame) const;
+
+    // Drawn once, because the visual moves around the icon and makes it repaint on every frame.
+    std::array<uint8_t, IconWidth * IconHeight> _icon;
+    EasedColor _icon_color;
+    EasedColor _heading_color;
+    mcui::core::SpringState _strike;                               // Length of the line through the icon, 0..1.
+    mcui::core::SpringState _push{.value = 1.0f, .target = 1.0f};  // Scale of the icon. Answers the button.
+    bool _pressed = false;
+
+    Swap<std::string_view> _heading;
+    Swap<std::string_view> _detail;
+    Swap<std::string_view> _detail2;
+    Swap<int> _battery;
+    mcui::core::SpringState _detail_rise;  // The detail line makes room for a second one, 0..1.
+    theme::SpringConfig _spring = theme::StateSpring;
 };
 
 }  // namespace talk

@@ -23,6 +23,9 @@ SUPPORT = (
     "If you call a support person, give them this info:",
     "Stop code: I_DONT_REALLY_KNOW",
 )
+# Every character in the texts of main/apps/app_talk/view/status/status.cpp.
+TALK_HEADING = " MNRSTacdefgiklnoprsty"
+TALK_DETAIL = " ,HLMNPSTUabcdefghiklmnoprstuwy"
 # These heights and baselines are the existing screen layout metrics.
 SIZES = (
     ("UiMontserrat16", 16, 18, 15, " %-.0123456789:XYZ"),
@@ -32,6 +35,7 @@ SIZES = (
     ("SettingsDateFont", 22, 24, 20, " 0123456789:-Savefild"),
     ("FftUnitFont", 18, 21, 17, "Hz"),
     ("WatchFaceTipsFont", 20, 22, 18, " Lcdeglnoprst"),
+    ("TalkDetailFont", 19, 23, 18, TALK_DETAIL),
 )
 
 
@@ -111,6 +115,8 @@ def main():
     launcher = bitmap_font("LauncherTitleFont", load_font(26, "SemiBold"), 27, 22,
                            "".join(chr(cp) for cp in range(32, 127)), coverage_levels=4)
     write(FONTS / "LauncherTitleFont.h", launcher)
+    heading = bitmap_font("TalkHeadingFont", load_font(32, "SemiBold"), 36, 29, TALK_HEADING)
+    write(FONTS / "TalkHeadingFont.h", heading)
 
     support, _ = fixed_text("AboutFont10Text", 10, 11, 9, SUPPORT)
     message, _ = fixed_text("AboutFont14Text", 14, 16, 13, MESSAGE)
