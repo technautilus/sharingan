@@ -90,7 +90,6 @@ private:
     std::size_t _index   = 0;
     uint64_t _sixtieths  = 0;
     uint32_t _step_time  = 0;
-    uint32_t _open_time  = 0;  // The microphone was opened.
     uint32_t _skipped_ms = 0;
     bool _started        = false;
     bool _step_begins    = false;

@@ -19,7 +19,7 @@
 #include <optional>
 
 static_assert(model::TalkGate::SampleRate == USB_MIC_SAMPLE_RATE);
-static_assert(audio_cue::Chosen.start.length < model::TalkSession::OpenMs);
+static_assert(model::TalkSession::OpenMs == 0 || audio_cue::Chosen.start.length < model::TalkSession::OpenMs);
 
 namespace {
 

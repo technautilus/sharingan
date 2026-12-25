@@ -46,6 +46,7 @@ inline constexpr SpringConfig StateSpring{.stiffness = 260.0f, .damping = 30.0f,
 // Voice level: comes alive smoothly, and settles gently between words. Time constants of a one-pole filter.
 inline constexpr float LevelAttackMs = 70.0f;
 inline constexpr float LevelDecayMs  = 420.0f;
+inline constexpr uint32_t PressMs    = 200;  // A press is undecided for this long: then it is a hold.
 inline constexpr uint32_t OpenMs     = 350;
 inline constexpr uint32_t LeaveMs    = 220;
 inline constexpr uint32_t MaxStepMs  = 50;

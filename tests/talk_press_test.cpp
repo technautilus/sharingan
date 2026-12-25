@@ -22,6 +22,8 @@ using talk::State;
         std::exit(1);                                                            \
     }
 
+using talk::theme::PressMs;
+
 namespace {
 
 constexpr uint32_t FrameMs = 4;  // Finer than the screen, so that a jump cannot hide in a step.
@@ -73,22 +75,22 @@ void gathers_until_it_is_decided()
     Picture picture(Mode::Ready);
     picture.state.pressing = true;
     float before           = 0.0f;
-    for (int t = 0; t < 300; t += FrameMs) {
+    for (int t = 0; t < int(PressMs); t += FrameMs) {
         picture.run(FrameMs);
         CHECK(picture.gather.value() > before);
         before = picture.gather.value();
     }
-    CHECK(before > 0.9f && before < 1.0f);
+    CHECK(before > 0.85f && before < 1.0f);
 
     Picture listening(Mode::HandsFree);
-    listening.press(300);
-    CHECK(listening.gather.value() > 0.45f && listening.gather.value() < 0.5f);
+    listening.press(PressMs);
+    CHECK(listening.gather.value() > 0.42f && listening.gather.value() < 0.5f);
 }
 
 void flows_on_whatever_becomes_of_it()
 {
     for (const Mode from : {Mode::Ready, Mode::HandsFree}) {
-        for (uint32_t ms = FrameMs; ms <= 300; ms += FrameMs) {
+        for (uint32_t ms = FrameMs; ms <= PressMs; ms += FrameMs) {
             // A tap, a hold, a cancelled press, the cable pulled, and leaving.
             for (const Mode to :
                  {from == Mode::Ready ? Mode::HandsFree : Mode::Ready, Mode::Talking, from, Mode::NotConnected}) {
@@ -125,11 +127,11 @@ void nothing_moves_where_a_press_does_nothing()
 {
     for (const Mode mode : {Mode::Starting, Mode::Failed, Mode::NotConnected, Mode::Talking, Mode::LetGo}) {
         Picture picture(mode);
-        picture.press(300);
+        picture.press(PressMs);
         CHECK(picture.highest == 0.0f);
     }
     Picture still(Mode::HandsFree, 0.0f);
-    still.press(300);
+    still.press(PressMs);
     CHECK(still.highest == 0.0f);
 }
 

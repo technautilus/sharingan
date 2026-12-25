@@ -15,6 +15,8 @@ using Phase = model::TalkSession::Phase;
 
 namespace {
 
+static_assert(talk::theme::PressMs == model::TalkInput::HoldMs);
+
 constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
 constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
 

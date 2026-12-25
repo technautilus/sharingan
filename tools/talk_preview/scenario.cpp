@@ -13,7 +13,6 @@ namespace preview {
 namespace {
 
 constexpr int OwnerBrightness   = 60;
-constexpr uint32_t MicOpensMs   = 85;  // The cue vibration comes first.
 constexpr uint32_t AlarmMs      = 1000;
 constexpr uint32_t HourMs       = 60 * 60 * 1000;
 constexpr uint32_t SparseStep60 = 3;  // 3/60 s = 50 ms.
@@ -129,14 +128,14 @@ std::vector<Scenario> make_scenarios()
         return Step{.at = at, .mode = mode, .listening = listening, .pressing = true};
     };
     add("press-tap-50", {{0, Ready}, pressed(800, Ready), {850, HandsFree}}, 3000);
-    add("press-tap-290", {{0, Ready}, pressed(800, Ready), {1090, HandsFree}}, 3200);
-    add("press-hold", {{0, Ready}, pressed(800, Ready), {1100, Talking}, {2600, Tail}, {2800, Ready}}, 4800);
+    add("press-tap-190", {{0, Ready}, pressed(800, Ready), {990, HandsFree}}, 3200);
+    add("press-hold", {{0, Ready}, pressed(800, Ready), {1000, Talking}, {2600, Tail}, {2800, Ready}}, 4800);
     add("press-cancel", {{0, Ready}, pressed(800, Ready), {950, Ready}}, 2900);
     add("press-leave", {{0, Ready}, pressed(800, Ready), {950, Ready}, {1450, Ready, true, false, true}}, 2650);
     add("press-blocked", {{0, Ready, false}, pressed(800, Ready, false), {1000, Ready, false, true}}, 3000);
     add("listening-tap-50", {{0, HandsFree}, pressed(1500, HandsFree), {1550, Ready}}, 3500);
-    add("listening-tap-290", {{0, HandsFree}, pressed(1500, HandsFree), {1790, Ready}}, 3700);
-    add("listening-hold", {{0, HandsFree}, pressed(1500, HandsFree), {1800, Talking}, {3300, Tail}, {3500, Ready}},
+    add("listening-tap-190", {{0, HandsFree}, pressed(1500, HandsFree), {1690, Ready}}, 3700);
+    add("listening-hold", {{0, HandsFree}, pressed(1500, HandsFree), {1700, Talking}, {3300, Tail}, {3500, Ready}},
         5500);
     add("listening-cancel", {{0, HandsFree}, pressed(1500, HandsFree), {1650, HandsFree}}, 3600);
 
@@ -221,9 +220,8 @@ bool Script::next(bool smooth)
         _sixtieths += sparse ? SparseStep60 : 1;
         _at_60fps = !sparse;
     }
-    _started            = true;
-    uint32_t now        = _sixtieths * 1000 / 60;
-    const bool was_open = is_open(step().mode);
+    _started     = true;
+    uint32_t now = _sixtieths * 1000 / 60;
     while (_index + 1 < _scenario.steps.size() && _scenario.steps[_index + 1].at <= now) {
         ++_index;
         _step_begins = true;
@@ -234,13 +232,12 @@ bool Script::next(bool smooth)
             _at_60fps = false;
         }
         _step_time = now + _skipped_ms;
-        if (!was_open) _open_time = _step_time;
     }
     if (now >= _scenario.end) return false;
     now += _skipped_ms;
 
     const Mode mode  = step().mode;
-    const bool heard = is_open(mode) && now - _open_time >= MicOpensMs;
+    const bool heard = is_open(mode);
     const bool held  = mode == Mode::Talking || mode == Mode::LetGo;
     _state           = {
                   .mode       = mode,

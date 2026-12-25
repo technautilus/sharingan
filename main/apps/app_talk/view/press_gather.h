@@ -46,17 +46,16 @@ public:
         _pressed           = pressed ? _pressed + dtMs : 0;
 
         float target = 0.0f;
-        if (pressed) target = share * (Start + (1.0f - Start) * std::min(1.0f, _pressed / FillMs));
+        if (pressed) target = share * (Start + (1.0f - Start) * std::min(1.0f, float(_pressed) / theme::PressMs));
         if (_carry > 0) target = Carry;
         _spring.SetTarget(target);
         _spring.Step(dtMs, theme::PressSpring);
     }
 
 private:
-    static constexpr float FillMs     = 300.0f;  // As long as the watch waits for a tap.
-    static constexpr float Start      = 0.55f;   // The first pull, so that the picture answers in the next frame.
-    static constexpr float Carry      = 1.25f;   // A hold gathers further,
-    static constexpr uint32_t CarryMs = 100;     // for this long, and then opens with the voice.
+    static constexpr float Start      = 0.55f;  // The first pull, so that the picture answers in the next frame.
+    static constexpr float Carry      = 1.25f;  // A hold gathers further,
+    static constexpr uint32_t CarryMs = 65;     // for this long, and then opens with the voice.
 
     float _listening;
     mcui::core::SpringState _spring;

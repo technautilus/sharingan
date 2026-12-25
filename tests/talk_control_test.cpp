@@ -27,6 +27,10 @@ namespace {
 constexpr uint32_t StepMs = 5;  // As on the watch.
 constexpr uint32_t OpenMs = TalkSession::OpenMs;
 constexpr uint32_t HoldMs = TalkInput::HoldMs;
+// These tests pass with and without a wait for the start cue.
+constexpr bool OpensAtOnce = OpenMs == 0;
+// What the computer misses when a hold takes over from listening. The microphone closes before the cue.
+constexpr uint32_t TakeoverMs = OpensAtOnce ? 0 : StepMs + OpenMs;
 
 // The input and the session together, as the audio task runs them.
 struct Watch {
@@ -58,10 +62,13 @@ struct Watch {
             if (!allowed) input.reset();
             const auto event  = input.update(raw);
             const auto output = session.update({raw.now, event, allowed, listening});
-            // No cue may be given while the microphone is open, nor in the 5 ms in which it fades out.
-            CHECK(!((output.start || output.end) && (output.open || open)));
+            // The end cue never comes while the microphone is open, nor in the 5 ms in which it fades out.
+            CHECK(!(output.end && (output.open || open)));
+            // The start cue does only if nothing waits for it.
+            CHECK(OpensAtOnce || !(output.start && (output.open || open)));
             CHECK(!(output.start && output.end) && (!output.pulse || output.start || output.end));
-            CHECK(!output.align || output.start);
+            // Only silence may be dropped.
+            CHECK(!output.align || (output.start && !open));
             aligns += output.align;
             starts += output.start;
             ends += output.end;
@@ -97,10 +104,8 @@ void hold_talks_until_release()
         CHECK(watch.phase() == Phase::Off && watch.starts == 0 && watch.events == 0);
         // It begins without waiting for the release.
         watch.run(StepMs);
-        CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && watch.pulses == 1 && !watch.open);
-        watch.run(OpenMs - StepMs);
-        CHECK(!watch.open);
-        watch.run(StepMs);
+        CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && watch.pulses == 1);
+        for (uint32_t ms = 0; ms < OpenMs; ms += StepMs, watch.run(StepMs)) CHECK(!watch.open);
         CHECK(watch.open);
         watch.run(2000);
         CHECK(watch.phase() == Phase::Talking);
@@ -152,7 +157,7 @@ void a_press_becomes_a_tap_or_a_hold()
     for (auto source : Sources) {
         const uint32_t release_ms =
             source == &TalkInput::Raw::touch ? TalkInput::TouchReleaseMs : TalkInput::ButtonDebounceMs;
-        for (uint32_t held : {11u, 50u, 200u, 298u, 299u, 300u, 301u, 1000u}) {
+        for (uint32_t held : {11u, 50u, 150u, HoldMs - 2, HoldMs - 1, HoldMs, HoldMs + 1, 1000u}) {
             TalkInput input;
             TalkInput::Raw raw{.now = UINT32_MAX - 150};
             for (int i = 0; i < 100; ++i, ++raw.now) CHECK(input.update(raw) == TalkEvent::None);
@@ -176,7 +181,7 @@ void nothing_changes_until_it_is_decided()
 {
     for (auto source : Sources) {
         for (bool from_listening : {false, true}) {
-            for (uint32_t held : {299u, 300u}) {
+            for (bool is_hold : {false, true}) {
                 Watch watch;
                 if (from_listening) watch.press(source, 100);
                 watch.run(1000);
@@ -185,20 +190,20 @@ void nothing_changes_until_it_is_decided()
                 const int cues    = watch.starts + watch.ends + watch.pulses + watch.events;
                 const auto opened = watch.opened_ms;
                 watch.raw.*source = true;
-                watch.run(300);  // The last of them is 299 ms after the first.
+                watch.run(HoldMs);  // The last of them is one millisecond too early for a hold.
                 CHECK(watch.phase() == before && watch.open == from_listening);
                 CHECK(watch.input.pressing());  // Only the picture may know.
                 CHECK(watch.starts + watch.ends + watch.pulses + watch.events == cues);
-                CHECK(watch.opened_ms - opened == (from_listening ? 300 : 0));
+                CHECK(watch.opened_ms - opened == (from_listening ? HoldMs : 0));
                 watch.talked      = false;
-                watch.raw.*source = held == 300;
+                watch.raw.*source = is_hold;
                 watch.run(1);
-                CHECK(watch.phase() == (held == 300 ? Phase::Talking : before));
-                CHECK(watch.input.pressing() == (held != 300));
+                CHECK(watch.phase() == (is_hold ? Phase::Talking : before));
+                CHECK(watch.input.pressing() == !is_hold);
                 watch.raw.*source = false;
                 watch.run(1000);
-                CHECK(watch.talked == (held == 300) && !watch.input.pressing());
-                CHECK(watch.phase() == (held == 300 || from_listening ? Phase::Off : Phase::HandsFree));
+                CHECK(watch.talked == is_hold && !watch.input.pressing());
+                CHECK(watch.phase() == (is_hold || from_listening ? Phase::Off : Phase::HandsFree));
             }
         }
     }
@@ -239,16 +244,12 @@ void holding_while_listening_becomes_push_to_talk()
         watch.run(HoldMs);
         CHECK(watch.phase() == Phase::HandsFree && watch.open);
         watch.run(StepMs);
-        CHECK(watch.phase() == Phase::Talking && !watch.open && watch.starts == 1);
-        watch.run(StepMs);
-        CHECK(!watch.open && watch.starts == 2 && watch.pulses == 2);
-        watch.run(OpenMs - StepMs);
-        CHECK(!watch.open);
-        watch.run(StepMs);
-        CHECK(watch.open);
-        watch.run(TalkSession::LimitMs - HoldMs - 2 * StepMs - OpenMs);
-        // Silent only for the cue. The queue still holds what was said before, so it is not realigned.
-        CHECK(watch.phase() == Phase::Talking && watch.opened_ms - before == TalkSession::LimitMs - OpenMs - StepMs);
+        CHECK(watch.phase() == Phase::Talking);
+        for (uint32_t ms = 0; ms < TakeoverMs; ms += StepMs, watch.run(StepMs)) CHECK(!watch.open);
+        CHECK(watch.open && watch.starts == 2 && watch.pulses == 2);
+        watch.run(TalkSession::LimitMs - HoldMs - StepMs - TakeoverMs);
+        // The queue still holds what was said before, so it is not realigned.
+        CHECK(watch.phase() == Phase::Talking && watch.opened_ms - before == TalkSession::LimitMs - TakeoverMs);
         CHECK(watch.starts == 2 && watch.ends == 0 && watch.pulses == 2 && watch.aligns == 1);
         // The limit counts from this press.
         watch.run(2 * StepMs);
@@ -390,7 +391,8 @@ void nothing_starts_unless_the_computer_reads()
     CHECK(watch.session.blocked() && watch.starts == 0);
     watch.listening = true;
     watch.run(StepMs);
-    CHECK(!watch.session.blocked() && watch.starts == 1 && watch.phase() == Phase::Talking && !watch.open);
+    CHECK(!watch.session.blocked() && watch.starts == 1 && watch.phase() == Phase::Talking);
+    CHECK(watch.open == OpensAtOnce);
     watch.run(OpenMs);
     CHECK(watch.open);
 }
@@ -816,7 +818,7 @@ void changing_from_one_input_to_another()
 
 void a_hold_that_began_while_listening_can_be_interrupted()
 {
-    for (uint32_t held : {200u, 1000u}) {
+    for (uint32_t held : {100u, 1000u}) {
         const bool took_over = held > HoldMs;
         // The second button.
         Watch cancel;
@@ -858,7 +860,7 @@ void the_cue_of_a_hold_while_listening_can_be_interrupted()
                 watch.run(1000);
                 watch.raw.*source = true;
                 watch.run(StepMs + HoldMs);
-                CHECK(watch.phase() == Talking && !watch.open);
+                CHECK(watch.phase() == Talking && watch.open == OpensAtOnce);
                 watch.run(after);
                 if (way == 0) watch.raw.*source = false;
                 if (way == 1) watch.raw.yellow = watch.raw.blue = true;
@@ -866,7 +868,7 @@ void the_cue_of_a_hold_while_listening_can_be_interrupted()
                 if (way == 3) watch.allowed = false;
                 watch.run(2000);
                 CHECK(watch.phase() == Off && !watch.open && watch.ends == 1);
-                CHECK(watch.starts == 2 || (after == 0 && watch.starts == 1));
+                CHECK(watch.starts == 2 || (!OpensAtOnce && after == 0 && watch.starts == 1));
 
                 // Nothing is stuck.
                 watch.raw = {.now = watch.raw.now};

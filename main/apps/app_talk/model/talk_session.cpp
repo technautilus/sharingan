@@ -16,12 +16,13 @@ TalkSession::Output TalkSession::update(const Input& input)
     const bool was_on  = isOn();
     advance(input);
     const bool starts = _phase != before && (_phase == Phase::Talking || _phase == Phase::HandsFree);
-    if (starts && !was_on) {
-        output = {.start = true, .align = true, .pulse = true};
+    const bool closes = was_on && OpenMs > 0;  // The cue must wait until the microphone has closed.
+    if (starts && !closes) {
+        output = {.start = true, .align = !was_on, .pulse = true};
     } else if (_start_due && isOn()) {
         output = {.start = true, .pulse = true};
     }
-    _start_due = starts && was_on;
+    _start_due = starts && closes;
     if (output.start || _start_due) _start_time = input.now;
     if (was_on && !isOn()) {
         _end_due   = true;
