@@ -1,12 +1,30 @@
-# M5StopWatch with Sweep
+# M5StopWatch with Sweep and Talk
 
-The official M5Stack StopWatch firmware ([M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0) for the C152, plus one extra app: **Sweep**, a one-button timing game. The upstream README follows below.
+The official M5Stack StopWatch firmware ([M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0) for the C152, plus two extra apps: **Sweep**, a one-button timing game, and **Talk**, a push-to-talk USB microphone. The upstream README follows below.
 
 ## Sweep
 
 Open **Sweep** from the launcher (after LuckyWheel). A needle sweeps around the rim; press the yellow or blue button, or tap the screen, while it is inside the green arc. Each hit reverses the needle, moves the arc, and makes the needle faster and the arc smaller. Pressing outside the arc, or letting the needle pass it, ends the round. The best score is saved. Hold both buttons to leave, as in the other apps. The start and game-over screens dim after 20 seconds.
 
 The code is in `main/apps/app_sweep/`; the icon is `main/assets/images/icon_sweep.pam`. It is registered in `main/main.cpp`, `main/apps/apps.h` and `tools/asset_baker/assets.cmake`.
+
+## Talk
+
+Talk turns the watch into a wired USB microphone. The computer hears you only while you hold the yellow button. Nothing has to be installed on the Mac.
+
+1. Connect the watch to the Mac with a USB-C data cable and open **Talk** from the launcher (after Sweep).
+2. The first time, macOS asks whether to allow the accessory. Unlock the Mac and choose **Allow**.
+3. Check the microphone. macOS makes **StopWatch Mic** the default input by itself while Talk is open, and goes back to the previous one when you leave. If an app such as ChatGPT or the browser has its own microphone setting, choose **StopWatch Mic** there. To set it by hand, use **System Settings → Sound → Input**.
+4. Leave **System Settings → Sound → Output** on the Mac speakers. The watch has no USB sound output, so it never appears there.
+5. Hold the yellow button, wait for the short vibration, speak, and let go. Hold both buttons to leave.
+
+The screen shows Not connected, Ready or Talking, with a level meter while you talk. "Mac is listening" means that an app is reading the microphone. The screen dims after 20 seconds and turns off after 2 minutes; pressing the yellow button wakes it and starts talking. The microphone switches off after 3 minutes of continuous holding, in case the button is stuck; let go and press again.
+
+When the button is not held, the watch sends digital silence, so every Mac app that uses the default input hears nothing while Talk is open. The vibration means that the Mac is reading the microphone and hears everything you say from then on, about 0.1 seconds after the press. The microphone opens when the motor has stopped, so the pulse itself is not heard. If no app is reading the microphone there is no vibration; if one starts while you hold the button, the vibration comes then. After you let go, the watch sends another 0.2 seconds so the last word is complete. Audio only passes through short memory buffers and is never saved. The usual button sound and vibration are off in Talk, because the microphone would pick them up.
+
+While Talk is open, the USB port is a microphone, so logs and flashing over USB are not available. Leaving Talk, or restarting the watch, brings the serial port back. If it does not come back, hold the power button for about 2 seconds until the green LED lights to enter download mode.
+
+The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit), `model/` the push-to-talk logic. The test for that logic runs on the computer; the command is at the top of `tests/talk_gate_test.cpp`.
 
 ## Set up, build and flash this version
 

@@ -72,12 +72,36 @@ public:
 
         esp_codec_dev_set_in_gain(_codec_dev, 30.0);
 
-        esp_codec_dev_sample_info_t fs = {
-            .bits_per_sample = 16,
-            .channel         = 1,
-            .sample_rate     = sample_rate,
-        };
-        esp_codec_dev_open(_codec_dev, &fs);
+        _open(sample_rate);
+    }
+
+    int getSampleRate() const
+    {
+        return _current_rate;
+    }
+
+    bool setSampleRate(int rate)
+    {
+        // Reopening the codec would cut off a sound that is still playing.
+        for (int i = 0; i < 100; ++i) {
+            {
+                std::lock_guard<std::mutex> lock(_mutex);
+                if (!_is_playing) {
+                    esp_codec_dev_close(_codec_dev);
+                    esp_codec_dev_set_in_gain(_codec_dev, 30.0);
+                    return _open(rate);
+                }
+            }
+            vTaskDelay(pdMS_TO_TICKS(10));
+        }
+        mclog::tagError(_tag, "sample rate not changed, audio is still playing");
+        return false;
+    }
+
+    // Does not take the lock: the caller owns the microphone, and sounds must still be able to start.
+    bool read(int16_t* samples, std::size_t count)
+    {
+        return esp_codec_dev_read(_codec_dev, samples, count * sizeof(int16_t)) == ESP_CODEC_DEV_OK;
     }
 
     void updateSpectrum(Hal::AudioSpectrumFrame& frame)
@@ -153,6 +177,22 @@ public:
     }
 
 private:
+    bool _open(int rate)
+    {
+        esp_codec_dev_sample_info_t fs = {
+            .bits_per_sample = 16,
+            .channel         = 1,
+            .sample_rate     = static_cast<uint32_t>(rate),
+        };
+        const int ret = esp_codec_dev_open(_codec_dev, &fs);
+        if (ret != ESP_CODEC_DEV_OK) {
+            mclog::tagError(_tag, "codec open at {} Hz failed: {}", rate, ret);
+            return false;
+        }
+        _current_rate = rate;
+        return true;
+    }
+
     void _task_entry()
     {
         mclog::tagInfo(_tag, "start audio play task");
@@ -433,6 +473,7 @@ private:
     float _spectrum_normalization_level                                            = 0.03f;
     bool _spectrum_available                                                       = false;
     bool _is_playing                                                               = false;
+    std::atomic_int _current_rate                                                  = sample_rate;
 } _audio_codec;
 
 void Hal::audio_init()
@@ -488,7 +529,22 @@ void Hal::audioPlay(std::vector<int16_t>& data, bool async)
 
 int Hal::getAudioSampleRate()
 {
-    return _audio_codec.sample_rate;
+    return _audio_codec.getSampleRate();
+}
+
+bool Hal::startMicStream(int sampleRate)
+{
+    return _audio_codec.setSampleRate(sampleRate);
+}
+
+bool Hal::readMicStream(int16_t* samples, std::size_t count)
+{
+    return _audio_codec.read(samples, count);
+}
+
+void Hal::stopMicStream()
+{
+    _audio_codec.setSampleRate(AudioCodec::sample_rate);
 }
 
 void Hal::updateAudioSpectrum()

@@ -169,6 +169,12 @@ public:
         return _audio_spectrum;
     }
 
+    // Reads the microphone continuously at another sample rate. Until stopMicStream(), only one task may call
+    // readMicStream(), and audioRecord() and updateAudioSpectrum() must not be used.
+    bool startMicStream(int sampleRate);
+    bool readMicStream(int16_t* samples, std::size_t count);
+    void stopMicStream();
+
     void playBootSfx();
 
     /* ----------------------------- Vibrator Motor ----------------------------- */
