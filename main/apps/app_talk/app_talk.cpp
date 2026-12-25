@@ -125,7 +125,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .leaving    = _leaving,
         .connected  = status.connected,
         .listening  = status.listening,
-        .pressed    = GetHAL().btnA.isPressed(),
+        .blocked    = GetHAL().btnA.isPressed() && status.connected && !status.listening,
         .level      = level_to_unit(_mic->level()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,
