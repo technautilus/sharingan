@@ -134,11 +134,17 @@ float distance_to_microphone(float x, float y)
     return std::min(capsule, std::min({cup, stem, foot}) - Stroke);
 }
 
-void draw_waves(Canvas& canvas, uint32_t id, Point center, float scale, int angle, Color color)
+// Draws a picture of width x height, with its corner at (left, top) from the centre before scaling.
+void draw_mask(Canvas& canvas, uint32_t id, const uint8_t* mask, int width, int height, Point center, int left, int top,
+               float scale, Color color)
 {
-    const int16_t radius = std::lround(WaveRadius * scale);
-    canvas.Arc(id, center, radius, WaveStroke, -angle, angle, color);
-    canvas.Arc(id + 1, center, radius, WaveStroke, 1800 - angle, 1800 + angle, color);
+    if (scale == 1.0f) {
+        canvas.AlphaMask(id, {int16_t(center.x + left), int16_t(center.y + top)}, mask, width, height, width, 8, color);
+    } else {
+        canvas.AlphaMaskTransform(id, SurfaceView::FromAlpha8(mask, width, height, width),
+                                  {.a = scale, .d = scale, .tx = center.x + scale * left, .ty = center.y + scale * top},
+                                  color);
+    }
 }
 
 // Uses id, and id + 1 for a long text: a command holds only 24 characters.
@@ -190,17 +196,18 @@ Status::Status()
         }
     }
 
-    const auto draw_wave = [](Wave& wave, int center_x) {
-        std::array<DrawCmd, 2> commands;
-        DisplayList list(commands.data(), commands.size());
+    const auto draw_wave = [](Wave& wave, int center_x, int middle) {
+        DrawCmd command;
+        DisplayList list(&command, 1);
         Canvas canvas(list, {0, 0, WaveWidth, WaveHeight});
-        draw_waves(canvas, 1, {int16_t(center_x), WaveHeight / 2}, 1.0f, WaveAngle, Color::FromHex(0xFFFFFF));
+        canvas.Arc(1, {int16_t(center_x), WaveHeight / 2}, WaveRadius, WaveStroke, middle - WaveAngle,
+                   middle + WaveAngle, Color::FromHex(0xFFFFFF));
         SoftwareRasterizer rasterizer;
         RenderToSurface(rasterizer, Surface::FromAlpha8(wave.data(), WaveWidth, WaveHeight, WaveWidth), list,
                         {0, 0, 0, 0});
     };
-    draw_wave(_left_wave, WaveInset + WaveWidth);
-    draw_wave(_right_wave, -WaveInset);
+    draw_wave(_left_wave, WaveInset + WaveWidth, 1800);
+    draw_wave(_right_wave, -WaveInset, 0);
 }
 
 void Status::animateTo(const State& state)
@@ -289,30 +296,20 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     const float scale = _push.value * frame.scale;
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 
-    if (scale == 1.0f) {
-        // The same pixels, many times faster. The icon is drawn again whenever dots move around it.
-        canvas.AlphaMask(theme::ids::Status, {int16_t(x - IconWidth / 2), int16_t(y - IconHeight / 2)}, _icon.data(),
-                         IconWidth, IconHeight, IconWidth, 8, color);
-    } else {
-        canvas.AlphaMaskTransform(
-            theme::ids::Status, SurfaceView::FromAlpha8(_icon.data(), IconWidth, IconHeight, IconWidth),
-            {.a = scale, .d = scale, .tx = x - scale * (IconWidth / 2), .ty = y - scale * (IconHeight / 2)}, color);
-    }
+    draw_mask(canvas, theme::ids::Status, _icon.data(), IconWidth, IconHeight, {int16_t(x), int16_t(y)}, -IconWidth / 2,
+              -IconHeight / 2, scale, color);
 
-    const int angle = std::lround(WaveAngle * _waves.value);
-    if (angle > 0) {
+    if (_waves.value > 0.0f) {
         const Point center{int16_t(x), int16_t(y + std::lround(WaveY * scale))};
         const Color wave = theme::faded(color, _waves.value / LineFade);
-        if (scale == 1.0f && angle == WaveAngle) {
-            const auto draw_wave = [&](uint32_t id, const Wave& picture, int left) {
-                canvas.AlphaMask(id, {int16_t(center.x + left), int16_t(center.y - WaveHeight / 2)}, picture.data(),
-                                 WaveWidth, WaveHeight, WaveWidth, 8, wave);
-            };
-            draw_wave(theme::ids::Status + 1, _right_wave, WaveInset);
-            draw_wave(theme::ids::Status + 2, _left_wave, -WaveInset - WaveWidth);
-        } else {
-            draw_waves(canvas, theme::ids::Status + 1, center, scale, angle, wave);
-        }
+        // The waves grow from their middle.
+        const int reach = std::lround(WaveHeight / 2 * scale * std::min(_waves.value, 1.0f));
+        canvas.SetClip({0, int16_t(center.y - reach), theme::ScreenSize, int16_t(2 * reach)});
+        draw_mask(canvas, theme::ids::Status + 1, _right_wave.data(), WaveWidth, WaveHeight, center, WaveInset,
+                  -WaveHeight / 2, scale, wave);
+        draw_mask(canvas, theme::ids::Status + 2, _left_wave.data(), WaveWidth, WaveHeight, center,
+                  -WaveInset - WaveWidth, -WaveHeight / 2, scale, wave);
+        canvas.ResetClip();
     }
 
     if (_strike.value <= 0.0f) return;

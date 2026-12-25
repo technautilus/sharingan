@@ -5,9 +5,9 @@
  */
 #pragma once
 #include "component.h"
+#include "mask_rasterizer.h"
 #include "stage/stage.h"
 #include "status/status.h"
-#include "visual/dot_rasterizer.h"
 #include "visual/visual.h"
 #include "theme.h"
 #include <mooncake_ui/render/compositor.h>
@@ -63,7 +63,7 @@ private:
     Index _index{};
     Index _previous_index{};
     mcui::render::DisplayList _list;
-    DotRasterizer _rasterizer;
+    MaskRasterizer _rasterizer;
     mcui::render::Compositor _compositor;
 };
 

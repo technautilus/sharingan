@@ -80,7 +80,7 @@ inline constexpr Pair Bloom{
 
 inline constexpr std::array<Pair, 3> Pairs{Step, Glide, Bloom};
 // The pair in use. Change this line to swap the sounds.
-inline constexpr const Pair& Chosen = Step;
+inline constexpr const Pair& Chosen = Glide;
 
 std::vector<int16_t> render(const Sound& sound, int sample_rate);
 

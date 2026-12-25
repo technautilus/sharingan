@@ -9,10 +9,10 @@
 namespace talk {
 
 /**
- * @brief The normal renderer with a short way for the dots. They are most of the picture, and lie on black. The pixels
- * are exactly the same.
+ * @brief The normal renderer, with a short way for masks in one colour, also when they are scaled. The dots and the
+ * icon are such masks, and most of the picture.
  */
-class DotRasterizer final : public mcui::render::IRasterizer {
+class MaskRasterizer final : public mcui::render::IRasterizer {
 public:
     void SetVectorScratch(mcui::render::VectorScratch scratch)
     {

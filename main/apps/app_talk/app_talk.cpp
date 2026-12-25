@@ -91,11 +91,12 @@ void AppTalk::onRunning()
     GetHAL().updateButtonStates();
 
     const auto now   = GetHAL().millis();
+    const auto touch = GetHAL().getTouchPoint();
     const auto event = _input.update({
         .now    = now,
         .yellow = GetHAL().isButtonADown(),
         .blue   = GetHAL().isButtonBDown(),
-        .touch  = GetHAL().getTouchPoint().num > 0,
+        .touch  = touch.num > 0 && model::TalkInput::isOnGlass(touch.x, touch.y),
     });
     if (event == model::TalkEvent::Leave && !_leaving) {
         _leaving    = true;

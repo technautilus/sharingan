@@ -378,6 +378,15 @@ void a_finger_still_down_from_the_launcher_starts_nothing()
     CHECK(watch.phase() == Phase::Talking);
 }
 
+void a_hand_on_the_rim_is_no_touch()
+{
+    CHECK(TalkInput::isOnGlass(233, 233) && TalkInput::isOnGlass(233, 10) && TalkInput::isOnGlass(456, 233));
+    CHECK(TalkInput::isOnGlass(80, 80) && TalkInput::isOnGlass(385, 385));
+    // This one ended a recording on the watch.
+    CHECK(!TalkInput::isOnGlass(15, 5));
+    CHECK(!TalkInput::isOnGlass(0, 233) && !TalkInput::isOnGlass(465, 465) && !TalkInput::isOnGlass(60, 60));
+}
+
 void a_stuck_button_is_cut()
 {
     for (auto source : Sources) {
@@ -416,6 +425,7 @@ int main()
     ends_when_the_computer_stops_reading();
     losing_permission_needs_a_new_press();
     a_finger_still_down_from_the_launcher_starts_nothing();
+    a_hand_on_the_rim_is_no_touch();
     a_stuck_button_is_cut();
     std::puts("ok");
 }

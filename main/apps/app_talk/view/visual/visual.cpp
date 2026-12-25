@@ -156,8 +156,7 @@ Visual::Visual()
 
 void Visual::animateTo(const State& state)
 {
-    const auto target = std::bit_cast<std::array<float, LookFields>>(look_for(state));
-    for (int i = 0; i < LookFields; ++i) _springs[i].SetTarget(target[i]);
+    _springs.setTarget(std::bit_cast<std::array<float, LookFields>>(look_for(state)));
     _motion = state.mode == Mode::Talking ? &theme::PressSpring : &theme::StateSpring;
 
     const auto knock = [this](float speed) {
@@ -177,14 +176,10 @@ void Visual::animateTo(const State& state)
 
 void Visual::update(const State& state, uint32_t dtMs)
 {
-    std::array<float, LookFields> values;
-    for (int i = 0; i < LookFields; ++i) {
-        _springs[i].Step(dtMs, *_motion);
-        values[i] = _springs[i].value;
-    }
+    _springs.step(dtMs, *_motion);
     _kick.Step(dtMs, theme::PressSpring);
 
-    _rings[0]         = {std::bit_cast<Look>(values), _kick.value};
+    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value};
     const float flood = follow(dtMs, RingDelayMs);
     for (int ring = 1; ring < Rings; ++ring) {
         const auto from = std::bit_cast<std::array<float, LookFields + 1>>(_rings[ring - 1]);

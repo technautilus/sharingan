@@ -127,7 +127,7 @@ public:
 private:
     Screen _pixels;
     std::array<float, 4 * ScreenSize> _scratch{};
-    mcui::render::SoftwareRasterizer _rasterizer;
+    talk::MaskRasterizer _rasterizer;
 };
 
 // How the last state of the scenario looks when it is reached directly and lasts equally long.

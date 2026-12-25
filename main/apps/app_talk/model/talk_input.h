@@ -39,6 +39,9 @@ public:
         bool touch   = false;  // Where the finger is does not matter, so it may move.
     };
 
+    // The touch panel is square, and also reports a hand that holds the watch, in the corners outside the round glass.
+    static bool isOnGlass(int x, int y);
+
     // Call it every few milliseconds.
     TalkEvent update(const Raw& raw);
     // Forgets the current press, without an event.

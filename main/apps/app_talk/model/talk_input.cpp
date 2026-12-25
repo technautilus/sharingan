@@ -17,6 +17,15 @@ void TalkInput::Contact::update(bool now_down, uint32_t now, uint32_t press_ms, 
     if (now - changed >= (raw ? press_ms : release_ms)) down = raw;
 }
 
+bool TalkInput::isOnGlass(int x, int y)
+{
+    constexpr int Center = 233;
+    constexpr int Radius = 225;  // Leaves out the rim.
+    const int dx         = x - Center;
+    const int dy         = y - Center;
+    return dx * dx + dy * dy <= Radius * Radius;
+}
+
 TalkEvent TalkInput::update(const Raw& raw)
 {
     _contacts[Yellow].update(raw.yellow, raw.now, ButtonDebounceMs, ButtonDebounceMs);

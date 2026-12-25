@@ -7,6 +7,7 @@
 #include "../component.h"
 #include "../theme.h"
 #include "dot_sprites.h"
+#include "spring_bank.h"
 #include <array>
 
 namespace talk {
@@ -66,7 +67,7 @@ private:
     const DotSprites _dots;
     std::array<float, SineSteps> _sine;
 
-    std::array<mcui::core::SpringState, LookFields> _springs;
+    SpringBank<LookFields> _springs;
     const mcui::core::SpringConfig* _motion = &theme::StateSpring;
     Mode _mode                              = Mode::Starting;
     bool _blocked                           = false;

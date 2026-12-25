@@ -307,11 +307,12 @@ bool UsbMic::Session::updateTalk()
     const uint32_t now    = GetHAL().millis();
     const bool is_allowed = allowed && static_cast<int32_t>(now - allowed_until) < 0;
     if (!is_allowed) _input.reset();
+    const auto touch  = GetHAL().getTouchPoint();
     const auto event  = _input.update({
          .now    = now,
          .yellow = GetHAL().isButtonADown(),
          .blue   = GetHAL().isButtonBDown(),
-         .touch  = GetHAL().getTouchPoint().num > 0,
+         .touch  = touch.num > 0 && model::TalkInput::isOnGlass(touch.x, touch.y),
     });
     const auto output = _talk.update({
         .now       = now,
