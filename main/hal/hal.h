@@ -218,6 +218,8 @@ public:
     };
 
     void updateButtonStates();
+    // Reads the pin, without debouncing. For tasks that cannot wait for updateButtonStates().
+    bool isButtonADown() const;
     void setButtonConfig(ButtonConfig config, bool saveToSettings = false);
     const ButtonConfig& getButtonConfig(bool loadFromSettings = false);
 

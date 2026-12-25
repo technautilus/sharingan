@@ -12,20 +12,15 @@
 
 using namespace mooncake;
 using talk::Mode;
+using Phase = model::TalkControl::Phase;
 
 namespace {
 
-constexpr uint32_t FrameMs     = 16;
-constexpr uint32_t ConnectMs   = 1500;  // A connected computer needs about 0.8 s to find the microphone.
-constexpr uint32_t LeaveMs     = 1000;  // Leave even if the animation does not end.
-constexpr float LevelMinDb     = -48.0f;
-constexpr float LevelMaxDb     = -6.0f;
-constexpr uint32_t TalkLimitMs = 3 * 60 * 1000;  // A stuck button must not leave the microphone open.
-constexpr uint32_t CueMs       = 30;
-constexpr uint8_t CueStrength  = 60;
-constexpr uint32_t CueSettleMs = 55;   // Measured: by then the motor has stopped being audible.
-constexpr uint32_t TailMs      = 200;  // Keeps the end of the last word.
-constexpr uint32_t StallMs     = 300;  // Another screen, such as a ringing alarm, had control for longer than this.
+constexpr uint32_t FrameMs   = 16;
+constexpr uint32_t ConnectMs = 1500;  // A connected computer needs about 0.8 s to find the microphone.
+constexpr uint32_t LeaveMs   = 1000;  // Leave even if the animation does not end.
+constexpr float LevelMinDb   = -48.0f;
+constexpr float LevelMaxDb   = -6.0f;
 
 float level_to_unit(int level)
 {
@@ -61,17 +56,13 @@ void AppTalk::onOpen()
 
     _brightness       = GetHAL().getBackLightBrightness();
     _shown_brightness = _brightness;
-    _held             = false;
-    _live             = false;
-    _let_go           = false;
     _leaving          = false;
     _state            = {};
 
     _failed      = !_mic->start();
-    _last_loop   = GetHAL().millis();
-    _last_active = _last_loop;
-    _open_time   = _last_loop;
-    _last_frame  = _last_loop - FrameMs;
+    _open_time   = GetHAL().millis();
+    _last_active = _open_time;
+    _last_frame  = _open_time - FrameMs;
 }
 
 void AppTalk::onRunning()
@@ -79,18 +70,17 @@ void AppTalk::onRunning()
     GetHAL().updateButtonStates();
     const bool go_home = _key_manager->update(false) == input::KeyEvent::GoHome;
 
-    const auto now     = GetHAL().millis();
-    const bool stalled = now - _last_loop > StallMs;
-    const auto status  = _mic->status();
-    _last_loop         = now;
-
+    const auto now = GetHAL().millis();
     if (go_home && !_leaving) {
         _leaving    = true;
         _leave_time = now;
     }
-    if (stalled) _held = _live = false;
-    updateTalk(status, now);
-    updateScreen(status, now);
+    if (_leaving) {
+        _mic->forbidTalk();
+    } else {
+        _mic->allowTalk();
+    }
+    updateScreen(_mic->status(), now);
     if (_leaving && (_ui->closed() || now - _leave_time >= LeaveMs)) close();
 }
 
@@ -108,42 +98,6 @@ void AppTalk::onClose()
     GetHAL().invalidateMooncakeFrame();
 }
 
-void AppTalk::updateTalk(const usb::UsbMic::Status& status, uint32_t now)
-{
-    const auto& button = GetHAL().btnA;
-    if (button.wasPressed()) {
-        _held       = status.connected;
-        _press_time = now;
-    } else if (!button.isPressed()) {
-        if (_held) _release_time = now;
-        _held   = false;
-        _let_go = false;
-    } else if (_held && now - _press_time >= TalkLimitMs) {
-        _held   = false;
-        _live   = false;
-        _let_go = true;
-    }
-
-    if (!status.connected || _leaving) _held = false;
-    if (!status.listening || _leaving) _live = false;
-
-    if (_held && !_live && status.listening) {
-        // The pulse promises that everything said after it is heard, so it waits until the computer is reading the
-        // microphone. The microphone opens as the motor stops. Pressing again during the tail just continues.
-        _live = true;
-        GetHAL().vibrate(CueMs, CueStrength);
-        _mic->startTalk(CueMs + CueSettleMs);
-    } else if (_live && !_held && now - _release_time >= TailMs) {
-        _live = false;
-    }
-
-    if (_live) {
-        _mic->holdTalk();
-    } else {
-        _mic->releaseTalk();
-    }
-}
-
 void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
 {
     if (GetHAL().btnA.isPressed() || GetHAL().btnB.isPressed() || GetHAL().getTouchPoint().num > 0) {
@@ -157,10 +111,12 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         mode = Mode::Failed;
     } else if (!status.connected) {
         mode = now - _open_time < ConnectMs ? Mode::Starting : Mode::NotConnected;
-    } else if (_let_go) {
+    } else if (status.phase == Phase::LetGo) {
         mode = Mode::LetGo;
-    } else if (_live) {
-        mode = _held ? Mode::Talking : Mode::Tail;
+    } else if (status.phase == Phase::Talking) {
+        mode = Mode::Talking;
+    } else if (status.phase == Phase::Tail) {
+        mode = Mode::Tail;
     }
     if (mode != _state.mode) _last_active = now;
 
@@ -170,7 +126,7 @@ void AppTalk::updateScreen(const usb::UsbMic::Status& status, uint32_t now)
         .connected  = status.connected,
         .listening  = status.listening,
         .pressed    = GetHAL().btnA.isPressed(),
-        .level      = _live ? level_to_unit(_mic->level()) : 0.0f,
+        .level      = level_to_unit(_mic->level()),
         .battery    = GetHAL().getBatteryLevel(),
         .brightness = _brightness,
         .now        = now,

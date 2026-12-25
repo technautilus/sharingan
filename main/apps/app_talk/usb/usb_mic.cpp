@@ -25,7 +25,8 @@ namespace {
 constexpr const char* Tag          = "UsbMic";
 constexpr int BlockSamples         = USB_MIC_SAMPLE_RATE / 200;  // 5 ms
 constexpr int QueueSamples         = USB_MIC_SAMPLE_RATE / 125;  // 8 ms, absorbs the block size and clock drift
-constexpr uint32_t TalkHoldMs      = 300;
+constexpr uint32_t AllowMs         = 300;
+constexpr uint8_t CueStrength      = 60;
 constexpr uint32_t DetachMs        = 100;  // Long enough for the computer to notice that the old device left.
 constexpr uint32_t TaskStackBytes  = 4096;
 constexpr UBaseType_t UsbPriority  = 12;
@@ -172,11 +173,12 @@ struct UsbMic::Session {
     ~Session();
 
     bool start();
-    bool isTalking() const;
+    // The computer has opened the stream, and the queue has been filled for it.
+    bool isListening() const;
 
-    std::atomic_bool talk{false};
-    std::atomic<uint32_t> talk_from{0};
-    std::atomic<uint32_t> talk_until{0};
+    std::atomic_bool allowed{false};
+    std::atomic<uint32_t> allowed_until{0};
+    std::atomic<model::TalkControl::Phase> phase{model::TalkControl::Phase::Off};
     std::atomic_int level{0};
 
 private:
@@ -188,12 +190,14 @@ private:
     bool _stack_started   = false;
     usb_phy_handle_t _phy = nullptr;
 
+    model::TalkControl _control;
     model::TalkGate _gate;
 
     template <Body body>
     bool startTask(const char* name, UBaseType_t priority);
     void usbTask();
     void micTask();
+    bool updateTalk();
     void send(const int16_t* samples, std::size_t count);
 };
 
@@ -261,16 +265,29 @@ void UsbMic::Session::micTask()
             input.fill(0);
             GetHAL().delay(BlockSamples * 1000 / USB_MIC_SAMPLE_RATE);
         }
-        _gate.process(input.data(), output.data(), output.size(), isTalking());
+        _gate.process(input.data(), output.data(), output.size(), updateTalk());
         level = _gate.peak();
         send(output.data(), output.size());
     }
 }
 
-bool UsbMic::Session::isTalking() const
+bool UsbMic::Session::isListening() const
+{
+    return tud_mounted() && !tud_suspended() && stream_open && !stream_restarted;
+}
+
+bool UsbMic::Session::updateTalk()
 {
     const uint32_t now = GetHAL().millis();
-    return talk && static_cast<int32_t>(now - talk_from) >= 0 && static_cast<int32_t>(now - talk_until) < 0;
+    const auto output  = _control.update({
+         .now       = now,
+         .button    = GetHAL().isButtonADown(),
+         .allowed   = allowed && static_cast<int32_t>(now - allowed_until) < 0,
+         .listening = isListening(),
+    });
+    if (output.cue) GetHAL().vibrate(model::TalkControl::CueMs, CueStrength);
+    phase = _control.phase();
+    return output.open;
 }
 
 void UsbMic::Session::send(const int16_t* samples, std::size_t count)
@@ -311,29 +328,23 @@ void UsbMic::stop()
 UsbMic::Status UsbMic::status() const
 {
     Status status;
-    status.connected = _session && tud_mounted() && !tud_suspended();
-    // A new stream counts only once the microphone task has filled the queue for it.
-    status.listening = status.connected && stream_open && !stream_restarted;
+    if (!_session) return status;
+    status.connected = tud_mounted() && !tud_suspended();
+    status.listening = _session->isListening();
+    status.phase     = _session->phase;
     return status;
 }
 
-void UsbMic::startTalk(uint32_t silenceMs)
+void UsbMic::allowTalk()
 {
     if (!_session) return;
-    _session->talk_from = GetHAL().millis() + silenceMs;
-    holdTalk();
+    _session->allowed_until = GetHAL().millis() + AllowMs;
+    _session->allowed       = true;
 }
 
-void UsbMic::holdTalk()
+void UsbMic::forbidTalk()
 {
-    if (!_session) return;
-    _session->talk_until = GetHAL().millis() + TalkHoldMs;
-    _session->talk       = true;
-}
-
-void UsbMic::releaseTalk()
-{
-    if (_session) _session->talk = false;
+    if (_session) _session->allowed = false;
 }
 
 int UsbMic::level() const
