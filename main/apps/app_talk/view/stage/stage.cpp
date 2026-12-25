@@ -13,6 +13,7 @@ constexpr float ClosedScale = 0.94f;
 constexpr float ClosedDrop  = 10.0f;  // Pixels below its place. The text cannot scale, so it needs this to move.
 constexpr float Black       = 0.01f;  // At this opacity every colour of the theme is black on the panel.
 constexpr float Open        = 0.9f;
+constexpr uint32_t CalmMs   = 1000;
 
 // Three soft swings of up to 6 pixels, gone after half a second.
 constexpr theme::SpringConfig ShakeSpring{.stiffness = 1200.0f, .damping = 15.0f, .rest_epsilon = 0.1f};
@@ -47,7 +48,8 @@ void Stage::update(const State& state, uint32_t dtMs)
 
     const bool talking = _mode == Mode::Talking || _mode == Mode::Tail;
     const bool moving  = _presence.active || _shake.active;
-    if (!talking && !moving && !_leaving && !state.pressed && _brightness.value() > 0) _drift.update(dtMs);
+    // The calm keeps a step away from the answer to a press.
+    if (!talking && !moving && !_leaving && state.idleMs >= CalmMs && _brightness.value() > 0) _drift.update(dtMs);
 }
 
 void Stage::draw(mcui::render::Canvas&, const Frame&)

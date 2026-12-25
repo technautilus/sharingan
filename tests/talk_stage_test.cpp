@@ -52,17 +52,18 @@ constexpr float SideStep    = 4.4f;
 class Screen {
 public:
     State state{.mode = Mode::Ready, .connected = true, .brightness = 80};
-    int commands = 0;  // Changes of brightness.
+    bool touched = false;  // A button or the screen.
+    int commands = 0;      // Changes of brightness.
 
     void frame(uint32_t ms = FrameMs)
     {
         if (_started) state.now += ms;
-        if (state.pressed || state.mode != _last.mode) _active = state.now;
+        if (touched || state.mode != _last.mode) _active = state.now;
         state.idleMs = state.now - _active;
 
         const bool changed = !_started || state.mode != _last.mode || state.leaving != _last.leaving ||
                              state.connected != _last.connected || state.listening != _last.listening ||
-                             state.pressed != _last.pressed;
+                             state.blocked != _last.blocked;
         const Frame before = _stage.frame();
         const int light    = _stage.brightness();
         if (changed) _stage.animateTo(state);
@@ -92,12 +93,12 @@ public:
     {
         while (state.now - _active < ms) frame();
     }
-    // A press that is too short to talk.
+    // A press that starts nothing.
     void tap()
     {
-        state.pressed = true;
+        touched = true;
         frame();
-        state.pressed = false;
+        touched = false;
     }
     // Frames until the app may close.
     int leave(uint32_t ms = FrameMs)
@@ -214,7 +215,7 @@ void leavesWhateverThePanelShows()
         Screen screen = opened(Mode::NotConnected, false);
         screen.idle(130 * Second);
         CHECK(screen.brightness() == 0);
-        screen.state.pressed = true;
+        screen.touched = true;
         for (int i = 0; i < frames; ++i) screen.frame();
         screen.leave();
     }
@@ -241,7 +242,7 @@ void shakesOnceWhenItFails()
 
         // Not again for buttons or a computer while it stays there. Less than one step of the drift.
         for (int i = 0; i < 40; ++i) {
-            screen.state.pressed   = i % 2;
+            screen.touched         = i % 2;
             screen.state.connected = i % 3;
             screen.run(200);
             CHECK(screen.picture().dx == 0.0f);
@@ -253,14 +254,21 @@ void staysPutForEverythingElse()
 {
     Screen screen       = opened();
     const Frame picture = screen.picture();
-    for (const Mode mode : {Mode::Talking, Mode::Tail, Mode::Ready, Mode::Talking, Mode::LetGo, Mode::Ready,
-                            Mode::NotConnected, Mode::Starting, Mode::Ready}) {
-        screen.state.mode    = mode;
-        screen.state.pressed = mode == Mode::Talking || mode == Mode::LetGo;
+    for (const Mode mode : {Mode::Talking, Mode::Tail, Mode::Ready, Mode::Talking, Mode::HandsFree, Mode::Tail,
+                            Mode::Talking, Mode::LetGo, Mode::Ready, Mode::NotConnected, Mode::Starting}) {
+        screen.state.mode = mode;
+        screen.touched    = mode == Mode::Talking || mode == Mode::LetGo;
         for (uint32_t at = 0; at < 800; at += FrameMs) {
             screen.frame();
             CHECK(still(screen.picture(), picture));
         }
+    }
+    screen.touched       = false;
+    screen.state.mode    = Mode::Ready;
+    screen.state.blocked = true;
+    for (uint32_t at = 0; at < 2 * Second; at += FrameMs) {
+        screen.frame();
+        CHECK(still(screen.picture(), picture));
     }
 }
 
@@ -320,6 +328,15 @@ void savesPower()
         CHECK(plugged.brightness() == readable && plugged.commands == 0);
         checkWakeUp(plugged, brightness);
 
+        Screen open_mic = opened(Mode::HandsFree, true, brightness);
+        open_mic.idle(PanelBrightness::ConnectedDimMs - FrameMs);
+        const int noticed = PanelBrightness::choose(
+            {.mode = Mode::HandsFree, .connected = true, .brightness = brightness, .idleMs = Hour});
+        CHECK(noticed >= std::min(brightness, 30) && noticed <= std::max(30, brightness * 2 / 3));
+        if (brightness > 15) CHECK(noticed > readable);
+        checkFadeDown(open_mic, brightness, noticed);
+        checkWakeUp(open_mic, brightness);
+
         Screen battery = opened(Mode::NotConnected, false, brightness);
         battery.idle(PanelBrightness::BatteryDimMs - FrameMs);
         const int low = PanelBrightness::choose({.brightness = brightness, .idleMs = PanelBrightness::BatteryDimMs});
@@ -371,6 +388,36 @@ void followsThePowerSource()
     CHECK(screen.brightness() == 32);
 }
 
+// A tap opens the microphone for hours, and the next one closes it.
+void listensForHours()
+{
+    Screen screen     = opened();
+    screen.touched    = true;
+    screen.state.mode = Mode::Talking;
+    screen.run(200);
+    screen.touched    = false;
+    screen.state.mode = Mode::HandsFree;
+    screen.idle(PanelBrightness::ConnectedDimMs - FrameMs);
+    checkFadeDown(screen, 80, 48);
+    const Frame before = screen.picture();
+    screen.run(Drift::StepMs);
+    CHECK(!still(screen.picture(), before));  // The drift goes on.
+    screen.commands = 0;
+    screen.run(3 * Hour);
+    CHECK(screen.brightness() == 48 && screen.commands == 0);
+
+    // It ends with a tap, because the Mac app stops, or because the cable is pulled out.
+    for (const Mode next : {Mode::Tail, Mode::Ready, Mode::NotConnected}) {
+        Screen end          = screen;
+        end.touched         = next == Mode::Tail;
+        end.state.mode      = next;
+        end.state.connected = next != Mode::NotConnected;
+        end.run(250);
+        CHECK(end.brightness() == 80);
+        CHECK(still(end.picture(), screen.picture()));  // The picture does not move with the answer.
+    }
+}
+
 void driftsSlowly()
 {
     Screen screen = opened();
@@ -397,11 +444,9 @@ void driftsSlowly()
 
 void doesNotDriftWhileTalking()
 {
-    // Long enough for two full rounds if it did.
     Screen screen = opened();
     screen.run(5 * Minute + 5 * Second);
-    const Frame before   = screen.picture();
-    screen.state.pressed = true;
+    const Frame before = screen.picture();
     for (const Mode mode : {Mode::Talking, Mode::Tail}) {
         screen.state.mode = mode;
         for (uint32_t at = 0; at < Hour; at += FrameMs) {
@@ -409,18 +454,24 @@ void doesNotDriftWhileTalking()
             CHECK(still(screen.picture(), before));
         }
     }
-    screen.state.mode    = Mode::Ready;
-    screen.state.pressed = false;
+    screen.state.mode = Mode::Ready;
     screen.run(Drift::StepMs);
     const Frame after = screen.picture();
     CHECK(std::abs(after.dx - before.dx) + std::abs(after.dy - before.dy) == 1.0f);
+
+    // Nor in the first second after a press.
+    for (int i = 0; i < 1000; ++i) {
+        screen.tap();
+        screen.run(900);
+        CHECK(still(screen.picture(), after));
+    }
 
     // Nor while the panel is off, so it does not come back in another place.
     screen                 = opened(Mode::NotConnected, false);
     screen.state.connected = false;
     screen.idle(PanelBrightness::BatteryOffMs + 4 * Second);
     const Frame off = screen.picture();
-    screen.run(Hour);
+    screen.run(10 * Minute);  // Not close to a full round, which would end in the same place.
     screen.tap();
     CHECK(still(screen.picture(), off));
 }
@@ -434,9 +485,10 @@ void survivesAnything()
         Screen screen;
         screen.state.brightness = 10 + random() % 91;
         for (int i = 0; i < 1500; ++i) {
-            if (chance(20)) screen.state.mode = Mode(random() % 7);
+            if (chance(20)) screen.state.mode = Mode(random() % 8);
             if (chance(40)) screen.state.connected = !screen.state.connected;
-            if (chance(20)) screen.state.pressed = !screen.state.pressed;
+            if (chance(40)) screen.state.blocked = !screen.state.blocked;
+            if (chance(20)) screen.touched = !screen.touched;
             if (chance(80)) screen.state.leaving = !screen.state.leaving;
             screen.frame();
         }
@@ -460,6 +512,7 @@ int main()
     run("saves power at every setting", savesPower);
     run("wakes from the middle of a fade", wakesFromTheMiddleOfAFade);
     run("follows the power source", followsThePowerSource);
+    run("listens for hours", listensForHours);
     run("drifts slowly", driftsSlowly);
     run("does not drift while talking", doesNotDriftWhileTalking);
     run("survives anything", survivesAnything);
