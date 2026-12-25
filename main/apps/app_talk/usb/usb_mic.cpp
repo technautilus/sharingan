@@ -192,8 +192,8 @@ struct UsbMic::Session {
     std::atomic_bool allowed{false};
     std::atomic<uint32_t> allowed_until{0};
     std::atomic_bool blocked{false};
-    std::atomic_bool pressed{false};
     std::atomic<model::TalkSession::Phase> phase{model::TalkSession::Phase::Off};
+    std::atomic_bool pressing{false};
     std::atomic_int level{0};
 
 private:
@@ -325,9 +325,9 @@ bool UsbMic::Session::updateTalk()
     if (output.start || output.end)
         _cues.play(output.start ? audio_cue::Player::Cue::Start : audio_cue::Player::Cue::End);
     if (output.pulse) GetHAL().vibrate(PulseMs, PulseStrength);
-    blocked = _talk.blocked();
-    pressed = _talk.pressed();
-    phase   = _talk.phase();
+    blocked  = _talk.blocked();
+    phase    = _talk.phase();
+    pressing = _input.pressing();
     return output.open;
 }
 
@@ -394,8 +394,8 @@ UsbMic::Status UsbMic::status() const
     status.connected = tud_mounted() && !tud_suspended();
     status.listening = _session->isListening();
     status.blocked   = _session->blocked;
-    status.pressed   = _session->pressed;
     status.phase     = _session->phase;
+    status.pressing  = _session->pressing;
     return status;
 }
 

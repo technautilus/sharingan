@@ -49,7 +49,7 @@ constexpr Look Blocked{.heading = "Not started",
                        .icon    = theme::Warning,
                        .text    = theme::Warning,
                        .strike  = true};
-// No detail: after a tap this is seen for a moment only, and a third text would make the change nervous.
+// No detail: the finger is down, and letting go is the only thing to do.
 constexpr Look Talking{.heading = "Talking", .icon = theme::Talk, .text = theme::Talk};
 constexpr Look HandsFree{.heading = "Listening",
                          .detail  = "Tap to stop, hold to talk",
@@ -98,9 +98,10 @@ constexpr int HeadingRise = 12;
 constexpr int DetailRise  = 17;
 constexpr int Detail2Drop = 4;
 
-constexpr float PushSpeed = 7.0f;  // Scale per second at the moment of a press: a dip of about 9 %.
-constexpr float LiftSpeed = 3.0f;  // The same for a release, outwards.
-constexpr int StrikeReach = 26;    // The line runs from (-26, -26) to (26, 26) about the centre of the icon.
+constexpr float PushSpeed = 7.0f;   // Scale per second at the moment of a press: a dip of about 9 %.
+constexpr float GatherDip = 0.09f;  // Of the icon, under a press that may become a tap or a hold.
+constexpr float LiftSpeed = 3.0f;   // The same for a release, outwards.
+constexpr int StrikeReach = 26;     // The line runs from (-26, -26) to (26, 26) about the centre of the icon.
 constexpr int StrikeWidth = 5;
 constexpr int StrikeGap   = 13;     // Width of the dark line below it, which cuts the microphone.
 constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
@@ -218,23 +219,19 @@ void Status::animateTo(const State& state)
     const bool open      = state.mode == Mode::Talking || state.mode == Mode::HandsFree;
     const bool was_open  = _mode == Mode::Talking || _mode == Mode::HandsFree;
     const bool push      = (open && !was_open) || (state.blocked && !_blocked) || state.mode == Mode::LetGo;
-    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready && !_pressed;
+    const bool stop_push = _mode == Mode::HandsFree && state.mode == Mode::Ready;
     if (state.mode != _mode || state.blocked != _blocked) {
-        if (push || stop_push) {
+        if (_gather.visible()) {
+            // The press moves the icon already.
+        } else if (push || stop_push) {
             _push.velocity -= PushSpeed;
-        } else if (_mode == Mode::Talking || _pressed) {
+        } else if (_mode == Mode::Talking) {
             _push.velocity += LiftSpeed;
         }
         _push.active = true;
     }
-    // The press itself is answered at once, before it is known what it will be.
-    if (state.pressed && !_pressed) {
-        _push.velocity -= PushSpeed;
-        _push.active = true;
-    }
     _mode    = state.mode;
     _blocked = state.blocked;
-    _pressed = state.pressed;
 
     _spring = push ? theme::PressSpring : theme::StateSpring;
     _heading.lean(state.mode == Mode::Tail ? TailLean : 0.0f);
@@ -263,6 +260,7 @@ void Status::update(const State& state, uint32_t dtMs)
     _strike.Step(dtMs, theme::StateSpring);
     _waves.Step(dtMs, theme::StateSpring);
     _push.Step(dtMs, theme::PressSpring);
+    _gather.update(state, dtMs);
 
     _battery.show(state.battery);
     _battery.update(dtMs, theme::StateSpring);
@@ -299,7 +297,7 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     const int x = theme::CenterX + std::lround(frame.dx);
     const int y =
         std::lround(theme::ScreenSize / 2 + (theme::VisualY - theme::ScreenSize / 2) * frame.scale + frame.dy);
-    const float scale = _push.value * frame.scale;
+    const float scale = _push.value * (1.0f - GatherDip * _gather.value()) * frame.scale;
     const Color color = theme::faded(_icon_color.value(), frame.opacity);
 
     draw_mask(canvas, theme::ids::Status, _icon.data(), IconWidth, IconHeight, {int16_t(x), int16_t(y)}, -IconWidth / 2,

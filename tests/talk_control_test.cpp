@@ -26,6 +26,7 @@ namespace {
 
 constexpr uint32_t StepMs = 5;  // As on the watch.
 constexpr uint32_t OpenMs = TalkSession::OpenMs;
+constexpr uint32_t HoldMs = TalkInput::HoldMs;
 
 // The input and the session together, as the audio task runs them.
 struct Watch {
@@ -43,6 +44,8 @@ struct Watch {
     int leaves         = 0;
     int events         = 0;
     uint32_t opened_ms = 0;
+    uint32_t step      = StepMs;
+    bool talked        = false;  // It has been in push-to-talk.
 
     explicit Watch(bool settle = true)
     {
@@ -50,8 +53,8 @@ struct Watch {
     }
     void run(uint32_t ms)
     {
-        for (uint32_t t = 0; t < ms; t += StepMs) {
-            raw.now += StepMs;
+        for (uint32_t t = 0; t < ms; t += step) {
+            raw.now += step;
             if (!allowed) input.reset();
             const auto event  = input.update(raw);
             const auto output = session.update({raw.now, event, allowed, listening});
@@ -66,7 +69,8 @@ struct Watch {
             open = output.open;
             leaves += event == TalkEvent::Leave;
             events += event != TalkEvent::None;
-            opened_ms += open ? StepMs : 0;
+            opened_ms += open ? step : 0;
+            talked |= session.phase() == Phase::Talking;
         }
     }
     void press(bool TalkInput::Raw::* source, uint32_t ms)
@@ -89,8 +93,11 @@ void hold_talks_until_release()
         Watch watch;
         CHECK(watch.phase() == Phase::Off && watch.starts == 0 && !watch.open);
         watch.raw.*source = true;
-        watch.run(StepMs + TalkInput::ButtonDebounceMs);
-        CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && !watch.open);
+        watch.run(HoldMs);
+        CHECK(watch.phase() == Phase::Off && watch.starts == 0 && watch.events == 0);
+        // It begins without waiting for the release.
+        watch.run(StepMs);
+        CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && watch.pulses == 1 && !watch.open);
         watch.run(OpenMs - StepMs);
         CHECK(!watch.open);
         watch.run(StepMs);
@@ -118,47 +125,107 @@ void tap_opens_and_tap_closes()
             Watch watch;
             watch.press(on, 60);
             watch.run(100);
-            CHECK(watch.phase() == Phase::HandsFree && watch.starts == 1);
+            CHECK(watch.phase() == Phase::HandsFree && watch.starts == 1 && watch.pulses == 1);
             watch.run(2 * TalkSession::LimitMs);
             CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.ends == 0 && watch.pulses == 1);
 
             // The press changes nothing yet. The release closes, without a tail, and is felt and heard straight after
             // the fade.
             watch.press(off, 100);
-            CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.session.pressed());
+            CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.ends == 0);
             watch.run(off == &TalkInput::Raw::touch ? TalkInput::TouchReleaseMs : TalkInput::ButtonDebounceMs);
             CHECK(watch.phase() == Phase::HandsFree && watch.open && watch.ends == 0);
             watch.run(StepMs);
-            CHECK(watch.phase() == Phase::Off && !watch.open && watch.ends == 0 && !watch.session.pressed());
+            CHECK(watch.phase() == Phase::Off && !watch.open && watch.ends == 0);
             watch.run(StepMs);
             CHECK(watch.ends == 1 && watch.pulses == 2);
             watch.run(500);
             CHECK(watch.phase() == Phase::Off && !watch.open);
-            CHECK(watch.starts == 1 && watch.ends == 1 && watch.pulses == 2);
+            CHECK(watch.starts == 1 && watch.ends == 1 && watch.pulses == 2 && !watch.talked);
         }
     }
 }
 
-void tap_and_hold_are_told_apart_at_the_limit()
+// The gate itself, in steps of one millisecond.
+void a_press_becomes_a_tap_or_a_hold()
 {
     for (auto source : Sources) {
-        Watch tap;
-        tap.press(source, TalkInput::TapMs - StepMs);
-        tap.run(1000);
-        CHECK(tap.phase() == Phase::HandsFree);
-        Watch hold;
-        hold.press(source, TalkInput::TapMs + StepMs);
-        hold.run(1000);
-        CHECK(hold.phase() == Phase::Off && hold.starts == 1);
+        const uint32_t release_ms =
+            source == &TalkInput::Raw::touch ? TalkInput::TouchReleaseMs : TalkInput::ButtonDebounceMs;
+        for (uint32_t held : {11u, 50u, 200u, 298u, 299u, 300u, 301u, 1000u}) {
+            TalkInput input;
+            TalkInput::Raw raw{.now = UINT32_MAX - 150};
+            for (int i = 0; i < 100; ++i, ++raw.now) CHECK(input.update(raw) == TalkEvent::None);
+            const bool is_hold = held >= HoldMs;
+            for (uint32_t ms = 0; ms < held + 1000; ++ms, ++raw.now) {
+                raw.*source       = ms <= held;  // Still down at that millisecond.
+                const auto event  = input.update(raw);
+                const uint32_t up = held + 1;
+                // Nothing is said before it is decided, and then only one of the two.
+                const auto expected = is_hold && ms == HoldMs             ? TalkEvent::Hold
+                                      : is_hold && ms == up + release_ms  ? TalkEvent::HoldEnd
+                                      : !is_hold && ms == up + release_ms ? TalkEvent::Tap
+                                                                          : TalkEvent::None;
+                CHECK(event == expected);
+            }
+        }
     }
 }
 
-void the_microphone_stays_open_from_press_to_hands_free()
+void nothing_changes_until_it_is_decided()
 {
-    Watch watch;
-    watch.press(&TalkInput::Raw::yellow, 200);
-    watch.run(1000);
-    CHECK(watch.opened_ms == 1200 - TalkInput::ButtonDebounceMs - OpenMs);
+    for (auto source : Sources) {
+        for (bool from_listening : {false, true}) {
+            for (uint32_t held : {299u, 300u}) {
+                Watch watch;
+                if (from_listening) watch.press(source, 100);
+                watch.run(1000);
+                watch.step        = 1;
+                const auto before = watch.phase();
+                const int cues    = watch.starts + watch.ends + watch.pulses + watch.events;
+                const auto opened = watch.opened_ms;
+                watch.raw.*source = true;
+                watch.run(300);  // The last of them is 299 ms after the first.
+                CHECK(watch.phase() == before && watch.open == from_listening);
+                CHECK(watch.input.pressing());  // Only the picture may know.
+                CHECK(watch.starts + watch.ends + watch.pulses + watch.events == cues);
+                CHECK(watch.opened_ms - opened == (from_listening ? 300 : 0));
+                watch.talked      = false;
+                watch.raw.*source = held == 300;
+                watch.run(1);
+                CHECK(watch.phase() == (held == 300 ? Phase::Talking : before));
+                CHECK(watch.input.pressing() == (held != 300));
+                watch.raw.*source = false;
+                watch.run(1000);
+                CHECK(watch.talked == (held == 300) && !watch.input.pressing());
+                CHECK(watch.phase() == (held == 300 || from_listening ? Phase::Off : Phase::HandsFree));
+            }
+        }
+    }
+}
+
+void the_second_button_cancels_before_it_is_decided()
+{
+    constexpr auto yellow = &TalkInput::Raw::yellow;
+    constexpr auto blue   = &TalkInput::Raw::blue;
+    for (auto [first, second] : {std::pair{yellow, blue}, std::pair{blue, yellow}}) {
+        for (uint32_t gap = 0; gap < HoldMs; ++gap) {
+            for (uint32_t together : {20u, 400u, 1000u}) {
+                Watch watch;
+                watch.step       = 1;
+                watch.raw.*first = true;
+                watch.run(gap);
+                watch.raw.*second = true;
+                watch.run(together);
+                watch.raw.*first = false;
+                watch.run(500);
+                watch.raw.*second = false;
+                watch.run(1000);
+                CHECK(watch.starts == 0 && watch.pulses == 0 && watch.opened_ms == 0 && watch.phase() == Phase::Off);
+                CHECK(watch.leaves == (together == 1000));
+            }
+        }
+    }
 }
 
 void holding_while_listening_becomes_push_to_talk()
@@ -169,8 +236,8 @@ void holding_while_listening_becomes_push_to_talk()
         watch.run(1000);
         const uint32_t before = watch.opened_ms;
         watch.raw.*source     = true;
-        watch.run(TalkInput::TapMs);
-        CHECK(watch.phase() == Phase::HandsFree);
+        watch.run(HoldMs);
+        CHECK(watch.phase() == Phase::HandsFree && watch.open);
         watch.run(StepMs);
         CHECK(watch.phase() == Phase::Talking && !watch.open && watch.starts == 1);
         watch.run(StepMs);
@@ -179,7 +246,7 @@ void holding_while_listening_becomes_push_to_talk()
         CHECK(!watch.open);
         watch.run(StepMs);
         CHECK(watch.open);
-        watch.run(TalkSession::LimitMs - TalkInput::TapMs - 2 * StepMs - OpenMs);
+        watch.run(TalkSession::LimitMs - HoldMs - 2 * StepMs - OpenMs);
         // Silent only for the cue. The queue still holds what was said before, so it is not realigned.
         CHECK(watch.phase() == Phase::Talking && watch.opened_ms - before == TalkSession::LimitMs - OpenMs - StepMs);
         CHECK(watch.starts == 2 && watch.ends == 0 && watch.pulses == 2 && watch.aligns == 1);
@@ -189,17 +256,17 @@ void holding_while_listening_becomes_push_to_talk()
     }
 }
 
-void pressing_during_the_tail_continues()
+void a_tap_during_the_tail_starts_listening()
 {
     Watch watch;
     watch.press(&TalkInput::Raw::yellow, 1000);
-    for (int i = 0; i < 4; ++i) {
-        watch.run(100);
-        CHECK(watch.phase() == Phase::Tail && watch.open);
-        watch.press(&TalkInput::Raw::blue, 600);
-        CHECK(watch.phase() == Phase::Talking && watch.open);
-    }
-    CHECK(watch.starts == 1);
+    watch.run(50);
+    watch.press(&TalkInput::Raw::blue, 60);
+    CHECK(watch.phase() == Phase::Tail && watch.open);
+    watch.run(1000);
+    // It gives its own cue, and that replaces the end cue.
+    CHECK(watch.phase() == Phase::HandsFree && watch.open);
+    CHECK(watch.starts == 2 && watch.ends == 0 && watch.pulses == 2 && watch.aligns == 1);
 }
 
 void bounce_is_ignored()
@@ -223,7 +290,7 @@ void touch_survives_short_gaps()
         watch.press(&TalkInput::Raw::touch, 100);
         watch.run(TalkInput::TouchReleaseMs - StepMs);
     }
-    CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && watch.events == 2);
+    CHECK(watch.phase() == Phase::Talking && watch.starts == 1 && watch.events == 1);
 }
 
 void touch_cooldown()
@@ -233,7 +300,7 @@ void touch_cooldown()
     early.press(&TalkInput::Raw::touch, 100);
     early.run(TalkInput::TouchCooldownMs - StepMs);
     CHECK(early.phase() == Phase::HandsFree);
-    early.press(&TalkInput::Raw::touch, 300);
+    early.press(&TalkInput::Raw::touch, HoldMs - StepMs);
     early.run(100);
     CHECK(early.phase() == Phase::HandsFree && early.open);
     CHECK(early.pulses == 1 && early.ends == 0);
@@ -270,8 +337,8 @@ void both_buttons_leave_and_cancel()
             watch.raw.*second = true;
             watch.run(StepMs + TalkInput::ButtonDebounceMs);
             CHECK(watch.phase() == Phase::Off && !watch.open && watch.leaves == 0);
-            // Nothing was heard if they were pressed at about the same time.
-            CHECK(gap > OpenMs || watch.opened_ms == 0);
+            // Nothing starts before it is decided.
+            CHECK(gap > HoldMs || watch.opened_ms == 0);
             const uint32_t heard = watch.opened_ms;
             watch.run(TalkInput::LeaveMs);
             CHECK(watch.leaves == 1);
@@ -360,8 +427,8 @@ void losing_permission_needs_a_new_press()
     for (uint32_t held : {100u, 1000u}) {
         Watch watch;
         watch.press(&TalkInput::Raw::yellow, held);
-        watch.raw.yellow = held > TalkInput::TapMs;
-        watch.run(100);
+        watch.raw.yellow = held > HoldMs;
+        watch.run(300);
         CHECK(watch.open);
         watch.allowed = false;
         watch.run(StepMs);
@@ -383,7 +450,8 @@ void a_finger_still_down_from_the_launcher_starts_nothing()
     watch.run(100);
     CHECK(watch.events == 0 && watch.phase() == Phase::Off);
     watch.press(&TalkInput::Raw::touch, 100);
-    CHECK(watch.phase() == Phase::Talking);
+    watch.run(100);
+    CHECK(watch.phase() == Phase::HandsFree);
 }
 
 void a_hand_on_the_rim_is_no_touch()
@@ -409,7 +477,7 @@ void a_stuck_button_is_cut()
         watch.raw.*source = false;
         watch.run(300);
         CHECK(watch.phase() == Phase::Off);
-        watch.press(source, 500);
+        watch.press(source, 1000);
         CHECK(watch.open && watch.starts == 2);
     }
 }
@@ -435,32 +503,33 @@ constexpr Phase LetGo     = Phase::LetGo;
 
 // The same for all three inputs, except that a double tap on the glass is too quick to count twice.
 constexpr Row Rows[] = {
-    {From::Off, Do::Short, Talking, Listening, 1, 0, 1},
+    {From::Off, Do::Short, Off, Listening, 1, 0, 1},
     {From::Off, Do::Long, Talking, Off, 1, 1, 1},
-    {From::Off, Do::JustTap, Talking, Listening, 1, 0, 1},
+    {From::Off, Do::JustTap, Off, Listening, 1, 0, 1},
     {From::Off, Do::JustHold, Talking, Off, 1, 1, 1},
     {From::Off, Do::Double, Listening, Off, 1, 1, 2},
-    {From::Off, Do::BothButtons, Off, Off, 1, 1, 1},
+    {From::Off, Do::BothButtons, Off, Off, 0, 0, 0},
 
-    {From::EndCue, Do::Short, Talking, Listening, 1, 0, 1},
+    {From::EndCue, Do::Short, Off, Listening, 1, 0, 1},
     {From::EndCue, Do::Long, Talking, Off, 1, 1, 1},
-    {From::EndCue, Do::JustTap, Talking, Listening, 1, 0, 1},
+    {From::EndCue, Do::JustTap, Off, Listening, 1, 0, 1},
     {From::EndCue, Do::JustHold, Talking, Off, 1, 1, 1},
     {From::EndCue, Do::Double, Listening, Off, 1, 1, 2},
-    {From::EndCue, Do::BothButtons, Off, Off, 1, 1, 1},
+    {From::EndCue, Do::BothButtons, Off, Off, 0, 0, 0},
 
     {From::Listening, Do::Short, Listening, Off, 0, 1, 1},
     {From::Listening, Do::Long, Talking, Off, 1, 1, 1},
     {From::Listening, Do::JustTap, Listening, Off, 0, 1, 1},
     {From::Listening, Do::JustHold, Talking, Off, 1, 1, 1},
-    {From::Listening, Do::Double, Talking, Listening, 1, 1, 2},
+    {From::Listening, Do::Double, Off, Listening, 1, 1, 2},
     {From::Listening, Do::BothButtons, Off, Off, 0, 1, 1},
 
-    {From::Tail, Do::Short, Talking, Listening, 0, 0, 0},
-    {From::Tail, Do::Long, Talking, Off, 0, 1, 0},
-    {From::Tail, Do::JustTap, Talking, Listening, 0, 0, 0},
-    {From::Tail, Do::JustHold, Talking, Off, 0, 1, 0},
-    {From::Tail, Do::Double, Listening, Off, 0, 1, 1},
+    // The tail goes on while nothing is decided. A hold is decided only after it.
+    {From::Tail, Do::Short, Phase::Tail, Listening, 1, 0, 1},
+    {From::Tail, Do::Long, Talking, Off, 1, 2, 1},
+    {From::Tail, Do::JustTap, Off, Listening, 1, 1, 1},
+    {From::Tail, Do::JustHold, Talking, Off, 1, 2, 1},
+    {From::Tail, Do::Double, Listening, Off, 1, 1, 2},
     {From::Tail, Do::BothButtons, Off, Off, 0, 1, 0},
 
     {From::Blocked, Do::Short, Off, Off, 0, 0, 0},
@@ -530,7 +599,7 @@ void enter(Watch& watch, From from, Button by, bool too_soon)
             break;
         case From::Tail:
             watch.press(by, 1000);
-            watch.run(100);
+            watch.run(by == Touch ? 70 : 20);
             CHECK(watch.phase() == Phase::Tail && watch.open);
             break;
         case From::Blocked:
@@ -551,6 +620,7 @@ void enter(Watch& watch, From from, Button by, bool too_soon)
             break;
     }
     watch.starts = watch.ends = watch.pulses = 0;
+    watch.talked                             = false;
 }
 
 void check_row(const Row& row, Button by, Button source, bool too_soon)
@@ -582,8 +652,8 @@ void check_row(const Row& row, Button by, Button source, bool too_soon)
     } else {
         const uint32_t ms = row.action == Do::Short     ? 100
                             : row.action == Do::Long    ? 1500
-                            : row.action == Do::JustTap ? TalkInput::TapMs - StepMs
-                                                        : TalkInput::TapMs + StepMs;
+                            : row.action == Do::JustTap ? HoldMs - StepMs
+                                                        : HoldMs + StepMs;
         watch.press(source, ms);
         watch.raw.*source = true;
     }
@@ -604,6 +674,10 @@ void check_row(const Row& row, Button by, Button source, bool too_soon)
         std::exit(1);
     }
     CHECK(watch.open == (expected.after == Listening || expected.after == Talking));
+    // Only a hold leads through push-to-talk.
+    const bool is_hold = row.action == Do::Long || row.action == Do::JustHold;
+    CHECK(watch.talked ==
+          (row.from == From::TalkingByAnother || (is_hold && row.from != From::Blocked && !held_by_another)));
 
     // Whatever happened, the next press works.
     watch.raw       = {.now = watch.raw.now};
@@ -702,7 +776,7 @@ void changing_from_one_input_to_another()
             brush.run(1000);
             brush.press(second, 200);
             brush.run(1000);
-            CHECK(brush.phase() == Talking && brush.events == 2);
+            CHECK(brush.phase() == Talking && brush.events == 1);
 
             // Two overlapping taps are one.
             Watch together;
@@ -731,7 +805,7 @@ void changing_from_one_input_to_another()
             stays.raw.*second = true;
             stays.run(50);
             stays.raw.*first = false;
-            stays.run(TalkInput::TapMs);
+            stays.run(HoldMs);
             CHECK(stays.phase() == Talking && stays.starts == 2);
             stays.raw.*second = false;
             stays.run(1000);
@@ -743,7 +817,7 @@ void changing_from_one_input_to_another()
 void a_hold_that_began_while_listening_can_be_interrupted()
 {
     for (uint32_t held : {200u, 1000u}) {
-        const bool took_over = held > TalkInput::TapMs;
+        const bool took_over = held > HoldMs;
         // The second button.
         Watch cancel;
         cancel.press(Yellow, 100);
@@ -783,7 +857,7 @@ void the_cue_of_a_hold_while_listening_can_be_interrupted()
                 watch.press(source, 100);
                 watch.run(1000);
                 watch.raw.*source = true;
-                watch.run(StepMs + TalkInput::TapMs);
+                watch.run(StepMs + HoldMs);
                 CHECK(watch.phase() == Talking && !watch.open);
                 watch.run(after);
                 if (way == 0) watch.raw.*source = false;
@@ -817,10 +891,11 @@ int main()
     a_hold_that_began_while_listening_can_be_interrupted();
     hold_talks_until_release();
     tap_opens_and_tap_closes();
-    tap_and_hold_are_told_apart_at_the_limit();
-    the_microphone_stays_open_from_press_to_hands_free();
+    a_press_becomes_a_tap_or_a_hold();
+    nothing_changes_until_it_is_decided();
+    the_second_button_cancels_before_it_is_decided();
     holding_while_listening_becomes_push_to_talk();
-    pressing_during_the_tail_continues();
+    a_tap_during_the_tail_starts_listening();
     bounce_is_ignored();
     touch_survives_short_gaps();
     touch_cooldown();

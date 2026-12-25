@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../component.h"
+#include "../press_gather.h"
 #include "../theme.h"
 #include "swap.h"
 #include <array>
@@ -64,6 +65,8 @@ private:
     mcui::core::SpringState _waves;                                // Length of the sound waves beside the icon, 0..1.
     mcui::core::SpringState _push{.value = 1.0f, .target = 1.0f};  // Scale of the icon. Answers the owner.
 
+    PressGather _gather{0.0f};  // Not while listening: the waves are beside the icon.
+
     Swap<Heading> _heading;
     Swap<std::string_view> _detail;
     Swap<std::string_view> _detail2;
@@ -72,7 +75,6 @@ private:
     theme::SpringConfig _spring = theme::StateSpring;
     Mode _mode                  = Mode::Starting;
     bool _blocked               = false;
-    bool _pressed               = false;
 };
 
 }  // namespace talk

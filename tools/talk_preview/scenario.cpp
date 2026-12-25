@@ -98,14 +98,10 @@ std::vector<Scenario> make_scenarios()
     add("app-starts-and-stops", {{0, Ready, false}, {800, Ready}, {2300, Ready, false}}, 4300);
     add("hold", {{0, Ready}, {800, Talking}, {3300, Tail}, {3500, Ready}}, 5500);
     add("hold-silence", {{0, Ready}, {800, Talking}, {1800, Tail}, {2000, Ready}}, 4000, Voice::Silence);
-    for (const uint32_t press : {17, 50, 150, 390}) {
-        all.push_back({"tap-" + std::to_string(press),
-                       {{0, Ready}, {800, Talking}, {800 + press, HandsFree}, {3300, Ready}},
-                       5500});
-    }
-    add("tap-silence", {{0, Ready}, {800, Talking}, {950, HandsFree}, {1800, Ready}}, 4000, Voice::Silence);
-    add("hands-free-app-stops", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, Ready, false}}, 4300);
-    add("hands-free-unplugged", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, NotConnected, false}}, 4300);
+    add("tap", {{0, Ready}, {800, HandsFree}, {3300, Ready}}, 5500);
+    add("tap-silence", {{0, Ready}, {800, HandsFree}, {1800, Ready}}, 4000, Voice::Silence);
+    add("hands-free-app-stops", {{0, Ready}, {600, HandsFree}, {2300, Ready, false}}, 4300);
+    add("hands-free-unplugged", {{0, Ready}, {600, HandsFree}, {2300, NotConnected, false}}, 4300);
     add("talking-app-stops", {{0, Ready}, {600, Talking}, {2300, Ready, false}}, 4300);
     add("talking-unplugged", {{0, Ready}, {600, Talking}, {2300, NotConnected, false}}, 4300);
     add("tail-app-stops", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Ready, false}}, 3700);
@@ -126,31 +122,33 @@ std::vector<Scenario> make_scenarios()
         6000);
     add("alarm-while-talking", {{0, Ready}, {600, Talking}, {.at = 2600, .mode = Ready, .alarm = true}}, 5600);
 
-    add("tap-ends-hands-free",
-        {{0, Ready}, {600, Talking}, {750, HandsFree}, {.at = 2000, .mode = HandsFree, .pressed = true}, {2120, Ready}},
-        4100);
-    add("hold-in-hands-free",
-        {{0, Ready},
-         {600, Talking},
-         {750, HandsFree},
-         {.at = 2000, .mode = HandsFree, .pressed = true},
-         {2400, Talking},
-         {4000, Tail},
-         {4200, Ready}},
-        6200);
+    add("hold-in-hands-free", {{0, Ready}, {600, HandsFree}, {2000, Talking}, {4000, Tail}, {4200, Ready}}, 6200);
+
+    // Under a press, before it is a tap or a hold.
+    const auto pressed = [](uint32_t at, Mode mode, bool listening = true) {
+        return Step{.at = at, .mode = mode, .listening = listening, .pressing = true};
+    };
+    add("press-tap-50", {{0, Ready}, pressed(800, Ready), {850, HandsFree}}, 3000);
+    add("press-tap-290", {{0, Ready}, pressed(800, Ready), {1090, HandsFree}}, 3200);
+    add("press-hold", {{0, Ready}, pressed(800, Ready), {1100, Talking}, {2600, Tail}, {2800, Ready}}, 4800);
+    add("press-cancel", {{0, Ready}, pressed(800, Ready), {950, Ready}}, 2900);
+    add("press-leave", {{0, Ready}, pressed(800, Ready), {950, Ready}, {1450, Ready, true, false, true}}, 2650);
+    add("press-blocked", {{0, Ready, false}, pressed(800, Ready, false), {1000, Ready, false, true}}, 3000);
+    add("listening-tap-50", {{0, HandsFree}, pressed(1500, HandsFree), {1550, Ready}}, 3500);
+    add("listening-tap-290", {{0, HandsFree}, pressed(1500, HandsFree), {1790, Ready}}, 3700);
+    add("listening-hold", {{0, HandsFree}, pressed(1500, HandsFree), {1800, Talking}, {3300, Tail}, {3500, Ready}},
+        5500);
+    add("listening-cancel", {{0, HandsFree}, pressed(1500, HandsFree), {1650, HandsFree}}, 3600);
 
     // Interruptions.
-    add("press-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Talking}, {2700, Tail}, {2900, Ready}},
-        4900);
-    add("press-after-hands-free",
-        {{0, Ready}, {600, Talking}, {750, HandsFree}, {1800, Ready}, {1880, Talking}, {2030, HandsFree}}, 4300);
+    add("tap-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1750, HandsFree}, {2900, Ready}}, 4900);
+    add("tap-after-hands-free", {{0, Ready}, {600, HandsFree}, {1800, Ready}, {1880, HandsFree}}, 4300);
     for (const uint32_t half : {50, 90}) {
-        // Down, up, down, up: the second press ends it, and the third starts again.
+        // Taps: on, off, on, off.
         Scenario mash{"mash-" + std::to_string(half), {{0, Ready}}, 0, Voice::Silence};
         uint32_t at = 600;
         for (int i = 0; i < 8; ++i, at += 4 * half) {
-            mash.steps.push_back({at, Talking});
-            mash.steps.push_back({at + half, HandsFree});
+            mash.steps.push_back({at, HandsFree});
             mash.steps.push_back({at + 2 * half, Ready});
         }
         mash.end = at + 2200;
@@ -184,7 +182,7 @@ std::vector<Scenario> make_scenarios()
     add("leave-while-opening", {{0, Starting, false}, {120, Starting, false, false, true}}, 1320);
     add("leave-on-first-frames", {{0, Ready}, {17, Ready, true, false, true}}, 1220);
     add("leave-talking", {{0, Ready}, {600, Talking}, {1600, Ready, true, false, true}}, 2800, Voice::Silence);
-    add("leave-hands-free", {{0, Ready}, {600, Talking}, {750, HandsFree}, {1600, Ready, true, false, true}}, 2800);
+    add("leave-hands-free", {{0, Ready}, {600, HandsFree}, {1600, Ready, true, false, true}}, 2800);
     add("leave-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1650, Ready, true, false, true}}, 2850);
     add("leave-let-go", {{0, Ready}, {600, Talking}, {1600, LetGo}, {2600, LetGo, true, false, true}}, 3800);
     add("leave-blocked", {{0, Ready, false}, {600, Ready, false, true}, {1100, Ready, false, true, true}}, 2300);
@@ -250,7 +248,7 @@ bool Script::next(bool smooth)
                   .connected  = mode != Mode::Starting && mode != Mode::NotConnected && mode != Mode::Failed,
                   .listening  = step().listening,
                   .blocked    = step().blocked,
-                  .pressed    = step().pressed,
+                  .pressing   = step().pressing,
                   .level      = heard ? level(_scenario.voice, now) : 0.0f,
                   .battery    = step().battery,
                   .brightness = OwnerBrightness,

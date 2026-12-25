@@ -34,6 +34,10 @@ constexpr float KnockOpen    = 42.0f;
 constexpr float KnockClose   = -20.0f;
 constexpr float KnockBlocked = -26.0f;
 
+// How far a press gathers the rings: all of them towards the icon, and closer to each other.
+constexpr float GatherIn    = 0.06f;
+constexpr float GatherClose = 0.38f;
+
 constexpr Look colored(Color color, Color accent, Look look)
 {
     look.red         = color.r / 255.0f;
@@ -160,11 +164,12 @@ void Visual::animateTo(const State& state)
     _motion = state.mode == Mode::Talking ? &theme::PressSpring : &theme::StateSpring;
 
     const auto knock = [this](float speed) {
+        if (_gather.visible()) return;  // The press moves the rings already.
         _kick.velocity = speed;
         _kick.active   = true;
     };
     if (state.mode != _mode) {
-        if (state.mode == Mode::Talking) knock(KnockOpen);
+        if (state.mode == Mode::Talking || state.mode == Mode::HandsFree) knock(KnockOpen);
         const bool closed = _mode == Mode::HandsFree && state.mode == Mode::Ready;
         if (state.mode == Mode::Tail || closed) knock(KnockClose);
     } else if (state.blocked && !_blocked) {
@@ -178,12 +183,13 @@ void Visual::update(const State& state, uint32_t dtMs)
 {
     _springs.step(dtMs, *_motion);
     _kick.Step(dtMs, theme::PressSpring);
+    _gather.update(state, dtMs);
 
-    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value};
+    _rings[0]         = {std::bit_cast<Look>(_springs.values()), _kick.value, _gather.value()};
     const float flood = follow(dtMs, RingDelayMs);
     for (int ring = 1; ring < Rings; ++ring) {
-        const auto from = std::bit_cast<std::array<float, LookFields + 1>>(_rings[ring - 1]);
-        auto to         = std::bit_cast<std::array<float, LookFields + 1>>(_rings[ring]);
+        const auto from = std::bit_cast<std::array<float, RingFields>>(_rings[ring - 1]);
+        auto to         = std::bit_cast<std::array<float, RingFields>>(_rings[ring]);
         for (std::size_t i = 0; i < to.size(); ++i) to[i] += (from[i] - to[i]) * flood;
         _rings[ring] = std::bit_cast<Ring>(to);
     }
@@ -232,13 +238,14 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
     const float lean        = 0.022f * std::sin(_lean * FullTurn);
 
     for (int ring = 0; ring < Rings; ++ring) {
-        const auto& [look, kick] = _rings[ring];
-        const float turn         = _spin + (0.5f / Slots + lean) * ring;
-        const float turn_x       = std::cos(turn * FullTurn);
-        const float turn_y       = std::sin(turn * FullTurn);
-        const float breath       = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
-        const float radius       = RingRadius[0] + (RingRadius[ring] - RingRadius[0]) * look.spread;
-        const float voice        = look.out * levelBefore(VoiceDelayMs * ring);
+        const auto& [look, kick, gather] = _rings[ring];
+        const float turn                 = _spin + (0.5f / Slots + lean) * ring;
+        const float turn_x               = std::cos(turn * FullTurn);
+        const float turn_y               = std::sin(turn * FullTurn);
+        const float breath               = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
+        const float radius               = RingRadius[0] * (1.0f - GatherIn * gather) +
+                             (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
+        const float voice = look.out * levelBefore(VoiceDelayMs * ring);
 
         for (int slot = 0; slot < Slots; ++slot) {
             const float angle = turn + float(slot) / Slots;
