@@ -57,7 +57,8 @@ public:
         const bool hears = talking || state.mode == Mode::HandsFree || state.mode == Mode::Muted;
         const float to   = hears && !state.leaving ? state.level : 0.0f;
         _level += (to - _level) * (1.0f - std::exp(-float(dtMs) / (to > _level ? LevelRiseMs : LevelFallMs)));
-        _swell.SetTarget(SwellSize * _level);
+        // At an end there is less room around the icon.
+        _swell.SetTarget(SwellSize * _level * (1.0f - 0.45f * std::min(std::fabs(_slide.value()), 1.0f)));
         _swell.Step(dtMs, _swell.target > _swell.value ? RiseSpring : FallSpring);
         _squash.Step(dtMs, SquashSpring);
 

@@ -25,6 +25,12 @@ public:
     {
         _target = target;
     }
+    // Goes there at once.
+    void snapTo(const Values& values)
+    {
+        _target = _values = values;
+        _speed            = {};
+    }
     const Values& values() const
     {
         return _values;

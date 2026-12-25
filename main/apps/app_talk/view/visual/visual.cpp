@@ -17,9 +17,6 @@ using theme::Color;
 constexpr float FullTurn = 2.0f * std::numbers::pi_v<float>;
 
 using theme::RingRadius;
-// How far a loud voice throws each ring.
-constexpr std::array<float, 4> RingThrow{4.0f, 8.0f, 13.0f, 18.0f};
-
 constexpr float RingDelayMs  = 16.0f;    // Changes of state flood outwards.
 constexpr float VoiceDelayMs = 38.0f;    // The voice travels outwards, from ring to ring.
 constexpr float OrbitMs      = 5000.0f;  // One turn of the two hands-free heads.
@@ -36,8 +33,12 @@ constexpr float KnockBlocked = -26.0f;
 // How far a press gathers the rings: all of them towards the icon, and closer to each other.
 constexpr float GatherIn    = 0.06f;
 constexpr float GatherClose = 0.38f;
-// Dots are smaller by this much where a slide presses the rings together.
-constexpr float SlideSqueeze = 0.32f;
+// No dot ever touches another one. The voice throws a dot into the gap before the next ring by no more than the first
+// part, and it is never larger than the second part of the gap, or the third of its place in the ring.
+constexpr float ThrowPart = 0.30f;
+constexpr float PullPart  = 0.12f;  // The same, inwards.
+constexpr float GapPart   = 0.52f;
+constexpr float RowPart   = 0.66f;
 
 constexpr Look colored(Color color, Color accent, Look look)
 {
@@ -155,9 +156,14 @@ void advance(float& phase, float turns)
 
 Visual::Visual(const DotSprites& dots) : _dots(dots)
 {
-    static_assert(RingRadius.size() == Rings && RingThrow.size() == Rings);
+    static_assert(RingRadius.size() == Rings);
     static_assert(TrackSteps * TrackMs > TailMs);
     for (int i = 0; i < SineSteps; ++i) _sine[i] = std::sin(FullTurn * i / SineSteps);
+    // Dark at first, but the rings are apart already.
+    constexpr Look Dark{.spread = 0.6f};
+    _springs.snapTo(std::bit_cast<std::array<float, LookFields>>(Dark));
+    for (auto& ring : _rings) ring.look = Dark;
+
     auto* place = _places.data();
     for (const int slots : Slots) {
         for (int slot = 0; slot < slots; ++slot) {
@@ -244,28 +250,48 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
     const float lean = 0.022f * std::sin(_lean * FullTurn);
     const Pose& pose = frame.pose;
     const float lift = pose.lift;  // The same for all rings: none may lag behind the finger.
-    // The rings swell a little less than the icon.
-    const float wide = mix(1.0f, pose.width, 0.8f);
-    const float high = mix(1.0f, pose.height, 0.8f);
+    const float slid = std::min(std::fabs(lift), 1.0f);
+
+    std::array<float, Rings> radii;
+    for (int ring = 0; ring < Rings; ++ring) {
+        const auto& [look, kick, gather] = _rings[ring];
+        const float still                = RingRadius[0] * (1.0f - GatherIn * gather) +
+                            (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
+        const float open = mix(still, std::min(still, theme::RingRoom[ring]), pose.room);
+        radii[ring]      = mix(open, theme::RingSlid[ring], slid);
+    }
+    // The rings swell a little less than the icon, and only as far as there is room.
+    constexpr int Last = Rings - 1;
+    float most         = (mix(theme::VisualRadius, theme::RoomReach, pose.room * (1.0f - slid)) -
+                  (ThrowPart + GapPart / 2) * (radii[Last] - radii[Last - 1])) /
+                 radii[Last];
+    // The hint below push-to-talk lies close to the outer ring.
+    most             = mix(most, std::min(most, 1.07f), pose.room * slid);
+    const float wide = std::min(mix(1.0f, pose.width, 0.8f), most);
+    const float high = std::min(mix(1.0f, pose.height, 0.8f), most);
 
     int dot = 0;
     for (int ring = 0; ring < Rings; ++ring) {
         const int slots                  = Slots[ring];
         const auto& [look, kick, gather] = _rings[ring];
-        const float cy     = theme::placeY(theme::VisualY - theme::RingTravel[ring] * lift, frame.scale) + frame.dy;
+        const float radius               = radii[ring];
+        // At an end, the side towards the edge stays where it is when the ring swells.
+        const float middle = theme::VisualY - theme::RingTravel[ring] * lift + radius * (high - 1.0f) * lift;
+        const float cy     = theme::placeY(middle, frame.scale) + frame.dy;
         const float turn   = _spin + (0.5f / slots + lean) * ring;
         const float turn_x = std::cos(turn * FullTurn);
         const float turn_y = std::sin(turn * FullTurn);
         const float breath = look.breath * std::sin((_flow - 0.19f * ring) * FullTurn);
-        const float still  = RingRadius[0] * (1.0f - GatherIn * gather) +
-                            (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
-        const float open   = mix(still, std::min(still, theme::RingRoom[ring]), pose.room);
-        const float radius = mix(open, theme::RingSlid[ring], std::min(std::fabs(lift), 1.0f));
-        const float middle = theme::VisualY - theme::RingTravel[ring] * lift;
-        const float limit  = std::min({mix(theme::VisualRadius, radius + theme::RoomThrow, pose.room),
-                                       middle - theme::VisualTop, theme::TextTop - middle}) -
-                            1.0f;
-        const float voice = look.out * levelBefore(VoiceDelayMs * ring);
+        // To the next ring, and to the one before: at the sides, and how much less towards the icon's end.
+        const int next      = std::min(ring + 1, Last);
+        const int before    = std::max(ring - 1, 0);
+        const auto side_gap = [&](int inner) { return std::max(0.0f, radii[inner + 1] - radii[inner]); };
+        const auto closer = [&](int inner) { return (theme::RingTravel[inner] - theme::RingTravel[inner + 1]) * lift; };
+        const float gap_out    = side_gap(next - 1);
+        const float gap_in     = side_gap(before);
+        const float closer_out = closer(next - 1);
+        const float closer_in  = closer(before);
+        const float voice      = look.out * levelBefore(VoiceDelayMs * ring);
 
         for (int slot = 0; slot < slots; ++slot, ++dot) {
             const float angle = turn + float(slot) / slots;
@@ -287,17 +313,22 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
             const float brightness = std::clamp(light, 0.0f, 1.0f);
             const float accent     = std::clamp(look.out * energy + look.around * (1.0f - tail), 0.0f, 1.0f);
 
-            const float distance = radius + RingThrow[ring] * (energy + 0.3f * breath);
-            const float room     = distance * FullTurn / slots;
-            const auto& place    = _places[dot];
-            const float x        = place.x * turn_x - place.y * turn_y;
-            const float y        = place.x * turn_y + place.y * turn_x;
-            const float squeeze  = 1.0f - SlideSqueeze * std::max(0.0f, -y * lift);
+            const auto& place = _places[dot];
+            const float x     = place.x * turn_x - place.y * turn_y;
+            const float y     = place.x * turn_y + place.y * turn_x;
+
+            const float outside  = std::max(0.0f, gap_out + closer_out * y);
+            const float inside   = std::max(0.0f, gap_in + closer_in * y);
+            const float push     = std::clamp(0.36f * (energy + 0.3f * breath), -PullPart, ThrowPart);
+            const float distance = radius + push * (push > 0.0f ? outside : inside);
+            const float room     = radius * FullTurn / slots;
+            const float largest =
+                std::min({GapPart * outside, GapPart * inside, RowPart * room, DotSprites::MaxDiameter});
             const float diameter =
-                std::clamp(room * (look.size * (0.7f + 0.5f * brightness) + 0.30f * energy) * squeeze,
-                           DotSprites::MinDiameter, DotSprites::MaxDiameter);
-            const float reach_x = std::min(distance * wide, limit - diameter / 2) * frame.scale;
-            const float reach_y = std::min(distance * high, limit - diameter / 2) * frame.scale;
+                std::max(std::min(room * (look.size * (0.7f + 0.5f * brightness) + 0.30f * energy), largest),
+                         DotSprites::MinDiameter);
+            const float reach_x = distance * wide * frame.scale;
+            const float reach_y = distance * high * frame.scale;
 
             const Color color =
                 clear_color(mix(look.red, look.accentRed, accent), mix(look.green, look.accentGreen, accent),

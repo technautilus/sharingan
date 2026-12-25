@@ -58,21 +58,20 @@ inline constexpr int ScreenSize   = 466;
 inline constexpr int CenterX      = 233;
 inline constexpr int VisualY      = 205;  // Centre of the figure at rest: the microphone icon with its rings.
 inline constexpr int VisualRadius = 166;  // The rings stay inside this circle.
-inline constexpr int VisualTop    = 33;   // They also stay out of the light along the edge,
-inline constexpr int TextTop      = 372;  // and above the lines of text.
+inline constexpr int TextTop      = 372;  // Texts lie below this, except the upper hint.
 inline constexpr int TravelPx     = 80;   // The icon moves this far up or down with the finger.
 inline constexpr int BackPx       = 30;   // Back from an end, this far takes back what it did.
 inline constexpr int HeadingY     = 393;  // Vertical centres of the text lines.
 inline constexpr int DetailY      = 396;  // Below a heading that has made room for it.
 inline constexpr int BatteryY     = 429;
 
-// The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they are pressed together
-// where it goes, and never cross.
-inline constexpr std::array<float, 4> RingRadius{71.0f, 95.0f, 119.0f, 143.0f};
-inline constexpr std::array<float, 4> RingRoom{69.0f, 79.0f, 89.0f, 99.0f};    // With hints around them.
-inline constexpr float RoomThrow = 8.0f;                                       // The voice moves them no farther then.
-inline constexpr std::array<float, 4> RingSlid{68.0f, 85.0f, 102.0f, 118.0f};  // With the icon at an end.
-inline constexpr std::array<float, 4> RingTravel{80.0f, 67.0f, 54.0f, 42.0f};  // How far they move, in pixels.
+// The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they come closer together
+// where it goes. There is always room for a row of dots between them.
+inline constexpr std::array<float, 4> RingRadius{70.0f, 91.0f, 112.0f, 133.0f};
+inline constexpr std::array<float, 4> RingRoom{66.0f, 76.0f, 86.0f, 96.0f};    // With hints around them.
+inline constexpr std::array<float, 4> RingSlid{60.0f, 83.0f, 106.0f, 128.0f};  // With the icon at an end.
+inline constexpr std::array<float, 4> RingTravel{80.0f, 66.5f, 53.0f, 40.0f};  // How far they move, in pixels.
+inline constexpr float RoomReach = 110.0f;  // Between the hints, nothing reaches farther than this.
 static_assert(RingTravel[0] == TravelPx);
 
 // How far the outer ring reaches from its middle at rest, on the side that the slider goes to.

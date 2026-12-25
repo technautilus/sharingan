@@ -7,7 +7,6 @@
 #include "../component.h"
 #include "../status/swap.h"
 #include "../theme.h"
-#include "../visual/dot_sprites.h"
 #include <string_view>
 
 namespace talk {
@@ -19,9 +18,6 @@ namespace talk {
  */
 class Hints : public Component {
 public:
-    explicit Hints(const DotSprites& dots) : _dots(dots)
-    {
-    }
     void animateTo(const State& state) override;
     void update(const State& state, uint32_t dtMs) override;
     void draw(mcui::render::Canvas& canvas, const Frame& frame) override;
@@ -38,21 +34,16 @@ private:
         }
     };
 
-    const DotSprites& _dots;
-    struct Side {
-        mcui::core::SpringState arrows;  // 0..1, there is something to slide to.
-        mcui::core::SpringState text;    // 0..1
-    };
-    Side _up;
-    Side _below;
+    mcui::core::SpringState _up;  // How much of the text is there, 0..1.
+    mcui::core::SpringState _below;
     Swap<Hint> _below_hint;  // What a slide down does.
     Mode _mode = Mode::Starting;
     bool _done = false;  // The slide has switched the mode, so its hint leaves quickly.
     Hint _back;          // Of push-to-talk: it goes back to the mode before.
-    float _wave = 0.0f;  // Light that runs outwards along the arrows, in turns.
+    float _lift = 0.0f;  // Of the slider, in the last frame.
 
-    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction, const Side& side,
-                  const Hint& hint, float opacity) const;
+    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction,
+                  const mcui::core::SpringState& side, const Hint& hint, float opacity) const;
 };
 
 }  // namespace talk

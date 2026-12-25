@@ -63,7 +63,7 @@ private:
     Rim _rim;
     const DotSprites _dots;
     Visual _visual{_dots};
-    Hints _hints{_dots};
+    Hints _hints;
     Status _status;
     const std::array<Component*, 4> _components{&_stage, &_visual, &_hints, &_status};  // In drawing order.
     State _state;
