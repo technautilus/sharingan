@@ -16,7 +16,7 @@
 namespace talk {
 
 /**
- * @brief The microphone icon, the text lines and the battery level.
+ * @brief The microphone icon and the text lines.
  */
 class Status : public Component {
 public:
@@ -65,16 +65,14 @@ private:
     Wave _left_wave{};  // The waves at rest.
     Wave _right_wave{};
     EasedColor _icon_color;
-    Spring _strike;                                // Length of the line through the icon, 0..1.
-    Spring _waves;                                 // Length of the sound waves beside the icon, 0..1.
-    Spring _power{.value = 1.0f, .target = 1.0f};  // Of the battery level. Away while listening.
+    Spring _strike;  // Length of the line through the icon, 0..1.
+    Spring _waves;   // Length of the sound waves beside the icon, 0..1.
 
     PressGather _gather{0.0f};  // Not while listening: the waves are beside the icon.
 
     Swap<Line> _heading;
     Swap<Line> _detail;
     Swap<Line> _detail2;
-    Swap<int> _battery;
     theme::SpringConfig _spring = theme::StateSpring;
     Mode _mode                  = Mode::Starting;
     bool _blocked               = false;

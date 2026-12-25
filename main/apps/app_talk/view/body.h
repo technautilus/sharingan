@@ -19,7 +19,6 @@ namespace talk {
  */
 struct Pose {
     float lift   = 0.0f;  // Where the slider is: exactly where the finger has it. 1 is the upper end, -1 the lower one.
-    float room   = 0.0f;  // 0..1, the rings make room for the hints above and below them.
     float width  = 1.0f;  // Scale of the figure.
     float height = 1.0f;
 };
@@ -41,10 +40,6 @@ public:
         _slide.update(state, dtMs);
 
         const bool talking = state.mode == Mode::Talking;
-        const bool slides  = (state.mode == Mode::Muted && !state.blocked) || state.mode == Mode::HandsFree;
-        const bool hints   = (state.slide.hints && slides) || (state.slide.follows && talking);
-        _room.SetTarget(hints && !state.leaving ? 1.0f : 0.0f);
-        _room.Step(dtMs, RoomSpring);
 
         kick(state);
         const Breath breath = breath_of(state.mode);
@@ -66,8 +61,7 @@ public:
         const float size =
             1.0f + _depth * std::sin(_phase * 2.0f * std::numbers::pi_v<float>) + std::max(_swell.value, -0.1f);
         const float squash = std::clamp(_squash.value, -MaxSquash, MaxSquash);
-        _pose              = {_slide.value(), std::clamp(_room.value, 0.0f, 1.0f), size * (1.0f - 0.8f * squash),
-                              size * (1.0f + squash)};
+        _pose              = {_slide.value(), size * (1.0f - 0.8f * squash), size * (1.0f + squash)};
     }
 
 private:
@@ -115,7 +109,6 @@ private:
     static constexpr theme::SpringConfig RiseSpring{.stiffness = 520.0f, .damping = 25.0f, .rest_epsilon = 0.0005f};
     static constexpr theme::SpringConfig FallSpring{.stiffness = 130.0f, .damping = 19.0f, .rest_epsilon = 0.0005f};
     static constexpr theme::SpringConfig SquashSpring{.stiffness = 480.0f, .damping = 16.0f, .rest_epsilon = 0.0005f};
-    static constexpr theme::SpringConfig RoomSpring{.stiffness = 380.0f, .damping = 34.0f, .rest_epsilon = 0.002f};
     static constexpr float SwellSize   = 0.15f;  // How much a loud voice adds to the size.
     static constexpr float LevelRiseMs = 45.0f;
     static constexpr float LevelFallMs = 200.0f;
@@ -123,7 +116,6 @@ private:
     static constexpr float MaxSquash   = 0.14f;
 
     SlideMotion _slide;
-    Spring _room;
     Spring _swell;
     Spring _squash;
     float _level  = 0.0f;

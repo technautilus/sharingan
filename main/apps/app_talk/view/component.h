@@ -18,7 +18,8 @@ struct Frame {
     float scale   = 1.0f;  // For geometry, about the screen centre. Bitmap text cannot scale and ignores it.
     float dx      = 0.0f;  // Added to every position, in pixels.
     float dy      = 0.0f;
-    Pose pose;  // Of the figure.
+    float edgeDy  = 0.0f;  // Instead of dy for what follows the edge: that does not sink when the picture closes.
+    Pose pose;             // Of the figure.
 };
 
 /**

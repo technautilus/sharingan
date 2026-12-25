@@ -5,17 +5,19 @@
  */
 #pragma once
 #include "../component.h"
-#include "../status/swap.h"
 #include "../spring.h"
+#include "../status/swap.h"
 #include "../theme.h"
-#include <string_view>
+#include <TalkHints.h>
+#include <span>
 
 namespace talk {
 
 /**
- * @brief What a slide up or down does. The rings make room for the two lines when the screen is touched, and take it
- * back a short time later. The one that the slider moves to stands out until the slider swallows it. While the finger
- * holds push-to-talk, the lower one stays and says how to stop.
+ * @brief Says in whole sentences what the finger can do now, curved along the edge above and below the figure.
+ *
+ * The sentences are always there, a little dim, so that nobody has to try something to find them. A touch only makes
+ * them brighter: no new text ever comes from it. While the finger slides, the one that it goes to stands out.
  */
 class Hints : public Component {
 public:
@@ -24,27 +26,29 @@ public:
     void draw(mcui::render::Canvas& canvas, const Frame& frame) override;
 
 private:
+    using Words = std::span<const talk_hint::Word>;
+
     // It keeps its colour, that of the mode it leads to, while it fades.
     struct Hint {
-        std::string_view text;
+        Words words;
         theme::Color color;
 
         bool operator==(const Hint& other) const
         {
-            return text == other.text;
+            return words.data() == other.words.data();
         }
     };
 
-    Spring _up;  // How much of the text is there, 0..1.
-    Spring _below;
-    Swap<Hint> _below_hint;  // What a slide down does.
-    Mode _mode = Mode::Starting;
-    bool _done = false;  // The slide has switched the mode, so its hint leaves quickly.
-    Hint _back;          // Of push-to-talk: it goes back to the mode before.
-    float _lift = 0.0f;  // Of the slider, in the last frame.
+    Swap<Hint> _above;
+    Swap<Hint> _below;
+    Spring _touch;        // 1 while the finger is there or has just been.
+    float _aim   = 0.0f;  // Where the finger slides to, from -1 to 1. Eased, because a change of mode ends it.
+    bool _armed  = true;  // The slider has left the end where it switched the last time.
+    Mode _mode   = Mode::Starting;
+    bool _leaves = false;
 
-    void drawSide(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, int direction, const Spring& side,
-                  const Hint& hint, float opacity) const;
+    void drawHint(mcui::render::Canvas& canvas, const Frame& frame, uint32_t id, const Swap<Hint>& hint, float aim,
+                  float opacity) const;
 };
 
 }  // namespace talk

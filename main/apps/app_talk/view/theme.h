@@ -58,27 +58,29 @@ inline constexpr int ScreenSize   = 466;
 inline constexpr int CenterX      = 233;
 inline constexpr int VisualY      = 205;  // Centre of the figure at rest: the microphone icon with its rings.
 inline constexpr int VisualRadius = 166;  // The rings stay inside this circle.
-inline constexpr int TextTop      = 372;  // Texts lie below this, except the upper hint.
+inline constexpr int TextTop      = 368;  // Texts lie below this, except the upper hint.
 inline constexpr int TravelPx     = 80;   // The icon moves this far up or down with the finger.
 inline constexpr int BackPx       = 30;   // Back from an end, this far takes back what it did.
-inline constexpr int HeadingY     = 393;  // Vertical centres of the text lines.
-inline constexpr int DetailY      = 396;  // Below a heading that has made room for it.
-inline constexpr int BatteryY     = 429;
+inline constexpr int HeadingY     = 383;  // Vertical centres of the text lines.
+inline constexpr int HeadingDrop  = 10;   // The heading makes this much room for the figure at the lower end.
+inline constexpr int DetailY      = 382;  // Below a heading that has made room for it.
 
 // The four rings of dots, from the icon outwards. The outer ones follow the icon less, so they come closer together
 // where it goes. There is always room for a row of dots between them.
 inline constexpr std::array<float, 4> RingRadius{70.0f, 91.0f, 112.0f, 133.0f};
-inline constexpr std::array<float, 4> RingRoom{66.0f, 76.0f, 86.0f, 96.0f};    // With hints around them.
 inline constexpr std::array<float, 4> RingSlid{60.0f, 83.0f, 106.0f, 128.0f};  // With the icon at an end.
 inline constexpr std::array<float, 4> RingTravel{80.0f, 66.5f, 53.0f, 40.0f};  // How far they move, in pixels.
-inline constexpr float RoomReach = 110.0f;  // Between the hints, nothing reaches farther than this.
 static_assert(RingTravel[0] == TravelPx);
 
-// How far the outer ring reaches from its middle at rest, on the side that the slider goes to.
-constexpr float sliderReach(float lift, float room)
+inline constexpr int FigureRadius = 158;    // In the middle it has texts above and below, also with a loud voice.
+inline constexpr int SmallFigure  = 126;    // The same where a line of detail has moved the heading up.
+inline constexpr float HintGone   = 0.64f;  // This far from the middle, a hint has left its place to the figure.
+
+// How far the heading has moved down out of the way of the figure.
+constexpr float headingDrop(float lift)
 {
-    const float still = RingRadius[3] + (RingRoom[3] - RingRadius[3]) * room;
-    return lift > 0.0f ? still + (RingSlid[3] + RingTravel[3] - still) * lift : still;
+    const float down = (-lift - HintGone) / (1.0f - HintGone);
+    return HeadingDrop * (down < 0.0f ? 0.0f : down > 1.0f ? 1.0f : down);
 }
 // The scale of a frame is about the centre of the screen.
 constexpr float placeY(float y, float scale)

@@ -257,26 +257,27 @@ void Visual::draw(mcui::render::Canvas& canvas, const Frame& frame)
         const auto& [look, kick, gather] = _rings[ring];
         const float still                = RingRadius[0] * (1.0f - GatherIn * gather) +
                             (RingRadius[ring] - RingRadius[0]) * look.spread * (1.0f - GatherClose * gather);
-        const float open = mix(still, std::min(still, theme::RingRoom[ring]), pose.room);
-        radii[ring]      = mix(open, theme::RingSlid[ring], slid);
+        radii[ring] = mix(still, theme::RingSlid[ring], slid);
     }
     // The rings swell a little less than the icon, and only as far as there is room.
     constexpr int Last = Rings - 1;
-    float most         = (mix(theme::VisualRadius, theme::RoomReach, pose.room * (1.0f - slid)) -
-                  (ThrowPart + GapPart / 2) * (radii[Last] - radii[Last - 1])) /
-                 radii[Last];
-    // The hint below push-to-talk lies close to the outer ring.
-    most             = mix(most, std::min(most, 1.07f), pose.room * slid);
-    const float wide = std::min(mix(1.0f, pose.width, 0.8f), most);
-    const float high = std::min(mix(1.0f, pose.height, 0.8f), most);
+    const float spare  = (ThrowPart + GapPart / 2) * (radii[Last] - radii[Last - 1]);
+    // The states with a line of detail are those with a small figure.
+    const float small  = std::clamp((0.9f - _rings[Last].look.spread) / 0.28f, 0.0f, 1.0f);
+    const float reach  = mix(mix(theme::FigureRadius, theme::SmallFigure, small), theme::VisualRadius,
+                             std::clamp((slid - 0.5f) / 0.4f, 0.0f, 1.0f));
+    const float most   = (reach - spare) / radii[Last];
+    const float wide   = std::min(mix(1.0f, pose.width, 0.8f), most);
+    const float high   = std::min(mix(1.0f, pose.height, 0.8f), most);
+    const float anchor = std::clamp(2.0f * lift, -1.0f, 1.0f);
 
     int dot = 0;
     for (int ring = 0; ring < Rings; ++ring) {
         const int slots                  = Slots[ring];
         const auto& [look, kick, gather] = _rings[ring];
         const float radius               = radii[ring];
-        // At an end, the side towards the edge stays where it is when the ring swells.
-        const float middle = theme::VisualY - theme::RingTravel[ring] * lift + radius * (high - 1.0f) * lift;
+        // On the way to an end, the side towards the text and the edge stays where it is when the ring swells.
+        const float middle = theme::VisualY - theme::RingTravel[ring] * lift + radius * (high - 1.0f) * anchor;
         const float cy     = theme::placeY(middle, frame.scale) + frame.dy;
         const float turn   = _spin + (0.5f / slots + lean) * ring;
         const float turn_x = std::cos(turn * FullTurn);

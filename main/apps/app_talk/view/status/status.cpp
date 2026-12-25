@@ -6,12 +6,10 @@
 #include "status.h"
 #include <TalkDetailFont.h>
 #include <TalkHeadingFont.h>
-#include <UiMontserrat16.h>
 #include <mooncake_ui/render/compositor.h>
 #include <mooncake_ui/render/software_rasterizer.h>
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
 using namespace mcui::render;
 
@@ -83,10 +81,9 @@ constexpr float TailLean = 0.4f;
 // How far a text moves until it is invisible, in pixels.
 constexpr int HeadingTravel = 10;
 constexpr int DetailTravel  = 7;
-constexpr int Detail2Travel = 4;  // More would touch the battery level.
-constexpr int BatteryTravel = 5;
+constexpr int Detail2Travel = 4;
 // With a detail line, the heading moves up by this much. The second line is this far below the first.
-constexpr int HeadingRise = 32;
+constexpr int HeadingRise = 34;
 constexpr int Detail2Drop = 25;
 constexpr int SecondRise  = 9;  // With two of them, everything moves up by this much more.
 
@@ -233,8 +230,6 @@ void Status::animateTo(const State& state)
     _icon_color.setTarget(look.icon);
     _strike.SetTarget(look.strike ? 1.0f : 0.0f);
     _waves.SetTarget(look.waves ? 1.0f : 0.0f);
-    // The light along the edge needs its place then, and so does a second line.
-    _power.SetTarget(open || !look.detail.empty() ? 0.0f : 1.0f);
 }
 
 void Status::update(const State& state, uint32_t dtMs)
@@ -245,11 +240,7 @@ void Status::update(const State& state, uint32_t dtMs)
     _icon_color.update(dtMs, _spring);
     _strike.Step(dtMs, theme::StateSpring);
     _waves.Step(dtMs, theme::StateSpring);
-    _power.Step(dtMs, theme::StateSpring);
     _gather.update(state, dtMs);
-
-    _battery.show(state.battery);
-    _battery.update(dtMs, theme::StateSpring);
 }
 
 void Status::draw(Canvas& canvas, const Frame& frame)
@@ -258,26 +249,17 @@ void Status::draw(Canvas& canvas, const Frame& frame)
 
     const int x          = theme::CenterX + std::lround(frame.dx);
     const int dy         = std::lround(frame.dy);
-    const auto draw_swap = [&](uint32_t id, const auto& swap, std::string_view text, const BitmapFont& font,
-                               Color color, int y, int travel) {
+    const auto draw_line = [&](uint32_t id, const Swap<Line>& swap, const BitmapFont& font, int travel, int down) {
+        const Line& line    = swap.shown();
         const float opacity = swap.opacity() * frame.opacity;
         if (opacity <= 0.0f) return;
-        draw_text(canvas, id, text, font, theme::faded(color, opacity), x, y + dy + std::lround(swap.place() * travel));
+        draw_text(canvas, id, line.text, font, theme::faded(line.color, opacity), x,
+                  line.y + dy + down + std::lround(swap.place() * travel));
     };
-    const auto draw_line = [&](uint32_t id, const Swap<Line>& swap, const BitmapFont& font, int travel) {
-        const Line& line = swap.shown();
-        draw_swap(id, swap, line.text, font, line.color, line.y, travel);
-    };
-    draw_line(theme::ids::Status + 5, _heading, TalkHeadingFont, HeadingTravel);
-    draw_line(theme::ids::Status + 6, _detail, TalkDetailFont, DetailTravel);
-    draw_line(theme::ids::Status + 8, _detail2, TalkDetailFont, Detail2Travel);
-
-    const float power = std::clamp(_power.value, 0.0f, 1.0f);
-    if (power <= 0.0f) return;
-    char battery[8];
-    std::snprintf(battery, sizeof(battery), "%d%%", _battery.shown());
-    draw_swap(theme::ids::Status + 10, _battery, battery, UiMontserrat16, theme::faded(theme::Faint, power),
-              theme::BatteryY, BatteryTravel);
+    const int drop = std::lround(theme::headingDrop(frame.pose.lift));
+    draw_line(theme::ids::Status + 5, _heading, TalkHeadingFont, HeadingTravel, drop);
+    draw_line(theme::ids::Status + 6, _detail, TalkDetailFont, DetailTravel, 0);
+    draw_line(theme::ids::Status + 8, _detail2, TalkDetailFont, Detail2Travel, 0);
 }
 
 void Status::drawIcon(Canvas& canvas, const Frame& frame) const

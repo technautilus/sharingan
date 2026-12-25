@@ -63,7 +63,9 @@ Frame Stage::frame() const
     return {.opacity = presence,
             .scale   = ClosedScale + (1.0f - ClosedScale) * presence,
             .dx      = _drift.offset().x + _shake.value,
-            .dy      = _drift.offset().y + ClosedDrop * (1.0f - presence)};
+            .dy      = _drift.offset().y + ClosedDrop * (1.0f - presence),
+            .edgeDy  = float(_drift.offset().y),
+            .pose    = {}};
 }
 
 int Stage::brightness() const
