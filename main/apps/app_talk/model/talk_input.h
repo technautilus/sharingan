@@ -35,7 +35,7 @@ public:
     static constexpr uint32_t ButtonDebounceMs = 10;
     static constexpr uint32_t TouchReleaseMs   = 60;   // A shaking finger may lose contact for a moment.
     static constexpr uint32_t TouchCooldownMs  = 200;  // A tap this soon after the last touch is ignored.
-    static constexpr uint32_t HoldMs           = 300;  // Released sooner is a tap.
+    static constexpr uint32_t HoldMs           = 200;  // Released sooner is a tap.
     static constexpr uint32_t LeaveMs          = 500;
 
     struct Raw {

@@ -14,13 +14,14 @@ namespace model {
  *
  * It learns of a press only when TalkInput has decided what it is. Until then, everything stays as it was.
  *
- * Both begin with the start cue. It promises that everything said after it is heard: it waits until the computer is
- * reading the microphone, and the microphone opens as soon as the cue has died away. If the microphone is open
- * already, it closes for that time. The end cue comes when nothing is sent any more.
+ * Both begin with the start cue, which waits until the computer is reading the microphone. The microphone opens
+ * together with it, so the computer hears it faintly; if the microphone is open already, it stays open. With OpenMs
+ * above 0 it opens only that much later, and closes for that time if it was open. The end cue comes when nothing is
+ * sent any more.
  */
 class TalkSession {
 public:
-    static constexpr uint32_t OpenMs    = 165;            // From the start cue until the microphone cannot hear it.
+    static constexpr uint32_t OpenMs    = 0;  // From the start cue to the microphone. After 165 it cannot hear the cue.
     static constexpr uint32_t TailMs    = 200;            // Push-to-talk: keeps the end of the last word.
     static constexpr uint32_t LimitMs   = 3 * 60 * 1000;  // A stuck button must not leave the microphone open.
     static constexpr uint32_t BlockedMs = 2000;           // Long enough to read why nothing started.
@@ -66,7 +67,7 @@ private:
     bool _blocked          = false;
     bool _end_due          = false;  // The end cue comes with the next call, when the output is silent.
     bool _end_pulse        = false;
-    bool _start_due        = false;  // The same for the start cue, if the microphone was open.
+    bool _start_due        = false;  // The same for the start cue, if the microphone has to close for it.
     uint32_t _press_time   = 0;      // When the hold began.
     uint32_t _start_time   = 0;
     uint32_t _end_time     = 0;
