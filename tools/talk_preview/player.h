@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "change_finder.h"
 #include "picture_checks.h"
 #include "scenario.h"
 #include "sheet.h"
@@ -27,19 +28,23 @@ struct Cost {
 };
 
 /**
- * @brief The frame with the largest value of something.
+ * @brief The frame with the most pixels of some kind.
  */
-struct Worst {
-    float value = 0;
+struct WorstCount {
+    int pixels  = 0;
     uint32_t ms = 0;
-    int x       = 0;
-    int y       = 0;
+
+    void add(int new_pixels, uint32_t new_ms)
+    {
+        if (new_pixels > pixels) *this = {new_pixels, new_ms};
+    }
 };
 
 struct Result {
     const Scenario* scenario = nullptr;
     std::vector<std::string> failures;
-    std::vector<Cost> costs;  // Of the frames at 60 fps.
+    std::vector<std::string> remarks;  // Allowed, but a person should look at it.
+    std::vector<Cost> costs;           // Of the frames at 60 fps.
     std::vector<Shot> shots;
     std::vector<Shot> worst_shots;  // Before and after the largest change of a region.
     Screen last_screen;
@@ -47,11 +52,11 @@ struct Result {
     int visual_commands = 0;
     int status_commands = 0;
 
-    Worst region;  // Change of one region and of the whole picture between two frames.
-    Worst whole;
-    Worst voice;               // Change of a region of the visual while it only follows the voice.
-    Worst outside;             // Lit pixels near or outside the edge.
-    Worst stale;               // Pixels that a full repaint draws differently.
+    ChangeFinder::Worst region;  // Changes between two frames.
+    ChangeFinder::Worst whole;
+    ChangeFinder::Worst voice;
+    WorstCount outside;        // Lit pixels near or outside the edge.
+    WorstCount stale;          // Pixels that a full repaint draws differently.
     int text_difference = -1;  // Pixels, compared with reaching the last state directly. -1: not compared.
     int allocations     = 0;
     int leave_ms        = -1;

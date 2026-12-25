@@ -17,12 +17,9 @@ bool DisplayList::Push(const DrawCmd& cmd)
     auto& log         = preview::command_log;
     log.list          = this;
     const auto status = TryPush(cmd);
-    const bool cut    = cmd.type == CmdType::kText && !cmd.payload.text.is_external &&
-                     cmd.payload.text.text_len >= sizeof(cmd.payload.text.text);
     if (status == PushStatus::kDuplicateId) ++log.duplicates;
     if (status == PushStatus::kFull) ++log.overflows;
-    if (cut) ++log.cut_texts;
-    if (status != PushStatus::kOk || cut) log.bad_id = cmd.id;
+    if (status != PushStatus::kOk) log.bad_id = cmd.id;
     return status == PushStatus::kOk;
 }
 

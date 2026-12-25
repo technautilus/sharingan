@@ -26,7 +26,8 @@ constexpr float PushLimitMs = 6.0f;
 
 constexpr char ChecksIntro[] = R"(CHECKS
 region, whole  largest change of a 32x32 region and of the whole picture between two frames that motion does not
-               explain, and when; while there is a voice, the visual is left out
+               explain, and when. 100%: everything at once; from 40% look at it, from 70% it fails. While there
+               is a voice, the visual is left out
 voice          the same for the regions of the visual while there is a voice; not judged
 edge           lit pixels less than 4 px from the edge of the round screen
 stale          pixels that a full repaint draws differently
@@ -79,17 +80,23 @@ int print_checks(const std::vector<Result>& results)
     int failed = 0;
     for (const auto& result : results) {
         const auto optional = [](int value) { return value < 0 ? std::string("-") : std::to_string(value); };
-        std::printf("%-28s %-6s %3.0f%% at %-10u %3.0f%% at %-10u %4.0f%% %5.0f %6.0f %5s %4d %6s\n",
-                    result.scenario->name.c_str(), result.failures.empty() ? "ok" : "FAILED", 100 * result.region.value,
-                    result.region.ms, 100 * result.whole.value, result.whole.ms, 100 * result.voice.value,
-                    result.outside.value, result.stale.value, optional(result.text_difference).c_str(),
-                    result.allocations, optional(result.leave_ms).c_str());
+        std::printf("%-28s %-6s %3.0f%% at %-10u %3.0f%% at %-10u %4.0f%% %5d %6d %5s %4d %6s\n",
+                    result.scenario->name.c_str(),
+                    !result.failures.empty()  ? "FAILED"
+                    : !result.remarks.empty() ? "look"
+                                              : "ok",
+                    100 * result.region.change, result.region.ms, 100 * result.whole.change, result.whole.ms,
+                    100 * result.voice.change, result.outside.pixels, result.stale.pixels,
+                    optional(result.text_difference).c_str(), result.allocations, optional(result.leave_ms).c_str());
         failed += !result.failures.empty();
     }
     std::printf("\n");
     for (const auto& result : results) {
         for (const auto& failure : result.failures) {
             std::printf("FAILED %s: %s\n", result.scenario->name.c_str(), failure.c_str());
+        }
+        for (const auto& remark : result.remarks) {
+            std::printf("look   %s: %s\n", result.scenario->name.c_str(), remark.c_str());
         }
     }
     int stage = 0, visual = 0, status = 0;

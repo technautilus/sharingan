@@ -30,12 +30,11 @@ constexpr uint32_t CompareMs    = 1500;  // A state that lasted this long must l
 constexpr int BurnInFrames      = 17;    // Not a round time, so that it does not fall in step with an animation.
 constexpr int SparseRepaints    = 20;
 
-// The fastest spring of the theme goes 18% of its way in one frame, so a cross-fade that uses it changes a region by at
-// most 18% for what goes and 18% for what comes. Something that appears, vanishes or is replaced at once gives 100%.
-constexpr float RegionLimit = 0.40f;
-// Of the light of the whole picture. A thin ring that moves, changes colour and fades at once, all smoothly, reaches
-// 42%.
-constexpr float WholeLimit = 0.50f;
+// The fastest spring of the theme goes 18% of its way in one frame. A change that takes twice that is worth a look.
+// What appears, vanishes or is replaced at once has about 100% (85% to 118% with different words in the same place);
+// quick fades through two or three frames stay below 70%.
+constexpr float LookLimit = 0.40f;
+constexpr float PopLimit  = 0.70f;
 // When the app has closed, nothing may be left to disappear at once.
 constexpr float DarkLimit = 0.0005f;
 
@@ -93,15 +92,11 @@ Shot label(const Screen& screen, const Script& script, int brightness)
     std::string detail =
         format("%s%s%slevel %.2f  light %d%%", state.leaving ? "leaving  " : "", state.blocked ? "blocked  " : "",
                state.listening ? "" : "no app  ", state.level, brightness);
-    return make_shot(screen, ShotSize, title, detail, script.step_begins());
+    // The panel is off without light, whatever was painted last.
+    return make_shot(brightness > 0 ? screen : Screen(screen.size()), ShotSize, title, detail, script.step_begins());
 }
 
-void keep_worst(Worst& worst, float value, uint32_t ms, int x = 0, int y = 0)
-{
-    if (value > worst.value) worst = {value, ms, x, y};
-}
-
-Shot mark_region(Screen screen, const Worst& worst, const std::string& title, const std::string& detail)
+Shot mark_region(Screen screen, const ChangeFinder::Worst& worst, const std::string& title, const std::string& detail)
 {
     constexpr int Half       = 20;
     constexpr uint16_t Color = 0xFFE0;
@@ -157,25 +152,28 @@ void judge(Result& result, const CommandLog& log)
     namespace theme = talk::theme;
     if (log.duplicates > 0) fail("%u commands dropped: id %u is used twice in a frame", log.duplicates, log.bad_id);
     if (log.overflows > 0) fail("%u commands dropped: the display list is full", log.overflows);
-    if (log.cut_texts > 0) fail("%u texts cut to 24 bytes, id %u", log.cut_texts, log.bad_id);
+    if (log.cut_texts > 0) fail("%u texts cut to 24 bytes", log.cut_texts);
     const auto budget = [&](const char* name, int count, std::size_t limit) {
         if (count > int(limit)) fail("%s uses %d commands, its budget is %d", name, count, int(limit));
     };
     budget("stage", result.stage_commands, theme::StageCommands);
     budget("visual", result.visual_commands, theme::VisualCommands);
     budget("status", result.status_commands, theme::StatusCommands);
-    if (result.region.value > RegionLimit) {
-        fail("pop: %.0f%% of the region around (%d, %d) changes at once at %u ms", 100 * result.region.value,
-             result.region.x, result.region.y, result.region.ms);
+    if (result.region.change > LookLimit) {
+        const auto text = format("%.0f%% of the region around (%d, %d) changes at once at %u ms",
+                                 100 * result.region.change, result.region.x, result.region.y, result.region.ms);
+        (result.region.change > PopLimit ? result.failures : result.remarks).push_back(text);
     }
-    if (result.whole.value > WholeLimit) {
-        fail("pop: %.0f%% of the whole picture changes at once at %u ms", 100 * result.whole.value, result.whole.ms);
+    if (result.whole.change > LookLimit) {
+        const auto text =
+            format("%.0f%% of the whole picture changes at once at %u ms", 100 * result.whole.change, result.whole.ms);
+        (result.whole.change > PopLimit ? result.failures : result.remarks).push_back(text);
     }
-    if (result.outside.value > 0) {
-        fail("%.0f lit pixels less than 4 px from the edge at %u ms", result.outside.value, result.outside.ms);
+    if (result.outside.pixels > 0) {
+        fail("%d lit pixels less than 4 px from the edge at %u ms", result.outside.pixels, result.outside.ms);
     }
-    if (result.stale.value > 0) {
-        fail("%.0f stale pixels: a full repaint differs at %u ms", result.stale.value, result.stale.ms);
+    if (result.stale.pixels > 0) {
+        fail("%d stale pixels: a full repaint differs at %u ms", result.stale.pixels, result.stale.ms);
     }
     if (result.text_difference > 0) {
         fail("%d pixels of the text area differ from reaching the last state directly", result.text_difference);
@@ -197,8 +195,8 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
     ShotTimer shot_timer(scenario);
     Repainter repainter;
     BurnIn burn_in;
-    Screen before(ScreenSize * ScreenSize);  // The launcher fades out, so the first frame follows a dark screen.
-    Screen worst_before, worst_after;
+    ChangeFinder changes;
+    ChangeFinder::Worst largest_dimming;
     uint32_t leave_time = 0;
     uint32_t burn_time  = 0;
     int brightness      = -1;
@@ -242,25 +240,12 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
         result.status_commands = std::max(result.status_commands, status);
 
         if (brightness > 0) {
-            keep_worst(result.outside, count_outside(screen), now);
+            result.outside.add(count_outside(screen), now);
             if (list != nullptr && (script.at_60fps() || frame % SparseRepaints == 0)) {
-                keep_worst(result.stale, count_different(screen, repainter.paint(*list)), now);
+                result.stale.add(count_different(screen, repainter.paint(*list)), now);
             }
         }
         if (script.at_60fps()) {
-            // The voice may move the visual by half its size in one frame, as the attack in theme.h wants it. The
-            // silent scenarios show whether the changes of state themselves are smooth.
-            const bool voice     = state.level > 0;
-            const Change judged  = find_change(before, screen, voice ? Part::Text : Part::All);
-            const float dimmed   = last_bright < 0 ? 0 : std::abs(brightness - last_bright) / float(state.brightness);
-            const bool new_worst = judged.region > result.region.value;
-            keep_worst(result.region, judged.region, now, judged.x, judged.y);
-            keep_worst(result.whole, std::max(judged.whole, dimmed), now);
-            if (voice) keep_worst(result.voice, find_change(before, screen, Part::Visual).region, now);
-            if (new_worst) {
-                worst_before = before;
-                worst_after  = screen;
-            }
             result.costs.push_back({
                 .commands = float(stage + visual + status),
                 .painted  = float(stats.dirty_pixels),
@@ -274,7 +259,12 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
                 return result;
             }
         }
-        before = screen;
+        // The voice may move the visual by half its size in one frame, as the attack in theme.h wants it. The silent
+        // scenarios show whether the changes of state themselves are smooth.
+        changes.add(screen, now, script.at_60fps(), state.level > 0);
+        const float dimmed =
+            script.at_60fps() && last_bright >= 0 ? std::abs(brightness - last_bright) / float(state.brightness) : 0;
+        if (dimmed > largest_dimming.change) largest_dimming = {dimmed, now};
         if (now >= scenario.sparse_from && now < scenario.sparse_until && frame % BurnInFrames == 0) {
             if (burn_time > 0) burn_in.add(screen, brightness, now - burn_time);
             burn_time = now;
@@ -297,11 +287,15 @@ Result play(const Scenario& scenario, const std::filesystem::path& frames)
     if (!scenario.single() && !end.leaving && script.settled_ms() >= CompareMs) {
         result.text_difference = compare_text(result.last_screen, reach_directly(scenario, script.settled_ms()));
     }
-    if (result.region.value > 0) {
-        const std::string detail = format("%.0f%% of the marked region", 100 * result.region.value);
-        result.worst_shots.push_back(mark_region(worst_before, result.region, scenario.name, "the frame before"));
+    changes.finish();
+    result.region = changes.region();
+    result.whole  = largest_dimming.change > changes.whole().change ? largest_dimming : changes.whole();
+    result.voice  = changes.voice();
+    if (result.region.change > 0) {
+        const std::string detail = format("%.0f%% of the marked region", 100 * result.region.change);
+        result.worst_shots.push_back(mark_region(changes.before(), result.region, scenario.name, "the frame before"));
         result.worst_shots.push_back(
-            mark_region(worst_after, result.region, format("%u ms", unsigned(result.region.ms)), detail));
+            mark_region(changes.after(), result.region, format("%u ms", unsigned(result.region.ms)), detail));
     }
     result.allocations = heap_allocations();
     result.burn_in     = burn_in.report();

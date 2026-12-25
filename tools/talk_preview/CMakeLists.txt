@@ -17,10 +17,11 @@ add_subdirectory("${mooncake_ui}" mooncake-ui EXCLUDE_FROM_ALL)
 find_package(ZLIB REQUIRED)  # Part of macOS.
 
 file(GLOB_RECURSE view_sources CONFIGURE_DEPENDS "${repo}/main/apps/app_talk/view/*.cpp")
-add_executable(talk_preview main.cpp player.cpp scenario.cpp sheet.cpp picture_checks.cpp command_log.cpp
+add_executable(talk_preview main.cpp player.cpp scenario.cpp sheet.cpp change_finder.cpp picture_checks.cpp
+               command_log.cpp library_canvas.cpp
                library_display_list.cpp heap_watch.cpp ${view_sources})
 target_compile_features(talk_preview PRIVATE cxx_std_20)
 target_compile_options(talk_preview PRIVATE -Wall -Wextra)
 target_include_directories(talk_preview PRIVATE "${repo}/main/apps/app_talk" "${repo}/main/assets/fonts")
-set_source_files_properties(library_display_list.cpp PROPERTIES INCLUDE_DIRECTORIES "${mooncake_ui}/src/render")
+set_source_files_properties(library_canvas.cpp library_display_list.cpp PROPERTIES INCLUDE_DIRECTORIES "${mooncake_ui}/src/render")
 target_link_libraries(talk_preview PRIVATE mcui::core ZLIB::ZLIB)
