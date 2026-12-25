@@ -40,7 +40,7 @@ TalkEvent TalkInput::update(const Raw& raw)
                             source == Touch ? TouchReleaseMs : ButtonDebounceMs))
             continue;
         const bool too_soon = source == Touch && _touched && contact.since - _touch_end < TouchCooldownMs;
-        contact.quiet       = too_soon || (_press != NoSource && _contacts[_press].raw);
+        contact.quiet       = too_soon || (_press != NoSource && _contacts[_press].covers(contact.since));
     }
 
     if (!_contacts[Yellow].down || !_contacts[Blue].down) {
@@ -70,6 +70,7 @@ TalkEvent TalkInput::updatePress(uint32_t now)
             }
             contact.spent = contact.down;
             _press        = NoSource;
+            if (_held) dropOverlapping(contact);
             return _held ? TalkEvent::HoldEnd : TalkEvent::Tap;
         }
         if (_held || !contact.isHold(now)) return TalkEvent::None;
@@ -95,6 +96,15 @@ bool TalkInput::hasEnded() const
     return !press.raw && std::ranges::any_of(_contacts, [&press](const Contact& contact) {
         return &contact != &press && contact.down && !contact.spent && !contact.quiet;
     });
+}
+
+void TalkInput::dropOverlapping(const Contact& press)
+{
+    for (auto& contact : _contacts) {
+        if (&contact == &press) continue;
+        const bool just_down = contact.raw && !contact.down && press.covers(contact.changed);
+        if (just_down || (contact.down && contact.quiet)) contact.spent = true;
+    }
 }
 
 void TalkInput::reset()

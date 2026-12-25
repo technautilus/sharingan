@@ -24,7 +24,8 @@ enum class TalkEvent : uint8_t {
  *
  * This is the only place that tells a tap from a hold. Every press ends as one of them, unless it is cancelled. One
  * press counts at a time. Something that goes down during another press, or a touch right after the last one, may be
- * an accident: it counts only once it has become a hold.
+ * an accident: it counts only once it has become a hold. Releasing a hold always ends it: whatever else went down
+ * during it must be released before it counts.
  *
  * What is down at the start or at a reset must be released before it counts. A finger that is still down from the
  * launcher therefore starts nothing.
@@ -67,6 +68,11 @@ private:
 
         // Returns true when it has just gone down.
         bool update(bool now_down, uint32_t now, uint32_t press_ms, uint32_t release_ms);
+        // It is still down, or was at that time.
+        bool covers(uint32_t time) const
+        {
+            return raw || static_cast<int32_t>(time - changed) < 0;
+        }
         bool isHold(uint32_t now) const
         {
             return raw && now - since >= TapMs;
@@ -84,6 +90,7 @@ private:
 
     TalkEvent updatePress(uint32_t now);
     bool hasEnded() const;
+    void dropOverlapping(const Contact& press);
 };
 
 }  // namespace model

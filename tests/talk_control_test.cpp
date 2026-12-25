@@ -633,19 +633,59 @@ void changing_from_one_input_to_another()
             // Two buttons together cancel.
             if (first == second || (first != Touch && second != Touch)) continue;
 
-            // Handing over a hold: one recording, without a gap.
+            // Letting go always ends a hold, although the other is still down. That one must be pressed again.
             Watch hold;
             hold.raw.*first = true;
             hold.run(1000);
             hold.raw.*second = true;
             hold.run(1000);
-            hold.raw.*first       = false;
-            const uint32_t before = hold.opened_ms;
-            hold.run(1000);
-            CHECK(hold.phase() == Talking && hold.opened_ms - before == 1000 && hold.starts == 1 && hold.ends == 0);
+            hold.raw.*first = false;
+            hold.run(3000);
+            CHECK(hold.phase() == Off && !hold.open && hold.starts == 1 && hold.ends == 1 && hold.pulses == 1);
             hold.raw.*second = false;
             hold.run(1000);
-            CHECK(hold.phase() == Off && hold.starts == 1 && hold.ends == 1 && hold.pulses == 1);
+            CHECK(hold.phase() == Off && hold.starts == 1);
+            hold.press(second, 1000);
+            CHECK(hold.phase() == Talking && hold.starts == 2);
+
+            // However shortly before the release the other goes down.
+            for (uint32_t overlap : {5u, 10u, 50u, 399u}) {
+                Watch late;
+                late.raw.*first = true;
+                late.run(1000);
+                late.raw.*second = true;
+                late.run(overlap);
+                late.raw.*first = false;
+                late.run(3000);
+                CHECK(late.phase() == Off && !late.open && late.starts == 1 && late.ends == 1);
+            }
+
+            // The same after listening, and after the limit.
+            Watch listening;
+            listening.press(first, 100);
+            listening.run(1000);
+            listening.raw.*first = true;
+            listening.run(1000);
+            listening.raw.*second = true;
+            listening.run(1000);
+            listening.raw.*first = false;
+            listening.run(1000);
+            CHECK(listening.phase() == Off && listening.starts == 1 && listening.ends == 1);
+            Watch limit;
+            limit.raw.*first = true;
+            limit.run(TalkSession::LimitMs + 100);
+            limit.raw.*second = true;
+            limit.run(1000);
+            limit.raw.*first = false;
+            limit.run(1000);
+            CHECK(limit.phase() == Off && limit.starts == 1);
+
+            // Pressed just after letting go, it counts.
+            Watch next;
+            next.press(first, 1000);
+            next.run(5);
+            next.press(second, 1000);
+            CHECK(next.phase() == Talking && next.open);
 
             // Touching briefly while the other is held does nothing.
             Watch brush;
