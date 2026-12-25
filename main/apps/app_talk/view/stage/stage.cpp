@@ -15,7 +15,7 @@ constexpr float Black       = 0.01f;  // At this opacity every colour of the the
 constexpr float Open        = 0.9f;
 constexpr uint32_t CalmMs   = 1000;
 
-// Three soft swings of up to 6 pixels, gone after half a second.
+// A few soft swings of up to 5 pixels, gone after about half a second.
 constexpr theme::SpringConfig ShakeSpring{.stiffness = 1200.0f, .damping = 15.0f, .rest_epsilon = 0.1f};
 constexpr float ShakeKick = 270.0f;  // Pixels per second.
 
