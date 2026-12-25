@@ -92,9 +92,9 @@ constexpr int DetailTravel  = 7;
 constexpr int Detail2Travel = 4;  // More would touch the battery level.
 constexpr int BatteryTravel = 5;
 // With two detail lines, the heading and the first line move up by this much. The second is this far below DetailY.
-constexpr int HeadingRise = 4;
-constexpr int DetailRise  = 9;
-constexpr int Detail2Drop = 12;
+constexpr int HeadingRise = 12;
+constexpr int DetailRise  = 17;
+constexpr int Detail2Drop = 4;
 
 constexpr float PushSpeed = 7.0f;  // Scale per second at the moment of a press: a dip of about 9 %.
 constexpr float LiftSpeed = 3.0f;  // The same for a release, outwards.
