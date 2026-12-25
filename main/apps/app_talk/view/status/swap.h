@@ -47,6 +47,10 @@ public:
     {
         return _shown;
     }
+    const Content& next() const
+    {
+        return _next;
+    }
     float opacity() const
     {
         return std::max(1.0f - std::fabs(_place.value), 0.0f);
@@ -59,7 +63,7 @@ public:
 
 private:
     // Far beyond the edge of visibility at 1, so that the old content leaves quickly.
-    static constexpr float Away = 3.0f;
+    static constexpr float Away = 2.2f;
 
     void aim()
     {

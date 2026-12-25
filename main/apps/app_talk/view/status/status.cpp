@@ -20,8 +20,8 @@ namespace {
 // The fonts hold only the characters used here: see TALK_HEADING and TALK_DETAIL in bake_montserrat.py.
 struct Look {
     std::string_view heading;
-    std::string_view detail;
-    std::string_view detail2;
+    std::string_view detail  = "";
+    std::string_view detail2 = "";
     Color icon;
     Color text  = theme::Text;
     bool strike = false;
@@ -86,22 +86,26 @@ const Look& look_of(const State& state)
 // While the last sound is sent, the text only begins to leave. Ready completes it, or a new press brings it back.
 constexpr float TailLean = 0.4f;
 
-constexpr int HeadingTravel = 10;  // How far a text moves until it is invisible, in pixels.
+// How far a text moves until it is invisible, in pixels.
+constexpr int HeadingTravel = 10;
 constexpr int DetailTravel  = 7;
+constexpr int Detail2Travel = 4;  // More would touch the battery level.
 constexpr int BatteryTravel = 5;
-constexpr int DetailRise    = 8;   // With two detail lines, the first is this far above DetailY,
-constexpr int Detail2Drop   = 13;  // and the second this far below.
+// With two detail lines, the heading and the first line move up by this much. The second is this far below DetailY.
+constexpr int HeadingRise = 4;
+constexpr int DetailRise  = 9;
+constexpr int Detail2Drop = 12;
 
-constexpr float PushSpeed  = 7.0f;  // Scale per second at the moment of a press: a dip of about 9 %.
-constexpr float LiftSpeed  = 3.0f;  // The same for a release, outwards.
-constexpr int StrikeReach  = 26;    // The line runs from (-26, -26) to (26, 26) about the centre of the icon.
-constexpr int StrikeWidth  = 5;
-constexpr int StrikeGap    = 13;     // Width of the dark line below it, which cuts the microphone.
-constexpr float StrikeFade = 0.15f;  // The first part of the line fades in, so no dot pops up.
-constexpr int WaveY        = -4;     // Centre of the sound waves, level with the cup of the microphone.
-constexpr int WaveRadius   = 37;
-constexpr int WaveWidth    = 5;
-constexpr int WaveAngle    = 330;  // Half the length of a wave, in tenths of a degree.
+constexpr float PushSpeed = 7.0f;  // Scale per second at the moment of a press: a dip of about 9 %.
+constexpr float LiftSpeed = 3.0f;  // The same for a release, outwards.
+constexpr int StrikeReach = 26;    // The line runs from (-26, -26) to (26, 26) about the centre of the icon.
+constexpr int StrikeWidth = 5;
+constexpr int StrikeGap   = 13;     // Width of the dark line below it, which cuts the microphone.
+constexpr float LineFade  = 0.15f;  // A line fades in over the first part of its length, so no dot pops up.
+constexpr int WaveY       = -4;     // Centre of the sound waves, level with the cup of the microphone.
+constexpr int WaveRadius  = 37;
+constexpr int WaveWidth   = 5;
+constexpr int WaveAngle   = 330;  // Half the length of a wave, in tenths of a degree.
 
 // Distance from a point to the line segment a-b.
 float distance_to_segment(float x, float y, PointF a, PointF b)
@@ -127,10 +131,22 @@ float distance_to_microphone(float x, float y)
     return std::min(capsule, std::min({cup, stem, foot}) - Stroke);
 }
 
-void draw_line_of_text(Canvas& canvas, uint32_t id, const char* text, const BitmapFont& font, Color color, int x, int y)
+// Uses id, and id + 1 for a long text: a command holds only 24 characters.
+void draw_text(Canvas& canvas, uint32_t id, std::string_view text, const BitmapFont& font, Color color, int x, int y)
 {
-    const auto size = font.MeasureText(text, 64);
-    canvas.Text(id, {int16_t(x - size.width / 2), int16_t(y - size.height / 2)}, text, font, color);
+    constexpr std::size_t PartLength = 24;
+
+    const auto size = font.MeasureText(text.data(), text.size());
+    x -= size.width / 2;
+    y -= size.height / 2;
+    while (!text.empty()) {
+        const auto length = text.size() > PartLength ? text.rfind(' ', PartLength - 1) + 1 : text.size();
+        char part[PartLength + 1]{};
+        text.copy(part, length);
+        canvas.Text(id++, {int16_t(x), int16_t(y)}, part, font, color);
+        x += font.MeasureText(part, length).width;
+        text.remove_prefix(length);
+    }
 }
 
 }  // namespace
@@ -192,11 +208,9 @@ void Status::animateTo(const State& state)
     if (state.mode == Mode::Tail) return;
 
     const Look& look = look_of(state);
-    _heading.show(look.heading);
+    _heading.show({look.heading, look.text});
     _detail.show(look.detail);
     _detail2.show(look.detail2);
-    _detail_rise.SetTarget(look.detail2.empty() ? 0.0f : 1.0f);
-    _heading_color.setTarget(look.text);
     _icon_color.setTarget(look.icon);
     _strike.SetTarget(look.strike ? 1.0f : 0.0f);
     _waves.SetTarget(look.waves ? 1.0f : 0.0f);
@@ -207,8 +221,9 @@ void Status::update(const State& state, uint32_t dtMs)
     _heading.update(dtMs, _spring);
     _detail.update(dtMs, _spring);
     _detail2.update(dtMs, _spring);
-    _detail_rise.Step(dtMs, _spring);
-    _heading_color.update(dtMs, _spring);
+    // The first line is out of the way before the second can be read, and comes back only when the second has gone.
+    _rise.SetTarget(_detail2.shown().empty() && _detail2.next().empty() ? 0.0f : 1.0f);
+    _rise.Step(dtMs, _rise.target > 0.0f ? theme::PressSpring : theme::StateSpring);
     _icon_color.update(dtMs, _spring);
     _strike.Step(dtMs, theme::StateSpring);
     _waves.Step(dtMs, theme::StateSpring);
@@ -224,24 +239,24 @@ void Status::draw(Canvas& canvas, const Frame& frame)
 
     const int x          = theme::CenterX + std::lround(frame.dx);
     const int dy         = std::lround(frame.dy);
-    const auto draw_swap = [&](uint32_t id, const auto& swap, const char* text, const BitmapFont& font, Color color,
-                               int y, int travel) {
+    const float rise     = _rise.value;
+    const auto draw_swap = [&](uint32_t id, const auto& swap, std::string_view text, const BitmapFont& font,
+                               Color color, int y, int travel) {
         const float opacity = swap.opacity() * frame.opacity;
         if (opacity <= 0.0f) return;
-        draw_line_of_text(canvas, id, text, font, theme::faded(color, opacity), x,
-                          y + dy + std::lround(swap.place() * travel));
+        draw_text(canvas, id, text, font, theme::faded(color, opacity), x, y + dy + std::lround(swap.place() * travel));
     };
 
-    draw_swap(theme::ids::Status + 5, _heading, _heading.shown().data(), TalkHeadingFont, _heading_color.value(),
-              theme::HeadingY, HeadingTravel);
-    draw_swap(theme::ids::Status + 6, _detail, _detail.shown().data(), TalkDetailFont, theme::Faint,
-              theme::DetailY - std::lround(DetailRise * _detail_rise.value), DetailTravel);
-    draw_swap(theme::ids::Status + 7, _detail2, _detail2.shown().data(), TalkDetailFont, theme::Faint,
-              theme::DetailY + Detail2Drop, DetailTravel);
+    draw_swap(theme::ids::Status + 5, _heading, _heading.shown().text, TalkHeadingFont, _heading.shown().color,
+              theme::HeadingY - std::lround(HeadingRise * rise), HeadingTravel);
+    draw_swap(theme::ids::Status + 6, _detail, _detail.shown(), TalkDetailFont, theme::Faint,
+              theme::DetailY - std::lround(DetailRise * rise), DetailTravel);
+    draw_swap(theme::ids::Status + 8, _detail2, _detail2.shown(), TalkDetailFont, theme::Faint,
+              theme::DetailY + Detail2Drop, Detail2Travel);
 
     char battery[8];
     std::snprintf(battery, sizeof(battery), "%d%%", _battery.shown());
-    draw_swap(theme::ids::Status + 8, _battery, battery, UiMontserrat16, theme::Faint, theme::BatteryY, BatteryTravel);
+    draw_swap(theme::ids::Status + 10, _battery, battery, UiMontserrat16, theme::Faint, theme::BatteryY, BatteryTravel);
 }
 
 void Status::drawIcon(Canvas& canvas, const Frame& frame) const
@@ -260,8 +275,9 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     if (angle > 0) {
         const Point center{int16_t(x), int16_t(y + std::lround(WaveY * scale))};
         const int16_t radius = std::lround(WaveRadius * scale);
-        canvas.Arc(theme::ids::Status + 1, center, radius, WaveWidth, -angle, angle, color);
-        canvas.Arc(theme::ids::Status + 2, center, radius, WaveWidth, 1800 - angle, 1800 + angle, color);
+        const Color wave     = theme::faded(color, _waves.value / LineFade);
+        canvas.Arc(theme::ids::Status + 1, center, radius, WaveWidth, -angle, angle, wave);
+        canvas.Arc(theme::ids::Status + 2, center, radius, WaveWidth, 1800 - angle, 1800 + angle, wave);
     }
 
     if (_strike.value <= 0.0f) return;
@@ -271,7 +287,7 @@ void Status::drawIcon(Canvas& canvas, const Frame& frame) const
     const Point from{int16_t(x - reach), int16_t(y - reach)};
     const Point to{int16_t(from.x + length), int16_t(from.y + length)};
     canvas.Line(theme::ids::Status + 3, from, to, StrikeGap, theme::Background);
-    canvas.Line(theme::ids::Status + 4, from, to, StrikeWidth, theme::faded(color, _strike.value / StrikeFade));
+    canvas.Line(theme::ids::Status + 4, from, to, StrikeWidth, theme::faded(color, _strike.value / LineFade));
 }
 
 }  // namespace talk

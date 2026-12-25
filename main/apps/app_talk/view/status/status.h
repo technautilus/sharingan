@@ -39,21 +39,31 @@ private:
         std::array<mcui::core::SpringState, 3> _channels;
     };
 
+    // Each heading keeps its colour while it fades, so the next one does not arrive in the old colour.
+    struct Heading {
+        std::string_view text;
+        theme::Color color;
+
+        bool operator==(const Heading& other) const
+        {
+            return text == other.text;
+        }
+    };
+
     void drawIcon(mcui::render::Canvas& canvas, const Frame& frame) const;
 
     // Drawn once, because the visual moves around the icon and makes it repaint on every frame.
     std::array<uint8_t, IconWidth * IconHeight> _icon;
     EasedColor _icon_color;
-    EasedColor _heading_color;
     mcui::core::SpringState _strike;                               // Length of the line through the icon, 0..1.
     mcui::core::SpringState _waves;                                // Length of the sound waves beside the icon, 0..1.
     mcui::core::SpringState _push{.value = 1.0f, .target = 1.0f};  // Scale of the icon. Answers the owner.
 
-    Swap<std::string_view> _heading;
+    Swap<Heading> _heading;
     Swap<std::string_view> _detail;
     Swap<std::string_view> _detail2;
     Swap<int> _battery;
-    mcui::core::SpringState _detail_rise;  // The detail line makes room for a second one, 0..1.
+    mcui::core::SpringState _rise;  // The heading and the detail make room for a second detail line, 0..1.
     theme::SpringConfig _spring = theme::StateSpring;
     Mode _mode                  = Mode::Starting;
     bool _blocked               = false;
