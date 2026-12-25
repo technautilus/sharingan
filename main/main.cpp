@@ -6,6 +6,7 @@
 #include <mooncake_log.h>
 #include <mooncake.h>
 #include <apps/apps.h>
+#include <apps/common/usb/usb_device.h>
 #include <hal/hal.h>
 #include <sdkconfig.h>
 
@@ -30,6 +31,7 @@ extern "C" void app_main(void)
     // Install apps
     GetMooncake().installApp(std::make_unique<AppLauncher>());
     GetMooncake().installApp(std::make_unique<AppTalk>());
+    GetMooncake().installApp(std::make_unique<AppMonitor>());
     GetMooncake().installApp(std::make_unique<AppSetup>());
 
     // Main loop
