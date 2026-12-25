@@ -14,7 +14,7 @@ Talk turns the watch into a wired USB microphone. It is a normal system micropho
 
 1. Connect the watch to the Mac with a USB-C data cable and open **Talk** from the launcher (after Sweep).
 2. The first time, macOS asks whether to allow the accessory. Unlock the Mac and choose **Allow**.
-3. Check the microphone. macOS makes **StopWatch Mic** the default input by itself while Talk is open, and goes back to the previous one when you leave. If an app such as ChatGPT or the browser has its own microphone setting, choose **StopWatch Mic** there. To set it by hand, use **System Settings → Sound → Input**.
+3. Check the microphone. macOS makes **StopWatch Mic** the default input by itself while Talk is open, and goes back to the previous one when you leave. If an app such as ChatGPT or the browser has its own microphone setting, choose **StopWatch Mic** there. To set it by hand, use **System Settings → Sound → Input**. On Windows, or if the input has been changed, open the small **STOPWATCH** drive that appears while Talk is open and double-click **Use StopWatch Mic** for Mac or Windows. The script selects the watch as the system input and installs nothing. The Windows script and the watch on Windows have not been tried yet.
 4. Leave **System Settings → Sound → Output** on the Mac speakers. The watch has no USB sound output, so it never appears there.
 5. Talk. The yellow button, the blue button and the touch screen all work the same:
    - **Hold** to talk, and let go when you are done.
@@ -32,7 +32,7 @@ Audio only passes through short memory buffers and is never saved. The usual but
 
 While Talk is open, the USB port is a microphone, so logs and flashing over USB are not available. Leaving Talk, or restarting the watch, brings the serial port back. If it does not come back, hold the power button for about 2 seconds until the green LED lights to enter download mode.
 
-The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit), `model/` the buttons, touch and talk logic without any hardware, and `view/` the screen. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each.
+The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit, and the read-only drive), `scripts/` the files on that drive, `model/` the buttons, touch and talk logic without any hardware, and `view/` the screen. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each.
 
 ## Set up, build and flash this version
 

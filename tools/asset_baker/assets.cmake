@@ -35,4 +35,16 @@ function(stopwatch_bake_assets target python main_dir)
         VERBATIM
     )
     target_sources(${target} PRIVATE "${dial}")
+
+    set(drive "${output_dir}/script_drive_image.h")
+    set(scripts_dir "${main_dir}/apps/app_talk/scripts")
+    set(scripts "${scripts_dir}/Use StopWatch Mic - Mac.command" "${scripts_dir}/Use StopWatch Mic - Windows.cmd")
+    add_custom_command(
+        OUTPUT "${drive}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${output_dir}"
+        COMMAND "${python}" "${tools}/bake_drive.py" "${drive}" STOPWATCH ${scripts}
+        DEPENDS ${scripts} "${tools}/bake_drive.py"
+        VERBATIM
+    )
+    target_sources(${target} PRIVATE "${drive}")
 endfunction()

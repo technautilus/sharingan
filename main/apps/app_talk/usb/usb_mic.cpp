@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "usb_mic.h"
+#include "script_drive.h"
 #include "../model/talk_gate.h"
 #include <hal/hal.h>
 #include <esp_private/usb_phy.h>
@@ -33,6 +34,9 @@ constexpr UBaseType_t UsbPriority  = 12;
 constexpr UBaseType_t MicPriority  = 11;
 constexpr BaseType_t Core          = 1;  // The UI runs on core 0.
 constexpr uint8_t EndpointIn       = 0x81;
+constexpr uint8_t DriveEndpointOut = 0x02;
+constexpr uint8_t DriveEndpointIn  = 0x82;
+constexpr uint8_t DriveInterface   = 2;
 constexpr const char* Manufacturer = "M5Stack";
 constexpr const char* Product      = "StopWatch Mic";
 
@@ -52,22 +56,23 @@ constexpr tusb_desc_device_t DeviceDescriptor = {
     .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
     .idVendor           = 0x303A,  // Espressif, with TinyUSB's example product ID for an audio device.
     .idProduct          = 0x4010,
-    .bcdDevice          = 0x0100,
+    .bcdDevice          = 0x0101,
     .iManufacturer      = StringManufacturer,
     .iProduct           = StringProduct,
     .iSerialNumber      = StringSerial,
     .bNumConfigurations = 1,
 };
 
-// USB Audio Class 1: microphone -> USB stream, with no volume or mute control and no output of any kind.
+// First USB Audio Class 1: microphone -> USB stream, with no volume or mute control and no output of any kind.
+// Then the drive with the scripts.
 constexpr int TerminalBytes = TUD_AUDIO10_DESC_INPUT_TERM_LEN + TUD_AUDIO10_DESC_OUTPUT_TERM_LEN;
 constexpr int ConfigBytes   = TUD_CONFIG_DESC_LEN + TUD_AUDIO10_DESC_STD_AC_LEN + TUD_AUDIO10_DESC_CS_AC_LEN(1) +
                             TerminalBytes + 2 * TUD_AUDIO10_DESC_STD_AS_LEN + TUD_AUDIO10_DESC_CS_AS_INT_LEN +
                             TUD_AUDIO10_DESC_TYPE_I_FORMAT_LEN(1) + TUD_AUDIO10_DESC_STD_AS_ISO_EP_LEN +
-                            TUD_AUDIO10_DESC_CS_AS_ISO_EP_LEN;
+                            TUD_AUDIO10_DESC_CS_AS_ISO_EP_LEN + TUD_MSC_DESC_LEN;
 
 constexpr uint8_t ConfigDescriptor[] = {
-    TUD_CONFIG_DESCRIPTOR(1, 2, 0, ConfigBytes, 0, 500),
+    TUD_CONFIG_DESCRIPTOR(1, 3, 0, ConfigBytes, 0, 500),
     TUD_AUDIO10_DESC_STD_AC(0, 0, StringProduct),
     TUD_AUDIO10_DESC_CS_AC(0x0100, TerminalBytes, 1),
     TUD_AUDIO10_DESC_INPUT_TERM(1, AUDIO_TERM_TYPE_IN_GENERIC_MIC, 0, 1, AUDIO10_CHANNEL_CONFIG_NON_PREDEFINED, 0, 0),
@@ -79,6 +84,7 @@ constexpr uint8_t ConfigDescriptor[] = {
     TUD_AUDIO10_DESC_STD_AS_ISO_EP(EndpointIn, TUSB_XFER_ISOCHRONOUS | TUSB_ISO_EP_ATT_ASYNCHRONOUS,
                                    USB_MIC_PACKET_BYTES, 1, 0),
     TUD_AUDIO10_DESC_CS_AS_ISO_EP(0, AUDIO10_CS_AS_ISO_DATA_EP_LOCK_DELAY_UNIT_UNDEFINED, 0),
+    TUD_MSC_DESCRIPTOR(DriveInterface, 0, DriveEndpointOut, DriveEndpointIn, 64),
 };
 static_assert(sizeof(ConfigDescriptor) == ConfigBytes);
 
@@ -208,6 +214,7 @@ bool UsbMic::Session::start()
 {
     stream_open      = false;
     stream_restarted = false;
+    insertScriptDrive();
 
     _codec_started = GetHAL().startMicStream(USB_MIC_SAMPLE_RATE);
     if (!_codec_started) return false;

@@ -5,7 +5,7 @@
  */
 #pragma once
 
-// TinyUSB build options: one full-speed audio function with one microphone and nothing else.
+// TinyUSB build options: full speed, one microphone and one small read-only drive.
 #ifndef CFG_TUSB_MCU
 #error CFG_TUSB_MCU is set by the tinyusb component
 #endif
@@ -18,8 +18,10 @@
 
 #define CFG_TUD_AUDIO 1
 #define CFG_TUD_CDC   0
-#define CFG_TUD_MSC   0
+#define CFG_TUD_MSC   1
 #define CFG_TUD_HID   0
+
+#define CFG_TUD_MSC_EP_BUFSIZE 512
 
 // 48 kHz, mono, 16 bits: 48 samples per 1 ms frame, and one more when the audio clock runs fast.
 #define USB_MIC_SAMPLE_RATE  48000

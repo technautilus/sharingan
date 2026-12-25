@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 // Runs on the computer:
-//   c++ -std=c++20 -O1 -Wall -Wextra -fsanitize=address,undefined -Icomponents/mooncake-ui/include
-//       tests/talk_stage_test.cpp main/apps/app_talk/view/stage/*.cpp components/mooncake-ui/src/core/animator.cc
+//   c++ -std=c++20 -O1 -Wall -Wextra -fsanitize=address,undefined -Icomponents/mooncake-ui/include \
+//       tests/talk_stage_test.cpp main/apps/app_talk/view/stage/*.cpp components/mooncake-ui/src/core/animator.cc \
 //       -o /tmp/talk_stage_test && /tmp/talk_stage_test
 #include "../main/apps/app_talk/view/stage/stage.h"
 #include <algorithm>
