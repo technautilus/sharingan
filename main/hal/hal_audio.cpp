@@ -82,8 +82,8 @@ public:
 
     bool setSampleRate(int rate)
     {
-        // Reopening the codec would cut off a sound that is still playing.
-        for (int i = 0; i < 100; ++i) {
+        // Reopening the codec would cut off a sound that is still playing. The longest, at startup, takes 1.8 s.
+        for (int i = 0; i < 250; ++i) {
             {
                 std::lock_guard<std::mutex> lock(_mutex);
                 if (!_is_playing) {
