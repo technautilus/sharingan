@@ -1,0 +1,275 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#include "scenario.h"
+#include <algorithm>
+#include <cmath>
+
+using talk::Mode;
+
+namespace preview {
+namespace {
+
+constexpr int OwnerBrightness   = 60;
+constexpr uint32_t MicOpensMs   = 85;  // The cue vibration comes first.
+constexpr uint32_t TailMs       = 200;
+constexpr uint32_t AlarmMs      = 1000;
+constexpr uint32_t HourMs       = 60 * 60 * 1000;
+constexpr uint32_t SparseStep60 = 3;  // 3/60 s = 50 ms.
+
+bool is_open(Mode mode)
+{
+    return mode == Mode::Talking || mode == Mode::HandsFree || mode == Mode::Tail;
+}
+
+// Between -1 and 1, different on every frame, the same in every run.
+float noise(uint32_t ms)
+{
+    uint32_t x = ms * 0x9E3779B1u;
+    x ^= x >> 15;
+    x *= 0x85EBCA77u;
+    x ^= x >> 13;
+    return (x & 0xFFFF) / 32767.5f - 1.0f;
+}
+
+// Syllables of about 200 ms with pauses between the words. The meter reads new peaks on every frame, so it is rough.
+float speech(uint32_t ms)
+{
+    const float t        = ms / 1000.0f;
+    const float syllable = std::fabs(std::sin(t * 15.7f + std::sin(t * 3.1f)));
+    const float word     = std::clamp(0.7f + 1.6f * std::sin(t * 4.3f + 0.6f * std::sin(t * 1.7f)), 0.0f, 1.0f);
+    return std::clamp(0.08f + word * (0.25f + 0.55f * syllable) + 0.06f * noise(ms), 0.0f, 1.0f);
+}
+
+float level(Voice voice, uint32_t ms)
+{
+    switch (voice) {
+        case Voice::Silence:
+            return 0.0f;
+        case Voice::Soft:
+            return 0.25f + 0.04f * noise(ms);
+        case Voice::Loud:
+            return 0.93f + 0.07f * noise(ms);
+        case Voice::Speech:
+            return speech(ms);
+        case Voice::Meeting:  // Somebody speaks for a third of the time; the room is never quite silent.
+            return ms % 60000 < 20000 ? speech(ms) : 0.04f + 0.03f * noise(ms);
+    }
+    return 0.0f;
+}
+
+std::vector<Scenario> make_scenarios()
+{
+    constexpr auto Starting     = Mode::Starting;
+    constexpr auto Failed       = Mode::Failed;
+    constexpr auto NotConnected = Mode::NotConnected;
+    constexpr auto Ready        = Mode::Ready;
+    constexpr auto Talking      = Mode::Talking;
+    constexpr auto HandsFree    = Mode::HandsFree;
+    constexpr auto Tail         = Mode::Tail;
+    constexpr auto LetGo        = Mode::LetGo;
+
+    std::vector<Scenario> all;
+    const auto add = [&all](const char* name, std::vector<Step> steps, uint32_t end, Voice voice = Voice::Speech) {
+        all.push_back({name, std::move(steps), end, voice});
+    };
+
+    // Every state on its own.
+    add("starting", {{0, Starting, false}}, 3000);
+    add("not-connected", {{0, NotConnected, false}}, 3000);
+    add("ready-no-app", {{0, Ready, false}}, 3000);
+    add("ready", {{0, Ready}}, 4000);
+    add("ready-blocked", {{0, Ready, false, true}}, 3000);
+    add("talking-silence", {{0, Talking}}, 3000, Voice::Silence);
+    add("talking-soft", {{0, Talking}}, 3000, Voice::Soft);
+    add("talking-loud", {{0, Talking}}, 3000, Voice::Loud);
+    add("talking-speech", {{0, Talking}}, 5000);
+    add("hands-free-silence", {{0, HandsFree}}, 3000, Voice::Silence);
+    add("hands-free-speech", {{0, HandsFree}}, 5000);
+    add("tail", {{0, Tail}}, 2000);
+    add("let-go", {{0, LetGo}}, 3000);
+    add("failed", {{0, Failed, false}}, 3000);
+
+    // Changes that the app can make.
+    add("open-to-ready", {{0, Starting, false}, {800, Ready, false}, {1500, Ready}}, 3500);
+    add("open-to-not-connected", {{0, Starting, false}, {1500, NotConnected, false}}, 3500);
+    add("plug-and-unplug", {{0, NotConnected, false}, {800, Ready, false}, {2300, NotConnected, false}}, 4300);
+    add("app-starts-and-stops", {{0, Ready, false}, {800, Ready}, {2300, Ready, false}}, 4300);
+    add("hold", {{0, Ready}, {800, Talking}, {3300, Tail}, {3500, Ready}}, 5500);
+    add("hold-silence", {{0, Ready}, {800, Talking}, {1800, Tail}, {2000, Ready}}, 4000, Voice::Silence);
+    for (const uint32_t press : {17, 50, 150, 390}) {
+        all.push_back({"tap-" + std::to_string(press),
+                       {{0, Ready}, {800, Talking}, {800 + press, HandsFree}, {3300, Tail}, {3500, Ready}},
+                       5500});
+    }
+    add("tap-silence", {{0, Ready}, {800, Talking}, {950, HandsFree}, {1800, Tail}, {2000, Ready}}, 4000,
+        Voice::Silence);
+    add("hands-free-app-stops", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, Ready, false}}, 4300);
+    add("hands-free-unplugged", {{0, Ready}, {600, Talking}, {750, HandsFree}, {2300, NotConnected, false}}, 4300);
+    add("talking-app-stops", {{0, Ready}, {600, Talking}, {2300, Ready, false}}, 4300);
+    add("talking-unplugged", {{0, Ready}, {600, Talking}, {2300, NotConnected, false}}, 4300);
+    add("tail-app-stops", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Ready, false}}, 3700);
+    add("tail-unplugged", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, NotConnected, false}}, 3700);
+    // The watch waits for 3 minutes before it lets go.
+    add("stuck-button", {{0, Ready}, {600, Talking}, {2600, LetGo}, {4600, Ready}}, 6600);
+    add("let-go-unplugged",
+        {{0, Ready}, {600, Talking}, {1600, LetGo}, {2600, NotConnected, false}, {3600, LetGo}, {4600, Ready}}, 6600);
+    add("blocked", {{0, Ready, false}, {800, Ready, false, true}, {2800, Ready, false}}, 4800);
+    add("blocked-app-starts", {{0, Ready, false}, {800, Ready, false, true}, {1600, Ready}}, 3600);
+    add("blocked-unplugged", {{0, Ready, false}, {800, Ready, false, true}, {1600, NotConnected, false}}, 3600);
+    add("battery",
+        {{.at = 0, .mode = Ready, .battery = 100},
+         {.at = 1000, .mode = Ready, .battery = 99},
+         {.at = 2000, .mode = Ready, .battery = 20},
+         {.at = 3000, .mode = Ready, .battery = 9},
+         {.at = 4000, .mode = Ready, .battery = 0}},
+        6000);
+    add("alarm-while-talking", {{0, Ready}, {600, Talking}, {.at = 2600, .mode = Ready, .alarm = true}}, 5600);
+
+    // Interruptions.
+    add("press-in-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1700, Talking}, {2700, Tail}, {2900, Ready}},
+        4900);
+    add("press-in-tail-of-hands-free",
+        {{0, Ready}, {600, Talking}, {750, HandsFree}, {1800, Tail}, {1880, Talking}, {2030, HandsFree}}, 4300);
+    for (const uint32_t half : {50, 90}) {
+        // Down, up, down, up: the second press ends it, and the third comes before the tail is over.
+        Scenario mash{"mash-" + std::to_string(half), {{0, Ready}}, 0, Voice::Silence};
+        uint32_t at = 600;
+        for (int i = 0; i < 8; ++i, at += 4 * half) {
+            mash.steps.push_back({at, Talking});
+            mash.steps.push_back({at + half, HandsFree});
+            mash.steps.push_back({at + 2 * half, Tail});
+        }
+        mash.steps.push_back({at + TailMs - 2 * half, Ready});
+        mash.end = at + 2200;
+        all.push_back(mash);
+    }
+    {
+        Scenario flap{"plug-flapping", {{0, NotConnected, false}}, 0};
+        uint32_t at = 600;
+        for (int i = 0; i < 12; ++i, at += 130) {
+            flap.steps.push_back({at, Ready, false});
+            flap.steps.push_back({at + 70, NotConnected, false});
+        }
+        flap.steps.push_back({at, Ready, false});
+        flap.end = at + 2000;
+        all.push_back(flap);
+    }
+    add("open-flapping",
+        {{0, Starting, false},
+         {100, Ready, false},
+         {180, Starting, false},
+         {260, Ready, false},
+         {320, Ready},
+         {400, Starting, false},
+         {1500, NotConnected, false}},
+        3500);
+
+    // Leaving closes the microphone at once, so it goes through Ready.
+    add("leave-ready", {{0, Ready}, {1000, Ready, true, false, true}}, 2200);
+    add("leave-not-connected", {{0, NotConnected, false}, {1000, NotConnected, false, false, true}}, 2200);
+    add("leave-failed", {{0, Failed, false}, {1000, Failed, false, false, true}}, 2200);
+    add("leave-while-opening", {{0, Starting, false}, {120, Starting, false, false, true}}, 1320);
+    add("leave-on-first-frames", {{0, Ready}, {17, Ready, true, false, true}}, 1220);
+    add("leave-talking", {{0, Ready}, {600, Talking}, {1600, Ready, true, false, true}}, 2800, Voice::Silence);
+    add("leave-hands-free", {{0, Ready}, {600, Talking}, {750, HandsFree}, {1600, Ready, true, false, true}}, 2800);
+    add("leave-tail", {{0, Ready}, {600, Talking}, {1600, Tail}, {1650, Ready, true, false, true}}, 2850);
+    add("leave-let-go", {{0, Ready}, {600, Talking}, {1600, LetGo}, {2600, LetGo, true, false, true}}, 3800);
+    add("leave-blocked", {{0, Ready, false}, {600, Ready, false, true}, {1100, Ready, false, true, true}}, 2300);
+    add("leave-and-unplug", {{0, Ready}, {1000, Ready, true, false, true}, {1080, NotConnected, false, false, true}},
+        2280);
+
+    // Hours. The press at the end shows that the screen wakes up well.
+    const auto add_long = [&all](const char* name, std::vector<Step> steps, uint32_t minutes, Voice voice) {
+        const uint32_t length = minutes * (HourMs / 60);
+        for (auto& step : steps) {
+            if (step.at > 0) step.at += length;
+        }
+        all.push_back({name, steps, length + 2500, voice, 5000, length - 1000});
+    };
+    add_long("hour-ready", {{0, Ready}, {100, Talking}, {600, Tail}, {800, Ready}}, 60, Voice::Speech);
+    add_long("hour-hands-free", {{0, HandsFree}, {100, Tail}, {300, Ready}}, 60, Voice::Meeting);
+    add_long("minutes-not-connected", {{0, NotConnected, false}, {100, Ready, false}, {900, Ready}}, 10, Voice::Speech);
+    return all;
+}
+
+}  // namespace
+
+const std::vector<Scenario>& scenarios()
+{
+    static const std::vector<Scenario> all = make_scenarios();
+    return all;
+}
+
+bool Script::next(bool smooth)
+{
+    const uint32_t last = _state.now;
+    _step_begins        = !_started;
+    _at_60fps           = true;
+    if (_started) {
+        const bool sparse = last >= _scenario.sparse_from && last < _scenario.sparse_until && !smooth;
+        _sixtieths += sparse ? SparseStep60 : 1;
+        _at_60fps = !sparse;
+    }
+    _started            = true;
+    uint32_t now        = _sixtieths * 1000 / 60;
+    const bool was_open = is_open(step().mode);
+    while (_index + 1 < _scenario.steps.size() && _scenario.steps[_index + 1].at <= now) {
+        ++_index;
+        _step_begins = true;
+    }
+    if (_step_begins) {
+        if (step().alarm) {
+            _skipped_ms += AlarmMs;
+            _at_60fps = false;
+        }
+        _step_time = now + _skipped_ms;
+        if (!was_open) _open_time = _step_time;
+    }
+    if (now >= _scenario.end) return false;
+    now += _skipped_ms;
+
+    const Mode mode  = step().mode;
+    const bool heard = is_open(mode) && now - _open_time >= MicOpensMs;
+    const bool held  = mode == Mode::Talking || mode == Mode::LetGo;
+    _state           = {
+                  .mode       = mode,
+                  .leaving    = step().leaving,
+                  .connected  = mode != Mode::Starting && mode != Mode::NotConnected && mode != Mode::Failed,
+                  .listening  = step().listening,
+                  .blocked    = step().blocked,
+                  .level      = heard ? level(_scenario.voice, now) : 0.0f,
+                  .battery    = step().battery,
+                  .brightness = OwnerBrightness,
+                  .now        = now,
+                  .idleMs     = held ? 0 : now - _step_time,
+    };
+    return true;
+}
+
+const char* mode_name(Mode mode)
+{
+    switch (mode) {
+        case Mode::Starting:
+            return "Starting";
+        case Mode::Failed:
+            return "Failed";
+        case Mode::NotConnected:
+            return "NotConnected";
+        case Mode::Ready:
+            return "Ready";
+        case Mode::Talking:
+            return "Talking";
+        case Mode::HandsFree:
+            return "HandsFree";
+        case Mode::Tail:
+            return "Tail";
+        case Mode::LetGo:
+            return "LetGo";
+    }
+    return "?";
+}
+
+}  // namespace preview
