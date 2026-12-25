@@ -10,10 +10,6 @@
 
 namespace usb {
 
-// Call first at startup. If the watch restarted while the port was a microphone, the chip still has the serial
-// port switched off, and the watch could not be flashed over USB.
-void restoreSerialPort();
-
 /**
  * @brief Turns the USB port from the built-in serial port into a microphone named "StopWatch Mic", and back.
  *

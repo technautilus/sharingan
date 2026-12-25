@@ -1,6 +1,6 @@
-# M5StopWatch with Talk
+# M5StopWatch with Talk and Monitor
 
-Talk turns the M5Stack StopWatch (C152) into a push-to-talk USB microphone. The firmware is based on the official [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0. It holds only the launcher, **Talk** and **Settings**. The upstream README follows below.
+Talk turns the M5Stack StopWatch (C152) into a push-to-talk USB microphone. The firmware is based on the official [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0. **Monitor** shows the load and temperature of the Mac. The firmware holds only the launcher, these two and **Settings**. The upstream README follows below.
 
 The local branch `full-firmware` still has all the official apps and the game Sweep. Their saved data stays on the watch, but no alarm rings: nothing in this firmware reads the saved alarms.
 
@@ -30,9 +30,24 @@ Audio only passes through short memory buffers and is never saved. The usual but
 
 While Talk is open, the USB port is a microphone, so logs and flashing over USB are not available. Leaving Talk, or restarting the watch, brings the serial port back. If it does not come back, hold the power button for about 2 seconds until the green LED lights to enter download mode.
 
-The code is in `main/apps/app_talk/`: `usb/` holds the USB device (TinyUSB, USB Audio Class 1, 48 kHz mono 16-bit, and the read-only drive), `scripts/` the files on that drive, `model/` the buttons, touch and talk logic without any hardware, `audio/` the start and end sounds, and `view/` the screen. The sounds are calculated, not recorded: `audio/cue_sound.h` holds three pairs, and `Chosen` selects one. `tools/talk_cues/render_cues.cpp` writes them as WAV files on the computer. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
+The code is in `main/apps/app_talk/`: `usb/` holds the microphone (USB Audio Class 1, 48 kHz mono 16-bit), `scripts/` its files on the drive, `model/` the buttons, touch and talk logic without any hardware, `audio/` the start and end sounds, and `view/` the screen. The sounds are calculated, not recorded: `audio/cue_sound.h` holds three pairs, and `Chosen` selects one. `tools/talk_cues/render_cues.cpp` writes them as WAV files on the computer. The tests `tests/talk_*_test.cpp` run on the computer; the command is at the top of each. `tools/talk_preview` draws every state and transition of the screen on the computer with the watch's own code and checks them; the commands are at the top of its `CMakeLists.txt`.
 
 The screen is `view/state.h` (what it may show), `view/theme.h` (colours, motion, layout), `view/press_gather.h` (the answer to a press) and three parts: `visual/` (the rings of dots), `status/` (icon and text) and `stage/` (opening, leaving, brightness). While USB is connected the screen stays on and only dims after a minute. On battery it dims after 20 seconds and turns off after 2 minutes; a press or touch wakes it. Talk draws straight to the panel (`main/hal/direct_display.h`), one frame for each refresh, about 59 per second. The launcher and Settings draw as before.
+
+## Monitor
+
+Monitor shows the Mac at the other end of the cable, once a second: the blue ring is the CPU, the orange one the GPU, and between them stand the temperature of the processor, the power of the whole Mac and the memory in use. It needs a Mac with Apple silicon. **It has not been tried on the watch yet.**
+
+1. Connect the watch to the Mac and open **Monitor** from the launcher. If macOS asks whether to allow the accessory, choose **Allow**.
+2. Open the small **STOPWATCH** drive and double-click **Start Monitor - Mac**. A Terminal window says that it runs, and can be closed.
+
+A Mac tells a USB device nothing about itself, so a small program has to run there. It runs in the background until you log out, needs no administrator, leaves no file behind and does nothing while the watch is away. After the next login, double-click it again. To stop it earlier, double-click it and type `s`.
+
+Hold both buttons to leave. Monitor and Talk cannot be open together, and while Monitor is open, logs and flashing over USB are not available. It is no microphone, so the Mac keeps its own. The screen dims after a minute, and turns off after two while the Mac sleeps or the cable is out.
+
+The temperature is the average of all sensors in the processor cores; single spots are up to 20 degrees hotter. Apple documents neither these sensors nor the power, so a new macOS or another chip may hide them. What cannot be read shows "-" or is left out.
+
+The code is in `main/apps/app_monitor/`: `mac/` holds the program for the Mac, `usb/` the serial port, `model/` the format of the data, and `view/` the screen. The build compiles the program and packs it with its start script into the one file on the drive; that needs a Mac with the Xcode command line tools. `main/apps/common/usb/` takes the USB port from the serial port and gives it back, for Talk and Monitor alike. The test is `tests/monitor_stats_test.cpp`, and `tools/monitor_preview` draws the screen on the computer. `docs/mac-monitor-research.md` (in Chinese) compares the ways to do this.
 
 ## Set up, build and flash this version
 

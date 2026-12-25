@@ -7,6 +7,8 @@ file(GLOB_RECURSE MY_SRCS
     "hal/*.cc"
     "hal/*.cpp"
 )
+# This program runs on the Mac: see tools/asset_baker/assets.cmake.
+list(FILTER MY_SRCS EXCLUDE REGEX "/apps/app_monitor/mac/")
 
 set(MY_INCS
     "."
@@ -41,9 +43,9 @@ set(STOPWATCH_LAUNCHER_STRIP_ROWS 16 CACHE STRING "Launcher RGB565 strip height"
 set_source_files_properties("apps/app_launcher/view/view.cpp" PROPERTIES
     COMPILE_DEFINITIONS "STOPWATCH_LAUNCHER_STRIP_ROWS=${STOPWATCH_LAUNCHER_STRIP_ROWS}")
 
-# TinyUSB is configured by its application: here the Talk microphone.
+# TinyUSB is configured by its application: here for Talk and Monitor.
 idf_component_get_property(tinyusb_lib espressif__tinyusb COMPONENT_LIB)
-target_include_directories(${tinyusb_lib} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/apps/app_talk/usb")
+target_include_directories(${tinyusb_lib} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/apps/common/usb")
 
 target_compile_options(${COMPONENT_LIB} PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++20>
