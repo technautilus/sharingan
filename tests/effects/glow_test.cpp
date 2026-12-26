@@ -195,6 +195,41 @@ void follows()
     assert(half > 0.35 * open && half < 0.6 * open && halo(feel::UpperRest, 0.0f) == 0.0);
 }
 
+// From a lid outwards a column has light in every row, as far as its light goes: no piece of rows forgets a column.
+// Also not while the lids shut, when the edge of a lid waves and its light lies in more than two runs of columns.
+// (Where the light runs out, the pattern of thresholds leaves single rows black: two in a row are a hole.)
+void gapless()
+{
+    PosedEye eye(eye_named("宇智波鼬"));
+    Picture picture;
+    long columns = 0;
+    for (int step = 0; step <= 100; ++step) {
+        for (const float lower : {0.0f, feel::LowerRest, 0.8f, 1.0f}) {
+            for (const float glare : {0.0f, 1.0f}) {
+                eye.draw({.upper = step / 100.0f, .lower = lower, .glare = glare, .white = 1.0f, .glow = 1.0f}, picture);
+                for (int x = 0; x < ScreenSize; ++x) {
+                    const Lids::Edges edges = eye.lids->at(x);
+                    // Beyond a corner the lids have met, and the light goes on around the point where they did.
+                    const bool open = edges.lower > edges.upper;
+                    const int point = (edges.upper + edges.lower) / 2;
+                    for (const int outwards : {-1, 1}) {
+                        int dark = 0, lit = 0;
+                        const int from = (!open ? point : outwards < 0 ? edges.upper : edges.lower) / Lids::Sub;
+                        for (int y = from + 2 * outwards; y >= 0 && y < ScreenSize; y += outwards) {
+                            const bool light = picture[y * ScreenSize + x] != 0;
+                            assert(!light || dark < 2);
+                            dark = light ? 0 : dark + 1, lit += light;
+                        }
+                        columns += lit > 0;
+                    }
+                }
+            }
+        }
+    }
+    std::printf("the halo has no hole in %ld columns of light\n", columns);
+    assert(columns > 100000);
+}
+
 // A white that glows keeps its tint while the light comes and goes: no tone of it is more red or more blue than the
 // white itself. Measured where the white is clear: not in the shade of the lid, and not at an edge.
 void tint()
@@ -266,6 +301,7 @@ int main()
     way();
     picture();
     follows();
+    gapless();
     tint();
     glare();
     std::puts("ok");

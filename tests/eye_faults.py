@@ -77,6 +77,8 @@ FAULTS = {
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
     "the halo is as bright over a narrow eye": (HALO, "const int narrow = Full - Full * light / 255;", "const int narrow = 0;"),
     "the halo stays where the lids were": (HALO, "if (&lids == _lids && lids.made() == _made) return;", "if (&lids == _lids) return;"),
+    "a flank of the halo ends in the column where it began": (HALO, "(in[1].to > 0 ? in[1] : in[0]).to = int16_t(x);", ""),
+    "the second flank of the halo begins anew after every gap": (HALO, "            if (run.to == 0) run.from = int16_t(x);\n", "            run.from = int16_t(x);\n"),
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
     "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
     "it glows by itself all the time": (LIFE, "dice < 68 && _since_ember >= feel::EmberEvery", "dice < 68"),
