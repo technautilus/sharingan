@@ -9,6 +9,7 @@
 #include "eye_figure.h"
 #include "eye_raster.h"
 #include "fast_memory.h"
+#include "halo.h"
 #include "iris.h"
 #include "lids.h"
 #include <cstdint>
@@ -48,9 +49,14 @@ public:
     }
     void leave();
 
-    // All that makes a picture of a pose of the life: how the ball stands, the lids before it, and the light around
-    // the iris. Without the lids only the flat round pattern is drawn.
-    static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris);
+    // All that makes a picture of a pose of the life: how the ball stands, the lids before it, the light around the
+    // iris, and the halo around the lids of an eye that glows. Without the lids only the flat round pattern is drawn.
+    static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo);
+    // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
+    static float glareLight(const Life::Pose& pose)
+    {
+        return 1.0f + feel::GlareLight * pose.glare * (1.0f - pose.glow);
+    }
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
     // may run at the same time, and finish().
@@ -131,12 +137,13 @@ private:
     bool _fast    = false;
     float _light  = 0.0f;
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
-    float _glow   = 0.0f;  // and by which the iris lights up.
+    float _flare  = 0.0f;  // and by which the iris lights up.
     float _breath = 0.0f;  // 0..1, once around for each breath.
     float _shaken = 0.0f;
     Life _life;
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
+    const Fast<Halo> _halo = make_fast<Halo>();
 
     std::array<PartTimes, Halves> _times{};
 

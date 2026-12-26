@@ -49,6 +49,19 @@ public:
     {
         return {_columns[column].upper, _columns[column].lower, _columns[column].shade};
     }
+    // How much of a step along a column is a step across the edge of each lid there, 0..Sub: less where it is steep.
+    struct Across {
+        int upper, lower;
+    };
+    Across across(int column) const
+    {
+        return {_columns[column].up, _columns[column].down};
+    }
+    // Another number each time the lids have changed: what is made from them need not be made anew while it stays.
+    uint32_t made() const
+    {
+        return _made;
+    }
     // Wide open: the lids stand clear of the round iris that rests in the middle, and so does the shadow.
     bool wide() const
     {
@@ -125,6 +138,7 @@ private:
     std::array<int16_t, ScreenSize> _row_from, _row_to;
     std::array<Band, ScreenSize / BandRows + 1> _bands;
     Pose _pose{-1.0f, 0.0f, 0.0f, 0.0f};  // No pose yet.
+    uint32_t _made = 0;
     int _from  = 0;  // Columns with light.
     int _to    = 0;
     int _first = 0;  // Only the rows between these may have light.

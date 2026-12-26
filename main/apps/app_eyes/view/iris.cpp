@@ -5,6 +5,7 @@
  */
 #include "iris.h"
 #include "fast_math.h"
+#include "panel.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -46,30 +47,18 @@ Rgb round(const Light& light, float part)
     return {uint8_t(light.r * part + 0.5f), uint8_t(light.g * part + 0.5f), uint8_t(light.b * part + 0.5f)};
 }
 
-// The threshold is 0..3. Values are 0..65535.
-inline uint16_t pack(uint32_t r, uint32_t g, uint32_t b, uint32_t threshold)
-{
-    r = std::min<uint32_t>((r + threshold * 512 + 256) >> 11, 31);
-    g = std::min<uint32_t>((g + threshold * 256 + 128) >> 10, 63);
-    b = std::min<uint32_t>((b + threshold * 512 + 256) >> 11, 31);
-    return __builtin_bswap16(uint16_t(r << 11 | g << 5 | b));
-}
-
-// The nearest colour of the panel, the same for every pixel: an even tone has no pattern of thresholds in it.
-inline uint16_t pack(uint32_t r, uint32_t g, uint32_t b)
-{
-    r = std::min<uint32_t>((r + 1024) >> 11, 31);
-    g = std::min<uint32_t>((g + 512) >> 10, 63);
-    b = std::min<uint32_t>((b + 1024) >> 11, 31);
-    return __builtin_bswap16(uint16_t(r << 11 | g << 5 | b));
-}
-
-constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
-
 Rgb mixed(const Rgb& from, const Rgb& to, int part)
 {
     return Rgb{uint8_t(from.r + ((int(to.r) - from.r) * part >> 8)), uint8_t(from.g + ((int(to.g) - from.g) * part >> 8)),
                uint8_t(from.b + ((int(to.b) - from.b) * part >> 8))};
+}
+
+// A colour that glows: so much of the way to a white as light as its strongest part, 0..256. Black stays black.
+Rgb heated(const Rgb& colour, int part)
+{
+    const int most = std::max({colour.r, colour.g, colour.b});
+    return Rgb{uint8_t(colour.r + ((most - colour.r) * part >> 8)), uint8_t(colour.g + ((most - colour.g) * part >> 8)),
+               uint8_t(colour.b + ((most - colour.b) * part >> 8))};
 }
 
 // How much light the rings of an eye leave at a distance, and its pupil. Onward, the rings go on beyond the last one,
@@ -294,10 +283,14 @@ void Iris::update(int half)
     constexpr int SquareFactor = int(feel::Size * feel::Size * (1 << Finer) + 0.5f);
     static_assert(int64_t(Steps) * Steps * SquareFactor < INT32_MAX);
     const int swell = _swell;
+    // The glow is hottest where the iris is brightest, and leaves the pupil and the rim as they are.
+    constexpr int HotStep = int(MiddleAt * Steps), HotSteps = Steps - HotStep;
+    const int heat        = _heat;
+    const float lit       = _light * _shine;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
-            light = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            light = uint32_t(256.0f * lit * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
         }
         gain = light;
         if (s >= RimStep) {
@@ -316,6 +309,10 @@ void Iris::update(int half)
         if (near_end > near.at || far_end > far.at) {
             Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
             if (lifted && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
+            if (heat > 0 && std::abs(s - HotStep) < HotSteps) {
+                const int off = (s - HotStep) * 256 / HotSteps, hot = 65536 - off * off;
+                colour        = heated(colour, heat * (hot >> 8) * (hot >> 8) >> 16);
+            }
             write(near, near_end, colour);
             write(far, far_end, colour);
         }
@@ -326,8 +323,11 @@ void Iris::update(int half)
     // Beyond the rim. A white is one even tone from its edge at the iris on, and does not breathe with the iris: so
     // it stays as it is until its light changes. Rings that go on from the iris must breathe with it; where the
     // tables end, their colour goes on without them.
-    const float amount = _light * (whole * (1.0f / 256.0f));
-    const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of} : Beyond{};
+    const float amount = _light * (_ringed ? _shine : _pale) * (whole * (1.0f / 256.0f));
+    // A white that glows comes and goes through tones between the colours of the panel. With the nearest colour for
+    // each, its tint would change from one tone to the next: so then it has the pattern of thresholds, too.
+    const bool glowing = !_ringed && _pale != 1.0f;
+    const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of, glowing} : Beyond{};
     const bool same    = !_ringed && now == _written[half];
     if (!outer && whole == 0 && !same) {
         // The night comes back at once, also in a hurry: the round pattern alone is drawn with these tables, and
@@ -341,7 +341,7 @@ void Iris::update(int half)
     if (outer && whole > 0 && !same) {
         static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
         uint32_t piece = uint32_t(256.0f * amount);
-        even           = !_ringed;
+        even           = !_ringed && !glowing;
         for (int s = Steps; s < AllSteps; ++s) {
             const int i = s - Steps;
             if (_ringed && i % LightEach == 0) {

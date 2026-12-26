@@ -14,15 +14,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/iris", "view/lids"]
+SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/iris", "view/lids"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_life_test", "eye_style_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
-                 "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
+                 "effects/glow_test", "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test",
+                 "eye_spin_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
+GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -63,6 +65,22 @@ FAULTS = {
     "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
     "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
+    "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
+    "the glow never goes out": (GLOW, "if (_to != 0.0f && _time > _hold) _to = 0.0f, _pace = _fade;", ""),
+    "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
+    "the halo is as bright as the eye": (FEEL, "HaloLight   = 0.42f", "HaloLight   = 1.00f"),
+    "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
+    "the halo is as bright over a narrow eye": (HALO, "const int narrow = Full - Full * light / 255;", "const int narrow = 0;"),
+    "the halo stays where the lids were": (HALO, "if (&lids == _lids && lids.made() == _made) return;", "if (&lids == _lids) return;"),
+    "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
+    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
+    "it glows by itself all the time": (LIFE, "dice < 68 && _since_ember >= feel::EmberEvery", "dice < 68"),
+    "the iris of an eye that glows is no lighter": (IRIS, "const float lit       = _light * _shine;", "const float lit       = _light;"),
+    "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
+    "a white that glows changes its tint": (IRIS, "even           = !_ringed && !glowing;", "even           = !_ringed;"),
+    "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
+    "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
+    "the last eyes are seen twice": (AFTERIMAGE, " && eye.level != Level::Rinnegan", ""),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved;", " || !_kept;"),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, feel::UpperRest);", "way(pose.upper + 0.2f, feel::UpperRest);"),

@@ -37,10 +37,11 @@ public:
     {
         return "afterimage";
     }
-    // Shapes can be told apart when they are seen twice. Rings alone can not.
+    // Shapes can be told apart when they are seen twice. Rings can not, and in the last eyes, which are rings from
+    // corner to corner, the shapes are too small a part of the picture.
     bool fits(const EyeDesign& eye) const override
     {
-        return !eye.contours.empty();
+        return !eye.contours.empty() && eye.level != Level::Rinnegan;
     }
     Times plan(const Cue& cue, Dice& dice) override
     {

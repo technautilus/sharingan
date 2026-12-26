@@ -37,7 +37,10 @@ In `view/`:
 | `eye_raster` | Fills the shapes, pixel by pixel. |
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
+| `halo` | The light around an eye that glows: the only light outside the lids. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
+| `panel.h` | A colour as the panel gets it, and the pattern of thresholds that hides how few colours it has. |
+| `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
 
 A picture is made in four steps. `EyeScreen::update()` moves everything on by the time of one refresh and asks the life for its pose. `prepare()` runs once on each core and makes the colours and the outlines. `finish()` ends that. Then `draw()` fills the 30 strips of 16 rows from the top, each strip half on one core and half on the other, and the app sends every strip just behind the line that the panel is reading.
 
@@ -54,7 +57,7 @@ The patterns of the eyes, the way one eye turns into the next, and the character
 
 ## Effects of the power
 
-When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
+When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
 
 The work is shared like this:
 
@@ -83,7 +86,10 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 | `turn` | The pattern turns by itself by this angle in this picture. |
 | `split` | The pattern is seen twice, this many radians apart. |
 | `near`, `tight` | The ball comes nearer, and its pattern draws together. |
+| `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and a halo lies around its lids. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these; an effect should have a good reason to touch them. |
+
+The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`Glare…` and `Ember…` in `model/feel.h`).
 
 If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `view/` learns to draw it. That is a change to the foundation: please open an issue first.
 
@@ -113,7 +119,7 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other. Only the eyes with rings do the same every time: the rings are pushed out, and what can turn turns with that.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
 
 ## The shape of the eye
 
@@ -129,7 +135,7 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview poses out.rgb "三勾玉"       # 22 poses of the lids and the look
+   build/eyes_preview/gaze_preview poses out.rgb "三勾玉"       # 25 poses of the lids, the look and the light
    magick -size 466x466 -depth 8 rgb:out.rgb pose-%02d.png
    build/eyes_preview/gaze_preview film out.rgb "三勾玉" 20     # 20 seconds of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif

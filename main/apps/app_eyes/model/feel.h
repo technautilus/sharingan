@@ -50,7 +50,7 @@ struct Change {
     float pace;    // Of the spin, per second.
     float bounce;  // Part of the way that the spin runs past the end. The outlines and colours do not.
     float pull = 0.0f;  // Part by which the shapes draw together at full speed.
-    float glow = 0.0f;  // Part by which the iris lights up then.
+    float flare = 0.0f;  // Part by which the iris lights up then.
 
     // The shapes that stay get their new outlines in this piece of the way.
     Span morph;
@@ -170,7 +170,7 @@ inline constexpr Change Tomoe = {
         .pace    = Pace,
         .bounce  = Bounce,
         .pull    = 0.03f,
-        .glow    = 0.06f,
+        .flare   = 0.06f,
         .morph   = {0.05f, 0.90f},
         .shutter = Shutter,
         .spread  = 0.9f,
@@ -182,7 +182,7 @@ inline constexpr Change Awakening = {
         .pace     = Pace,
         .bounce   = Bounce,
         .pull     = 0.24f,
-        .glow     = 0.35f,
+        .flare    = 0.35f,
         .morph    = {0.12f, 0.70f},
         .shutter  = Shutter,
         .smear    = 50.0f * Degree,
@@ -199,7 +199,7 @@ inline constexpr Change Rings = {
         .pace     = Pace,
         .bounce   = Bounce,
         .pull     = 0.07f,
-        .glow     = 0.14f,
+        .flare    = 0.14f,
         .morph    = {0.18f, 0.68f},
         .shutter  = Shutter,
         .smear    = AllRings,
@@ -215,7 +215,7 @@ inline constexpr Change Eternal = {
         .turn    = 240.0f * Degree,
         .pace    = Pace,
         .bounce  = Bounce,
-        .glow    = 0.18f,
+        .flare   = 0.18f,
         .morph   = {0.10f, 0.94f},  // Of a brother's part that was still on its way.
         .shutter = Shutter,
         .guests  = {0.10f, 0.94f},
@@ -229,7 +229,7 @@ inline constexpr Change Ripples = {
         .pace    = Pace,
         .bounce  = Bounce,
         .pull    = 0.0f,
-        .glow    = 0.5f,
+        .flare   = 0.5f,
         .morph   = 0.9f,
         .shutter = Shutter,
         .swing   = 40.0f * Degree,
@@ -373,5 +373,30 @@ inline constexpr float GlareFrom   = 1.4f;   // hold the glare for so long,
 inline constexpr float GlareTo     = 2.4f;
 inline constexpr float GlareLight  = 0.30f;  // and the iris is this much lighter in it. A blink ends it.
 inline constexpr float AlertTime   = 9.0f;   // So long after a fight the eye stays more awake: wider, and less patient.
+
+// An eye that glows. Its iris is so much lighter, and its colour so much of the way to white where it is brightest;
+// the white of the eye is lighter too.
+inline constexpr float GlowLight   = 0.30f;
+inline constexpr float GlowHeat    = 0.30f;
+inline constexpr float GlowWhite   = 0.16f;
+// The eye glows with its power (effects/glow.h), and by itself: in the glare after a fight, and now and then while it
+// rests on you. Then the light comes and goes slowly, and is never all that the power has.
+inline constexpr float GlareGlow   = 0.60f;  // In the glare it glows so much.
+inline constexpr float GlowIn      = 5.0f;   // The light comes at this pace,
+inline constexpr float GlowOut     = 2.2f;   // and goes at this one: in two seconds.
+inline constexpr float GlowGone    = 0.02f;  // Less than this nobody sees.
+inline constexpr float EmberEvery  = 60.0f;  // By itself not more often than this,
+inline constexpr float EmberFrom   = 0.45f;  // so much,
+inline constexpr float EmberTo     = 0.75f;
+inline constexpr float EmberHeldFrom = 1.4f;  // for so many seconds, with the time in which it comes,
+inline constexpr float EmberHeldTo   = 2.6f;
+inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
+inline constexpr float EmberOutTo    = 2.3f;
+inline constexpr float EmberNarrow = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
+// Its halo (view/halo.h): light in the night around it, brightest at the lids.
+inline constexpr float HaloReach   = 30.0f;  // Pixels from a lid to where it ends,
+inline constexpr float HaloLight   = 0.42f;  // and this part of the tone of the eye where it begins: the lid stays a clean line.
+inline constexpr float HaloOpen    = 28.0f;  // Where the eye is less than so many pixels high it has less of it:
+inline constexpr float HaloBeside  = 14.0f;  // what counts is how high it is within so many pixels to the left and right.
 
 }  // namespace eyes::feel

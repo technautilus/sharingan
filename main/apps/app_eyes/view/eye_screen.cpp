@@ -117,7 +117,7 @@ void EyeScreen::update(float seconds)
     const float own = seconds > 0.0f ? pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
     clock.to(_times[0].figure);
-    put(pose, _lidded, *_lids, _raster, *_iris);
+    put(pose, _lidded, *_lids, _raster, *_iris, *_halo);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -128,7 +128,7 @@ void EyeScreen::update(float seconds)
     const float follow   = std::min(seconds / feel::StrainTime, 1.0f);
     const float pull = _figure->waiting() ? 0.0f : change.pull * strain;
     _pull += (pull - _pull) * follow;
-    _glow += (change.glow * strain - _glow) * follow;
+    _flare += (change.flare * strain - _flare) * follow;
     if (pull == 0.0f && _pull < 0.001f) _pull = 0.0f;
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
@@ -140,10 +140,10 @@ void EyeScreen::update(float seconds)
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _glow) * (1.0f + feel::GlareLight * pose.glare), _breath, hurry);
+    _iris->set(spread, _light * (1.0f + _flare) * glareLight(pose), _breath, hurry);
 }
 
-void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris)
+void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo)
 {
     // Before the first blink the light is in the iris only, and the lids need no more than its columns.
     const bool whole = feel::WholeEye && lidded && pose.white > 0.0f;
@@ -153,7 +153,11 @@ void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& 
     }
     raster.look({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lidded ? &lids : nullptr, whole);
     // The glare makes the iris lighter, not the white.
-    iris.whole(whole ? pose.white / (1.0f + feel::GlareLight * pose.glare) : 0.0f);
+    iris.whole(whole ? pose.white / glareLight(pose) : 0.0f);
+    // The glow is in the iris, in what lies around it, and in the night around the lids: there it has the colour of
+    // the eye at its lids, and is gone with it.
+    iris.glow(lidded ? pose.glow : 0.0f);
+    halo.set(lids, whole ? pose.glow * pose.white : 0.0f, iris.outside());
 }
 
 void EyeScreen::prepare(int half)
@@ -183,10 +187,11 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
     if (_lids->covers(top, rows)) {
         std::memset(first, 0, sizeof(uint16_t) * rows * width);
-        return;
+    } else {
+        _raster.draw(strip, half, *_iris, pixels);
+        _lids->draw(top, rows, left, width, first);
     }
-    _raster.draw(strip, half, *_iris, pixels);
-    _lids->draw(top, rows, left, width, first);
+    _halo->draw(top, rows, left, width, first);
 }
 
 }  // namespace eyes

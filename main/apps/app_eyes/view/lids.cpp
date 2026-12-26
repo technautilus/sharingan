@@ -74,6 +74,7 @@ void Lids::set(const Pose& pose, int from, int to)
     _pose = pose;
     _from = from;
     _to   = to;
+    ++_made;
 
     const Outline& o  = feel::Shape;
     const float glare = std::clamp(pose.glare, 0.0f, 1.0f);

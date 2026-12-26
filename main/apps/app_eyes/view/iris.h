@@ -60,11 +60,25 @@ public:
     }
     // Before that, too: how much of the eye beyond the rim is lit, 0..1.
     void whole(float part);
+    // And how much the eye glows, 0..1. The iris is lighter, and whiter where it is brightest, as if it were hot. A
+    // white around it is lighter too, but less; rings that go on from the iris are as light as those in it.
+    void glow(float part)
+    {
+        part   = std::clamp(part, 0.0f, 1.0f);
+        _heat  = int(256.0f * feel::GlowHeat * part);
+        _shine = 1.0f + feel::GlowLight * part;
+        _pale  = 1.0f + feel::GlowWhite * part;
+    }
     void update(int half);
-    // With a white: beyond the rim and its edge of a pixel all is of this one colour, and needs no look into a table.
+    // With a white: beyond the rim and its edge of a pixel all is of this one tone, and needs no look into a table.
     bool even() const
     {
         return _whole > 0 && !_ringed;
+    }
+    // The colour that the eye has beyond the rim, once whole() has lit it there.
+    Rgb outside() const
+    {
+        return _outside;
     }
     // The colour where the tables end, for the pixels of one row as base() has them: it goes on from there.
     uint16_t beyond(int row, int column) const
@@ -136,10 +150,16 @@ private:
     Rgb _outside{};           // The colour there.
     bool _ringed = false;     // Rings go on there: no white.
     int _whole   = 0;         // 0..256.
+    // The glow: so much whiter where the iris is brightest, 0..256; so many times the light in the iris, and so many
+    // times that of a white around it.
+    int _heat    = 0;
+    float _shine = 1.0f;
+    float _pale  = 1.0f;
     // What each half has written beyond the rim: so much light, of this eye.
     struct Beyond {
         float amount = 0.0f;
         const EyeDesign* of = nullptr;
+        bool glowing = false;
         bool operator==(const Beyond&) const = default;
     };
     std::array<Beyond, Halves> _written{Beyond{-1.0f}, Beyond{-1.0f}};  // Nothing yet.

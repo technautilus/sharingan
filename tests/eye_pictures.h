@@ -91,6 +91,7 @@ struct PosedEye {
     std::unique_ptr<Iris> iris        = std::make_unique<Iris>();
     std::unique_ptr<EyeRaster> raster = std::make_unique<EyeRaster>();
     std::unique_ptr<Lids> lids        = std::make_unique<Lids>();
+    std::unique_ptr<Halo> halo        = std::make_unique<Halo>();
 
     explicit PosedEye(int eye)
     {
@@ -101,8 +102,8 @@ struct PosedEye {
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
     {
-        EyeScreen::put(pose, lidded, *lids, *raster, *iris);
-        iris->set(1.0f, 1.0f + feel::GlareLight * pose.glare, 0.0f);
+        EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo);
+        iris->set(1.0f, EyeScreen::glareLight(pose), 0.0f);
         for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
         raster->begin(figure, 1.0f, 0.0f, lidded ? pose.split : 0.0f);
         for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, figure, *iris);
@@ -113,8 +114,10 @@ struct PosedEye {
                 const int top  = strip * EyeRaster::StripRows + half * EyeRaster::HalfRows;
                 const int rows = std::min(EyeRaster::HalfRows, ScreenSize - top);
                 if (rows <= 0) continue;
+                uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
                 raster->draw(strip, half, *iris, pixels);
-                if (lidded) lids->draw(top, rows, left, width, pixels + half * EyeRaster::HalfRows * width);
+                if (lidded) lids->draw(top, rows, left, width, first);
+                if (lidded) halo->draw(top, rows, left, width, first);
             }
         });
     }

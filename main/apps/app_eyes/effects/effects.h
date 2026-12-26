@@ -6,6 +6,7 @@
 #pragma once
 #include "afterimage.h"
 #include "effect.h"
+#include "glow.h"
 #include "ring_push.h"
 #include "turn.h"
 #include <array>
@@ -31,15 +32,15 @@ constexpr int8_t place_of(const std::tuple<All...>*)
  * its #include above and its name in Roster below: nothing else changes for it.
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
- * last time; one time in FollowOf another one follows it. They never run on top of each other. Only the last eyes do
- * the same every time: their rings are pushed out, and what turns in them turns with that.
+ * last time; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
+ * two belong together: what turns in them turns when their rings are pushed out, and never alone.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
  */
 class Effects {
 public:
-    using Roster = std::tuple<Turn, Afterimage, RingPush>;
+    using Roster = std::tuple<Turn, Afterimage, RingPush, Glow>;
 
     static constexpr int Count    = std::tuple_size_v<Roster>;
     static constexpr int8_t None  = -1;
@@ -52,11 +53,11 @@ public:
         bool together;
     };
     struct Program {
-        std::array<Part, 2> parts{};
+        std::array<Part, 3> parts{};
         int count = 0;
         void add(int8_t effect, bool together = false)
         {
-            parts[count++] = {effect, together};
+            if (count < int(parts.size())) parts[count++] = {effect, together};
         }
     };
 
@@ -86,28 +87,28 @@ public:
             program.add(wish);
             return program;
         }
-        // The last eyes: their rings, and with them what turns.
+        // In the last eyes a turn alone would hardly be seen: it goes with the push of their rings.
         constexpr int8_t Rings = place_of<RingPush>(static_cast<Roster*>(nullptr));
         constexpr int8_t Turns = place_of<Turn>(static_cast<Roster*>(nullptr));
-        if (fits(Rings)) {
-            if (fits(Turns)) program.add(Turns);
-            program.add(Rings, program.count > 0);
-            return program;
-        }
+        const bool ringed      = fits(Rings);
         // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
             int count = 0;
             for (int8_t i = 0; i < Count; ++i)
-                if (i != avoid && fits(i)) can[count++] = i;
+                if (i != avoid && !(ringed && i == Turns) && fits(i)) can[count++] = i;
             return count == 0 ? None : can[count > 1 ? dice.next() % count : 0];
+        };
+        const auto add = [&](int8_t effect) {
+            program.add(effect);
+            if (effect == Rings && fits(Turns)) program.add(Turns, true);
         };
         const int8_t first = one(fits(last) ? last : None);
         if (first == None) return program;
-        program.add(first);
-        const bool follows = dice.next() % FollowOf == 0;
+        add(first);
+        const bool follows  = dice.next() % FollowOf == 0;
         const int8_t second = follows ? one(first) : None;
-        if (second != None) program.add(second);
+        if (second != None) add(second);
         return program;
     }
 

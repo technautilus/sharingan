@@ -29,34 +29,44 @@ int main()
 
     Dice dice(7);
     for (const EyeDesign& eye : designs()) {
+        // In the last eyes a turn is no way of its own to show the power: it goes with the push of their rings.
+        const bool ringed = effects[rings].fits(eye);
+        const auto alone  = [&](int8_t effect) { return effects[effect].fits(eye) && !(ringed && effect == turn); };
         std::array<int, Effects::Count> first{};
-        int followed = 0, uses = 0;
+        int followed = 0, uses = 0, can = 0;
+        for (int8_t i = 0; i < Effects::Count; ++i) can += alone(i);
+        assert(can >= 2);  // So that no eye shows its power the same way twice.
         int8_t last = Effects::None;
         for (; uses < 400; ++uses) {
             const Effects::Program program = effects.pick(eye, last, dice);
             // Every eye shows its power with something, and only with what it can show.
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
-            for (int i = 0; i < program.count; ++i) assert(effects[program.parts[i].effect].fits(eye));
-            if (eye.level == Level::Rinnegan) {
-                // The last eyes: their rings, and with them what turns.
-                assert(program.parts[program.count - 1].effect == rings);
-                assert(program.count == (effects[turn].fits(eye) ? 2 : 1));
-                if (program.count == 2) assert(program.parts[0].effect == turn && program.parts[1].together);
-                continue;
+            // One thing or two, the second after the first and not the same. Only the turn of the last eyes comes
+            // together with something: with the push of their rings, right behind it.
+            int ways = 0;
+            for (int i = 0; i < program.count; ++i) {
+                const Effects::Part part = program.parts[i];
+                assert(effects[part.effect].fits(eye));
+                if (part.together) {
+                    assert(ringed && part.effect == turn && program.parts[i - 1].effect == rings);
+                    continue;
+                }
+                assert(alone(part.effect) && (i == 0 || part.effect != program.parts[0].effect));
+                if (part.effect == rings && effects[turn].fits(eye)) {
+                    assert(i + 1 < program.count && program.parts[i + 1].effect == turn && program.parts[i + 1].together);
+                }
+                ++ways;
             }
-            // Not the same as the last time; and what follows is something else, after it.
+            assert(ways >= 1 && ways <= 2);
+            // Not the same as the last time.
             assert(program.parts[0].effect != last);
-            if (program.count == 2) assert(program.parts[1].effect != program.parts[0].effect && !program.parts[1].together);
-            followed += program.count == 2;
+            followed += ways == 2;
             last = program.parts[0].effect;
             ++first[last];
         }
-        if (eye.level == Level::Rinnegan) continue;
         assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
         // All that it can show come up, about as often as each other.
-        int can = 0;
-        for (int i = 0; i < Effects::Count; ++i) can += effects[i].fits(eye);
-        for (int i = 0; i < Effects::Count; ++i) assert(effects[i].fits(eye) ? first[i] > uses / (2 * can) : first[i] == 0);
+        for (int8_t i = 0; i < Effects::Count; ++i) assert(alone(i) ? first[i] > uses / (2 * can) : first[i] == 0);
         // Asked for, an effect is shown alone: but not one that the eye cannot show.
         for (int8_t wish = 0; wish < Effects::Count; ++wish) {
             const Effects::Program program = effects.pick(eye, last, dice, wish);

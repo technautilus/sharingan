@@ -22,11 +22,13 @@ namespace eyes {
  * After a change the eye rests like a pattern. Then, at a moment that nobody can guess, it blinks, and from then on
  * it is a whole eye, lit as far as its corners. It rests on you and blinks. Now and then it glances aside, or loses
  * interest: the look wanders off and the lids sink, until one jump brings it back. And sometimes it stares: it is on
- * you at once, with the lids wide open, and stays so.
+ * you at once, with the lids wide open, and stays so. Rarely it glows for a while: its lids narrow a little, and a
+ * light comes into the eye and goes again, slowly.
  *
  * Fight: while the watch is shaken the lids are wide open and the look jumps from point to point, exact and locked
  * between the jumps; harder shaking makes the jumps longer and the stops shorter. When the shaking ends, the look
- * comes back to the middle, the lids narrow to a glare, and a blink ends it. For a while after that it is more awake.
+ * comes back to the middle, the lids narrow to a glare in which the eye glows, and a blink ends it. For a while
+ * after that it is more awake.
  *
  * Nothing of it is a film. One side decides what comes next: where to look, which pose the lids should take, when
  * to blink. The other side is the body: a jump takes the longer the further it goes, a far one may shut the lid for a
@@ -101,6 +103,7 @@ public:
         if (_count == 0 || _asked) plan();
         _alert = std::max(_alert - seconds, 0.0f);
         _since_stare += seconds;
+        _since_ember += seconds;
         _since_cast += seconds;
         for (float left = seconds; left > 0.0f;) {
             const Step& step = _steps[_at];
@@ -123,7 +126,7 @@ public:
             Pose pose  = _left;
             const float part = _end_part;
             pose.look  = {pose.look.x * part, pose.look.y * part};
-            pose.press *= part, pose.near *= part, pose.tight *= part, pose.split *= part;
+            pose.press *= part, pose.near *= part, pose.tight *= part, pose.split *= part, pose.glow *= part;
             pose.white *= part;
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
@@ -142,7 +145,8 @@ public:
                   .white  = _white,
                   .press  = feel::PressMost * shut * shut,
                   .near   = _near.value,
-                  .tight  = _tight.value};
+                  .tight  = _tight.value,
+                  .glow   = _glow.value};
         _effects.show(pose);
         return pose;
     }
@@ -195,9 +199,11 @@ private:
         Wake,   // Behind the shut lids: the eye becomes a whole eye, and the lids will open to their rest. No time.
         See,    // It has seen you, or lets go again: the ball comes nearer and its pattern draws together. No time.
         Show,   // An effect of the power begins. No time.
+        Glow,   // The eye glows by itself, so much, or stops. No time.
     };
-    // The poses that the lids go to. The last two are those of the power, and depend on the eye.
-    enum class Lid : uint8_t { Calm, Wide, Alert, Bored, Glare, Stare, Strain };
+    // The poses that the lids go to. Narrow is a part of the way to the glare. The last two are those of the power,
+    // and depend on the eye.
+    enum class Lid : uint8_t { Calm, Wide, Alert, Bored, Glare, Narrow, Stare, Strain };
     struct Step {
         float time;
         Look to;
@@ -221,9 +227,10 @@ private:
     float _blink   = 0.0f;   // How far a blink has shut the upper lid, 0..1,
     float _dip     = 0.0f;   // and the small one at the start of a far jump.
     float _dip_time = -1.0f;  // Seconds of that, below zero without one.
-    Soft _upper, _lower, _glare, _follow, _near, _tight;
+    Soft _upper, _lower, _glare, _follow, _near, _tight, _glow;
     float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = feel::LidPace;
     float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = feel::LidPace;
+    float _glow_to = 0.0f, _glow_pace = feel::GlowOut;
     float _white    = 0.0f;
     bool _awake     = false;
     float _shaken   = 0.0f;
@@ -232,6 +239,7 @@ private:
     bool _seen      = false;  // The first blink of this rest is planned.
     float _alert    = 0.0f;   // Seconds that it stays more awake.
     float _since_stare = 0.0f;
+    float _since_ember = 0.0f;
     // The power.
     const EyeDesign* _eye = &designs().front();
     Effects _effects;
@@ -239,7 +247,7 @@ private:
     int8_t _wish     = Effects::None;  // The effect that is asked for, if it is one.
     int8_t _shown    = Effects::None;  // The effect that showed it first the last time.
     float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
-    float _narrow    = 0.0f;   // or narrow so far on the way to the glare.
+    float _narrow    = 0.0f;   // or narrow so far on the way to the glare: also when it glows by itself.
     bool _casting    = false;
     float _since_cast = feel::CastEvery;
     int8_t _point   = -1;     // Where the look jumped to last.
@@ -329,6 +337,10 @@ private:
         case Act::Show:
             _effects.begin(step.effect);
             break;
+        case Act::Glow:
+            _glow_to   = step.to.x;
+            _glow_pace = step.pace;
+            break;
         }
     }
     void aim(Lid lid, float pace)
@@ -350,6 +362,10 @@ private:
             break;
         case Lid::Glare:
             _upper_to = feel::UpperRest, _lower_to = feel::LowerRest, _glare_to = 1.0f;
+            break;
+        case Lid::Narrow:
+            _upper_to = alert ? feel::UpperAlert : feel::UpperRest, _lower_to = alert ? feel::LowerAlert : feel::LowerRest;
+            _glare_to = _narrow;
             break;
         case Lid::Stare:
         case Lid::Strain: {
@@ -375,6 +391,8 @@ private:
         _glare.go(_glare_to, _lid_pace, seconds);
         _near.go(_near_to, _see_pace, seconds);
         _tight.go(_tight_to, _see_pace, seconds);
+        _glow.go(_glow_to, _glow_pace, seconds);
+        if (_glow_to == 0.0f && _glow.value < feel::GlowGone) _glow.set(0.0f);
         // What shows the power goes its own way. The power is not used up before the last of it is gone.
         _effects.update(seconds);
         if (_effects.busy()) _since_cast = 0.0f;
@@ -479,6 +497,9 @@ private:
         const bool spent = _casting;
         if (_casting) _casting = false, _since_cast = 0.0f;
         _effects.stop();
+        // Its own light goes out too, unless what comes now lights it again: fast, if this cuts something short.
+        if (_glow_to != 0.0f || _fight || _asked) _glow_pace = feel::LidPace;
+        _glow_to = 0.0f;
         if (_fight) {
             _asked = false;
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
@@ -503,7 +524,9 @@ private:
             jump(from, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.12f);
             lids(Lid::Glare, feel::GlarePace);
+            add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);
             add(Act::Lock, 0.6f + between(feel::GlareFrom, feel::GlareTo));
+            add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
             _alert = feel::AlertTime + 4.0f;
             blink();
             _last = 0;
@@ -548,6 +571,7 @@ private:
         if (dice < 30) what = 1;                                              // A glance.
         else if (dice < 45 && !awake) what = 2;                               // It loses interest.
         else if (dice < 60 && _since_stare >= feel::StareEvery) what = 3;     // The stare.
+        else if (dice < 68 && _since_ember >= feel::EmberEvery) what = 4;     // It glows.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {
@@ -578,6 +602,21 @@ private:
             lids(Lid::Calm, feel::SettlePace);
             add(Act::See, 0.0f);
             add(Act::Wait, between(0.6f, 1.0f));
+            blink();
+            break;
+        case 4:
+            // It glows for a while, by itself. It is on you, its lids narrow a little or not at all, and the light
+            // comes and goes slowly; the lids let go while it goes out, and a blink ends it.
+            _since_ember = 0.0f;
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f});
+            add(Act::Lock, between(0.2f, 0.5f));
+            _narrow = between(0.0f, feel::EmberNarrow);
+            lids(Lid::Narrow, feel::SettlePace);
+            add(Act::Glow, 0.0f, {between(feel::EmberFrom, feel::EmberTo), 0.0f}, Lid::Calm, feel::GlowIn);
+            add(Act::Lock, between(feel::EmberHeldFrom, feel::EmberHeldTo));
+            add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+            lids(Lid::Calm, feel::SettlePace);
+            add(Act::Wait, between(feel::EmberOutFrom, feel::EmberOutTo));
             blink();
             break;
         default: {

@@ -103,7 +103,7 @@ int main()
 {
     Afterimage afterimage;
     assert(afterimage.fits(eye_of(Level::Tomoe)) && afterimage.fits(eye_of(Level::Eternal)));
-    assert(!afterimage.fits(eye_of(Level::Rinnegan, false)));
+    assert(!afterimage.fits(eye_of(Level::Rinnegan, false)) && !afterimage.fits(eye_of(Level::Rinnegan)));
     check(afterimage, eye_of(Level::Mangekyo));
     way();
     picture();
