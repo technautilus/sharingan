@@ -113,6 +113,7 @@ public:
     void finish(const Shown& shown, const EyeScreen& screen, int brightness, uint32_t other_stack)
     {
         const Frame f       = close(shown);
+        _drawn              = true;
         const uint32_t work = f.prepare + f.draw;
         const bool changing = screen.figure().changing();
         _other_stack        = std::min(_other_stack, other_stack);
@@ -163,6 +164,9 @@ public:
     void end(int eye)
     {
         _eye = eye;
+        // A dark screen gets no picture, and the dark is not a gap between two of them.
+        if (!_drawn) _before = 0;
+        _drawn = false;
         if (_ended) return;
         const uint32_t at = _now - _start;
         if (_check != 0 && _now >= _check) {
@@ -258,6 +262,7 @@ private:
 #endif
 
     bool _running = false, _ended = false;
+    bool _drawn = false;  // A picture in this round of the app.
     uint32_t _now = 0, _start = 0, _opened = 0, _status = 0, _report = 0;
     uint32_t _random = Seed;
     std::array<uint32_t, 2> _keys{};  // Down until then.
@@ -518,17 +523,20 @@ private:
     }
 
     // 6: without power it gets dark after two minutes. The first press or touch only wakes it, the next one counts.
+    // The light is out 123 seconds after the last key, the three of its way down included: at 124 s here, and at
+    // 250.5 s after the key at 127.5 s. Each waking comes two seconds or more after that: on the way down a key still
+    // counts, and the script is not to stand on that edge.
     void battery(uint32_t at)
     {
         const auto once = [&](int step, uint32_t time) { return _step == step && at >= time && ++_step; };
         if (once(0, 1000)) press(1);
-        if (once(1, 124000)) press(1), --_expected;
-        if (once(2, 125000)) _check = _now;
-        if (once(3, 125500)) press(1), _woke = _now;
-        if (once(4, 127000)) _check = _now;
-        if (once(5, 251000)) tap();
-        if (once(6, 252500)) press(1), _woke = _now;
-        if (once(7, 254000)) _check = _now;
+        if (once(1, 126000)) press(1), --_expected;
+        if (once(2, 127000)) _check = _now;
+        if (once(3, 127500)) press(1), _woke = _now;
+        if (once(4, 129000)) _check = _now;
+        if (once(5, 253000)) tap();
+        if (once(6, 254500)) press(1), _woke = _now;
+        if (once(7, 256000)) _check = _now;
     }
 };
 
