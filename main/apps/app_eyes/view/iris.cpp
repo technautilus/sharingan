@@ -79,8 +79,13 @@ struct Onward {
 // if they are given.
 float ringed(const EyeDesign& design, float d, const Onward* onward = nullptr)
 {
+    // A ring takes no light further from it than half of its width and half a pixel of the screen. The tables ask
+    // every ring for every step of theirs, and nearly all of them are further away than that: twice as far, they
+    // are not asked, and the answer is the same to the last bit.
+    constexpr float Reach = 1.0f / feel::Size;
     float part = 1.0f;
     const auto ring = [&](float radius, const Ring& like) {
+        if (std::fabs(d - radius) > like.width / 2 + Reach) return;
         const float cover = inside(d, radius + like.width / 2) - inside(d, radius - like.width / 2);
         part *= 1.0f - cover * like.strength;
     };

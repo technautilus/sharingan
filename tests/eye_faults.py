@@ -142,6 +142,7 @@ FAULTS = {
     "the night under a negative is taken for black": (SCREEN, "    if (plain) return Ground::Night;\n", "    return Ground::Night;\n"),
     "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
+    "a ring is not asked where its edge still lies": (IRIS, "if (std::fabs(d - radius) > like.width / 2 + Reach) return;", "if (std::fabs(d - radius) > like.width / 2 - 0.5f * Reach) return;"),
     "any eye bleeds": (BLOOD, "return std::find(Eyes.begin(), Eyes.end(), std::string_view(eye.name)) != Eyes.end();", "return true;"),
     "all of the blood is there at once": (BLOOD, "_blood.to = std::min(_blood.to + seconds / RunTime, 1.0f);", "_blood.to = 1.0f;"),
     "the blood never runs off": (BLOOD, "        if (_time > RunTime + _hold) _off = true;\n", ""),
