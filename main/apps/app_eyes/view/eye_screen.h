@@ -24,7 +24,8 @@ public:
     static constexpr int Halves        = EyeRaster::Halves;  // Of the work of a frame: one for each core.
     static constexpr float LongestStep = 0.051f;  // Seconds: a longer stop holds the movement up.
 
-    explicit EyeScreen(int first);
+    // The seed gives the life of the eye its times and points.
+    explicit EyeScreen(int first, uint32_t seed = feel::LifeSeed);
 
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
@@ -42,6 +43,10 @@ public:
         _shaken = how_hard;
     }
     void leave();
+
+    // All that makes a picture of a pose of the life: how the ball stands, the lids before it, and the light around
+    // the iris. Without the lids only the flat round pattern is drawn.
+    static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris);
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
     // may run at the same time, and finish().
@@ -144,7 +149,6 @@ private:
     std::array<PartTimes, Halves> _times{};
 
     void show(int direction);
-    void show(const Life::Pose& pose);
 };
 
 }  // namespace eyes

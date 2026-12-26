@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "iris.h"
+#include "fast_math.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -56,6 +57,32 @@ inline uint16_t pack(uint32_t r, uint32_t g, uint32_t b, uint32_t threshold)
 
 constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
 
+Rgb mixed(const Rgb& from, const Rgb& to, int part)
+{
+    return Rgb{uint8_t(from.r + ((int(to.r) - from.r) * part >> 8)), uint8_t(from.g + ((int(to.g) - from.g) * part >> 8)),
+               uint8_t(from.b + ((int(to.b) - from.b) * part >> 8))};
+}
+
+// How much light the rings of an eye leave at a distance, and its pupil. Onward, the rings go on beyond the last one,
+// as far from each other as they are on the average.
+float ringed(const EyeDesign& design, float d, bool onward)
+{
+    float part = 1.0f;
+    const auto ring = [&](float radius, const Ring& like) {
+        const float cover = inside(d, radius + like.width / 2) - inside(d, radius - like.width / 2);
+        part *= 1.0f - cover * like.strength;
+    };
+    for (const Ring& one : design.rings) ring(one.radius, one);
+    if (onward && design.rings.size() >= 2) {
+        const Ring& last = design.rings.back();
+        const float gap  = (last.radius - design.rings.front().radius) / float(design.rings.size() - 1);
+        const float next = std::floor((d - last.radius) / gap + 0.5f);
+        if (next >= 1.0f) ring(last.radius + next * gap, last);
+    }
+    if (design.pupil > 0.0f) part *= 1.0f - inside(d, design.pupil);
+    return part;
+}
+
 }  // namespace
 
 Iris::Iris()
@@ -78,10 +105,6 @@ Iris::Iris()
 
 Rgb Iris::base(int s) const
 {
-    const auto mixed = [](const Rgb& from, const Rgb& to, int part) {
-        return Rgb{uint8_t(from.r + ((int(to.r) - from.r) * part >> 8)), uint8_t(from.g + ((int(to.g) - from.g) * part >> 8)),
-                   uint8_t(from.b + ((int(to.b) - from.b) * part >> 8))};
-    };
     if (_progress >= 1.0f) return _to.base[s];
     if (_colours == Colours::Spread) return mixed(_from.base[s], _to.base[s], int(256.0f * arrived(s)));
 
@@ -128,6 +151,7 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
     for (int s = Steps - 1; s >= 0; --s) _from.base[s] = s < _swell ? swollen(s, base(s)) : base(s);
     for (int s = 0; s < CoreSteps; ++s) _from.core[s] = core(s);
     _swell   = 0;  // It is in those colours now.
+    _design  = &design;
     _colours = colours;
     _inward  = inward;
     set(0.0f, _light, _phase, _hurry);
@@ -141,13 +165,7 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
                                              : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
         // The ring that stays red has its colour here too. Where two black shapes meet in it, no line can be seen.
         light = mix(light, plain, core);
-        float part        = 1.0f;
-        for (const Ring& ring : design.rings) {
-            const float cover = inside(d, ring.radius + ring.width / 2) - inside(d, ring.radius - ring.width / 2);
-            part *= 1.0f - cover * ring.strength;
-        }
-        if (design.pupil > 0.0f) part *= 1.0f - inside(d, design.pupil);
-        _to.base[s] = round(light, part);
+        _to.base[s] = round(light, ringed(design, d, false));
 
         if (s >= CoreSteps) continue;
         _to.core[s] = round(plain, core);
@@ -167,6 +185,35 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
         _soft[s] = {uint8_t(r / count), uint8_t(g / count), uint8_t(b / count)};
         add(s - Around, -1);
     }
+}
+
+void Iris::whole(float part, float reach)
+{
+    const int whole = int(256.0f * std::clamp(part, 0.0f, 1.0f));
+    // The eye beyond the rim is that of the pattern that is shown when its light comes up.
+    if (whole > 0 && _whole == 0 && _beyond_of != _design && _design) lookBeyond();
+    _whole = _beyond_of ? whole : 0;
+    // The light is gone before the tables end, so that nothing is cut where they do: far out when the eye looks aside.
+    constexpr float Most = 0.985f * 330.0f / (Radius * feel::Size);
+    _reach = std::clamp(reach * (_ringed ? feel::RingsFurther : 1.0f), 1.1f, std::max(Most, 1.1f));
+}
+
+void Iris::lookBeyond()
+{
+    const EyeDesign& design = *_design;
+    _beyond_of = _design;
+    _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
+    _outside   = _ringed ? design.middle : feel::White;
+    _beside    = _ringed ? design.inner : design.middle;
+    for (int i = 0; i < int(_beyond.size()); ++i) {
+        const float d = distance(Steps + i);
+        // The white begins softly at the black rim of the iris.
+        const float part = _ringed ? ringed(design, d, true) : smooth((d - Radius) * feel::Size / feel::WhiteRise);
+        _beyond[i]       = uint8_t(255.0f * part + 0.5f);
+    }
+    // The last eyes are of one colour from the middle of the iris on, with their rings.
+    const Light middle{float(design.middle.r), float(design.middle.g), float(design.middle.b)};
+    for (int s = LiftStep; s < Steps; ++s) _lifted[s - LiftStep] = round(middle, ringed(design, distance(s), true));
 }
 
 void Iris::set(float progress, float light, float phase, bool hurry)
@@ -225,6 +272,9 @@ void Iris::update(int half)
         pair.fill(end, pack(r, g, b, low), pack(r, g, b, high));
         return true;
     };
+    // The eye as a whole: the last eyes lose their dark rim, and are of one colour.
+    const int whole   = _whole;
+    const bool lifted = whole > 0 && _ringed;
     static_assert(CoreSteps % LightEach == 0);
     // From the square of a step to 16 times that of the distance on the screen.
     constexpr int Finer        = 10;
@@ -236,7 +286,11 @@ void Iris::update(int half)
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             light = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
         }
-        gain = s < RimStep ? light : light * _rim[s - RimStep] >> 8;
+        gain = light;
+        if (s >= RimStep) {
+            const uint32_t rim = _rim[s - RimStep];
+            gain               = light * (lifted ? rim + ((256 - rim) * whole >> 8) : rim) >> 8;
+        }
         // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
         const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
         const auto end   = [square](int shift, int count) {
@@ -246,7 +300,8 @@ void Iris::update(int half)
         // Near the middle, and in a small eye everywhere, the steps are finer than the tables.
         const int near_end = end(NearShift, NearCount), far_end = end(FarShift, FarCount);
         if (near_end > near.at || far_end > far.at) {
-            const Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
+            Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
+            if (lifted && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
             write(near, near_end, colour);
             write(far, far_end, colour);
         }
@@ -254,7 +309,40 @@ void Iris::update(int half)
             reach = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
         }
     }
-    if (outer) far.fill(FarCount, 0, 0);
+    // Beyond the rim: the light falls into the dark, and beside the iris it has a little of its colour. A white does
+    // not breathe with the iris, so it stays as it is until its light or its reach changes; rings that go on from the
+    // iris must breathe with it.
+    const float amount = _light * (whole * (1.0f / 256.0f));
+    const Beyond now = whole > 0 ? Beyond{amount, _reach, _beyond_of} : Beyond{};
+    const bool same    = !_ringed && now == _written[half];
+    if (outer && !same) _written[half] = now;
+    if (outer && whole > 0 && !same) {
+        static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
+        const float fall    = 1.0f / (_reach - 1.0f);
+        const float narrow  = 1.0f / feel::BesideReach;
+        Rgb colour = _outside;
+        uint32_t piece = 0;
+        for (int s = Steps; s < AllSteps; ++s) {
+            const int i = s - Steps;
+            if (i % LightEach == 0) {
+                const float d    = 1.0f + (i + LightEach / 2) * (1.0f / Steps);  // In radii, the middle of this piece.
+                const float left = std::max((_reach - d) * fall, 0.0f);
+                const float turn = _phase - (s / StepsEach) * (WaveLag / Radius);
+                const float wave = _ringed ? 1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn)) : 1.0f;
+                piece            = uint32_t(256.0f * amount * wave * left * quick_root(left + 1e-6f));
+                const float near = std::max(1.0f - (d - 1.0f) * narrow, 0.0f);
+                colour           = mixed(_outside, _beside, int(256.0f * feel::Beside * near * near));
+                if (piece == 0) break;  // Only the night from here on.
+            }
+            const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
+            const int middle = 8 << FarShift;
+            const int end    = square > middle ? std::min(((square - middle - 1) >> (FarShift + 4)) + 1, FarCount) : 0;
+            if (end <= far.at) continue;
+            gain = piece * _beyond[i] >> 8;
+            write(far, end, colour);
+        }
+    }
+    if (outer && !same) far.fill(FarCount, 0, 0);
     if (inner) core.fill(CoreCount, 0, 0);
     _core_reach[half] = reach;
 }

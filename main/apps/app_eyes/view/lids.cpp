@@ -7,52 +7,54 @@
 #include "fast_math.h"
 #include "fast_memory.h"
 #include <algorithm>
-#include <cstring>
+#include <climits>
+#include <cstdint>
 
 namespace eyes {
 
 namespace {
 
 constexpr float IrisRadius = Radius * feel::Size;
-constexpr int Over         = 3 * Lids::Sub / 2;  // Closed, the lids lie this far over each other: no light is left between.
-constexpr int LowerFollows = 102;                // Of 256: the lower lid goes so much of the way of the upper one.
+constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
+constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
+constexpr int Shade        = int(32.0f * feel::ShadowLight + 0.5f);  // Of 32 parts of the light, under the upper lid.
 
-// The rows of the lids of every pose at the left side of every column, in steps, and how far they go with a look that
-// is one radius lower: all of it between the corners and nothing at them.
-struct Poses {
-    int16_t open_upper, open_lower, glare_upper, glare_lower, shut, follow;
+// A stroke between the corners of the outline, ready to be asked for many columns.
+struct Line {
+    float inner_x, inner_y;
+    float first;         // The slope of the first line,
+    float turn1, turn2;  // and what each turn adds to it.
+    float x1, round1, quarter1;
+    float x2, round2, quarter2;
+
+    Line(const Outline& o, const Stroke& s)
+        : inner_x(o.inner_x), inner_y(o.inner_y), first((s.y1 - o.inner_y) / (s.x1 - o.inner_x)),
+          turn1((s.y2 - s.y1) / (s.x2 - s.x1) - first),
+          turn2((o.outer_y - s.y2) / (o.outer_x - s.x2) - (s.y2 - s.y1) / (s.x2 - s.x1)), x1(s.x1), round1(s.round1),
+          quarter1(0.25f / s.round1), x2(s.x2), round2(s.round2), quarter2(0.25f / s.round2)
+    {
+    }
+    // The first line goes on until a turn adds the change to the next one.
+    static float turn(float past, float round, float quarter)
+    {
+        if (past <= -round) return 0.0f;
+        if (past >= round) return past;
+        return (past + round) * (past + round) * quarter;
+    }
+    // The row of the stroke at a place, in steps from the top of the screen.
+    int at(float u) const
+    {
+        const float y = inner_y + first * (u - inner_x) + turn1 * turn(u - x1, round1, quarter1) +
+                        turn2 * turn(u - x2, round2, quarter2);
+        return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
+    }
 };
 
-constexpr float row(const Lid& lid, float u)
+float smooth(float part)
 {
-    const Outline& o  = UchihaEye;
-    const float first = (lid.y1 - o.inner_y) / (lid.x1 - o.inner_x);
-    const float flat  = (lid.y2 - lid.y1) / (lid.x2 - lid.x1);
-    const float last  = (o.outer_y - lid.y2) / (o.outer_x - lid.x2);
-    // The first line goes on until a turn adds the change to the next one.
-    const auto turn = [&](float past) {
-        if (past <= -lid.round) return 0.0f;
-        if (past >= lid.round) return past;
-        return (past + lid.round) * (past + lid.round) / (4.0f * lid.round);
-    };
-    return o.inner_y + first * (u - o.inner_x) + (flat - first) * turn(u - lid.x1) + (last - flat) * turn(u - lid.x2);
+    part = std::clamp(part, 0.0f, 1.0f);
+    return part * part * (3.0f - 2.0f * part);
 }
-
-constexpr auto make_poses()
-{
-    std::array<Poses, ScreenSize + 1> all{};
-    const auto steps = [](float radii) { return int16_t(std::clamp(radii * IrisRadius * Lids::Sub, -30000.0f, 30000.0f)); };
-    for (int x = 0; x <= ScreenSize; ++x) {
-        const Outline& o    = UchihaEye;
-        const float u       = (x - Radius) / IrisRadius;
-        const float place   = (u - o.inner_x) / (o.outer_x - o.inner_x);
-        const float between = std::max(4.0f * place * (1.0f - place), 0.0f);
-        all[x] = {steps(row(o.open_upper, u)),  steps(row(o.open_lower, u)), steps(row(o.glare_upper, u)),
-                  steps(row(o.glare_lower, u)), steps(row(o.shut, u)),       steps(between * feel::LidFollow)};
-    }
-    return all;
-}
-constexpr std::array<Poses, ScreenSize + 1> AllPoses = make_poses();
 
 // A pixel in the byte order of the panel with 0..32 parts of its light.
 inline uint16_t dim(uint16_t pixel, uint32_t part)
@@ -64,71 +66,160 @@ inline uint16_t dim(uint16_t pixel, uint32_t part)
 
 }  // namespace
 
-Lids::Edges Lids::at(int column) const
+void Lids::set(const Pose& pose, int from, int to)
 {
-    const Poses& pose = AllPoses[column];
-    const int moved   = pose.follow * _down >> 8;
-    int upper         = pose.open_upper + moved;
-    int lower         = pose.open_lower + (moved * LowerFollows >> 8);
-    upper += (pose.glare_upper - upper) * _glare >> 8;
-    lower += (pose.glare_lower - lower) * _glare >> 8;
-    const int over = Over * _closed >> 8;
-    upper += ((pose.shut - upper) * _closed >> 8) + over;
-    lower += ((pose.shut - lower) * _closed >> 8) - over;
-    constexpr int Middle = ScreenSize / 2 * Sub;
-    return {Middle + upper, Middle + lower};
-}
+    from = std::clamp(from, 0, ScreenSize);
+    to   = std::clamp(to, from, ScreenSize);
+    if (pose == _pose && from == _from && to == _to) return;
+    _pose = pose;
+    _from = from;
+    _to   = to;
 
-void Lids::set(float closed, float glare, float down, int from, int to)
-{
-    _closed = int(256.0f * std::clamp(closed, 0.0f, 1.0f) + 0.5f);
-    _glare  = int(256.0f * std::clamp(glare, 0.0f, 1.0f) + 0.5f);
-    _down   = int(256.0f * down);
-    _from   = std::clamp(from, 0, ScreenSize);
-    _to     = std::clamp(to, _from, ScreenSize);
+    const Outline& o  = UchihaEye;
+    const float glare = std::clamp(pose.glare, 0.0f, 1.0f);
+    // The glare is drawn as it is when the lids rest: from there on they close.
+    const auto closing = [glare](float closed, float rest) {
+        const float open = glare * rest;
+        return std::clamp((closed - open) / (1.0f - open), 0.0f, 1.0f);
+    };
+    const float upper_closed = closing(pose.upper, feel::UpperRest);
+    // The upper lid does the closing. The lower one comes up to meet it at the end of its way.
+    const float lower_closed = std::max(closing(pose.lower, feel::LowerRest), smooth((upper_closed - 0.6f) / 0.4f));
+    const Stroke upper = o.wide_upper.to(o.glare_upper, glare).lower(feel::LidFollow * pose.down).to(o.shut, upper_closed);
+    const Stroke lower = o.wide_lower.to(o.glare_lower, glare).lower(feel::LowerFollow * pose.down).to(o.shut, lower_closed);
+    const Line upper_line(o, upper), lower_line(o, lower), shadow_line(o, upper.lower(feel::LidShadow));
+    const int over = int(Over * upper_closed * lower_closed);
+
+    // The strokes are asked at every fourth column, and go straight between: nobody sees corners that flat.
+    struct Three {
+        int upper, lower, shadow;
+    };
+    const auto edges = [&](int x) {
+        const float u = (x - Radius) * (1.0f / IrisRadius);
+        return Three{upper_line.at(u) + over, lower_line.at(u) - over, shadow_line.at(u) + over};
+    };
     // How much of a pixel is lit changes across the edge, and so more slowly along a column where the edge is steep.
     const auto across = [](int rise) {
-        const float slope = rise * (1.0f / Sub);
+        const float slope = rise * (1.0f / (Piece * Sub));
         return uint8_t(Sub * inverse_root(1.0f + slope * slope));
     };
-    int first = ScreenSize * Sub, last = 0;
-    Edges here = at(_from);
-    for (int x = _from; x < _to; ++x) {
-        const Edges next = at(x + 1);
-        Column& column   = _columns[x];
-        column.upper     = int16_t((here.upper + next.upper) / 2);
-        column.lower     = int16_t((here.lower + next.lower) / 2);
-        column.up        = across(next.upper - here.upper);
-        column.down      = across(next.lower - here.lower);
-        if (column.lower > column.upper) {
-            first = std::min(first, std::min(here.upper, next.upper));
-            last  = std::max(last, std::max(here.lower, next.lower));
+    // First each column for itself: its edges, and the rows in which a pixel of it has light.
+    Three here = edges(_from);
+    for (int piece = _from; piece < _to; piece += Piece) {
+        const Three next = edges(piece + Piece);
+        const uint8_t up = across(next.upper - here.upper), down = across(next.lower - here.lower);
+        for (int x = piece; x < std::min(piece + Piece, _to); ++x) {
+            const int part = 2 * (x - piece) + 1;  // The middle of the column, in eighths of the piece.
+            const auto at  = [part](int from, int to) { return int16_t(from + (to - from) * part / (2 * Piece)); };
+            Column& column = _columns[x];
+            column = {at(here.upper, next.upper), at(here.lower, next.lower), at(here.shadow, next.shadow), up, down, int16_t(ScreenSize), 0};
+            if (column.lower <= column.upper) continue;
+            const Zones zones = zonesOf(column);
+            column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
+            column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
         }
         here = next;
     }
-    _first = first / Sub - 1;
-    _last  = last / Sub + 2;
+    // Then all together. The light of a row must be one piece, as it is put from a first column to a last one: so the
+    // upper end of the columns only falls and then rises along the eye, and the lower end rises and then falls. A lid
+    // that is nearly shut has a wave in it; there some columns get rows that are all dark.
+    int16_t least = int16_t(ScreenSize), most = 0;
+    for (int x = _from; x < _to; ++x) {
+        least = std::min(least, _columns[x].top), most = std::max(most, _columns[x].bottom);
+        _row_from[x] = least, _row_to[x] = most;  // Only kept here for a moment.
+    }
+    least = int16_t(ScreenSize), most = 0;
+    for (int x = _to - 1; x >= _from; --x) {
+        Column& column = _columns[x];
+        least = std::min(least, column.top), most = std::max(most, column.bottom);
+        column.top    = std::max(least, _row_from[x]);
+        column.bottom = std::max(column.top, std::min(most, _row_to[x]));
+    }
+    // Last the rows, and the pieces of the strips in which the lids take light away.
+    _row_from.fill(int16_t(ScreenSize));
+    _row_to.fill(0);
+    for (Band& band : _bands) band = {int16_t(ScreenSize), 0, int16_t(ScreenSize), 0};
+    int first = ScreenSize, last = 0;
+    int lit_from = 0, lit_to = 0;       // The rows with light in the column before.
+    bool falling = true, rising = true;  // The upper end still falls, and the lower one still rises.
+    for (int x = _from; x < _to; ++x) {
+        const Column& column = _columns[x];
+        const int a = column.top, b = column.bottom;
+        if (b > a) {
+            first = std::min(first, a), last = std::max(last, b);
+            falling = falling && a <= lit_from, rising = rising && b >= lit_to;
+            if (lit_to <= lit_from) falling = rising = true;  // The first column with light.
+            // Where draw() has something to do: at the left or at the right of the place where the lid turns back.
+            const Zones zones = zonesOf(column);
+            const auto work   = [&](int from, int to, bool left) {
+                from = std::max(from, a), to = std::min(to, b);
+                if (from >= to) return;
+                for (int band = from / BandRows; band <= (to - 1) / BandRows; ++band) {
+                    Band& in = _bands[band];
+                    if (left) {
+                        in.left_from = std::min(in.left_from, int16_t(x)), in.left_to = int16_t(x + 1);
+                    } else {
+                        in.right_from = std::min(in.right_from, int16_t(x)), in.right_to = int16_t(x + 1);
+                    }
+                }
+            };
+            work(a, zones.clear_from, falling);
+            work(zones.clear_to, b, rising);
+        }
+        // A row begins where it gets light, and ends where it loses it.
+        const auto begins = [&](int y, int end) {
+            for (; y < end; ++y) _row_from[y] = std::min(_row_from[y], int16_t(x));
+        };
+        const auto ends = [&](int y, int end) {
+            for (; y < end; ++y) _row_to[y] = std::max(_row_to[y], int16_t(x));
+        };
+        begins(a, std::min(b, lit_from)), begins(std::max(a, lit_to), b);
+        ends(lit_from, std::min(lit_to, a)), ends(std::max(lit_from, b), lit_to);
+        lit_from = a, lit_to = b;
+    }
+    for (int y = lit_from; y < lit_to; ++y) _row_to[y] = int16_t(_to);
+    _first = std::min(first, last);
+    _last  = last;
 }
 
 FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixels) const
 {
+    const Band& band = _bands[top / BandRows];
+    const int end    = top + rows;
+    // First the columns at the left of the place where a lid turns back, then those at the right of it, and none twice.
     const int from = std::max(left, _from), to = std::min(left + width, _to);
-    const int first = top * Sub, end = (top + rows) * Sub;
-    for (int x = from; x < to; ++x) {
-        const Column& edge = _columns[x];
-        uint16_t* pixel    = pixels + (x - left);
-        const int upper = edge.upper, lower = edge.lower;
-        if (upper <= first - Sub && lower >= end + Sub) continue;  // All of it is lit.
-        if (lower <= upper || upper >= end + Sub || lower <= first - Sub) {
-            for (int row = 0; row < rows; ++row, pixel += width) *pixel = 0;
-            continue;
-        }
-        for (int y = first + Sub / 2; y < end; y += Sub, pixel += width) {
-            // Half of a pixel is lit whose middle is at the edge.
-            const int above = (y - upper) * edge.up / Sub + Sub / 2;
-            const int below = (lower - y) * edge.down / Sub + Sub / 2;
-            const int part  = std::clamp(std::min(above, below), 0, Sub) / 2;
-            if (part < 32) *pixel = dim(*pixel, part);
+    const int left_from = std::max<int>(band.left_from, from), left_to = std::min<int>(band.left_to, to);
+    const int right_from = std::max<int>({band.right_from, from, left_to}), right_to = std::min<int>(band.right_to, to);
+    for (int side = 0; side < 2; ++side) {
+        for (int x = side == 0 ? left_from : right_from; x < (side == 0 ? left_to : right_to); ++x) {
+            const Column& edge = _columns[x];
+            const Zones zones  = zonesOf(edge);
+            const int upper = edge.upper, lower = edge.lower, shadow = edge.shadow;
+            const int shaded = std::min(zones.shade_to, zones.clear_to);  // Up to here only the shadow lies on it.
+            uint16_t* pixel = pixels + (x - left);
+            int y = std::max<int>(edge.top, top);
+            pixel += (y - top) * width;
+            for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
+                if (y >= zones.shade_from && y < shaded) {
+                    *pixel = dim(*pixel, Shade);
+                    continue;
+                }
+                if (y >= zones.clear_from && y < zones.clear_to) {
+                    // All of it is lit from here to the lower lid.
+                    const int skip = std::min(zones.clear_to, until) - 1 - y;
+                    y += skip, pixel += skip * width;
+                    continue;
+                }
+                // Half of a pixel is lit whose middle is at the edge.
+                const int middle = y * Sub + Sub / 2;
+                const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
+                const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
+                int part         = std::clamp(std::min(above, below), 0, Sub) / 2;
+                // Under the upper lid lies its shadow, with an edge of two pixels.
+                const int out = std::clamp((middle - shadow) * edge.up / (2 * Sub) + Sub / 2, 0, Sub);
+                part          = part * (Shade * Sub + (32 - Shade) * out) >> 11;
+                if (part < 32) *pixel = dim(*pixel, uint32_t(std::max(part, 0)));
+            }
         }
     }
 }

@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -66,6 +67,41 @@ inline void draw(EyeRaster& raster, const EyeFigure& figure, const Iris& iris, f
         for (int half = 0; half < EyeRaster::Halves; ++half) raster.draw(strip, half, iris, pixels);
     });
 }
+
+// One eye in poses that are given, without its life: the ball, the lids and the light as the screen puts them together.
+struct PosedEye {
+    EyeFigure figure;
+    std::unique_ptr<Iris> iris        = std::make_unique<Iris>();
+    std::unique_ptr<EyeRaster> raster = std::make_unique<EyeRaster>();
+    std::unique_ptr<Lids> lids        = std::make_unique<Lids>();
+
+    explicit PosedEye(int eye)
+    {
+        figure.show(designs()[eye], 1, feel::Rings);
+        for (int i = 0; i < 400; ++i) figure.update(Refresh);
+        iris->show(designs()[eye]);
+    }
+    // With the lids before it, or the ball alone.
+    void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
+    {
+        EyeScreen::put(pose, lidded, *lids, *raster, *iris);
+        iris->set(1.0f, 1.0f + feel::GlareLight * pose.glare, 0.0f);
+        for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
+        raster->begin(figure, 1.0f, 0.0f);
+        for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, figure, *iris);
+        raster->end();
+        assemble(picture, [&](int strip, uint16_t* pixels) {
+            const int left = EyeRaster::border(strip), width = ScreenSize - 2 * left;
+            for (int half = 0; half < EyeRaster::Halves; ++half) {
+                const int top  = strip * EyeRaster::StripRows + half * EyeRaster::HalfRows;
+                const int rows = std::min(EyeRaster::HalfRows, ScreenSize - top);
+                if (rows <= 0) continue;
+                raster->draw(strip, half, *iris, pixels);
+                if (lidded) lids->draw(top, rows, left, width, pixels + half * EyeRaster::HalfRows * width);
+            }
+        });
+    }
+};
 
 // An iris that is the same light colour everywhere, up to the dark rim.
 inline void plain(Iris& iris)

@@ -38,6 +38,10 @@ add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
 target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview")
 target_link_libraries(eyes_preview PRIVATE eyes ZLIB::ZLIB)
 
+# Pictures and films of the gaze: see gaze_preview.cpp.
+add_executable(gaze_preview gaze_preview.cpp)
+target_link_libraries(gaze_preview PRIVATE eyes)
+
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test)

@@ -5,8 +5,10 @@
  */
 #pragma once
 #include "eye_figure.h"
+#include "eyeball.h"
 #include "fast_memory.h"
 #include "iris.h"
+#include "lids.h"
 #include "part_times.h"
 #include <array>
 #include <cstdint>
@@ -25,6 +27,10 @@ namespace eyes {
  *   While only the whole eye turns, the table stays, and the pixels look it up at another angle.
  *
  * The blur covers the way from where the eye was a frame ago to where it is now, in both methods.
+ *
+ * The eye can be more than the flat round pattern in the middle: a ball that looks somewhere (eyeball.h), with light
+ * in the whole opening between its lids. Then only the first method draws it, at any speed: the outlines go to where
+ * the ball shows them, and every pixel of the opening gets the colour of its place on the ball.
  */
 class EyeRaster {
 public:
@@ -37,18 +43,17 @@ public:
 
     EyeRaster();
 
-    // Before a frame: where the eye looks, in radii of the iris from the middle. The iris is there, and narrower in
-    // that direction, as on a ball that turns. In a fast spin it is always in the middle.
-    void look(float x, float y);
-    // The columns in which the iris is seen then.
-    int irisFrom() const
+    // Before a frame: how the ball stands, and the lids before it, if there are any, as they are set for this frame.
+    // Whole, there is light in all of the opening between them, and else only in the iris.
+    void look(const Eyeball::Pose& pose, const Lids* lids = nullptr, bool whole = false)
     {
-        return Radius + _gaze.x - IrisWidth;
+        _next_pose    = pose;
+        _next_opening = lids;
+        _next_whole   = lids && whole;
     }
-    int irisTo() const
-    {
-        return Radius + _gaze.x + IrisWidth;
-    }
+    // The columns in which the light of the iris is, as long as it is the flat round pattern in the middle.
+    static constexpr int IrisFrom = ScreenSize / 2 - int(Radius * feel::Size) - 1;
+    static constexpr int IrisTo   = ScreenSize / 2 + int(Radius * feel::Size) + 1;
 
     // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred.
     void begin(const EyeFigure& figure, float scale, float arc);
@@ -63,6 +68,9 @@ public:
     // byte order of the panel. Both halves may be drawn at the same time.
     void draw(int strip, int half, const Iris& iris, uint16_t* pixels);
 
+    // For the tests: the squared distance in the round pattern, in squared pixels, that a pixel of the ball is drawn
+    // with. After build(), with a ball that is not the flat pattern.
+    float seenAt(int x, int y) const;
     // For the measurement: outlines drawn for each shape, 0 with the table of the fast spin.
     int copies() const
     {
@@ -82,21 +90,38 @@ public:
     }
 
 private:
-    static constexpr int IrisWidth = int(Radius * feel::Size) + 1;  // To each side of its middle.
-    // Where the iris is. All of it is 0 while the eye looks at you.
-    struct Gaze {
-        int x = 0, y = 0;  // Pixels from the middle of the screen.
-        // From a pixel to the place in the whole round iris: the squared distance from its middle is
-        // (Whole + xx) dx dx + 2 xy dx dy + (Whole + yy) dy dy, in parts of Whole.
-        static constexpr int Whole = 4096;
-        int xx = 0, xy = 0, yy = 0;
-        float nx = 0.0f, ny = 0.0f;  // The direction of the look,
-        float less = 0.0f;           // and how much narrower the iris is in it.
-        bool operator==(const Gaze&) const = default;
-        bool away() const
-        {
-            return x != 0 || y != 0;
-        }
+    // What the ball shows of the iris: for every pixel the squared distance, in the round pattern, of what is seen
+    // there. Beyond the rim it is the square form of the turned flat disc. Inside the rim the bowl adds to that: there
+    // each row has a curve of the fourth degree. The pixels of a row follow both by adding, with whole numbers.
+    struct Seen {
+        static constexpr int Bits     = 10;  // Steps in a squared pixel: the form of a far corner still fits.
+        static constexpr int StepBits = 18;  // And in what it grows by from one pixel to the next,
+        static constexpr int GrowBits = 26;  // in what that grows by,
+        static constexpr int BendBits = 30;  // and in the two numbers after it, which are small.
+        Eyeball ball;
+        float xx = 1.0f, xy = 0.0f, yy = 1.0f;  // The square form, from the middle of the rim in pixels,
+        float unxx = 1.0f;                      // and one over its first number.
+        float middle_x = 0.0f, middle_y = 0.0f;
+        // The squared distance at a pixel, and what is added for each pixel on the way along the row.
+        struct Run {
+            int32_t square, step, grow, bend, more;
+            Run after(int pixels) const;
+        };
+        // The pixels of a row whose middle is inside the rim, and the run from the first of them on. None in a row
+        // that the iris does not reach.
+        struct Row {
+            int16_t from, to;
+            Run run;
+        };
+        std::array<Row, ScreenSize> rows;
+        int top = 0, bottom = 0;  // The rows of the iris,
+        int left = 0, right = 0;  // and all its columns.
+        bool far = false;         // Some of the opening between the lids lies beyond the tables of colours.
+        // Where the part of the shapes that stays red may be.
+        int core_left = 0, core_right = 0, core_top = 0, core_bottom = 0;
+
+        Run flat(int x, int y) const;
+        void within(int y, int& from, int& to) const;
     };
 
     static constexpr int Bands     = Strips * Halves;
@@ -166,7 +191,16 @@ private:
     std::array<uint8_t, Rings> _filled{};  // Kept rings with something in them.
     std::array<PartTimes, Halves> _times{};
     Range _busy{};
-    Gaze _gaze, _next_gaze;
+    Seen _seen;
+    Eyeball::Pose _pose, _next_pose;
+    const Lids* _opening      = nullptr;  // Light is put between these lids only:
+    const Lids* _next_opening = nullptr;
+    bool _whole       = false;  // in all of the opening, not only in the iris.
+    bool _next_whole  = false;
+    bool _plain       = true;   // The flat round pattern in the middle, and night around it.
+    bool _curved      = false;  // The curves of the rows are those of this position of the ball,
+    bool _measure     = false;  // or they are made in this frame.
+
     int _count        = 0;  // Shapes of the figure.
     int _copies       = 1;
     bool _turning     = false;
@@ -193,8 +227,11 @@ private:
     void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which);
     bool sort(int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
-    void fillAway(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
-    void turnAway(EyeFigure::Point* points) const;
+    void fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
+    void stand();
+    void curve(int half);
+    void boundCore(const Iris& iris);
+    void project(EyeFigure::Point* points) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     template <bool Even>
     void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
