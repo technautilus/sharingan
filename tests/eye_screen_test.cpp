@@ -69,7 +69,25 @@ struct Press {
     float flick;  // 0, or the speed of the finger.
     int pixels = 0;
     float speed = 0.0f;  // How much of it is lost or won.
+    float next  = 0.0f;  // And one picture later, against the spring of the change.
 };
+
+// The speed that the spring of a change makes after some time, in very small steps.
+float spring(const EyeScreen& screen, float seconds)
+{
+    const Change& change = screen.figure().change();
+    const float swing    = std::log(change.bounce);
+    const float damping  = -swing / std::sqrt(Pi * Pi + swing * swing);
+    double angle = screen.figure().turned(), speed = screen.speed();
+    const double most = std::max(30.0, std::fabs(speed));
+    constexpr int Steps = 1000;
+    for (int i = 0; i < Steps; ++i) {
+        speed += (-change.pace * change.pace * angle - 2.0 * change.pace * damping * speed) * seconds / Steps;
+        speed = std::clamp(speed, -most, most);
+        angle += speed * seconds / Steps;
+    }
+    return float(speed);
+}
 
 // A press at any time takes over what is on the screen: with no time in between, the picture before it and the one
 // after it are the same, and so is the speed.
@@ -99,29 +117,109 @@ void press(Press& test)
         // Three times: in a hurry the iris makes only a half of its tables new.
         for (int i = 0; i < 3; ++i) draw(*screen, *picture, 0.0f);
     }
-    test.pixels = differ(a, b);
+    test.pixels          = differ(a, b);
+    const float expected = spring(*after, Refresh);
+    after->update(Refresh);
+    test.next = std::fabs(after->speed() - expected);
 }
 
 void presses()
 {
     std::vector<Press> cases;
     for (int eye = 0; eye < Eyes; ++eye) {
-        for (const int frame : {2, 4, 7, 10, 14, 19, 26}) cases.push_back({eye, eye % 2 ? 1 : -1, frame, 0.0f});
-        for (const float flick : {4.0f, -12.0f, 26.0f, -60.0f}) cases.push_back({eye, eye % 2 ? 1 : -1, 5, flick});
+        for (const int direction : {1, -1}) {
+            for (const int frame : {2, 4, 7, 10, 14, 19, 26}) cases.push_back({eye, direction, frame, 0.0f});
+            for (const float flick : {4.0f, -12.0f, 26.0f, -60.0f}) cases.push_back({eye, direction, 5, flick});
+        }
     }
     each_case(cases, press);
     int pixels = 0;
-    float speed = 0.0f;
+    float speed = 0.0f, next = 0.0f;
     for (const Press& c : cases) {
-        if (c.pixels > 400 || c.speed > 0.01f) {
-            std::printf("eye %d by %d, picture %d, flick %.0f: a press changes %d pixels, and the speed by %.2f\n",
-                        c.eye + 1, c.direction, c.frame, c.flick, c.pixels, c.speed);
+        if (c.pixels > 400 || c.speed > 0.01f || c.next > 1.0f) {
+            std::printf("eye %d by %d, picture %d, flick %.0f: a press changes %d pixels, the speed by %.2f and %.2f\n",
+                        c.eye + 1, c.direction, c.frame, c.flick, c.pixels, c.speed, c.next);
         }
         pixels = std::max(pixels, c.pixels);
         speed  = std::max(speed, c.speed);
+        next   = std::max(next, c.next);
     }
-    std::printf("%zu presses change at most %d pixels, and the speed by %.4f\n", cases.size(), pixels, speed);
-    assert(pixels <= 400 && speed <= 0.01f);
+    std::printf("%zu presses change at most %d pixels, the speed by %.4f, and one picture later by %.2f\n", cases.size(),
+                pixels, speed, next);
+    assert(pixels <= 400 && speed <= 0.01f && next <= 1.0f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Between three tomoe and the first Mangekyo the pupil covers the gaps that the shapes leave beside it for a moment.
+void pupil()
+{
+    int most = 0, pictures = 0;
+    for (const int eye : {2, 3}) {
+        for (int offset = 0; offset < 8; ++offset) {
+            EyeScreen screen(eye);
+            Picture picture;
+            rest(screen);
+            screen.step(eye == 2 ? 1 : -1);
+            screen.update(Refresh * offset / 8);
+            for (int i = 0; i < 25; ++i) {
+                draw(screen, picture);
+                const float way = eye == 2 ? screen.figure().way() : 1.0f - screen.figure().way();
+                if (std::fabs(way - 0.6f) > 0.035f) continue;
+                ++pictures;
+                for (int y = 180; y < 286; ++y) {
+                    for (int x = 180; x < 286; ++x)
+                        if (std::hypot(x - 232.5f, y - 232.5f) < 47.0f)
+                            most = std::max(most, brightness(picture[y * ScreenSize + x]));
+                }
+            }
+        }
+    }
+    std::printf("beside the pupil: at most %d of 190 in %d pictures\n", most, pictures);
+    assert(pictures >= 8 && most <= 6);
+}
+
+struct Stop {
+    int eye;
+    float flick;
+    int pixels = 0;
+};
+
+// A finger stops a fast eye: the picture at rest is the same as from a raster that has drawn nothing before.
+void stop(Stop& test)
+{
+    const auto iris = std::make_unique<Iris>();
+    plain(*iris);
+    const auto used = std::make_unique<EyeRaster>(), fresh = std::make_unique<EyeRaster>();
+    EyeScreen screen(test.eye);
+    Picture a, b;
+    const EyeFigure& figure = screen.figure();
+    const auto next         = [&] {
+        screen.update(Refresh);
+        draw(*used, figure, *iris, 1.0f, figure.moved() * feel::Shutter, a);
+    };
+    rest(screen);
+    next();
+    Hand hand{screen};
+    hand.up(17);
+    for (int i = 0; i < 8; ++i) hand.at(180, test.flick * i * Refresh), next();
+    for (int i = 0; i < 6; ++i) hand.up(17), next();
+    assert(used->copies() == 0);
+    for (int i = 0; i < 5; ++i) hand.at(180, 0.0f), next();
+    assert(figure.resting());
+    draw(*fresh, figure, *iris, 1.0f, 0.0f, b);
+    test.pixels = differ(a, b);
+}
+
+void stops()
+{
+    std::vector<Stop> cases;
+    for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye, 12.0f}), cases.push_back({eye, -40.0f});
+    each_case(cases, stop);
+    int pixels = 0;
+    for (const Stop& c : cases) pixels = std::max(pixels, c.pixels);
+    std::printf("a finger stops a fast eye: %d pixels are wrong\n", pixels);
+    assert(pixels == 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -479,6 +577,8 @@ int main()
     shapes();
     even();
     presses();
+    stops();
+    pupil();
     ways();
     std::puts("ok");
 }

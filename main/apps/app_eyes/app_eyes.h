@@ -52,8 +52,8 @@ private:
 
     eyes::Rhythm _rhythm;
     uint32_t _slot           = 0;  // How long the last picture waited for its turn, in microseconds.
-    bool _charging           = false;  // When it was last asked,
-    uint32_t _charging_asked = 0;      // which was then.
+    int _no_power            = 0;  // Answers in a row that the watch gets no power. A failed one looks the same.
+    uint32_t _charging_asked = 0;  // When the last one came.
 
     void keepRhythm();
     void draw();

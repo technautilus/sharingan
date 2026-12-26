@@ -19,8 +19,9 @@ namespace eyes {
 class Rhythm {
 public:
     static constexpr uint32_t Refresh = 16822;  // From one refresh of the panel to the next.
-    // A picture that takes a little longer than a refresh only makes one of many late, and that one is not seen. Above
-    // this too many would be. The slowest changes, to and from the last Eternal Mangekyo, need up to 1.13 refreshes.
+    // Pictures that take a little longer than a refresh are late only now and then: one in six at this limit. The
+    // slowest changes, to and from the last Eternal Mangekyo, are just below it for a few pictures. Above it the slower
+    // rhythm looks better.
     static constexpr uint32_t TooMuch = Refresh * 7 / 6;
     static constexpr int MaxSteps     = 3;  // Refreshes that the movement goes on at once.
     // So late in a refresh the first strip waits for the next one: the reading line is about to come back to it. A

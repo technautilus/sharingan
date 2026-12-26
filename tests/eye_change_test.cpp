@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 // Every change, in both directions and with a second press in the middle: each blurred picture is compared with the
-// exact outlines, smeared along circles pixel by pixel. No block of
-// 2 by 2 pixels may be darker or lighter than all that lies around it there.
+// exact outlines, smeared along circles pixel by pixel. No block of 2 by 2 pixels may be darker or lighter than all
+// that lies around it there.
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_change_test
 #undef NDEBUG

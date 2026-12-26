@@ -87,6 +87,20 @@ void basics(const bool grip)
         h.up(500);
         assert(h.taps == 1 && near(h.turned, 0.0f, 1e-4f) && h.wheel.still());
     }
+    for (const int shake : {1, 2, 3, 6}) {  // The wheel stays where it was, in all directions of the shake.
+        for (const auto [dx, dy] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            for (const float radius : {40.0f, 100.0f, 200.0f}) {
+                Hand h   = Wheel();
+                h.radius = radius;
+                h.polar();
+                h.at(h.x + shake * dx, h.y + shake * dy);
+                h.largest = 0.0f;
+                h.up(500);
+                assert(h.taps == 1 && near(h.turned, 0.0f, 1e-4f) && h.wheel.still());
+                if (shake <= Turntable::ShakePx) assert(h.largest == 0.0f);
+            }
+        }
+    }
     {  // A long touch is no tap.
         Hand h = Wheel();
         for (int i = 0; i < 60; ++i) h.at(300, 200);
@@ -198,7 +212,7 @@ void basics(const bool grip)
         assert(h.taps == 0 && h.largest < 0.12f);
     }
     for (const int before : {17, 100, 300}) {  // Also when it has just come: a finger that holds the wheel is no tap.
-        for (const int shake : {0, 5}) {
+        for (const int shake : {0, 1, 2, 3, 5}) {
             Hand h = Wheel();
             h.polar();
             h.drag(0.0f, before);
@@ -207,7 +221,7 @@ void basics(const bool grip)
             h.tick(false);
             for (int i = 0; i < 60; ++i) h.tick(true);
             h.up(300);
-            assert(h.taps == 0 && std::fabs(h.turned) < 0.05f);
+            assert(h.taps == 0 && std::fabs(h.turned) < (shake > Turntable::ShakePx ? 0.05f : 1e-6f));
             // A short touch with such a gap is one tap, and the wheel goes back to its place.
             Hand t = Wheel();
             t.polar();

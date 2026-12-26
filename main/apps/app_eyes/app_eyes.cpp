@@ -77,6 +77,7 @@ void AppEyes::onOpen()
     _now            = GetHAL().millis();
     _last_active    = _now;
     _charging_asked = _now - ChargingMs;
+    _no_power       = 0;
     // What the finger did before has nothing to do with the eye.
     std::array<Hal::TouchMove, Hal::MaxTouchMoves> before;
     GetHAL().readTouchMoves(_touch_seen, before);
@@ -129,13 +130,15 @@ void AppEyes::onRunning()
     // Talk's rules, but the picture itself is what the owner looks at: no dimming before a minute on battery either.
     const uint32_t idle = now - _last_active;
     const bool lately   = idle < talk::PanelBrightness::ConnectedDimMs;
-    if (!lately && now - _charging_asked >= ChargingMs) {
+    if (lately) {
+        _no_power = 0;
+    } else if (now - _charging_asked >= ChargingMs) {
         _charging_asked = now;
-        _charging       = GetHAL().isBatteryCharging();
+        _no_power       = GetHAL().isBatteryCharging() ? 0 : std::min(_no_power + 1, 2);
     }
     talk::State state;
     state.leaving    = _leaving;
-    state.connected  = lately || _charging;
+    state.connected  = _no_power < 2;
     state.brightness = _brightness;
     state.idleMs     = idle;
     _panel.update(state, now - _now);

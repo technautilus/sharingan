@@ -111,7 +111,7 @@ public:
             turned *= std::min(share, SlowShare + (1.0f - SlowShare) * fast);
             if (std::fabs(_behind - turned) < 0.002f) turned = _behind, _catching = false;
         }
-        if (_down && !_follows) turned = 0.0f;
+        if ((_down || _lifted) && !_follows) turned = 0.0f;
         _behind -= turned;
 
         if (_down && _follows && _grip) {
