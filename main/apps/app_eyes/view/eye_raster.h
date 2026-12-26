@@ -55,8 +55,10 @@ public:
     static constexpr int IrisFrom = ScreenSize / 2 - int(Radius * feel::Size) - 1;
     static constexpr int IrisTo   = ScreenSize / 2 + int(Radius * feel::Size) + 1;
 
-    // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred.
-    void begin(const EyeFigure& figure, float scale, float arc);
+    // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred. Split, the
+    // shapes are seen twice, each half as dark and so many radians apart, about where they are: an afterimage. That
+    // takes the second outline of the blur, so it is only seen while the eye hardly turns.
+    void begin(const EyeFigure& figure, float scale, float arc, float split = 0.0f);
     // Then this for both halves, which may run at the same time. Each needs its half of the iris of this frame.
     void build(int half, const EyeFigure& figure, const Iris& iris);
     // and this.
@@ -231,6 +233,9 @@ private:
     bool _kept        = false;  // Those of the resting figure are ready.
     float _scale      = 1.0f;
     float _back       = 0.0f;  // The angle of the blur, in radians.
+    float _split      = 0.0f;  // The shapes are seen twice, this far apart.
+    uint32_t _drawn   = 0;     // The version of the figure in this frame,
+    uint32_t _single  = ~0u;   // and the one that has too many edges to be seen twice.
     bool _store       = false;  // The rings of the shapes that stay are kept,
     bool _stored      = false;  // and they are ready.
     bool _joined      = false;  // Other shapes come on top of them.

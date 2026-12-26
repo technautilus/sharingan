@@ -87,7 +87,7 @@ struct PosedEye {
         EyeScreen::put(pose, lidded, *lids, *raster, *iris);
         iris->set(1.0f, 1.0f + feel::GlareLight * pose.glare, 0.0f);
         for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
-        raster->begin(figure, 1.0f, 0.0f);
+        raster->begin(figure, 1.0f, 0.0f, lidded ? pose.split : 0.0f);
         for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, figure, *iris);
         raster->end();
         assemble(picture, [&](int strip, uint16_t* pixels) {

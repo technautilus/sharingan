@@ -114,9 +114,10 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
         draw(*screen, picture);
         film.add(picture);
         const Life::Pose pose = screen->life().pose();
-        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f%s\n",
+        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f "
+                            "split %.3f copies %d%s\n",
                      film.count() - 1, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
-                     pose.tight, screen->speed(), screen->life().casting() ? " power" : "");
+                     pose.tight, screen->speed(), pose.split, screen->copies(), screen->life().casting() ? " power" : "");
     }
     std::fclose(lines);
     std::printf("%s: %d pictures of %d pixels\n", path, film.count(), ScreenSize / shrink);
@@ -150,6 +151,10 @@ void poses(const char* path, const char* name)
         {.look = {0.0f, feel::FightDown}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = feel::FightDown, .white = 1},   // 17 down
         {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
         {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
+        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
+         .split = feel::SplitFar},                                                        // 20 the afterimage of the power
+        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
+         .split = 0.4f * feel::SplitFar},                                                 // 21 going together again
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);
