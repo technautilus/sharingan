@@ -35,38 +35,45 @@ struct Stroke {
 };
 
 /**
- * @brief The outline of the eye, as an eye in a manga is drawn: two pointed corners that stay, and the strokes of
- * the lids between them. The inner corner is at the left.
+ * @brief The outline of the eye: two corners that stay, and the strokes of the lids between them. The inner corner is
+ * at the left, and lower than the outer one.
  *
- * Wide open the lids stand clear of the iris. In the glare the eye is long, low and cold: the upper lid is a nearly
- * straight slanted line over the iris that bends down softly behind it, and the lower one is flat. Shut, they meet on
- * one flat line far below the middle.
+ * The lids as they rest are measured from a picture of Itachi's calm eye. It is half exposed: a long, low, slanted
+ * slit. The upper lid rises from the inner corner, ever flatter, and runs level to the outer one; it hides the upper
+ * third of the iris. The lower lid is flat, cuts a little off the bottom of the iris and rises steeply at the end.
+ * White is seen only at the sides of the iris. The heights are those of the picture. The eye there is 2.7 times as
+ * long as the iris is wide; here it is 2.3 times, as in the manga, so that both pointed corners lie on the round
+ * screen with the iris at 42 % of it.
+ *
+ * Wide open the lids stand clear of the iris, with white all around it: the stare. In the glare the upper lid is one
+ * straight slanted line just above the pupil. Shut, they meet where the lower lid is.
  */
 struct Outline {
     float inner_x, inner_y;
     float outer_x, outer_y;
     Stroke wide_upper, wide_lower;
+    Stroke rest_upper, rest_lower;
     Stroke glare_upper, glare_lower;
     Stroke shut;
 };
 
-// The corners lie at the edge of the round screen, so that both lids are seen to run into a point.
-inline constexpr Outline UchihaEye = {-1.888f, 0.575f, 1.931f, 0.129f,
-                                      {-1.05f, -1.19f, 0.24f, 1.15f, -1.39f, 0.42f}, {-0.70f, 1.22f, 0.80f, 0.95f, 1.12f, 0.80f},
-                                      {-1.45f, -0.20f, 0.20f, 1.20f, -0.91f, 0.50f}, {-0.90f, 0.80f, 0.60f, 0.90f, 0.66f, 0.60f},
-                                      {-0.90f, 0.84f, 0.45f, 0.90f, 0.70f, 0.45f}};
+inline constexpr Outline UchihaEye = {-2.28f, 0.45f, 2.27f, -0.47f,
+                                      {-1.41f, -1.08f, 0.50f, 0.70f, -1.56f, 0.52f}, {-0.83f, 1.15f, 0.50f, 1.09f, 1.05f, 0.40f},
+                                      {-1.685f, -0.035f, 0.47f, 0.29f, -0.444f, 0.26f}, {-0.16f, 0.78f, 0.26f, 1.135f, 0.685f, 0.22f},
+                                      {-1.58f, 0.20f, 0.33f, 1.05f, -0.42f, 0.35f}, {-0.17f, 0.60f, 0.26f, 1.135f, 0.50f, 0.22f},
+                                      {-0.17f, 0.66f, 0.26f, 1.135f, 0.56f, 0.22f}};
 
 /**
  * @brief The lids. They are black in the black night and are never drawn: they only take light away where they stand
  * before it. So their edge is seen as a cut in the light of the eye, and nowhere else. Under the upper lid lies its
- * shadow, on the white and on the iris alike: it gives the lid a body, and it lifts off the iris when the eye opens
- * wide.
+ * shadow, on the white and on the iris alike: darkest at the lid, and gone a little further down, with no edge of its
+ * own.
  *
- * Each lid has its own number, and a third one narrows both to the glare. The upper lid goes with the look, up and
- * down, and the lower one a little.
+ * Each lid has its own number: wide open, as it rests, or shut, and anything between. A third one narrows both to the
+ * glare. The upper lid goes with the look, up and down, and the lower one a little.
  *
  * The lids tell the one who lights the eye which columns of each row lie between them: no light may be put anywhere
- * else. draw() then goes only where a lid or its shadow takes some of that light away, which is little of the eye.
+ * else. draw() then goes only where a lid or its shadow takes some of that light away.
  */
 class Lids {
 public:
@@ -136,15 +143,14 @@ private:
     static constexpr int Piece    = 4;  // Columns from one place where the strokes are asked to the next.
     static constexpr int BandRows = 8;  // The rows of one call of draw().
     struct Column {
-        int16_t upper, lower;  // In the middle of the column,
-        int16_t shadow;        // and where the shadow of the upper lid ends.
+        int16_t upper, lower;  // In the middle of the column.
         uint8_t up, down;      // How much of a pixel at the edge gets lit from one row to the next, 0..64.
         int16_t top, bottom;   // The rows in which light is put in this column: from the one, and before the other.
     };
-    // The rows of a column between these: only the shadow lies on it from shade_from on and before shade_to, and it
-    // has all of its light from clear_from on and before clear_to. Elsewhere an edge is near.
+    // The rows of a column between these: only the shadow lies on it from shade_from on and before clear_from, and it
+    // has all of its light from there on and before clear_to. Elsewhere an edge is near.
     struct Zones {
-        int shade_from, shade_to, clear_from, clear_to;
+        int shade_from, clear_from, clear_to;
     };
     // Rows from the middle of an edge to where it ends: half a pixel across it, more along a column if it is steep.
     static constexpr std::array<uint8_t, Sub + 1> Soft = [] {
@@ -155,8 +161,8 @@ private:
     static Zones zonesOf(const Column& column)
     {
         const int soft = Soft[column.up], firm = Soft[column.down];
-        const int upper = column.upper >> 6, lower = column.lower >> 6, shadow = column.shadow >> 6;
-        return {upper + soft + 1, shadow - 2 * soft, shadow + 2 * soft + 1, lower - firm};
+        const int upper = column.upper >> 6, lower = column.lower >> 6;
+        return {upper + soft + 1, upper + feel::ShadowRows + 1, lower - firm};
     }
     // The columns in which draw() has something to do for a piece of rows: those at the left of the place where a
     // lid turns back, and those at the right of it.
