@@ -24,10 +24,10 @@ float smooth(float part)
     return part * part * (3.0f - 2.0f * part);
 }
 
-// How much of a pixel lies inside this radius.
+// How much of a pixel of the screen lies inside this radius.
 float inside(float distance, float radius)
 {
-    return std::clamp(radius - distance + 0.5f, 0.0f, 1.0f);
+    return std::clamp((radius - distance) * feel::Size + 0.5f, 0.0f, 1.0f);
 }
 
 struct Light {
@@ -187,7 +187,6 @@ void Iris::set(float progress, float light, float phase, bool hurry)
 // One half writes the two tables of the even rows, the other half those of the odd rows.
 void Iris::update(int half)
 {
-    constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
     constexpr int FarCount  = Count - FarOffset;
     const int first         = half * 2;
     const uint32_t low = Thresholds[first], high = Thresholds[first + 1];
@@ -215,7 +214,7 @@ void Iris::update(int half)
     uint32_t gain    = 0;  // and with the dark rim.
     int reach        = inner ? 0 : _core_reach[half];
     const auto write = [&](Pair& pair, int end, const Rgb& colour) {
-        if (end <= pair.at) return false;  // Near the middle the steps are finer than the tables.
+        if (end <= pair.at) return false;
         uint32_t r = colour.r, g = colour.g, b = colour.b;
         if ((r | g | b) == 0 || gain == 0) {
             pair.fill(end, 0, 0);
@@ -227,27 +226,36 @@ void Iris::update(int half)
         return true;
     };
     static_assert(CoreSteps % LightEach == 0);
+    // From the square of a step to 16 times that of the distance on the screen.
+    constexpr int Finer        = 10;
+    constexpr int SquareFactor = int(feel::Size * feel::Size * (1 << Finer) + 0.5f);
+    static_assert(int64_t(Steps) * Steps * SquareFactor < INT32_MAX);
     const int swell = _swell;
-    for (int s = inner ? 0 : CoreSteps; s < (outer ? Steps : CoreSteps); ++s) {
+    for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             light = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
         }
         gain = s < RimStep ? light : light * _rim[s - RimStep] >> 8;
         // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
-        const int square = (s + 1) * (s + 1);
+        const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
         const auto end   = [square](int shift, int count) {
             const int middle = 8 << shift;  // Of a place, in the same unit.
             return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
         };
-        const Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
-        write(near, end(NearShift, NearCount), colour);
-        write(far, end(FarShift, FarCount), colour);
+        // Near the middle, and in a small eye everywhere, the steps are finer than the tables.
+        const int near_end = end(NearShift, NearCount), far_end = end(FarShift, FarCount);
+        if (near_end > near.at || far_end > far.at) {
+            const Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
+            write(near, near_end, colour);
+            write(far, far_end, colour);
+        }
         if (s < CoreSteps && write(core, end(CoreShift, CoreCount), this->core(s))) {
-            reach = std::min(s / StepsEach + 2, NearRadius);
+            reach = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
         }
     }
     if (outer) far.fill(FarCount, 0, 0);
+    if (inner) core.fill(CoreCount, 0, 0);
     _core_reach[half] = reach;
 }
 

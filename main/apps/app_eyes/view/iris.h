@@ -74,6 +74,10 @@ private:
     static constexpr int StepsEach = 4;  // In a pixel of the distance.
     static constexpr int Steps     = StepsEach * 234;
     static constexpr int CoreSteps = StepsEach * NearRadius;
+    static constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
+    // The steps are those of an eye that fills the screen. On the screen each is feel::Size as wide. So many of them
+    // lie within NearRadius there, in whole pieces of the light.
+    static constexpr int NearSteps = std::min((int(CoreSteps / feel::Size) + LightEach) / LightEach * LightEach, Steps);
 
     struct Tints {
         std::array<Rgb, Steps> base;

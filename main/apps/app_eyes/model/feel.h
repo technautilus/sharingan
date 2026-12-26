@@ -235,4 +235,13 @@ inline constexpr Change Ripples = {
         .spread  = {0.0f, 1.0f},
 };
 
+// The eye is alive. Off: the iris fills the screen, never blinks and never looks around.
+#ifdef STOPWATCH_EYES_STILL
+inline constexpr bool Alive     = false;
+#else
+inline constexpr bool Alive     = true;
+#endif
+inline constexpr float IrisSize = 0.55f;  // The iris takes this part of the screen: black room around it for the look.
+inline constexpr float Size     = Alive ? IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
+
 }  // namespace eyes::feel

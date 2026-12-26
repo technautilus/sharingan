@@ -23,9 +23,9 @@ constexpr int Places   = 32;  // Steps for the place of an edge inside a pixel.
 constexpr int PlaceBit = 2;   // From twice Sub to Places.
 constexpr int Full     = Sub * Places;  // The sum of a covered pixel. 16 outlines may lie on top of each other.
 constexpr int Middle   = ScreenSize / 2;
-constexpr int Within   = 233 * 233;
+constexpr int Within   = int(233 * 233 * feel::Size * feel::Size);  // The iris.
 
-constexpr float SharpArc = 0.010f;  // A shorter blur cannot be seen: 2 pixels at the rim.
+constexpr float SharpArc = 0.010f / feel::Size;  // A shorter blur cannot be seen: 2 pixels at the rim.
 
 // The place of a block: its angle with 1024 for a full turn, so 4 steps from one angle of the table to the next, and
 // above that its distance in half rings.
@@ -79,10 +79,10 @@ int width_within(int y, int limit)
     return width;
 }
 
-// Pixels right of the middle in a row.
+// Pixels of the round screen right of the middle in a row.
 int half_width(int y)
 {
-    return std::min(width_within(y, Within), Middle);
+    return std::min(width_within(y, 233 * 233), Middle);
 }
 
 // Part of an edge inside one row. It covers what is right of it. Tells the cells it has touched.
@@ -175,7 +175,7 @@ EyeRaster::EyeRaster()
         }
     }
     static_assert(PlaceTurn / 8 < 1 << PlaceBits && 2 * Rings <= 1 << (16 - PlaceBits));
-    for (int y = 0; y < ScreenSize; ++y) _half_width[y] = uint8_t(half_width(y));
+    for (int y = 0; y < ScreenSize; ++y) _half_width[y] = uint8_t(std::min(width_within(y, Within), Middle));
 }
 
 int EyeRaster::border(int strip)
@@ -197,6 +197,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
     _kept              = !_turning && resting;
     if (!_fresh) return;
 
+    scale *= feel::Size;
     _count = figure.count();
     if (_turning) {
         Blur blur;

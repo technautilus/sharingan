@@ -33,7 +33,7 @@ public:
     static constexpr int Halves    = 2;  // Of the work: one for each core.
     static constexpr int HalfRows  = StripRows / Halves;  // Of a strip, one half above the other.
     // From this angle of the blur on the table of the fast spin is used, in radians.
-    static constexpr float TurnArc = 0.050f;
+    static constexpr float TurnArc = 0.050f / feel::Size;
 
     EyeRaster();
 
@@ -125,7 +125,7 @@ private:
     // person's own ones while a brother's part joins them. Then only the others and the blur are made anew.
     using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
     const std::unique_ptr<Cells> _cells = std::make_unique<Cells>();
-    std::array<uint8_t, ScreenSize> _half_width;  // Pixels right of the middle in each row.
+    std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
     std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};

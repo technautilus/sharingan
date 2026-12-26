@@ -68,7 +68,12 @@ struct Hand {
 
 void rest(EyeScreen& screen)
 {
-    for (int i = 0; i < 120; ++i) screen.update(Refresh);
+    // As in the app: without this the raster would keep outlines that it never made.
+    for (int i = 0; i < 120; ++i) {
+        screen.update(Refresh);
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+        screen.finish();
+    }
     assert(screen.speed() == 0.0f);
 }
 
@@ -189,7 +194,7 @@ void pupil()
                 ++pictures;
                 for (int y = 180; y < 286; ++y) {
                     for (int x = 180; x < 286; ++x)
-                        if (std::hypot(x - 232.5f, y - 232.5f) < 47.0f)
+                        if (std::hypot(x - 232.5f, y - 232.5f) < 47.0f * feel::Size)
                             most = std::max(most, brightness(picture[y * ScreenSize + x]));
                 }
             }
@@ -292,7 +297,7 @@ std::array<float, Zones> cover(const EyeFigure& figure, const Iris& iris)
         draw(*raster, shown, iris, 1.0f, 0.0f, picture);
         for (int y = 0; y < ScreenSize; ++y) {
             for (int x = 0; x < ScreenSize; ++x) {
-                const int zone = int(std::hypot(x - 232.5f, y - 232.5f) * Zones / 228.0f);
+                const int zone = int(std::hypot(x - 232.5f, y - 232.5f) * Zones / (228.0f * feel::Size));
                 if (zone < Zones) sum[zone] += brightness(picture[y * ScreenSize + x]);
             }
         }
@@ -492,7 +497,7 @@ float dark_side(const Picture& picture)
     for (int row = 0; row < ScreenSize; ++row) {
         for (int column = 0; column < ScreenSize; ++column) {
             const float dx = column - 232.5f, dy = row - 232.5f, distance = std::hypot(dx, dy);
-            if (distance < 60.0f || distance > 200.0f) continue;
+            if (distance < 60.0f * feel::Size || distance > 200.0f * feel::Size) continue;
             const float dark = 190 - brightness(picture[row * ScreenSize + column]);
             x += dark * dx / distance, y += dark * dy / distance;
         }
@@ -617,10 +622,11 @@ void rows(Rows& test)
     constexpr int Pieces = ScreenSize / 16;
     std::array<std::array<double, 2>, Pieces> sums{};
     const auto look = [&](float allowed) {
-        // Not near the top and the bottom, where one row is longer than the next.
-        for (int piece = 4; piece < Pieces - 4; ++piece) {
+        // Not near the top and the bottom of the iris, where one row is longer than the next.
+        constexpr int First = Pieces / 2 - int((Pieces / 2 - 4) * feel::Size);
+        for (int piece = First; piece < Pieces - First; ++piece) {
             const auto [a, b] = sums[piece];
-            if (a + b > 60000) test.worst = std::max(test.worst, float(std::fabs(a - b) / std::max(a, b)) / allowed);
+            if (a + b > 60000 * feel::Size) test.worst = std::max(test.worst, float(std::fabs(a - b) / std::max(a, b)) / allowed);
         }
         sums = {};
     };
@@ -679,16 +685,17 @@ void holes(Place& test)
     draw(*empty, EyeFigure{}, *iris, 1.0f, 0.0f, bare);
     draw(*raster, figure, *iris, 1.0f, 0.0f, picture);
     std::vector<std::array<EyeFigure::Point, PointsEach>> shapes(figure.count());
-    for (int i = 0; i < figure.count(); ++i) figure.outline(i, 0.0f, 1.0f, shapes[i].data());
+    for (int i = 0; i < figure.count(); ++i) figure.outline(i, 0.0f, feel::Size, shapes[i].data());
     const auto covered = [&](float x, float y) {
         int sum = 0;
         for (int i = 0; i < figure.count(); ++i)
             if (within(shapes[i].data(), x, y)) sum += figure.hole(i) ? -1 : 1;
         return sum > 0;
     };
-    for (int y = 6; y < ScreenSize - 6; y += 3) {
-        for (int x = 6; x < ScreenSize - 6; x += 3) {
-            if (std::hypot(x - 232.5f, y - 232.5f) > 215.0f) continue;
+    constexpr int Step = feel::Size < 0.8f ? 2 : 3;
+    for (int y = 6; y < ScreenSize - 6; y += Step) {
+        for (int x = 6; x < ScreenSize - 6; x += Step) {
+            if (std::hypot(x - 232.5f, y - 232.5f) > 215.0f * feel::Size) continue;
             const bool black = covered(x + 0.5f, y + 0.5f);
             // Not at an edge.
             bool sure = true;
