@@ -167,6 +167,36 @@ void presses()
     assert(pixels <= 400 && speed <= 0.01f && next <= 1.0f);
 }
 
+// A key takes over the speed of the hand, again and again while the finger turns on. What the figure has of its own
+// adds up to feel::TopSpeed and no further. The hand that still turns has the same limit in the wheel, so the two
+// together stay below twice that: the limit that the long test on the watch has for every picture (soak.h).
+void fastest()
+{
+    float figure = 0.0f, both = 0.0f;
+    for (int eye = 0; eye < Eyes; ++eye) {
+        for (const float flick : {70.0f, -70.0f}) {
+            EyeScreen screen(eye);
+            rest(screen);
+            Hand hand{screen};
+            hand.up(17);
+            for (int i = 0; i < 48; ++i) {
+                hand.at(180, flick * i * Refresh);
+                screen.update(Refresh);
+                if (i % 8 == 7) {
+                    screen.step(flick > 0.0f ? 1 : -1);
+                    figure = std::max(figure, std::fabs(screen.figure().changeSpeed()));
+                }
+                both = std::max(both, std::fabs(screen.speed()));
+            }
+        }
+    }
+    std::printf("keys under a hand that turns on: the figure comes to %.1f of %.0f, with the hand to %.1f\n", figure,
+                feel::TopSpeed, both);
+    // The first one says that the keys did add up to the limit, and the last one that the hand came on top of it.
+    assert(figure > 0.99f * feel::TopSpeed && figure <= feel::TopSpeed);
+    assert(both > feel::TopSpeed && both <= 2.0f * feel::TopSpeed);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 
 // Between three tomoe and the first Mangekyo the pupil covers the gaps that the shapes leave beside it for a moment.
@@ -853,6 +883,7 @@ int main()
     shapes();
     even();
     presses();
+    fastest();
     stops();
     pupil();
     ways();

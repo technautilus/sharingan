@@ -51,6 +51,7 @@ FAULTS = {
     "the own pattern is lost under the brother's part": (RASTER, "(cover >> 3) + kept[i]", "(cover >> 3)"),
     "a tap does not ask for the power": (SCREEN, "if (_wheel.touch(down, x, y, now)) _life.cast();", "_wheel.touch(down, x, y, now);"),
     "the eye stays bright when the app is left": (SCREEN, "_leaving ? -LeaveTime : OpenTime", "OpenTime"),
+    "the presses add up the speed of the hand without an end": (FIGURE, "_speed = std::clamp(_speed + _hand_speed, -feel::TopSpeed, feel::TopSpeed);", "_speed += _hand_speed;"),
     "a press brakes a fast eye": (FIGURE, "-feel::TopSpeed, feel::TopSpeed", "-MaxSpeed, MaxSpeed"),
     "a press brakes a fast eye a picture later": (FIGURE, "std::max(MaxSpeed, std::fabs(_speed))", "MaxSpeed"),
     "the pupil does not cover the gaps": (AWAKENING, ".swell    = 14.0f", ".swell    = 0.0f"),
