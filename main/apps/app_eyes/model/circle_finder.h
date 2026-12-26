@@ -74,6 +74,14 @@ private:
         return std::clamp((value - from) / (to - from), 0.0f, 1.0f);
     }
 
+    // atan2 for the small angles between two points, near enough and much faster.
+    static float arc(float y, float x)
+    {
+        if (x <= std::fabs(y)) return std::atan2(y, x);
+        const float part = y / x;
+        return part / (1.0f + 0.28f * part * part);
+    }
+
     Circle fit(int first, int count) const
     {
         Circle circle;
@@ -104,7 +112,7 @@ private:
             error += off * off;
             if (i == first) continue;
             const float bx = _points[i - 1].x - circle.x, by = _points[i - 1].y - circle.y;
-            angle += std::atan2(bx * y - by * x, bx * x + by * y);
+            angle += arc(bx * y - by * x, bx * x + by * y);
             low  = std::min(low, angle);
             high = std::max(high, angle);
         }
