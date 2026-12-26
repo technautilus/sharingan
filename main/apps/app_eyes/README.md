@@ -190,6 +190,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 `idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent. A picture is `late` when it goes out more refreshes after the one before it than the rhythm gives it, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
 
+The SDK builds for this chip with `-fno-builtin-memcpy` and `-fno-builtin-memset`. There a `std::memcpy` or a `std::memset` is a call of a function, however few bytes it moves, and the compiler does not see through it. Where the drawing copies two pixels at a time it therefore uses the compiler's own `__builtin_memcpy`: as a call, the white of the eye alone took more time than the whole iris.
+
 The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it.
 
 ## Credits

@@ -820,7 +820,8 @@ FAST_CODE void EyeRaster::fill(int top, int rows, int left, int width, const Iri
 
 // One colour for the pixels from x on and before end: `even` in the even columns and `odd` in the odd ones. Two pixels
 // at a time, at places where the memory takes two: the compiler must be told that they are such places, or it copies
-// byte by byte.
+// byte by byte. And it must be its own copy: the firmware is built with -fno-builtin-memcpy, where std::memcpy is a
+// call of a function, here for every two pixels of the white.
 inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
 {
     if (x < end && (reinterpret_cast<uintptr_t>(line + x) & 2) != 0) {
@@ -829,7 +830,7 @@ inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
     }
     const uint16_t first = x & 1 ? odd : even, second = x & 1 ? even : odd;
     const uint32_t both  = first | uint32_t(second) << 16;
-    for (; x + 1 < end; x += 2) std::memcpy(std::assume_aligned<sizeof(both)>(line + x), &both, sizeof(both));
+    for (; x + 1 < end; x += 2) __builtin_memcpy(std::assume_aligned<sizeof(both)>(line + x), &both, sizeof(both));
     if (x < end) line[x] = first;
 }
 
