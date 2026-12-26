@@ -6,7 +6,7 @@ Firmware that turns the round screen of the [M5Stack StopWatch](https://docs.m5s
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
 
-No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second. The animations on this page are not filmed: the preview tool renders them on a computer with the drawing code of the firmware, at real speed.
+No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second. In the measurements on the watch no picture came late and none was torn. The animations on this page are not filmed: the preview tool renders them on a computer with the drawing code of the firmware, at real speed.
 
 ## The eyes
 
@@ -18,8 +18,13 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
 <table align="center">
   <tr>
     <td align="center"><img src="docs/images/rest.gif" width="240" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="Sasuke's Rinnegan uses its power and its rings draw together"><br>A tap: the power of the Rinnegan</td>
-    <td align="center"><img src="docs/images/fight.gif" width="240" alt="Madara's eye jumps from point to point while the watch is shaken, and glares at the end"><br>Shaken</td>
+    <td align="center"><img src="docs/images/fight.gif" width="240" alt="Madara's Eternal Mangekyo jumps from point to point while the watch is shaken, and glares and glows at the end"><br>Shaken</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="The rings of Sasuke's Rinnegan draw together and are pushed out, while its tomoe turn"><br>A tap: the power of the Rinnegan</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a halo around its lids"><br>A tap: the eye glows</td>
+    <td align="center"><img src="docs/images/negative.gif" width="240" alt="Shisui's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
+    <td align="center"><img src="docs/images/blood.gif" width="240" alt="Blood runs in two streaks from the lower lid of Sasuke's Eternal Mangekyo to the edge of the screen"><br>Sometimes in three of the eyes: blood</td>
   </tr>
 </table>
 
@@ -30,17 +35,33 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
 | Press the **right key** | The next eye. After the last comes the first. |
 | Press the **left key** | The eye before. |
 | **Slide** round the middle | The eye turns like a heavy turntable. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it. |
-| **Tap** | The eye uses its power. |
-| **Shake** the watch | The eye fights: its look jumps from point to point, faster the harder you shake. |
+| **Tap** | The eye looks at you and uses its power. |
+| **Shake** the watch | The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. |
 | **Hold both keys** | Back to the launcher. |
 
 **Changing.** How one eye turns into the next depends on the two. A new tomoe splits off from an old one. The three tomoe draw together and are flung out into the first Mangekyo. A brother's pattern turns in from the rim and joins the own one to make the Eternal Mangekyo. The Rinnegan pushes the old colours out with ripples. The way back is the same in reverse.
 
-**Living.** Left alone, the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, glances aside, loses interest, and sometimes stares at you. Nothing repeats in a loop: chance decides what comes next.
+**Living.** Left alone, the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next.
 
-**Its power.** When you tap, and now and then by itself, the eye looks straight at you, its lids further open, as they were, or narrowed. Then its pattern turns once around, or is seen twice for a moment and goes together again. No two times are quite the same.
+**Its power.** When you tap, and now and then by itself, the eye looks straight at you. Its lids stay about as they were, or narrow, or, seldom, open wide. Then something shows its power: the pattern turns once around, or is seen twice for a moment, or the eye glows. In the Rinnegan the rings draw together and are pushed out. Sometimes a second one of these follows.
+
+When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood. No two times are quite the same.
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
+
+## Make it your own
+
+You can add something of your own in a file of its own, with one more line that names it. You do not have to change anybody else's code, and you can look at the result on the computer, without a watch.
+
+| What | Your file | Steps |
+| --- | --- | --- |
+| **An eye:** a pattern with its colours. One shape is enough, the watch repeats it around the middle. | `tools/eyes/patterns/<name>.py` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye) |
+| **An effect:** another way to show the power. | `main/apps/app_eyes/effects/<name>.h` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) |
+| **A change:** how one eye turns into another. | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
+| **A shape of the eye:** its outline, lids, white and shadow. All numbers, no code. | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
+| **A character:** how often it blinks, glances, stares and glows, and how fast. All numbers, no code. | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
+
+The whole drawing of the smallest eye is [`example.py`](tools/eyes/patterns/example.py), a blade that stands three times around a pupil. If you want to share what you made, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The other apps
 
@@ -103,16 +124,16 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | Folder | What it holds |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts and how to add an effect. |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape or a character. |
 | `main/apps/app_talk/`, `app_monitor/` | Talk and Monitor, each with its own README. |
 | `main/apps/app_launcher/`, `app_setup/`, `common/` | The launcher, Settings, and what the apps share. |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |
 | [`main/assets/`](main/assets/README.md) | Fonts, icons and the startup sound. |
 | `tests/` | Tests that run on the computer. |
-| `tools/` | Previews that draw the screens on the computer with the watch's own code, and scripts that make the fonts, icons and shapes. |
+| `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, and scripts that make the fonts and icons. |
 | [`simu/`](simu/README.md) | M5Stack's simulator of the launcher and Settings (its README is in Chinese). |
 
-You do not need a watch to work on the eyes. This draws all of them, and the changes between them, as PNG files:
+You do not need a watch to work on the eyes. This draws all of them, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview

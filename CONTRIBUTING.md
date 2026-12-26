@@ -8,6 +8,15 @@ This is a personal project, maintained by its owner. Everyone is welcome to open
 
 By opening a pull request you agree that your work is published under the [MIT licence](LICENSE). Do not add pictures, fonts or sounds that may not be passed on, and name the source and licence of those that you add in [THIRD_PARTY.md](THIRD_PARTY.md).
 
+## Something of your own for the eye
+
+Five kinds of things can be added, each as a file of its own and one line that names it: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. [The guide of the Sharingan app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these five cannot do, please open an issue first.
+
+- Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
+- A new shape or character leaves `choice.h` as it is, so that the watch stays the same for everybody else.
+- If a shape of your eye is made from somebody's drawing, it keeps the licence of that drawing. Name the drawing, its author and its licence in [CREDITS.md](main/apps/app_eyes/CREDITS.md).
+- You do not have to make the pictures of the README again.
+
 ## Build
 
 [README.md](README.md#build) describes how to build and flash the firmware. It should build without warnings from `main/`.
@@ -31,4 +40,3 @@ To look at a screen instead of testing it, use the previews: `tools/eyes_preview
 - The formatting is that of `.clang-format` (version 22). Format only the lines that you change.
 - A comment says why, or what cannot be seen from the code.
 - Please leave M5Stack's files as they are where you can. That keeps it easy to take over their next version.
-- A new effect or eye: see [the guide of the Sharingan app](main/apps/app_eyes/README.md).

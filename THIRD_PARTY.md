@@ -17,7 +17,7 @@ The text of the MIT licence is in [LICENSE](LICENSE). It is the same for all of 
 
 ## Shapes of the eyes
 
-These drawings were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. What is made from them is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) as well: the outlines of these eyes in `main/apps/app_eyes/`, their paths in `tools/eyes/bake_eyes.py`, the launcher icon `main/assets/images/icon_eyes.pam`, and the pictures in `docs/images/`.
+These drawings were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. What is made from them is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) as well: the outlines of these eyes in `main/apps/app_eyes/`, the paths of these drawings in `tools/eyes/drawing.py` (the tomoe) and `tools/eyes/patterns/`, the launcher icon `main/assets/images/icon_eyes.pam`, and the pictures in `docs/images/`.
 
 | Eye | Drawing on Wikimedia Commons | Author |
 | --- | --- | --- |

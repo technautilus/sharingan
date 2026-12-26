@@ -6,7 +6,7 @@
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：第一次眨眼、瞥向一旁、睁大、图案转一圈、出现一瞬间的重影，然后平静下来"></p>
 
-眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
+眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。在手表上实测，没有一帧迟到，也没有画面撕裂。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
 
 ## 眼睛
 
@@ -18,8 +18,13 @@
 <table align="center">
   <tr>
     <td align="center"><img src="docs/images/rest.gif" width="240" alt="静止的三勾玉：第一次眨眼后眼白亮起，然后看来看去"><br>没人碰的时候</td>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="佐助的轮回眼发动瞳力，圆环向中心收拢"><br>点一下：轮回眼发动瞳力</td>
-    <td align="center"><img src="docs/images/fight.gif" width="240" alt="摇晃手表时，斑的眼睛在各点之间跳动，最后怒视前方"><br>摇晃手表</td>
+    <td align="center"><img src="docs/images/fight.gif" width="240" alt="摇晃手表时，斑的永恒万花筒在各点之间跳动，最后怒视前方并发光"><br>摇晃手表</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="佐助的轮回眼发动瞳力：圆环先收拢，再向外推开，勾玉同时转动"><br>点一下：轮回眼发动瞳力</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/glow.gif" width="240" alt="斑的眼睛睁大并发光，眼皮周围有一圈光晕"><br>点一下：眼睛发光</td>
+    <td align="center"><img src="docs/images/negative.gif" width="240" alt="止水的眼睛从瞳孔向外变成负片，然后恢复"><br>瞳力之后，有时出现负片</td>
+    <td align="center"><img src="docs/images/blood.gif" width="240" alt="佐助的永恒万花筒流血，两道血从下眼皮流到屏幕边缘"><br>其中三只眼睛有时会流血</td>
   </tr>
 </table>
 
@@ -30,17 +35,33 @@
 | 按**右键** | 下一只眼睛。最后一只之后回到第一只。 |
 | 按**左键** | 上一只眼睛。 |
 | 绕着中心**滑动** | 眼睛像沉重的转盘一样转动。手指还在动时松开，它会继续转，再慢慢停下。碰一下就停。 |
-| **点一下** | 眼睛发动瞳力。 |
-| **摇晃**手表 | 眼睛进入战斗：目光在各点之间跳动，摇得越用力跳得越快。 |
+| **点一下** | 眼睛看向你，发动瞳力。 |
+| **摇晃**手表 | 眼睛进入战斗：目光在各点之间跳动，摇得越用力跳得越快。停下后，它会找到你，怒视并发光。 |
 | **同时按住两个键** | 回到启动器。 |
 
 **变化。** 两只眼睛之间怎么变，取决于是哪两只。新的勾玉从旧的勾玉里分出来；三勾玉先收拢，再甩开成万花筒；兄弟的图案从边缘转进来，与自己的图案合成永恒万花筒；轮回眼用波纹把旧的颜色推出去。往回变时，过程正好相反。
 
-**活的眼睛。** 没人碰时，图案先静止 2 到 5 秒，然后眨一下眼，从这时起就是一只带眼皮的完整眼睛。它会眨眼、瞥向一旁、走神，有时盯着你看。这不是循环播放：接下来做什么由随机数决定。
+**活的眼睛。** 没人碰时，图案先静止 2 到 5 秒，然后眨一下眼，从这时起就是一只带眼皮的完整眼睛。它会眨眼，有时快，有时慢，有时只眨一半；也会瞥向一旁、走神、盯着你看，偶尔自己发光。这不是循环播放：接下来做什么由随机数决定。
 
-**瞳力。** 点一下时（它偶尔也会自己发动），眼睛直视着你，眼皮可能睁得更开、保持原样，或者眯起来。接着图案自己转一圈，或者出现一瞬间的重影，再合在一起。每次都不完全一样。
+**瞳力。** 点一下时（它偶尔也会自己发动），眼睛直视着你，眼皮大致保持原样，或者眯起来，偶尔会睁大。接着瞳力显现：图案转一圈，或者出现一瞬间的重影，或者眼睛发光；轮回眼的圆环则先收拢，再向外推开。有时后面还会再接一种。
+
+结束后，整个画面有时会从瞳孔向外变成负片，片刻后恢复。鼬的万花筒和佐助的两只万花筒有时还会流血，因为它们拥有天照，而天照的代价就是眼睛流血。每次都不完全一样。
 
 一分钟不用，屏幕变暗；用电池时，两分钟后关屏。关屏后的第一次按键只负责唤醒。
+
+## 做一只自己的眼睛
+
+想加自己的东西，只要新建一个文件，再加一行写上它的名字，不用改别人的代码。没有手表也能在电脑上看到结果。
+
+| 可以加什么 | 你的文件 | 步骤 |
+| --- | --- | --- |
+| **一只眼睛：** 图案和颜色。只画一个形状就够了，手表会把它绕着中心重复。 | `tools/eyes/patterns/<name>.py` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye) |
+| **一种瞳力效果：** 瞳力的另一种表现。 | `main/apps/app_eyes/effects/<name>.h` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) |
+| **一种变化：** 一只眼睛怎样变成另一只。 | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
+| **一种眼形：** 轮廓、眼皮、眼白和阴影。只有数字，没有代码。 | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
+| **一种性格：** 多久眨眼、瞥视、凝视、发光，动作多快。只有数字，没有代码。 | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
+
+最小的一只眼睛全部写在 [`example.py`](tools/eyes/patterns/example.py) 里：一片刀刃，绕着瞳孔重复三次。具体步骤的说明目前只有英文。想分享你做的东西，请看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
 ## 其他应用
 
@@ -105,16 +126,16 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加新效果。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形和性格。 |
 | `main/apps/app_talk/`、`app_monitor/` | Talk 和 Monitor，各有自己的 README。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |
 | `tests/` | 在电脑上运行的测试。 |
-| `tools/` | 用手表自己的代码在电脑上画出屏幕的预览工具，以及生成字体、图标和图案的脚本。 |
+| `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具，以及生成字体和图标的脚本。 |
 | [`simu/`](simu/README.md) | M5Stack 的模拟器，可运行启动器和设置。 |
 
-没有手表也可以修改眼睛。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件：
+没有手表也可以修改眼睛。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
