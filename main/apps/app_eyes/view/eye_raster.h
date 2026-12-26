@@ -93,12 +93,13 @@ public:
         _times = {};
         return times;
     }
-    // Puts those of its parts on a list that did not get into the fast memory.
-    void outside(std::string& list) const
+    // Its parts that should lie in the fast memory, each with its name.
+    template <typename Each>
+    void parts(Each&& each) const
     {
-        note_outside(list, "outlines", _work.get());
-        note_outside(list, "places", _places.get());
-        note_outside(list, "shades", _shades.get());
+        each("outlines", _work.get());
+        each("places", _places.get());
+        each("shades", _shades.get());
     }
     // Edges in the bands that they cross: so many have room, and so many are there in this frame. A pattern that
     // fills the screen needs most. The tests see that every eye leaves room.

@@ -42,6 +42,12 @@ public:
         return xTaskCreatePinnedToCore(run, "eyes_partner", StackSize, this, Priority, &_task, core) == pdPASS;
     }
 
+    // Where its stack lies. All that the task does goes through it: in a slow memory every half of it is slow.
+    const void* stack() const
+    {
+        return _task ? pxTaskGetStackStart(_task) : nullptr;
+    }
+
     // Bytes of its stack that the task has never used.
     uint32_t stackLeft() const
     {

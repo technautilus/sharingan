@@ -15,6 +15,7 @@
 #include <mooncake_log.h>
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <string>
 
 using namespace mooncake;
@@ -86,6 +87,18 @@ void AppEyes::onOpen()
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, largest piece {}, parts outside: {}",
                    heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
                    outside.empty() ? "none" : outside.c_str());
+#ifdef STOPWATCH_EYES_PROFILE
+    // Where each of them lies, and the stack of the other core. The chip has a slow memory that it counts as fast.
+    std::string places;
+    const auto place = [&](const char* name, const void* part) {
+        char text[40];
+        std::snprintf(text, sizeof text, " %s=%p", name, part);
+        places += text;
+    };
+    place("stack", _partner->stack());
+    _screen->parts(place);
+    mclog::tagInfo(getAppInfo().name, "places:{}", places);
+#endif
     _rhythm         = {};
     _night.forget();
     _frames         = 0;

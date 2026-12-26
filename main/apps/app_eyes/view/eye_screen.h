@@ -116,14 +116,20 @@ public:
     std::string outside() const
     {
         std::string list;
-        note_outside(list, "screen", this);
-        note_outside(list, "iris", _iris.get());
-        _raster.outside(list);
-        note_outside(list, "figure", _figure.get());
-        note_outside(list, "lids", _lids.get());
-        note_outside(list, "halo", _halo.get());
-        note_outside(list, "tears", _tears.get());
+        parts([&](const char* name, const void* part) { note_outside(list, name, part); });
         return list;
+    }
+    // All that should lie in the fast memory, each with its name.
+    template <typename Each>
+    void parts(Each&& each) const
+    {
+        each("screen", this);
+        each("iris", _iris.get());
+        _raster.parts(each);
+        each("figure", _figure.get());
+        each("lids", _lids.get());
+        each("halo", _halo.get());
+        each("tears", _tears.get());
     }
     // For the measurement: where the time went since the last call. Not while a half is at work.
     PartTimes takeTimes()
