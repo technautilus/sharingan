@@ -449,6 +449,32 @@ void name()
     std::puts("the name comes and goes");
 }
 
+// Each core draws the name over its own rows. Together they are the whole of it, for every eye.
+void nameInHalves()
+{
+    constexpr int Rows = EyeRaster::StripRows;
+    for (const EyeDesign& design : designs()) {
+        EyeLabel label;
+        label.toggle();
+        for (int i = 0; i < 60; ++i) label.update(design, Refresh);
+        int drawn = 0;
+        for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+            const int left = EyeScreen::border(strip), width = ScreenSize - 2 * left;
+            const int top = strip * Rows, rows = std::min(Rows, ScreenSize - top);
+            std::array<uint16_t, ScreenSize * Rows> whole, halves;
+            for (int i = 0; i < width * rows; ++i) whole[i] = halves[i] = uint16_t(i * 40503u);
+            const auto before = whole;
+            label.draw(top, rows, left, width, 0.8f, whole.data());
+            const int first = std::min(EyeRaster::HalfRows, rows);
+            label.draw(top + first, rows - first, left, width, 0.8f, &halves[first * width]);
+            label.draw(top, first, left, width, 0.8f, halves.data());
+            for (int i = 0; i < width * rows; ++i) assert(whole[i] == halves[i]), drawn += whole[i] != before[i];
+        }
+        assert(drawn > 1000);
+    }
+    std::puts("the name is the same in halves");
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 
 struct Rows {
@@ -574,6 +600,7 @@ int main()
     bounce();
     finger();
     name();
+    nameInHalves();
     shapes();
     even();
     presses();

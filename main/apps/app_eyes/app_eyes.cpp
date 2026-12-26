@@ -60,12 +60,14 @@ void AppEyes::onOpen()
     _input            = {};
     _panel            = {};
 
+    // First what needs the largest gaps in the fast memory. The strips of the display find room everywhere.
+    _screen  = std::make_unique<EyeScreen>(_eye);
     _display = GetHAL().openDirectDisplay();
     if (!_display) {
+        _screen.reset();
         close();
         return;
     }
-    _screen  = std::make_unique<EyeScreen>(_eye);
     _partner = std::make_unique<eyes::Partner>();
     if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, {}", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
@@ -196,13 +198,15 @@ void AppEyes::draw()
         _display->WaitSurfaceReady(surface);
         auto* pixels         = reinterpret_cast<uint16_t*>(surface.BytesData());
         const uint32_t from  = clock_us();
-        _partner->both([&](int half) { _screen->draw(strip, half, pixels); });
-        _screen->drawName(strip, pixels);
+        _partner->both([&](int half) {
+            _screen->draw(strip, half, pixels);
+            _screen->drawName(strip, half, pixels);
+        });
         const uint32_t drawn = clock_us();
         _work_us += drawn - from;
 
         if (strip == 0) {
-            start = _rhythm.ready(drawn, _display->refreshStart());
+            start = _rhythm.ready(drawn, _display->refreshStart(), _screen->mayFallBehind());
             first = drawn;
         }
         const int16_t left  = int16_t(EyeScreen::border(strip));

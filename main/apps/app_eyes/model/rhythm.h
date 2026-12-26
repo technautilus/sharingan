@@ -25,7 +25,8 @@ public:
     static constexpr uint32_t TooMuch = Refresh * 7 / 6;
     static constexpr int MaxSteps     = 3;  // Refreshes that the movement goes on at once.
     // So late in a refresh the first strip waits for the next one: the reading line is about to come back to it. A
-    // picture that is slower than the line in some places needs that much more time before it.
+    // picture that is slower than the line in some places needs that much more time before it. The last picture tells
+    // how much: most fall less than 0.4 ms further behind, which this time allows for.
     static constexpr uint32_t LastChance = 600;
 
     // Whether the last picture is on the panel, so that the next one follows it.
@@ -71,14 +72,15 @@ public:
         return steps;
     }
 
-    // Its first strip is ready. Now it is known in which refresh it goes out: a later one if the work took too long.
-    // Returns when that refresh begins.
-    uint32_t ready(uint32_t now, uint32_t start)
+    // Its first strip is ready. Now it is known in which refresh it goes out: a later one if the work took too long, or
+    // if the strips may still fall so far behind the reading line, which would then tear the picture. Returns when that
+    // refresh begins.
+    uint32_t ready(uint32_t now, uint32_t start, uint32_t behind = 0)
     {
         // After a stall these times say nothing about the next pictures. They must not plan further ahead than the
         // display waits for.
         _lead += (int32_t(std::min(now - _began, Refresh)) - int32_t(_lead)) / 4;
-        _shown = refreshAt(now + LastChance + _behind, start);
+        _shown = refreshAt(now + LastChance + std::max(_behind, behind), start);
         if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;
         _in_step = true;
         return _shown;

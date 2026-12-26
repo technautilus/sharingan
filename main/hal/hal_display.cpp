@@ -277,6 +277,11 @@ void Hal::display_init()
         _display.reset();
     }
 
+    // For the refresh signal of DirectDisplay. The service is never given back. Installed by the first app that needs
+    // it, it would stay in the middle of the memory of that app, and the next one would find no gap as large.
+    if (const auto error = gpio_install_isr_service(0); error != ESP_OK && error != ESP_ERR_INVALID_STATE)
+        mclog::tagError(_tag, "no interrupts from pins: {}", esp_err_to_name(error));
+
     // Load brightness from settings
     auto brightness = getBackLightBrightness(true);
     setBackLightBrightness(brightness, false);

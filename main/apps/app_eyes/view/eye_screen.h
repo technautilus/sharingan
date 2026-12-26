@@ -41,14 +41,21 @@ public:
     void update(float seconds);
     void prepare(int half);
     void finish();
-    // Then every strip from the top: both halves of it, which may be drawn at the same time, and the name over them.
+    // Then every strip from the top: both halves of it, which may be drawn at the same time, each with the name over it.
     // The pixels are those of the whole strip from the column border() on; as many columns are left out at the right.
     static int border(int strip)
     {
         return EyeRaster::border(strip);
     }
     void draw(int strip, int half, uint16_t* pixels);
-    void drawName(int strip, uint16_t* pixels) const;
+    void drawName(int strip, int half, uint16_t* pixels) const;
+    // Microseconds by which the strips may fall behind the reading line of the panel, if that is more than usual: two
+    // outlines for each shape and the name over them are the most work, all in the middle of the screen. Sasuke's six
+    // petals took up to 2.6 ms more there than the line. Known after finish().
+    uint32_t mayFallBehind() const
+    {
+        return _raster.copies() > 1 && _label.presence() > 0.0f ? 2600 : 0;
+    }
 
     int current() const
     {

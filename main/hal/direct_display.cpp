@@ -44,10 +44,9 @@ bool DirectDisplay::start()
         }
     }
 
-    _refresh           = xSemaphoreCreateBinaryStatic(&_refresh_storage);
-    const auto service = gpio_install_isr_service(0);
-    _attached          = (service == ESP_OK || service == ESP_ERR_INVALID_STATE) &&
-                gpio_set_intr_type(_tear_pin, GPIO_INTR_POSEDGE) == ESP_OK &&
+    // The service for the interrupts of the pins is there since the start of the watch.
+    _refresh  = xSemaphoreCreateBinaryStatic(&_refresh_storage);
+    _attached = gpio_set_intr_type(_tear_pin, GPIO_INTR_POSEDGE) == ESP_OK &&
                 gpio_isr_handler_add(_tear_pin, onRefresh, this) == ESP_OK;
     if (!_attached) mclog::tagWarn(Tag, "no refresh signal, frames may be torn");
     return true;

@@ -49,8 +49,10 @@ inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh, b
     for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
     screen.finish();
     assemble(picture, [&](int strip, uint16_t* pixels) {
-        for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
-        if (name) screen.drawName(strip, pixels);
+        for (int half = 0; half < EyeScreen::Halves; ++half) {
+            screen.draw(strip, half, pixels);
+            if (name) screen.drawName(strip, half, pixels);
+        }
     });
 }
 

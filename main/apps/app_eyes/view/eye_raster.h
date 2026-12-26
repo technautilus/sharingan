@@ -31,6 +31,7 @@ public:
     static constexpr int StripRows = 16;
     static constexpr int Strips    = (ScreenSize + StripRows - 1) / StripRows;
     static constexpr int Halves    = 2;  // Of the work: one for each core.
+    static constexpr int HalfRows  = StripRows / Halves;  // Of a strip, one half above the other.
     // From this angle of the blur on the table of the fast spin is used, in radians.
     static constexpr float TurnArc = 0.050f;
 
@@ -68,7 +69,6 @@ public:
     }
 
 private:
-    static constexpr int HalfRows  = StripRows / Halves;
     static constexpr int Bands     = Strips * Halves;
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;

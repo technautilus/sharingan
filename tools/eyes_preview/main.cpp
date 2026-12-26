@@ -49,8 +49,10 @@ public:
                 std::vector<uint16_t> pixels(ScreenSize * EyeRaster::StripRows);
                 const int left  = EyeScreen::border(strip);
                 const int width = ScreenSize - 2 * left;
-                both([&](int half) { _screen->draw(strip, half, pixels.data()); });
-                _screen->drawName(strip, pixels.data());
+                both([&](int half) {
+                    _screen->draw(strip, half, pixels.data());
+                    _screen->drawName(strip, half, pixels.data());
+                });
                 for (int row = 0; row < EyeRaster::StripRows; ++row) {
                     const int y = strip * EyeRaster::StripRows + row;
                     if (y >= ScreenSize) break;

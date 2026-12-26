@@ -151,11 +151,13 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     _raster.draw(strip, half, *_iris, pixels);
 }
 
-void EyeScreen::drawName(int strip, uint16_t* pixels) const
+void EyeScreen::drawName(int strip, int half, uint16_t* pixels) const
 {
-    const int left = border(strip);
-    const int top  = strip * EyeRaster::StripRows;
-    _label.draw(top, std::min(EyeRaster::StripRows, ScreenSize - top), left, ScreenSize - 2 * left, _light, pixels);
+    const int left  = border(strip);
+    const int width = ScreenSize - 2 * left;
+    const int top   = strip * EyeRaster::StripRows + half * EyeRaster::HalfRows;
+    const int rows  = std::min(EyeRaster::HalfRows, ScreenSize - top);
+    if (rows > 0) _label.draw(top, rows, left, width, _light, pixels + half * EyeRaster::HalfRows * width);
 }
 
 }  // namespace eyes

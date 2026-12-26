@@ -47,6 +47,8 @@ FAULTS = {
     "a stall counts for the start of the next pictures": (RHYTHM, "std::min(now - _began, Refresh)", "now - _began"),
     "a stall counts for how far a picture falls behind": (RHYTHM, "std::clamp(behind, int32_t(0), int32_t(Refresh))", "behind"),
     "refreshes are cut off instead of rounded": (RHYTHM, "(time < 0 ? time - half : time + half)", "(time + half)"),
+    "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
+    "nobody asks how far the strips may fall behind": (RHYTHM, "std::max(_behind, behind)", "_behind"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
 }
 

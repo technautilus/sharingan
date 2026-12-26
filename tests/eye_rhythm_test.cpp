@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <utility>
 
 using eyes::Rhythm;
 
@@ -20,6 +21,7 @@ namespace {
 constexpr double Period = 16821.65;  // Of the panel, in microseconds, and the time for one of its lines.
 constexpr double Line   = 34.9;
 constexpr int Strips    = 30;
+constexpr double Sending = 16 * 466 * 2 / 40.0;  // For a strip.
 constexpr int64_t Hour  = 3600ll * 1000000;
 
 // What a picture costs, in microseconds.
@@ -28,6 +30,8 @@ struct Work {
     int strip  = 170;   // and for each strip.
     int stall = 0, at = -1;  // Something holds it up for this long in a strip, or before the first one.
     bool fast = false;       // The next picture belongs to the fast part of a change.
+    int behind = 0;     // The strips in the middle fall so far behind the reading line,
+    int told   = 0;     // and so much of it is known before.
 };
 
 // A panel that is read all the time, and an app that draws for it as AppEyes does.
@@ -71,7 +75,11 @@ struct Watch {
         uint32_t refresh = 0;
         for (int strip = 0; strip < Strips; ++strip) {
             now += work.strip + (strip == work.at ? work.stall : 0);
-            if (strip == 0) refresh = rhythm.ready(clock(), start()), first = now;
+            // Ten strips take longer than the line needs for them. The ten before them were quicker than the line, by all
+            // but the time to send them.
+            if (work.behind > 0 && strip >= 10 && strip < 20)
+                now += 16 * Line - work.strip + work.behind / 10.0 + 16 * Line - Sending;
+            if (strip == 0) refresh = rhythm.ready(clock(), start(), uint32_t(work.told)), first = now;
             const int top = strip * 16, bottom = std::min(top + 16, 466);
             const double line = wait(refresh + uint32_t((bottom + 4) * Line));
             rhythm.waited(uint32_t(line));
@@ -190,6 +198,26 @@ void stalls()
     std::printf("after a stall: at most %d torn\n", worst);
 }
 
+// A picture that suddenly falls further behind the reading line than the one before it: it is not torn, however late in
+// its refresh it begins. A little of that is always expected, and more of it is told.
+void behind()
+{
+    for (const auto& [behind, told] : {std::pair{400, 0}, std::pair{2500, 2600}}) {
+        int late = 0;
+        for (int before = 0; before < 40000; before += 50) {
+            Watch watch;
+            watch.run(20, {});
+            watch.reset();
+            watch.run(1, {.stall = before, .behind = behind, .told = told});
+            assert(watch.torn == 0);
+            late += watch.late;
+            watch.run(5, {});
+            assert(watch.torn == 0 && watch.most <= Rhythm::MaxSteps);
+        }
+        assert(late > 0);
+    }
+}
+
 }  // namespace
 
 int main()
@@ -198,5 +226,6 @@ int main()
     steady();
     slower();
     stalls();
+    behind();
     std::puts("ok");
 }
