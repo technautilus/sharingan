@@ -42,9 +42,9 @@ struct Player {
         for (const uint32_t end = state.now + ms; state.now < end;) {
             state.now += 16;
             state.idleMs += 16;
-            display.clear_box();
+            display.clear_counts();
             ui->update(state);
-            painted += long(display.box().width) * display.box().height;
+            painted += display.sent();
         }
     }
     void line(const char* text)
