@@ -71,8 +71,9 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | A change from one eye to another | `changes/<name>.h` | One line in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
+| A pattern, which is one more eye | Its drawing and one entry in `EYES`, in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) | The tool writes `model/eye_designs.cpp`. All eyes are built, in the order of the table. |
 
-The patterns of the eyes are not files of this app: they are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py), which makes `model/eye_designs.cpp` of them.
+The first four are code of this app. A pattern is not: see [The patterns of the eyes](#the-patterns-of-the-eyes).
 
 ## Effects of the power
 
@@ -183,6 +184,33 @@ What every change must keep:
 - It ends, with the right eye, also when a key comes in the middle of it.
 - At least two eyes get it.
 - It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late.
+
+## The patterns of the eyes
+
+A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`model/eye_design.h`), and all 27 stand in one table, `model/eye_designs.cpp`.
+
+Nobody writes that table. [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes it from drawings: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not a file of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
+
+The place of a new eye is therefore one entry in the table `EYES` of the tool: its name, its level, its shapes, its colours, its rings and its pupil. The order of the table is the order of the eyes on the watch, and eyes that belong together are neighbours.
+
+The app takes a new eye as it comes, by what it is and not by its number:
+
+- Its level (tomoe, Mangekyo, Eternal Mangekyo or Rinnegan) says what its power costs it (`Powers`, in the character) and which change takes it to its neighbours (`changes/`).
+- An eye that begins with all the shapes of another one is that person's Eternal Mangekyo (`contains()` in `changes/change.h`).
+- Every effect says in `fits(eye)` whether this eye can show it. Only the blood names its eyes (`effects/blood.h`).
+
+### Add an eye
+
+1. Add its shapes and its entry to `EYES` in `tools/eyes/bake_eyes.py`, and run the tool: `python tools/eyes/bake_eyes.py` (it needs numpy and shapely). It writes `model/eye_designs.cpp`; commit both.
+2. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
+3. Look at it, and at the changes to and from it:
+
+   ```bash
+   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+   build/eyes_preview/eyes_preview out 28     # eye-28.png, kind-27-28.png, kind-28-01.png and their ways back
+   ```
+
+4. Run the tests. They go over all the eyes of the table; `tests/eye_screen_test.cpp` knows how many there are, and some tests name the eyes that they need.
 
 ## The shape of the eye
 
