@@ -17,11 +17,11 @@ namespace {
 constexpr float Pi          = std::numbers::pi_v<float>;
 constexpr float MaxSpeed    = 30.0f;
 constexpr float StepTime    = 0.004f;
-constexpr float RestAngle   = 0.001f;  // A fifth of a pixel at the rim.
-constexpr float RestSpeed   = 0.02f;
+constexpr float RestAngle   = 0.0002f;  // A twentieth of a pixel at the rim: the last step cannot be seen.
+constexpr float RestSpeed   = 0.004f;
 constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for the nearest shape.
-constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
+constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 
 float wrap(float angle)
 {
@@ -156,11 +156,8 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         taken[o]    = int8_t(n);
     }
 
-    const auto fill = [](Pose& pose, const Contour& contour, float scale) {
-        for (int k = 0; k < 2 * PointsEach; ++k) pose.points[k] = int16_t(contour.points[k] * scale);
-    };
-
-    // Old shapes that are left melt into the nearest new one, or shrink away.
+    // Old shapes that are left melt into the nearest new one, or shrink away. Nothing may be left of them when the
+    // change is over: anything that sticks out or covers a hole would suddenly be gone at the end.
     for (int j = 0; j < olds; ++j) {
         Shape& shape = _shapes[j];
         shape.ends   = taken[j] < 0;
@@ -174,8 +171,12 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
             const Place& place = news[n];
             shape.to.radius    = place.radius;
             shape.to.angle     = shape.from.angle + wrap(place.angle - shape.from.angle);
-            fill(shape.to, *place.contour, shape.ends ? Inside : 1.0f);
-            align(shape.from, shape.to);
+            if (shape.ends) {
+                shape.to.points.fill(0);
+            } else {
+                std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
+                align(shape.from, shape.to);
+            }
         } else {
             shape.to.radius = shape.hole ? shape.from.radius : 0.0f;
             shape.to.angle  = shape.from.angle;
@@ -191,20 +192,24 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         shape.ends         = false;
         shape.to.radius    = place.radius;
         shape.to.angle     = place.angle;
-        fill(shape.to, *place.contour, 1.0f);
+        std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
+        shape.from.points.fill(0);
         int o      = -1;
         float best = std::numeric_limits<float>::max();
         for (int j = 0; j < olds && !shape.hole; ++j)
             if (const float d = distance(j, place); d < best) best = d, o = j;
         if (o >= 0) {
-            shape.from       = _shapes[o].from;
-            shape.from.angle = place.angle - wrap(place.angle - shape.from.angle);
-            for (auto& value : shape.from.points) value = int16_t(value * Inside);
-            align(shape.from, shape.to);
+            const Pose& old   = _shapes[o].from;
+            shape.from.radius = old.radius;
+            shape.from.angle  = place.angle - wrap(place.angle - old.angle);
+            // A tomoe splits in two of its size. Any other shape has to grow, as it would cover what is around the old
+            // one from the first picture on.
+            if (std::equal(old.points.begin(), old.points.end(), place.contour->points)) {
+                for (int k = 0; k < 2 * PointsEach; ++k) shape.from.points[k] = int16_t(old.points[k] * Inside);
+            }
         } else {
             shape.from.radius = shape.hole ? place.radius : 0.0f;
             shape.from.angle  = place.angle;
-            shape.from.points.fill(0);
         }
     }
     _way      = 0.0f;

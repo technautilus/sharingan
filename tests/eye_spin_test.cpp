@@ -5,9 +5,7 @@
  */
 // Turns every eye once around, in the smallest steps that there are: no picture may differ much from the one before.
 //
-//   E=main/apps/app_eyes; c++ -std=c++20 -O2 -Wall -Wextra -Imain -Icomponents/mooncake-ui/include $E/view/eye_raster.cpp \
-//     $E/view/eye_figure.cpp $E/view/iris.cpp $E/model/eye_designs.cpp tests/eye_spin_test.cpp \
-//     -o build/eye_spin_test && build/eye_spin_test
+//   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_spin_test
 #undef NDEBUG
 #include "../main/apps/app_eyes/view/eye_figure.h"
 #include "../main/apps/app_eyes/view/eye_raster.h"
