@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "eye_design.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -235,40 +236,90 @@ inline constexpr Change Ripples = {
         .spread  = {0.0f, 1.0f},
 };
 
-// The eye is alive. After a change it rests like a pattern, then suddenly blinks and glances left and right. Later it
-// blinks now and then. When the watch is shaken it fights: the look jumps around, and at the end it stares at you.
-// Lengths are in radii of the iris.
+// The eye is alive. After a change it rests like a pattern, then suddenly blinks, and from then on it is a whole eye
+// that looks at you, looks about, loses interest and finds you again. When the watch is shaken it fights: the look
+// jumps around, and at the end it glares at you. Lengths are in radii of the iris.
 #ifdef STOPWATCH_EYES_STILL
 inline constexpr bool Alive        = false;  // Off: the iris fills the screen, never blinks and never looks around.
 #else
 inline constexpr bool Alive        = true;
 #endif
 inline constexpr uint32_t LifeSeed = 2463534242u;  // The same seed gives the same times and points again.
-inline constexpr float IrisSize    = 0.55f;  // The iris takes this part of the screen: black room around it for the look.
+// Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
+// ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
+inline constexpr bool WholeEye     = true;
+inline constexpr float IrisSize    = 0.50f;  // The iris takes this part of the screen: room beside it for the white.
 inline constexpr float Size        = Alive ? IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
-inline constexpr float AgainFrom   = 4.0f;   // And before each later blink, as with a calm person who stares.
-inline constexpr float AgainTo     = 12.0f;
+inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open,
+inline constexpr float WhiteOut    = 0.12f;  // and goes out in this time when a key or a finger comes.
+inline constexpr float QuickEnd    = 0.05f;  // A key or a finger: the lids are open and the look is back after this.
+
+// A blink.
 inline constexpr float LidShut     = 0.085f;  // The lids snap shut in five pictures,
 inline constexpr float LidHeld     = 0.05f;   // stay shut for three,
 inline constexpr float LidOpen     = 0.20f;   // and open in twelve, softly at the end.
+inline constexpr float PressMost   = 0.030f;  // A shut lid presses the ball flat by this part.
+inline constexpr float HoldFrom    = 2.2f;   // Seconds that the eye rests on you before it blinks,
+inline constexpr float HoldTo      = 5.5f;
+inline constexpr int TwiceOf       = 6;      // and one of so many blinks comes twice.
+
+// The lids. Each has a number from 0, wide open, to 1, shut; the lower one has a short way.
+inline constexpr float UpperRest   = 0.19f;  // At rest the upper lid hides the top of the iris,
+inline constexpr float LowerRest   = 0.40f;  // and the lower one touches its bottom.
+inline constexpr float UpperWide   = 0.00f;  // The stare: both stand clear of the iris.
+inline constexpr float LowerWide   = 0.10f;
+inline constexpr float UpperAlert  = 0.09f;  // In a fight, and for a while after it.
+inline constexpr float LowerAlert  = 0.30f;
+inline constexpr float UpperBored  = 0.31f;  // When it has lost interest.
+inline constexpr float LowerBored  = 0.46f;
+inline constexpr float LidFollow   = 0.60f;  // The upper lid goes this part of the way up and down with the look,
+inline constexpr float LowerFollow = 0.30f;  // and the lower one this part.
+inline constexpr float FollowPace  = 45.0f;  // They come a little after the ball. A pace of 47 arrives in a tenth of a second.
+inline constexpr float SnapPace    = 80.0f;  // Lids that fly open,
+inline constexpr float LidPace     = 20.0f;  // that change in the ordinary way,
+inline constexpr float SettlePace  = 7.0f;   // and that come back from the stare, slowly.
+inline constexpr float LidShadow   = 0.24f;  // The shadow under the upper lid is this deep,
+inline constexpr float ShadowLight = 0.60f;  // and leaves this much of the light.
+
+// The look. It jumps; how long a jump takes belongs to how far it goes.
+inline constexpr float JumpLeast   = 0.030f;  // Seconds for the smallest jump,
+inline constexpr float JumpEach    = 0.040f;  // and so many more for each radius.
+inline constexpr float LookWide    = 0.85f;  // As far to a side as it goes: there the iris is in the corner.
+inline constexpr float LookUp      = 0.26f;
+inline constexpr float LookDown    = 0.32f;
+inline constexpr float BlinkJump   = 0.80f;  // A jump from here on may have a small blink at its start,
+inline constexpr float BlinkDip    = 0.55f;  // which closes the lid this far,
+inline constexpr float DipTime     = 0.15f;  // in this time, down and up.
 inline constexpr float PauseFrom   = 0.25f;  // Between a blink and the glance after it.
 inline constexpr float PauseTo     = 0.50f;
-inline constexpr float JumpTime    = 0.034f;  // A jump of the look takes two pictures,
-inline constexpr float FarJumpTime = 0.050f;  // or three if it goes further than FarJump.
-inline constexpr float FarJump     = 0.9f;
-inline constexpr float SideFrom    = 0.45f;  // A calm glance goes this part of the way to the corner,
-inline constexpr float SideTo      = 0.75f;
-inline constexpr float SideLockFrom = 0.35f;  // and stays there this long.
-inline constexpr float SideLockTo   = 0.80f;
-inline constexpr int GlanceOf      = 3;      // One of so many later blinks has a glance after it.
+inline constexpr float SideFrom    = 0.50f;  // A calm glance goes this part of the way to the corner,
+inline constexpr float SideTo      = 0.90f;
+inline constexpr float SideLockFrom = 0.40f;  // and stays there this long.
+inline constexpr float SideLockTo   = 1.10f;
+// While the look holds a point it is never quite still: now and then a tiny jump.
+inline constexpr float TinyJump    = 0.035f;  // So far at most,
+inline constexpr float TinyFrom    = 0.45f;   // after so many seconds.
+inline constexpr float TinyTo      = 1.40f;
+// It loses interest: the look goes away slowly and the lids sink. Then it is back on you with one jump.
+inline constexpr float AwayFrom    = 0.9f;   // Seconds on the way,
+inline constexpr float AwayTo      = 1.5f;
+inline constexpr float AwayHeldFrom = 0.6f;  // and there.
+inline constexpr float AwayHeldTo   = 1.8f;
+// The stare: suddenly it is on you, and the lids fly wide open.
+inline constexpr float StareFrom   = 0.9f;   // It holds that so long,
+inline constexpr float StareTo     = 1.5f;
+inline constexpr float StareNear   = 0.025f;  // comes this part nearer,
+inline constexpr float StareTight  = 0.045f;  // and its pattern draws together by this part.
+inline constexpr float StareEvery  = 18.0f;   // Not more often than this.
+
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom   = 0.15f;  // From here on the eye fights,
 inline constexpr float FightUntil  = 0.08f;  // until the shaking is weaker than this.
 inline constexpr float LockFrom    = 0.10f;  // The look stays locked on a point this long when the shaking is hardest,
 inline constexpr float LockTo      = 0.35f;  // and this long when it is weakest.
-inline constexpr float FightNear   = 0.55f;  // Then the jumps go this part of the way to the outline, and all of it when hardest.
+inline constexpr float FightNear   = 0.55f;  // Then the jumps go this part of the way to the corners, and all of it when hardest.
 // What counts as shaking (model/shaking.h): strokes to and fro, one soon after the other.
 inline constexpr float ShakeForce  = 0.55f;   // A stroke pushes the watch with this much more than its weight, in g,
 inline constexpr float ShakeTurn   = 200.0f;  // or turns it this fast, in degrees per second.
@@ -279,12 +330,26 @@ inline constexpr float StrokeGap   = 0.32f;   // The next one comes within this 
 inline constexpr float ShakeHard   = 4.5f;    // The hardest shaking: so many times ShakeForce or ShakeTurn.
 inline constexpr float ShakeFade   = 0.30f;   // The strength falls to a third in this time after a stroke.
 inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which push the watch too, nothing counts so long.
-inline constexpr float GlareIn     = 0.60f;  // After the fight the eye has found you: the lids narrow slowly, in this time,
-inline constexpr float GlareFrom   = 1.4f;   // hold the stare for so long,
+inline constexpr float GlarePace   = 8.0f;   // After the fight the eye has found you: the lids narrow slowly,
+inline constexpr float GlareFrom   = 1.4f;   // hold the glare for so long,
 inline constexpr float GlareTo     = 2.4f;
 inline constexpr float GlareLight  = 0.30f;  // and the iris is this much lighter in it. A blink ends it.
-inline constexpr float QuickEnd    = 0.05f;  // A key or a finger: the lids are open and the look is back after this.
-inline constexpr float LidFollow   = 0.30f;  // The upper lid goes this part of the way up and down with the look.
-inline constexpr float Eyeball     = 2.2f;   // Its radius. The pattern gets narrower as on a ball that turns.
+inline constexpr float AlertTime   = 9.0f;   // So long after a fight the eye stays more awake: wider, and less patient.
+
+// The eye as a whole, from the first blink on: the white around the iris, lit by it. The last eyes have none: their
+// rings go on to the corners.
+inline constexpr Rgb White        = {188, 193, 205};  // Cool, and less light than the iris.
+inline constexpr float WhiteReach = 2.25f;  // Radii from the middle of the iris at which its light has fallen into the dark,
+inline constexpr float WhiteWider = 1.2f;   // and so many more for each radius that the eye looks aside.
+inline constexpr float WhiteRise  = 2.5f;   // Pixels in which the white begins beside the black rim.
+inline constexpr float RingsFurther = 1.35f;  // Rings instead of a white are seen so many times further out.
+inline constexpr float Beside     = 0.35f;  // So much of the colour of the iris lies on the white just beside it,
+inline constexpr float BesideReach = 0.21f;  // and is gone this many radii from the rim.
+
+// The ball behind the iris (view/eyeball.h). Lengths are in radii of the iris.
+inline constexpr float BallDeep = 1.55f;  // From the middle of the ball to the rim of the iris: less turns it more.
+inline constexpr float BallBowl = 0.24f;  // The middle of the iris lies this much deeper than its rim.
+inline constexpr float BallMost = 0.82f;  // The sine of the angle that the ball turns at most.
+inline constexpr float PressDrop = 1.2f;  // A lid that presses the ball by a part pushes it down by so many parts.
 
 }  // namespace eyes::feel

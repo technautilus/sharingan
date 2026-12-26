@@ -54,7 +54,7 @@ int own_contours(const EyeDesign& design)
 
 }  // namespace
 
-EyeScreen::EyeScreen(int first) : _index(first) {}
+EyeScreen::EyeScreen(int first, uint32_t seed) : _index(first), _life(seed) {}
 
 void EyeScreen::show(int direction)
 {
@@ -113,7 +113,8 @@ void EyeScreen::update(float seconds)
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.update(seconds, idle(), _shaken);
-    show(_life.pose());
+    _lidded = !_life.quiet();
+    put(_life.pose(), _lidded, *_lids, _raster, *_iris);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -139,12 +140,19 @@ void EyeScreen::update(float seconds)
     _iris->set(spread, _light * (1.0f + _glow) * (1.0f + feel::GlareLight * _life.pose().glare) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
 }
 
-// All that makes a picture of the look: where the iris is and how it is pressed together, and the lids before it.
-void EyeScreen::show(const Life::Pose& pose)
+void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris)
 {
-    _raster.look(pose.look.x, pose.look.y);
-    _lidded = !_life.quiet();
-    if (_lidded) _lids->set(pose.closed, pose.glare, pose.look.y, _raster.irisFrom(), _raster.irisTo());
+    // Before the first blink the light is in the iris only, and the lids need no more than its columns.
+    const bool whole = feel::WholeEye && lidded && pose.white > 0.0f;
+    if (lidded) {
+        lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, whole ? 0 : EyeRaster::IrisFrom,
+                 whole ? ScreenSize : EyeRaster::IrisTo);
+    }
+    raster.look({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lidded ? &lids : nullptr, whole);
+    // The further the eye looks aside, the more of its white lies on the other side: the light reaches further.
+    // The glare makes the iris lighter, not the white.
+    iris.whole(whole ? pose.white / (1.0f + feel::GlareLight * pose.glare) : 0.0f,
+               feel::WhiteReach + feel::WhiteWider * std::hypot(pose.look.x, pose.look.y));
 }
 
 void EyeScreen::prepare(int half)

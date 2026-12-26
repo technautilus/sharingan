@@ -18,6 +18,10 @@ namespace eyes {
  * All that is round is in here: the shine of the iris, its rings, the pupil and the dark rim. A pixel then costs one
  * look into a table. The steps of the panel's few colours are hidden with four thresholds, in a pattern of 2 by 2.
  *
+ * The tables go on beyond the rim, as far as the corner of the screen. There is the black night, until the eye is seen
+ * as a whole: then the white of the eye lies there, lit by the iris and darker the further from it, with a little of
+ * the colour of the iris just beside it. The last eyes have no white: their rings go on to the corners.
+ *
  * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
  * and writes each result to all the places of the tables that lie at that distance.
  *
@@ -30,10 +34,11 @@ public:
     // The squared distance is the index: finer near the middle, where rings are small.
     static constexpr int NearRadius = 64;
     static constexpr int NearShift  = 2;
-    static constexpr int FarShift   = 5;
+    static constexpr int FarShift   = 6;
     static constexpr int NearCount  = (NearRadius * NearRadius) >> NearShift;
     static constexpr int FarOffset  = NearCount - ((NearRadius * NearRadius) >> FarShift);
-    static constexpr int Count      = FarOffset + ((233 * 234 + 233) >> FarShift) + 2;
+    static constexpr int MostSquare = 2 * 233 * 234;  // The squared distance of the corner of the screen.
+    static constexpr int Count      = FarOffset + (MostSquare >> FarShift) + 2;
     static constexpr int CoreShift  = 3;
     static constexpr int CoreCount  = (NearRadius * NearRadius) >> CoreShift;
     static constexpr int Halves     = 2;  // Of the work of a frame: one for each core.
@@ -52,6 +57,9 @@ public:
         _swell      = int(radius * StepsEach);
         _swell_part = int(256.0f * part);
     }
+    // Before that, too: how much of the eye beyond the rim is lit, 0..1, and how far that light reaches into the dark,
+    // in radii of the iris from its middle.
+    void whole(float part, float reach = feel::WhiteReach);
     void update(int half);
 
     // For the pixels of one row, first the even ones and then the odd ones. In the byte order of the panel.
@@ -73,6 +81,9 @@ public:
 private:
     static constexpr int StepsEach = 4;  // In a pixel of the distance.
     static constexpr int Steps     = StepsEach * 234;
+    // With those beyond the rim, up to the corner of the screen. An eye that fills the screen has none to light.
+    static constexpr int AllSteps  = feel::Alive ? int(330.0f * StepsEach / feel::Size) + 1 : Steps;
+    static constexpr int LiftStep  = Steps * 11 / 20;  // From here to the rim the last eyes get darker.
     static constexpr int CoreSteps = StepsEach * NearRadius;
     static constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
     // The steps are those of an eye that fills the screen. On the screen each is feel::Size as wide. So many of them
@@ -106,6 +117,25 @@ private:
     bool _hurry     = false;
     std::array<bool, Halves> _inner{true, false};  // The part that each half makes new next, in a hurry.
     std::array<int, Halves> _core_reach{};
+
+    // The eye beyond the rim. It belongs to the eye that was shown when its light came up.
+    const EyeDesign* _design = nullptr;
+    const EyeDesign* _beyond_of = nullptr;
+    std::array<uint8_t, AllSteps - Steps + 1> _beyond{};  // How much of the light is there at each step, 0..255.
+    std::array<Rgb, Steps - LiftStep> _lifted{};         // The last eyes without their darker rim.
+    Rgb _outside{}, _beside{};  // The colour there, and that just beside the iris.
+    bool _ringed    = false;    // Rings go on there: no white.
+    int _whole      = 0;        // 0..256.
+    float _reach    = 2.0f;
+    // What each half has written beyond the rim: so much light, so far, of this eye.
+    struct Beyond {
+        float amount = 0.0f, reach = 0.0f;
+        const EyeDesign* of = nullptr;
+        bool operator==(const Beyond&) const = default;
+    };
+    std::array<Beyond, Halves> _written{Beyond{-1.0f}, Beyond{-1.0f}};  // Nothing yet.
+
+    void lookBeyond();
 
     // The iris gets darker from here to the rim.
     static constexpr float RimFrom = 212.0f;

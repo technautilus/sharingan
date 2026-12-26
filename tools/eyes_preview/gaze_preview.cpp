@@ -1,0 +1,184 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// Pictures of the eye that is alive, drawn by the watch's own code: scenes as films, picture by picture as the panel
+// shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
+// ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
+//
+//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard]]]]
+//   build/eyes_preview/gaze_preview poses out.rgb "宇智波鼬"
+//   build/eyes_preview/gaze_preview work
+#include "../../tests/eye_pictures.h"
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+#include <string>
+
+using namespace eyes;
+
+namespace {
+
+// The light of a level of the panel, and back.
+float light(int level, int levels)
+{
+    return std::pow(float(level) / (levels - 1), 2.2f);
+}
+int level(float light, int levels)
+{
+    return std::min(int(std::pow(std::clamp(light, 0.0f, 1.0f), 1.0f / 2.2f) * (levels - 1) + 0.5f), levels - 1);
+}
+
+// Raw pictures in a file, one after the other: red, green and blue of every pixel. Smaller, each pixel is the mean
+// of the light of those that it stands for.
+class Film {
+public:
+    Film(const char* path, int shrink) : _file(std::fopen(path, "wb")), _shrink(shrink)
+    {
+        if (!_file) std::printf("cannot write %s\n", path), std::exit(1);
+    }
+    ~Film()
+    {
+        std::fclose(_file);
+    }
+    void add(const Picture& picture)
+    {
+        const int size = ScreenSize / _shrink;
+        std::vector<uint8_t> bytes(size * size * 3);
+        for (int y = 0; y < size; ++y) {
+            for (int x = 0; x < size; ++x) {
+                float r = 0, g = 0, b = 0;
+                for (int i = 0; i < _shrink * _shrink; ++i) {
+                    const int c = __builtin_bswap16(picture[(y * _shrink + i / _shrink) * ScreenSize + x * _shrink + i % _shrink]);
+                    r += light(c >> 11, 32), g += light(c >> 5 & 63, 64), b += light(c & 31, 32);
+                }
+                const float share = 1.0f / (_shrink * _shrink);
+                uint8_t* to       = &bytes[(y * size + x) * 3];
+                to[0] = uint8_t(level(r * share, 256)), to[1] = uint8_t(level(g * share, 256)), to[2] = uint8_t(level(b * share, 256));
+            }
+        }
+        std::fwrite(bytes.data(), 1, bytes.size(), _file);
+        ++_count;
+    }
+    int count() const
+    {
+        return _count;
+    }
+
+private:
+    FILE* _file;
+    int _shrink;
+    int _count = 0;
+};
+
+int eye_named(const char* name)
+{
+    const auto all = designs();
+    for (int i = 0; i < int(all.size()); ++i) {
+        if (std::strcmp(all[i].name, name) == 0) return i;
+    }
+    std::printf("no eye with the name %s\n", name);
+    std::exit(1);
+}
+
+// One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while. Beside the film
+// there is a line for each picture: what the life gave.
+void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
+          float how_hard)
+{
+    Film film(path, shrink);
+    const std::string notes = std::string(path) + ".txt";
+    FILE* const lines       = std::fopen(notes.c_str(), "w");
+    const auto screen       = std::make_unique<EyeScreen>(eye_named(name), seed);
+    Picture picture;
+    for (float time = 0.0f; time < seconds; time += Refresh) {
+        screen->shake(time >= shake_from && time < shake_to ? how_hard : 0.0f);
+        screen->touch(false, 0, 0, uint32_t(time * 1000.0f));
+        draw(*screen, picture);
+        film.add(picture);
+        const Life::Pose pose = screen->life().pose();
+        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f\n", film.count() - 1,
+                     time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near);
+    }
+    std::fclose(lines);
+    std::printf("%s: %d pictures of %d pixels\n", path, film.count(), ScreenSize / shrink);
+}
+
+// The poses of the lids and the looks of the ball, one picture each.
+void poses(const char* path, const char* name)
+{
+    Film film(path, 1);
+    PosedEye eye(eye_named(name));
+    Picture picture;
+    constexpr float U = feel::UpperRest, L = feel::LowerRest;
+    const Life::Pose all[] = {
+        {.upper = U, .lower = L, .white = 1},                                             // 0 at rest
+        {.look = {0.72f, -0.06f}, .upper = U, .lower = L, .follow = -0.06f, .white = 1},  // 1 into the outer corner
+        {.look = {-0.70f, 0.12f}, .upper = U, .lower = L, .follow = 0.12f, .white = 1},   // 2 into the inner corner
+        {.look = {0.0f, -0.24f}, .upper = U, .lower = L, .follow = -0.24f, .white = 1},   // 3 up
+        {.look = {0.0f, 0.30f}, .upper = U, .lower = L, .follow = 0.30f, .white = 1},     // 4 down
+        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight},  // 5 the stare
+        {.upper = U, .lower = L, .glare = 1, .white = 1},                                 // 6 the glare
+        {.upper = U, .lower = L, .glare = 0.5f, .white = 1},                              // 7 half way to it
+        {.upper = feel::UpperBored, .lower = feel::LowerBored, .white = 1},               // 8 bored
+        {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f},                         // 9 half shut
+        {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f},                         // 10 nearly shut
+        {.look = {0.45f, 0.2f}, .upper = feel::UpperBored, .lower = feel::LowerBored, .follow = 0.2f, .white = 1},  // 11 away
+        {.upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},               // 12 alert
+        {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},   // 13 the fight, far right
+        {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},  // 14 far left
+        {.upper = U, .lower = L, .white = 0.4f},                                          // 15 the white comes up
+    };
+    for (const Life::Pose& pose : all) {
+        eye.draw(pose, picture);
+        film.add(picture);
+    }
+    std::printf("%s: %d pictures\n", path, film.count());
+}
+
+// How long the computer takes for a picture: only to compare one way of drawing with another.
+void work()
+{
+    using Clock = std::chrono::steady_clock;
+    Picture picture;
+    for (const char* name : {"宇智波鼬", "佐助 · 永恒", "长门 · 斑"}) {
+        PosedEye eye(eye_named(name));
+        const Life::Pose rest{.upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1};
+        const Life::Pose pattern{};
+        for (const auto& [what, base] : {std::pair{"the pattern alone", pattern}, std::pair{"the whole eye", rest}}) {
+            const auto start = Clock::now();
+            constexpr int Times = 300;
+            for (int i = 0; i < Times; ++i) {
+                Life::Pose pose = base;
+                if (base.white > 0.0f) pose.look = {0.6f * std::sin(i * 0.37f), 0.15f * std::cos(i * 0.21f)};
+                eye.draw(pose, picture);
+            }
+            const float each = std::chrono::duration<float, std::milli>(Clock::now() - start).count() / Times;
+            std::printf("%-14s %-18s %.3f ms a picture on this computer\n", name, what, each);
+        }
+    }
+}
+
+}  // namespace
+
+int main(int argc, char** argv)
+{
+    const std::string what = argc > 1 ? argv[1] : "";
+    const auto number      = [&](int at, float otherwise) { return argc > at ? float(std::atof(argv[at])) : otherwise; };
+    if (what == "film" && argc >= 5) {
+        const uint32_t seed = argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed;
+        film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f));
+    } else if (what == "poses" && argc >= 4) {
+        poses(argv[2], argv[3]);
+    } else if (what == "work") {
+        work();
+    } else {
+        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard]]]]\n"
+                    "gaze_preview poses out.rgb eye\ngaze_preview work\n");
+        return 1;
+    }
+}

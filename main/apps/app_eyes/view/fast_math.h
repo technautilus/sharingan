@@ -24,4 +24,18 @@ inline float quick_root(float x)
     return x * inverse_root(x);
 }
 
+// One over a number above zero, with twice that error.
+inline float quick_inverse(float x)
+{
+    const float y = inverse_root(x);
+    return y * y;
+}
+
+// The sine of so many whole turns, to a twentieth of its height: for light that swells and fades.
+inline float rough_sine(float turns)
+{
+    const float x = turns - float(int(turns + (turns < 0.0f ? -0.5f : 0.5f)));  // -0.5..0.5
+    return 16.0f * x * (0.5f - (x < 0.0f ? -x : x));
+}
+
 }  // namespace eyes
