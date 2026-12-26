@@ -27,8 +27,8 @@ public:
     {
         return _presence;
     }
-    // Draws over the rows of a strip. The first pixel is at column left.
-    void draw(int top, int rows, int left, int width, uint16_t* pixels) const;
+    // Draws over the rows of a strip, with the light of the whole eye, 0..1. The first pixel is at column left.
+    void draw(int top, int rows, int left, int width, float light, uint16_t* pixels) const;
 
 private:
     struct Line {

@@ -15,8 +15,8 @@ namespace {
 constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
-constexpr float Dimmed     = 0.70f;  // The eye behind its name.
-constexpr float MaxStep    = 0.05f;
+constexpr float Pupil      = 38.833f;  // Of the eyes with tomoe.
+constexpr float Dimmed     = 0.70f;    // The eye behind its name.
 
 // The eyes come in this order: those with tomoe, the Mangekyo of different people, the Eternal Mangekyo of two of
 // them, and the Rinnegan with the Rinne Sharingan as the last one.
@@ -75,7 +75,7 @@ void EyeScreen::show(int direction)
 void EyeScreen::step(int eyes)
 {
     if (eyes == 0 || _leaving) return;
-    _wheel.take();
+    _wheel.stop();  // The figure has its speed already and goes on with it.
     show(eyes);
 }
 
@@ -98,7 +98,7 @@ void EyeScreen::update(float seconds)
         _index -= 1;
         show(1);
     }
-    seconds = std::min(seconds, MaxStep);
+    seconds = std::min(seconds, LongestStep);
 
     PartClock clock;
     _figure->update(seconds);
@@ -127,7 +127,9 @@ void EyeScreen::update(float seconds)
     _fast = !_figure->resting() && std::fabs(arc) >= EyeRaster::TurnArc;
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
-    const bool hurry = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
+    const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
+    const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
+    _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
     _iris->set(spread, _light * (1.0f + _glow) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
 }
 
@@ -153,7 +155,7 @@ void EyeScreen::drawName(int strip, uint16_t* pixels) const
 {
     const int left = border(strip);
     const int top  = strip * EyeRaster::StripRows;
-    _label.draw(top, std::min(EyeRaster::StripRows, ScreenSize - top), left, ScreenSize - 2 * left, pixels);
+    _label.draw(top, std::min(EyeRaster::StripRows, ScreenSize - top), left, ScreenSize - 2 * left, _light, pixels);
 }
 
 }  // namespace eyes

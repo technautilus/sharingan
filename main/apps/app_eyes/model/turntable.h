@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 
 namespace eyes {
 
@@ -36,24 +37,40 @@ public:
                                                    // reports a place twice, although the finger moves.
     static constexpr uint32_t FlickMs      = 400;  // A longer touch takes the speed out of the disc for good.
     static constexpr uint32_t LostMs       = 60;   // The panel loses a finger for a moment: it is still the same one.
+    static constexpr int LostPx            = 60;   // It cannot have gone further in that time.
     static constexpr float MiddlePx        = 60;   // Nearer to the middle the disc turns less than the angle.
     static constexpr float SureTime        = 0.12f;  // Seconds from the one way of following to the other, at least.
     static constexpr int Middle            = 233;
 
     explicit Turntable(bool grip = feel::Grip) : _grip(grip) {}
 
-    // For every sample of the panel, or once for a frame. True for a tap, at the moment the finger lifts.
+    // For every sample of the panel, and once for a frame without one. True for a tap, as soon as it is sure that the
+    // finger has lifted: LostMs later.
     bool touch(bool down, int x, int y, uint32_t now)
     {
+        const bool tap = _lifted && now - _up_time >= LostMs;
+        if (tap) {
+            // The little that the disc went with it goes back.
+            _behind   = _follows ? _behind - _way - _lead : 0.0f;
+            _lead     = 0.0f;
+            _catching = true;
+            _lifted   = false;
+        }
         if (!down) {
             _ready = true;
-            if (!_down) return false;
+            if (!_down) return tap;
             _down    = false;
             _up_time = now;
-            return release(now);
+            release(now);
+            return tap;
         }
-        if (!_ready) return false;
+        if (!_ready) return tap;
         if (_down) {
+            follow(x, y, now);
+        } else if (_lifted && std::abs(x - _x) < LostPx && std::abs(y - _y) < LostPx) {
+            // It goes on as if it had never been away, and may still be a tap.
+            _down   = true;
+            _lifted = false;
             follow(x, y, now);
         } else if (_known && now - _up_time < LostMs) {
             // The run in between stands for the way that was not seen.
@@ -62,18 +79,19 @@ public:
             _y      = y;
             _speed  = 0.0f;
             _tapped = true;
+            _lifted = false;
             _finger.clear();
             sample(now);
         } else {
             begin(x, y, now);
         }
-        return false;
+        return tap;
     }
 
     // A finger that is on the glass now does nothing until it lifts.
     void ignore()
     {
-        _ready = _down = _known = false;
+        _ready = _down = _known = _lifted = false;
         _behind = _lead = 0.0f;
     }
 
@@ -129,14 +147,12 @@ public:
     }
     bool still() const
     {
-        return _speed == 0.0f && _behind == 0.0f && !(_down && _follows);
+        return _speed == 0.0f && _behind == 0.0f && !((_down || _lifted) && _follows);
     }
     // Something else goes on with the speed of the disc.
-    float take()
+    void stop()
     {
-        const float speed = this->speed();
         _speed = _carried = 0.0f;
-        return speed;
     }
     // How much the disc follows a circle beside the middle, 0..1.
     float circling() const
@@ -156,6 +172,7 @@ private:
     bool _down     = false;
     bool _known    = false;  // The last finger was a real one.
     bool _tapped   = false;  // This touch cannot be a tap any more.
+    bool _lifted   = false;  // It was one, if the finger does not come back.
     bool _follows  = false;  // The disc goes with the finger.
     bool _catching = false;
     int _x = 0, _y = 0, _first_x = 0, _first_y = 0;
@@ -230,26 +247,22 @@ private:
         return around + (beside - around) * _sure;
     }
 
-    bool release(uint32_t now)
+    void release(uint32_t now)
     {
-        // The disc stays where the lead has brought it: the run goes on from there.
-        const float lead = _lead;
-        _lead            = 0.0f;
         if (!_tapped && now - _down_time <= TapMs) {
-            // The little that the disc went with it goes back.
-            _behind   = _follows ? _behind - _way - lead : 0.0f;
-            _catching = true;
-            _tapped   = true;
-            return true;
+            _lifted = true;
+            return;
         }
+        // The disc stays where the lead has brought it: the run goes on from there.
+        _lead = 0.0f;
         if (!_follows) {
             _behind = 0.0f;
-            return false;
+            return;
         }
         // In a circle there is no flick, and on a small one the bend would only be noise.
         float speed = _finger.mean(MeanMs);
         if (_grip) speed += (_finger.last(LastMs) - speed) * (1.0f - _sure);
-        if (std::fabs(speed) < feel::LeastRun) return false;
+        if (std::fabs(speed) < feel::LeastRun) return;
         const uint32_t held = now - _down_time;
         float carried       = held < FlickMs ? _carried : 0.0f;
         if (_grip) carried *= 1.0f - float(held < FlickMs ? held : FlickMs) / FlickMs * 0.5f;
@@ -262,7 +275,6 @@ private:
         } else {
             _speed = limited(speed);
         }
-        return false;
     }
 
     void sample(uint32_t now)

@@ -75,11 +75,12 @@ bool near(float a, float b, float error)
 void basics(const bool grip)
 {
     const auto Wheel = [grip](int frame = 17) { return Hand(frame, grip); };
-    {  // A tap counts when the finger lifts, once, also with a shaking finger. The wheel stays where it was.
+    {  // A tap counts when the finger has lifted for sure, once, also with a shaking finger. The wheel stays.
         Hand h = Wheel();
         h.at(300, 200);
         h.at(303, 204);
         h.at(306, 204);
+        h.up(Turntable::LostMs);
         assert(h.taps == 0);
         h.tick(false);
         assert(h.taps == 1);
@@ -196,6 +197,51 @@ void basics(const bool grip)
         h.up(100);
         assert(h.taps == 0 && h.largest < 0.12f);
     }
+    for (const int before : {17, 100, 300}) {  // Also when it has just come: a finger that holds the wheel is no tap.
+        for (const int shake : {0, 5}) {
+            Hand h = Wheel();
+            h.polar();
+            h.drag(0.0f, before);
+            h.x += shake;
+            h.tick(true);
+            h.tick(false);
+            for (int i = 0; i < 60; ++i) h.tick(true);
+            h.up(300);
+            assert(h.taps == 0 && std::fabs(h.turned) < 0.05f);
+            // A short touch with such a gap is one tap, and the wheel goes back to its place.
+            Hand t = Wheel();
+            t.polar();
+            t.drag(0.0f, before);
+            t.x += shake;
+            t.tick(true);
+            t.tick(false);
+            t.tick(true);
+            t.up(300);
+            assert(t.taps == 1 && near(t.turned, 0.0f, 1e-4f) && t.wheel.still());
+        }
+    }
+    {  // It may be lost when a slide has just begun: that goes on without a jump.
+        Hand h = Wheel();
+        h.polar();
+        h.drag(2.0f, 34);
+        h.up(17);
+        h.angle += 2.0f * 0.017f;
+        h.drag(2.0f, 500);
+        const float gone = h.angle;
+        for (int i = 0; i < 20; ++i) h.polar();
+        h.up(300);
+        assert(h.taps == 0 && h.largest < 0.12f && near(h.turned, gone, 0.05f));
+    }
+    {  // Two quick taps are two, also when nothing is reported between the second one and the end of the first.
+        Hand h = Wheel();
+        h.polar();
+        h.tick(false);
+        h.now += Turntable::LostMs;
+        h.polar();
+        assert(h.taps == 1);
+        h.up(100);
+        assert(h.taps == 2);
+    }
     {  // A hand at the corner of the square panel, and a finger that has just turned the dark screen on.
         Hand h = Wheel();
         for (int i = 0; i < 10; ++i) h.at(20 + i * 6, 20);
@@ -207,12 +253,14 @@ void basics(const bool grip)
         h.up(100);
         assert(h.taps == 0 && h.turned == 0.0f);
     }
-    {  // A change of the eye takes the speed over.
+    {  // A change of the eye takes the speed over, and the wheel has none any more.
         Hand h = Wheel();
         h.polar();
         h.drag(10.0f, 120);
         h.up(17);
-        assert(h.wheel.take() > 8.0f && h.wheel.speed() == 0.0f);
+        assert(h.wheel.speed() > 8.0f);
+        h.wheel.stop();
+        assert(h.wheel.speed() == 0.0f);
     }
 }
 

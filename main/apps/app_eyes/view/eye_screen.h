@@ -19,13 +19,15 @@ namespace eyes {
  */
 class EyeScreen {
 public:
-    static constexpr int Halves = EyeRaster::Halves;  // Of the work of a frame: one for each core.
+    static constexpr int Halves        = EyeRaster::Halves;  // Of the work of a frame: one for each core.
+    static constexpr float LongestStep = 0.051f;  // Seconds: a longer stop holds the movement up.
 
     explicit EyeScreen(int first);
 
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
-    // The finger, once for each frame before update(). A tap turns the name on and off, a slide turns the eye.
+    // The finger, before update(): every report of the panel, and once for a frame without one. A tap turns the name on
+    // and off, a slide turns the eye.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()
@@ -69,6 +71,10 @@ public:
         times += _times[1];
         _times = {};
         return times;
+    }
+    const EyeFigure& figure() const  // For the tests.
+    {
+        return *_figure;
     }
     float speed() const
     {

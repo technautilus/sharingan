@@ -1,0 +1,484 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The whole screen, as the app uses it: presses, the finger, the bounce, the way back, the name and leaving.
+//
+//   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_screen_test
+#undef NDEBUG
+#include "eye_pictures.h"
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <memory>
+#include <numbers>
+
+using namespace eyes;
+
+namespace {
+
+constexpr float Pi          = std::numbers::pi_v<float>;
+constexpr int Eyes          = 27;
+constexpr int FirstEternal  = 18;
+constexpr int FirstRinnegan = 20;
+
+struct Hand {
+    EyeScreen& screen;
+    uint32_t now = 1000;
+
+    void up(int ms)
+    {
+        for (int t = 0; t < ms; t += 17, now += 17) screen.touch(false, 0, 0, now);
+    }
+    void at(float radius, float angle)
+    {
+        screen.touch(true, 233 + int(std::lround(radius * std::cos(angle))),
+                     233 + int(std::lround(radius * std::sin(angle))), now);
+        now += 17;
+    }
+    void tap()
+    {
+        up(17);
+        at(0, 0);
+        up(100);
+    }
+};
+
+void rest(EyeScreen& screen)
+{
+    for (int i = 0; i < 120; ++i) screen.update(Refresh);
+    assert(screen.speed() == 0.0f);
+}
+
+// Pixels that differ clearly.
+int differ(const Picture& a, const Picture& b)
+{
+    int count = 0;
+    for (std::size_t i = 0; i < a.size(); ++i) count += std::abs(brightness(a[i]) - brightness(b[i])) > 40;
+    return count;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct Press {
+    int eye, direction;
+    int frame;    // After the first press, or after a flick of the finger.
+    float flick;  // 0, or the speed of the finger.
+    int pixels = 0;
+    float speed = 0.0f;  // How much of it is lost or won.
+};
+
+// A press at any time takes over what is on the screen: with no time in between, the picture before it and the one
+// after it are the same, and so is the speed.
+void press(Press& test)
+{
+    const auto before = std::make_unique<EyeScreen>(test.eye), after = std::make_unique<EyeScreen>(test.eye);
+    Picture a, b;
+    for (auto [screen, picture] : {std::pair{before.get(), &a}, {after.get(), &b}}) {
+        rest(*screen);
+        Hand hand{*screen};
+        hand.up(17);
+        if (test.flick == 0.0f) {
+            screen->step(test.direction);
+        } else {
+            for (int i = 0; i < 8; ++i) {
+                hand.at(180, test.flick * i * Refresh);
+                screen->update(Refresh);
+            }
+        }
+        hand.up(17);
+        for (int i = 0; i < test.frame; ++i) draw(*screen, *picture);
+        const float speed = screen->speed();
+        if (screen == after.get()) {
+            screen->step(test.direction);
+            test.speed = std::fabs(screen->speed() - speed);
+        }
+        // Three times: in a hurry the iris makes only a half of its tables new.
+        for (int i = 0; i < 3; ++i) draw(*screen, *picture, 0.0f);
+    }
+    test.pixels = differ(a, b);
+}
+
+void presses()
+{
+    std::vector<Press> cases;
+    for (int eye = 0; eye < Eyes; ++eye) {
+        for (const int frame : {2, 4, 7, 10, 14, 19, 26}) cases.push_back({eye, eye % 2 ? 1 : -1, frame, 0.0f});
+        for (const float flick : {4.0f, -12.0f, 26.0f, -60.0f}) cases.push_back({eye, eye % 2 ? 1 : -1, 5, flick});
+    }
+    each_case(cases, press);
+    int pixels = 0;
+    float speed = 0.0f;
+    for (const Press& c : cases) {
+        if (c.pixels > 400 || c.speed > 0.01f) {
+            std::printf("eye %d by %d, picture %d, flick %.0f: a press changes %d pixels, and the speed by %.2f\n",
+                        c.eye + 1, c.direction, c.frame, c.flick, c.pixels, c.speed);
+        }
+        pixels = std::max(pixels, c.pixels);
+        speed  = std::max(speed, c.speed);
+    }
+    std::printf("%zu presses change at most %d pixels, and the speed by %.4f\n", cases.size(), pixels, speed);
+    assert(pixels <= 400 && speed <= 0.01f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The turn runs past its end once, by about 4.6 per cent, comes back and stops.
+void bounce()
+{
+    float least = 1.0f, most = 0.0f, back = 0.0f;
+    for (int eye = 0; eye < Eyes; ++eye) {
+        for (const int direction : {1, -1}) {
+            EyeScreen screen(eye);
+            rest(screen);
+            screen.step(direction);
+            const float turn = -screen.figure().turned() * direction;
+            assert(turn > 0.5f);
+            float over = 0.0f, under = 0.0f, last = -turn;
+            for (int i = 0; i < 200; ++i) {
+                screen.update(Refresh);
+                const float way = screen.figure().turned() * direction;
+                if (over == 0.0f) assert(way >= last);
+                over = std::max(over, way);
+                if (over > 0.01f * turn) under = std::min(under, way);
+                last = way;
+            }
+            assert(screen.speed() == 0.0f && last == 0.0f);
+            least = std::min(least, over / turn), most = std::max(most, over / turn);
+            back = std::max(back, -under / turn);
+        }
+    }
+    std::printf("the bounce is %.1f to %.1f %% of the turn, and then %.1f %% back\n", least * 100, most * 100, back * 100);
+    assert(least > 0.038f && most < 0.050f && back < 0.006f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+constexpr int Zones = 24;
+struct Moment {
+    float way, smear;
+    std::array<float, Zones> dark;  // How much of each ring of the eye is covered by shapes.
+};
+
+std::array<float, Zones> cover(const EyeFigure& figure, const Iris& iris)
+{
+    static thread_local Picture picture;
+    static thread_local std::array<float, Zones> bare{};
+    std::array<float, Zones> sum{};
+    const auto rings = [&](const EyeFigure& shown) {
+        const auto raster = std::make_unique<EyeRaster>();  // A used one keeps an eye at rest.
+        sum.fill(0.0f);
+        draw(*raster, shown, iris, 1.0f, 0.0f, picture);
+        for (int y = 0; y < ScreenSize; ++y) {
+            for (int x = 0; x < ScreenSize; ++x) {
+                const int zone = int(std::hypot(x - 232.5f, y - 232.5f) * Zones / 228.0f);
+                if (zone < Zones) sum[zone] += brightness(picture[y * ScreenSize + x]);
+            }
+        }
+        return sum;
+    };
+    if (bare[0] == 0.0f) bare = rings(EyeFigure{});
+    sum = rings(figure);
+    for (int i = 0; i < Zones; ++i) sum[i] = 1.0f - sum[i] / bare[i];
+    return sum;
+}
+
+std::vector<Moment> moments(int eye, int direction, const Iris& iris)
+{
+    std::vector<Moment> all;
+    EyeScreen screen(eye);
+    rest(screen);
+    screen.step(direction);
+    while (screen.figure().way() < 1.0f) {
+        const EyeFigure& figure = screen.figure();
+        all.push_back({figure.way(), figure.smear(), cover(figure, iris)});
+        screen.update(0.004f);
+    }
+    return all;
+}
+
+struct Pair {
+    int eye;
+    float smear = 0.0f, dark = 0.0f, way = 0.0f, once = 0.0f;
+};
+
+// Every change back is the change forward, seen from its end: at the same place of the way the shapes cover as much of
+// every ring, and the blur is as long.
+void mirrored(Pair& test)
+{
+    const auto iris = std::make_unique<Iris>();
+    plain(*iris);
+    const auto there = moments(test.eye, 1, *iris), back = moments(test.eye + 1, -1, *iris);
+    for (const Moment& moment : back) {
+        const float way = 1.0f - moment.way;
+        std::size_t i   = 1;
+        while (i + 1 < there.size() && there[i].way < way) ++i;
+        const Moment &a = there[i - 1], &b = there[i];
+        if (way < a.way || way > b.way || b.way - a.way > 0.05f) continue;
+        const float part = b.way > a.way ? (way - a.way) / (b.way - a.way) : 0.0f;
+        test.smear       = std::max(test.smear, std::fabs(a.smear + (b.smear - a.smear) * part - moment.smear));
+        float sum        = 0.0f;
+        for (int z = 0; z < Zones; ++z) sum += std::fabs(a.dark[z] + (b.dark[z] - a.dark[z]) * part - moment.dark[z]);
+        if (sum / Zones > test.dark) test.dark = sum / Zones, test.way = way;
+    }
+    // The brother's part of an Eternal Mangekyo comes when the person's own is there.
+    if (test.eye + 1 < FirstEternal || test.eye + 1 >= FirstRinnegan) return;
+    const auto contours = designs()[test.eye + 1].contours;
+    int own             = -1;
+    for (int other = 0; other < FirstEternal; ++other) {
+        const auto theirs = designs()[other].contours;
+        if (theirs.size() < contours.size() && std::equal(theirs.begin(), theirs.end(), contours.begin(),
+                                                          [](auto& a, auto& b) { return a.points == b.points; }))
+            own = other;
+    }
+    assert(own >= 0);
+    EyeScreen screen(own);
+    rest(screen);
+    const auto alone = cover(screen.figure(), *iris);
+    for (const Moment& moment : there) {
+        if (moment.way < 0.40f || moment.way > 0.49f) continue;
+        for (int z = 0; z < Zones; ++z) test.once = std::max(test.once, std::fabs(moment.dark[z] - alone[z]));
+    }
+}
+
+void ways()
+{
+    std::vector<Pair> cases;
+    for (int eye = 0; eye + 1 < Eyes; ++eye) cases.push_back({eye});
+    each_case(cases, mirrored);
+    float smear = 0.0f, dark = 0.0f, once = 0.0f;
+    for (const Pair& c : cases) {
+        if (c.smear > 0.3f || c.dark > 0.13f)
+            std::printf("from eye %d and back: blur differs by %.2f, shapes by %.3f at %.2f\n", c.eye + 1, c.smear,
+                        c.dark, c.way);
+        smear = std::max(smear, c.smear), dark = std::max(dark, c.dark), once = std::max(once, c.once);
+    }
+    std::printf("way back: the blur differs by %.2f, the shapes by %.3f; own part first: %.3f\n", smear, dark, once);
+    assert(smear < 0.3f && dark < 0.13f && once < 0.02f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The angle of the dark side of the picture.
+float dark_side(const Picture& picture)
+{
+    double x = 0.0, y = 0.0;
+    for (int row = 0; row < ScreenSize; ++row) {
+        for (int column = 0; column < ScreenSize; ++column) {
+            const float dx = column - 232.5f, dy = row - 232.5f, distance = std::hypot(dx, dy);
+            if (distance < 60.0f || distance > 200.0f) continue;
+            const float dark = 190 - brightness(picture[row * ScreenSize + column]);
+            x += dark * dx / distance, y += dark * dy / distance;
+        }
+    }
+    return float(std::atan2(y, x));
+}
+
+// The picture goes with the finger, as far and in the same direction.
+void finger()
+{
+    for (const float way : {1.0f, -1.0f, 2.5f}) {
+        EyeScreen screen(0);  // One tomoe: it has a dark side.
+        rest(screen);
+        Hand hand{screen};
+        Picture picture;
+        draw(screen, picture);
+        const float before = dark_side(picture);
+        hand.up(17);
+        for (int i = 0; i <= 60; ++i) hand.at(180, way * i / 60), screen.update(Refresh);
+        for (int i = 0; i < 20; ++i) hand.at(180, way), draw(screen, picture);
+        const float turned = std::remainder(dark_side(picture) - before, 2 * Pi);
+        assert(std::fabs(turned - way) < 0.05f);
+        hand.up(100);
+        for (int i = 0; i < 20; ++i) draw(screen, picture);
+        assert(std::fabs(std::remainder(dark_side(picture) - before, 2 * Pi) - way) < 0.05f);
+    }
+    std::puts("the eye goes with the finger");
+}
+
+// The pixels of the name.
+int words(const Picture& picture)
+{
+    int count = 0;
+    for (int y = 180; y < 290; ++y)
+        for (int x = 60; x < 400; ++x) count += brightness(picture[y * ScreenSize + x]) > 150;
+    return count;
+}
+int brightest(const Picture& picture)
+{
+    int most = 0;
+    for (const uint16_t pixel : picture) most = std::max(most, brightness(pixel));
+    return most;
+}
+
+// A tap shows the name and the next one hides it. It goes dark together with the eye when the app is left.
+void name()
+{
+    for (const int eye : {0, 7, 26}) {
+        EyeScreen screen(eye);
+        Hand hand{screen};
+        Picture picture, plain_eye;
+        rest(screen);
+        draw(screen, plain_eye, Refresh, true);
+        const int none = words(plain_eye);
+        hand.tap();
+        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
+        const int shown = words(picture);
+        assert(shown > none + 1000);
+        hand.tap();
+        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
+        assert(words(picture) == none);
+
+        hand.tap();
+        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
+        assert(words(picture) == shown);
+        const int full = brightest(picture);
+        screen.leave();
+        float light = 1.0f;
+        int last    = full;
+        while (!screen.closed()) {
+            draw(screen, picture, Refresh, true);
+            light          = std::max(light - Refresh / 0.16f, 0.0f);
+            const int most = brightest(picture);
+            assert(most <= last && std::abs(most - full * light) < 0.12f * full);
+            last = most;
+        }
+        assert(last == 0);
+    }
+    std::puts("the name comes and goes");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct Rows {
+    int eye, direction;
+    float worst = 0.0f;
+};
+
+// The two halves of the iris make the even and the odd rows: both must be equally bright, at rest and in the mean of a
+// change. In a single picture of a fast spin one of them may be a picture behind.
+void rows(Rows& test)
+{
+    EyeScreen screen(test.eye);
+    Picture picture;
+    rest(screen);
+    constexpr int Pieces = ScreenSize / 16;
+    std::array<std::array<double, 2>, Pieces> sums{};
+    const auto look = [&](float allowed) {
+        // Not near the top and the bottom, where one row is longer than the next.
+        for (int piece = 4; piece < Pieces - 4; ++piece) {
+            const auto [a, b] = sums[piece];
+            if (a + b > 60000) test.worst = std::max(test.worst, float(std::fabs(a - b) / std::max(a, b)) / allowed);
+        }
+        sums = {};
+    };
+    const auto next = [&] {
+        draw(screen, picture);
+        for (int y = 0; y < Pieces * 16; ++y)
+            for (int x = 0; x < ScreenSize; ++x) sums[y / 16][y & 1] += brightness(picture[y * ScreenSize + x]);
+    };
+    next();
+    look(0.25f);  // An edge of a shape may lie along a row.
+    screen.step(test.direction);
+    for (int i = 0; i < 45; ++i) next();
+    look(0.10f);
+}
+
+void even()
+{
+    std::vector<Rows> cases;
+    for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye, 1}), cases.push_back({eye, -1});
+    each_case(cases, rows);
+    float worst = 0.0f;
+    for (const Rows& c : cases) worst = std::max(worst, c.worst);
+    std::printf("even and odd rows differ by %.0f %% of what they may\n", worst * 100);
+    assert(worst < 1.0f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct Place {
+    int eye;
+    int inside = 0, outside = 0, wrong = 0;
+};
+
+// How often an outline goes round a place.
+bool within(const EyeFigure::Point* points, float x, float y)
+{
+    bool in = false;
+    for (int i = 0, j = PointsEach - 1; i < PointsEach; j = i++) {
+        const float xi = points[i].x * PointUnit, yi = points[i].y * PointUnit;
+        const float xj = points[j].x * PointUnit, yj = points[j].y * PointUnit;
+        if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+    }
+    return in;
+}
+
+// The shapes at rest and their holes, against outlines that are looked at point by point.
+void holes(Place& test)
+{
+    const auto iris = std::make_unique<Iris>();
+    plain(*iris);
+    const auto raster = std::make_unique<EyeRaster>(), empty = std::make_unique<EyeRaster>();
+    EyeScreen screen(test.eye);
+    rest(screen);
+    Picture picture, bare;
+    const EyeFigure& figure = screen.figure();
+    draw(*empty, EyeFigure{}, *iris, 1.0f, 0.0f, bare);
+    draw(*raster, figure, *iris, 1.0f, 0.0f, picture);
+    std::vector<std::array<EyeFigure::Point, PointsEach>> shapes(figure.count());
+    for (int i = 0; i < figure.count(); ++i) figure.outline(i, 0.0f, 1.0f, shapes[i].data());
+    const auto covered = [&](float x, float y) {
+        int sum = 0;
+        for (int i = 0; i < figure.count(); ++i)
+            if (within(shapes[i].data(), x, y)) sum += figure.hole(i) ? -1 : 1;
+        return sum > 0;
+    };
+    for (int y = 6; y < ScreenSize - 6; y += 3) {
+        for (int x = 6; x < ScreenSize - 6; x += 3) {
+            if (std::hypot(x - 232.5f, y - 232.5f) > 215.0f) continue;
+            const bool black = covered(x + 0.5f, y + 0.5f);
+            // Not at an edge.
+            bool sure = true;
+            for (const float dx : {-0.7f, 1.7f})
+                for (const float dy : {-0.7f, 1.7f}) sure = sure && covered(x + dx, y + dy) == black;
+            if (!sure) continue;
+            ++(black ? test.inside : test.outside);
+            const int light = brightness(picture[y * ScreenSize + x]);
+            test.wrong += black ? light != 0 : light != brightness(bare[y * ScreenSize + x]);
+        }
+    }
+}
+
+void shapes()
+{
+    std::vector<Place> cases;
+    for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye});
+    each_case(cases, holes);
+    int wrong = 0, places = 0;
+    for (const Place& c : cases) {
+        if (c.wrong > 0) std::printf("eye %d: %d places are wrong\n", c.eye + 1, c.wrong);
+        assert(c.outside > 100 && (c.inside > 100 || c.eye >= FirstRinnegan));
+        wrong += c.wrong, places += c.inside + c.outside;
+    }
+    std::printf("%d of %d places in and around the shapes are wrong\n", wrong, places);
+    assert(wrong <= places / 1000);
+}
+
+}  // namespace
+
+int main()
+{
+    assert(int(designs().size()) == Eyes);
+    bounce();
+    finger();
+    name();
+    shapes();
+    even();
+    presses();
+    ways();
+    std::puts("ok");
+}

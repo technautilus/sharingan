@@ -73,6 +73,8 @@ public:
         touch(false);
         touch(true, 233, 233);
         touch(false);
+        _now += Turntable::LostMs;  // Now it is sure that the finger has lifted.
+        touch(false);
     }
 
 private:

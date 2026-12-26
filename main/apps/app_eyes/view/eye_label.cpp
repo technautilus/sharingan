@@ -45,9 +45,9 @@ void EyeLabel::update(const EyeDesign& design, float seconds)
     _words          = std::clamp(_words + (same ? seconds : -seconds) / ChangeTime, 0.0f, 1.0f);
 }
 
-void EyeLabel::draw(int top, int rows, int left, int width, uint16_t* pixels) const
+void EyeLabel::draw(int top, int rows, int left, int width, float light, uint16_t* pixels) const
 {
-    const float opacity = _presence * _words;
+    const float opacity = _presence * _words * light;
     if (opacity <= 0.0f || !_design) return;
     drawLine(_design->name, {&EyeNameFont, 214, spread({0xFF, 0xF6, 0xEE})}, opacity, top, rows, left, width, pixels);
     drawLine(_design->detail, {&EyeDetailFont, 266, spread({0xE8, 0xD2, 0xCA})}, opacity, top, rows, left, width,

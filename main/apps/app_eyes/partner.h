@@ -42,6 +42,12 @@ public:
         return xTaskCreatePinnedToCore(run, "eyes_partner", StackSize, this, Priority, &_task, core) == pdPASS;
     }
 
+    // Bytes of its stack that the task has never used.
+    uint32_t stackLeft() const
+    {
+        return _task ? uint32_t(uxTaskGetStackHighWaterMark(_task)) : 0;
+    }
+
     // Calls work(0) here and work(1) on the other core at the same time, and returns when both are done.
     template <typename Work>
     void both(Work&& work)
@@ -75,7 +81,7 @@ public:
     }
 
 private:
-    static constexpr uint32_t StackSize = 4096;
+    static constexpr uint32_t StackSize = 5120;
     // Above the task that reads the touch screen on that core: a half is short, and the picture must not wait.
     static constexpr UBaseType_t Priority = 3;
 

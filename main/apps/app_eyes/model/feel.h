@@ -59,6 +59,11 @@ struct Change {
     Span rings{0.0f, 0.0f};  // The piece of the way with all of it,
     float dissolve = 0.0f;   // and the part of the way that it takes to get there, and to get back.
 
+    // The pupil gets this many pixels larger, for all of this piece and with the same way there and back. It covers the
+    // gaps that the shapes leave beside it before they have closed around the middle.
+    float swell = 0.0f;
+    Span swollen{0.0f, 0.0f};
+
     // The shapes of a second pattern come in from the rim in this piece, after those of the first. Backward they
     // leave first.
     Span guests{0.0f, 0.0f};
@@ -70,12 +75,21 @@ struct Change {
     // The same kind for the way back.
     constexpr Change reversed() const
     {
-        Change back = *this;
-        back.morph  = morph.mirrored();
-        back.rings  = rings.mirrored();
-        back.guests = guests.mirrored();
-        back.spread = spread.mirrored();
+        Change back  = *this;
+        back.morph   = morph.mirrored();
+        back.rings   = rings.mirrored();
+        back.swollen = swollen.mirrored();
+        back.guests  = guests.mirrored();
+        back.spread  = spread.mirrored();
         return back;
+    }
+    // How much there is of something that is complete in a piece of the way, 0..1.
+    constexpr float around(Span piece, float way) const
+    {
+        if (dissolve <= 0.0f) return 0.0f;
+        const float rise = (way - piece.from) / dissolve + 1.0f;
+        const float fall = (piece.to - way) / dissolve + 1.0f;
+        return std::clamp(rise, 0.0f, 1.0f) * std::clamp(fall, 0.0f, 1.0f);
     }
     // The way up to which the outlines are still the old ones.
     constexpr float begun() const
@@ -172,6 +186,8 @@ inline constexpr Change Awakening = {
         .smear    = 50.0f * Degree,
         .rings    = {0.30f, 0.34f},
         .dissolve = 0.30f,
+        .swell    = 14.0f,
+        .swollen  = {0.55f, 0.66f},
         .spread   = {0.68f, 0.97f},  // The middle lights up when the pattern is there.
 };
 

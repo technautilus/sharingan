@@ -46,6 +46,12 @@ public:
     // which may run at the same time. In a hurry each half makes only its inner or its outer part new, in turns: for
     // frames of a fast spin, where nobody sees that a part of the colours is one frame old.
     void set(float progress, float light, float phase, bool hurry = false);
+    // Before that: black up to this many pixels from the middle, 0..1 of it. This is on top of all colours.
+    void swell(float radius, float part)
+    {
+        _swell      = int(radius * StepsEach);
+        _swell_part = int(256.0f * part);
+    }
     void update(int half);
 
     // For the pixels of one row, first the even ones and then the odd ones. In the byte order of the panel.
@@ -84,6 +90,8 @@ private:
     float _phase    = 0.0f;
     Colours _colours = Colours::Spread;
     bool _inward     = false;
+    int _swell       = 0;  // Steps from the middle up to which it is darker,
+    int _swell_part  = 0;  // and how much, 0..256.
     int _front       = 0;  // Of the ripples, in steps from the middle.
     int _squeeze     = 0;  // Turns steps beyond the front into steps of the colours that are pressed together there.
     int _depth       = 0;  // Of the front and its waves, 0..256: they die away at the rim.
@@ -108,6 +116,7 @@ private:
     float arrived(int step) const;
     // The colours of a step as they are now, without the light.
     Rgb base(int step) const;
+    Rgb swollen(int step, const Rgb& colour) const;  // With the black of a pupil that swells.
     Rgb core(int step) const;
 };
 

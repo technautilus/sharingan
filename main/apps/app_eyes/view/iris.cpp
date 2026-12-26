@@ -99,6 +99,13 @@ Rgb Iris::base(int s) const
     return behind >= -EdgeSteps ? mixed(pressed, Black, _dark[EdgeSteps + behind] * _depth >> 8) : pressed;
 }
 
+Rgb Iris::swollen(int s, const Rgb& colour) const
+{
+    // The edge of the pupil is a pixel wide.
+    const int light = 256 - _swell_part * std::min(_swell - s, StepsEach) / StepsEach;
+    return {uint8_t(colour.r * light >> 8), uint8_t(colour.g * light >> 8), uint8_t(colour.b * light >> 8)};
+}
+
 Rgb Iris::core(int s) const
 {
     const Rgb& from = _from.core[s];
@@ -118,8 +125,9 @@ float Iris::arrived(int step) const
 void Iris::show(const EyeDesign& design, Colours colours, bool inward)
 {
     // What is on the screen now. From the rim inwards, as pressed colours are read from steps nearer to the middle.
-    for (int s = Steps - 1; s >= 0; --s) _from.base[s] = base(s);
+    for (int s = Steps - 1; s >= 0; --s) _from.base[s] = s < _swell ? swollen(s, base(s)) : base(s);
     for (int s = 0; s < CoreSteps; ++s) _from.core[s] = core(s);
+    _swell   = 0;  // It is in those colours now.
     _colours = colours;
     _inward  = inward;
     set(0.0f, _light, _phase, _hurry);
@@ -219,6 +227,7 @@ void Iris::update(int half)
         return true;
     };
     static_assert(CoreSteps % LightEach == 0);
+    const int swell = _swell;
     for (int s = inner ? 0 : CoreSteps; s < (outer ? Steps : CoreSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
@@ -231,7 +240,7 @@ void Iris::update(int half)
             const int middle = 8 << shift;  // Of a place, in the same unit.
             return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
         };
-        const Rgb colour = base(s);
+        const Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
         write(near, end(NearShift, NearCount), colour);
         write(far, end(FarShift, FarCount), colour);
         if (s < CoreSteps && write(core, end(CoreShift, CoreCount), this->core(s))) {

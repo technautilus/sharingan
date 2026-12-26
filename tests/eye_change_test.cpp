@@ -3,80 +3,126 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Every change without ripples, in both directions and with a second press in the middle: no spot of a few pixels may stand out from
-// all that is around it in the blurred pictures.
+// Every change, in both directions and with a second press in the middle: each blurred picture is compared with the
+// exact outlines, smeared along circles pixel by pixel. No block of
+// 2 by 2 pixels may be darker or lighter than all that lies around it there.
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_change_test
 #undef NDEBUG
-#include <apps/app_eyes/view/eye_screen.h>
+#include "eye_pictures.h"
 #include <algorithm>
-#include <atomic>
+#include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <memory>
-#include <thread>
-#include <vector>
 
 using namespace eyes;
 
 namespace {
 
-constexpr float Refresh = 0.016822f;
-constexpr int Blocks    = ScreenSize / 2;
-constexpr int FirstRinnegan = 20;
-constexpr int Around    = 3;    // Blocks from one to those that it is compared with.
-constexpr int Dark      = 100;  // Of 4 times 190 levels of brightness. Below this nothing can be seen.
-constexpr int Allowed   = 90;   // Per cent of the brightness: small shapes of the eyes are not all black in a blur.
-
-int brightness(uint16_t swapped)
-{
-    const int c = __builtin_bswap16(swapped);
-    return (c >> 11) * 2 + (c >> 5 & 63) + (c & 31) * 2;
-}
+constexpr int Blocks  = ScreenSize / 2;  // Of 2 by 2 pixels, as in the table of the fast spin.
+constexpr int Near    = 2;               // Blocks to all sides in which the exact picture may have the same cover.
+constexpr int Middle  = 4;               // Blocks from the middle in which there is no exact angle.
+constexpr int Allowed = 55;              // Per cent of the light. Fine lines beside the middle reach 39, a wrong block 95.
 
 struct Case {
     int eye, direction, second;  // The picture with the second press, or 0.
     int most = 0, picture = 0, x = 0, y = 0;
+    int pictures = 0;
 };
+
+using Light = std::vector<float>;  // Of every block. Then as a part of the light of the iris there.
+
+void blocks(const Picture& picture, Light& light)
+{
+    light.assign(Blocks * Blocks, 0.0f);
+    for (int y = 0; y < ScreenSize; ++y)
+        for (int x = 0; x < ScreenSize; ++x)
+            light[y / 2 * Blocks + x / 2] += brightness(picture[y * ScreenSize + x]) * 0.25f;
+}
+
+// Each block gets the mean of those that pass it while the eye turns by the arc.
+void smear(const Light& sharp, float arc, Light& smeared)
+{
+    constexpr float Centre = (Blocks - 1) / 2.0f;
+    smeared.assign(Blocks * Blocks, 0.0f);
+    for (int y = 0; y < Blocks; ++y) {
+        for (int x = 0; x < Blocks; ++x) {
+            float dx = x - Centre, dy = y - Centre;
+            const float distance = std::hypot(dx, dy);
+            if (distance > Centre) continue;
+            const int steps = int(std::fabs(arc) * distance) + 1;
+            const float c = std::cos(arc / steps), s = std::sin(arc / steps);
+            float sum     = 0.0f;
+            const float c2 = std::cos(arc / steps / 2), s2 = std::sin(arc / steps / 2);
+            float px = dx * c2 - dy * s2, py = dx * s2 + dy * c2;
+            for (int i = 0; i < steps; ++i) {
+                sum += sharp[int(py + Centre + 0.5f) * Blocks + int(px + Centre + 0.5f)];
+                const float next = px * c - py * s;
+                py = px * s + py * c, px = next;
+            }
+            smeared[y * Blocks + x] = sum / steps;
+        }
+    }
+}
 
 void run(Case& test)
 {
+    const auto iris = std::make_unique<Iris>();
+    plain(*iris);
+    // The figure is that of the screen, but one raster draws all of its pictures with these colours.
     const auto screen = std::make_unique<EyeScreen>(test.eye);
-    std::vector<uint16_t> strip(ScreenSize * EyeRaster::StripRows);
-    std::vector<int> blocks(Blocks * Blocks);
-    const auto draw = [&] {
-        screen->update(Refresh);
-        for (int half = 0; half < EyeScreen::Halves; ++half) screen->prepare(half);
-        screen->finish();
-        std::fill(blocks.begin(), blocks.end(), 0);
-        for (int i = 0; i < EyeRaster::Strips; ++i) {
-            const int left = EyeScreen::border(i), width = ScreenSize - 2 * left;
-            for (int half = 0; half < EyeScreen::Halves; ++half) screen->draw(i, half, strip.data());
-            for (int row = 0; row < EyeRaster::StripRows; ++row) {
-                const int y = i * EyeRaster::StripRows + row;
-                if (y >= ScreenSize) break;
-                for (int x = 0; x < width; ++x) blocks[y / 2 * Blocks + (left + x) / 2] += brightness(strip[row * width + x]);
-            }
-        }
-    };
-    for (int i = 0; i < 90; ++i) draw();
+    const auto raster = std::make_unique<EyeRaster>(), exact = std::make_unique<EyeRaster>();
+    Picture picture, other;
+    Light light, sharp, smeared, bare;
+    EyeFigure nothing;
+    draw(*exact, nothing, *iris, 1.0f, 0.0f, other);
+    blocks(other, bare);
+    for (int i = 0; i < 90; ++i) screen->update(Refresh);
     screen->step(test.direction);
-    for (int picture = 1; picture < 45; ++picture) {
-        if (picture == test.second) screen->step(test.direction);
-        draw();
-        if (screen->copies() != 0) continue;
-        for (int y = Around; y + Around < Blocks; ++y) {
-            for (int x = Around; x + Around < Blocks; ++x) {
-                const int here = blocks[y * Blocks + x];
-                int low = 100000, high = 0;
-                const auto look = [&](int dx, int dy) {
-                    low  = std::min(low, blocks[(y + dy) * Blocks + x + dx]);
-                    high = std::max(high, blocks[(y + dy) * Blocks + x + dx]);
-                };
-                for (int i = -Around; i < Around; ++i) look(i, -Around), look(Around, i), look(-i, Around), look(-Around, -i);
-                // The lighter one of the two is the measure: a black spot in a dark red is seen as well.
-                const int out = 100 * std::max(low - here, here - high) / std::max({low, here, Dark});
-                if (out > test.most) test.most = out, test.picture = picture, test.x = 2 * x, test.y = 2 * y;
+    float pull = 0.0f;
+    for (int number = 1; number < 45; ++number) {
+        if (number == test.second) screen->step(test.direction);
+        screen->update(Refresh);
+        const EyeFigure& figure = screen->figure();
+        const Change& change    = figure.change();
+        // As the screen does it.
+        const float speed  = figure.changing() ? std::fabs(figure.changeSpeed()) : 0.0f;
+        const float strain = std::min(speed / feel::FullSpeed, 1.0f);
+        const float aim    = figure.waiting() ? 0.0f : change.pull * strain;
+        pull += (aim - pull) * Refresh / feel::StrainTime;
+        if (aim == 0.0f && pull < 0.001f) pull = 0.0f;
+        const float moved = figure.moved();
+        const float arc   = std::copysign(std::fabs(moved) * change.shutter + figure.smear(), moved);
+        draw(*raster, figure, *iris, 1.0f - pull, arc, picture);
+        if (raster->copies() != 0) continue;
+        ++test.pictures;
+
+        draw(*exact, figure, *iris, 1.0f - pull, 0.0f, other);
+        blocks(other, sharp);
+        blocks(picture, light);
+        smear(sharp, std::copysign(std::min(std::fabs(arc), feel::AllRings), arc), smeared);
+        for (int at = 0; at < Blocks * Blocks; ++at) {
+            light[at] /= std::max(bare[at], 1.0f);
+            smeared[at] /= std::max(bare[at], 1.0f);
+        }
+        for (int y = Near; y + Near < Blocks; ++y) {
+            for (int x = Near; x + Near < Blocks; ++x) {
+                if (std::hypot(x - Blocks / 2.0f, y - Blocks / 2.0f) < Middle) continue;
+                const int at = y * Blocks + x;
+                if (bare[at] < 100.0f) continue;  // At the dark rim one distance is not enough for a whole block.
+                float low = 1e9f, high = 0.0f;
+                for (int dy = -Near; dy <= Near; ++dy) {
+                    for (int dx = -Near; dx <= Near; ++dx) {
+                        const int beside = at + dy * Blocks + dx;
+                        if (bare[beside] < 20.0f) continue;
+                        low  = std::min(low, smeared[beside]);
+                        high = std::max(high, smeared[beside]);
+                    }
+                }
+                const int out = int(100.0f * std::max(low - light[at], light[at] - high));
+                if (out > test.most) test.most = out, test.picture = number, test.x = 2 * x, test.y = 2 * y;
             }
         }
     }
@@ -88,31 +134,20 @@ int main()
 {
     std::vector<Case> cases;
     for (int eye = 0; eye < int(designs().size()); ++eye) {
-        for (const int direction : {1, -1}) {
-            for (const int second : {0, 5, 11, 17}) {
-                // Ripples press real shapes so flat that they look like that.
-                const int last = eye + (second > 0 ? 2 : 1) * direction;
-                if (std::max(eye, last) < FirstRinnegan && last >= 0) cases.push_back({eye, direction, second});
-            }
-        }
+        for (const int direction : {1, -1})
+            for (const int second : {0, 3, 5, 11, 17}) cases.push_back({eye, direction, second});
     }
-    std::atomic<std::size_t> next{0};
-    std::vector<std::thread> threads;
-    for (int i = 0; i < 6; ++i) {
-        threads.emplace_back([&] {
-            for (std::size_t c = next++; c < cases.size(); c = next++) run(cases[c]);
-        });
-    }
-    for (auto& thread : threads) thread.join();
-    int most = 0;
+    each_case(cases, run);
+    int most = 0, pictures = 0;
     for (const Case& c : cases) {
         most = std::max(most, c.most);
+        pictures += c.pictures;
         if (c.most > Allowed) {
-            std::printf("from eye %d by %d, second press %d: picture %d has a spot at %d, %d (%d)\n", c.eye + 1,
-                        c.direction, c.second, c.picture, c.x, c.y, c.most);
+            std::printf("from eye %d by %d, second press %d: picture %d is wrong at %d, %d (%d %%)\n",
+                        c.eye + 1, c.direction, c.second, c.picture, c.x, c.y, c.most);
         }
     }
-    std::printf("%zu changes, at most %d\n", cases.size(), most);
+    std::printf("%zu changes, %d blurred pictures, at most %d %% beside the exact ones\n", cases.size(), pictures, most);
     assert(most <= Allowed);
     std::puts("ok");
 }

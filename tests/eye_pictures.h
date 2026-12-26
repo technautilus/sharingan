@@ -1,0 +1,95 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// What the tests that look at pictures have in common.
+#pragma once
+#include "../main/apps/app_eyes/view/eye_screen.h"
+#include <algorithm>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <thread>
+#include <vector>
+
+namespace eyes {
+
+inline constexpr float Refresh = 0.016822f;  // Seconds: one picture of the panel.
+
+// A pixel as the panel gets it: 0..190.
+inline int brightness(uint16_t swapped)
+{
+    const int c = __builtin_bswap16(swapped);
+    return (c >> 11) * 2 + (c >> 5 & 63) + (c & 31) * 2;
+}
+
+using Picture = std::vector<uint16_t>;  // ScreenSize times ScreenSize, in the byte order of the panel.
+
+// Puts a picture together. Draw writes both halves of a strip.
+template <typename Draw>
+void assemble(Picture& picture, Draw draw)
+{
+    picture.assign(ScreenSize * ScreenSize, 0);
+    std::vector<uint16_t> pixels(ScreenSize * EyeRaster::StripRows);
+    for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+        const int left = EyeRaster::border(strip), width = ScreenSize - 2 * left;
+        draw(strip, pixels.data());
+        for (int row = 0; row < EyeRaster::StripRows && strip * EyeRaster::StripRows + row < ScreenSize; ++row) {
+            const int y = strip * EyeRaster::StripRows + row;
+            std::copy_n(&pixels[row * width], width, &picture[y * ScreenSize + left]);
+        }
+    }
+}
+
+// The next picture of the screen.
+inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh, bool name = false)
+{
+    screen.update(seconds);
+    for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+    screen.finish();
+    assemble(picture, [&](int strip, uint16_t* pixels) {
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
+        if (name) screen.drawName(strip, pixels);
+    });
+}
+
+// A figure alone, with the blur of an angle.
+inline void draw(EyeRaster& raster, const EyeFigure& figure, const Iris& iris, float scale, float arc, Picture& picture)
+{
+    raster.begin(figure, scale, arc);
+    for (int half = 0; half < EyeRaster::Halves; ++half) raster.build(half, figure, iris);
+    raster.end();
+    assemble(picture, [&](int strip, uint16_t* pixels) {
+        for (int half = 0; half < EyeRaster::Halves; ++half) raster.draw(strip, half, iris, pixels);
+    });
+}
+
+// An iris that is the same light colour everywhere, up to the dark rim.
+inline void plain(Iris& iris)
+{
+    EyeDesign design = designs()[0];
+    design.inner = design.middle = design.outer = {240, 240, 240};
+    design.rings  = {};
+    design.pupil  = 0.0f;
+    design.core_out = 0.0f;
+    iris.show(design);
+    iris.set(1.0f, 1.0f, 0.0f);
+    for (int half = 0; half < Iris::Halves; ++half) iris.update(half);
+}
+
+// Does something for every case, on some threads.
+template <typename Case, typename Use>
+void each_case(std::vector<Case>& cases, Use use)
+{
+    std::atomic<std::size_t> next{0};
+    std::vector<std::thread> threads;
+    for (int i = 0; i < 6; ++i) {
+        threads.emplace_back([&] {
+            for (std::size_t c = next++; c < cases.size(); c = next++) use(cases[c]);
+        });
+    }
+    for (auto& thread : threads) thread.join();
+}
+
+}  // namespace eyes

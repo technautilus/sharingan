@@ -23,7 +23,8 @@ public:
     // The panel: microseconds for a refresh and for a line, and when it read line 0 before the last signal.
     float period = 16821.65f, line = 34.9f;
 
-    // A finger that turns the eye as fast as it goes and lets it run out: before the keys and after them.
+    // A finger that turns the eye fast and lets it run out: before the keys, and after them as fast as it goes, again
+    // and again, with a key each time and with the name, which a tap turns on.
     bool finger(uint32_t now, int& x, int& y)
     {
         if (_first == 0) _first = _last = now;
@@ -42,21 +43,23 @@ public:
             _last = now;
             return false;
         }
-        // The second time with the name, which a tap turns on.
-        const uint32_t start = _flick == 3 ? 600 : 0;
-        if (since < start) {
+        if (_flick == 3 && since < TapTime) {
             x = y = 233;
             return since < 60;
         }
-        const float angle = (since - start) * 0.028f;
+        const float angle = _flick == 3 ? (since - TapTime) * 0.060f : since * 0.028f;
         x                 = 233 + int(200.0f * std::cos(angle));
         y                 = 233 + int(200.0f * std::sin(angle));
-        return since - start < 130;
+        return (_flick == 3 ? (since - TapTime) % FlickTime : since) < 130;
     }
 
     // Presses the keys: through all eyes and back again, with time for each change, and then quickly.
     int step(uint32_t now)
     {
+        if (_flick == 3 && _flick_time != 0 && now - _flick_time >= TapTime + _flick_presses * FlickTime + 200u) {
+            ++_flick_presses;
+            return 1;
+        }
         if (_flick != 2) return 0;
         const bool quick = _presses >= 2 * Eyes;
         // Printing takes long: it has to be while the eye rests.
@@ -71,11 +74,12 @@ public:
         ++_presses;
         return _presses > Eyes && _presses <= 2 * Eyes ? -1 : 1;
     }
-    bool done(uint32_t now)
+    void done(uint32_t now, uint32_t stack)
     {
-        if (_flick != 4 || _ended) return false;
+        if (_flick != 4 || _ended || now - _last < 100) return;
+        std::printf("STACK of the other core: %lu bytes left\n", stack);
         total();
-        return _ended = true;
+        _ended = true;
     }
 
     void frame(uint32_t zero)  // The panel read line 0 at this time.
@@ -143,6 +147,7 @@ public:
 private:
     static constexpr int Eyes       = 27;
     static constexpr int AllPresses = 2 * Eyes + 16;
+    static constexpr uint32_t TapTime = 600, FlickTime = 1300;  // Milliseconds.
 
     struct Frame {
         uint32_t prepare = 0, draw = 0, worst = 0, total = 0, gap = 0, line = 0;
@@ -167,6 +172,7 @@ private:
     };
     int _flick           = 0;  // 1 and 3 while the eye runs.
     uint32_t _flick_time = 0;
+    int _flick_presses   = 0;
     std::array<Band, 8> _bands{};
     std::array<Frame, 24> _odd{};  // The first unusual pictures.
     int _odds = 0;

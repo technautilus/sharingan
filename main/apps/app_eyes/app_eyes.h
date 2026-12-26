@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "model/eye_input.h"
+#include "model/rhythm.h"
 #include "partner.h"
 #include "view/eye_screen.h"
 #include <apps/app_talk/view/stage/panel_brightness.h>
@@ -49,18 +50,10 @@ private:
     int64_t _work_us      = 0;  // Calculating, without waiting for the panel.
     int64_t _opened       = 0;
 
-    // The rhythm of the pictures. Times are in microseconds.
-    bool _in_step     = false;  // The last picture is on the panel, and the next one follows it.
-    int _rhythm       = 1;      // Refreshes for each picture.
-    int _too_much     = 0;      // Pictures in a row of the fast part of a change that were.
-    bool _fast        = false;  // The last picture belonged to such a part.
-    uint32_t _shown   = 0;      // When the refresh began in which the last picture was sent,
-    uint32_t _meant   = 0;      // and the one that its movement was calculated for.
-    uint32_t _began   = 0;      // The work on it,
-    uint32_t _waited  = 0;      // and how much of the time since then was only waiting for the panel.
-    uint32_t _lead    = 0;      // From the beginning of the work to the first strip, smoothed.
-    uint32_t _behind  = 0;      // How far the last picture fell behind the reading line at most.
-    uint32_t _slot    = 0;      // How long the last picture waited for its turn.
+    eyes::Rhythm _rhythm;
+    uint32_t _slot           = 0;  // How long the last picture waited for its turn, in microseconds.
+    bool _charging           = false;  // When it was last asked,
+    uint32_t _charging_asked = 0;      // which was then.
 
     void keepRhythm();
     void draw();

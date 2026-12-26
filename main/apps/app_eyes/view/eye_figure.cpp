@@ -15,7 +15,7 @@ namespace eyes {
 namespace {
 
 constexpr float Pi          = std::numbers::pi_v<float>;
-constexpr float MaxSpeed    = 30.0f;
+constexpr float MaxSpeed    = 30.0f;  // Quick presses add up to this. Only a hand makes the eye faster.
 constexpr float StepTime    = 0.004f;
 constexpr float RestAngle   = 0.0002f;  // A twentieth of a pixel at the rim: the last step cannot be seen.
 constexpr float RestSpeed   = 0.004f;
@@ -86,11 +86,9 @@ void EyeFigure::follow()
     _front = feel::front(_change.spread.part(_way), _inward);
 
     float more = 0.0f;
-    if (_change.smear > 0.0f && _change.dissolve > 0.0f) {
-        const float rise = (_way - _change.rings.from) / _change.dissolve + 1.0f;
-        const float fall = (_change.rings.to - _way) / _change.dissolve + 1.0f;
+    if (_change.smear > 0.0f) {
         // The eye sees a blur get longer by a part of itself, not by so many degrees: so it grows slowly at first.
-        const float part = std::clamp(rise, 0.0f, 1.0f) * std::clamp(fall, 0.0f, 1.0f);
+        const float part = _change.around(_change.rings, _way);
         more             = _change.smear * part * part * part;
     }
     // The blur that the last change left goes in the same way, while this one makes its own: together they stay
@@ -186,7 +184,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     // The change takes over what the hand has done, and what is left of a change before it.
     _smeared = _changing ? _smear : 0.0f;
     _angle += _hand;
-    _speed = std::clamp(_speed + _hand_speed, -MaxSpeed, MaxSpeed);
+    _speed = std::clamp(_speed + _hand_speed, -feel::TopSpeed, feel::TopSpeed);
     _hand = _hand_speed = 0.0f;
     freeze();
     _change            = backward ? change.reversed() : change;
@@ -380,9 +378,11 @@ void EyeFigure::update(float seconds)
     const float damping   = 2.0f * _change.pace * _damping;
     const float before    = _angle;
     for (float left = seconds; left > 0.0f; left -= StepTime) {
+        // What the hand has made faster than that gets slower, but not at once.
+        const float most = std::max(MaxSpeed, std::fabs(_speed));
         const float step = std::min(left, StepTime);
         _speed += (-stiffness * _angle - damping * _speed) * step;
-        _speed = std::clamp(_speed, -MaxSpeed, MaxSpeed);
+        _speed = std::clamp(_speed, -most, most);
         _angle += _speed * step;
         _steady_speed += (-stiffness * _steady - damping * _steady_speed) * step;
         _steady += _steady_speed * step;
