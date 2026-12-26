@@ -192,9 +192,11 @@ def sarada():
 
 
 def naori():
-    half = path("M 150,150 150,290 A 140 140 0 0,0 271.14,220 A 62.5 62.5 0 0,1 162.99,157.5 z")
-    mirrored = affinity.scale(half, -1, 1, origin=MIDDLE)
-    return [(to_rim(unary_union([half, mirrored]), 90, 122), 3)]
+    # The right half of a red leaf. What is black lies between two of them.
+    side = [(85.6, -58.2), (86, -66), (84.4, -77), (80.3, -88), (75.2, -97.1), (69.4, -105.5), (62.8, -113.2), (55.6, -120.5),
+            (48, -127.2), (38, -135), (24, -144), (8, -154)]
+    leaf = Polygon([(150, 141.2)] + spline(side) + [(300 - x, y) for x, y in reversed(spline(side))])
+    return [(disc(150, 150, 155).intersection(sector(-30, 120)).difference(unary_union([leaf, turned(leaf, 120)])), 3)]
 
 
 def naka():
@@ -337,7 +339,7 @@ EYES = [
               "C 216.6,76 258.3,118.6 244.6,175.2 C 224.9,193.2 242.3,203.3 250.2,181.2 z"), 3)],
      RED, [], 0, (0, 28)),
     ("宇智波信", "二级 万花筒 · 遥控做过标记的物体", shin(), RED, [], 0, (0, 0)),
-    ("宇智波治里", "二级 万花筒 · 能力未公开 (动画)", naori(), RED, [], 30, (0, 0)),
+    ("宇智波治里", "二级 万花筒 · 能力未公开 (动画)", naori(), RED, [], 24.6, (0, 0)),
     ("宇智波南贺", "二级 万花筒 · 能力未公开 (动画)", naka(), RED, [(25, 2.4, 0.9)], 14, (0, 0)),
     ("宇智波雷", "二级 万花筒 · 能力未公开 (动画)", rai(), RED, [(50, 2.6, 0.9)], 19.5, (0, 0)),
     ("宇智波巴鲁", "二级 万花筒 · 能力未公开 (动画)", baru(), RED, [], 25, (0, 0)),

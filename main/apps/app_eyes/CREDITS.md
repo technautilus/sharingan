@@ -13,8 +13,7 @@ The outlines in `model/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py`. T
 | Madara | [Mangekyou Sharingan Madara.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara.svg) | ShounenSuki | Ju gatsu mikka |
 | Madara, Eternal | [Mangekyou Sharingan Madara (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara_(Eternal).svg) | ShounenSuki | Ju gatsu mikka |
 | Izuna | [Mangekyou Sharingan Izuna.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Izuna.svg) | ShounenSuki | Ju gatsu mikka |
-| Naori | [Mangekyou Sharingan Naori.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Naori.svg) | Ju gatsu mikka | Ju gatsu mikka |
 
-The shapes of Fugaku, Shin, Sarada, Indra, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan and the Rinne Sharingan, were drawn for this app after the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). They were laid over those pictures and measured, Indra's over a larger one from the owner of the watch. Fugaku's follows a close view from the anime instead, also from the owner: the page shows a simpler form of it. The names of the owners and of their powers were checked there too.
+The shapes of Fugaku, Shin, Sarada, Indra, Naori, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan and the Rinne Sharingan, were drawn for this app after the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). They were laid over those pictures and measured, Indra's over a larger one from the owner of the watch. Fugaku's follows a close view from the anime instead, also from the owner: the page shows a simpler form of it. The names of the owners and of their powers were checked there too.
 
 The designs belong to Naruto and Boruto by Masashi Kishimoto. This is a private project of a fan.
