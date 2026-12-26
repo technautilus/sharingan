@@ -51,6 +51,6 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++20>
 )
 
-# The firmware is built for debugging. The Talk screen needs full speed for a smooth picture.
-file(GLOB_RECURSE talk_view_sources "apps/app_talk/view/*.cpp")
-set_property(SOURCE ${talk_view_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)
+# The firmware is built for debugging. The screens of Talk and Sharingan need full speed for a smooth picture.
+file(GLOB_RECURSE fast_sources "apps/app_talk/view/*.cpp" "apps/app_eyes/view/*.cpp")
+set_property(SOURCE ${fast_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)

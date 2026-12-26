@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+#include <cstdint>
+#include <span>
+
+namespace eyes {
+
+inline constexpr int ScreenSize  = 466;
+inline constexpr float Radius    = ScreenSize / 2.0f;
+inline constexpr int PointsEach  = 64;  // Of every contour, so that any two can turn into each other.
+inline constexpr float PointUnit = 1.0f / 64.0f;
+
+/**
+ * @brief One closed outline of a black shape, repeated around the middle of the eye.
+ *
+ * Its points are relative to its own middle, which lies at `radius` and `angle` from the middle of the eye, in a frame
+ * that turns with that angle. All outlines run the same way round.
+ */
+struct Contour {
+    const int16_t* points;  // PointsEach pairs of x and y, in PointUnit.
+    float radius;           // Pixels.
+    float angle;            // Radians, clockwise from the right.
+    uint8_t repeat;
+    bool hole;  // It takes away from the shape around it.
+};
+
+struct Rgb {
+    uint8_t r, g, b;
+};
+
+struct Ring {
+    float radius, width, strength;
+};
+
+/**
+ * @brief One eye: what is round belongs to the iris and is a function of the distance from the middle only.
+ */
+struct EyeDesign {
+    const char* name;
+    const char* detail;
+    std::span<const Contour> contours;
+    Rgb inner, middle, outer;  // The iris.
+    std::span<const Ring> rings;
+    float pupil;              // Radius of the black middle, 0 without one.
+    float core_in, core_out;  // This ring stays red above the black shapes.
+};
+
+std::span<const EyeDesign> designs();
+
+}  // namespace eyes

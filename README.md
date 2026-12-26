@@ -1,6 +1,6 @@
-# M5StopWatch with Talk and Monitor
+# M5StopWatch with Talk, Monitor and Sharingan
 
-Talk turns the M5Stack StopWatch (C152) into a push-to-talk USB microphone. The firmware is based on the official [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0. **Monitor** shows the load and temperature of the Mac. The firmware holds only the launcher, these two and **Settings**. The upstream README follows below.
+Talk turns the M5Stack StopWatch (C152) into a push-to-talk USB microphone. The firmware is based on the official [M5StopWatch-UserDemo](https://github.com/m5stack/M5StopWatch-UserDemo) V1.0. **Monitor** shows the load and temperature of the Mac. **Sharingan** turns the round screen into an eye from Naruto. The firmware holds only the launcher, these three and **Settings**. The upstream README follows below.
 
 The local branch `full-firmware` still has all the official apps and the game Sweep. Their saved data stays on the watch, but no alarm rings: nothing in this firmware reads the saved alarms.
 
@@ -59,6 +59,20 @@ Hold both buttons to leave. Monitor and Talk cannot be open together, and while 
 The temperature is the average of all sensors in the processor cores; single spots are up to 20 degrees hotter. Apple documents neither these sensors nor the power, so a new macOS or another chip may hide them. What cannot be read shows "-" or is left out.
 
 The code is in `main/apps/app_monitor/`: `mac/` holds the program for the Mac, `usb/` the serial port, `model/` the format of the data, and `view/` the screen. The build compiles the program and packs it with its start script into the one file on the drive; that needs a Mac with the Xcode command line tools. `main/apps/common/usb/` takes the USB port from the serial port and gives it back, for Talk and Monitor alike. The test is `tests/monitor_stats_test.cpp`, and `tools/monitor_preview` draws the screen on the computer. `docs/mac-monitor-research.md` (in Chinese) compares the ways to do this.
+
+## Sharingan
+
+The round screen is the eye. There are 27, from the weakest level to the strongest: one to three tomoe, Mangekyo, Eternal Mangekyo, Rinnegan and Rinne Sharingan. There is no official order inside the Mangekyo level, and none is meant.
+
+- The **right key** shows the next eye, the **left key** the one before. After the last comes the first. Quick presses all count.
+- **Slide** in any direction to see the name in Chinese, with the level and the powers below. It fades after 3.5 seconds.
+- Hold both keys to leave.
+
+The screen dims after a minute, and turns off after two on battery; the first press then only wakes it.
+
+The code is in `main/apps/app_eyes/`: `model/` holds the keys (`eye_input.h`) and the designs, `view/` the picture. There are no stored pictures. An eye is a few outlines of 64 points (`eye_figure`), which spin and turn into those of the next eye point by point; the iris, its rings and the light are a table over the distance from the middle (`iris`); and `eye_raster` puts both together strip by strip, straight for the panel. On leaving, the app writes its frames per second to the log.
+
+`tools/eyes/bake_eyes.py` makes `model/eye_designs.cpp` and the two fonts, and holds the names, colours and shapes. `tools/eyes_preview` draws all eyes and changes on the computer with the watch's own code, and `tools/eyes/overview.py` puts them on one picture. The test is `tests/eye_input_test.cpp`. [CREDITS.md](main/apps/app_eyes/CREDITS.md) names the drawings from Wikimedia Commons (CC BY-SA 3.0) behind some of the outlines.
 
 ## Set up, build and flash this version
 

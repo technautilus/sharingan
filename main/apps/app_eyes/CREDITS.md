@@ -1,0 +1,20 @@
+# Drawings of the eyes
+
+The outlines in `model/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py`. Those of the eyes below come from drawings on Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. The outlines of these eyes are therefore under CC BY-SA 3.0 as well, unlike the code.
+
+| Eye | File on Commons | Author | Uploaded by |
+| --- | --- | --- | --- |
+| Tomoe of all eyes that have them | [Sharingan simple.svg](https://commons.wikimedia.org/wiki/File:Sharingan_simple.svg) | Ju gatsu mikka | Ju gatsu mikka |
+| Itachi | [Mangekyou Sharingan Itachi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Itachi.svg) | ShounenSuki | Ju gatsu mikka |
+| Obito, Kakashi | [Mangekyou Sharingan Kakashi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Kakashi.svg) | ShounenSuki | Ju gatsu mikka |
+| Shisui | [Mangekyou Sharingan Shisui.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Shisui.svg) | ShounenSuki | Ju gatsu mikka |
+| Sasuke | [Mangekyou Sharingan Sasuke.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke.svg) | ShounenSuki | Ju gatsu mikka |
+| Sasuke, Eternal | [Mangekyou Sharingan Sasuke (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke_(Eternal).svg) | ShounenSuki | 浮生流年 |
+| Madara | [Mangekyou Sharingan Madara.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara.svg) | ShounenSuki | Ju gatsu mikka |
+| Madara, Eternal | [Mangekyou Sharingan Madara (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara_(Eternal).svg) | ShounenSuki | Ju gatsu mikka |
+| Izuna | [Mangekyou Sharingan Izuna.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Izuna.svg) | ShounenSuki | Ju gatsu mikka |
+| Naori | [Mangekyou Sharingan Naori.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Naori.svg) | Ju gatsu mikka | Ju gatsu mikka |
+
+The shapes of Fugaku, Shin, Sarada, Indra, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan, were drawn for this app after looking at the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). The names of the owners and of their powers were checked there too.
+
+The designs belong to Naruto and Boruto by Masashi Kishimoto. This is a private project of a fan.

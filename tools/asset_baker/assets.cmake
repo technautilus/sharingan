@@ -2,7 +2,8 @@ function(stopwatch_bake_assets target python main_dir)
     set(tools "${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
     set(output_dir "${CMAKE_CURRENT_BINARY_DIR}/generated/stopwatch_assets")
     set(images
-        go_home_guide icon_bat_lightning icon_indicator_left icon_indicator_right icon_monitor icon_setup icon_talk)
+        go_home_guide icon_bat_lightning icon_eyes icon_indicator_left icon_indicator_right icon_monitor icon_setup
+        icon_talk)
 
     target_include_directories(${target} PRIVATE "${output_dir}" "${main_dir}/assets/fonts")
     foreach(asset IN LISTS images)

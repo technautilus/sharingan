@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "app_eyes/app_eyes.h"
 #include "app_launcher/app_launcher.h"
 #include "app_monitor/app_monitor.h"
 #include "app_setup/app_setup.h"

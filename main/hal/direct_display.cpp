@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #include "direct_display.h"
+#include <esp_rom_sys.h>
+#include <esp_timer.h>
 #include <mooncake_log.h>
+#include <algorithm>
 
 using namespace mcui::render;
 
@@ -52,8 +55,10 @@ bool DirectDisplay::start()
 
 void DirectDisplay::onRefresh(void* context)
 {
-    BaseType_t wake = pdFALSE;
-    xSemaphoreGiveFromISR(static_cast<DirectDisplay*>(context)->_refresh, &wake);
+    BaseType_t wake     = pdFALSE;
+    auto* const display = static_cast<DirectDisplay*>(context);
+    display->_refresh_time = uint32_t(esp_timer_get_time());
+    xSemaphoreGiveFromISR(display->_refresh, &wake);
     if (wake) portYIELD_FROM_ISR();
 }
 
@@ -69,6 +74,17 @@ std::array<Surface, 2> DirectDisplay::strips() const
 void DirectDisplay::waitForRefresh()
 {
     xSemaphoreTake(_refresh, pdMS_TO_TICKS(TimeoutMs));
+}
+
+void DirectDisplay::waitForLine(int line)
+{
+    if (!_attached) return;
+    constexpr int Margin    = 4;
+    constexpr int LineNs    = 35600;  // 16.9 ms for the 466 lines and a short pause.
+    const uint32_t from     = _refresh_time;
+    const int32_t due       = (line + Margin - SignalLine) * LineNs / 1000;
+    const int32_t remaining = due - int32_t(uint32_t(esp_timer_get_time()) - from);
+    if (remaining > 0) esp_rom_delay_us(std::min<int32_t>(remaining, 17000));
 }
 
 DisplayCaps DirectDisplay::Caps() const

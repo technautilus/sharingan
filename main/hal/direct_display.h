@@ -25,6 +25,7 @@
 class DirectDisplay final : public mcui::render::IDisplayBackend {
 public:
     static constexpr int16_t StripRows = 16;
+    static constexpr int SignalLine    = 40;  // The panel has read this many lines when it gives the signal.
 
     DirectDisplay(LGFX_Device& device, gpio_num_t tear_pin, std::function<void()> on_close);
     DirectDisplay(const DirectDisplay&)            = delete;
@@ -37,6 +38,9 @@ public:
     std::array<mcui::render::Surface, 2> strips() const;
     // Returns when the panel starts the next refresh, or at once if it did so since the last call.
     void waitForRefresh();
+    // Returns when the panel has read this many lines in the current refresh. For a picture that fills the screen:
+    // sending is faster than reading, and must not overtake it.
+    void waitForLine(int line);
 
     mcui::render::DisplayCaps Caps() const override;
     void BeginFrame(const mcui::render::Rect& area) override;
@@ -61,6 +65,7 @@ private:
     StaticSemaphore_t _refresh_storage{};
     SemaphoreHandle_t _refresh = nullptr;
     bool _attached             = false;
+    volatile uint32_t _refresh_time = 0;  // Microseconds.
 
     static void onRefresh(void* context);
 };

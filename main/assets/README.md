@@ -10,3 +10,5 @@ To regenerate the Montserrat headers from the repository root, use a Python envi
 python -m pip install Pillow==11.3.0 uharfbuzz==0.50.2
 python tools/asset_baker/bake_montserrat.py
 ```
+
+The Chinese fonts of Sharingan are described in [fonts/noto](fonts/noto/README.md).

@@ -32,6 +32,7 @@ extern "C" void app_main(void)
     GetMooncake().installApp(std::make_unique<AppLauncher>());
     GetMooncake().installApp(std::make_unique<AppTalk>());
     GetMooncake().installApp(std::make_unique<AppMonitor>());
+    GetMooncake().installApp(std::make_unique<AppEyes>());
     GetMooncake().installApp(std::make_unique<AppSetup>());
 
     // Main loop

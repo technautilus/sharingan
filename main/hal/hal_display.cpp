@@ -290,7 +290,7 @@ std::unique_ptr<DirectDisplay> Hal::openDirectDisplay()
 {
     // The panel reads its lines from the top once per refresh. The signal comes when it has read this many. The first
     // strip is ready later than that, so drawing stays behind the reading, and far ahead of the next refresh.
-    constexpr uint16_t start_scanline   = 40;
+    constexpr uint16_t start_scanline   = DirectDisplay::SignalLine;
     constexpr uint16_t default_scanline = 0x1D2;
 
     _display->bypassFrameBuffer(true);
