@@ -17,6 +17,16 @@
 #include <tuple>
 #include <type_traits>
 
+// All effects of the watch, in the order in which the dice pick them: the one list that knows them all. A new effect
+// goes to its end, so that those before it keep their places.
+//
+// A build may give another list to the compiler, as it may give another style or character (choice.h):
+// -DEYES_EFFECTS=Turn,Glow. The test of the life is built that way, with the effects that it is written for: so it
+// stays as it is when this list grows.
+#ifndef EYES_EFFECTS
+#define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
+#endif
+
 namespace eyes {
 
 // The place of a kind of effect in a roster, or -1.
@@ -31,7 +41,7 @@ constexpr int8_t place_of(const std::tuple<All...>*)
 
 /**
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder,
- * its #include above and its name in Roster below: nothing else changes for it.
+ * its #include above and its name in EYES_EFFECTS above: nothing else changes for it.
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
  * last time; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
@@ -46,7 +56,7 @@ constexpr int8_t place_of(const std::tuple<All...>*)
  */
 class Effects {
 public:
-    using Roster = std::tuple<Turn, Afterimage, RingPush, Glow, Negative, Blood>;
+    using Roster = std::tuple<EYES_EFFECTS>;
 
     static constexpr int Count    = std::tuple_size_v<Roster>;
     static constexpr int8_t None  = -1;

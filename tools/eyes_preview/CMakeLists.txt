@@ -16,9 +16,10 @@ find_package(ZLIB REQUIRED)  # Part of macOS.
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
-# another shape of the eye, app_eyes/styles/round.h; and eyes_restless with the example of another character,
-# app_eyes/characters/restless.h.
-foreach(library eyes eyes_still eyes_round eyes_restless)
+# another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
+# app_eyes/characters/restless.h; and eyes_six_effects with the six effects that the test of the life is written for,
+# whatever the watch has by now.
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_six_effects)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -37,6 +38,7 @@ endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
+target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 
 add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
 target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
@@ -77,8 +79,10 @@ endforeach()
 add_executable(eye_changes_test "${repo}/tests/eye_changes_test.cpp")
 target_link_libraries(eye_changes_test PRIVATE eyes)
 add_test(NAME eye_changes_test COMMAND eye_changes_test)
+# The life, with the effects that its test counts: a new effect changes what the dice pick, and so every count there.
+# The new effect has its own test, below.
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
-target_link_libraries(eye_life_test PRIVATE eyes)
+target_link_libraries(eye_life_test PRIVATE eyes_six_effects)
 add_test(NAME eye_life_test COMMAND eye_life_test)
 # One for each effect of the power, and one for their roster: a new file there is found by itself.
 file(GLOB effect_tests CONFIGURE_DEPENDS "${repo}/tests/effects/*_test.cpp")

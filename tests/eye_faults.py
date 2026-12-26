@@ -20,6 +20,9 @@ MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They 
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
                  "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
+# The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
+# with these.
+LIFE_TEST_EFFECTS = "Turn,Afterimage,RingPush,Glow,Negative,Blood"
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
@@ -188,7 +191,7 @@ def attempt(name):
         return name, "CANNOT BE MADE: the code has changed"
     (app / file).write_text(text.replace(old, new))
 
-    flags = ["-std=c++20", "-O2", "-w", f"-I{copy}/main", f"-I{ROOT}/main"]
+    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main"]
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"

@@ -18,6 +18,12 @@
 
 using namespace eyes;
 
+// What is counted here depends on what the dice pick, and so on the effects that there are. This test is written for
+// these six, and is built with them whatever the watch has by now (EYES_EFFECTS in tools/eyes_preview/CMakeLists.txt):
+// a new effect leaves it as it is, and has a test of its own in tests/effects/.
+static_assert(std::is_same_v<Effects::Roster, std::tuple<Turn, Afterimage, RingPush, Glow, Negative, Blood>>,
+              "eye_life_test is built with the six effects that it is written for: -DEYES_EFFECTS=...");
+
 namespace {
 
 constexpr int Quick = int(feel::QuickEnd / Refresh) + 1;   // Pictures after a key or a finger until only the pattern is left.
