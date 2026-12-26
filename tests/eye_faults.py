@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/iris", "view/lids"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_life_test", "eye_style_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
+PICTURE_TESTS = ["eye_iris_test", "eye_life_test", "eye_style_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
                  "effects/glow_test", "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test",
                  "eye_spin_test"]
 
@@ -77,7 +77,7 @@ FAULTS = {
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
     "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
     "it glows by itself all the time": (LIFE, "dice < 68 && _since_ember >= feel::EmberEvery", "dice < 68"),
-    "the iris of an eye that glows is no lighter": (IRIS, "const float lit       = _light * _shine;", "const float lit       = _light;"),
+    "the iris of an eye that glows is no lighter": (IRIS, "const float shining   = _light * _shine;", "const float shining   = _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "a white that glows changes its tint": (IRIS, "even           = !_ringed && !glowing;", "even           = !_ringed;"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
@@ -102,6 +102,21 @@ FAULTS = {
     "no strip of the night is sent again": (NIGHT, "_again    = _turn;", "_again    = -1;"),
     "a strip that changes the picture does not wait for the reading line": (NIGHT, "if (!there) return Sending::Change;", "if (!there && strip != _again) return Sending::Change;"),
     "the panel is trusted after a pause": (NIGHT, "_black.fill(false);", ""),
+    "no piece of the iris is ever left as it stands": (IRIS, "if (part && !first && light < UINT16_MAX && lit[piece] == light) return true;", ""),
+    "new colours leave the pieces of the iris as they stand": (IRIS, "    _swell   = 0;  // It is in those colours now.\n    ++_shown;\n", "    _swell   = 0;  // It is in those colours now.\n"),
+    "a new eye beyond the rim leaves the pieces as they stand": (IRIS, "    const EyeDesign& design = *_design;\n    ++_shown;\n", "    const EyeDesign& design = *_design;\n"),
+    "colours that go on spreading leave the pieces as they stand": (IRIS, "const Source source{_shown, _progress,", "const Source source{_shown, 1.0f,"),
+    "a pupil that swells leaves the pieces as they stand": (IRIS, "const Source source{_shown, _progress, _swell, _swell_part,", "const Source source{_shown, _progress, 0, 0,"),
+    "a white that comes leaves the pieces as they stand": (IRIS, "_swell_part, _whole, _heat};", "_swell_part, 0, _heat};"),
+    "a glow that comes leaves the pieces as they stand": (IRIS, "_swell_part, _whole, _heat};", "_swell_part, _whole, 0};"),
+    "a piece that stands is written over by the next one": (IRIS, "                far.at  = std::max(far.at, end(s, FarShift, FarCount));\n", ""),
+    "a piece that stands near the middle is written over by the next one": (IRIS, "                near.at = std::max(near.at, end(s, NearShift, NearCount));\n", ""),
+    "the red part of a piece that stands is written over": (IRIS, "                    core.at = std::max(core.at, end(s, CoreShift, CoreCount));\n", ""),
+    "the red part of a piece that stands is forgotten": (IRIS, "if (reached[piece] != 0) reach = reached[piece];", ""),
+    "rings beyond the rim that stand are written over": (IRIS, "                    far.at = std::max(far.at, end(s, FarShift, FarCount));\n", ""),
+    "the inner part trusts places that the outer part has taken": (IRIS, "const bool taken = _taken[half];", "const bool taken = false;"),
+    "the first piece of an outer part alone may stand": (IRIS, "bool taking      = !inner;", "bool taking      = false;"),
+    "rings that the night has taken still stand": (IRIS, "        _made[half][1] = {};  // The rings that were there do not stand any more.\n", ""),
 }
 
 

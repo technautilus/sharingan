@@ -48,7 +48,7 @@ target_link_libraries(gaze_preview_round PRIVATE eyes_round)
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
-foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test)
+foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_executable(${test} "${repo}/tests/${test}.cpp")
     target_link_libraries(${test} PRIVATE eyes)
     add_test(NAME ${test} COMMAND ${test})

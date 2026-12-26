@@ -49,6 +49,8 @@ Above and below the eye the screen is black, in more than half of the strips. Th
 
 Nothing else draws on the panel while the app runs, but the app does not rely on it: with every second picture one black strip is sent again, each in its turn. Such a strip is black over black and can show no seam, so it is the only one that does not wait for the reading line. A picture therefore ends with the last strip that changes it, early or late in its refresh, and a picture of the shut eye with no strip at all. The rhythm does not go by that end: `Rhythm` gives every picture its refresh, and the next one starts in time for the refresh after it.
 
+The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
+
 ## What you can add
 
 Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.

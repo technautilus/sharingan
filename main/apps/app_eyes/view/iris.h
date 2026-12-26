@@ -101,6 +101,21 @@ public:
     {
         return std::max(_core_reach[0], _core_reach[1]);
     }
+    // For the tests: pieces of the light that the two halves made new in their last update(), and all there are. At
+    // rest most of them are left as they are.
+    int written() const
+    {
+        return _wrote[0] + _wrote[1];
+    }
+    static constexpr int allPieces()
+    {
+        return Halves * (Pieces + BeyondPieces);
+    }
+    // And for them: nothing stands in the tables any more. The next update() writes every piece that it comes to.
+    void forget()
+    {
+        _made = {};
+    }
 
 private:
     static constexpr int StepsEach = 4;  // In a pixel of the distance.
@@ -141,6 +156,28 @@ private:
     bool _hurry     = false;
     std::array<bool, Halves> _inner{true, false};  // The part that each half makes new next, in a hurry.
     std::array<int, Halves> _core_reach{};
+
+    // The colours are written one piece of the light after the other, and a piece that would come out as it stands in
+    // the tables is left alone. An eye at rest changes its light only with its breath, by a step of the light in a
+    // piece now and then: most of the pieces stay.
+    // All that the colours of a piece come from but its light.
+    struct Source {
+        uint32_t shown = 0;       // Counts the new colours.
+        float progress = -1.0f;   // Nothing is written yet.
+        int swell = 0, swell_part = 0, whole = 0, heat = 0;
+        bool operator==(const Source&) const = default;
+    };
+    static constexpr int Pieces       = (Steps + LightEach - 1) / LightEach;
+    static constexpr int BeyondPieces = (AllSteps - Steps + LightEach - 1) / LightEach;
+    static constexpr int CorePieces   = CoreSteps / LightEach;
+    uint32_t _shown = 0;
+    // What each half has written: its inner and its outer part with these sources, and every piece with this light:
+    // first those of the iris, then those of the rings beyond the rim.
+    std::array<std::array<Source, 2>, Halves> _made{};
+    std::array<std::array<uint16_t, Pieces + BeyondPieces>, Halves> _lit{};
+    std::array<std::array<uint8_t, CorePieces>, Halves> _reached{};  // Up to where a piece has its red part, 0 without.
+    std::array<uint16_t, Halves> _wrote{};
+    std::array<bool, Halves> _taken{};  // The outer part was written alone, over places of the inner one.
 
     // The eye beyond the rim. It belongs to the eye that was shown when its light came up.
     const EyeDesign* _design = nullptr;

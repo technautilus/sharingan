@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace eyes {
 
@@ -150,6 +151,7 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
     for (int s = Steps - 1; s >= 0; --s) _from.base[s] = s < _swell ? swollen(s, base(s)) : base(s);
     for (int s = 0; s < CoreSteps; ++s) _from.core[s] = core(s);
     _swell   = 0;  // It is in those colours now.
+    ++_shown;
     _design  = &design;
     _colours = colours;
     _inward  = inward;
@@ -197,6 +199,7 @@ void Iris::whole(float part)
 void Iris::lookBeyond()
 {
     const EyeDesign& design = *_design;
+    ++_shown;
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
     _outside   = _ringed ? design.middle : feel::White;
@@ -230,6 +233,7 @@ void Iris::set(float progress, float light, float phase, bool hurry)
 void Iris::update(int half)
 {
     constexpr int FarCount  = Count - FarOffset;
+    constexpr int FarBegin  = (NearRadius * NearRadius) >> FarShift;  // Nearer to the middle the fine table is used.
     const int first         = half * 2;
     const uint32_t low = Thresholds[first], high = Thresholds[first + 1];
 
@@ -244,7 +248,7 @@ void Iris::update(int half)
         }
     };
     Pair near{_base[first].data(), _base[first + 1].data(), 0};
-    Pair far{near.even + FarOffset, near.odd + FarOffset, (NearRadius * NearRadius) >> FarShift};
+    Pair far{near.even + FarOffset, near.odd + FarOffset, FarBegin};
     Pair core{_core[first].data(), _core[first + 1].data(), 0};
 
     // The inner part is all that the finer tables near the middle hold, and the outer part is the rest.
@@ -252,6 +256,29 @@ void Iris::update(int half)
     const bool outer = !_hurry || !_inner[half];
     _inner[half]     = !_inner[half];
     if (!inner) near.at = NearCount, core.at = CoreCount;
+    // A part that was written from what the colours come from now needs only the pieces whose light has changed.
+    const Source source{_shown, _progress, _swell, _swell_part, _whole, _heat};
+    const bool inner_stands = inner && _made[half][0] == source, outer_stands = outer && _made[half][1] == source;
+    if (inner) _made[half][0] = source;
+    if (outer) _made[half][1] = source;
+    // Where the inner part ends and the outer one begins, they share some places of the coarse table. An outer part
+    // that is written alone takes them all with its first piece, which so never stands; and the inner part must write
+    // them again after that.
+    const bool taken = _taken[half];
+    _taken[half]     = !inner;
+    bool taking      = !inner;
+    auto& lit        = _lit[half];
+    auto& reached    = _reached[half];
+    int wrote        = 0;
+    // Whether a piece stands in the tables with this light. If not, it does after this update.
+    const auto stands = [&](bool part, int piece, uint32_t light) {
+        const bool first = std::exchange(taking, false);
+        // A light at the end of what is kept never stands: it could be any light beyond.
+        if (part && !first && light < UINT16_MAX && lit[piece] == light) return true;
+        lit[piece] = uint16_t(std::min<uint32_t>(light, UINT16_MAX));
+        ++wrote;
+        return false;
+    };
     uint32_t light   = 0;  // Of this piece of the iris,
     uint32_t gain    = 0;  // and with the dark rim.
     int reach        = inner ? 0 : _core_reach[half];
@@ -277,20 +304,41 @@ void Iris::update(int half)
     const int whole   = _whole;
     const bool lifted = whole > 0 && _ringed;
     const bool lined  = whole > 0 && !_ringed;
-    static_assert(CoreSteps % LightEach == 0);
+    // A piece of the light lies all in the inner part or all in the outer one, and has a red part or none.
+    static_assert(CoreSteps % LightEach == 0 && (NearSteps % LightEach == 0 || NearSteps == Steps));
     // From the square of a step to 16 times that of the distance on the screen.
     constexpr int Finer        = 10;
     constexpr int SquareFactor = int(feel::Size * feel::Size * (1 << Finer) + 0.5f);
-    static_assert(int64_t(Steps) * Steps * SquareFactor < INT32_MAX);
+    static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
+    // The place in a table where a step ends: a place is 16 << shift of the squared distance at which the step ends,
+    // and belongs to the step that holds its middle.
+    const auto end = [](int s, int shift, int count) {
+        const int square = (s + 1) * (s + 1) * SquareFactor >> Finer, middle = 8 << shift;
+        return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
+    };
     const int swell = _swell;
     // The glow is hottest where the iris is brightest, and leaves the pupil and the rim as they are.
     constexpr int HotStep = int(MiddleAt * Steps), HotSteps = Steps - HotStep;
     const int heat        = _heat;
-    const float lit       = _light * _shine;
+    const float shining   = _light * _shine;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
-            light = uint32_t(256.0f * lit * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            light = uint32_t(256.0f * shining * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            const int piece = s / LightEach, last = std::min(s + LightEach, Steps) - 1;
+            const bool lost = taken && s < NearSteps && end(last, FarShift, FarCount) > FarBegin;
+            if (stands(!lost && (s < NearSteps ? inner_stands : outer_stands), piece, light)) {
+                // On to its last step: the tables are written up to where that ends.
+                s       = last;
+                near.at = std::max(near.at, end(s, NearShift, NearCount));
+                far.at  = std::max(far.at, end(s, FarShift, FarCount));
+                if (s < CoreSteps) {
+                    core.at = std::max(core.at, end(s, CoreShift, CoreCount));
+                    if (reached[piece] != 0) reach = reached[piece];
+                }
+                continue;
+            }
+            if (s < CoreSteps) reached[piece] = 0;
         }
         gain = light;
         if (s >= RimStep) {
@@ -298,14 +346,8 @@ void Iris::update(int half)
             const int to  = lifted ? 256 : lined ? _line[s - RimStep] : rim;
             gain          = light * uint32_t(rim + ((to - rim) * whole >> 8)) >> 8;
         }
-        // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
-        const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
-        const auto end   = [square](int shift, int count) {
-            const int middle = 8 << shift;  // Of a place, in the same unit.
-            return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
-        };
         // Near the middle, and in a small eye everywhere, the steps are finer than the tables.
-        const int near_end = end(NearShift, NearCount), far_end = end(FarShift, FarCount);
+        const int near_end = end(s, NearShift, NearCount), far_end = end(s, FarShift, FarCount);
         if (near_end > near.at || far_end > far.at) {
             Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
             if (lifted && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
@@ -316,8 +358,9 @@ void Iris::update(int half)
             write(near, near_end, colour);
             write(far, far_end, colour);
         }
-        if (s < CoreSteps && write(core, end(CoreShift, CoreCount), this->core(s))) {
-            reach = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
+        if (s < CoreSteps && write(core, end(s, CoreShift, CoreCount), this->core(s))) {
+            reach                 = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
+            reached[s / LightEach] = uint8_t(reach);
         }
     }
     // Beyond the rim. A white is one even tone from its edge at the iris on, and does not breathe with the iris: so
@@ -336,10 +379,10 @@ void Iris::update(int half)
         constexpr int RimEnd    = std::min(((RimSquare - (8 << FarShift) - 1) >> (FarShift + 4)) + 1, FarCount);
         Pair{far.even, far.odd, RimEnd}.fill(FarCount, 0, 0);
         _written[half] = now;
+        _made[half][1] = {};  // The rings that were there do not stand any more.
     }
     if (outer && !same) _written[half] = now;
     if (outer && whole > 0 && !same) {
-        static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
         uint32_t piece = uint32_t(256.0f * amount);
         even           = !_ringed && !glowing;
         for (int s = Steps; s < AllSteps; ++s) {
@@ -347,13 +390,16 @@ void Iris::update(int half)
             if (_ringed && i % LightEach == 0) {
                 const float turn = _phase - (s / StepsEach) * (WaveLag / Radius);
                 piece            = uint32_t(256.0f * amount * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
+                if (stands(outer_stands, Pieces + i / LightEach, piece)) {
+                    s      = std::min(s + LightEach, AllSteps) - 1;
+                    far.at = std::max(far.at, end(s, FarShift, FarCount));
+                    continue;
+                }
             }
-            const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
-            const int middle = 8 << FarShift;
-            const int end    = square > middle ? std::min(((square - middle - 1) >> (FarShift + 4)) + 1, FarCount) : 0;
-            if (end <= far.at) continue;
+            const int far_end = end(s, FarShift, FarCount);
+            if (far_end <= far.at) continue;
             gain = piece * _beyond[i] >> 8;
-            write(far, end, _outside);
+            write(far, far_end, _outside);
             if (!_ringed && _beyond[i] == 255) break;  // The edge is done: all the rest is the same.
         }
         gain = piece;
@@ -362,6 +408,7 @@ void Iris::update(int half)
     if (outer && !same) far.fill(FarCount, 0, 0);
     if (inner) core.fill(CoreCount, 0, 0);
     _core_reach[half] = reach;
+    _wrote[half]      = uint16_t(wrote);
 }
 
 }  // namespace eyes
