@@ -36,12 +36,15 @@ struct Ring {
     float radius, width, strength;
 };
 
+enum class Level : uint8_t { Tomoe, Mangekyo, Eternal, Rinnegan };
+
 /**
  * @brief One eye: what is round belongs to the iris and is a function of the distance from the middle only.
  */
 struct EyeDesign {
     const char* name;
     const char* detail;
+    Level level;
     std::span<const Contour> contours;
     Rgb inner, middle, outer;  // The iris.
     std::span<const Ring> rings;

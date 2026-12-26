@@ -22,6 +22,7 @@ constexpr float RestSpeed   = 0.004f;
 constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for the nearest shape.
 constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
+constexpr float SamePlace = 0.02f;   // Pixels, and with AngleWeight radians: so near two shapes are in the same place.
 constexpr float SteadyEnd   = 0.002f;  // This near to its end a spin has arrived, also one that does not swing over.
 
 float wrap(float angle)
@@ -179,8 +180,51 @@ void EyeFigure::align(Pose& from, const Pose& to)
     std::rotate(from.points.begin(), from.points.begin() + 2 * best, from.points.end());
 }
 
+std::optional<float> EyeFigure::landing(std::span<const Contour> pattern, int direction, float turn) const
+{
+    // Where a shape is, if it is just this contour.
+    const auto angle_of = [&](int index, const Contour& contour) -> std::optional<float> {
+        const Shape& shape = _shapes[index];
+        const Now now      = this->now(index);
+        if (now.gone || now.push > 0.0f || now.slide > 0.0f || shape.hole != contour.hole) return {};
+        const bool moves = now.part < 1.0f && (shape.from.radius != shape.to.radius || shape.from.angle != shape.to.angle ||
+                                               shape.from.points != shape.to.points);
+        if (moves || std::fabs(shape.to.radius - contour.radius) > SamePlace) return {};
+        if (!std::equal(shape.to.points.begin(), shape.to.points.end(), contour.points)) return {};
+        return shape.to.angle + turned();
+    };
+    // The whole pattern, turned by this angle.
+    const auto lies = [&](float turned) {
+        for (const Contour& contour : pattern) {
+            for (int k = 0; k < contour.repeat; ++k) {
+                const float angle = contour.angle + 2.0f * Pi * k / contour.repeat + turned;
+                bool found        = false;
+                for (int i = 0; i < _count && !found; ++i) {
+                    const auto at = angle_of(i, contour);
+                    found         = at && std::fabs(std::remainder(*at - angle, 2.0f * Pi)) * AngleWeight < SamePlace;
+                }
+                if (!found) return false;
+            }
+        }
+        return true;
+    };
+    std::optional<float> best;
+    if (pattern.empty()) return best;
+    // It is the same after a part of a turn, so there are several ways.
+    for (int i = 0; i < _count; ++i) {
+        const auto at = angle_of(i, pattern[0]);
+        if (!at || !lies(*at - pattern[0].angle)) continue;
+        const float way = turn + std::remainder(-direction * (*at - pattern[0].angle) - turn, 2.0f * Pi);
+        if (!best || std::fabs(way - turn) < std::fabs(*best - turn)) best = way;
+    }
+    return best;
+}
+
 void EyeFigure::show(const EyeDesign& design, int direction, const Change& change, bool backward, int own)
 {
+    const auto pattern = design.contours.first(std::min(design.contours.size(), std::size_t(own)));
+    const bool joins   = change.guests.to > change.guests.from;
+    const float turn   = joins ? landing(pattern, direction, change.turn).value_or(change.turn) : change.turn;
     // The change takes over what the hand has done, and what is left of a change before it.
     _smeared = _changing ? _smear : 0.0f;
     _angle += _hand;
@@ -189,9 +233,9 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     freeze();
     _change            = backward ? change.reversed() : change;
     _inward            = backward;
-    const float turn   = change.turn;
+    _change.turn       = turn;
+    _joins             = joins;
     const bool ripples = change.colours == Colours::Ripples;
-    const bool guests  = change.guests.to > change.guests.from;
 
     // Where the new shapes are, without their outlines.
     struct Place {
@@ -215,27 +259,24 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     for (int i = 0; i < olds; ++i) _shapes[i].from.angle += _angle + direction * turn;
     _angle = -direction * turn;
 
-    // These shapes do not turn into others. With ripples all go with the front. Guests come when the others are
-    // there, and backward they leave before the others change.
-    const auto apart_old = [&](const Shape& shape) { return ripples || (guests && backward && shape.guest); };
-    const auto apart_new = [&](const Place& place) { return ripples || (guests && !backward && place.guest); };
-
     const auto distance = [&](int old, const Place& place) {
         const Shape& shape = _shapes[old];
-        if (shape.hole != place.contour->hole || apart_old(shape)) return std::numeric_limits<float>::max();
+        if (shape.hole != place.contour->hole) return std::numeric_limits<float>::max();
+        if (joins && shape.guest != place.guest) return std::numeric_limits<float>::max();
         const float turn = wrap(place.angle - shape.from.angle) * AngleWeight;
         const float way  = place.radius - shape.from.radius;
         return turn * turn + way * way;
     };
 
-    // First one to one, always the nearest two that are left.
+    // First one to one, always the nearest two that are left. With ripples no shape turns into another one: all go with
+    // the front.
     std::array<int8_t, MaxShapes> taken;
     taken.fill(-1);
-    for (;;) {
+    while (!ripples) {
         float best = std::numeric_limits<float>::max();
         int o = -1, n = -1;
         for (int i = 0; i < count; ++i) {
-            if (news[i].old >= 0 || apart_new(news[i])) continue;
+            if (news[i].old >= 0) continue;
             for (int j = 0; j < olds; ++j) {
                 if (taken[j] >= 0) continue;
                 const float d = distance(j, news[i]);
@@ -261,8 +302,9 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         Shape& shape = _shapes[j];
         shape.ends   = taken[j] < 0;
         shape.bare   = false;
+        shape.stays  = false;
         shape.motion = Motion::Morph;
-        if (apart_old(shape)) {
+        if (ripples || (joins && shape.guest && shape.ends)) {
             shape.to = shape.from;
             if (ripples && backward) {
                 // Into the pupil, on the front.
@@ -282,7 +324,6 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         if (n < 0) {
             float best = std::numeric_limits<float>::max();
             for (int i = 0; i < count; ++i) {
-                if (apart_new(news[i])) continue;
                 if (const float d = distance(j, news[i]); d < best) best = d, n = i;
             }
         }
@@ -299,8 +340,13 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 shape.bare = true;
             } else {
                 std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
-                align(shape.from, shape.to);
                 shape.guest = place.guest;
+                shape.stays = joins && !place.guest;
+                if (shape.stays) {
+                    shape.from = shape.to;  // It is there already.
+                } else {
+                    align(shape.from, shape.to);
+                }
             }
         } else {
             shape.to.radius = shape.hole ? shape.from.radius : 0.0f;
@@ -317,11 +363,12 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         shape.ends         = false;
         shape.guest        = place.guest;
         shape.bare         = false;
+        shape.stays        = false;
         shape.motion       = Motion::Morph;
         shape.to.radius    = place.radius;
         shape.to.angle     = place.angle;
         std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
-        if (apart_new(place)) {
+        if (ripples || (joins && place.guest)) {
             shape.from = shape.to;
             if (ripples && !backward) {
                 // Out of the pupil, on the front.
@@ -365,7 +412,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     const float swing = std::log(std::max(change.bounce, 1e-4f));
     _damping          = -swing / std::sqrt(Pi * Pi + swing * swing);
     _changing = true;
-    ++_version;
+    _shown    = ++_version;
     follow();
 }
 

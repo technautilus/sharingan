@@ -9,6 +9,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -214,25 +215,31 @@ int main(int argc, char** argv)
 
     // Every kind of change, frame by frame: forward and backward, between simple and complex eyes.
     FILE* numbers = std::fopen((out / "brightness.txt").string().c_str(), "w");
-    write_kind(out, numbers, "kind-tomoe", 0, 1);
-    write_kind(out, numbers, "kind-tomoe-2", 1, 1);
-    write_kind(out, numbers, "kind-tomoe-back", 2, -1);
-    write_kind(out, numbers, "kind-awakening", 2, 1);
-    write_kind(out, numbers, "kind-awakening-back", 3, -1);
-    write_kind(out, numbers, "kind-rings", 3, 1);
-    write_kind(out, numbers, "kind-rings-2", 5, 1);
-    write_kind(out, numbers, "kind-rings-3", 11, 1);
-    write_kind(out, numbers, "kind-rings-back", 13, -1);
-    write_kind(out, numbers, "kind-eternal", 17, 1, 56);
-    write_kind(out, numbers, "kind-eternal-2", 18, 1, 56);
-    write_kind(out, numbers, "kind-eternal-back", 18, -1, 56);
-    write_kind(out, numbers, "kind-ripples", 19, 1, 56);
-    write_kind(out, numbers, "kind-ripples-2", 20, 1, 56);
-    write_kind(out, numbers, "kind-ripples-3", 25, 1, 56);
-    write_kind(out, numbers, "kind-ripples-4", 26, 1, 56);
-    write_kind(out, numbers, "kind-ripples-back", 21, -1, 56);
-    write_kind(out, numbers, "kind-ripples-back-2", 20, -1, 56);
-    write_kind(out, numbers, "kind-ripples-back-3", 0, -1, 56);
+    // Between two levels the first and the last pair of neighbours, and every pair with a brother's part.
+    const auto pairs = [&](Level one, Level other) {
+        std::vector<int> found;
+        for (int i = 0; i < count; ++i)
+            if (designs()[i].level == one && designs()[(i + 1) % count].level == other) found.push_back(i);
+        if (found.size() > 2 && other != Level::Eternal) found = {found.front(), found.back()};
+        return found;
+    };
+    constexpr std::array Levels = {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan};
+    const auto write_pair = [&](int eye) {
+        const int next = (eye + 1) % count;
+        char name[32];
+        std::snprintf(name, sizeof(name), "kind-%02d-%02d", eye + 1, next + 1);
+        write_kind(out, numbers, name, eye, 1);
+        std::snprintf(name, sizeof(name), "kind-%02d-%02d", next + 1, eye + 1);
+        write_kind(out, numbers, name, next, -1);
+    };
+    for (const Level one : Levels)
+        for (const Level other : Levels)
+            for (const int eye : pairs(one, other)) write_pair(eye);
+    // And all changes to and from the eyes with the numbers given after the folder.
+    for (int i = 2; i < argc; ++i) {
+        const int eye = std::clamp(std::atoi(argv[i]), 1, count) - 1;
+        write_pair((eye + count - 1) % count), write_pair(eye);
+    }
 
     // Presses in the middle of a change: a second one of each kind, on and back.
     {
@@ -240,8 +247,12 @@ int main(int argc, char** argv)
         struct Press {
             int from, first, wait, second;
         };
-        for (const Press& press : {Press{0, 1, 6, 1}, {2, 1, 8, 1}, {5, 1, 10, -1}, {17, 1, 14, 1}, {19, 1, 9, 1},
-                                   {20, 1, 12, -1}}) {
+        const int awakening = pairs(Level::Tomoe, Level::Mangekyo).front();
+        const int rings     = pairs(Level::Mangekyo, Level::Mangekyo).front();
+        const int joining   = pairs(Level::Mangekyo, Level::Eternal).front();
+        const int ripples   = pairs(Level::Eternal, Level::Rinnegan).front();
+        for (const Press& press : {Press{0, 1, 6, 1}, {awakening, 1, 8, 1}, {rings, 1, 10, -1}, {joining, 1, 12, -1},
+                                   {joining, 1, 12, 1}, {ripples, 1, 9, 1}, {ripples + 1, 1, 12, -1}}) {
             Player player(press.from);
             player.run(120);
             scene.cut();

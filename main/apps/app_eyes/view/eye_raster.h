@@ -121,7 +121,8 @@ private:
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
     const Fast<Shades> _shades = make_fast<Shades>();
-    // The rings before the blur, while the outlines wait for their change: then only the blur is made anew.
+    // The rings of the shapes that stay, before the blur: all of them while the outlines wait for their change, and the
+    // person's own ones while a brother's part joins them. Then only the others and the blur are made anew.
     using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
     const std::unique_ptr<Cells> _cells = std::make_unique<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels right of the middle in each row.
@@ -132,6 +133,7 @@ private:
     std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
     std::array<bool, Classes> _due{};     // The classes that are made new in this frame.
     std::array<uint8_t, Rings> _edged{};  // Rings that an edge has been written to.
+    std::array<uint8_t, Rings> _filled{};  // Kept rings with something in them.
     std::array<PartTimes, Halves> _times{};
     Range _busy{};
     int _count        = 0;  // Shapes of the figure.
@@ -141,19 +143,23 @@ private:
     bool _kept        = false;  // Those of the resting figure are ready.
     float _scale      = 1.0f;
     float _back       = 0.0f;  // The angle of the blur, in radians.
-    bool _store       = false;  // The rings are kept before the blur,
-    bool _stored      = false;  // and they are those of this figure.
+    bool _store       = false;  // The rings of the shapes that stay are kept,
+    bool _stored      = false;  // and they are ready.
+    bool _joined      = false;  // Other shapes come on top of them.
     bool _even        = false;  // The blur goes once around: each ring has one cover.
     bool _forward     = true;  // The direction of the blur in the table.
     uint32_t _version = 0;     // Of the figure that is in the table.
+    uint32_t _pattern = 0;     // Of the shapes that stay.
     uint32_t _zero    = 0;     // The angle of the whole eye now, in the unit of the outlines: the table leaves it out.
     uint32_t _offset  = 0;     // The same with 65536 for a full turn: the pixels look the table up that much back.
 
     void flatten();
     void turn(int half, const EyeFigure& figure);
     void shade(int half, const Iris& iris);
+    void keep(int ring);
     bool blur(int ring);
-    void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine);
+    enum class Which : uint8_t { All, Staying, Others };
+    void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which);
     bool sort(int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);

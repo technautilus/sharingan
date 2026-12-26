@@ -209,7 +209,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
         if (tabled && !figure.changing() && figure.version() == _version && scale == _scale && forward == _forward) {
             // Only the whole eye has turned. Each half makes new the class whose blur is furthest from the right one.
             _due.fill(false);
-            _store = _stored = false;
+            _store = _stored = _joined = false;
             const auto far = [&](int c) {
                 const uint32_t has = _blurs[c].arc;
                 return has > blur.arc ? has - blur.arc : blur.arc - has;
@@ -220,9 +220,11 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
             }
         } else {
             _due.fill(true);
-            _stored  = tabled && _store && figure.version() == _version && scale == _scale;
-            _store   = figure.waiting();
+            _joined  = figure.joining();
+            _stored  = tabled && _store && figure.pattern() == _pattern && scale == _scale;
+            _store   = _joined || figure.waiting();
             _version = figure.version();
+            _pattern = figure.pattern();
             _forward = forward;
         }
         for (int c = 0; c < Classes; ++c) {
@@ -355,14 +357,18 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
     if (!mine[half] && !mine[half + Halves]) return;
 
     PartClock clock;
-    if (!_stored) turnOutlines(half, figure, mine);
+    if (_store && !_stored) {
+        turnOutlines(half, figure, mine, Which::Staying);
+        for (int ring = half; ring < Rings; ring += Halves) keep(ring);
+    }
+    if (!_store || _joined) turnOutlines(half, figure, mine, _store ? Which::Others : Which::All);
     clock.to(_times[half].table);
 
     for (int c = half; c < Classes; c += Halves) {
         if (!mine[c]) continue;
         Range found{Rings, -1};
         for (int ring = c; ring < Rings; ring += Classes) {
-            if (!_edged[ring] || !blur(ring)) continue;
+            if (!(_edged[ring] || (_store && _filled[ring])) || !blur(ring)) continue;
             found.from = std::min(found.from, ring);
             found.to   = ring;
         }
@@ -371,7 +377,7 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
     clock.to(_times[half].blur);
 }
 
-void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine)
+void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which)
 {
     constexpr int Turn = Angles * Sub;
     auto& rings        = _work->rings;
@@ -399,6 +405,7 @@ void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array
     std::array<Crossing, MaxCrossings> crossings;
     std::array<EyeFigure::Polar, EyeFigure::MaxPolar> points;
     for (int i = 0; i < _count; ++i) {
+        if (which != Which::All && figure.stays(i) != (which == Which::Staying)) continue;
         const bool hole = figure.hole(i);
         const int count = figure.polar(i, _scale, points.data());
         for (int k = 0; k < count; ++k) points[k].angle = int16_t((points[k].angle - zero) & (Turn - 1));
@@ -474,7 +481,22 @@ void EyeRaster::shade(int half, const Iris& iris)
     clock.to(_times[half].dim);
 }
 
-// Turns the changes of one ring into its cover, blurred over the arc. False if nothing is covered.
+// Turns the changes of one ring into its cover and keeps that.
+void EyeRaster::keep(int ring)
+{
+    const int16_t* const changes = _work->rings[ring].data();
+    auto& cells                  = (*_cells)[ring];
+    _filled[ring]                = _edged[ring];
+    if (!_edged[ring]) return;
+    int cover = 0;
+    for (int i = 0; i < Angles; ++i) {
+        cover += changes[i];
+        cells[i] = uint8_t(std::clamp(cover >> 3, 0, 255));
+    }
+}
+
+// Turns the changes of one ring into its cover, together with what is kept of it, blurred over the arc. False if nothing
+// is covered.
 FAST_CODE bool EyeRaster::blur(int ring)
 {
     static_assert(Angles == 256 && Full == 8 * Angles);
@@ -483,9 +505,17 @@ FAST_CODE bool EyeRaster::blur(int ring)
     std::array<uint8_t, 2 * Angles + Angles / 2 + 2> cells;
     int cover      = 0;
     uint32_t total = 0;
-    if (_stored) {
-        std::memcpy(cells.data(), (*_cells)[ring].data(), Angles);
+    const uint8_t* const kept = _store && _filled[ring] ? (*_cells)[ring].data() : nullptr;
+    if (kept && !(_joined && _edged[ring])) {
+        std::memcpy(cells.data(), kept, Angles);
         for (int i = 0; i < Angles; ++i) total += cells[i];
+    } else if (kept) {
+        for (int i = 0; i < Angles; ++i) {
+            cover += changes[i];
+            const int cell = std::clamp((cover >> 3) + kept[i], 0, 255);
+            cells[i]       = uint8_t(cell);
+            total += cell;
+        }
     } else {
         for (int i = 0; i < Angles; ++i) {
             cover += changes[i];
@@ -493,7 +523,6 @@ FAST_CODE bool EyeRaster::blur(int ring)
             cells[i]       = uint8_t(cell);
             total += cell;
         }
-        if (_store) std::memcpy((*_cells)[ring].data(), cells.data(), Angles);
     }
     auto* const blurred = reinterpret_cast<uint8_t*>(changes);
     const Blur& arc     = _blurs[ring % Classes];

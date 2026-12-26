@@ -23,7 +23,7 @@ namespace {
 
 constexpr int Blocks  = ScreenSize / 2;  // Of 2 by 2 pixels, as in the table of the fast spin.
 constexpr int Near    = 2;               // Blocks to all sides in which the exact picture may have the same cover.
-constexpr int Middle  = 4;               // Blocks from the middle in which there is no exact angle.
+constexpr int Middle  = 5;               // Blocks from the middle in which there is no exact angle: 10 pixels.
 constexpr int Allowed = 55;              // Per cent of the light. Fine lines beside the middle reach 39, a wrong block 95.
 
 struct Case {

@@ -18,39 +18,37 @@ constexpr float LeaveTime  = 0.16f;
 constexpr float Pupil      = 38.833f;  // Of the eyes with tomoe.
 constexpr float Dimmed     = 0.70f;    // The eye behind its name.
 
-// The eyes come in this order: those with tomoe, the Mangekyo of different people, the Eternal Mangekyo of two of
-// them, and the Rinnegan with the Rinne Sharingan as the last one.
-constexpr int FirstMangekyo = 3;
-constexpr int FirstEternal  = 18;
-constexpr int FirstRinnegan = 20;
-
-// The kind of change between two eyes that are neighbours. It runs backward on the way to the lower eye; after the
-// last eye the first one is the lower one too.
-const Change& change_between(int one, int other)
+// Whether an eye has all shapes of another one, and more: it is the Eternal Mangekyo of that person. Its first contours
+// are the person's own.
+bool contains(const EyeDesign& eye, const EyeDesign& own)
 {
-    const int lower = std::min(one, other), higher = std::max(one, other);
-    if (higher >= FirstRinnegan) return feel::Ripples;
-    if (higher >= FirstEternal) return feel::Eternal;
-    if (lower >= FirstMangekyo) return feel::Rings;
-    if (higher >= FirstMangekyo) return feel::Awakening;
-    return feel::Tomoe;
+    return !own.contours.empty() && own.contours.size() < eye.contours.size() &&
+           std::equal(own.contours.begin(), own.contours.end(), eye.contours.begin(), [](auto& a, auto& b) {
+               return a.points == b.points && a.radius == b.radius && a.angle == b.angle && a.repeat == b.repeat;
+           });
 }
 
-// The contours of an eye that are its own. An Eternal Mangekyo begins with all of the person's Mangekyo, and the rest
-// is the brother's.
-int own_contours(int index)
+// The kind of change between two eyes. It follows from what they are, so that their order can be any.
+struct Kind {
+    const Change& change;
+    bool backward;
+};
+Kind kind_of(const EyeDesign& from, const EyeDesign& to)
 {
-    const auto& all     = designs();
-    const auto contours = all[index].contours;
-    if (index < FirstEternal || index >= FirstRinnegan) return int(contours.size());
-    for (int other = FirstMangekyo; other < FirstEternal; ++other) {
-        const auto theirs = all[other].contours;
-        if (theirs.size() >= contours.size()) continue;
-        bool same = true;
-        for (size_t i = 0; i < theirs.size(); ++i) same = same && theirs[i].points == contours[i].points;
-        if (same) return int(theirs.size());
-    }
-    return int(contours.size());
+    const bool lower = to.level < from.level || (to.level == from.level && &to < &from);
+    if (from.level == Level::Rinnegan || to.level == Level::Rinnegan) return {feel::Ripples, lower};
+    if (from.level == Level::Tomoe && to.level == Level::Tomoe) return {feel::Tomoe, lower};
+    if (from.level == Level::Tomoe || to.level == Level::Tomoe) return {feel::Awakening, lower};
+    if (contains(to, from) || contains(from, to)) return {feel::Eternal, contains(from, to)};
+    return {feel::Rings, &to < &from};
+}
+
+// The contours of an eye that are its own: the rest of an Eternal Mangekyo is the brother's.
+int own_contours(const EyeDesign& design)
+{
+    for (const EyeDesign& other : designs())
+        if (contains(design, other)) return int(other.contours.size());
+    return int(design.contours.size());
 }
 
 }  // namespace
@@ -59,17 +57,21 @@ EyeScreen::EyeScreen(int first) : _index(first) {}
 
 void EyeScreen::show(int direction)
 {
-    const int count = int(designs().size());
-    const int old   = _index;
-    _index          = ((_index + direction) % count + count) % count;
+    const auto all        = designs();
+    const int count       = int(all.size());
+    const EyeDesign& from = all[(_index % count + count) % count];
+    _index                = ((_index + direction) % count + count) % count;
+    const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
-    // out, so that one goes through the rings.
-    const Change& kind   = change_between(old, _index);
-    const bool whole     = _figure->formed() || kind.colours != Colours::Ripples;
-    const Change& change = whole ? kind : feel::Rings;
-    const bool backward  = whole && _index < old;
-    _figure->show(designs()[_index], direction > 0 ? 1 : -1, change, backward, own_contours(_index));
-    _iris->show(designs()[_index], change.colours, backward);
+    // out, and a brother's part needs the own pattern to join: without that it goes through the rings.
+    const Kind kind      = kind_of(from, to);
+    const bool possible  = &kind.change == &feel::Ripples   ? _figure->formed()
+                           : &kind.change == &feel::Eternal ? _figure->holds((kind.backward ? to : from).contours)
+                                                            : true;
+    const Change& change = possible ? kind.change : feel::Rings;
+    const bool backward  = possible && kind.backward;
+    _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
+    _iris->show(to, change.colours, backward);
 }
 
 void EyeScreen::step(int eyes)

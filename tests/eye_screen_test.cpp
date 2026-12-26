@@ -20,10 +20,29 @@ using namespace eyes;
 
 namespace {
 
-constexpr float Pi          = std::numbers::pi_v<float>;
-constexpr int Eyes          = 27;
-constexpr int FirstEternal  = 18;
-constexpr int FirstRinnegan = 20;
+constexpr float Pi = std::numbers::pi_v<float>;
+constexpr int Eyes = 27;
+
+// The first eye of a level. The order inside a level can be any.
+int first_of(Level level)
+{
+    const auto all = designs();
+    return int(std::find_if(all.begin(), all.end(), [&](const EyeDesign& eye) { return eye.level == level; }) - all.begin());
+}
+
+// The person's own eye before an Eternal Mangekyo: the one whose shapes it begins with. -1 for any other eye.
+int own_eye(int eye)
+{
+    const auto contours = designs()[eye].contours;
+    for (int other = 0; other < Eyes && designs()[eye].level == Level::Eternal; ++other) {
+        const auto theirs = designs()[other].contours;
+        if (!theirs.empty() && theirs.size() < contours.size() &&
+            std::equal(theirs.begin(), theirs.end(), contours.begin(),
+                       [](auto& a, auto& b) { return a.points == b.points; }))
+            return other;
+    }
+    return -1;
+}
 
 struct Hand {
     EyeScreen& screen;
@@ -155,16 +174,17 @@ void presses()
 void pupil()
 {
     int most = 0, pictures = 0;
-    for (const int eye : {2, 3}) {
+    const int mangekyo = first_of(Level::Mangekyo);
+    for (const int eye : {mangekyo - 1, mangekyo}) {
         for (int offset = 0; offset < 8; ++offset) {
             EyeScreen screen(eye);
             Picture picture;
             rest(screen);
-            screen.step(eye == 2 ? 1 : -1);
+            screen.step(eye < mangekyo ? 1 : -1);
             screen.update(Refresh * offset / 8);
             for (int i = 0; i < 25; ++i) {
                 draw(screen, picture);
-                const float way = eye == 2 ? screen.figure().way() : 1.0f - screen.figure().way();
+                const float way = eye < mangekyo ? screen.figure().way() : 1.0f - screen.figure().way();
                 if (std::fabs(way - 0.6f) > 0.035f) continue;
                 ++pictures;
                 for (int y = 180; y < 286; ++y) {
@@ -300,7 +320,7 @@ std::vector<Moment> moments(int eye, int direction, const Iris& iris)
 
 struct Pair {
     int eye;
-    float smear = 0.0f, dark = 0.0f, way = 0.0f, once = 0.0f;
+    float smear = 0.0f, dark = 0.0f, way = 0.0f;
 };
 
 // Every change back is the change forward, seen from its end: at the same place of the way the shapes cover as much of
@@ -322,24 +342,6 @@ void mirrored(Pair& test)
         for (int z = 0; z < Zones; ++z) sum += std::fabs(a.dark[z] + (b.dark[z] - a.dark[z]) * part - moment.dark[z]);
         if (sum / Zones > test.dark) test.dark = sum / Zones, test.way = way;
     }
-    // The brother's part of an Eternal Mangekyo comes when the person's own is there.
-    if (test.eye + 1 < FirstEternal || test.eye + 1 >= FirstRinnegan) return;
-    const auto contours = designs()[test.eye + 1].contours;
-    int own             = -1;
-    for (int other = 0; other < FirstEternal; ++other) {
-        const auto theirs = designs()[other].contours;
-        if (theirs.size() < contours.size() && std::equal(theirs.begin(), theirs.end(), contours.begin(),
-                                                          [](auto& a, auto& b) { return a.points == b.points; }))
-            own = other;
-    }
-    assert(own >= 0);
-    EyeScreen screen(own);
-    rest(screen);
-    const auto alone = cover(screen.figure(), *iris);
-    for (const Moment& moment : there) {
-        if (moment.way < 0.40f || moment.way > 0.49f) continue;
-        for (int z = 0; z < Zones; ++z) test.once = std::max(test.once, std::fabs(moment.dark[z] - alone[z]));
-    }
 }
 
 void ways()
@@ -347,15 +349,138 @@ void ways()
     std::vector<Pair> cases;
     for (int eye = 0; eye + 1 < Eyes; ++eye) cases.push_back({eye});
     each_case(cases, mirrored);
-    float smear = 0.0f, dark = 0.0f, once = 0.0f;
+    float smear = 0.0f, dark = 0.0f;
     for (const Pair& c : cases) {
         if (c.smear > 0.3f || c.dark > 0.13f)
             std::printf("from eye %d and back: blur differs by %.2f, shapes by %.3f at %.2f\n", c.eye + 1, c.smear,
                         c.dark, c.way);
-        smear = std::max(smear, c.smear), dark = std::max(dark, c.dark), once = std::max(once, c.once);
+        smear = std::max(smear, c.smear), dark = std::max(dark, c.dark);
     }
-    std::printf("way back: the blur differs by %.2f, the shapes by %.3f; own part first: %.3f\n", smear, dark, once);
-    assert(smear < 0.3f && dark < 0.13f && once < 0.02f);
+    std::printf("way back: the blur differs by %.2f, the shapes by %.3f\n", smear, dark);
+    assert(smear < 0.3f && dark < 0.13f);
+}
+
+struct Join {
+    int eye, direction;  // From the own eye on, or back to it.
+    float before;        // The angle by which a finger has turned the eye.
+    int again;           // The picture of another press the other way, 0 without one.
+    int moved = 0, pictures = 0;
+    float over = 0.0f;
+    bool ended = false;
+};
+
+// Between a Mangekyo and the Eternal one of the same person the own pattern only turns, whatever the angle was: each of
+// its outlines is the one at rest, turned by the angle of the whole eye. A press back in the middle changes nothing there.
+void join(Join& test)
+{
+    const int own = own_eye(test.eye);
+    EyeScreen screen(test.direction > 0 ? own : test.eye), alone(own);
+    rest(screen), rest(alone);
+    if (test.before != 0.0f) {
+        Hand hand{screen};
+        hand.up(17);
+        for (int i = 0; i <= 20; ++i) hand.at(180, test.before * i / 20), screen.update(Refresh);
+        for (int i = 0; i < 20; ++i) hand.at(180, test.before), screen.update(Refresh);
+        hand.up(100);
+    }
+    const auto place = [](const EyeFigure& figure, int i) {
+        std::array<EyeFigure::Point, PointsEach> points;
+        figure.outline(i, figure.turned(), 1.0f, points.data());
+        return points;
+    };
+    // The own pattern as it lies in the eye that is still: it may be turned as a whole.
+    const auto wrong = [&] {
+        const EyeFigure &now = screen.figure(), &still = alone.figure();
+        int least = 1 << 30;
+        for (int k = 0; k < now.count(); ++k) {
+            const auto first = place(now, k), model = place(still, 0);
+            const auto angle = [](const auto& p) {
+                return std::atan2(p[0].y - 232.5f * 64, p[0].x - 232.5f * 64);
+            };
+            const float turn = angle(first) - angle(model), c = std::cos(turn), s = std::sin(turn);
+            int off = 0;
+            for (int i = 0; i < still.count(); ++i) {
+                const auto shape = place(still, i);
+                int best = 1 << 30;
+                for (int j = 0; j < now.count(); ++j) {
+                    const auto other = place(now, j);
+                    int most = 0;
+                    for (int p = 0; p < PointsEach; ++p) {
+                        const float x = shape[p].x - 233 * 64, y = shape[p].y - 233 * 64;
+                        most = std::max(most, int(std::hypot(x * c - y * s + 233 * 64 - other[p].x,
+                                                             x * s + y * c + 233 * 64 - other[p].y)));
+                    }
+                    best = std::min(best, most);
+                }
+                off = std::max(off, best);
+            }
+            least = std::min(least, off);
+        }
+        return least;
+    };
+    const float start = screen.figure().turned();
+    screen.step(test.direction);
+    assert(std::fabs(std::remainder(start - test.before, 2 * Pi)) < 0.01f);
+    for (int i = 1; screen.figure().changing() && i < 300; ++i) {
+        screen.update(Refresh);
+        if (i == test.again) screen.step(-test.direction);
+        test.moved = std::max(test.moved, wrong());
+        assert(screen.figure().smear() == 0.0f);
+        ++test.pictures;
+    }
+    // It ends as an eye that has always been there.
+    EyeScreen fresh(screen.current());
+    rest(fresh);
+    Picture a, b;
+    const auto iris = std::make_unique<Iris>();
+    plain(*iris);
+    draw(*std::make_unique<EyeRaster>(), screen.figure(), *iris, 1.0f, 0.0f, a);
+    draw(*std::make_unique<EyeRaster>(), fresh.figure(), *iris, 1.0f, 0.0f, b);
+    test.ended = differ(a, b) == 0 && screen.current() == ((test.direction > 0) == (test.again == 0) ? test.eye : own);
+}
+
+void joins()
+{
+    std::vector<Join> cases;
+    for (int eye = 0; eye < Eyes; ++eye) {
+        if (own_eye(eye) < 0) continue;
+        assert(own_eye(eye) == eye - 1);  // The two are neighbours.
+        for (const int direction : {1, -1})
+            for (const float before : {0.0f, 0.4f, -1.0f, 2.6f})
+                for (const int again : {0, 5, 11}) cases.push_back({eye, direction, before, again});
+    }
+    assert(cases.size() == 48);  // Two people have such an eye.
+    each_case(cases, join);
+    int moved = 0;
+    for (const Join& c : cases) {
+        if (c.moved > 6 || !c.ended)
+            std::printf("eye %d by %d from %.1f, back at %d: the own pattern moves by %d of 64%s\n", c.eye + 1, c.direction,
+                        c.before, c.again, c.moved, c.ended ? "" : ", wrong at the end");
+        moved = std::max(moved, c.moved);
+    }
+    std::printf("a brother's part joins: the own pattern moves by %d/64 of a pixel\n", moved);
+    for (const Join& c : cases) assert(c.moved <= 6 && c.ended);
+}
+
+// Any other change between two people goes through the rings, with tomoe through the pattern that they make, and with a
+// Rinnegan through ripples.
+void kinds()
+{
+    for (int eye = 0; eye < Eyes; ++eye) {
+        const int next = (eye + 1) % Eyes;
+        EyeScreen screen(eye);
+        rest(screen);
+        screen.step(1);
+        const Change& change = screen.figure().change();
+        const Level a = designs()[eye].level, b = designs()[next].level;
+        const bool ripples = a == Level::Rinnegan || b == Level::Rinnegan;
+        const bool tomoe   = a == Level::Tomoe || b == Level::Tomoe;
+        assert((change.colours == Colours::Ripples) == ripples);
+        assert(screen.figure().joining() == (own_eye(next) == eye));
+        if (!ripples && !tomoe && !screen.figure().joining()) assert(change.smear == feel::AllRings);
+        if (!ripples && tomoe) assert((change.smear > 0.0f) == (a != b) && change.smear < feel::AllRings);
+    }
+    std::puts("every change is of the kind that the two eyes need");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -585,7 +710,7 @@ void shapes()
     int wrong = 0, places = 0;
     for (const Place& c : cases) {
         if (c.wrong > 0) std::printf("eye %d: %d places are wrong\n", c.eye + 1, c.wrong);
-        assert(c.outside > 100 && (c.inside > 100 || c.eye >= FirstRinnegan));
+        assert(c.outside > 100 && (c.inside > 100 || designs()[c.eye].level == Level::Rinnegan));
         wrong += c.wrong, places += c.inside + c.outside;
     }
     std::printf("%d of %d places in and around the shapes are wrong\n", wrong, places);
@@ -607,5 +732,7 @@ int main()
     stops();
     pupil();
     ways();
+    joins();
+    kinds();
     std::puts("ok");
 }

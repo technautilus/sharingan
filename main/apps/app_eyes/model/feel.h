@@ -64,8 +64,8 @@ struct Change {
     float swell = 0.0f;
     Span swollen{0.0f, 0.0f};
 
-    // The shapes of a second pattern come in from the rim in this piece, after those of the first. Backward they
-    // leave first.
+    // The shapes of a second pattern come in from the rim in this piece and join the first one, which only turns.
+    // Backward they leave.
     Span guests{0.0f, 0.0f};
     float swing = 0.0f;  // Radians that shapes turn further on their way between their place and the rim or the pupil.
 
@@ -206,22 +206,19 @@ inline constexpr Change Rings = {
         .spread   = {0.15f, 0.75f},
 };
 
-// To an Eternal Mangekyo: the person's own pattern comes out of the rings first, then the brother's turns in from
-// the rim and joins it.
+// From a Mangekyo to the Eternal one of the same person: the own pattern stays and only turns, while the brother's turns
+// in from the rim and joins it. Nothing is blurred more than it moves, and nothing draws together. The turn is changed
+// so much that the own pattern lands exactly in its place: by up to 60 degrees where it is the same after every 120.
 inline constexpr Change Eternal = {
-        .turn     = 270.0f * Degree,
-        .pace     = Pace,
-        .bounce   = Bounce,
-        .pull     = 0.07f,
-        .glow     = 0.18f,
-        .morph    = {0.20f, 0.38f},
-        .shutter  = Shutter,
-        .smear    = AllRings,
-        .rings    = {0.25f, 0.39f},
-        .dissolve = 0.24f,
-        .guests   = {0.50f, 0.97f},
-        .swing    = 100.0f * Degree,
-        .spread   = {0.72f, 0.97f},  // The middle changes when both patterns are there.
+        .turn    = 240.0f * Degree,
+        .pace    = Pace,
+        .bounce  = Bounce,
+        .glow    = 0.18f,
+        .morph   = {0.10f, 0.94f},  // Of a brother's part that was still on its way.
+        .shutter = Shutter,
+        .guests  = {0.10f, 0.94f},
+        .swing   = 100.0f * Degree,
+        .spread  = {0.66f, 0.97f},  // The middle changes when both patterns are there.
 };
 
 // To and between the Rinnegan: ripples. Little spin; the shapes go with the front.

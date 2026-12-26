@@ -8,6 +8,8 @@
 #include "../model/feel.h"
 #include <array>
 #include <cstdint>
+#include <optional>
+#include <span>
 
 namespace eyes {
 
@@ -15,8 +17,9 @@ namespace eyes {
  * @brief The black shapes of the eye, and how they turn into those of another one.
  *
  * A shape of the old eye becomes one of the new eye: its outline changes point by point while everything spins. One
- * shape can split into several, and several can melt into one. Other shapes come in from the rim or leave over it,
- * pressed flat against it, and with ripples the shapes go with the front. The kind of change says which.
+ * shape can split into several, and several can melt into one. With ripples the shapes go with the front, pressed flat
+ * against the rim. And when a second pattern joins the first one, its shapes come in over the rim or leave over it, while
+ * the others stay as they are and only turn. The kind of change says which.
  *
  * A change may begin in the middle of another one and goes on from what is on the screen, at the speed it has.
  */
@@ -38,7 +41,13 @@ public:
 
     // Turn into this eye. A direction of 1 spins clockwise, -1 the other way. A change can run backward: then it
     // undoes what it does forward. The first contours of the design are its own, the rest are guests in it.
+    // For guests to come or leave, holds() must be true for its own ones.
     void show(const EyeDesign& design, int direction, const Change& change, bool backward = false, int own = 1000);
+    // This pattern is on the screen as it is, turned as a whole by any angle. There may be more shapes.
+    bool holds(std::span<const Contour> pattern) const
+    {
+        return landing(pattern, 1, 0.0f).has_value();
+    }
     void update(float seconds);
     // Turns the whole eye by hand, after update(). The blur follows the speed, as a finger does not move evenly from
     // one frame to the next. The next change starts from the angle and the speed.
@@ -82,6 +91,20 @@ public:
     uint32_t version() const
     {
         return _version;
+    }
+    // Two patterns join, or part again.
+    bool joining() const
+    {
+        return _changing && _joins;
+    }
+    // Apart from the angle of the whole eye, this shape keeps its outline as long as pattern() is the same.
+    bool stays(int shape) const
+    {
+        return joining() ? _shapes[shape].stays : waiting();
+    }
+    uint32_t pattern() const
+    {
+        return joining() ? _shown : _version;
     }
     // The part of the way that the change has gone, 0..1.
     float way() const
@@ -135,6 +158,7 @@ private:
         bool bare;   // It comes from nothing or becomes nothing.
         float travel;  // Pixels that it slides out along its own direction until all of it is beyond the rim.
         bool guest;  // It belongs to the second pattern of its eye.
+        bool stays;  // It is the same from the beginning of the change to its end.
         Motion motion;
     };
     // Where a shape is in its motion.
@@ -165,9 +189,13 @@ private:
     float _hand       = 0.0f;  // What the finger has turned the eye since then.
     float _hand_speed = 0.0f;
     uint32_t _version = 0;
+    uint32_t _shown   = 0;  // The version at the beginning of the change.
+    bool _joins       = false;
     Change _change{};
 
     Now now(int shape) const;
+    // The turn, as near as possible to the one that is given, after which the pattern lies in its place.
+    std::optional<float> landing(std::span<const Contour> pattern, int direction, float turn) const;
     void follow();
     void freeze();
     static void align(Pose& from, const Pose& to);
