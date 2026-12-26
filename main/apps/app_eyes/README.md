@@ -10,6 +10,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | --- | --- |
 | `model/` | What the eye is and does, without a pixel and without the hardware. |
 | `effects/` | What shows the power of the eye: one file for each effect. |
+| `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and `choice.h` names the one that is built. |
 | `view/` | The drawing. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
@@ -21,7 +22,7 @@ In `model/`:
 | `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py). |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
-| `feel.h` | Every number that can be felt: times, paces, how far a lid opens, how one eye turns into the next. |
+| `feel.h` | Every number that can be felt: times, paces, how often the eye blinks, how one eye turns into the next. |
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
@@ -39,6 +40,17 @@ In `view/`:
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
 
 A picture is made in four steps. `EyeScreen::update()` moves everything on by the time of one refresh and asks the life for its pose. `prepare()` runs once on each core and makes the colours and the outlines. `finish()` ends that. Then `draw()` fills the 30 strips of 16 rows from the top, each strip half on one core and half on the other, and the app sends every strip just behind the line that the panel is reading.
+
+## What you can add
+
+Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.
+
+| What | Your file | How it gets into the build |
+| --- | --- | --- |
+| An effect of the power | `effects/<name>.h` | One line in `effects/effects.h`. All effects are built, and the eye picks among them. |
+| A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
+
+The patterns of the eyes, the way one eye turns into the next, and the character of the eye (how often it blinks, glances or uses its power) are not files of their own yet. The patterns are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py); the other two are numbers in `model/feel.h`.
 
 ## Effects of the power
 
@@ -103,6 +115,39 @@ What every effect must keep:
 
 `Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other. Only the eyes with rings do the same every time: the rings are pushed out, and what can turn turns with that.
 
+## The shape of the eye
+
+A **style** is what the eye looks like around its pattern: the outline between its two corners, where the lids stand when it is calm, alert, bored or glaring, the shadow under the upper lid, the colour of the white, the size of the iris, how far the look goes, and the ball behind the iris. All of it is numbers in one file. `styles/uchiha.h` is the style of the watch: a long, low, slanted eye, measured from a picture of Itachi's. `styles/round.h` is an example of another one.
+
+The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
+
+### Make a style
+
+1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
+2. In `choice.h`, write `#define EYES_STYLE <name>`. The watch, the previews and the tests all read this one line.
+3. Look at it:
+
+   ```bash
+   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+   build/eyes_preview/gaze_preview poses out.rgb "三勾玉"       # 22 poses of the lids and the look
+   magick -size 466x466 -depth 8 rgb:out.rgb pose-%02d.png
+   build/eyes_preview/gaze_preview film out.rgb "三勾玉" 20     # 20 seconds of its life, at half size
+   magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif
+   ```
+
+4. Run `build/eyes_preview/eye_style_test_eyes`. It tests what a style must keep.
+5. Build the firmware as always. It has your style.
+
+A style must keep three things, because the drawing relies on them:
+
+- Both corners lie on the round screen.
+- Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
+- The white is one colour of the panel: red and blue in steps of 8, green in steps of 4.
+
+The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
+
+`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` without a change to `choice.h`: so the example always compiles, and you can compare. Your own style can be tried the same way, with `-DEYES_STYLE=<name>` for the compiler.
+
 ## What is whose
 
 If you work on one effect, these files are yours:
@@ -111,9 +156,12 @@ If you work on one effect, these files are yours:
 - `tests/effects/<name>_test.cpp`
 - your two lines in `effects/effects.h`
 
+If you make a style, `styles/<name>.h` is yours. The line in `choice.h` says what the watch looks like for everybody: a pull request that adds a style should leave it as it is.
+
 These are the foundation. Many things depend on them, and the look of the eye is tuned in them, so please open an issue before you change them:
 
-- `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, with the shape of the lids and the way one kind of eye differs from another.
+- `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, and the way one kind of eye differs from another.
+- `styles/uchiha.h` and `styles/outline.h`: the look of the watch as it is.
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
 

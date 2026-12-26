@@ -15,8 +15,9 @@ find_package(ZLIB REQUIRED)  # Part of macOS.
 
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
-# The eye as it is, and eyes_still with feel::Alive off: then the iris fills the screen.
-foreach(library eyes eyes_still)
+# The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; and eyes_round with the example
+# of another shape of the eye, app_eyes/styles/round.h.
+foreach(library eyes eyes_still eyes_round)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/iris.cpp"
                 "${eyes}/view/lids.cpp")
@@ -32,6 +33,7 @@ foreach(library eyes eyes_still)
     target_include_directories(${library} PUBLIC "${repo}/main")
 endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
+target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 
 add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
 target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
@@ -41,6 +43,8 @@ target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
 # Pictures and films of the gaze: see gaze_preview.cpp.
 add_executable(gaze_preview gaze_preview.cpp)
 target_link_libraries(gaze_preview PRIVATE eyes)
+add_executable(gaze_preview_round gaze_preview.cpp)
+target_link_libraries(gaze_preview_round PRIVATE eyes_round)
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
@@ -51,6 +55,12 @@ foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test)
     add_executable(${test}_still "${repo}/tests/${test}.cpp")
     target_link_libraries(${test}_still PRIVATE eyes_still)
     add_test(NAME ${test}_still COMMAND ${test}_still)
+endforeach()
+# What every shape of the eye must keep: for the one that is chosen, and for the example.
+foreach(style eyes eyes_round)
+    add_executable(eye_style_test_${style} "${repo}/tests/eye_style_test.cpp")
+    target_link_libraries(eye_style_test_${style} PRIVATE ${style})
+    add_test(NAME eye_style_test_${style} COMMAND eye_style_test_${style})
 endforeach()
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
 target_link_libraries(eye_life_test PRIVATE eyes)

@@ -12,59 +12,6 @@
 namespace eyes {
 
 /**
- * @brief One lid as one arc, drawn in one stroke from the inner corner of the eye to the outer one: a piece of a conic.
- * It leaves each corner in the direction of one point, which pulls it and which it never reaches. The harder that
- * point pulls, the more of the turning is done near it: with 1 the arc is a piece of a parabola, with less it is
- * flatter and more even, with more it has a shoulder. An arc bends one way only, so it can have no corner and no wave.
- * Lengths are in radii of the iris, from the place where the iris rests. Down is positive.
- */
-struct Arc {
-    float x, y;  // The point that pulls it,
-    float pull;  // and how hard.
-
-    // On the way to another arc. It is an arc again.
-    constexpr Arc to(const Arc& other, float part) const
-    {
-        const auto mix = [part](float a, float b) { return a + (b - a) * part; };
-        return {mix(x, other.x), mix(y, other.y), mix(pull, other.pull)};
-    }
-    // Lower by so much where it is furthest from the line between the corners.
-    constexpr Arc lower(float by) const
-    {
-        return {x, y + by * (1.0f + pull) / pull, pull};
-    }
-};
-
-/**
- * @brief The outline of the eye: two corners that stay, and the arcs of the two lids between them. The inner corner
- * is at the left, and lower than the outer one. The corners are points because two arcs meet there.
- *
- * The lids as they rest are measured from a picture of Itachi's calm eye. It is half exposed: a long, low, slanted
- * slit. The upper lid is one long taut arc that rises from the inner corner and runs out level; it hides the upper
- * third of the iris. The lower lid is a flatter arc that cuts a little off the bottom of the iris and comes up to the
- * outer corner. White is seen only at the sides of the iris. The heights are those of the picture. The eye there is
- * 2.7 times as long as the iris is wide; here it is 2.3 times, as in the manga, so that both pointed corners lie on
- * the round screen with the iris at 42 % of it.
- *
- * Wide open the upper lid is a round arch and both stand clear of the iris, with white all around it: the stare. In
- * the glare the upper lid is nearly straight, slanted, just above the pupil. Shut, they meet where the lower lid is.
- */
-struct Outline {
-    float inner_x, inner_y;
-    float outer_x, outer_y;
-    Arc wide_upper, wide_lower;
-    Arc rest_upper, rest_lower;
-    Arc glare_upper, glare_lower;
-    Arc shut;
-};
-
-inline constexpr Outline UchihaEye = {-2.28f, 0.45f, 2.27f, -0.47f,
-                                      {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},
-                                      {-1.576f, -0.615f, 0.70f}, {1.03f, 1.09f, 2.00f},
-                                      {-0.40f, -0.33f, 0.70f}, {1.03f, 0.82f, 2.00f},
-                                      {1.03f, 0.91f, 2.00f}};
-
-/**
  * @brief The lids. They are black in the black night and are never drawn: they only take light away where they stand
  * before it. So their edge is seen as a cut in the light of the eye, and nowhere else: a clean one, a pixel wide.
  *

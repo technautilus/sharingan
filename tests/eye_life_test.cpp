@@ -625,7 +625,7 @@ void lids()
     std::printf("at rest the lids stand at %.2f and %.2f radii from the middle of the iris\n", top, bottom);
     assert(top > -0.45f && top < -0.33f && bottom > 0.70f && bottom < 0.82f && !lids.wide());
     // Both corners are on the round screen, a few pixels from its edge, and the outer one is the higher.
-    const Outline& o = UchihaEye;
+    const Outline& o = feel::Shape;
     for (const auto& [x, y] : {std::pair{o.inner_x, o.inner_y}, std::pair{o.outer_x, o.outer_y}}) {
         const float from_edge = Middle - std::hypot(x, y) * IrisRadius;
         assert(from_edge > 3.0f && from_edge < 12.0f);
@@ -656,9 +656,9 @@ void lids()
     std::printf("the shadow of the upper lid leaves %.0f %% of the light\n", 100.0f * brightness(shaded) / brightness(0xFFFF));
     assert(brightness(shaded) > 0.65f * brightness(0xFFFF) && brightness(shaded) < 0.85f * brightness(0xFFFF));
     float deepest = 0.0f;  // Of the shadow at rest, in pixels, and how deep it is near the corners.
-    for (float u = UchihaEye.inner_x; u < UchihaEye.outer_x; u += 0.05f) deepest = std::max(deepest, (at(u).shade - at(u).upper) / 64.0f);
-    const float inner = (at(UchihaEye.inner_x + 0.15f).shade - at(UchihaEye.inner_x + 0.15f).upper) / 64.0f;
-    const float outer = (at(UchihaEye.outer_x - 0.15f).shade - at(UchihaEye.outer_x - 0.15f).upper) / 64.0f;
+    for (float u = feel::Shape.inner_x; u < feel::Shape.outer_x; u += 0.05f) deepest = std::max(deepest, (at(u).shade - at(u).upper) / 64.0f);
+    const float inner = (at(feel::Shape.inner_x + 0.15f).shade - at(feel::Shape.inner_x + 0.15f).upper) / 64.0f;
+    const float outer = (at(feel::Shape.outer_x - 0.15f).shade - at(feel::Shape.outer_x - 0.15f).upper) / 64.0f;
     std::printf("the shadow is %.1f pixels deep at most, and %.1f and %.1f near the corners\n", deepest, inner, outer);
     assert(deepest > 0.12f * IrisRadius && deepest < 0.3f * IrisRadius && inner < 0.5f * deepest && outer < 0.5f * deepest);
 
@@ -696,17 +696,17 @@ void lids()
                     }
                     // The opening gets narrower towards both corners and ends there: never a straight shutter.
                     const auto height = [&](float u) { return (at(u).lower - at(u).upper) / 64.0f; };
-                    assert(height(UchihaEye.inner_x - 0.03f) <= 0.0f && height(UchihaEye.outer_x + 0.03f) <= 0.0f);
-                    if (upper < 0.9f) assert(height(UchihaEye.inner_x + 0.3f) < height(-0.9f) + 1.0f);
-                    if (upper < 0.9f) assert(height(UchihaEye.outer_x - 0.3f) < height(0.7f) + 1.0f);
+                    assert(height(feel::Shape.inner_x - 0.03f) <= 0.0f && height(feel::Shape.outer_x + 0.03f) <= 0.0f);
+                    if (upper < 0.9f) assert(height(feel::Shape.inner_x + 0.3f) < height(-0.9f) + 1.0f);
+                    if (upper < 0.9f) assert(height(feel::Shape.outer_x - 0.3f) < height(0.7f) + 1.0f);
                     // Each lid is one arc from corner to corner: it bends one way only. No wave, and no corner: it
                     // turns nowhere more tightly than a circle of a good part of the iris would.
                     for (const bool upper_lid : {true, false}) {
                         int way = 0;
                         const auto row = [&](int x) { return (upper_lid ? lids.at(x).upper : lids.at(x).lower) / 64.0f; };
                         constexpr int Span = 12;
-                        const int from = int(Middle + UchihaEye.inner_x * IrisRadius) + Span + 2;
-                        const int to   = int(Middle + UchihaEye.outer_x * IrisRadius) - Span - 2;
+                        const int from = int(Middle + feel::Shape.inner_x * IrisRadius) + Span + 2;
+                        const int to   = int(Middle + feel::Shape.outer_x * IrisRadius) - Span - 2;
                         for (int x = from; x < to; ++x) {
                             const float before = row(x) - row(x - Span), after = row(x + Span) - row(x);
                             const float turned = std::atan2(after, float(Span)) - std::atan2(before, float(Span));
