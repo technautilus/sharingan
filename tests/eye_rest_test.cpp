@@ -73,7 +73,9 @@ int worst(int eye, int direction, float flick)
         const bool finger = flick != 0.0f && i >= 40 && i < 48;
         if (finger) angle += flick * Refresh;
         screen->touch(finger, 233 + int(180.0f * std::cos(angle)), 233 + int(180.0f * std::sin(angle)), now += 17);
-        pictures.push_back(draw());
+        const Picture picture = draw();
+        if (!screen->life().quiet()) break;  // The first blink: the eye has come to rest long ago.
+        pictures.push_back(picture);
     }
     assert(screen->speed() == 0.0f);
     int most = 0;

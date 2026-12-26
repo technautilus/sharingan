@@ -149,6 +149,11 @@ public:
     {
         return _speed == 0.0f && _behind == 0.0f && !((_down || _lifted) && _follows);
     }
+    // No finger is on the glass, nor may one come back, and nothing moves.
+    bool free() const
+    {
+        return _ready && !_down && !_lifted && still();
+    }
     // Something else goes on with the speed of the disc.
     void stop()
     {

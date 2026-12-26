@@ -6,6 +6,7 @@
 #include "eye_screen.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <numbers>
 
 namespace eyes {
@@ -111,6 +112,9 @@ void EyeScreen::update(float seconds)
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
+    _life.update(seconds, idle(), _shaken);
+    show(_life.pose());
+
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
     const Change& change = _figure->change();
@@ -132,7 +136,15 @@ void EyeScreen::update(float seconds)
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _glow) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
+    _iris->set(spread, _light * (1.0f + _glow) * (1.0f + feel::GlareLight * _life.pose().glare) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
+}
+
+// All that makes a picture of the look: where the iris is and how it is pressed together, and the lids before it.
+void EyeScreen::show(const Life::Pose& pose)
+{
+    _raster.look(pose.look.x, pose.look.y);
+    _lidded = !_life.quiet();
+    if (_lidded) _lids->set(pose.closed, pose.glare, pose.look.y, _raster.irisFrom(), _raster.irisTo());
 }
 
 void EyeScreen::prepare(int half)
@@ -150,7 +162,22 @@ void EyeScreen::finish()
 
 void EyeScreen::draw(int strip, int half, uint16_t* pixels)
 {
+    if (!_lidded) {
+        _raster.draw(strip, half, *_iris, pixels);
+        return;
+    }
+    const int left  = border(strip);
+    const int width = ScreenSize - 2 * left;
+    const int top   = strip * EyeRaster::StripRows + half * EyeRaster::HalfRows;
+    const int rows  = std::min(EyeRaster::HalfRows, ScreenSize - top);
+    if (rows <= 0) return;
+    uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
+    if (_lids->covers(top, rows)) {
+        std::memset(first, 0, sizeof(uint16_t) * rows * width);
+        return;
+    }
     _raster.draw(strip, half, *_iris, pixels);
+    _lids->draw(top, rows, left, width, first);
 }
 
 void EyeScreen::drawName(int strip, int half, uint16_t* pixels) const

@@ -63,6 +63,7 @@ void AppEyes::onOpen()
     _leaving          = false;
     _input            = {};
     _panel            = {};
+    _shaking          = {};
 
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("on open");
@@ -156,6 +157,7 @@ void AppEyes::onRunning()
     }
 #endif
     if (was_off) _screen->ignoreTouch();
+    if (feel::Alive) shake(now, input.pressed || touch.num > 0);
     _eye = _screen->current();
 
     // Talk's rules, but the picture itself is what the owner looks at: no dimming before a minute on battery either.
@@ -190,6 +192,18 @@ void AppEyes::onRunning()
     profile.end(_eye);
 #endif
     if (_leaving && (_screen->closed() || now - _leave_time >= LeaveMs)) close();
+}
+
+// Whoever shakes the watch wants to see the eye: that counts as use.
+void AppEyes::shake(uint32_t now, bool touched)
+{
+    const auto moved = GetHAL().getImuData();
+    GetHAL().updateImuData();  // For the next picture. It is read between two looks at the touch panel.
+    _shaking.update((now - _now) * 0.001f,
+                    {{moved.accelX, moved.accelY, moved.accelZ}, {moved.gyroX, moved.gyroY, moved.gyroZ}},
+                    touched || !_screen->still());
+    if (_shaking.shaken()) _last_active = now;
+    _screen->shake(_shaking.strength());
 }
 
 // Waits until it is time for the next picture.

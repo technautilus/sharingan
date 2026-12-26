@@ -6,6 +6,7 @@
 #pragma once
 #include "model/eye_input.h"
 #include "model/rhythm.h"
+#include "model/shaking.h"
 #include "partner.h"
 #include "view/eye_screen.h"
 #include <apps/app_talk/view/stage/panel_brightness.h>
@@ -16,7 +17,7 @@
 
 /**
  * @brief Sharingan and Rinnegan: the round screen is the eye. The side keys go through them, a tap shows the
- * name, and a slide turns the eye like a wheel.
+ * name, and a slide turns the eye like a wheel. Left alone it blinks and glances, and shaking the watch makes it fight.
  *
  * A picture is drawn and sent in strips behind the line that the panel is reading, so that all of it is first seen in
  * the same refresh. The movement goes on by whole refreshes: one for each picture. Only the fast part of a change
@@ -41,6 +42,7 @@ private:
     std::unique_ptr<eyes::EyeScreen> _screen;
     std::unique_ptr<eyes::Partner> _partner;
     eyes::EyeInput _input;
+    eyes::Shaking _shaking;
     talk::PanelBrightness _panel;
     int _eye              = 0;  // Stays while the watch is on.
     bool _leaving         = false;
@@ -60,6 +62,7 @@ private:
     uint32_t _charging_asked = 0;  // When the last one came.
 
     void keepRhythm();
+    void shake(uint32_t now, bool touched);
     void draw();
     void setBrightness(int brightness);
 };

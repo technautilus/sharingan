@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../model/life.h"
 #include "../model/turntable.h"
 #include "eye_figure.h"
 #include "eye_label.h"
 #include "eye_raster.h"
 #include "fast_memory.h"
 #include "iris.h"
+#include "lids.h"
 #include <cstdint>
 
 namespace eyes {
@@ -34,6 +36,11 @@ public:
     {
         _wheel.ignore();
     }
+    // How hard the watch is shaken now, 0..1: the eye fights, if nobody uses it.
+    void shake(float how_hard)
+    {
+        _shaken = how_hard;
+    }
     void leave();
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
@@ -57,6 +64,20 @@ public:
         return _raster.copies() > 1 && _label.presence() > 0.0f ? 2600 : 0;
     }
 
+    // Nothing turns or changes, and no finger is there.
+    bool still() const
+    {
+        return _figure->resting() && _wheel.free();
+    }
+    // The name is not shown either: then the eye has its own life.
+    bool idle() const
+    {
+        return still() && !_leaving && _light >= 1.0f && _label.presence() == 0.0f;
+    }
+    const Life& life() const
+    {
+        return _life;
+    }
     int current() const
     {
         return _index;
@@ -115,10 +136,15 @@ private:
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
     float _glow   = 0.0f;  // and by which the iris lights up.
     float _breath = 0.0f;  // 0..1, once around for each breath.
+    float _shaken = 0.0f;
+    Life _life;
+    bool _lidded = false;  // The lids stand before the iris.
+    const Fast<Lids> _lids = make_fast<Lids>();
 
     std::array<PartTimes, Halves> _times{};
 
     void show(int direction);
+    void show(const Life::Pose& pose);
 };
 
 }  // namespace eyes

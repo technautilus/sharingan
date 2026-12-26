@@ -284,6 +284,25 @@ int main(int argc, char** argv)
         preview::write_sheets(out, "flick", shots, 10, 4);
     }
 
+    // The eye alone: the first blink, and then a fight and its end.
+    {
+        Player alone(5);
+        std::vector<preview::Shot> shots;
+        const auto shoot = [&](const char* what, bool first) {
+            alone.touch(false);
+            const auto& picture = alone.run(1);
+            shots.push_back(preview::make_shot(picture, 200, what, "", first));
+        };
+        while (alone.screen().life().quiet()) alone.touch(false), alone.run(1);
+        for (int i = 0; i < 24; ++i) shoot("blink", i == 0);
+        for (int i = 0; i < 40; ++i) alone.touch(false), alone.run(1);
+        alone.screen().shake(0.9f);
+        for (int i = 0; i < 48; ++i) shoot("shaken", i == 0);
+        alone.screen().shake(0.0f);
+        for (int i = 0; i < 48; ++i) shoot("over", i == 0), alone.touch(false), alone.run(1);
+        preview::write_sheets(out, "alone", shots, 10, 6);
+    }
+
     // Presses in the middle of a change end at the right eye.
     Player quick(0);
     for (int i = 0; i < 40; ++i) {

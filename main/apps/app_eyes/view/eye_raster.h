@@ -37,6 +37,19 @@ public:
 
     EyeRaster();
 
+    // Before a frame: where the eye looks, in radii of the iris from the middle. The iris is there, and narrower in
+    // that direction, as on a ball that turns. In a fast spin it is always in the middle.
+    void look(float x, float y);
+    // The columns in which the iris is seen then.
+    int irisFrom() const
+    {
+        return Radius + _gaze.x - IrisWidth;
+    }
+    int irisTo() const
+    {
+        return Radius + _gaze.x + IrisWidth;
+    }
+
     // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred.
     void begin(const EyeFigure& figure, float scale, float arc);
     // Then this for both halves, which may run at the same time. Each needs its half of the iris of this frame.
@@ -69,6 +82,23 @@ public:
     }
 
 private:
+    static constexpr int IrisWidth = int(Radius * feel::Size) + 1;  // To each side of its middle.
+    // Where the iris is. All of it is 0 while the eye looks at you.
+    struct Gaze {
+        int x = 0, y = 0;  // Pixels from the middle of the screen.
+        // From a pixel to the place in the whole round iris: the squared distance from its middle is
+        // (Whole + xx) dx dx + 2 xy dx dy + (Whole + yy) dy dy, in parts of Whole.
+        static constexpr int Whole = 4096;
+        int xx = 0, xy = 0, yy = 0;
+        float nx = 0.0f, ny = 0.0f;  // The direction of the look,
+        float less = 0.0f;           // and how much narrower the iris is in it.
+        bool operator==(const Gaze&) const = default;
+        bool away() const
+        {
+            return x != 0 || y != 0;
+        }
+    };
+
     static constexpr int Bands     = Strips * Halves;
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;
@@ -136,6 +166,7 @@ private:
     std::array<uint8_t, Rings> _filled{};  // Kept rings with something in them.
     std::array<PartTimes, Halves> _times{};
     Range _busy{};
+    Gaze _gaze, _next_gaze;
     int _count        = 0;  // Shapes of the figure.
     int _copies       = 1;
     bool _turning     = false;
@@ -162,6 +193,8 @@ private:
     void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which);
     bool sort(int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
+    void fillAway(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
+    void turnAway(EyeFigure::Point* points) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     template <bool Even>
     void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);

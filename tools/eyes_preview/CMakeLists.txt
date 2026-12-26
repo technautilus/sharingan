@@ -19,7 +19,7 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 foreach(library eyes eyes_still)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_label.cpp" "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp"
-                "${eyes}/view/iris.cpp")
+                "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra)
     if(SANITIZE)
@@ -48,3 +48,6 @@ foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test)
     target_link_libraries(${test}_still PRIVATE eyes_still)
     add_test(NAME ${test}_still COMMAND ${test}_still)
 endforeach()
+add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
+target_link_libraries(eye_life_test PRIVATE eyes)
+add_test(NAME eye_life_test COMMAND eye_life_test)
