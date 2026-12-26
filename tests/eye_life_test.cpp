@@ -417,8 +417,8 @@ void settle(Life& life, Cast& result)
 void power()
 {
     // The four kinds of eye, asked at many moments of their life: while only the pattern is there, in a blink, in a
-    // glance. No two times are the same. Mostly the lids open, anything from a little to all the way that the kind of
-    // eye opens them; or they hardly move; or they narrow instead. The kinds stay apart all the same: the stronger
+    // glance. No two times are the same. Mostly the lids hardly move, or they narrow; now and then they open, anything
+    // from a little to all the way that the kind of eye opens them. The kinds stay apart all the same: the stronger
     // the eye, the less its lids open at most and on the average, the less they narrow, and the more slowly its
     // pattern turns, every time. Only the weaker ones are ever tired afterwards.
     struct Kind {
@@ -478,10 +478,11 @@ void power()
         if (level != int(Level::Rinnegan)) assert(kind.shows[1] > 20 && kind.shows[2] > 20 && kind.shows[3] > 5);
         else assert(kind.shows[1] == kind.count);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
-        // From hardly anything to all that the kind opens them, and not always open.
-        assert(kind.open[0] < 0.01f && kind.open[1] > 0.95f * most && kind.open[1] <= most + 0.005f);
-        assert(kind.still > kind.count * 15 / 100 && kind.narrowed > kind.count * 12 / 100);
-        assert(kind.still + kind.narrowed > kind.count * 35 / 100 && kind.still + kind.narrowed < kind.count * 55 / 100);
+        // From hardly anything to all that the kind opens them, and open only now and then.
+        const int opened = kind.count - kind.still - kind.narrowed;
+        assert(kind.open[0] < 0.01f && kind.open[1] > 0.85f * most && kind.open[1] <= most + 0.005f);
+        assert(kind.still > kind.count * 30 / 100 && kind.narrowed > kind.count * 22 / 100);
+        assert(opened > kind.count * 10 / 100 && opened < kind.count * 30 / 100);
         assert(kind.narrow[1] <= feel::NarrowStrong + (feel::NarrowWeak - feel::NarrowStrong) * most + 1e-3f);
         if (level > 0) {
             const Kind& weaker = kinds[level - 1];
@@ -490,7 +491,7 @@ void power()
             assert(kind.fastest[1] < weaker.fastest[0] && kind.lasted[0] > weaker.lasted[1]);
         }
     }
-    assert(kinds[0].open[1] > 0.97f && kinds[3].open[1] < 0.17f);
+    assert(kinds[0].open[1] > 0.85f && kinds[3].open[1] < 0.17f);
     assert(kinds[0].tired > 30 && kinds[0].tired < kinds[0].count && kinds[1].tired > 30 && kinds[2].tired == 0 && kinds[3].tired == 0);
     assert(kinds[0].blinks[2] > 3 && kinds[2].blinks[0] > 10);
     // Nothing but rings: no turn, and nothing is seen twice.

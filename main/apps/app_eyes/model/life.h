@@ -643,8 +643,8 @@ private:
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;
-        // How it looks at you for it: mostly its lids open, a little or all the way that its kind opens them. Or they
-        // hardly move, or they narrow instead: the more, the more the power costs the eye.
+        // How it looks at you for it: mostly its lids hardly move, or they narrow, the more, the more the power costs
+        // the eye. Only now and then they open, a little or all the way that its kind opens them.
         const uint32_t face = next() % 100;
         const bool opens = face < feel::OpenOf, still = !opens && face < feel::OpenOf + feel::StillOf;
         _open   = opens ? between(feel::OpenLeast, 1.0f) : still ? between(0.0f, feel::StillMost) : 0.0f;
