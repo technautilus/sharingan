@@ -21,7 +21,7 @@ In `model/`:
 
 | File | What it is |
 | --- | --- |
-| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py). |
+| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
 | `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
@@ -71,9 +71,9 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | A change from one eye to another | `changes/<name>.h` | One line in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
-| A pattern, which is one more eye | Its drawing and one entry in `EYES`, in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) | The tool writes `model/eye_designs.cpp`. All eyes are built, in the order of the table. |
+| A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | One line in [`tools/eyes/order.py`](../../../tools/eyes/order.py). A tool writes `model/eye_designs.cpp` from them. All eyes of the list are built, in its order. |
 
-The first four are code of this app. A pattern is not: see [The patterns of the eyes](#the-patterns-of-the-eyes).
+The first four are code of this app. A pattern is a drawing, which a tool turns into code: see [The patterns of the eyes](#the-patterns-of-the-eyes).
 
 ## Effects of the power
 
@@ -129,7 +129,7 @@ If your effect needs something new in the picture, such as a new light or someth
    magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif    # with ImageMagick
    ```
 
-   The eyes are named as in `tools/eyes/bake_eyes.py`. `out.rgb.txt` holds one line for each picture with the pose.
+   The eyes are named as in the files of `tools/eyes/patterns/`. `out.rgb.txt` holds one line for each picture with the pose.
 5. Run the tests: see below.
 
 What every effect must keep:
@@ -189,9 +189,11 @@ What every change must keep:
 
 A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`model/eye_design.h`), and all 27 stand in one table, `model/eye_designs.cpp`.
 
-Nobody writes that table. [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes it from drawings: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not a file of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
+Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patterns/`](../../../tools/eyes/patterns), and [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes the table from them: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not code of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
 
-The place of a new eye is therefore one entry in the table `EYES` of the tool: its name, its level, its shapes, its colours, its rings and its pupil. The order of the table is the order of the eyes on the watch, and eyes that belong together are neighbours.
+[`tools/eyes/order.py`](../../../tools/eyes/order.py) names the eyes of the watch in their order, one line each. Eyes that belong together are neighbours there. A file of `patterns/` that it does not name is not on the watch: `example.py`, the smallest eye, is one.
+
+The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing or the order has changed: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
 The app takes a new eye as it comes, by what it is and not by its number:
 
@@ -201,16 +203,38 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
-1. Add its shapes and its entry to `EYES` in `tools/eyes/bake_eyes.py`, and run the tool: `python tools/eyes/bake_eyes.py` (it needs numpy and shapely). It writes `model/eye_designs.cpp`; commit both.
-2. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
-3. Look at it, and at the changes to and from it:
+1. Copy `tools/eyes/patterns/example.py` to a file with the name of your eye, and draw it there. This is all of the example:
+
+   ```python
+   """The smallest eye: one blade, three times around a pupil. It is not on the watch, as order.py does not name it."""
+
+   from drawing import RED, Eye, path
+
+   BLADE = path("M 150,22 L 176,104 L 124,104 z")  # As the `d` of a path in an SVG file that is 300 wide.
+
+   EYE = Eye(
+       name="example",
+       level="Mangekyo",
+       shapes=[(BLADE, 3)],
+       colours=RED,
+       pupil=26,
+   )
+   ```
+
+   A drawing is 300 units wide, and the middle of the eye is at (150, 150). A shape is given once, with the number of times the watch repeats it around the middle. [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with: `path()` for a path of an SVG file, `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. They give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
+2. Add the name of your file to `ORDER` in `tools/eyes/order.py`, beside the eyes it belongs to.
+3. Run the tool: `python tools/eyes/bake_eyes.py` (it needs numpy and shapely). It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`. Commit that file with your two.
+4. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
+5. Look at it, and at the changes to and from it. Its number is its place in `ORDER`:
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/eyes_preview out 28     # eye-28.png, kind-27-28.png, kind-28-01.png and their ways back
+   build/eyes_preview/eyes_preview out 8      # eye-08.png, kind-07-08.png, kind-08-09.png and their ways back
    ```
 
-4. Run the tests. They go over all the eyes of the table; `tests/eye_screen_test.cpp` knows how many there are, and some tests name the eyes that they need.
+6. Run the tests. They go over all the eyes of the table and over every two neighbours, so a new eye is tested with the two beside it. `Eyes` in `tests/eye_screen_test.cpp` and in `profile.h` is their number; some tests name the eyes that they need.
+
+When somebody else's eye was merged before yours, git may show a conflict in `model/eye_designs.cpp`. Do not solve it by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
 
 ## The shape of the eye
 

@@ -6,9 +6,10 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-from bake_eyes import EYES
+from bake_eyes import eyes
 
 pictures, font_file, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+EYES = eyes()
 SIDE, WIDE, HIGH, COLUMNS = 250, 330, 340, 7
 
 
@@ -27,6 +28,6 @@ for index, eye in enumerate(EYES):
     mask = Image.new("L", (SIDE * 4, SIDE * 4))
     ImageDraw.Draw(mask).ellipse([0, 0, SIDE * 4 - 1, SIDE * 4 - 1], fill=255)
     sheet.paste(picture.resize((SIDE, SIDE), Image.Resampling.LANCZOS), (x - SIDE // 2, y), mask.resize((SIDE, SIDE)))
-    pen.text((x, y + SIDE + 24), f"{index + 1}  {eye[0]}", font=font(23, 700), fill=(255, 246, 238), anchor="mm")
-    pen.text((x, y + SIDE + 54), eye[1], font=font(16, 400), fill=(200, 184, 178), anchor="mm")
+    pen.text((x, y + SIDE + 24), f"{index + 1}  {eye.name}", font=font(23, 700), fill=(255, 246, 238), anchor="mm")
+    pen.text((x, y + SIDE + 54), eye.about, font=font(16, 400), fill=(200, 184, 178), anchor="mm")
 sheet.save(out)
