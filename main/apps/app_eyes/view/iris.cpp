@@ -62,9 +62,22 @@ Rgb heated(const Rgb& colour, int part)
                uint8_t(colour.b + ((most - colour.b) * part >> 8))};
 }
 
-// How much light the rings of an eye leave at a distance, and its pupil. Onward, the rings go on beyond the last one,
-// as far from each other as they are on the average.
-float ringed(const EyeDesign& design, float d, bool onward)
+// The rings of an eye go on beyond the last one, as far from each other as they are on the average. The tables ask
+// for every step of theirs, and the watch is slow at dividing: so the distance is found once, with its inverse.
+struct Onward {
+    float gap = 0.0f, each = 0.0f;
+
+    explicit Onward(const EyeDesign& design)
+    {
+        if (design.rings.size() < 2) return;
+        gap  = (design.rings.back().radius - design.rings.front().radius) / float(design.rings.size() - 1);
+        each = 1.0f / gap;
+    }
+};
+
+// How much light the rings of an eye leave at a distance, and its pupil. With those that go on beyond the last one,
+// if they are given.
+float ringed(const EyeDesign& design, float d, const Onward* onward = nullptr)
 {
     float part = 1.0f;
     const auto ring = [&](float radius, const Ring& like) {
@@ -72,11 +85,11 @@ float ringed(const EyeDesign& design, float d, bool onward)
         part *= 1.0f - cover * like.strength;
     };
     for (const Ring& one : design.rings) ring(one.radius, one);
-    if (onward && design.rings.size() >= 2) {
+    if (onward && onward->gap > 0.0f) {
+        // The nearest of them: no other one reaches this far.
         const Ring& last = design.rings.back();
-        const float gap  = (last.radius - design.rings.front().radius) / float(design.rings.size() - 1);
-        const float next = std::floor((d - last.radius) / gap + 0.5f);
-        if (next >= 1.0f) ring(last.radius + next * gap, last);
+        const int next   = int((d - last.radius) * onward->each + 0.5f);
+        if (next >= 1) ring(last.radius + float(next) * onward->gap, last);
     }
     if (design.pupil > 0.0f) part *= 1.0f - inside(d, design.pupil);
     return part;
@@ -166,7 +179,7 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
                                              : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
         // The ring that stays red has its colour here too. Where two black shapes meet in it, no line can be seen.
         light = mix(light, plain, core);
-        _to.base[s] = round(light, ringed(design, d, false));
+        _to.base[s] = round(light, ringed(design, d));
 
         if (s >= CoreSteps) continue;
         _to.core[s] = round(plain, core);
@@ -203,15 +216,16 @@ void Iris::lookBeyond()
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
     _outside   = _ringed ? design.middle : feel::White;
+    const Onward onward(design);
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
         // The white begins at the black line around the iris, with an edge of one pixel of the screen.
-        const float part = _ringed ? ringed(design, d, true) : std::min((d - Radius) * feel::Size, 1.0f);
+        const float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * feel::Size, 1.0f);
         _beyond[i]       = uint8_t(255.0f * part + 0.5f);
     }
     // The last eyes are of one colour from the middle of the iris on, with their rings.
     const Light middle{float(design.middle.r), float(design.middle.g), float(design.middle.b)};
-    for (int s = LiftStep; s < Steps; ++s) _lifted[s - LiftStep] = round(middle, ringed(design, distance(s), true));
+    for (int s = LiftStep; s < Steps; ++s) _lifted[s - LiftStep] = round(middle, ringed(design, distance(s), &onward));
 }
 
 void Iris::set(float progress, float light, float phase, bool hurry)

@@ -201,12 +201,13 @@ public:
             // The eye does not take every wish: it may be busy with itself. Then it is asked again.
             const int8_t effect = scene.effect != nullptr ? life.effects().named(scene.effect) : Effects::None;
             if (scene.effect != nullptr && !screen.cast(effect)) return;
+            // The picture before this one was one of the rest: so the first one of the scene counts too, the one in
+            // which the lids may come for the first time.
             _running    = true;
             _scene_time = now;
             _scenes     = {};
             _sums       = {};
             _heaviest   = {};
-            _before     = 0;
         }
     }
     void done(uint32_t now, uint32_t stack)
