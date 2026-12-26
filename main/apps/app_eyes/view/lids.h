@@ -58,6 +58,7 @@ public:
         return {_columns[column].up, _columns[column].down};
     }
     // Another number each time the lids have changed: what is made from them need not be made anew while it stays.
+    // A new pose that leaves every edge where it stands, to the step of a pixel, does not change them.
     uint32_t made() const
     {
         return _made;
@@ -134,6 +135,12 @@ private:
     struct Band {
         int16_t left_from, left_to, right_from, right_to;
     };
+    // What the arcs said where they were asked, in steps from the top of the screen: all else is made from this.
+    struct Asked {
+        int16_t upper, lower, shade;
+        bool operator==(const Asked&) const = default;
+    };
+    std::array<Asked, (ScreenSize + Piece - 1) / Piece + 1> _asked{};
     std::array<Column, ScreenSize> _columns;
     std::array<int16_t, ScreenSize> _row_from, _row_to;
     std::array<Band, ScreenSize / BandRows + 1> _bands;

@@ -17,6 +17,7 @@ namespace eyes {
 struct PartTimes {
     // Before the strips.
     uint32_t figure   = 0;  // The movement.
+    uint32_t pose     = 0;  // The lids, the ball and the halo for the pose of this picture: one core does it alone.
     uint32_t iris     = 0;  // The tables of colours.
     uint32_t table    = 0;  // The outlines into the table of the fast spin,
     uint32_t blur     = 0;  // and the blur of its rings.
@@ -33,7 +34,7 @@ struct PartTimes {
 
     PartTimes& operator+=(const PartTimes& other)
     {
-        figure += other.figure, iris += other.iris, table += other.table, blur += other.blur;
+        figure += other.figure, pose += other.pose, iris += other.iris, table += other.table, blur += other.blur;
         outlines += other.outlines, sort += other.sort;
         fill += other.fill, lookup += other.lookup, dim += other.dim, edges += other.edges, lay += other.lay;
         lids += other.lids, halo += other.halo;

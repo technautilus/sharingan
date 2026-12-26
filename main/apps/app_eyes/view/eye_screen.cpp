@@ -141,6 +141,7 @@ void EyeScreen::update(float seconds)
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
     _iris->set(spread, _light * (1.0f + _flare) * glareLight(pose), _breath, hurry);
+    clock.to(_times[0].pose);
 }
 
 void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo)

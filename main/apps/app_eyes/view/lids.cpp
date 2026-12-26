@@ -71,10 +71,10 @@ void Lids::set(const Pose& pose, int from, int to)
     from = std::clamp(from, 0, ScreenSize);
     to   = std::clamp(to, from, ScreenSize);
     if (pose == _pose && from == _from && to == _to) return;
-    _pose = pose;
-    _from = from;
-    _to   = to;
-    ++_made;
+    bool stand = from == _from && to == _to;  // The lids may come out where they stand, with another pose.
+    _pose      = pose;
+    _from      = from;
+    _to        = to;
 
     const Outline& o  = feel::Shape;
     const float glare = std::clamp(pose.glare, 0.0f, 1.0f);
@@ -106,24 +106,31 @@ void Lids::set(const Pose& pose, int from, int to)
     const int over = int(Over * up.closed * low.closed);
 
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
-    struct Three {
-        int upper, lower, shade;
-    };
     const auto edges = [&](int x) {
         const float u   = (x - Radius) * (1.0f / IrisRadius);
         const int upper = upper_line.at(u) + over;
         // The shadow is never above the lid that throws it, not by a part of a pixel near a corner.
-        return Three{upper, lower_line.at(u) - over, std::max(shade_line.at(u) + over, upper)};
+        return Asked{int16_t(upper), int16_t(lower_line.at(u) - over), int16_t(std::max(shade_line.at(u) + over, upper))};
     };
+    // All else follows from what the arcs say at these places. A lid that follows the look comes nearer to it for
+    // ever, by less than a step of a pixel in most pictures of an eye at rest: then the lids stand, and so does all
+    // that others have made from them.
+    for (int place = 0, x = _from; x < _to + Piece; ++place, x += Piece) {
+        const Asked asked = edges(x);
+        stand             = stand && asked == _asked[place];
+        _asked[place]     = asked;
+    }
+    if (stand) return;
+    ++_made;
     // How much of a pixel is lit changes across the edge, and so more slowly along a column where the edge is steep.
     const auto across = [](int rise) {
         const float slope = rise * (1.0f / (Piece * Sub));
         return uint8_t(Sub * inverse_root(1.0f + slope * slope));
     };
     // First each column for itself: its edges, and the rows in which a pixel of it has light.
-    Three here = edges(_from);
     for (int piece = _from; piece < _to; piece += Piece) {
-        const Three next = edges(piece + Piece);
+        const Asked& here = _asked[(piece - _from) / Piece];
+        const Asked& next = _asked[(piece - _from) / Piece + 1];
         const uint8_t up = across(next.upper - here.upper), down = across(next.lower - here.lower);
         for (int x = piece; x < std::min(piece + Piece, _to); ++x) {
             const int part = 2 * (x - piece) + 1;  // The middle of the column, in eighths of the piece.
@@ -136,7 +143,6 @@ void Lids::set(const Pose& pose, int from, int to)
             column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
             column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
         }
-        here = next;
     }
     // Then all together. The light of a row must be one piece, as it is put from a first column to a last one: so the
     // upper end of the columns only falls and then rises along the eye, and the lower end rises and then falls. A lid

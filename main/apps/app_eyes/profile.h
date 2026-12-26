@@ -355,10 +355,10 @@ private:
             const double each = 0.001 / s.frames;  // To milliseconds for a picture.
             const PartTimes& p = s.parts;
             std::printf("PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f between=%.2f partner=%.2f; "
-                        "of both cores: figure=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f edges=%.2f lay=%.2f lids=%.2f "
-                        "halo=%.2f table=%.2f blur=%.2f lookup=%.2f dim=%.2f\n",
+                        "of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f edges=%.2f lay=%.2f "
+                        "lids=%.2f halo=%.2f table=%.2f blur=%.2f lookup=%.2f dim=%.2f\n",
                         which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each, s.between * each,
-                        s.partner * each, p.figure * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each,
+                        s.partner * each, p.figure * each, p.pose * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each,
                         p.edges * each, p.lay * each, p.lids * each, p.halo * each, p.table * each, p.blur * each,
                         p.lookup * each, p.dim * each);
         }
@@ -379,10 +379,10 @@ private:
                     what, i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
                     f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, s.slot, f.between);
         const PartTimes& p = s.parts;
-        std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
+        std::printf(" figure=%lu pose=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu\n",
-                    p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay, p.lids,
-                    p.halo);
+                    p.figure, p.pose, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay,
+                    p.lids, p.halo);
     }
 
     void report()

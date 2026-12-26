@@ -117,6 +117,10 @@ FAULTS = {
     "the inner part trusts places that the outer part has taken": (IRIS, "const bool taken = _taken[half];", "const bool taken = false;"),
     "the first piece of an outer part alone may stand": (IRIS, "bool taking      = !inner;", "bool taking      = false;"),
     "rings that the night has taken still stand": (IRIS, "        _made[half][1] = {};  // The rings that were there do not stand any more.\n", ""),
+    "lids of which only the lower one moves are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && asked.upper == _asked[place].upper;"),
+    "lids that move far from the inner corner are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && (place > 8 || asked == _asked[place]);"),
+    "lids that get other columns are left as they stand": (LIDS, "bool stand = from == _from && to == _to;", "bool stand = true;"),
+    "lids that stand are made anew all the same": (LIDS, "    if (stand) return;\n", ""),
 }
 
 

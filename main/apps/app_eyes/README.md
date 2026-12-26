@@ -51,6 +51,8 @@ Nothing else draws on the panel while the app runs, but the app does not rely on
 
 The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
 
+The lids work the same way. A lid follows the look, and comes nearer to it for ever: its pose is another one in most pictures, by far less than a pixel. So `Lids::set()` asks its arcs where the edges are, in steps of a 64th of a pixel, and makes the lids anew only if one of those answers has changed. While they stand, the halo keeps what it has made from them too.
+
 ## What you can add
 
 Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.

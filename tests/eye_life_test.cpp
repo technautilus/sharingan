@@ -800,6 +800,49 @@ void lids()
     assert(off == 0 && tightest > 0.25f * IrisRadius);
 }
 
+// A pose that leaves every edge where it stands, to the step of a pixel, leaves the lids as they are, and what is made
+// from them. With any pose they are the lids that a new pair has with it.
+void standing()
+{
+    const Picture all = light(Middle);
+    Dice dice(11);
+    Lids kept;
+    Lids::Pose pose{feel::UpperRest, feel::LowerRest};
+    int from = 0, to = ScreenSize;
+    int stood = 0, moved = 0, drawn = 0;
+    for (int i = 0; i < 4000; ++i) {
+        // Steps of every size, from far less than a step of a pixel to a part of a blink: one lid, both, the glare
+        // or the look. Now and then other columns, as before the first blink, or only another first or last one.
+        const float step = std::pow(10.0f, dice.between(-8.0f, -1.0f)) * (dice.next() % 2 != 0 ? 1.0f : -1.0f);
+        const uint32_t which = dice.next() % 5;
+        if (which == 0 || which == 4) pose.upper = std::clamp(pose.upper + step, 0.0f, 1.0f);
+        if (which == 1 || which == 4) pose.lower = std::clamp(pose.lower + step, 0.0f, 1.0f);
+        if (which == 2) pose.glare = std::clamp(pose.glare + step, 0.0f, 1.0f);
+        if (which == 3) pose.down = std::clamp(pose.down + step, -0.4f, 0.4f);
+        if (dice.next() % 100 == 0) {
+            from = dice.next() % 2 != 0 ? EyeRaster::IrisFrom : 0, to = dice.next() % 2 != 0 ? EyeRaster::IrisTo : ScreenSize;
+        }
+        const uint32_t before = kept.made();
+        kept.set(pose, from, to);
+        (kept.made() != before ? moved : stood)++;
+        Lids fresh;
+        fresh.set(pose, from, to);
+        assert(kept.first() == fresh.first() && kept.last() == fresh.last() && kept.wide() == fresh.wide());
+        assert(kept.left() == fresh.left() && kept.right() == fresh.right());
+        for (int x = from; x < to; ++x) {
+            const Lids::Edges one = kept.at(x), other = fresh.at(x);
+            assert(one.upper == other.upper && one.lower == other.lower && one.shade == other.shade);
+            assert(kept.across(x).upper == fresh.across(x).upper && kept.across(x).lower == fresh.across(x).lower);
+        }
+        for (int y = kept.first(); y < kept.last(); ++y) assert(kept.from(y) == fresh.from(y) && kept.to(y) == fresh.to(y));
+        // What they take away from a screen full of light, for some of them.
+        if (i % 40 == 0) assert(cut(kept, all) == cut(fresh, all)), ++drawn;
+    }
+    std::printf("lids with %d poses: %d left them where they stood, %d moved them, and they were those of a new pair; %d drawn\n",
+                stood + moved, stood, moved, drawn);
+    assert(stood > 400 && moved > 400);
+}
+
 // The ball: where a point of the iris is seen, and what is seen at a place, are the same thing both ways. At rest it
 // is the flat pattern, exactly.
 void ball()
@@ -1285,7 +1328,7 @@ void screen()
 int main()
 {
     std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes\n", sizeof(Life), sizeof(Lids), sizeof(Iris));
-    assert(sizeof(Life) <= 880 && sizeof(Lids) <= 8200);
+    assert(sizeof(Life) <= 880 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();
@@ -1293,6 +1336,7 @@ int main()
     input_wins();
     power();
     lids();
+    standing();
     ball();
     looks();
     curves();
