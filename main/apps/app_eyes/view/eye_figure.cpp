@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #include "eye_figure.h"
+#include "fast_math.h"
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -36,14 +36,6 @@ float smooth(float part)
 float mix(float a, float b, float part)
 {
     return a + (b - a) * part;
-}
-
-// One over the square root, to a few millionths. The processor has no fast division or root for fractions.
-inline float inverse_root(float x)
-{
-    float y = std::bit_cast<float>(0x5F375A86u - (std::bit_cast<uint32_t>(x) >> 1));
-    y       = y * (1.5f - 0.5f * x * y * y);
-    return y * (1.5f - 0.5f * x * y * y);
 }
 
 }  // namespace
@@ -110,6 +102,10 @@ void EyeFigure::align(Pose& from, const Pose& to)
 
 void EyeFigure::show(const EyeDesign& design, int direction, const Change& change)
 {
+    // The change takes over what the hand has done.
+    _angle += _hand;
+    _speed = std::clamp(_speed + _hand_speed, -MaxSpeed, MaxSpeed);
+    _hand = _hand_speed = 0.0f;
     freeze();
     _change = change;
     const float turn = change.turn;
@@ -211,17 +207,23 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
             shape.from.points.fill(0);
         }
     }
-    _way     = 0.0f;
-    _resting = false;
+    _way      = 0.0f;
+    _side     = float(direction);
+    // The damping of a spring that swings over by this much.
+    const float swing = std::log(std::max(change.bounce, 1e-4f));
+    _damping          = -swing / std::sqrt(Pi * Pi + swing * swing);
+    _changing = true;
+    ++_version;
 }
 
 void EyeFigure::update(float seconds)
 {
     _moved = 0.0f;
-    if (_resting) return;
-    // A spring that just does not swing over: the speed builds up, has one peak and dies away.
+    if (!_changing) return;
+    ++_version;
+    // A spring: the speed builds up, has one peak and dies away. It swings over once that can be seen.
     const float stiffness = _change.pace * _change.pace;
-    const float damping   = 2.0f * _change.pace;
+    const float damping   = 2.0f * _change.pace * _damping;
     const float before    = _angle;
     for (float left = seconds; left > 0.0f; left -= StepTime) {
         const float step = std::min(left, StepTime);
@@ -230,21 +232,31 @@ void EyeFigure::update(float seconds)
         _angle += _speed * step;
     }
     _moved = _angle - before;
-    _way = std::clamp(1.0f - std::fabs(_angle) / _change.turn, 0.0f, 1.0f);
+    // The shapes never go back, also when the spin does.
+    const bool arrived = _angle * _side >= 0.0f;
+    _way               = arrived ? 1.0f : std::max(_way, 1.0f - std::fabs(_angle) / _change.turn);
     if (_way >= _change.morph && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {
         _way = 1.0f;
         freeze();
-        _angle   = 0.0f;
-        _speed   = 0.0f;
-        _resting = true;
+        _angle    = 0.0f;
+        _speed    = 0.0f;
+        _changing = false;
     }
+}
+
+void EyeFigure::turn(float angle, float speed, float seconds)
+{
+    _hand       = std::remainder(_hand + angle, 2.0f * Pi);
+    _hand_speed = speed;
+    _turning    = angle != 0.0f || speed != 0.0f;
+    _moved += speed * seconds;
 }
 
 void EyeFigure::outline(int index, float back, float scale, Point* points) const
 {
     const Shape& shape = _shapes[index];
     const float part   = this->part(index);
-    const float turned = mix(shape.from.angle, shape.to.angle, part) + _angle - back;
+    const float turned = mix(shape.from.angle, shape.to.angle, part) + this->turned() - back;
     const float c      = std::cos(turned) * scale;
     const float s      = std::sin(turned) * scale;
     const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
@@ -267,7 +279,7 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
     const Shape& shape      = _shapes[index];
     const float part        = this->part(index);
     // Far above zero, so that the rounding below is the same everywhere.
-    const float turned = (mix(shape.from.angle, shape.to.angle, part) + _angle) * Unit + 64.0f * FullTurn + 0.5f;
+    const float turned = (mix(shape.from.angle, shape.to.angle, part) + this->turned()) * Unit + 64.0f * FullTurn + 0.5f;
     const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
 
     struct Place {

@@ -60,7 +60,8 @@ constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
 
 float Iris::arrived(int step) const
 {
-    return smooth((_progress * (1.0f + Spread) - distance(step) / Radius) / Spread);
+    // Without a division: it would be a slow one for every step.
+    return smooth((_progress * (1.0f + Spread) - distance(step) * (1.0f / Radius)) * (1.0f / Spread));
 }
 
 void Iris::show(const EyeDesign& design)
@@ -145,7 +146,7 @@ void Iris::update(int half)
     };
     for (int s = 0; s < Steps; ++s) {
         if (s % LightEach == 0) {
-            const float turn = (_phase - WaveLag * (s / StepsEach) / Radius) * 2.0f * std::numbers::pi_v<float>;
+            const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             gain = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
         }
         if (changing) part = int(256.0f * arrived(s));

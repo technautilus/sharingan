@@ -7,6 +7,7 @@
 #include "eye_figure.h"
 #include "fast_memory.h"
 #include "iris.h"
+#include "part_times.h"
 #include <array>
 #include <cstdint>
 
@@ -28,6 +29,8 @@ public:
     static constexpr int StripRows = 16;
     static constexpr int Strips    = (ScreenSize + StripRows - 1) / StripRows;
     static constexpr int Halves    = 2;  // Of the work: one for each core.
+    // From this angle of the blur on the table of the fast spin is used, in radians.
+    static constexpr float TurnArc = 0.050f;
 
     EyeRaster();
 
@@ -48,6 +51,14 @@ public:
     int copies() const
     {
         return _turning ? 0 : _copies;
+    }
+    // And where the time went since the last call. Not while a half is at work.
+    PartTimes takeTimes()
+    {
+        PartTimes times = _times[0];
+        times += _times[1];
+        _times = {};
+        return times;
     }
     bool inFastMemory() const
     {
@@ -89,10 +100,13 @@ private:
 
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
+    std::array<uint8_t, ScreenSize> _half_width;  // Pixels right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
     std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};
     std::array<Range, Halves> _found{};  // Rings with something in them, as each half found them.
+    std::array<uint8_t, Rings> _edged{};  // Rings that an edge has been written to.
+    std::array<PartTimes, Halves> _times{};
     Range _busy{};
     int _count        = 0;  // Shapes of the figure.
     int _copies       = 1;
@@ -108,9 +122,9 @@ private:
     void turn(int half, const EyeFigure& figure);
     bool blur(int ring);
     bool sort(int curves);
-    static void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels);
+    void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
-    void drawTurned(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
+    void drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
 };
 
 }  // namespace eyes

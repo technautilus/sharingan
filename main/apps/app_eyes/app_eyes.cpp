@@ -19,9 +19,8 @@ namespace {
 
 constexpr uint32_t LeaveMs = 500;  // Leave even if the animation does not end.
 constexpr uint32_t Refresh = DirectDisplay::RefreshUs;
-// The work for a picture, as a share of the time it has, at which the rhythm becomes slower and faster again.
+// More work than this for a picture does not fit into one refresh for long.
 constexpr uint32_t TooMuch = Refresh * 97 / 100;
-constexpr uint32_t Enough  = Refresh * 85 / 100;
 constexpr int MaxSteps     = 6;  // Refreshes that the movement goes on at once.
 // So late in a refresh the first strip waits for the next one: the reading line is about to come back to it.
 constexpr uint32_t LastChance = 600;
@@ -63,7 +62,6 @@ void AppEyes::onOpen()
     _brightness       = GetHAL().getBackLightBrightness();
     _shown_brightness = _brightness;
     _leaving          = false;
-    _waking           = false;
     _input            = {};
     _panel            = {};
 
@@ -78,8 +76,10 @@ void AppEyes::onOpen()
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, {}", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                    _screen->inFastMemory() ? "all parts in it" : "some parts are outside");
     _in_step = false;
-    _rhythm  = 1;
-    _cost    = 0;
+    _rhythm   = 1;
+    _slow     = 0;
+    _too_much = 0;
+    _fast     = false;
     _lead    = 0;
     _frames  = 0;
     _work_us = 0;
@@ -101,27 +101,23 @@ void AppEyes::onRunning()
             .now   = now,
             .left  = GetHAL().isButtonADown(),
             .right = GetHAL().isButtonBDown(),
-            .touch = touch.num > 0,
-            .x     = touch.x,
-            .y     = touch.y,
     });
     const bool was_off = _panel.value() == 0 && now - _last_active > 1000;
-    if (input.pressed || input.slides || touch.num > 0) _last_active = now;
+    if (input.pressed || touch.num > 0) _last_active = now;
     if (input.leave && !_leaving) {
         _leaving    = true;
         _leave_time = now;
         _screen->leave();
     }
-    // A press or a slide on a dark screen only wakes it.
+    // A press or a finger on a dark screen only wakes it.
     if (!was_off) _screen->step(input.step);
 #ifdef STOPWATCH_EYES_PROFILE
     _last_active = now;
     _screen->step(profile.step(now));
     profile.done(now);
 #endif
-    if (touch.num == 0) _waking = false;
-    if (was_off && touch.num > 0) _waking = true;
-    if (input.slides && !_waking) _screen->toggleName();
+    _screen->touch(touch.num > 0, touch.x, touch.y, now);
+    if (was_off) _screen->ignoreTouch();
     _eye = _screen->current();
 
     // Talk's rules, but the picture itself is what the owner looks at: no dimming before a minute on battery either.
@@ -154,10 +150,14 @@ void AppEyes::keepRhythm()
         _waited = 0;
         return;
     }
+    // The fast part of a change keeps one rhythm. Two pictures in a row with too much work show that this eye needs
+    // the slower one: from then on, and from the beginning the next time.
     const uint32_t cost = clock_us() - _began - _waited;
-    _cost += (int32_t(cost) - int32_t(_cost)) / 4;
-    if (_cost > TooMuch) _rhythm = 2;
-    if (_cost < Enough) _rhythm = 1;
+    const uint32_t eye  = 1u << _screen->current();
+    _too_much           = _fast && cost > TooMuch ? _too_much + 1 : 0;
+    if (_too_much >= 2) _slow |= eye;
+    _fast   = _screen->fastPart();
+    _rhythm = _fast && (_slow & eye) ? 2 : 1;
 
     // The work before the first strip takes a while: that strip is ready when its refresh begins.
     _slot   = _display->waitUntil(_shown + _rhythm * Refresh - _lead);
@@ -240,7 +240,8 @@ void AppEyes::draw()
     _display->EndFrame();
 #ifdef STOPWATCH_EYES_PROFILE
     const auto times = _partner->takeTimes();
-    profile.finish({.speed   = _screen->speed(),
+    profile.finish({.parts   = _screen->takeTimes(),
+                    .speed   = _screen->speed(),
                     .copies  = _screen->copies(),
                     .steps   = steps,
                     .rhythm  = _rhythm,

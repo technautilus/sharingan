@@ -15,7 +15,8 @@ namespace eyes {
  */
 struct Change {
     float turn;     // Radians that the whole eye spins.
-    float pace;     // Of the spin, per second: nine tenths of the way take about 4 / pace seconds.
+    float pace;     // Of the spin, per second.
+    float bounce;   // Part of the way that the spin runs past the end. The outlines and colours do not.
     float morph;    // Part of the way at which the shapes have their new outlines.
     float stagger;  // 0 if all shapes change together, up to 1 if they change one after the other.
     float shutter;  // Part of a frame in which the movement is blurred.
@@ -48,6 +49,9 @@ public:
     // Turn into this eye. A direction of 1 spins clockwise, -1 the other way.
     void show(const EyeDesign& design, int direction, const Change& change);
     void update(float seconds);
+    // Turns the whole eye by hand, after update(). The blur follows the speed, as a finger does not move evenly from
+    // one frame to the next. The next change starts from the angle and the speed.
+    void turn(float angle, float speed, float seconds);
 
     int count() const
     {
@@ -65,12 +69,27 @@ public:
 
     float speed() const  // Radians per second.
     {
+        return _speed + _hand_speed;
+    }
+    // Only of the change.
+    float changeSpeed() const
+    {
         return _speed;
     }
-    // The angle that the last update has turned the eye, in radians.
+    // The angle by which this frame is blurred: about what the eye has turned since the last one, in radians.
     float moved() const
     {
         return _moved;
+    }
+    // The angle of the whole eye, in radians.
+    float turned() const
+    {
+        return _angle + _hand;
+    }
+    // Another number whenever the outlines are not the same any more, apart from the angle of the whole eye.
+    uint32_t version() const
+    {
+        return _version;
     }
     // The part of the way that the spin has gone, 0..1.
     float way() const
@@ -81,9 +100,14 @@ public:
     {
         return _change;
     }
+    // Nothing changes or turns.
     bool resting() const
     {
-        return _resting;
+        return !_changing && !_turning;
+    }
+    bool changing() const
+    {
+        return _changing;
     }
 
 private:
@@ -99,11 +123,17 @@ private:
 
     std::array<Shape, MaxShapes> _shapes;
     int _count    = 0;
-    float _angle  = 0.0f;  // Of the whole eye. It comes to rest at 0.
+    float _angle  = 0.0f;  // Of the whole eye in a change. It comes to rest at 0.
     float _speed  = 0.0f;
     float _moved  = 0.0f;
     float _way    = 1.0f;
-    bool _resting = true;
+    float _side    = 1.0f;  // Which way the change spins.
+    float _damping = 1.0f;  // Of its spring: 1 would be too much to swing over.
+    bool _changing = false;
+    bool _turning  = false;
+    float _hand       = 0.0f;  // What the finger has turned the eye since then.
+    float _hand_speed = 0.0f;
+    uint32_t _version = 0;
     Change _change{};
 
     // How far a shape has changed, 0..1.

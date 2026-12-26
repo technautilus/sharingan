@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../model/turntable.h"
 #include "eye_figure.h"
 #include "eye_label.h"
 #include "eye_raster.h"
 #include "fast_memory.h"
 #include "iris.h"
 #include <cstdint>
-#include <memory>
 
 namespace eyes {
 
@@ -25,9 +25,12 @@ public:
 
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
-    void toggleName()
+    // The finger, once for each frame before update(). A tap turns the name on and off, a slide turns the eye.
+    void touch(bool down, int x, int y, uint32_t now);
+    // The finger that is on the screen now does nothing until it lifts.
+    void ignoreTouch()
     {
-        _label.toggle();
+        _wheel.ignore();
     }
     void leave();
 
@@ -49,11 +52,24 @@ public:
     {
         return _index;
     }
+    // The next frame belongs to the fast part of a change, which is blurred by the table.
+    bool fastPart() const
+    {
+        return _fast;
+    }
     bool inFastMemory() const
     {
-        return in_fast_memory(_iris.get()) && _raster.inFastMemory();
+        return in_fast_memory(_iris.get()) && in_fast_memory(_figure.get()) && _raster.inFastMemory();
     }
-    // For the measurement.
+    // For the measurement: where the time went since the last call. Not while a half is at work.
+    PartTimes takeTimes()
+    {
+        PartTimes times = _raster.takeTimes();
+        times += _times[0];
+        times += _times[1];
+        _times = {};
+        return times;
+    }
     float speed() const
     {
         return _figure->speed();
@@ -72,13 +88,17 @@ private:
     // The most used first, in case the fast memory runs out.
     const Fast<Iris> _iris = make_fast<Iris>();
     EyeRaster _raster;
-    // Only read once for a frame, in order: PSRAM is good enough.
-    const std::unique_ptr<EyeFigure> _figure = std::make_unique<EyeFigure>();
+    const Fast<EyeFigure> _figure = make_fast<EyeFigure>();
     EyeLabel _label;
+    Turntable _wheel;
     bool _started = false;
     bool _leaving = false;
+    bool _fast    = false;
     float _light  = 0.0f;
+    float _strain = 0.0f;  // Of a fast change, 0..1: the shapes draw together and the iris lights up.
     float _breath = 0.0f;  // 0..1, once around for each breath.
+
+    std::array<PartTimes, Halves> _times{};
 
     void show(int direction);
 };

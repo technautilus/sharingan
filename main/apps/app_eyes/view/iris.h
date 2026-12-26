@@ -76,7 +76,7 @@ private:
 
     static float distance(int step)
     {
-        return (step + 0.5f) / StepsEach;
+        return (step + 0.5f) * (1.0f / StepsEach);
     }
     // How much of the new colours is there at a step, 0..1.
     float arrived(int step) const;

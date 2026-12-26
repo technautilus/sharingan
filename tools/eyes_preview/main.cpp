@@ -59,16 +59,30 @@ public:
         return _picture;
     }
 
+    // A finger on the glass for one frame.
+    void touch(bool down, int x = 0, int y = 0)
+    {
+        _screen->touch(down, x, y, _now);
+        _now += 17;
+    }
+    void tap()
+    {
+        touch(false);
+        touch(true, 233, 233);
+        touch(false);
+    }
+
 private:
+    uint32_t _now = 1000;
     std::unique_ptr<EyeScreen> _screen;
     std::vector<uint16_t> _picture = std::vector<uint16_t>(ScreenSize * ScreenSize);
 };
 
-// Every frame of the first two thirds of a second after the steps, and how the method of drawing changes.
+// Every frame of the first second after the steps, and how the method of drawing changes.
 void write_change(const std::filesystem::path& out, const std::string& name, Player& player)
 {
     std::vector<preview::Shot> shots;
-    for (int frame = 1; frame <= 40; ++frame) {
+    for (int frame = 1; frame <= 60; ++frame) {
         const auto& picture = player.run(1);
         const int copies    = player.screen().copies();
         char speed[32];
@@ -80,7 +94,7 @@ void write_change(const std::filesystem::path& out, const std::string& name, Pla
                                picture.data());
         }
     }
-    preview::write_sheets(out, name, shots, 10, 4);
+    preview::write_sheets(out, name, shots, 10, 6);
 }
 
 }  // namespace
@@ -100,9 +114,9 @@ int main(int argc, char** argv)
         std::snprintf(name, sizeof(name), "eye-%02d.png", i + 1);
         preview::write_png(out / name, ScreenSize, ScreenSize, player.run(90).data());
         std::snprintf(name, sizeof(name), "name-%02d.png", i + 1);
-        player.screen().toggleName();
+        player.tap();
         preview::write_png(out / name, ScreenSize, ScreenSize, player.run(30).data());
-        player.screen().toggleName();
+        player.tap();
         player.run(30);
         player.screen().step(1);
     }
@@ -123,6 +137,25 @@ int main(int argc, char** argv)
         press.run(9);
         press.screen().step(second);
         write_change(out, second > 0 ? "press-on" : "press-back", press);
+    }
+
+    // A flick with the finger, and a press while the eye still turns fast.
+    {
+        Player flick(5);
+        flick.run(120);
+        flick.touch(false);
+        std::vector<preview::Shot> shots;
+        for (int frame = 0; frame < 40; ++frame) {
+            const float angle = frame * 0.17f;
+            flick.touch(frame < 8, 233 + int(150 * std::cos(angle)), 233 + int(150 * std::sin(angle)));
+            if (frame == 24) flick.screen().step(1);
+            const auto& picture = flick.run(1);
+            char speed[32];
+            std::snprintf(speed, sizeof(speed), "%.1f rad/s", flick.screen().speed());
+            shots.push_back(preview::make_shot(picture, 200, frame < 8 ? "finger" : frame < 24 ? "run" : "change", speed,
+                                               frame == 24));
+        }
+        preview::write_sheets(out, "flick", shots, 10, 4);
     }
 
     // Presses in the middle of a change end at the right eye.

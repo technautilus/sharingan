@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// Measures every change of the eye on the watch: see tools/eyes/profile.md. Not in the normal firmware.
+// Presses the keys by itself and prints the times of every change. Only with -DSTOPWATCH_EYES_PROFILE=ON.
 #ifdef STOPWATCH_EYES_PROFILE
+#include "view/part_times.h"
 #include <esp_timer.h>
 #include <array>
 #include <cmath>
@@ -71,6 +72,7 @@ public:
     }
     // What only the app knows about a frame. Times are in microseconds.
     struct Shown {
+        PartTimes parts;       // Of both cores together.
         float speed      = 0;
         int copies       = 0;  // Outlines for each shape, 0 with the table of the fast spin.
         int steps        = 0;  // Refreshes that the movement went on,
@@ -134,9 +136,14 @@ private:
                 const Frame& f = _frames[i];
                 const Shown& s = f.shown;
                 std::printf("F %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-                            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu line=%lu slot=%lu\n",
+                            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu line=%lu slot=%lu",
                             i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
                             f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, f.line, s.slot);
+                const PartTimes& p = s.parts;
+                std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
+                            "edges=%lu lay=%lu\n",
+                            p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges,
+                            p.lay);
             }
         }
         _all += _count - 1, _all_torn += torn, _all_late += late;
