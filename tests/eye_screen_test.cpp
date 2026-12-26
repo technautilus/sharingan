@@ -276,9 +276,22 @@ void bounce()
 
 constexpr int Zones = 24;
 struct Moment {
-    float way, smear;
+    float place, smear;
     std::array<float, Zones> dark;  // How much of each ring of the eye is covered by shapes.
 };
+
+// Where a change is, from 0 at the lesser eye to 1 at the greater one: the way there and the way back go through the
+// same places. What follows the way of the spin is at the same place when as much of the way is left as was done on
+// the way there. The ripples are not. Their front runs evenly in time, out on the way there and in on the way back,
+// while the spin is fast at first both times: so it is the front that says where they are, and all their shapes go
+// with it.
+float place(const EyeFigure& figure, bool backward)
+{
+    const Change& change = figure.change();
+    if (change.colours == Colours::Ripples)
+        return feel::front(change.spread.part(figure.way()), backward) / feel::Reach;
+    return backward ? 1.0f - figure.way() : figure.way();
+}
 
 std::array<float, Zones> cover(const EyeFigure& figure, const Iris& iris)
 {
@@ -308,10 +321,11 @@ std::vector<Moment> moments(int eye, int direction, const Iris& iris)
     std::vector<Moment> all;
     EyeScreen screen(eye);
     rest(screen);
+    const bool backward = changes::Roster::pick(designs()[eye], designs()[eye + direction]).backward;
     screen.step(direction);
     while (screen.figure().way() < 1.0f) {
         const EyeFigure& figure = screen.figure();
-        all.push_back({figure.way(), figure.smear(), cover(figure, iris)});
+        all.push_back({place(figure, backward), figure.smear(), cover(figure, iris)});
         screen.update(0.004f);
     }
     return all;
@@ -319,27 +333,33 @@ std::vector<Moment> moments(int eye, int direction, const Iris& iris)
 
 struct Pair {
     int eye;
-    float smear = 0.0f, dark = 0.0f, way = 0.0f;
+    bool ripples = false;
+    float smear = 0.0f, dark = 0.0f, place = 0.0f;
 };
 
-// Every change back is the change forward, seen from its end: at the same place of the way the shapes cover as much of
-// every ring, and the blur is as long.
+// Every change back is the change there, seen from its end: at the same place the shapes cover as much of every ring,
+// and the blur is as long.
 void mirrored(Pair& test)
 {
     const auto iris = std::make_unique<Iris>();
     plain(*iris);
     const auto there = moments(test.eye, 1, *iris), back = moments(test.eye + 1, -1, *iris);
+    const EyeDesign &one = designs()[test.eye], &next = designs()[test.eye + 1];
+    test.ripples = changes::Roster::pick(one, next).change.colours == Colours::Ripples;
     for (const Moment& moment : back) {
-        const float way = 1.0f - moment.way;
-        std::size_t i   = 1;
-        while (i + 1 < there.size() && there[i].way < way) ++i;
-        const Moment &a = there[i - 1], &b = there[i];
-        if (way < a.way || way > b.way || b.way - a.way > 0.05f) continue;
-        const float part = b.way > a.way ? (way - a.way) / (b.way - a.way) : 0.0f;
-        test.smear       = std::max(test.smear, std::fabs(a.smear + (b.smear - a.smear) * part - moment.smear));
-        float sum        = 0.0f;
-        for (int z = 0; z < Zones; ++z) sum += std::fabs(a.dark[z] + (b.dark[z] - a.dark[z]) * part - moment.dark[z]);
-        if (sum / Zones > test.dark) test.dark = sum / Zones, test.way = way;
+        // The two pictures of the way there that it lies between, if they are near enough to each other.
+        for (std::size_t i = 1; i < there.size(); ++i) {
+            const Moment &a = there[i - 1], &b = there[i];
+            const float step = b.place - a.place;
+            const float part = step != 0.0f ? (moment.place - a.place) / step : -1.0f;
+            if (part < 0.0f || part > 1.0f || std::fabs(step) > 0.05f) continue;
+            test.smear = std::max(test.smear, std::fabs(a.smear + (b.smear - a.smear) * part - moment.smear));
+            float sum  = 0.0f;
+            for (int z = 0; z < Zones; ++z)
+                sum += std::fabs(a.dark[z] + (b.dark[z] - a.dark[z]) * part - moment.dark[z]);
+            if (sum / Zones > test.dark) test.dark = sum / Zones, test.place = moment.place;
+            break;
+        }
     }
 }
 
@@ -348,15 +368,29 @@ void ways()
     std::vector<Pair> cases;
     for (int eye = 0; eye + 1 < Eyes; ++eye) cases.push_back({eye});
     each_case(cases, mirrored);
-    float smear = 0.0f, dark = 0.0f;
+    // How far the shapes of the way back may be from those of the way there. This is for a way back that is played like
+    // a way there. Where a change blurs the shapes, the blur tells that. The ripples do not blur: there the shapes tell
+    // it, by 0.07 or more between the neighbours on the watch that have shapes.
+    // With ripples no shape turns into another one, all go with the front: so both ways are the same pictures. Every
+    // Rinnegan was tried beside each of the other eyes, and the ways differed by 0.006 at most.
+    // Elsewhere the two ways are not the same to the last: between Shin and Naori they differ by 0.065, where all is
+    // blurred to rings, and between the other neighbours by half of that or less.
+    constexpr float WithRipples = 0.03f, Elsewhere = 0.13f;
+    float smear = 0.0f, dark = 0.0f, rippled = 0.0f;
+    bool right = true;
     for (const Pair& c : cases) {
-        if (c.smear > 0.3f || c.dark > 0.13f)
+        if (c.smear >= 0.3f || c.dark >= (c.ripples ? WithRipples : Elsewhere)) {
             std::printf("from eye %d and back: blur differs by %.2f, shapes by %.3f at %.2f\n", c.eye + 1, c.smear,
-                        c.dark, c.way);
-        smear = std::max(smear, c.smear), dark = std::max(dark, c.dark);
+                        c.dark, c.place);
+            right = false;
+        }
+        smear       = std::max(smear, c.smear);
+        float& most = c.ripples ? rippled : dark;
+        most        = std::max(most, c.dark);
     }
-    std::printf("way back: the blur differs by %.2f, the shapes by %.3f\n", smear, dark);
-    assert(smear < 0.3f && dark < 0.13f);
+    std::printf("way back: the blur differs by %.2f, the shapes by %.3f, and with ripples by %.3f\n", smear, dark,
+                rippled);
+    assert(right);
 }
 
 struct Join {

@@ -172,6 +172,7 @@ FAULTS = {
     "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
     "the change for any two eyes is asked first": (CHANGES, "List<Ripples, Tomoe, Awakening, Eternal, Rings>", "List<Rings, Ripples, Tomoe, Awakening, Eternal>"),
     "a change that fits does not say what it needs": (CHANGES, "change = &how, way = its, needs = asks;", "change = &how, way = its;"),
+    "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
 }
 
 
