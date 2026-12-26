@@ -318,15 +318,16 @@ private:
         case Act::Lock:
             _still = true;
             break;
+        // A blink goes as far as its step says: all the way, or only a part of it.
         case Act::Shut:
-            _blink = part * std::sqrt(part);  // It gets faster on its way down.
+            _blink = step.to.x * part * std::sqrt(part);  // It gets faster on its way down.
             break;
         case Act::Held:
-            _blink = 1.0f;
+            _blink = step.to.x;
             break;
         case Act::Open: {
             const float left = 1.0f - part;
-            _blink           = left * left * left;  // Fast at first, soft at the end.
+            _blink           = step.to.x * left * left * left;  // Fast at first, soft at the end.
             break;
         }
         case Act::Jump: {
@@ -486,13 +487,24 @@ private:
     {
         add(Act::Lids, 0.0f, {}, lid, pace);
     }
-    // Behind the shut lids of a blink they can become what they like.
-    void blink(Lid behind = Lid::Calm)
+    // A blink. Behind the shut lids they can become what they like. The plain one is always the same. The others
+    // take a little more or less time, and now and then one is quick, or slow and heavy; one that may be a half one
+    // is that now and then: the lid comes down a part of the way, and nothing can change behind it.
+    enum class Blink : uint8_t { Plain, Whole, Any };
+    void blink(Lid behind = Lid::Calm, Blink kind = Blink::Whole)
     {
-        add(Act::Shut, feel::LidShut);
-        add(Act::Wake, 0.0f, {}, behind);
-        add(Act::Held, feel::LidHeld);
-        add(Act::Open, feel::LidOpen);
+        float time = 1.0f, depth = 1.0f;
+        if (kind != Blink::Plain) {
+            const uint32_t dice = next() % 100;
+            time = dice < feel::QuickOf                  ? between(feel::QuickFrom, feel::QuickTo)
+                   : dice < feel::QuickOf + feel::SlowOf ? between(feel::SlowFrom, feel::SlowTo)
+                                                         : between(1.0f - feel::BlinkVaries, 1.0f + feel::BlinkVaries);
+            if (kind == Blink::Any && dice >= 100 - feel::HalfOf) depth = between(feel::HalfFrom, feel::HalfTo);
+        }
+        add(Act::Shut, feel::LidShut * time, {depth, 0.0f});
+        if (depth == 1.0f) add(Act::Wake, 0.0f, {}, behind);
+        add(Act::Held, feel::LidHeld * time, {depth, 0.0f});
+        add(Act::Open, feel::LidOpen * time, {depth, 0.0f});
     }
     // A jump of the look. A far one may shut the lid for a moment, if the eye is calm.
     Look jump(Look from, Look to, bool calm = true)
@@ -581,7 +593,7 @@ private:
             // The first time after a rest has begun: until the blink it is only a pattern.
             _seen = true;
             add(Act::Lock, between(feel::FirstFrom, feel::FirstTo));
-            blink();
+            blink(Lid::Calm, Blink::Plain);
             add(Act::Wait, between(feel::PauseFrom, feel::PauseTo));
             glance(true);
             _last = 1;
@@ -626,14 +638,21 @@ private:
             add(Act::Wait, between(0.6f, 1.0f));
             blink();
             break;
-        default:
-            add(Act::Wait, between(feel::HoldFrom, feel::HoldTo) * (awake ? 0.6f : 1.0f));
-            blink();
-            if (next() % feel::TwiceOf == 0) {
+        default: {
+            // It rests on you, mostly for a few seconds: now and then only for a moment, or for a long time.
+            const uint32_t dice = next() % 100;
+            const bool brief = dice < feel::BriefOf, lasting = !brief && dice < feel::BriefOf + feel::LongOf;
+            const float hold = brief     ? between(feel::BriefFrom, feel::HoldFrom)
+                               : lasting ? between(feel::HoldTo, feel::LongTo)
+                                         : between(feel::HoldFrom, feel::HoldTo);
+            add(Act::Wait, hold * (awake ? 0.6f : 1.0f));
+            blink(Lid::Calm, Blink::Any);
+            if (next() % (lasting ? feel::LongTwiceOf : feel::TwiceOf) == 0) {
                 add(Act::Lock, 0.07f);
                 blink();
             }
             break;
+        }
         }
     }
     // The power: the stare, and then what shows it. Asked for, it begins at once.
@@ -643,8 +662,8 @@ private:
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;
-        // How it looks at you for it: mostly its lids open, a little or all the way that its kind opens them. Or they
-        // hardly move, or they narrow instead: the more, the more the power costs the eye.
+        // How it looks at you for it: mostly its lids hardly move, or they narrow, the more, the more the power costs
+        // the eye. Only now and then they open, a little or all the way that its kind opens them.
         const uint32_t face = next() % 100;
         const bool opens = face < feel::OpenOf, still = !opens && face < feel::OpenOf + feel::StillOf;
         _open   = opens ? between(feel::OpenLeast, 1.0f) : still ? between(0.0f, feel::StillMost) : 0.0f;
@@ -663,7 +682,7 @@ private:
         }
         if (from.x != 0.0f || from.y != 0.0f) jump(from, {0.0f, 0.0f}, false);
         if (before == 2) {
-            blink(Lid::Stare);
+            blink(Lid::Stare, Blink::Plain);
         } else {
             if (!at_once || before == 3) add(Act::Lock, before == 3 ? 0.06f : 0.10f);
             lids(Lid::Stare, feel::SnapPace);

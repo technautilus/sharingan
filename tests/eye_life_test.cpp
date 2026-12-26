@@ -80,7 +80,8 @@ void only_at_rest()
 }
 
 // Five calm minutes: it blinks, glances, loses interest and stares, and never fights or glares. A jump is short,
-// and the longer the further it goes; between the jumps the look is never far from its point.
+// and the longer the further it goes; between the jumps the look is never far from its point. No two blinks are the
+// same: quick ones and slow ones, some only half, some soon after the last and some after a long look.
 void calm()
 {
     Life life;
@@ -88,6 +89,16 @@ void calm()
     int moving = 0, blinks = 0, glances = 0, stares = 0, longest = 0, tiny = 0, dips = 0, casts = 0;
     float jumped = 0.0f, since_stare = 100.0f, since_cast = 100.0f, turned = 0.0f;
     bool shut = false, away = false, wide = false, dipped = false, casting = false, parted = false;
+    // Each time the upper lid comes down beyond the middle of its way: how far, for how long, and whether the look
+    // jumped then. That one is the small blink of a jump.
+    struct Down {
+        float most   = 0.0f;
+        int pictures = 0;
+        bool jumped  = false;
+    } down;
+    constexpr float Low = 0.45f;
+    int halves = 0;
+    float quickest = 100.0f, slowest = 0.0f, since_blink = 0.0f, soonest = 100.0f, latest = 0.0f;
     for (int i = 0; i < 5 * 3600; ++i) {
         life.update(Refresh, true);
         const Life::Pose now = life.pose();
@@ -121,6 +132,20 @@ void calm()
         }
         if (now.upper == 1.0f && !shut) ++blinks;
         shut = now.upper == 1.0f;
+        since_blink += Refresh;
+        if (now.upper > Low) {
+            down.most = std::max(down.most, now.upper), ++down.pictures, down.jumped = down.jumped || step > 0.025f;
+        } else if (down.pictures > 0) {
+            const float took = down.pictures * Refresh;
+            if (down.most == 1.0f) quickest = std::min(quickest, took), slowest = std::max(slowest, took);
+            else if (!down.jumped) ++halves, assert(down.most > Low + 0.05f && down.most < 0.8f);
+            // The second of two blinks comes at once: that is no rest between them.
+            if (!down.jumped && since_blink - took > 0.6f) {
+                soonest = std::min(soonest, since_blink - took), latest = std::max(latest, since_blink - took);
+            }
+            if (!down.jumped) since_blink = 0.0f;
+            down = {};
+        }
         // The small blink of a far jump: the lid dips and comes back, without shutting.
         const bool dip = now.upper > feel::UpperBored + 0.1f && now.upper < 0.9f && step > 0.025f;
         if (dip && !dipped) ++dips;
@@ -140,6 +165,9 @@ void calm()
     }
     std::printf("five calm minutes: %d blinks, %d small ones in a jump, %d looks aside, %d stares, %d of them with the power, "
                 "%d tiny jumps; a jump takes at most %d pictures\n", blinks, dips, glances, stares, casts, tiny, longest);
+    std::printf("    the lid of a blink is down for %.2f..%.2f s, and %d blinks are only half; %.1f..%.1f s from one to the "
+                "next\n", quickest, slowest, halves, soonest, latest);
+    assert(quickest < 0.12f && slowest > 0.26f && halves >= 3 && halves < blinks / 4 && soonest < 1.6f && latest > 6.0f);
     assert(longest <= int(Life::jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
     assert(blinks >= 30 && blinks <= 110 && glances >= 15 && stares >= 2 && tiny >= 100 && dips >= 1);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.
@@ -417,8 +445,8 @@ void settle(Life& life, Cast& result)
 void power()
 {
     // The four kinds of eye, asked at many moments of their life: while only the pattern is there, in a blink, in a
-    // glance. No two times are the same. Mostly the lids open, anything from a little to all the way that the kind of
-    // eye opens them; or they hardly move; or they narrow instead. The kinds stay apart all the same: the stronger
+    // glance. No two times are the same. Mostly the lids hardly move, or they narrow; now and then they open, anything
+    // from a little to all the way that the kind of eye opens them. The kinds stay apart all the same: the stronger
     // the eye, the less its lids open at most and on the average, the less they narrow, and the more slowly its
     // pattern turns, every time. Only the weaker ones are ever tired afterwards.
     struct Kind {
@@ -474,14 +502,15 @@ void power()
                     kind.blinks[1], kind.blinks[2]);
         // It is never the same: every way of it comes up, and the times differ.
         assert(kind.began[1] - kind.began[0] > 0.4f && kind.blinked > 5 && kind.aside > 5);
-        assert(kind.forward > 2 * kind.backward && kind.backward > 3 && kind.blinks[1] > 10);
+        assert(2 * kind.forward > 3 * kind.backward && kind.backward > 3 && kind.blinks[1] > 10);
         if (level != int(Level::Rinnegan)) assert(kind.shows[1] > 20 && kind.shows[2] > 20 && kind.shows[3] > 5);
         else assert(kind.shows[1] == kind.count);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
-        // From hardly anything to all that the kind opens them, and not always open.
-        assert(kind.open[0] < 0.01f && kind.open[1] > 0.95f * most && kind.open[1] <= most + 0.005f);
-        assert(kind.still > kind.count * 15 / 100 && kind.narrowed > kind.count * 12 / 100);
-        assert(kind.still + kind.narrowed > kind.count * 35 / 100 && kind.still + kind.narrowed < kind.count * 55 / 100);
+        // From hardly anything to all that the kind opens them, and open only now and then.
+        const int opened = kind.count - kind.still - kind.narrowed;
+        assert(kind.open[0] < 0.01f && kind.open[1] > 0.85f * most && kind.open[1] <= most + 0.005f);
+        assert(kind.still > kind.count * 30 / 100 && kind.narrowed > kind.count * 22 / 100);
+        assert(opened > kind.count * 10 / 100 && opened < kind.count * 30 / 100);
         assert(kind.narrow[1] <= feel::NarrowStrong + (feel::NarrowWeak - feel::NarrowStrong) * most + 1e-3f);
         if (level > 0) {
             const Kind& weaker = kinds[level - 1];
@@ -490,7 +519,7 @@ void power()
             assert(kind.fastest[1] < weaker.fastest[0] && kind.lasted[0] > weaker.lasted[1]);
         }
     }
-    assert(kinds[0].open[1] > 0.97f && kinds[3].open[1] < 0.17f);
+    assert(kinds[0].open[1] > 0.85f && kinds[3].open[1] < 0.17f);
     assert(kinds[0].tired > 30 && kinds[0].tired < kinds[0].count && kinds[1].tired > 30 && kinds[2].tired == 0 && kinds[3].tired == 0);
     assert(kinds[0].blinks[2] > 3 && kinds[2].blinks[0] > 10);
     // Nothing but rings: no turn, and nothing is seen twice.
@@ -1086,7 +1115,8 @@ void screen()
             // Seen twice, the pattern is drawn twice, and only then when it lies still.
             if (screen.life().pose().split > 0.0f && screen.speed() == 0.0f) assert(screen.copies() == 2), ++twice;
             else if (screen.speed() == 0.0f) assert(screen.copies() == 1);
-            if (pictures == 0) assert(white() > 0.0 && screen.speed() == 0.0f);  // A whole eye, before anything turns.
+            // A whole eye, before anything turns. Its lids may just be shut, in the blink that ended the last time.
+            if (pictures == 0) assert((white() > 0.0 || screen.life().pose().upper > 0.9f) && screen.speed() == 0.0f);
             assert(++pictures < 600);
         }
         std::printf("a tap: the pattern turns by %.4f and is seen twice for %d pictures, %.2f rad apart at most; %.2f s, "

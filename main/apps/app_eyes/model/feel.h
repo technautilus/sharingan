@@ -265,6 +265,25 @@ inline constexpr float PressMost   = 0.030f;  // A shut lid presses the ball fla
 inline constexpr float HoldFrom    = 2.2f;   // Seconds that the eye rests on you before it blinks,
 inline constexpr float HoldTo      = 5.5f;
 inline constexpr int TwiceOf       = 6;      // and one of so many blinks comes twice.
+// No two blinks are the same, and they do not come like a clock. Each takes a little more or less time. Of a hundred,
+// so many are quick ones, so many are slow and heavy, and so many are only half: the lid comes down a part of the way
+// and goes up again. And of a hundred times that the eye rests on you, so often it blinks again after a moment, and
+// so often it looks for a long time without a blink; after that it mostly blinks twice.
+inline constexpr float BlinkVaries = 0.14f;  // This part more or less time.
+inline constexpr int QuickOf       = 20;
+inline constexpr float QuickFrom   = 0.60f;  // Times the time of a blink,
+inline constexpr float QuickTo     = 0.78f;
+inline constexpr int SlowOf        = 16;
+inline constexpr float SlowFrom    = 1.45f;
+inline constexpr float SlowTo      = 2.10f;
+inline constexpr int HalfOf        = 12;
+inline constexpr float HalfFrom    = 0.45f;  // So far the lid comes down, of the way to shut.
+inline constexpr float HalfTo      = 0.72f;
+inline constexpr int BriefOf       = 16;
+inline constexpr float BriefFrom   = 0.7f;   // Seconds, up to HoldFrom.
+inline constexpr int LongOf        = 14;
+inline constexpr float LongTo      = 9.5f;   // Seconds, from HoldTo on.
+inline constexpr int LongTwiceOf   = 2;      // One of so many blinks after a long look comes twice.
 
 // The lids. Each has a number from 0, wide open, to 1, shut; the lower one has a short way.
 inline constexpr float UpperRest   = 0.19f;  // At rest the lids are those of the calm eye: the upper one hides the top third
@@ -342,11 +361,11 @@ inline constexpr float CastHoldFrom = 0.30f;  // The stare before the power, in 
 inline constexpr float CastHoldTo   = 0.80f;
 // No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and turns
 // most slowly, every time.
-// Nor does it look at you for it the same way every time. Of a hundred times, so often its lids open: a little, or
-// all the way that its kind of eye opens them. So often they hardly move at all, and the power comes at once. The
+// Nor does it look at you for it the same way every time. Of a hundred times, only so often its lids open: a little,
+// or all the way that its kind of eye opens them. So often they hardly move at all, and the power comes at once. The
 // other times they narrow instead.
-inline constexpr int OpenOf         = 55;
-inline constexpr int StillOf        = 25;
+inline constexpr int OpenOf         = 20;
+inline constexpr int StillOf        = 45;
 inline constexpr float OpenLeast    = 0.25f;  // Open, this part of what the eye opens them at most, or more.
 inline constexpr float StillMost    = 0.10f;  // Hardly moving, this part of it at most,
 inline constexpr float StillHold    = 0.5f;   // and the stare before the power is so much shorter.
