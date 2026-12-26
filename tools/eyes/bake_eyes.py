@@ -5,9 +5,9 @@
     python tools/eyes/bake_eyes.py --check    writes nothing, and says whether that file is what the drawings give
 
 An eye is one file of patterns/, and order.py names the eyes of the watch in their order. patterns/example.py is the
-smallest eye, and drawing.py holds what an eye is drawn with.
+smallest eye, drawing.py holds what an eye is drawn with, and sketch.py shows one eye on its sheet without a build.
 
-Needs numpy and shapely. The table in the repository is what numpy 2.5.5 and shapely 2.2.0 give.
+Needs numpy and shapely: requirements.txt names the versions that give the table in the repository.
 """
 
 import argparse

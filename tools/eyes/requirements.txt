@@ -1,0 +1,10 @@
+# What the tools of this folder need. In an environment of their own:
+#
+#   python3 -m venv build/eyes_tool
+#   build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt
+#   build/eyes_tool/bin/python tools/eyes/bake_eyes.py --check
+#
+# The table of the eyes in the repository is what these versions give. Others may round a point of an outline the
+# other way: then --check says that the table is not what the drawings give, though no drawing has changed.
+numpy==2.5.5
+shapely==2.2.0
