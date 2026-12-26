@@ -79,6 +79,7 @@ private:
     static constexpr int Centre = Blocks / 2;      // The block in the middle of the screen.
     static constexpr int Rings  = Centre + 1;      // Two pixels wide. Nothing can be seen in the last one.
     static constexpr int Angles = 256;
+    static constexpr int MeanAt = Angles + 4;  // Bytes from the beginning of a ring.
     // A turn that goes on does not make the whole table new in one frame: each half of the work has two classes of
     // rings, and makes at most one of them new.
     static constexpr int Classes = 2 * Halves;
@@ -95,7 +96,8 @@ private:
     };
     // First the changes of the cover from one angle to the next. Then, in the same place, one byte for each angle:
     // the blurred cover, 255 for all, and the first one once more at the end.
-    using Ring = std::array<int16_t, Angles + 2>;
+    // Behind it is the mean of this ring and the next one, for the places half way between them.
+    using Ring = std::array<int16_t, Angles + 4>;
     union Work {
         Outlines outlines;
         std::array<Ring, Rings> rings;

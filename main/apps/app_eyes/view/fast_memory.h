@@ -13,6 +13,14 @@
 #include <cstdlib>
 #endif
 
+// For the few loops that do most of the work: they need not wait for the flash memory. There is not much room for it.
+#ifdef ESP_PLATFORM
+#include <esp_attr.h>
+#define FAST_CODE IRAM_ATTR
+#else
+#define FAST_CODE
+#endif
+
 namespace eyes {
 
 struct FastDelete {

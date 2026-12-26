@@ -258,6 +258,15 @@ void EyeRaster::end()
         for (int i = 0; i < Angles; ++i) sum += around[i];
         for (int ring = 0; ring < Around; ++ring) std::memset(_work->rings[ring].data(), sum / Angles, Angles + 1);
         if (sum >= Angles) _busy = {0, std::max(_busy.to, Around)};
+        if (std::find(_due.begin(), _due.end(), true) == _due.end()) return;
+        // Half way between two rings the cover is the mean of both. It is kept in the free half of the ring.
+        for (int ring = std::max(_busy.from - 1, 0); ring <= std::min(_busy.to, Rings - 2); ++ring) {
+            const auto* a = reinterpret_cast<const uint32_t*>(_work->rings[ring].data());
+            const auto* b = reinterpret_cast<const uint32_t*>(_work->rings[ring + 1].data());
+            auto* mean    = reinterpret_cast<uint32_t*>(_work->rings[ring].data()) + MeanAt / 4;
+            for (int i = 0; i < Angles / 4; ++i) mean[i] = (a[i] | b[i]) - ((a[i] ^ b[i]) >> 1 & 0x7F7F7F7F);
+            reinterpret_cast<uint8_t*>(mean)[Angles] = uint8_t(mean[0]);
+        }
         return;
     }
     // Too many edges for two copies are rare. Then one is drawn, a little behind.
@@ -431,7 +440,7 @@ void EyeRaster::shade(int half, const Iris& iris)
 }
 
 // Turns the changes of one ring into its cover, blurred over the arc. False if nothing is covered.
-bool EyeRaster::blur(int ring)
+FAST_CODE bool EyeRaster::blur(int ring)
 {
     static_assert(Angles == 256 && Full == 8 * Angles);
     int16_t* const changes = _work->rings[ring].data();
@@ -492,7 +501,7 @@ void EyeRaster::draw(int strip, int half, const Iris& iris, uint16_t* pixels)
 }
 
 // The iris alone. Left and right of the middle are the same, so that half the work is enough.
-void EyeRaster::fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const
+FAST_CODE void EyeRaster::fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const
 {
     constexpr int Near         = Iris::NearRadius * Iris::NearRadius;
     const uint8_t* const widths = _half_width.data();
@@ -621,7 +630,7 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
     clock.to(_times[half].lay);
 }
 
-void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
+FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
 {
     PartClock clock;
     static constexpr int Stride = sizeof(Ring);
@@ -691,21 +700,18 @@ void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, con
         };
         // The cover of a block comes from the table, for the right half of the row and for the left one.
         const auto look = [&](uint32_t place, bool swapped, int x) {
-            const uint8_t* ring = table + (place >> (PlaceBits + 1)) * Stride;
-            const bool between  = place >> PlaceBits & 1;
+            const uint32_t distance = place >> PlaceBits;
+            const uint8_t* ring     = table + (distance >> 1) * Stride + (distance & 1) * MeanAt;
             int angle           = place & ((1 << PlaceBits) - 1);
             if (swapped) angle = PlaceTurn / 4 - angle;
             if (down < 0) angle = -angle;
             angle <<= FineShift;
-            const auto at = [ring, between](uint32_t turned) {
-                const auto in = [turned](const uint8_t* cell) {
-                    cell += turned >> FineBits;
-                    const int low = cell[0];
-                    return low + ((cell[1] - low) * int(turned & ((1 << FineBits) - 1)) >> FineBits);
-                };
-                return uint32_t(between ? (in(ring) + in(ring + Stride) + 1) >> 1 : in(ring));
+            const auto at = [ring](uint32_t turned) {
+                const uint8_t* cell = ring + (turned >> FineBits);
+                const int low       = cell[0];
+                return uint32_t(low + ((cell[1] - low) * int(turned & ((1 << FineBits) - 1)) >> FineBits));
             };
-            const uint16_t* shade = shades + (place >> PlaceBits) * ShadeRow;
+            const uint16_t* shade = shades + distance * ShadeRow;
             put(Centre + x, at(uint32_t(angle - offset) & (FineTurn - 1)), shade);
             if (x > 0) put(Centre - x, at(uint32_t(FineTurn / 2 - angle - offset) & (FineTurn - 1)), shade);
         };
