@@ -95,17 +95,40 @@ private:
     // each row has a curve of the fourth degree. The pixels of a row follow both by adding, with whole numbers.
     struct Seen {
         static constexpr int Bits     = 10;  // Steps in a squared pixel: the form of a far corner still fits.
-        static constexpr int StepBits = 18;  // And in what it grows by from one pixel to the next,
-        static constexpr int GrowBits = 26;  // in what that grows by,
-        static constexpr int BendBits = 30;  // and in the two numbers after it, which are small.
+        // The squared distance is asked at every fourth pixel of a row, and goes straight between: that is right to a
+        // sixteenth of a place in the tables, and leaves little to do for a pixel.
+        static constexpr int Block    = 4;
+        static constexpr int StepBits = 16;  // Steps in what the squared distance grows by from one block to the next,
+        static constexpr int GrowBits = 22;  // in what that grows by,
+        static constexpr int BendBits = 26;  // and in the two numbers after it, which are small.
         Eyeball ball;
         float xx = 1.0f, xy = 0.0f, yy = 1.0f;  // The square form, from the middle of the rim in pixels,
         float unxx = 1.0f;                      // and one over its first number.
         float middle_x = 0.0f, middle_y = 0.0f;
-        // The squared distance at a pixel, and what is added for each pixel on the way along the row.
+        // The squared distance at a pixel, and what is added for each block on the way along the row.
         struct Run {
             int32_t square, step, grow, bend, more;
-            Run after(int pixels) const;
+
+            // One block further on.
+            void on()
+            {
+                square += step >> (StepBits - Bits);
+                step += grow >> (GrowBits - StepBits);
+                grow += bend >> (BendBits - GrowBits);
+                bend += more;
+            }
+            // What each pixel adds inside the block that begins here.
+            int32_t each() const
+            {
+                return step >> (StepBits - Bits + 2);
+            }
+            Run after(int blocks) const;
+            // The squared distance so many pixels further on.
+            int32_t at(int pixels) const
+            {
+                const Run run = after(pixels / Block);
+                return run.square + pixels % Block * run.each();
+            }
         };
         // The pixels of a row whose middle is inside the rim, and the run from the first of them on. None in a row
         // that the iris does not reach.

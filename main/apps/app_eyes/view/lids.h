@@ -91,6 +91,11 @@ public:
     {
         return {_columns[column].upper, _columns[column].lower};
     }
+    // Wide open: the lids stand clear of the round iris that rests in the middle, and so does the shadow.
+    bool wide() const
+    {
+        return _pose == Pose{};
+    }
     // No light in these rows: they need not be drawn, only made black.
     bool covers(int top, int rows) const
     {

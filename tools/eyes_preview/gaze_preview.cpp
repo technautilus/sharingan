@@ -7,7 +7,7 @@
 // shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
 // ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
 //
-//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard]]]]
+//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at]]]]]
 //   build/eyes_preview/gaze_preview poses out.rgb "宇智波鼬"
 //   build/eyes_preview/gaze_preview work
 #include "../../tests/eye_pictures.h"
@@ -85,18 +85,20 @@ int eye_named(const char* name)
     std::exit(1);
 }
 
-// One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while. Beside the film
-// there is a line for each picture: what the life gave.
+// One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, and a key may be
+// pressed. Beside the film there is a line for each picture: what the life gave.
 void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
-          float how_hard)
+          float how_hard, float key_at)
 {
     Film film(path, shrink);
     const std::string notes = std::string(path) + ".txt";
     FILE* const lines       = std::fopen(notes.c_str(), "w");
     const auto screen       = std::make_unique<EyeScreen>(eye_named(name), seed);
     Picture picture;
+    bool pressed = false;
     for (float time = 0.0f; time < seconds; time += Refresh) {
         screen->shake(time >= shake_from && time < shake_to ? how_hard : 0.0f);
+        if (key_at >= 0.0f && time >= key_at && !pressed) screen->step(1), pressed = true;
         screen->touch(false, 0, 0, uint32_t(time * 1000.0f));
         draw(*screen, picture);
         film.add(picture);
@@ -132,6 +134,10 @@ void poses(const char* path, const char* name)
         {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},   // 13 the fight, far right
         {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},  // 14 far left
         {.upper = U, .lower = L, .white = 0.4f},                                          // 15 the white comes up
+        {.look = {0.0f, -feel::FightUp}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -feel::FightUp, .white = 1},     // 16 the fight, up
+        {.look = {0.0f, feel::FightDown}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = feel::FightDown, .white = 1},   // 17 down
+        {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
+        {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);
@@ -171,13 +177,14 @@ int main(int argc, char** argv)
     const auto number      = [&](int at, float otherwise) { return argc > at ? float(std::atof(argv[at])) : otherwise; };
     if (what == "film" && argc >= 5) {
         const uint32_t seed = argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed;
-        film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f));
+        film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f),
+             number(10, -1.0f));
     } else if (what == "poses" && argc >= 4) {
         poses(argv[2], argv[3]);
     } else if (what == "work") {
         work();
     } else {
-        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard]]]]\n"
+        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at]]]]]\n"
                     "gaze_preview poses out.rgb eye\ngaze_preview work\n");
         return 1;
     }

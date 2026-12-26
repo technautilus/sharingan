@@ -31,7 +31,7 @@ float far(const Life::Pose& pose)
 // The direction of the look, as if it went equally far to all sides.
 float way(const Life::Pose& pose)
 {
-    return std::atan2(pose.look.y / (pose.look.y > 0.0f ? feel::LookDown : feel::LookUp), pose.look.x / feel::LookWide);
+    return std::atan2(pose.look.y / (pose.look.y > 0.0f ? feel::FightDown : feel::FightUp), pose.look.x / feel::LookWide);
 }
 
 // The same seed gives the same life, another seed another one.
@@ -501,6 +501,35 @@ void looks()
     assert(worst < 0.07f);
 }
 
+// The rows of the picture follow the ball: the place in the pattern that a pixel gets is the one that the ball shows
+// there, to a part of a pixel. Only in the very middle of the pupil, where all is one colour, it may be further off.
+void curves()
+{
+    PosedEye eye(0);
+    Picture picture;
+    float worst = 0.0f, worst_inside = 0.0f;
+    for (const Eyeball::Pose& pose : {Eyeball::Pose{0.85f, 0.0f}, {-0.85f, 0.0f}, {0.0f, -0.5f}, {0.0f, 0.48f}, {0.6f, -0.35f},
+                                      {-0.6f, 0.34f}, {0.3f, 0.1f}, {0.03f, -0.01f}, {0.0f, 0.0f, 0.025f, 0.045f},
+                                      {0.4f, 0.1f, 0.0f, 0.0f, 0.03f}, {0.001f, 0.0f}}) {
+        eye.draw({.look = {pose.x, pose.y}, .press = pose.press, .near = pose.near, .tight = pose.tight}, picture, false);
+        Eyeball ball;
+        ball.set(pose);
+        for (int y = 0; y < ScreenSize; ++y) {
+            for (int x = 0; x < ScreenSize; ++x) {
+                const float exact = ball.seen((x + 0.5f - Middle) / IrisRadius, (y + 0.5f - Middle) / IrisRadius);
+                if (exact > 1.5f * 1.5f) continue;
+                // Both as a distance from the middle of the pattern, in pixels.
+                const float has = std::sqrt(std::max(eye.raster->seenAt(x, y), 0.0f)), is = std::sqrt(exact) * IrisRadius;
+                const float off = std::fabs(has - is);
+                if (is > 0.12f * IrisRadius) worst = std::max(worst, off);
+                else worst_inside = std::max(worst_inside, off);
+            }
+        }
+    }
+    std::printf("the rows follow the ball to %.2f pixels, and to %.2f in the middle of the pupil\n", worst, worst_inside);
+    assert(worst < 1.5f && worst_inside < 6.0f);
+}
+
 struct Colour {
     int r, g, b;
 };
@@ -639,6 +668,24 @@ void screen()
     screen.step(1);
     for (int i = 0; i < Out + 2; ++i) next();
     assert(screen.life().quiet() && screen.figure().changing() && white() == 0.0);
+    // A key while it is a whole eye, calm: the change turns fast at once. As soon as the lids are open and the look is
+    // back, it is drawn from the table of the fast spin, which is the only way that is quick enough: also in the
+    // pictures in which the white still goes out around the pattern.
+    screen.shake(0.0f);
+    for (int i = 0; i < 900; ++i) next();
+    assert(screen.life().awake() && !screen.life().fighting() && white() > 0.0);
+    screen.step(1);
+    int tabled = 0;
+    for (int i = 1; i <= Out; ++i) {
+        next();
+        if (i < Quick || screen.life().quiet()) continue;
+        assert(white() > 0.0);
+        if (screen.speed() != 0.0f && screen.copies() == 0) ++tabled;
+        else assert(std::fabs(screen.speed()) < 2.0f);
+    }
+    assert(tabled >= 2);
+    for (int i = 0; i < 4; ++i) next();
+    assert(screen.life().quiet() && white() == 0.0);
 }
 
 }  // namespace
@@ -655,6 +702,7 @@ int main()
     lids();
     ball();
     looks();
+    curves();
     whole();
     screen();
     std::puts("ok");

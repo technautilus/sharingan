@@ -15,9 +15,10 @@ namespace eyes {
  * @brief The ball behind the iris, in one position: where a point of the iris is seen, and what of the iris is seen at
  * a place on the screen.
  *
- * The iris is a shallow bowl on the front of a ball that turns about its middle. Its rim is a circle of radius 1 at
- * some distance from that middle, and its own middle lies deeper. It is seen from far away. One rotation gives all
- * that is seen of it: where the iris is, how narrow it is, and how far the pupil stays behind the rim.
+ * The iris is a round disc on the front of a ball that turns about its middle, and not quite flat: a low dome, or a
+ * shallow bowl if feel::BallBowl is above zero. Its rim is a circle of radius 1 at some distance from that middle,
+ * and its own middle lies a little before the rim or behind it. It is seen from far away. One rotation gives all
+ * that is seen of it: where the iris is, how narrow it is, and how far the pupil leads the rim or stays behind it.
  *
  * At rest the ball is exactly the flat round pattern: every point is seen where it is drawn.
  *
@@ -77,7 +78,7 @@ public:
             u *= less, v *= less;
             square *= less * less;
         }
-        // Along the look the disc is seen narrower, and what lies deeper in the bowl stays behind.
+        // Along the look the disc is seen narrower, and what lies deeper stays behind: in a dome that is less than nothing.
         const float a = u * _nx + v * _ny, b = v * _nx - u * _ny;
         const float behind = square < 1.0f ? _lag * (1.0f - square) : 0.0f;
         const float x = (a * _cosine - behind + _middle) * _size, y = b * _size;
@@ -132,7 +133,7 @@ private:
     float _size = 1.0f, _flat = 1.0f, _drop = 0.0f;
     float _unsize = 1.0f, _unflat = 1.0f;
     float _middle = 0.0f;  // How far from the middle of the ball the middle of the rim is seen.
-    float _lag    = 0.0f;  // How far the middle of the bowl is seen behind that,
+    float _lag    = 0.0f;  // How far the middle of the iris is seen behind that: before it, if less than nothing,
     float _bowl   = 0.0f;  // and the same in the lengths of the disc.
 };
 
