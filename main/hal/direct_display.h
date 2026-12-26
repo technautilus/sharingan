@@ -26,6 +26,9 @@ class DirectDisplay final : public mcui::render::IDisplayBackend {
 public:
     static constexpr int16_t StripRows = 16;
     static constexpr int SignalLine    = 40;  // The panel has read this many lines when it gives the signal.
+    // Measured on the panel: it reads a line in 34.9 us and begins again every 16 821.65 us.
+    static constexpr int LineNs         = 34900;
+    static constexpr uint32_t RefreshUs = 16822;
 
     DirectDisplay(LGFX_Device& device, gpio_num_t tear_pin, std::function<void()> on_close);
     DirectDisplay(const DirectDisplay&)            = delete;
@@ -38,9 +41,23 @@ public:
     std::array<mcui::render::Surface, 2> strips() const;
     // Returns when the panel starts the next refresh, or at once if it did so since the last call.
     void waitForRefresh();
-    // Returns when the panel has read this many lines in the current refresh. For a picture that fills the screen:
-    // sending is faster than reading, and must not overtake it.
-    void waitForLine(int line);
+    // When the last signal came, in microseconds.
+    uint32_t refreshTime() const
+    {
+        return _refresh_time;
+    }
+    // When the panel read its first line in the refresh of the last signal, in microseconds.
+    uint32_t refreshStart() const
+    {
+        return _refresh_time - uint32_t(SignalLine * LineNs / 1000);
+    }
+    // Returns when the panel has read this many lines in the refresh that began at this time, which may also be a
+    // whole number of refreshes after refreshStart(). For a picture that fills the screen: sending is faster than
+    // reading, and must not overtake it. Returns how long it has waited, in microseconds.
+    uint32_t waitForLine(int line, uint32_t start);
+    // Returns at this time, in microseconds, or at once if it is over or more than three refreshes away. A long wait
+    // leaves the processor to other tasks for most of the time. Returns how long it has waited.
+    uint32_t waitUntil(uint32_t time);
 
     mcui::render::DisplayCaps Caps() const override;
     void BeginFrame(const mcui::render::Rect& area) override;

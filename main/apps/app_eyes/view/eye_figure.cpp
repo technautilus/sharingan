@@ -5,6 +5,7 @@
  */
 #include "eye_figure.h"
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -14,12 +15,10 @@ namespace eyes {
 namespace {
 
 constexpr float Pi          = std::numbers::pi_v<float>;
-constexpr float Turn        = 240.0f * Pi / 180.0f;  // Of one change. Most eyes look the same after a third of a turn.
-constexpr float Stiffness   = 92.0f;
-constexpr float Damping     = 13.4f;  // 0.7 of the critical one: it swings over by about 5 percent once.
 constexpr float MaxSpeed    = 30.0f;
-constexpr float MorphTime   = 0.44f;
 constexpr float StepTime    = 0.004f;
+constexpr float RestAngle   = 0.001f;  // A fifth of a pixel at the rim.
+constexpr float RestSpeed   = 0.02f;
 constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for the nearest shape.
 constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
@@ -39,22 +38,43 @@ float mix(float a, float b, float part)
     return a + (b - a) * part;
 }
 
+// One over the square root, to a few millionths. The processor has no fast division or root for fractions.
+inline float inverse_root(float x)
+{
+    float y = std::bit_cast<float>(0x5F375A86u - (std::bit_cast<uint32_t>(x) >> 1));
+    y       = y * (1.5f - 0.5f * x * y * y);
+    return y * (1.5f - 0.5f * x * y * y);
+}
+
 }  // namespace
+
+float EyeFigure::part(int shape) const
+{
+    float part = _way / _change.morph;
+    // Each shape has its own piece of the way, and the first one begins at once.
+    if (_change.stagger > 0.0f && _count > 1) {
+        part = part * (1.0f + _change.stagger) - _change.stagger * shape / (_count - 1);
+    }
+    return smooth(std::clamp(part, 0.0f, 1.0f));
+}
 
 // Makes what is on the screen the start of the next change.
 void EyeFigure::freeze()
 {
     int kept = 0;
     for (int i = 0; i < _count; ++i) {
-        Shape& shape = _shapes[i];
-        if (shape.ends && _part >= 1.0f) continue;
-        if (_part >= 1.0f) {
+        Shape& shape     = _shapes[i];
+        const float part = this->part(i);
+        if (shape.ends && part >= 1.0f) continue;
+        if (part >= 1.0f) {
             shape.from = shape.to;
+            // The same place: after many changes the angle would be too large to be exact.
+            shape.from.angle = std::remainder(shape.from.angle, 2.0f * Pi);
         } else {
-            shape.from.radius = mix(shape.from.radius, shape.to.radius, _part);
-            shape.from.angle  = mix(shape.from.angle, shape.to.angle, _part);
+            shape.from.radius = mix(shape.from.radius, shape.to.radius, part);
+            shape.from.angle  = mix(shape.from.angle, shape.to.angle, part);
             for (int k = 0; k < 2 * PointsEach; ++k)
-                shape.from.points[k] = int16_t(std::lround(mix(shape.from.points[k], shape.to.points[k], _part)));
+                shape.from.points[k] = int16_t(std::lround(mix(shape.from.points[k], shape.to.points[k], part)));
         }
         shape.ends = false;
         if (kept != i) _shapes[kept] = shape;
@@ -88,9 +108,11 @@ void EyeFigure::align(Pose& from, const Pose& to)
     std::rotate(from.points.begin(), from.points.begin() + 2 * best, from.points.end());
 }
 
-void EyeFigure::show(const EyeDesign& design, int direction)
+void EyeFigure::show(const EyeDesign& design, int direction, const Change& change)
 {
     freeze();
+    _change = change;
+    const float turn = change.turn;
 
     // Where the new shapes are, without their outlines.
     struct Place {
@@ -108,8 +130,8 @@ void EyeFigure::show(const EyeDesign& design, int direction)
     // There must be room for every new shape. Only very quick presses leave so many old ones.
     _count         = std::min(_count, MaxShapes - count);
     const int olds = _count;
-    for (int i = 0; i < olds; ++i) _shapes[i].from.angle += _angle + direction * Turn;
-    _angle = -direction * Turn;
+    for (int i = 0; i < olds; ++i) _shapes[i].from.angle += _angle + direction * turn;
+    _angle = -direction * turn;
 
     const auto distance = [&](int old, const Place& place) {
         const Shape& shape = _shapes[old];
@@ -189,23 +211,28 @@ void EyeFigure::show(const EyeDesign& design, int direction)
             shape.from.points.fill(0);
         }
     }
-    _time    = 0.0f;
-    _part    = 0.0f;
+    _way     = 0.0f;
     _resting = false;
 }
 
 void EyeFigure::update(float seconds)
 {
+    _moved = 0.0f;
     if (_resting) return;
+    // A spring that just does not swing over: the speed builds up, has one peak and dies away.
+    const float stiffness = _change.pace * _change.pace;
+    const float damping   = 2.0f * _change.pace;
+    const float before    = _angle;
     for (float left = seconds; left > 0.0f; left -= StepTime) {
         const float step = std::min(left, StepTime);
-        _speed += (-Stiffness * _angle - Damping * _speed) * step;
+        _speed += (-stiffness * _angle - damping * _speed) * step;
         _speed = std::clamp(_speed, -MaxSpeed, MaxSpeed);
         _angle += _speed * step;
     }
-    _time += seconds;
-    _part = smooth(std::min(_time / MorphTime, 1.0f));
-    if (_part >= 1.0f && std::fabs(_angle) < 0.0005f && std::fabs(_speed) < 0.005f) {
+    _moved = _angle - before;
+    _way = std::clamp(1.0f - std::fabs(_angle) / _change.turn, 0.0f, 1.0f);
+    if (_way >= _change.morph && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {
+        _way = 1.0f;
         freeze();
         _angle   = 0.0f;
         _speed   = 0.0f;
@@ -216,12 +243,12 @@ void EyeFigure::update(float seconds)
 void EyeFigure::outline(int index, float back, float scale, Point* points) const
 {
     const Shape& shape = _shapes[index];
-    const float turned = mix(shape.from.angle, shape.to.angle, _part) + _angle - back;
+    const float part   = this->part(index);
+    const float turned = mix(shape.from.angle, shape.to.angle, part) + _angle - back;
     const float c      = std::cos(turned) * scale;
     const float s      = std::sin(turned) * scale;
-    const float radius = mix(shape.from.radius, shape.to.radius, _part) / PointUnit;
+    const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
     const float middle = Radius / PointUnit;
-    const float part   = _part;
     const int16_t* a   = shape.from.points.data();
     const int16_t* b   = shape.to.points.data();
     for (int k = 0; k < PointsEach; ++k, a += 2, b += 2) {
@@ -230,6 +257,61 @@ void EyeFigure::outline(int index, float back, float scale, Point* points) const
         points[k].x   = int16_t(middle + x * c - y * s + 0.5f);
         points[k].y   = int16_t(middle + x * s + y * c + 0.5f);
     }
+}
+
+int EyeFigure::polar(int index, float scale, Polar* points) const
+{
+    constexpr float Unit    = FullTurn / (2.0f * Pi);
+    constexpr float Quarter = FullTurn / 4.0f;
+    constexpr int Fine      = FullTurn / 64;  // An edge that turns further is not straight enough by angle.
+    const Shape& shape      = _shapes[index];
+    const float part        = this->part(index);
+    // Far above zero, so that the rounding below is the same everywhere.
+    const float turned = (mix(shape.from.angle, shape.to.angle, part) + _angle) * Unit + 64.0f * FullTurn + 0.5f;
+    const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
+
+    struct Place {
+        float x, y;
+    };
+    const auto place = [&](int k) {
+        const int16_t* a = &shape.from.points[2 * k];
+        const int16_t* b = &shape.to.points[2 * k];
+        return Place{radius + mix(a[0], b[0], part), mix(a[1], b[1], part)};
+    };
+    const auto convert = [&](const Place& at) {
+        const float square = at.x * at.x + at.y * at.y;
+        if (square < 1.0f) return Polar{int16_t(int(turned) & (FullTurn - 1)), 0};
+        const float inverse = inverse_root(square);
+        // The angle from the nearer axis has a sine below 0.7072, where a short series is exact enough.
+        const float ax = std::fabs(at.x), ay = std::fabs(at.y);
+        const float sine = std::min(ax, ay) * inverse;
+        const float s2   = sine * sine;
+        float angle = (((0.11462660f * s2 + 0.04345841f) * s2 + 0.17133196f) * s2 + 0.99983009f) * sine * Unit;
+        if (ay > ax) angle = Quarter - angle;
+        if (at.x < 0.0f) angle = 2.0f * Quarter - angle;
+        if (at.y < 0.0f) angle = -angle;
+        return Polar{int16_t(int(turned + angle) & (FullTurn - 1)), int16_t(square * inverse * scale)};
+    };
+
+    int count         = 0;
+    const Place first = place(0);
+    Place here        = first;
+    Polar polar       = convert(here);
+    for (int k = 0; k < PointsEach; ++k) {
+        const Place next       = k + 1 < PointsEach ? place(k + 1) : first;
+        const Polar next_polar = convert(next);
+        points[count++]        = polar;
+        // Near the middle of the screen an edge is cut into pieces.
+        const int way    = std::abs(((next_polar.angle - polar.angle + FullTurn / 2) & (FullTurn - 1)) - FullTurn / 2);
+        const int pieces = std::min(way / Fine + 1, PolarPieces);
+        for (int piece = 1; piece < pieces; ++piece) {
+            const float t   = float(piece) / pieces;
+            points[count++] = convert({mix(here.x, next.x, t), mix(here.y, next.y, t)});
+        }
+        here  = next;
+        polar = next_polar;
+    }
+    return count;
 }
 
 }  // namespace eyes

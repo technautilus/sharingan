@@ -58,27 +58,23 @@ constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
 
 }  // namespace
 
-float Iris::distance(int index)
+float Iris::arrived(int step) const
 {
-    return index < NearCount ? std::sqrt((index + 0.5f) * (1 << NearShift))
-                             : std::sqrt((index - FarOffset + 0.5f) * (1 << FarShift));
+    return smooth((_progress * (1.0f + Spread) - distance(step) / Radius) / Spread);
 }
 
 void Iris::show(const EyeDesign& design)
 {
     // What is on the screen now.
-    const auto freeze = [&](auto& from, const auto& to, int count) {
-        for (int i = 0; i < count; ++i) {
-            const float part = smooth((_progress * (1.0f + Spread) - distance(i) / Radius) / Spread);
-            from[i]          = round(mix(from[i], to[i], part), 1.0f);
-        }
-    };
-    freeze(_from->base, _to->base, Count);
-    freeze(_from->core, _to->core, NearCount);
+    for (int s = 0; s < Steps; ++s) {
+        const float part = arrived(s);
+        _from.base[s]    = round(mix(_from.base[s], _to.base[s], part), 1.0f);
+        if (s < CoreSteps) _from.core[s] = round(mix(_from.core[s], _to.core[s], part), 1.0f);
+    }
     _progress = 0.0f;
 
-    for (int i = 0; i < Count; ++i) {
-        const float d     = distance(i);
+    for (int s = 0; s < Steps; ++s) {
+        const float d     = distance(s);
         const float place = d / Radius;
         const Light light = place < MiddleAt ? mix(design.inner, design.middle, smooth(place / MiddleAt))
                                              : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
@@ -88,49 +84,85 @@ void Iris::show(const EyeDesign& design)
             part *= 1.0f - cover * ring.strength;
         }
         if (design.pupil > 0.0f) part *= 1.0f - inside(d, design.pupil);
-        _to->base[i] = round(light, part);
+        _to.base[s] = round(light, part);
 
-        if (i >= NearCount) continue;
+        if (s >= CoreSteps) continue;
         const float core  = inside(d, design.core_out) - inside(d, design.core_in);
         const Light plain = mix(design.outer, design.middle, 0.5f);
-        _to->core[i]       = design.core_out > 0.0f ? round(plain, core) : Rgb{0, 0, 0};
+        _to.core[s]       = design.core_out > 0.0f ? round(plain, core) : Rgb{0, 0, 0};
     }
 }
 
-void Iris::update(float progress, float light, float phase)
+void Iris::set(float progress, float light, float phase)
 {
     _progress = progress;
-    int last_place = -1;
-    uint32_t gain  = 0;
-    for (int i = 0; i < Count; ++i) {
-        const float d = i < NearCount && (i & 3) ? -1.0f : distance(i);
-        // The light changes so slowly from the middle to the rim that a few steps are enough.
-        static_assert(NearCount % 4 == 0);
-        if (d >= 0.0f) {
-            const int place = int(d) >> 2;
-            if (place != last_place) {
-                last_place       = place;
-                const float turn = (phase - WaveLag * place * 4 / Radius) * 2.0f * std::numbers::pi_v<float>;
-                gain = uint32_t(256.0f * light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
-            }
+    _light    = light;
+    _phase    = phase;
+}
+
+// One half writes the two tables of the even rows, the other half those of the odd rows.
+void Iris::update(int half)
+{
+    constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
+    constexpr int FarCount  = Count - FarOffset;
+    const int first         = half * 2;
+    const bool changing     = _progress < 1.0f;
+    const uint32_t low = Thresholds[first], high = Thresholds[first + 1];
+
+    // Each table is written from the middle outwards, up to the place where a step ends.
+    struct Pair {
+        uint16_t* even;
+        uint16_t* odd;
+        int at;
+        void fill(int end, uint16_t a, uint16_t b)
+        {
+            for (; at < end; ++at) even[at] = a, odd[at] = b;
         }
-        const auto store = [&](auto& tables, const Rgb& from, const Rgb& to) {
-            uint32_t r, g, b;
-            if (progress >= 1.0f) {
-                r = to.r * gain, g = to.g * gain, b = to.b * gain;
-            } else {
-                const float where = distance(i) / Radius;
-                const int part    = int(256.0f * smooth((progress * (1.0f + Spread) - where) / Spread));
-                r                 = (from.r + ((to.r - from.r) * part >> 8)) * gain;
-                g                 = (from.g + ((to.g - from.g) * part >> 8)) * gain;
-                b                 = (from.b + ((to.b - from.b) * part >> 8)) * gain;
-            }
-            r = std::min<uint32_t>(r, 65535), g = std::min<uint32_t>(g, 65535), b = std::min<uint32_t>(b, 65535);
-            for (int t = 0; t < 4; ++t) tables[t][i] = (r | g | b) ? pack(r, g, b, Thresholds[t]) : 0;
+    };
+    Pair near{_base[first].data(), _base[first + 1].data(), 0};
+    Pair far{near.even + FarOffset, near.odd + FarOffset, (NearRadius * NearRadius) >> FarShift};
+    Pair core{_core[first].data(), _core[first + 1].data(), 0};
+
+    uint32_t gain = 0;
+    int part      = 256;
+    int reach     = 0;
+    const auto write = [&](Pair& pair, int end, const Rgb& from, const Rgb& to) {
+        if (end <= pair.at) return false;  // Near the middle the steps are finer than the tables.
+        uint32_t r = to.r, g = to.g, b = to.b;
+        if (changing) {
+            r = from.r + ((int(to.r) - from.r) * part >> 8);
+            g = from.g + ((int(to.g) - from.g) * part >> 8);
+            b = from.b + ((int(to.b) - from.b) * part >> 8);
+        }
+        if ((r | g | b) == 0 || gain == 0) {
+            pair.fill(end, 0, 0);
+            return false;
+        }
+        r = std::min<uint32_t>(r * gain, 65535), g = std::min<uint32_t>(g * gain, 65535);
+        b = std::min<uint32_t>(b * gain, 65535);
+        pair.fill(end, pack(r, g, b, low), pack(r, g, b, high));
+        return true;
+    };
+    for (int s = 0; s < Steps; ++s) {
+        if (s % LightEach == 0) {
+            const float turn = (_phase - WaveLag * (s / StepsEach) / Radius) * 2.0f * std::numbers::pi_v<float>;
+            gain = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+        }
+        if (changing) part = int(256.0f * arrived(s));
+        // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
+        const int square = (s + 1) * (s + 1);
+        const auto end   = [square](int shift, int count) {
+            const int middle = 8 << shift;  // Of a place, in the same unit.
+            return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
         };
-        store(_base, _from->base[i], _to->base[i]);
-        if (i < NearCount) store(_core, _from->core[i], _to->core[i]);
+        write(near, end(NearShift, NearCount), _from.base[s], _to.base[s]);
+        write(far, end(FarShift, FarCount), _from.base[s], _to.base[s]);
+        if (s < CoreSteps && write(core, end(CoreShift, CoreCount), _from.core[s], _to.core[s])) {
+            reach = std::min(s / StepsEach + 2, NearRadius);
+        }
     }
+    far.fill(FarCount, 0, 0);
+    _core_reach[half] = reach;
 }
 
 }  // namespace eyes

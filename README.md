@@ -65,7 +65,7 @@ The code is in `main/apps/app_monitor/`: `mac/` holds the program for the Mac, `
 The round screen is the eye. There are 27, from the weakest level to the strongest: one to three tomoe, Mangekyo, Eternal Mangekyo, Rinnegan and Rinne Sharingan. There is no official order inside the Mangekyo level, and none is meant.
 
 - The **right key** shows the next eye, the **left key** the one before. After the last comes the first. Quick presses all count.
-- **Slide** in any direction to see the name in Chinese, with the level and the powers below. It fades after 3.5 seconds.
+- **Slide** in any direction to see the name in Chinese, with the level and the powers below. It stays, also when the eye changes, until the next slide.
 - Hold both keys to leave.
 
 The screen dims after a minute, and turns off after two on battery; the first press then only wakes it.

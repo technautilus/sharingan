@@ -34,6 +34,11 @@ target_include_directories(${COMPONENT_LIB} PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/arc_top_clock"
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/status_bar")
 
+option(STOPWATCH_EYES_PROFILE "Only the app Sharingan, which switches by itself and measures" OFF)
+if(STOPWATCH_EYES_PROFILE)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1)
+endif()
+
 if(CONFIG_STOPWATCH_LAUNCHER_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_LAUNCHER_PROFILE=1)
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/hal/display_probe")

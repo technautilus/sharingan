@@ -17,6 +17,7 @@
 #include <M5GFX.h>
 #include <lgfx/v1/panel/Panel_AMOLED.hpp>
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <new>
 
@@ -300,6 +301,28 @@ std::unique_ptr<DirectDisplay> Hal::openDirectDisplay()
         _display->bypassFrameBuffer(false);
     });
     if (!direct->start()) direct.reset();
+#ifdef STOPWATCH_EYES_PROFILE
+    // How long after the signal of line 40 comes that of another line? This gives the time of a refresh and of a line.
+    const auto measure = [&](uint16_t line, int refreshes) {
+        _display->setTearScanline(line);
+        direct->waitForRefresh();
+        direct->waitForRefresh();
+        direct->waitForRefresh();
+        const uint32_t first = direct->refreshTime();
+        for (int i = 0; i < refreshes; ++i) direct->waitForRefresh();
+        return std::pair{first, direct->refreshTime()};
+    };
+    const auto [first, last] = measure(40, 200);
+    const double period      = (last - first) / 200.0;
+    printf("TE period=%.2f us\n", period);
+    for (const int line : {0, 1, 20, 40, 100, 200, 300, 400, 465, 466, 470, 480, 490, 500, 520}) {
+        const auto shifted = measure(line, 4).second;
+        const auto normal  = measure(40, 4).second;
+        double shift       = std::fmod(double(shifted - last), period);
+        double back        = std::fmod(double(normal - last), period);
+        printf("TE line=%d after line 40: %.0f us (check %.0f)\n", line, shift, back);
+    }
+#endif
     return direct;
 }
 

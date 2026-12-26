@@ -6,6 +6,7 @@
 #include "eye_screen.h"
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace eyes {
 
@@ -14,26 +15,45 @@ namespace {
 constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
-constexpr float SpreadTime = 0.50f;
 constexpr float Dimmed     = 0.70f;  // The eye behind its name.
 constexpr float PullIn     = 0.07f;  // The shapes draw together in a fast spin.
 constexpr float FastSpin   = 16.0f;
 constexpr float Glow       = 0.12f;  // And the iris lights up.
-constexpr float Shutter    = 0.85f;  // Part of a frame in which the movement is blurred.
 constexpr float MaxStep    = 0.05f;
+
+// Two thirds of a turn: most eyes look the same after a third. The shapes are ready while the spin still slows down.
+constexpr Change Spin = {
+        .turn    = 240.0f * std::numbers::pi_v<float> / 180.0f,
+        .pace    = 11.0f,
+        .morph   = 0.90f,
+        .stagger = 0.0f,
+        .shutter = 0.85f,
+        .spread  = 0.95f,
+};
+
+// Every pair of eyes can have its own kind of change.
+const Change& change_between(int, int)
+{
+    return Spin;
+}
 
 }  // namespace
 
 EyeScreen::EyeScreen(int first) : _index(first) {}
 
+void EyeScreen::show(int direction)
+{
+    const int count = int(designs().size());
+    const int old   = _index;
+    _index          = ((_index + direction) % count + count) % count;
+    _figure->show(designs()[_index], direction > 0 ? 1 : -1, change_between(old, _index));
+    _iris->show(designs()[_index]);
+}
+
 void EyeScreen::step(int eyes)
 {
     if (eyes == 0 || _leaving) return;
-    const int count = int(designs().size());
-    _index          = ((_index + eyes) % count + count) % count;
-    _figure->show(designs()[_index], eyes > 0 ? 1 : -1);
-    _iris->show(designs()[_index]);
-    _spread = 0.0f;
+    show(eyes);
 }
 
 void EyeScreen::leave()
@@ -41,36 +61,50 @@ void EyeScreen::leave()
     _leaving = true;
 }
 
-void EyeScreen::update(uint32_t now)
+void EyeScreen::update(float seconds)
 {
     if (!_started) {
         _started = true;
-        _now     = now;
-        _figure->show(designs()[_index], 1);
-        _iris->show(designs()[_index]);
-        _spread = 0.0f;
+        _index -= 1;
+        show(1);
     }
-    const float seconds = std::min((now - _now) / 1000.0f, MaxStep);
-    _now                = now;
+    seconds = std::min(seconds, MaxStep);
 
     _figure->update(seconds);
-    _label.update(designs()[_index], now, seconds);
+    _label.update(designs()[_index], seconds);
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
-    _spread = std::min(_spread + seconds / SpreadTime, 1.0f);
 
-    const float fast = std::min(std::fabs(_figure->speed()) / FastSpin, 1.0f);
-    const float glow = 1.0f + Glow * fast;
-    _iris->update(_spread, _light * glow * (1.0f - Dimmed * _label.presence()), _breath);
-    _raster.prepare(*_figure, 1.0f - PullIn * fast, _figure->speed() * seconds * Shutter);
+    // The colours and the blur follow the spin.
+    const Change& change = _figure->change();
+    const float spread   = _figure->resting() ? 1.0f : std::min(_figure->way() / change.spread, 1.0f);
+    const float fast     = std::min(std::fabs(_figure->speed()) / FastSpin, 1.0f);
+    const float glow     = 1.0f + Glow * fast;
+    _iris->set(spread, _light * glow * (1.0f - Dimmed * _label.presence()), _breath);
+    _raster.begin(*_figure, 1.0f - PullIn * fast, _figure->moved() * change.shutter);
 }
 
-int EyeScreen::draw(int strip, uint16_t* pixels)
+void EyeScreen::prepare(int half)
 {
-    const int left = _raster.draw(strip, *_iris, pixels);
+    _iris->update(half);
+    _raster.build(half, *_figure);
+}
+
+void EyeScreen::finish()
+{
+    _raster.end();
+}
+
+void EyeScreen::draw(int strip, int half, uint16_t* pixels)
+{
+    _raster.draw(strip, half, *_iris, pixels);
+}
+
+void EyeScreen::drawName(int strip, uint16_t* pixels) const
+{
+    const int left = border(strip);
     const int top  = strip * EyeRaster::StripRows;
     _label.draw(top, std::min(EyeRaster::StripRows, ScreenSize - top), left, ScreenSize - 2 * left, pixels);
-    return left;
 }
 
 }  // namespace eyes

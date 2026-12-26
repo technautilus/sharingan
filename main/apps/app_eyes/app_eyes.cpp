@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "app_eyes.h"
+#include "profile.h"
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
@@ -17,8 +18,30 @@ using eyes::EyeScreen;
 namespace {
 
 constexpr uint32_t LeaveMs = 500;  // Leave even if the animation does not end.
+constexpr uint32_t Refresh = DirectDisplay::RefreshUs;
+// The work for a picture, as a share of the time it has, at which the rhythm becomes slower and faster again.
+constexpr uint32_t TooMuch = Refresh * 97 / 100;
+constexpr uint32_t Enough  = Refresh * 85 / 100;
+constexpr int MaxSteps     = 6;  // Refreshes that the movement goes on at once.
+// So late in a refresh the first strip waits for the next one: the reading line is about to come back to it.
+constexpr uint32_t LastChance = 600;
+
+uint32_t clock_us()
+{
+    return uint32_t(esp_timer_get_time());
+}
+
+// Whole refreshes from one time to a later one, to the nearest.
+int refreshes(uint32_t from, uint32_t to)
+{
+    return (int32_t(to - from) + int32_t(Refresh / 2)) / int32_t(Refresh);
+}
 
 static_assert(EyeRaster::StripRows == DirectDisplay::StripRows);
+
+#ifdef STOPWATCH_EYES_PROFILE
+eyes::Profile profile;
+#endif
 
 }  // namespace
 
@@ -40,6 +63,7 @@ void AppEyes::onOpen()
     _brightness       = GetHAL().getBackLightBrightness();
     _shown_brightness = _brightness;
     _leaving          = false;
+    _waking           = false;
     _input            = {};
     _panel            = {};
 
@@ -48,9 +72,15 @@ void AppEyes::onOpen()
         close();
         return;
     }
-    _screen = std::make_unique<EyeScreen>(_eye);
+    _screen  = std::make_unique<EyeScreen>(_eye);
+    _partner = std::make_unique<eyes::Partner>();
+    if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, {}", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                    _screen->inFastMemory() ? "all parts in it" : "some parts are outside");
+    _in_step = false;
+    _rhythm  = 1;
+    _cost    = 0;
+    _lead    = 0;
     _frames  = 0;
     _work_us = 0;
     _opened  = esp_timer_get_time();
@@ -60,7 +90,7 @@ void AppEyes::onOpen()
 
 void AppEyes::onRunning()
 {
-    _display->waitForRefresh();
+    keepRhythm();
 
     // The usual click and vibration, and the state for the launcher.
     GetHAL().updateButtonStates();
@@ -82,14 +112,21 @@ void AppEyes::onRunning()
         _leave_time = now;
         _screen->leave();
     }
-    // A press on a dark screen only wakes it.
+    // A press or a slide on a dark screen only wakes it.
     if (!was_off) _screen->step(input.step);
-    if (input.slides) _screen->showName(now);
+#ifdef STOPWATCH_EYES_PROFILE
+    _last_active = now;
+    _screen->step(profile.step(now));
+    profile.done(now);
+#endif
+    if (touch.num == 0) _waking = false;
+    if (was_off && touch.num > 0) _waking = true;
+    if (input.slides && !_waking) _screen->toggleName();
     _eye = _screen->current();
 
     // Talk's rules, but the picture itself is what the owner looks at: no dimming before a minute on battery either.
     const uint32_t idle = now - _last_active;
-    const bool powered  = GetHAL().isBatteryCharging() || idle < talk::PanelBrightness::ConnectedDimMs;
+    const bool powered  = idle < talk::PanelBrightness::ConnectedDimMs || GetHAL().isBatteryCharging();
     talk::State state;
     state.leaving    = _leaving;
     state.connected  = powered;
@@ -99,32 +136,120 @@ void AppEyes::onRunning()
     _now = now;
     setBrightness(_panel.value());
 
-    if (_panel.value() > 0) draw();
+    if (_panel.value() > 0) {
+        draw();
+    } else {
+        _in_step = false;
+    }
     if (_leaving && (_screen->closed() || now - _leave_time >= LeaveMs)) close();
+}
+
+// Waits until it is time for the next picture, and chooses how many refreshes each one has.
+void AppEyes::keepRhythm()
+{
+    if (!_in_step) {
+        // Nothing is drawn: the dark screen is still looked at once in every refresh.
+        _display->waitForRefresh();
+        _began  = clock_us();
+        _waited = 0;
+        return;
+    }
+    const uint32_t cost = clock_us() - _began - _waited;
+    _cost += (int32_t(cost) - int32_t(_cost)) / 4;
+    if (_cost > TooMuch) _rhythm = 2;
+    if (_cost < Enough) _rhythm = 1;
+
+    // The work before the first strip takes a while: that strip is ready when its refresh begins.
+    _slot   = _display->waitUntil(_shown + _rhythm * Refresh - _lead);
+    _began  = clock_us();
+    _waited = 0;
 }
 
 void AppEyes::draw()
 {
-    const int64_t start = esp_timer_get_time();
-    _screen->update(_now);
-    _work_us += esp_timer_get_time() - start;
+    const uint32_t begin = clock_us();
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.frame(_display->refreshStart());
+#endif
+    // The refresh that is going on at a time. Only the last signal is known, so later ones are counted from it.
+    const auto refresh_at = [this](uint32_t time) {
+        const uint32_t start = _display->refreshStart();
+        return start + uint32_t(std::max<int32_t>(int32_t(time - start), 0)) / Refresh * Refresh;
+    };
+
+    // The movement goes on to the refresh in which this picture will be sent.
+    uint32_t meant = refresh_at(begin + _lead);
+    int steps      = 1;
+    if (_in_step) {
+        meant += uint32_t(std::max(_rhythm - refreshes(_shown, meant), 0)) * Refresh;
+        steps = std::clamp(refreshes(_meant, meant), 1, MaxSteps);
+    }
+    _meant = meant;
+    _screen->update(steps * (Refresh / 1e6f));
+    _partner->both([this](int half) { _screen->prepare(half); });
+    _screen->finish();
+    _work_us += clock_us() - begin;
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.prepared();
+    uint32_t dma = 0;
+#endif
+
     ++_frames;
+    uint32_t start    = 0;
     const auto strips = _display->strips();
     _display->BeginFrame({0, 0, eyes::ScreenSize, eyes::ScreenSize});
     for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
         const auto& surface = strips[strip & 1];
+#ifdef STOPWATCH_EYES_PROFILE
+        const uint32_t ready_from = clock_us();
+#endif
         _display->WaitSurfaceReady(surface);
-        auto* pixels        = reinterpret_cast<uint16_t*>(surface.BytesData());
-        const int64_t begin = esp_timer_get_time();
-        const int16_t left  = int16_t(_screen->draw(strip, pixels));
-        _work_us += esp_timer_get_time() - begin;
+        auto* pixels         = reinterpret_cast<uint16_t*>(surface.BytesData());
+        const uint32_t from  = clock_us();
+        _partner->both([&](int half) { _screen->draw(strip, half, pixels); });
+        _screen->drawName(strip, pixels);
+        const uint32_t drawn = clock_us();
+        _work_us += drawn - from;
+
+        if (strip == 0) {
+            // Now it is known in which refresh the picture goes out: a later one if the work took too long.
+            _lead += (int32_t(drawn - begin) - int32_t(_lead)) / 4;
+            start = refresh_at(drawn + LastChance);
+            if (const int early = refreshes(start, meant); early > 0) start += early * Refresh;
+            _shown   = start;
+            _in_step = true;
+        }
+        const int16_t left  = int16_t(EyeScreen::border(strip));
         const int16_t top   = int16_t(strip * EyeRaster::StripRows);
         const int16_t rows  = int16_t(std::min<int>(EyeRaster::StripRows, eyes::ScreenSize - top));
         const int16_t width = int16_t(eyes::ScreenSize - 2 * left);
-        _display->waitForLine(top + rows);
+        const uint32_t line = _display->waitForLine(top + rows, start);
+        _waited += line;
+#ifdef STOPWATCH_EYES_PROFILE
+        const uint32_t push = clock_us();
+#endif
         _display->Present({left, top, width, rows}, {pixels, width, rows, width, surface.format});
+#ifdef STOPWATCH_EYES_PROFILE
+        const uint32_t sent = clock_us();
+        dma += (from - ready_from) + (sent - push);
+        profile.drawn(drawn - from);
+        profile.waited(line);
+        profile.sent(top, rows, sent, sent + width * rows * 2 / 40);
+#endif
     }
     _display->EndFrame();
+#ifdef STOPWATCH_EYES_PROFILE
+    const auto times = _partner->takeTimes();
+    profile.finish({.speed   = _screen->speed(),
+                    .copies  = _screen->copies(),
+                    .steps   = steps,
+                    .rhythm  = _rhythm,
+                    .here    = times.here,
+                    .there   = times.there,
+                    .partner = times.waiting,
+                    .dma     = dma,
+                    .slot    = _slot});
+#endif
 }
 
 void AppEyes::onClose()
@@ -133,6 +258,7 @@ void AppEyes::onClose()
     mclog::tagInfo(getAppInfo().name, "on close: {:.1f} frames per second, {:.1f} ms each to draw",
                    frames * 1e6f / std::max<int64_t>(esp_timer_get_time() - _opened, 1), _work_us / 1000.0f / frames);
 
+    _partner.reset();
     _screen.reset();
     _display.reset();
     setBrightness(_brightness);

@@ -14,13 +14,15 @@ namespace eyes {
  *
  * A key counts at the moment it goes down, however fast they follow each other. The second key of a pair takes back
  * what the first one did, so holding both to leave ends at the eye where it began.
+ *
+ * A slide counts as soon as it is one, and only once until the finger leaves the glass.
  */
 class EyeInput {
 public:
     static constexpr uint32_t LeaveMs  = 500;
     static constexpr uint32_t BounceMs = 25;
     static constexpr int SlidePx       = 14;  // Less is a tap or a resting finger.
-    static constexpr int MovePx        = 4;
+    static constexpr uint32_t LiftMs   = 80;  // A finger that is away for a shorter time never left.
 
     struct Raw {
         uint32_t now = 0;  // Milliseconds.
@@ -33,7 +35,7 @@ public:
     struct Result {
         int step     = 0;  // Eyes to move on, backward if negative.
         bool leave   = false;
-        bool slides  = false;  // The finger moves over the glass.
+        bool slides  = false;  // The finger has just begun to slide.
         bool pressed = false;  // A key went down, whatever it does.
     };
 
@@ -74,36 +76,31 @@ private:
     bool _left_app       = false;
     uint32_t _both_since = 0;
 
-    bool _finger  = true;
-    bool _counts  = false;
-    bool _slid    = false;
-    int _x        = 0;
-    int _y        = 0;
+    bool _finger         = true;  // One that is there when the app opens must be lifted first.
+    bool _may_slide      = false;
+    uint32_t _last_touch = 0;
+    int _x               = 0;
+    int _y               = 0;
 
     bool slide(const Raw& raw)
     {
         if (!raw.touch) {
-            _finger = _counts = false;
+            if (raw.now - _last_touch >= LiftMs) _finger = false;
             return false;
         }
-        const auto far = [&](int distance) {
-            const int dx = raw.x - _x, dy = raw.y - _y;
-            return dx * dx + dy * dy >= distance * distance;
-        };
+        _last_touch = raw.now;
         if (!_finger) {
             // The touch panel is square and also reports a hand at the corners outside the round glass.
             const int dx = raw.x - 233, dy = raw.y - 233;
-            _finger = true;
-            _counts = dx * dx + dy * dy <= 228 * 228;
-            _slid   = false;
-            _x      = raw.x;
-            _y      = raw.y;
+            _finger    = true;
+            _may_slide = dx * dx + dy * dy <= 228 * 228;
+            _x         = raw.x;
+            _y         = raw.y;
             return false;
         }
-        if (!_counts || !far(_slid ? MovePx : SlidePx)) return false;
-        _slid = true;
-        _x    = raw.x;
-        _y    = raw.y;
+        const int dx = raw.x - _x, dy = raw.y - _y;
+        if (!_may_slide || dx * dx + dy * dy < SlidePx * SlidePx) return false;
+        _may_slide = false;
         return true;
     }
 };

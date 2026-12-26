@@ -16,7 +16,7 @@ namespace eyes {
 namespace {
 
 constexpr float ComeTime   = 0.16f;
-constexpr float GoTime     = 0.60f;
+constexpr float GoTime     = 0.24f;
 constexpr float ChangeTime = 0.09f;
 
 inline uint16_t lay(uint16_t under, uint32_t colour, uint32_t part)
@@ -35,10 +35,9 @@ constexpr uint32_t spread(Rgb colour)
 
 }  // namespace
 
-void EyeLabel::update(const EyeDesign& design, uint32_t now, float seconds)
+void EyeLabel::update(const EyeDesign& design, float seconds)
 {
-    if (_wanted && int32_t(now - _until) >= 0) _wanted = false;
-    const float step = seconds / (_wanted ? ComeTime : -GoTime);
+    const float step = seconds / (_on ? ComeTime : -GoTime);
     _presence        = std::clamp(_presence + step, 0.0f, 1.0f);
 
     if (_presence == 0.0f || _words == 0.0f) _design = &design;

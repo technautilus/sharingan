@@ -11,26 +11,16 @@
 namespace eyes {
 
 /**
- * @brief The name of the eye and the line below it. They come at a slide and fade after a while.
+ * @brief The name of the eye and the line below it. A switch turns them on and off.
  */
 class EyeLabel {
 public:
-    static constexpr uint32_t StayMs = 3500;
-
-    void show(uint32_t now)
+    // Also in the middle of a fade, which then turns round at once.
+    void toggle()
     {
-        _until  = now + StayMs;
-        _wanted = true;
+        _on = !_on;
     }
-    void hide()
-    {
-        _wanted = false;
-    }
-    bool wanted() const
-    {
-        return _wanted;
-    }
-    void update(const EyeDesign& design, uint32_t now, float seconds);
+    void update(const EyeDesign& design, float seconds);
 
     // How far the eye behind it is dimmed, 0..1.
     float presence() const
@@ -48,8 +38,7 @@ private:
     };
 
     const EyeDesign* _design = nullptr;
-    bool _wanted             = false;
-    uint32_t _until          = 0;
+    bool _on                 = false;
     float _presence          = 0.0f;
     float _words             = 0.0f;  // How much of the words can be seen: less while they change.
 

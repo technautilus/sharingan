@@ -28,6 +28,14 @@ extern "C" void app_main(void)
     // HAL init
     GetHAL().init();
 
+#ifdef STOPWATCH_EYES_PROFILE
+    GetMooncake().openApp(GetMooncake().installApp(std::make_unique<AppEyes>()));
+    while (1) {
+        GetHAL().feedTheDog();
+        GetMooncake().update();
+    }
+#endif
+
     // Install apps
     GetMooncake().installApp(std::make_unique<AppLauncher>());
     GetMooncake().installApp(std::make_unique<AppTalk>());

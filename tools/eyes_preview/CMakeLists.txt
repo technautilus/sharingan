@@ -19,9 +19,13 @@ add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp "${eyes}/model/ey
 target_compile_features(eyes_preview PRIVATE cxx_std_20)
 target_compile_options(eyes_preview PRIVATE -Wall -Wextra)
 option(SANITIZE "Check memory accesses, slowly" OFF)
+option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 if(SANITIZE)
     target_compile_options(eyes_preview PRIVATE -fsanitize=address,undefined)
     target_link_options(eyes_preview PRIVATE -fsanitize=address,undefined)
+elseif(SANITIZE_THREADS)
+    target_compile_options(eyes_preview PRIVATE -fsanitize=thread)
+    target_link_options(eyes_preview PRIVATE -fsanitize=thread)
 endif()
 target_include_directories(eyes_preview PRIVATE "${repo}/main" "${repo}/main/assets/fonts" "${repo}/main/apps/app_talk"
                            "${repo}/tools/talk_preview")

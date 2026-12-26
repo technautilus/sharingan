@@ -5,8 +5,8 @@
  */
 #pragma once
 #include "../model/eye_design.h"
+#include <algorithm>
 #include <array>
-#include <memory>
 #include <cstdint>
 
 namespace eyes {
@@ -16,6 +16,9 @@ namespace eyes {
  *
  * All that is round is in here: the shine of the iris, its rings, the pupil and the dark rim. A pixel then costs one
  * look into a table. The steps of the panel's few colours are hidden with four thresholds, in a pattern of 2 by 2.
+ *
+ * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
+ * and writes each result to all the places of the tables that lie at that distance.
  */
 class Iris {
 public:
@@ -26,38 +29,57 @@ public:
     static constexpr int NearCount  = (NearRadius * NearRadius) >> NearShift;
     static constexpr int FarOffset  = NearCount - ((NearRadius * NearRadius) >> FarShift);
     static constexpr int Count      = FarOffset + ((233 * 234 + 233) >> FarShift) + 2;
+    static constexpr int CoreShift  = 3;
+    static constexpr int CoreCount  = (NearRadius * NearRadius) >> CoreShift;
+    static constexpr int Halves     = 2;  // Of the work of a frame: one for each core.
 
     // The new colours spread from the middle.
     void show(const EyeDesign& design);
-    // Light is 0..1; the phase of the slow wave of light is 0..1 too.
-    void update(float progress, float light, float phase);
+    // Once for a frame: light is 0..1; the phase of the slow wave of light is 0..1 too. Then update() for both halves,
+    // which may run at the same time.
+    void set(float progress, float light, float phase);
+    void update(int half);
 
     // For the pixels of one row, first the even ones and then the odd ones. In the byte order of the panel.
     const uint16_t* base(int row, int column) const
     {
         return _base[(row & 1) * 2 + (column & 1)].data();
     }
-    // The part of a black shape near the middle that stays red.
+    // The part of a black shape near the middle that stays red. The index is the squared distance >> CoreShift.
     const uint16_t* core(int row, int column) const
     {
         return _core[(row & 1) * 2 + (column & 1)].data();
     }
+    // Pixels from the middle within which there is such a part: 0 without one, and never more than NearRadius.
+    int coreRadius() const
+    {
+        return std::max(_core_reach[0], _core_reach[1]);
+    }
 
 private:
-    using Table = std::array<uint16_t, Count>;
+    static constexpr int StepsEach = 4;  // In a pixel of the distance.
+    static constexpr int Steps     = StepsEach * 234;
+    static constexpr int CoreSteps = StepsEach * NearRadius;
+
     struct Colours {
-        std::array<Rgb, Count> base;
-        std::array<Rgb, NearCount> core;
+        std::array<Rgb, Steps> base;
+        std::array<Rgb, CoreSteps> core;
     };
 
-    std::array<Table, 4> _base;
-    std::array<std::array<uint16_t, NearCount>, 4> _core;
-    // Only read while they change or once for a frame, in order: PSRAM is good enough.
-    const std::unique_ptr<Colours> _from = std::make_unique<Colours>();
-    const std::unique_ptr<Colours> _to   = std::make_unique<Colours>();
+    std::array<std::array<uint16_t, Count>, 4> _base;
+    std::array<std::array<uint16_t, CoreCount>, 4> _core;
+    Colours _from{}, _to{};
     float _progress = 1.0f;
+    float _light    = 0.0f;
+    float _phase    = 0.0f;
+    std::array<int, Halves> _core_reach{};
 
-    static float distance(int index);
+    static float distance(int step)
+    {
+        return (step + 0.5f) / StepsEach;
+    }
+    // How much of the new colours is there at a step, 0..1.
+    float arrived(int step) const;
 };
 
 }  // namespace eyes

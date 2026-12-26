@@ -84,7 +84,7 @@ int main()
         w.press(w.raw.right, 50, 50);
         assert(w.steps == 1);
     }
-    {  // A tap and a shaking finger show nothing, a slide in any direction does.
+    {  // A tap and a shaking finger do nothing, a slide in any direction counts.
         Watch w;
         w.run(100);
         w.raw.x = w.raw.y = 200;
@@ -106,8 +106,33 @@ int main()
                 s.raw.x += dx, s.raw.y += dy;
                 s.run(17);
             }
-            assert(s.slides > 0 && s.steps == 0);
+            assert(s.slides == 1 && s.steps == 0);
         }
+    }
+    {  // A slide counts before the finger lifts, and once, however long it is and wherever it turns.
+        Watch w;
+        w.run(100);
+        const auto slide = [&](int lost) {
+            w.raw.x = w.raw.y = 233;
+            w.raw.touch = true;
+            w.run(17);
+            w.raw.x += EyeInput::SlidePx;
+            const int before = w.slides;
+            w.run(17);
+            assert(w.slides == before + 1);
+            for (int i = 0; i < 60; ++i) {
+                w.raw.x     = 233 + (i / 10 % 2 ? 100 - i % 10 * 20 : i % 10 * 20 - 100);
+                w.raw.touch = i % 20 >= lost;  // The panel loses the finger for a moment.
+                w.run(17);
+            }
+            assert(w.slides == before + 1);
+            w.raw.touch = false;
+            w.run(100);
+        };
+        slide(0);
+        slide(0);
+        slide(3);
+        assert(w.slides == 3);
     }
     {  // A hand at the corner of the square touch panel is no slide.
         Watch w;

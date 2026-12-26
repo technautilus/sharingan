@@ -76,15 +76,25 @@ void DirectDisplay::waitForRefresh()
     xSemaphoreTake(_refresh, pdMS_TO_TICKS(TimeoutMs));
 }
 
-void DirectDisplay::waitForLine(int line)
+uint32_t DirectDisplay::waitForLine(int line, uint32_t start)
 {
-    if (!_attached) return;
-    constexpr int Margin    = 4;
-    constexpr int LineNs    = 35600;  // 16.9 ms for the 466 lines and a short pause.
-    const uint32_t from     = _refresh_time;
-    const int32_t due       = (line + Margin - SignalLine) * LineNs / 1000;
-    const int32_t remaining = due - int32_t(uint32_t(esp_timer_get_time()) - from);
-    if (remaining > 0) esp_rom_delay_us(std::min<int32_t>(remaining, 17000));
+    constexpr int Margin = 4;
+    return waitUntil(start + uint32_t((line + Margin) * LineNs / 1000));
+}
+
+uint32_t DirectDisplay::waitUntil(uint32_t time)
+{
+    constexpr int32_t Longest  = 3 * int32_t(RefreshUs);
+    constexpr int32_t SleepFor = 2500;
+    const uint32_t from        = uint32_t(esp_timer_get_time());
+    int32_t remaining          = int32_t(time - from);
+    if (remaining <= 0 || remaining > Longest) return 0;
+    if (remaining > SleepFor) {
+        vTaskDelay(pdMS_TO_TICKS((remaining - SleepFor / 2) / 1000));
+        remaining = int32_t(time - uint32_t(esp_timer_get_time()));
+    }
+    if (remaining > 0) esp_rom_delay_us(remaining);
+    return uint32_t(esp_timer_get_time()) - from;
 }
 
 DisplayCaps DirectDisplay::Caps() const
