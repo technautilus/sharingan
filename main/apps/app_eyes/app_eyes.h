@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "model/eye_input.h"
+#include "model/night.h"
 #include "model/rhythm.h"
 #include "model/shaking.h"
 #include "partner.h"
@@ -20,7 +21,8 @@
  * its power, and a slide turns it like a wheel. Left alone it blinks and glances, and shaking the watch makes it fight.
  *
  * A picture is drawn and sent in strips behind the line that the panel is reading, so that all of it is first seen in
- * the same refresh. The movement goes on by whole refreshes: one for each picture. Only the fast part of a change
+ * the same refresh. Strips of the night that the panel shows already are left out. The movement goes on by whole
+ * refreshes: one for each picture. Only the fast part of a change
  * that has shown to be too much work gets two, from its beginning to its end, as a steady slower rhythm looks better
  * than an uneven one.
  */
@@ -57,6 +59,7 @@ private:
     int64_t _opened       = 0;
 
     eyes::Rhythm _rhythm;
+    eyes::Night<eyes::EyeRaster::Strips> _night;
     uint32_t _slot           = 0;  // How long the last picture waited for its turn, in microseconds.
     int _no_power            = 0;  // Answers in a row that the watch gets no power. A failed one looks the same.
     uint32_t _charging_asked = 0;  // When the last one came.

@@ -25,7 +25,7 @@ LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", 
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
-RASTER_H = "view/eye_raster.h"
+RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -88,6 +88,12 @@ FAULTS = {
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
     "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * feel::Size) + 3", "int(Centre * feel::Size) - 3"),
+    "a strip with the halo in it counts as night": (SCREEN, "_lids->covers(top, rows) && !_halo->in(top, rows);", "_lids->covers(top, rows);"),
+    "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= IrisFrom || top >= IrisTo", "top + rows <= IrisFrom + 9 || top >= IrisTo"),
+    "the lids of the last picture say what is night": (SCREEN, "    if (!_lidded) return _raster.dark(top, rows);\n", ""),
+    "a strip that was lit is taken for night on the panel": (NIGHT, "_black[strip]    = dark;", "_black[strip]    = true;"),
+    "no strip of the night is sent again": (NIGHT, "_again    = _turn;", "_again    = -1;"),
+    "the panel is trusted after a pause": (NIGHT, "_black.fill(false);", ""),
 }
 
 

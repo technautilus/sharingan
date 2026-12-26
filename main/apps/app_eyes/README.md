@@ -26,6 +26,7 @@ In `model/`:
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
+| `night.h` | Which strips of the panel show nothing but black already, and are not sent again. |
 | `soft.h`, `dice.h` | A number that follows its target softly, and the dice. |
 
 In `view/`:
@@ -43,6 +44,8 @@ In `view/`:
 | `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
 
 A picture is made in four steps. `EyeScreen::update()` moves everything on by the time of one refresh and asks the life for its pose. `prepare()` runs once on each core and makes the colours and the outlines. `finish()` ends that. Then `draw()` fills the 30 strips of 16 rows from the top, each strip half on one core and half on the other, and the app sends every strip just behind the line that the panel is reading.
+
+Above and below the eye the screen is black, in more than half of the strips. The panel keeps what it was sent, so a strip that is black in this picture and was black in the last one is neither drawn nor sent: `EyeScreen::dark()` says which strips are, and `Night` remembers what the panel shows. This matters more than it looks. A black strip is drawn much faster than the bus can carry it, and the app would wait for the bus: about 4 ms in every picture, a quarter of a refresh.
 
 ## What you can add
 
@@ -181,7 +184,7 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
 
 The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it.
 

@@ -71,6 +71,8 @@ public:
         return EyeRaster::border(strip);
     }
     void draw(int strip, int half, uint16_t* pixels);
+    // Whether a strip of this picture is nothing but the black night: draw() would write no other pixel into it.
+    bool dark(int strip) const;
 
     // Nothing changes, and no hand turns the eye or has set it running. A finger that may still be only a tap is no
     // hand yet, and the eye may turn its pattern by itself.

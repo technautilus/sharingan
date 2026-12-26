@@ -173,6 +173,14 @@ void EyeScreen::finish()
     _raster.end();
 }
 
+bool EyeScreen::dark(int strip) const
+{
+    const int top  = strip * EyeRaster::StripRows;
+    const int rows = std::min(EyeRaster::StripRows, ScreenSize - top);
+    if (!_lidded) return _raster.dark(top, rows);
+    return _lids->covers(top, rows) && !_halo->in(top, rows);
+}
+
 void EyeScreen::draw(int strip, int half, uint16_t* pixels)
 {
     if (!_lidded) {

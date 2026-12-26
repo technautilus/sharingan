@@ -8,6 +8,7 @@
 #include "model/opening.h"
 #include "profile.h"
 #include "soak.h"
+#include <esp_heap_caps.h>
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
@@ -86,6 +87,7 @@ void AppEyes::onOpen()
                    heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
                    outside.empty() ? "none" : outside.c_str());
     _rhythm         = {};
+    _night.forget();
     _frames         = 0;
     _work_us        = 0;
     _opened         = esp_timer_get_time();
@@ -193,6 +195,7 @@ void AppEyes::onRunning()
         draw();
     } else {
         _rhythm.stop();
+        _night.forget();
     }
 #ifdef STOPWATCH_EYES_SOAK
     profile.end(_eye);
@@ -243,12 +246,17 @@ void AppEyes::draw()
     ++_frames;
     uint32_t start    = 0;
     const auto strips = _display->strips();
-    // How far the strips fall behind a line that starts together with the first one, without the waiting.
+    // How far the strips fall behind a line that starts at the top together with the first one, without the waiting.
     uint32_t first = 0, waiting = 0;
     int32_t behind = 0;
+    int sent       = 0;
+    _night.begin();
     _display->BeginFrame({0, 0, eyes::ScreenSize, eyes::ScreenSize});
     for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
-        const auto& surface = strips[strip & 1];
+        // The night above and below the eye is on the panel already.
+        if (!_night.needed(strip, _screen->dark(strip))) continue;
+        // One of the two strips may still be on its way to the panel: the next one is drawn into the other.
+        const auto& surface = strips[sent & 1];
 #ifdef STOPWATCH_EYES_PROFILE
         const uint32_t ready_from = clock_us();
 #endif
@@ -259,7 +267,7 @@ void AppEyes::draw()
         const uint32_t drawn = clock_us();
         _work_us += drawn - from;
 
-        if (strip == 0) {
+        if (sent++ == 0) {
             start = _rhythm.ready(drawn, _display->refreshStart());
             first = drawn;
         }
@@ -276,14 +284,19 @@ void AppEyes::draw()
         _display->Present({left, top, width, rows}, {pixels, width, rows, width, surface.format});
         behind = std::max(behind, int32_t(clock_us() - first - waiting) - top * DirectDisplay::LineNs / 1000);
 #ifdef STOPWATCH_EYES_PROFILE
-        const uint32_t sent = clock_us();
-        dma += (from - ready_from) + (sent - push);
+        const uint32_t pushed = clock_us();
+        dma += (from - ready_from) + (pushed - push);
         profile.drawn(drawn - from);
         profile.waited(line);
-        profile.sent(top, rows, sent, sent + width * rows * 2 / 40);
+        profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
 #endif
     }
     _display->EndFrame();
+    // A picture that is all night, on a panel that shows it: there was nothing to send.
+    if (sent == 0) {
+        first = clock_us();
+        start = _rhythm.ready(first, _display->refreshStart());
+    }
     _rhythm.sent(behind);
 #ifdef STOPWATCH_EYES_PROFILE
     const auto times = _partner->takeTimes();
@@ -296,6 +309,7 @@ void AppEyes::draw()
                                    .there   = times.there,
                                    .partner = times.waiting,
                                    .dma     = dma,
+                                   .strips  = sent,
                                    .slot    = _slot,
                                    .left    = int32_t(start + Rhythm::Refresh - first),
                                    .behind  = behind};

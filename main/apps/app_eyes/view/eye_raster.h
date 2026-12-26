@@ -55,6 +55,13 @@ public:
     static constexpr int IrisFrom = ScreenSize / 2 - int(Radius * feel::Size) - 1;
     static constexpr int IrisTo   = ScreenSize / 2 + int(Radius * feel::Size) + 1;
 
+    // Whether these rows are nothing but night in this frame, for the flat round pattern alone: it does not reach
+    // them. Where the eye has lids, they know it.
+    bool dark(int top, int rows) const
+    {
+        return _plain && (top + rows <= IrisFrom || top >= IrisTo);
+    }
+
     // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred. Split, the
     // shapes are seen twice, each half as dark and so many radians apart, about where they are: an afterimage. That
     // takes the second outline of the blur, so it is only seen while the eye hardly turns.

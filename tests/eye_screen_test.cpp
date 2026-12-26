@@ -709,11 +709,106 @@ void rooms()
     assert(most.most > 0 && 3 * most.most <= 2 * EyeRaster::MaxLinks);
 }
 
+struct Nights {
+    int eye;
+    int pattern = 0;      // Strips that the round pattern alone needs, at most.
+    double whole = 0.0;   // Strips of a picture of the whole eye, on the average,
+    int most = 0;         // and at most.
+    int shut = EyeRaster::Strips;  // The fewest of a picture: of an eye that is shut.
+    int healed = 0;       // Pictures until a strip that something else drew in was right again.
+};
+
+// What the panel shows when the strips of the night are not sent again: always the same as with every strip sent.
+// From the first picture of the app to its last, through the first blink, each part of the power and the halo of a
+// glow, a fight with the look far away, a finger that turns the eye, a key while the eye is whole, and back.
+void night(Nights& test)
+{
+    EyeScreen screen(test.eye, 31 + test.eye);
+    Panel panel;
+    Picture whole;
+    uint32_t now = 1000;
+    constexpr int Second = 60;
+    const auto at        = [](float seconds) { return int(seconds * Second); };
+    int pictures = 0, strips = 0;
+    bool left = false;
+    for (int i = 0; i < at(52.0f) && !screen.closed(); ++i) {
+        const float time = i / float(Second);
+        // The power, one part of it at a time: the glow has its halo in the night around the lids.
+        for (int effect = 0; effect < Effects::Count; ++effect)
+            if (i == at(8.0f + 4.0f * effect)) screen.cast(int8_t(effect));
+        screen.shake(time > 24.0f && time < 28.0f ? 0.8f : 0.0f);
+        const bool finger = time > 33.0f && time < 33.6f;
+        const float angle = (time - 33.0f) * 6.0f;
+        screen.touch(finger, 233 + int(150 * std::cos(angle)), 233 + int(150 * std::sin(angle)), now += 17);
+        if (i == at(36.0f)) screen.step(1);
+        if (i == at(40.0f)) screen.step(-1);
+        if (i == at(50.0f)) screen.leave(), left = true;
+        panel.show(screen, whole);
+        if (const auto wrong = panel.wrong(whole); !wrong.empty()) {
+            std::printf("eye %d, picture %d: strip %d of the panel is not that of the picture\n", test.eye + 1, i, wrong[0]);
+            std::exit(1);
+        }
+        // The first picture finds a panel that may show anything.
+        if (i == 0) assert(panel.sent == EyeRaster::Strips);
+        if (i > 0 && time < 2.0f) test.pattern = std::max(test.pattern, panel.sent);
+        if (!screen.life().quiet() && screen.life().pose().white >= 1.0f && !left) {
+            ++pictures, strips += panel.sent;
+            test.most = std::max(test.most, panel.sent);
+            test.shut = std::min(test.shut, panel.sent);
+        }
+    }
+    assert(screen.closed());
+    // An eye that is not alive is never whole, and fills the screen: it has no night.
+    if (feel::Alive) {
+        assert(pictures > 20 * Second);
+        test.whole = double(strips) / pictures;
+    }
+
+    // Something else draws on the panel, where the eye has its night: a strip is sent again in its turn, and no
+    // other one is touched by it. After a pause nothing of the panel is taken for granted.
+    EyeScreen again(test.eye, 31 + test.eye);
+    for (int i = 0; i < 8 * Second; ++i) panel.show(again, whole);
+    constexpr int Strip = 2;
+    assert(panel.wrong(whole).empty() && again.dark(Strip) == feel::Alive);
+    Panel::each_row(Strip, [&](int y, int from, int width, int) { panel.shown[y * ScreenSize + from + width / 2] = 0xFFFF; });
+    for (test.healed = 0; test.healed <= panel.night.Round; ++test.healed) {
+        const auto wrong = panel.wrong(whole);
+        if (wrong.empty()) break;
+        assert(wrong.size() == 1 && wrong[0] == Strip);
+        panel.show(again, whole);
+    }
+    assert(test.healed > 0 && test.healed <= panel.night.Round);
+    std::fill(panel.shown.begin(), panel.shown.end(), uint16_t(0x07E0));
+    panel.night.forget();
+    panel.show(again, whole);
+    assert(panel.sent == EyeRaster::Strips && panel.wrong(whole).empty());
+}
+
+void nights()
+{
+    std::vector<Nights> cases;
+    for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye});
+    each_case(cases, night);
+    int pattern = 0, most = 0, shut = EyeRaster::Strips, healed = 0;
+    double whole = 0.0;
+    for (const Nights& c : cases) {
+        pattern = std::max(pattern, c.pattern), most = std::max(most, c.most), shut = std::min(shut, c.shut);
+        whole   = std::max(whole, c.whole), healed = std::max(healed, c.healed);
+    }
+    std::printf("strips sent of %d: the pattern alone %d at most, a whole eye %.1f on the average and %d at most, shut %d; "
+                "a strip that something else drew in is right after %d pictures at most\n",
+                EyeRaster::Strips, pattern, whole, most, shut, healed);
+    // The night is more than half of the screen at rest, and all of it while the eye is shut, but for the strip
+    // that is sent again in its turn.
+    if (feel::Alive) assert(pattern <= 14 && whole < 0.6 * EyeRaster::Strips && shut <= 1);
+}
+
 }  // namespace
 
 int main()
 {
     assert(int(designs().size()) == Eyes);
+    nights();
     rooms();
     bounce();
     finger();

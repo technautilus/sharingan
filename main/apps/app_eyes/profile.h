@@ -71,7 +71,8 @@ public:
         uint32_t there   = 0;  // and of the other core.
         uint32_t partner = 0;  // Then the app waited this long for the other core,
         uint32_t dma     = 0;  // this long until a strip was sent,
-        uint32_t slot    = 0;  // and this long before the frame, for its refresh.
+        int strips       = 0;  // of so many that were sent: the others are night, and the panel shows it already.
+        uint32_t slot    = 0;  // And it waited this long before the frame, for its refresh.
         int32_t left     = 0;  // The first strip was ready so long before the end of its refresh,
         int32_t behind   = 0;  // and so far the strips fell behind the reading line after it.
     };
@@ -94,7 +95,8 @@ protected:
         _frame.gap         = _before ? now - _before : 0;
         _frame.low         = _low;
         _frame.high        = _high;
-        _frame.torn        = std::ceil(_low) != std::ceil(_high);
+        // A picture without a strip that was sent leaves the panel as it is.
+        _frame.torn        = _low <= _high && std::ceil(_low) != std::ceil(_high);
         _frame.speed       = shown.speed;
         _frame.copies      = shown.copies;
         _frame.shown       = shown;
@@ -305,12 +307,14 @@ private:
     std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
     // Where their time went, in microseconds: before the first strip, in the strips, in sending them, in waiting for
     // the reading line of the panel, between this picture and the one before it, and in waiting for the other core.
+    // And how many of their strips were sent.
     struct Sums {
-        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, between = 0, partner = 0;
+        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, between = 0, partner = 0, strips = 0;
         PartTimes parts;
         void add(const Frame& frame)
         {
             ++frames;
+            strips += uint32_t(frame.shown.strips);
             prepare += frame.prepare, draw += frame.draw, send += frame.shown.dma, line += frame.line;
             between += frame.gap > frame.total ? frame.gap - frame.total : 0;
             partner += frame.shown.partner;
@@ -340,10 +344,10 @@ private:
             if (s.frames == 0) continue;
             const double each = 0.001 / s.frames;  // To milliseconds for a picture.
             const PartTimes& p = s.parts;
-            std::printf("PARTS %s, ms for one: prep=%.2f draw=%.2f send=%.2f line=%.2f between=%.2f partner=%.2f; "
+            std::printf("PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f between=%.2f partner=%.2f; "
                         "of both cores: figure=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f edges=%.2f lay=%.2f lids=%.2f "
                         "halo=%.2f table=%.2f blur=%.2f lookup=%.2f dim=%.2f\n",
-                        which[i], s.prepare * each, s.draw * each, s.send * each, s.line * each, s.between * each,
+                        which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each, s.between * each,
                         s.partner * each, p.figure * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each,
                         p.edges * each, p.lay * each, p.lids * each, p.halo * each, p.table * each, p.blur * each,
                         p.lookup * each, p.dim * each);
@@ -361,9 +365,9 @@ private:
     {
         const Shown& s = f.shown;
         std::printf("%s %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu line=%lu slot=%lu",
+                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu slot=%lu",
                     what, i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
-                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, f.line, s.slot);
+                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, s.slot);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu\n",

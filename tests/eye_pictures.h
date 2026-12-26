@@ -5,6 +5,7 @@
  */
 // What the tests that look at pictures have in common.
 #pragma once
+#include "../main/apps/app_eyes/model/night.h"
 #include "../main/apps/app_eyes/view/eye_screen.h"
 #include <algorithm>
 #include <atomic>
@@ -73,6 +74,53 @@ inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh)
         for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
     });
 }
+
+// The panel as the app fills it. It keeps what it was sent, and gets a strip only if the night says that it is needed.
+struct Panel {
+    Picture shown = Picture(ScreenSize * ScreenSize, 0xF81F);  // What no picture of the eye has left there.
+    Night<EyeRaster::Strips> night;
+    int sent = 0;  // Strips of the last picture.
+
+    // The next picture of the screen: on the panel, and whole, as it is when every strip is drawn.
+    void show(EyeScreen& screen, Picture& whole, float seconds = Refresh)
+    {
+        screen.update(seconds);
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+        screen.finish();
+        night.begin();
+        sent = 0;
+        assemble(whole, [&](int strip, uint16_t* pixels) {
+            for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
+            if (!night.needed(strip, screen.dark(strip))) return;
+            ++sent;
+            each_row(strip, [&](int y, int left, int width, int row) {
+                std::copy_n(&pixels[row * width], width, &shown[y * ScreenSize + left]);
+            });
+        });
+    }
+    // The strips in which the panel does not show the picture.
+    std::vector<int> wrong(const Picture& whole) const
+    {
+        std::vector<int> strips;
+        for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+            bool same = true;
+            each_row(strip, [&](int y, int left, int width, int) {
+                same = same && std::equal(&whole[y * ScreenSize + left], &whole[y * ScreenSize + left] + width,
+                                          &shown[y * ScreenSize + left]);
+            });
+            if (!same) strips.push_back(strip);
+        }
+        return strips;
+    }
+    // The rows of a strip: where each is on the screen, and which row of the strip it is.
+    template <typename Use>
+    static void each_row(int strip, Use use)
+    {
+        const int left = EyeRaster::border(strip), width = ScreenSize - 2 * left;
+        for (int row = 0; row < EyeRaster::StripRows && strip * EyeRaster::StripRows + row < ScreenSize; ++row)
+            use(strip * EyeRaster::StripRows + row, left, width, row);
+    }
+};
 
 // A figure alone, with the blur of an angle.
 inline void draw(EyeRaster& raster, const EyeFigure& figure, const Iris& iris, float scale, float arc, Picture& picture)
