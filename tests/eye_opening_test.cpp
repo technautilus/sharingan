@@ -13,6 +13,7 @@
 #include <cassert>
 #include <cstdio>
 #include <memory>
+#include <numeric>
 #include <vector>
 
 namespace {
@@ -50,7 +51,7 @@ private:
 };
 
 // The sizes of the real ones, in KB. Parts of the picture may be outside of the fast memory.
-constexpr std::array Sizes{60, 14, 16, 36, 20};
+constexpr std::array Sizes{16, 40, 44, 3, 7, 20, 8, 9};
 constexpr int Strip = 15;
 
 struct Picture {
@@ -113,7 +114,7 @@ int main()
             if (open) {
                 assert(parts == int(Sizes.size()) + 2);
                 picture->use(), display->use();
-                if (size >= 176) assert(picture->allFast());
+                if (size >= std::accumulate(Sizes.begin(), Sizes.end(), 2 * Strip)) assert(picture->allFast());
                 broken == 0 && tries == 1 && picture->allFast() ? ++first : ++second;
             } else {
                 assert(parts == 0 && fast == size);

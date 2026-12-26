@@ -185,13 +185,14 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     const int rows  = std::min(EyeRaster::HalfRows, ScreenSize - top);
     if (rows <= 0) return;
     uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
-    if (_lids->covers(top, rows)) {
-        std::memset(first, 0, sizeof(uint16_t) * rows * width);
-    } else {
-        _raster.draw(strip, half, *_iris, pixels);
-        _lids->draw(top, rows, left, width, first);
-    }
+    const bool lit = !_lids->covers(top, rows);
+    if (lit) _raster.draw(strip, half, *_iris, pixels);
+    else std::memset(first, 0, sizeof(uint16_t) * rows * width);
+    PartClock clock;
+    if (lit) _lids->draw(top, rows, left, width, first);
+    clock.to(_times[half].lids);
     _halo->draw(top, rows, left, width, first);
+    clock.to(_times[half].halo);
 }
 
 }  // namespace eyes

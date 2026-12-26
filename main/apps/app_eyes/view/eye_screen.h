@@ -13,6 +13,7 @@
 #include "iris.h"
 #include "lids.h"
 #include <cstdint>
+#include <string>
 
 namespace eyes {
 
@@ -95,9 +96,18 @@ public:
     {
         return _fast && _figure->changing();
     }
-    bool inFastMemory() const
+    // The parts that did not get into the fast memory, by their names: nothing if all of them are in it. The other
+    // memory is much slower, and a picture with a part in it may not be ready in time.
+    std::string outside() const
     {
-        return in_fast_memory(_iris.get()) && in_fast_memory(_figure.get()) && _raster.inFastMemory();
+        std::string list;
+        note_outside(list, "screen", this);
+        note_outside(list, "iris", _iris.get());
+        _raster.outside(list);
+        note_outside(list, "figure", _figure.get());
+        note_outside(list, "lids", _lids.get());
+        note_outside(list, "halo", _halo.get());
+        return list;
     }
     // For the measurement: where the time went since the last call. Not while a half is at work.
     PartTimes takeTimes()
@@ -119,6 +129,10 @@ public:
     int copies() const
     {
         return _raster.copies();
+    }
+    int links() const
+    {
+        return _raster.links();
     }
     bool closed() const
     {

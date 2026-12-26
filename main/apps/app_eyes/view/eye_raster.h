@@ -86,9 +86,19 @@ public:
         _times = {};
         return times;
     }
-    bool inFastMemory() const
+    // Puts those of its parts on a list that did not get into the fast memory.
+    void outside(std::string& list) const
     {
-        return in_fast_memory(_work.get()) && in_fast_memory(_places.get()) && in_fast_memory(_shades.get());
+        note_outside(list, "outlines", _work.get());
+        note_outside(list, "places", _places.get());
+        note_outside(list, "shades", _shades.get());
+    }
+    // Edges in the bands that they cross: so many have room, and so many are there in this frame. A pattern that
+    // fills the screen needs most. The tests see that every eye leaves room.
+    static constexpr int MaxLinks = int(12000 * feel::Size);
+    int links() const
+    {
+        return _turning ? 0 : _first[Bands];
     }
 
 private:
@@ -152,14 +162,16 @@ private:
     static constexpr int Bands     = Strips * Halves;
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;
-    static constexpr int MaxLinks  = 12000;  // Of edges to the bands that they cross.
-    static constexpr int MostTwice = 3200;   // With two copies of each shape.
+    static constexpr int MostTwice = 3200;  // Edges in bands, with two copies of each shape.
+    static_assert(MostTwice <= MaxLinks);
     static constexpr int Words     = (ScreenSize + 2 + 31) / 32;
 
     // The table of the fast spin has one cell for 2 by 2 pixels, as the picture is not sharp then.
     static constexpr int Blocks = ScreenSize / 2;  // In a row, and rows of them.
     static constexpr int Centre = Blocks / 2;      // The block in the middle of the screen.
-    static constexpr int Rings  = Centre + 1;      // Two pixels wide. Nothing can be seen in the last one.
+    // The round pattern reaches so many blocks from the middle, and a little room: the tables hold no more than that.
+    static constexpr int Reach  = std::min(int(Centre * feel::Size) + 3, Centre);
+    static constexpr int Rings  = Reach + 1;       // Two pixels wide. Nothing can be seen in the last one.
     static constexpr int Angles = 256;
     static constexpr int MeanAt = Angles + 4;  // Bytes from the beginning of a ring.
     // A turn that goes on does not make the whole table new in one frame: each half of the work has two classes of
@@ -185,8 +197,8 @@ private:
         std::array<Ring, Rings> rings;
         Work() {}
     };
-    // Distance and angle of every block in an eighth of the screen; the rest are mirror images.
-    using Places = std::array<uint16_t, (Centre + 1) * (Centre + 2) / 2>;
+    // Distance and angle of every block in an eighth of what the pattern reaches; the rest are mirror images.
+    using Places = std::array<uint16_t, (Reach + 1) * (Reach + 2) / 2>;
     static_assert(ShadeRow % 2 == 0);  // Two pixels are written at once.
     using Shades = std::array<std::array<uint16_t, ShadeRow>, Distances>;
     struct Range {
@@ -204,7 +216,7 @@ private:
     // The rings of the shapes that stay, before the blur: all of them while the outlines wait for their change, and the
     // person's own ones while a brother's part joins them. Then only the others and the blur are made anew.
     using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
-    const std::unique_ptr<Cells> _cells = std::make_unique<Cells>();
+    const Fast<Cells> _cells = make_slow<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
     std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.

@@ -181,7 +181,9 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+
+The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it.
 
 ## Credits
 

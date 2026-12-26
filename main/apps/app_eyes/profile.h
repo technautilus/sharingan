@@ -192,6 +192,7 @@ public:
             _running    = true;
             _scene_time = now;
             _scenes     = {};
+            _sums       = {};
             _before     = 0;
         }
     }
@@ -211,7 +212,11 @@ public:
         } else if (_flick == 4) {
             if (!_running) return;
             count(_scenes[0], frame);
-            if (_shown) count(_scenes[1], frame, false);
+            _sums[0].add(frame);
+            if (_shown) {
+                count(_scenes[1], frame, false);
+                _sums[1].add(frame);
+            }
         } else if (_count < int(_frames.size())) {
             _frames[_count++] = frame;
         }
@@ -298,6 +303,21 @@ private:
     bool _shown          = false;  // The eye uses its power now, or glows.
     uint32_t _scene_time = 0;
     std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
+    // Where their time went, in microseconds: before the first strip, in the strips, in sending them, in waiting for
+    // the reading line of the panel, between this picture and the one before it, and in waiting for the other core.
+    struct Sums {
+        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, between = 0, partner = 0;
+        PartTimes parts;
+        void add(const Frame& frame)
+        {
+            ++frames;
+            prepare += frame.prepare, draw += frame.draw, send += frame.shown.dma, line += frame.line;
+            between += frame.gap > frame.total ? frame.gap - frame.total : 0;
+            partner += frame.shown.partner;
+            parts += frame.shown.parts;
+        }
+    };
+    std::array<Sums, 2> _sums{};
 
     static int eye_named(std::string_view name)
     {
@@ -314,6 +334,20 @@ private:
                     scene.eye, scene.effect != nullptr ? scene.effect : "fight", all.frames, all.late, all.torn, all.slow,
                     all.work / 1000.0 / std::max(all.frames, 1), all.most / 1000.0, lit.frames,
                     lit.work / 1000.0 / std::max(lit.frames, 1), lit.most / 1000.0);
+        const char* const which[2] = {"of all pictures", "with the power or a glow"};
+        for (int i = 0; i < 2; ++i) {
+            const Sums& s = _sums[i];
+            if (s.frames == 0) continue;
+            const double each = 0.001 / s.frames;  // To milliseconds for a picture.
+            const PartTimes& p = s.parts;
+            std::printf("PARTS %s, ms for one: prep=%.2f draw=%.2f send=%.2f line=%.2f between=%.2f partner=%.2f; "
+                        "of both cores: figure=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f edges=%.2f lay=%.2f lids=%.2f "
+                        "halo=%.2f table=%.2f blur=%.2f lookup=%.2f dim=%.2f\n",
+                        which[i], s.prepare * each, s.draw * each, s.send * each, s.line * each, s.between * each,
+                        s.partner * each, p.figure * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each,
+                        p.edges * each, p.lay * each, p.lids * each, p.halo * each, p.table * each, p.blur * each,
+                        p.lookup * each, p.dim * each);
+        }
         for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
         _odds   = 0;
         _before = 0;
@@ -332,8 +366,9 @@ private:
                     f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, f.line, s.slot);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
-                    "edges=%lu lay=%lu\n",
-                    p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay);
+                    "edges=%lu lay=%lu lids=%lu halo=%lu\n",
+                    p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay, p.lids,
+                    p.halo);
     }
 
     void report()

@@ -28,12 +28,15 @@ struct PartTimes {
     uint32_t dim    = 0;  // and the pixels under it.
     uint32_t edges  = 0;  // Or the cover of the rows from the edges,
     uint32_t lay    = 0;  // and the pixels under it.
+    uint32_t lids   = 0;  // What the lids and their shadow take away,
+    uint32_t halo   = 0;  // and the light around an eye that glows.
 
     PartTimes& operator+=(const PartTimes& other)
     {
         figure += other.figure, iris += other.iris, table += other.table, blur += other.blur;
         outlines += other.outlines, sort += other.sort;
         fill += other.fill, lookup += other.lookup, dim += other.dim, edges += other.edges, lay += other.lay;
+        lids += other.lids, halo += other.halo;
         return *this;
     }
 };

@@ -6,6 +6,7 @@
 #pragma once
 #include <memory>
 #include <new>
+#include <string>
 #ifdef ESP_PLATFORM
 #include <esp_heap_caps.h>
 #include <esp_memory_utils.h>
@@ -50,6 +51,18 @@ Fast<T> make_fast()
     return Fast<T>(new (memory) T());
 }
 
+// For what is seldom read: the other memory, so that the fast one is left to the parts that need it.
+template <typename T>
+Fast<T> make_slow()
+{
+#ifdef ESP_PLATFORM
+    void* memory = heap_caps_malloc_prefer(sizeof(T), 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
+#else
+    void* memory = std::malloc(sizeof(T));
+#endif
+    return Fast<T>(new (memory) T());
+}
+
 inline bool in_fast_memory(const void* memory)
 {
 #ifdef ESP_PLATFORM
@@ -57,6 +70,14 @@ inline bool in_fast_memory(const void* memory)
 #else
     return memory != nullptr;
 #endif
+}
+
+// Puts the name of a part on a list if it did not get into the fast memory.
+inline void note_outside(std::string& list, const char* name, const void* part)
+{
+    if (in_fast_memory(part)) return;
+    if (!list.empty()) list += ", ";
+    list += name;
 }
 
 }  // namespace eyes

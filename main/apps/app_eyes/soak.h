@@ -45,7 +45,7 @@ public:
         _before = 0;
         if (Run == Doors) door();
     }
-    // The largest gap in the fast memory: the parts of the picture need one of 60 KB and one of 35 KB.
+    // The largest gap in the fast memory: the parts of the picture need one of 44 KB and one of 40 KB.
     void memory(const char* when)
     {
         if (Run != Doors || _rounds > 3) return;

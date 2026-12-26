@@ -671,11 +671,50 @@ void shapes()
     assert(wrong <= places / 1000);
 }
 
+struct Room {
+    int eye;
+    int most = 0;
+};
+
+// The edges of one eye in the bands that they cross: at rest, alive, with taps, in a fight, with every part of its
+// power, and in a change there and back.
+void room(Room& test)
+{
+    EyeScreen screen(test.eye, 77 + test.eye);
+    uint32_t now = 1000;
+    constexpr int Second = 60;
+    for (int i = 0; i < 40 * Second; ++i) {
+        const float time  = i / float(Second);
+        const bool finger = (time > 8.0f && time < 8.07f) || (time > 14.0f && time < 14.07f);
+        screen.shake(time > 20.0f && time < 24.0f ? 0.8f : 0.0f);
+        if (i == 30 * Second) screen.step(1);
+        if (i == 34 * Second) screen.step(-1);
+        screen.touch(finger, 233, 60, now += 17);
+        if (i % (10 * Second) == 10 * Second - 1 && time < 30.0f) screen.cast(int8_t(i / (10 * Second) % Effects::Count));
+        screen.update(1.0f / 59.4f);
+        for (int half = 0; half < EyeRaster::Halves; ++half) screen.prepare(half);
+        screen.finish();
+        test.most = std::max(test.most, screen.links());
+    }
+}
+
+// An eye with more edges than there is room for would lose its shapes: every one must leave a third free.
+void rooms()
+{
+    std::vector<Room> cases;
+    for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye});
+    each_case(cases, room);
+    const Room& most = *std::max_element(cases.begin(), cases.end(), [](auto& a, auto& b) { return a.most < b.most; });
+    std::printf("the most edges in bands: %d, eye %d; room for %d\n", most.most, most.eye + 1, EyeRaster::MaxLinks);
+    assert(most.most > 0 && 3 * most.most <= 2 * EyeRaster::MaxLinks);
+}
+
 }  // namespace
 
 int main()
 {
     assert(int(designs().size()) == Eyes);
+    rooms();
     bounce();
     finger();
     leaving();

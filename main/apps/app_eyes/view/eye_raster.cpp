@@ -148,10 +148,11 @@ inline void each_row(int x0, int y0, int x1, int y1, int rows, bool hole, Row us
     }
 }
 
-// Where the blocks of one row of the table of places begin: the row is that of the smaller of the two distances.
-constexpr int places_row(int smaller, int centre)
+// Where the blocks of one row of the table of places begin: the row is that of the smaller of the two distances, and
+// the larger one goes as far as the table reaches.
+constexpr int places_row(int smaller, int reach)
 {
-    return smaller * (centre + 1) - smaller * (smaller - 1) / 2;
+    return smaller * (reach + 1) - smaller * (smaller - 1) / 2;
 }
 
 // The four pixels of a block, row by row, under a cover that is not all black.
@@ -167,8 +168,8 @@ inline std::array<uint16_t, 4> block_of(const uint16_t* shade, uint32_t cover)
 EyeRaster::EyeRaster()
 {
     uint16_t* place = _places->data();
-    for (int small = 0; small <= Centre; ++small) {
-        for (int large = small; large <= Centre; ++large) {
+    for (int small = 0; small <= Reach; ++small) {
+        for (int large = small; large <= Reach; ++large) {
             const int ring  = std::min(int(std::lround(2.0f * std::hypot(float(large), float(small)))), 2 * (Rings - 1));
             const int angle = int(std::lround(std::atan2(float(small), float(large)) * (PlaceTurn / (2.0f * Pi))));
             *place++        = uint16_t(ring << PlaceBits | angle);
@@ -1059,7 +1060,7 @@ template <bool Even>
         const int down   = y / 2 - Centre;  // Blocks below the middle.
         const int height = std::abs(down);
         if (height >= outside) continue;
-        const int across = std::min(std::max(_half_width[y], _half_width[y + 1]) / 2, Centre);
+        const int across = std::min(std::max(_half_width[y], _half_width[y + 1]) / 2, Reach);
         // One block more on each side, as the quick root is not exact.
         const float square = float(height * height);
         const int from     = inside > height + 1 ? std::max(int(quick_root(inside * inside - square)) - 1, 0) : 0;
@@ -1144,11 +1145,11 @@ template <bool Even>
         // Left of the diagonal the block is the mirror image of one in another row of the table of places.
         const uint16_t* places = _places->data();
         int x                  = from;
-        for (int index = places_row(x, Centre) + height - x; x <= to && x < height; ++x) {
+        for (int index = places_row(x, Reach) + height - x; x <= to && x < height; ++x) {
             look(places[index], true, x);
-            index += Centre - x;
+            index += Reach - x;
         }
-        for (const uint16_t* place = places + places_row(height, Centre) + x - height; x <= to; ++x) {
+        for (const uint16_t* place = places + places_row(height, Reach) + x - height; x <= to; ++x) {
             look(*place++, false, x);
         }
     }

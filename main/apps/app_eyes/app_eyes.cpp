@@ -14,6 +14,7 @@
 #include <mooncake_log.h>
 #include <algorithm>
 #include <array>
+#include <string>
 
 using namespace mooncake;
 using eyes::EyeRaster;
@@ -80,8 +81,10 @@ void AppEyes::onOpen()
     }
     _partner = std::make_unique<eyes::Partner>();
     if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
-    mclog::tagInfo(getAppInfo().name, "fast memory left: {}, {}", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
-                   _screen->inFastMemory() ? "all parts in it" : "some parts are outside");
+    const std::string outside = _screen->outside();
+    mclog::tagInfo(getAppInfo().name, "fast memory left: {}, largest piece {}, parts outside: {}",
+                   heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                   outside.empty() ? "none" : outside.c_str());
     _rhythm         = {};
     _frames         = 0;
     _work_us        = 0;
