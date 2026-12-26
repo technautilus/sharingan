@@ -5,6 +5,7 @@
  */
 #include "app_eyes.h"
 #include "model/feel.h"
+#include "model/opening.h"
 #include "profile.h"
 #include "soak.h"
 #include <esp_timer.h>
@@ -66,14 +67,13 @@ void AppEyes::onOpen()
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("on open");
 #endif
-    // First what needs the largest gaps in the fast memory. The strips of the display find room everywhere.
-    _screen  = std::make_unique<EyeScreen>(_eye);
-    _display = GetHAL().openDirectDisplay();
+    const bool opened = eyes::openBoth(
+        _screen, _display, [this] { return std::make_unique<EyeScreen>(_eye); },
+        [] { return GetHAL().openDirectDisplay(); });
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("after the display");
 #endif
-    if (!_display) {
-        _screen.reset();
+    if (!opened) {
         close();
         return;
     }
