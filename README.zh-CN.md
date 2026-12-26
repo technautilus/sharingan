@@ -57,6 +57,8 @@ python3 fetch_repos.py                 # 把依赖组件下载到 components/
 idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
 ```
 
+目录的路径里不能有空格，否则 M5GFX 无法编译。
+
 如果组件管理器说找不到某个组件，而环境变量 `IDF_COMPONENT_LOCAL_STORAGE_URL` 又有值，请先 unset 它，再重新编译。ESP-IDF 的安装程序可能把它指向一个组件不全的本地镜像。
 
 ## 烧录

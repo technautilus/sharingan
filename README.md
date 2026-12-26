@@ -55,6 +55,8 @@ python3 fetch_repos.py                 # fetches the components into components/
 idf.py -DIDF_TARGET=esp32s3 build      # in a shell where ESP-IDF is active
 ```
 
+The path of the folder must not contain a space: M5GFX does not build there.
+
 If the component manager reports that it cannot find a component, and the variable `IDF_COMPONENT_LOCAL_STORAGE_URL` is set, unset it and build again. The installer of ESP-IDF may set it to a local mirror that does not hold all of them.
 
 ## Flash
