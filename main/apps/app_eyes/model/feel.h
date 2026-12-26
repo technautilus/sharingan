@@ -248,7 +248,7 @@ inline constexpr uint32_t LifeSeed = 2463534242u;  // The same seed gives the sa
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
 inline constexpr bool WholeEye     = true;
-inline constexpr float IrisSize    = 0.50f;  // The iris takes this part of the screen: room beside it for the white.
+inline constexpr float IrisSize    = 0.42f;  // The iris takes this part of the screen: the eye is 2.3 times as long.
 inline constexpr float Size        = Alive ? IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
@@ -266,12 +266,12 @@ inline constexpr float HoldTo      = 5.5f;
 inline constexpr int TwiceOf       = 6;      // and one of so many blinks comes twice.
 
 // The lids. Each has a number from 0, wide open, to 1, shut; the lower one has a short way.
-inline constexpr float UpperRest   = 0.19f;  // At rest the upper lid hides the top of the iris,
-inline constexpr float LowerRest   = 0.40f;  // and the lower one touches its bottom.
-inline constexpr float UpperWide   = 0.00f;  // The stare: both stand clear of the iris.
-inline constexpr float LowerWide   = 0.10f;
-inline constexpr float UpperAlert  = 0.09f;  // In a fight, and for a while after it.
-inline constexpr float LowerAlert  = 0.30f;
+inline constexpr float UpperRest   = 0.19f;  // At rest the lids are those of the calm eye: the upper one hides the top third
+inline constexpr float LowerRest   = 0.40f;  // of the iris, and the lower one cuts a little off its bottom. Less is wider open.
+inline constexpr float UpperWide   = 0.00f;  // The stare: both stand clear of the iris, with white all around it.
+inline constexpr float LowerWide   = 0.00f;
+inline constexpr float UpperAlert  = 0.14f;  // In a fight, and for a while after it: more open, but not torn open.
+inline constexpr float LowerAlert  = 0.36f;
 inline constexpr float UpperBored  = 0.31f;  // When it has lost interest.
 inline constexpr float LowerBored  = 0.46f;
 inline constexpr float LidFollow   = 0.60f;  // The upper lid goes this part of the way up and down with the look,
@@ -280,8 +280,8 @@ inline constexpr float FollowPace  = 45.0f;  // They come a little after the bal
 inline constexpr float SnapPace    = 80.0f;  // Lids that fly open,
 inline constexpr float LidPace     = 20.0f;  // that change in the ordinary way,
 inline constexpr float SettlePace  = 7.0f;   // and that come back from the stare, slowly.
-inline constexpr float LidShadow   = 0.24f;  // The shadow under the upper lid is this deep,
-inline constexpr float ShadowLight = 0.60f;  // and leaves this much of the light.
+inline constexpr int ShadowRows    = 32;     // The shadow under the upper lid is this many pixels deep, a power of two.
+inline constexpr float ShadowLight = 0.45f;  // Right under the lid it leaves this much of the light, and ever more further down.
 
 // The look. It jumps; how long a jump takes belongs to how far it goes.
 inline constexpr float JumpLeast   = 0.030f;  // Seconds for the smallest jump,
@@ -343,7 +343,7 @@ inline constexpr float AlertTime   = 9.0f;   // So long after a fight the eye st
 // The eye as a whole, from the first blink on: the white around the iris, lit by it. The last eyes have none: their
 // rings go on to the corners.
 inline constexpr Rgb White        = {188, 193, 205};  // Cool, and less light than the iris.
-inline constexpr float WhiteReach = 2.25f;  // Radii from the middle of the iris at which its light has fallen into the dark,
+inline constexpr float WhiteReach = 2.9f;   // Radii from the middle of the iris at which its light has fallen into the dark,
 inline constexpr float WhiteWider = 1.2f;   // and so many more for each radius that the eye looks aside.
 inline constexpr float WhiteRise  = 2.5f;   // Pixels in which the white begins beside the black rim.
 inline constexpr float RingsFurther = 1.35f;  // Rings instead of a white are seen so many times further out.

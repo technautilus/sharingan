@@ -58,8 +58,10 @@ int turn(int eye)
         for (auto& contour : contours) contour.angle += Around / EyeFigure::FullTurn;
         figure->show(design, 1, change);
         while (figure->changing()) figure->update(Frame);
-        figure->turn(0.0f, 6.0f, Frame);
-        raster->begin(*figure, 1.0f, 6.0f * Frame);
+        // Just fast enough for the table: the smaller the iris, the longer the arc of the same blur at its rim.
+        const float speed = std::max(6.0f, 1.05f * EyeRaster::TurnArc / Frame);
+        figure->turn(0.0f, speed, Frame);
+        raster->begin(*figure, 1.0f, speed * Frame);
         assert(raster->copies() == 0);
         for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, *figure, *iris);
         raster->end();

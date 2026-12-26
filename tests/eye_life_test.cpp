@@ -317,14 +317,22 @@ void lids()
     const auto at = [&](float u) { return lids.at(int(Middle + u * IrisRadius)); };
     // Wide open, the resting iris is whole, with no shadow on it: nothing gives the eye away.
     lids.set({});
-    assert(cut(lids, iris) == iris);
+    assert(cut(lids, iris) == iris && lids.wide());
     const auto open = at(0.0f);
-    // At rest the upper lid hides the top of the iris, and the lower one just touches it.
+    // At rest the eye is half exposed, as in the picture it is measured from: the upper lid hides the upper third of
+    // the iris, the lower one cuts a little off its bottom, and the eye is a low slit.
     lids.set({feel::UpperRest, feel::LowerRest});
     const auto rest = at(0.0f);
     const float top = (rest.upper / float(Lids::Sub) - Middle) / IrisRadius, bottom = (rest.lower / float(Lids::Sub) - Middle) / IrisRadius;
     std::printf("at rest the lids stand at %.2f and %.2f radii from the middle of the iris\n", top, bottom);
-    assert(top > -0.97f && top < -0.75f && bottom > 0.95f && bottom < 1.10f);
+    assert(top > -0.45f && top < -0.33f && bottom > 0.70f && bottom < 0.82f && !lids.wide());
+    // Both corners are on the round screen, a few pixels from its edge, and the outer one is the higher.
+    const Outline& o = UchihaEye;
+    for (const auto& [x, y] : {std::pair{o.inner_x, o.inner_y}, std::pair{o.outer_x, o.outer_y}}) {
+        const float from_edge = Middle - std::hypot(x, y) * IrisRadius;
+        assert(from_edge > 3.0f && from_edge < 12.0f);
+    }
+    assert(o.outer_y < o.inner_y - 0.5f);
     // Shut, no light is left, whatever the lower lid does. The upper lid does nearly all of the way, and the line on
     // which they meet is higher at the outer end.
     for (const float lower : {0.0f, feel::LowerRest, 1.0f}) {
@@ -333,17 +341,16 @@ void lids()
     }
     const auto shut = at(0.0f);
     assert(shut.upper - open.upper > 3 * (open.lower - shut.lower));
-    assert(shut.upper > (Middle + 0.5f * IrisRadius) * Lids::Sub && at(1.0f).upper < at(-1.0f).upper);
-    // The glare is long and low: its upper lid rises by about a quarter of its length towards the outer side, over
-    // the iris, and its highest point is not far beyond the iris.
+    assert(shut.upper > (Middle + 0.5f * IrisRadius) * Lids::Sub && at(1.9f).upper < at(-1.9f).upper);
+    // The glare is lower still: its upper lid is one slanted line that rises towards the outer side, just above the
+    // pupil where it crosses the iris.
     lids.set({feel::UpperRest, feel::LowerRest, 1.0f});
     const float rise = float(at(-0.8f).upper - at(0.8f).upper) / Lids::Sub / (1.6f * IrisRadius);
-    int highest = 0;
-    for (int x = 1; x < ScreenSize; ++x) if (lids.at(x).upper < lids.at(highest).upper) highest = x;
-    const float peak = (highest - Middle) / IrisRadius;
+    const float over = (at(0.0f).upper / float(Lids::Sub) - Middle) / IrisRadius;
     const float low  = float(at(0.0f).lower - at(0.0f).upper) / Lids::Sub / IrisRadius;
-    std::printf("the glare: the upper lid rises by %.2f, is highest at %.2f radii, and the opening is %.2f radii high\n", rise, peak, low);
-    assert(rise > 0.2f && rise < 0.34f && peak > 0.7f && peak < 1.45f && low > 1.0f && low < 1.6f);
+    std::printf("the glare: the upper lid rises by %.2f, crosses the iris %.2f radii above its middle, and the opening is %.2f radii high\n",
+                rise, -over, low);
+    assert(rise > 0.15f && rise < 0.30f && over > -0.3f && over < -0.1f && low > 0.6f && low < bottom - top - 0.2f);
 
     int off = 0, poses = 0;
     for (const float upper : {0.0f, feel::UpperRest, 0.3f, 0.7f, 0.95f}) {
@@ -366,7 +373,7 @@ void lids()
                             const float inside = std::min(below, above);
                             if (inside < -soft && pixel != 0) ++off;
                             if (inside > soft && full != 0 && pixel == 0) ++off;
-                            if (inside > soft && below > feel::LidShadow * IrisRadius + 3.0f && pixel != full) ++off;
+                            if (inside > soft && below > feel::ShadowRows + 2.0f && pixel != full) ++off;
                             if (inside > soft && pixel != full && brightness(pixel) < int(brightness(full) * feel::ShadowLight) - 12) ++off;
                             // And the fill of the eye is told every pixel that has light.
                             if (pixel != 0 && (x < lids.from(y) || x >= lids.to(y))) ++off;
@@ -376,7 +383,7 @@ void lids()
                     const auto height = [&](float u) { return (at(u).lower - at(u).upper) / 64.0f; };
                     assert(height(UchihaEye.inner_x - 0.03f) <= 0.0f && height(UchihaEye.outer_x + 0.03f) <= 0.0f);
                     if (upper < 0.9f) assert(height(UchihaEye.inner_x + 0.3f) < height(-0.9f) + 1.0f);
-                    if (upper < 0.9f) assert(height(UchihaEye.outer_x - 0.3f) < height(0.9f) + 1.0f);
+                    if (upper < 0.9f) assert(height(UchihaEye.outer_x - 0.3f) < height(0.7f) + 1.0f);
                     // Each lid is one calm stroke: it bends one way, or at most once from the one way to the other
                     // while it is nearly straight. Never a wave.
                     for (const bool upper_lid : {true, false}) {
@@ -578,21 +585,22 @@ void whole()
                     if (inside > 3.0f && d > 1.1f && d < 1.4f) assert(light), ++beside;
                 }
             }
-            assert(lit > 30000 && beside > 2000);
+            std::printf("looking %.1f: %d pixels lit, %d of them just beside the iris\n", look.x, lit, beside);
+            assert(lit > 18000 && beside > 800);
         }
-        // The white: a cool grey, lighter beside the iris than further out, and nearly gone at the corners. Just
-        // beside the iris it has a little of its red. The iris stays the lightest red thing.
+        // The white: a cool grey, lighter beside the iris than further out, and dim near the corner, which is still
+        // seen. Just beside the iris it has a little of its red. The iris stays the lightest red thing.
         eye.draw(Rest, picture);
-        const Colour near = colour(picture, -1.25f, 0.45f), mid = colour(picture, -1.55f, 0.45f), far = colour(picture, -1.78f, 0.5f);
+        const Colour near = colour(picture, -1.25f, 0.35f), mid = colour(picture, -1.6f, 0.35f), far = colour(picture, -2.0f, 0.42f);
         const Colour edge = colour(picture, -1.04f, 0.3f), red = colour(picture, 0.55f, 0.55f);
         std::printf("the white: %d %d %d beside the iris, %d %d %d further out, %d %d %d near the corner\n", near.r, near.g, near.b,
                     mid.r, mid.g, mid.b, far.r, far.g, far.b);
         assert(near.b >= near.r && near.r > 100 && near.g > 100 && std::abs(near.r - near.g) < 25);
-        assert(mid.g < near.g - 25 && far.g < mid.g - 25 && far.g < 60);
+        assert(mid.g < near.g - 20 && far.g < mid.g - 20 && far.g < 75 && far.g > 15);
         assert(edge.r > edge.g + 15 && red.r > 150 && red.g < 60);
-        // Under the upper lid lies its shadow, on the iris too.
-        const Colour shaded = colour(picture, 0.2f, -0.80f), open = colour(picture, 0.2f, -0.55f);
-        assert(shaded.r < open.r * 0.8f && shaded.r > open.r * 0.4f);
+        // Under the upper lid lies its shadow: darker right below the lid than further down.
+        const Colour shaded = colour(picture, 1.3f, -0.38f), open = colour(picture, 1.3f, 0.1f);
+        assert(shaded.g < open.g * 0.85f && shaded.g > open.g * 0.4f);
     }
     {
         // The Rinnegan: no white. Its colour and its rings go on beyond the rim, from corner to corner, and they
