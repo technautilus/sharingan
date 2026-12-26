@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -10,13 +10,33 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <memory>
+#include <string_view>
 #include <thread>
 #include <vector>
 
 namespace eyes {
 
 inline constexpr float Refresh = 0.016822f;  // Seconds: one picture of the panel.
+
+// The number of the eye with this name: it must be there.
+inline int eye_named(std::string_view name)
+{
+    for (int i = 0; i < int(designs().size()); ++i)
+        if (name == designs()[i].name) return i;
+    std::printf("no eye with the name %.*s\n", int(name.size()), name.data());
+    std::exit(1);
+}
+// The first eye of a kind, with shapes that can turn or with nothing but rings.
+inline const EyeDesign& eye_of(Level level, bool shapes = true)
+{
+    for (const EyeDesign& eye : designs())
+        if (eye.level == level && eye.contours.empty() != shapes) return eye;
+    std::puts("no such eye");
+    std::exit(1);
+}
 
 // A pixel as the panel gets it: 0..190.
 inline int brightness(uint16_t swapped)
@@ -44,16 +64,13 @@ void assemble(Picture& picture, Draw draw)
 }
 
 // The next picture of the screen.
-inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh, bool name = false)
+inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh)
 {
     screen.update(seconds);
     for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
     screen.finish();
     assemble(picture, [&](int strip, uint16_t* pixels) {
-        for (int half = 0; half < EyeScreen::Halves; ++half) {
-            screen.draw(strip, half, pixels);
-            if (name) screen.drawName(strip, half, pixels);
-        }
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
     });
 }
 

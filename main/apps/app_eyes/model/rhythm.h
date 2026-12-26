@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -73,14 +73,14 @@ public:
     }
 
     // Its first strip is ready. Now it is known in which refresh it goes out: a later one if the work took too long, or
-    // if the strips may still fall so far behind the reading line, which would then tear the picture. Returns when that
-    // refresh begins.
-    uint32_t ready(uint32_t now, uint32_t start, uint32_t behind = 0)
+    // if the strips may still fall as far behind the reading line as those of the last picture did, which would then
+    // tear this one. Returns when that refresh begins.
+    uint32_t ready(uint32_t now, uint32_t start)
     {
         // After a stall these times say nothing about the next pictures. They must not plan further ahead than the
         // display waits for.
         _lead += (int32_t(std::min(now - _began, Refresh)) - int32_t(_lead)) / 4;
-        _shown = refreshAt(now + LastChance + std::max(_behind, behind), start);
+        _shown = refreshAt(now + LastChance + _behind, start);
         if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;
         _in_step = true;
         return _shown;

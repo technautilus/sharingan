@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -57,12 +57,6 @@ struct Hand {
         screen.touch(true, 233 + int(std::lround(radius * std::cos(angle))),
                      233 + int(std::lround(radius * std::sin(angle))), now);
         now += 17;
-    }
-    void tap()
-    {
-        up(17);
-        at(0, 0);
-        up(100);
     }
 };
 
@@ -534,26 +528,20 @@ int brightest(const Picture& picture)
     return most;
 }
 
-// A tap shows no name any more. And the eye goes dark evenly when the app is left.
+// The eye goes dark evenly when the app is left.
 void leaving()
 {
     for (const int eye : {0, 7, 26}) {
         EyeScreen screen(eye);
-        Hand hand{screen};
         Picture picture;
         rest(screen);
-        hand.tap();
-        for (int i = 0; i < 40; ++i) draw(screen, picture, Refresh, true), assert(!screen.named());
-
-        EyeScreen other(eye);
-        rest(other);
-        draw(other, picture, Refresh, true);
+        draw(screen, picture);
         const int full = brightest(picture);
-        other.leave();
+        screen.leave();
         float light = 1.0f;
         int last    = full;
-        while (!other.closed()) {
-            draw(other, picture, Refresh, true);
+        while (!screen.closed()) {
+            draw(screen, picture);
             light          = std::max(light - Refresh / 0.16f, 0.0f);
             const int most = brightest(picture);
             assert(most <= last && std::abs(most - full * light) < 0.12f * full);
@@ -561,33 +549,7 @@ void leaving()
         }
         assert(last == 0);
     }
-    std::puts("no tap shows a name, and the eye goes dark when the app is left");
-}
-
-// Each core draws the name over its own rows. Together they are the whole of it, for every eye.
-void nameInHalves()
-{
-    constexpr int Rows = EyeRaster::StripRows;
-    for (const EyeDesign& design : designs()) {
-        EyeLabel label;
-        label.toggle();
-        for (int i = 0; i < 60; ++i) label.update(design, Refresh);
-        int drawn = 0;
-        for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
-            const int left = EyeScreen::border(strip), width = ScreenSize - 2 * left;
-            const int top = strip * Rows, rows = std::min(Rows, ScreenSize - top);
-            std::array<uint16_t, ScreenSize * Rows> whole, halves;
-            for (int i = 0; i < width * rows; ++i) whole[i] = halves[i] = uint16_t(i * 40503u);
-            const auto before = whole;
-            label.draw(top, rows, left, width, 0.8f, whole.data());
-            const int first = std::min(EyeRaster::HalfRows, rows);
-            label.draw(top + first, rows - first, left, width, 0.8f, &halves[first * width]);
-            label.draw(top, first, left, width, 0.8f, halves.data());
-            for (int i = 0; i < width * rows; ++i) assert(whole[i] == halves[i]), drawn += whole[i] != before[i];
-        }
-        assert(drawn > 1000);
-    }
-    std::puts("the name is the same in halves");
+    std::puts("the eye goes dark when the app is left");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -717,7 +679,6 @@ int main()
     bounce();
     finger();
     leaving();
-    nameInHalves();
     shapes();
     even();
     presses();

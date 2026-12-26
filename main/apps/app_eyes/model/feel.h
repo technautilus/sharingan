@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -336,16 +336,14 @@ inline constexpr float StareNear   = 0.025f;  // comes this part nearer,
 inline constexpr float StareTight  = 0.045f;  // and its pattern draws together by this part.
 inline constexpr float StareEvery  = 18.0f;   // Not more often than this.
 
-// The power. Now and then the eye uses it, and a tap makes it do so at once. First the stare: it is on you, its lids
-// open further and it holds that. Then its pattern turns by itself, a whole turn: pushed once, it runs and comes to
-// rest like a weight. The last eyes are rings, which show no turn: those around the pupil draw together slowly, and
-// then all of them are pushed out at once and come back.
-// What that costs an eye is seen in its lids, as an actor would show it. The weakest tears them open, strains while
-// the pattern turns, and is tired afterwards; the strongest hardly moves them, and takes its time.
+// The power. Now and then the eye uses it, and a tap makes it do so at once. First it is on you, and holds that.
+// Then something shows the power: an effect, which has its numbers in its own file in effects/.
+// What the power costs an eye is seen in its lids, as an actor would show it. The weakest tears them open, strains
+// while the power shows, and is tired afterwards; the strongest hardly moves them, and takes its time.
 struct Power {
     float open;    // The lids open this part of the way from their rest to wide open,
-    float strain;  // and the lower one comes this part of that way back while the pattern turns.
-    float pace;    // Of the turn, per second: it is fastest after 1 / pace, and there after TurnEnd / pace.
+    float strain;  // and the lower one comes this part of that way back while the power shows.
+    float pace;    // How fast the eye does things, per second: an effect takes about so many times 1 / pace.
     bool tires;    // Afterwards the lids sink for a while.
 };
 inline constexpr Power Powers[] = {  // By level: tomoe, Mangekyo, the Eternal one, Rinnegan.
@@ -354,13 +352,10 @@ inline constexpr Power Powers[] = {  // By level: tomoe, Mangekyo, the Eternal o
         {0.37f, 0.00f, 3.8f, false},
         {0.16f, 0.00f, 3.2f, false},
 };
-inline constexpr float CastTurn     = -2.0f * 3.14159265f;  // Against the clock: the heads of the tomoe lead.
-inline constexpr float TurnEnd      = 8.0f;   // Then a hair's breadth is left of the turn, which is done at once.
-inline constexpr float TurnHeld     = 4.5f;   // The lids hold their pose until here: the last sixteenth runs out slowly.
 inline constexpr float CastHoldFrom = 0.30f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 0.80f;
-// No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and turns
-// most slowly, every time.
+// No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and is
+// the slowest, every time.
 // Nor does it look at you for it the same way every time. Of a hundred times, only so often its lids open: a little,
 // or all the way that its kind of eye opens them. So often they hardly move at all, and the power comes at once. The
 // other times they narrow instead.
@@ -372,27 +367,7 @@ inline constexpr float StillHold    = 0.5f;   // and the stare before the power 
 inline constexpr float NarrowWeak   = 0.80f;  // Narrowed: so far on the way to the glare for the weakest eye at most,
 inline constexpr float NarrowStrong = 0.22f;  // and for one that opens nothing,
 inline constexpr float NarrowLeast  = 0.45f;  // and this part of it or more.
-inline constexpr float PaceVaries   = 0.08f;  // The pace of the turn is this part higher or lower.
-inline constexpr int BackwardOf     = 4;      // One of so many turns goes with the clock.
-inline constexpr int BothOf         = 4;      // One of so many times the turn and the afterimage follow each other.
-inline constexpr float GatherTight  = 0.16f;  // The rings around the pupil draw together by this part,
-inline constexpr float GatherPace   = 3.5f;   // slowly,
-inline constexpr float GatherTime   = 1.3f;   // for so long.
-inline constexpr float PushNear     = 0.12f;  // Then all rings are this part further out, as if the ball came nearer,
-inline constexpr float PushPace     = 40.0f;  // fast,
-inline constexpr float PushHeld     = 0.15f;  // stay there for so long,
-inline constexpr float PushTime     = 0.6f;   // and come back in this time, before the lids let go.
-// Or, instead of the turn, the pattern is seen twice for a moment: an afterimage parts from it to both sides, and
-// the two go together again slowly. One of the two shows the power, and not the same as the last time.
-inline constexpr float SplitFar     = 0.32f;  // Radians between the two images at most, a little more or less,
-inline constexpr float SplitPace    = 28.0f;  // which they reach fast,
-inline constexpr float SplitHeldFrom = 0.15f;  // and keep for so long.
-inline constexpr float SplitHeldTo   = 0.40f;
-inline constexpr float MergePace    = 1.3f;   // They go together at so many times the pace of the eye's turn.
-inline constexpr float MergeHeld    = 3.0f;   // The lids hold their pose until here, as with the turn,
-inline constexpr float MergeLeft    = 3.5f;   // and this is left until the two are one.
-inline constexpr float MergeDone    = 5.0f;   // A turn that follows them waits until here: they are as good as one.
-inline constexpr float SplitGone    = 0.006f; // Radians: nearer than this nobody can tell them apart.
+inline constexpr float PaceVaries   = 0.08f;  // The eye is this part faster or slower.
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
@@ -426,7 +401,7 @@ inline constexpr float AlertTime   = 9.0f;   // So long after a fight the eye st
 // The eye as a whole, from the first blink on: the white around the iris, painted like a cel. It is one even tone
 // from the iris to the lids, so that the whole outline of the eye is read from corner to corner, and nothing glows or
 // fades. The last eyes have none: their rings go on to the corners.
-// Light and a little cool: the tone that the owner chose. It is one colour of the panel, in the middle between its
+// Light and a little cool. It is one colour of the panel, in the middle between its
 // neighbours: so it has no pattern of thresholds, and its tint stays when the light changes a little.
 inline constexpr Rgb White     = {192, 192, 208};
 inline constexpr float RimLine = 4.5f;  // Pixels of the clean black line around the iris, when the white is there.

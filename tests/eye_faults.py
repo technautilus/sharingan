@@ -3,8 +3,7 @@
 
     python3 tests/eye_faults.py [name ...]
 
-Needs build/eyes_preview (see tools/eyes_preview/CMakeLists.txt). The copies are made in build/eye_faults and deleted
-again. A fault that no test finds is a gap in the tests.
+The copies are made in build/eye_faults and deleted again. A fault that no test finds is a gap in the tests.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -15,15 +14,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_label", "view/eye_raster", "view/eye_screen", "view/iris",
-           "view/lids"]
+SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/iris", "view/lids"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_life_test", "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
+PICTURE_TESTS = ["eye_life_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
+                 "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
 LIFE, SHAKING, LIDS = "model/life.h", "model/shaking.h", "view/lids.cpp"
-FIGURE, RASTER, SCREEN, LABEL, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen",
-                                                                      "eye_label", "iris"))
+FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
+TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -40,8 +39,8 @@ FAULTS = {
     "the own pattern does not land in its place": (FIGURE, "landing(pattern, direction, change.turn).value_or(change.turn)", "change.turn"),
     "a brother's part joins a pattern that is not there": (SCREEN, "_figure->holds((kind.backward ? to : from).contours)", "true"),
     "the own pattern is lost under the brother's part": (RASTER, "(cover >> 3) + kept[i]", "(cover >> 3)"),
-    "a tap does not show the name": (SCREEN, "if (_wheel.touch(down, x, y, now)) _label.toggle();", "_wheel.touch(down, x, y, now);"),
-    "the name stays bright when the app is left": (LABEL, "_presence * _words * light", "_presence * _words"),
+    "a tap does not ask for the power": (SCREEN, "if (_wheel.touch(down, x, y, now)) _life.cast();", "_wheel.touch(down, x, y, now);"),
+    "the eye stays bright when the app is left": (SCREEN, "_leaving ? -LeaveTime : OpenTime", "OpenTime"),
     "a press brakes a fast eye": (FIGURE, "-feel::TopSpeed, feel::TopSpeed", "-MaxSpeed, MaxSpeed"),
     "a press brakes a fast eye a picture later": (FIGURE, "std::max(MaxSpeed, std::fabs(_speed))", "MaxSpeed"),
     "the pupil does not cover the gaps": (FEEL, ".swell    = 14.0f", ".swell    = 0.0f"),
@@ -53,13 +52,17 @@ FAULTS = {
     "a stall counts for how far a picture falls behind": (RHYTHM, "std::clamp(behind, int32_t(0), int32_t(Refresh))", "behind"),
     "refreshes are cut off instead of rounded": (RHYTHM, "(time < 0 ? time - half : time + half)", "(time + half)"),
     "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
-    "nobody asks how far the strips may fall behind": (RHYTHM, "std::max(_behind, behind)", "_behind"),
+    "nobody asks how far the last picture fell behind": (RHYTHM, "now + LastChance + _behind", "now + LastChance"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
     "a knock counts as a stroke": (SHAKING, "lasts >= feel::StrokeLeast", "true"),
     "a swing in one direction counts as shaking": (SHAKING, "times(now, last) > Against * strong * size", "false"),
     "a finger that pushes the watch counts as shaking": (SHAKING, "in_use ? feel::ShakeWait", "false ? feel::ShakeWait"),
     "the eye lives while it is used": (SCREEN, "_life.update(seconds, idle(), _shaken);", "_life.update(seconds, true, _shaken);"),
     "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
+    "the eye uses its power while it does so already": (LIFE, "_fight || casting() ||", "_fight ||"),
+    "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
+    "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
+    "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "the iris is not narrower where it looks": (RASTER, "_next_gaze.less    = 1.0f - quick_root(narrow);", "_next_gaze.less    = 0.0f;"),
     "an old look is kept at rest": (RASTER, " || !(_gaze == _next_gaze)", ""),
     "the lids cut the resting iris": (LIDS, "int upper         = pose.open_upper + moved;", "int upper         = pose.open_upper + moved + 12 * Sub;"),
@@ -79,15 +82,12 @@ def attempt(name):
         return name, "CANNOT BE MADE: the code has changed"
     (app / file).write_text(text.replace(old, new))
 
-    preview = ROOT / "build/eyes_preview/mooncake-ui"
-    flags = ["-std=c++20", "-O2", "-w", f"-I{copy}/main", f"-I{ROOT}/main", f"-I{ROOT}/main/assets/fonts",
-             f"-I{ROOT}/components/mooncake-ui/include"]
-    libraries = [f"{preview}/libmcui_render.a", f"{preview}/libmcui_core.a"]
+    flags = ["-std=c++20", "-O2", "-w", f"-I{copy}/main", f"-I{ROOT}/main"]
 
     def found(test, objects):
-        subprocess.run(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, *(libraries if objects else []), "-o",
-                        f"{copy}/{test}"], check=True)
-        return subprocess.run([f"{copy}/{test}"], capture_output=True).returncode != 0
+        program = f"{copy}/{Path(test).name}"
+        subprocess.run(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program], check=True)
+        return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
         for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING) else []:

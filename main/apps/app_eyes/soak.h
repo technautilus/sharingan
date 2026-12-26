@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -133,7 +133,8 @@ public:
         if (_each && _eaches < MostEach) {
             _each[_eaches++] = {shown.left, uint16_t(std::clamp(shown.behind, int32_t(0), int32_t(65535))),
                 uint16_t(work / 2),
-                                uint8_t(shown.rhythm | f.torn << 7 | (shown.copies & 3) << 2 | screen.named() << 4),
+                                uint8_t(shown.rhythm | f.torn << 7 | (shown.copies & 3) << 2 |
+                                        screen.life().casting() << 4),
                                     uint8_t(screen.current() + 1)};
         }
 #endif
@@ -141,7 +142,7 @@ public:
         if ((late || f.torn) && _late && _lates < MostLate) {
             _late[_lates++] = {_now - _start,   f.gap,          work, screen.figure().way(), f.speed,
                 uint8_t(screen.current() + 1),
-                               uint8_t(shown.rhythm), uint8_t(f.copies), changing, screen.named(), f.torn};
+                               uint8_t(shown.rhythm), uint8_t(f.copies), changing, screen.life().casting(), f.torn};
         }
         _top = std::max(_top, std::fabs(f.speed));
         if (!std::isfinite(f.speed) || std::fabs(f.speed) > feel::TopSpeed + 30.0f) wrong("speed", f.speed);
@@ -172,8 +173,8 @@ public:
             status();
             for (int i = 0; i < _lates; ++i) {
                 const Late& l = _late[i];
-                std::printf("L t=%lu eye=%d %s way=%.2f v=%.1f name=%d n=%d rhythm=%d gap=%lu work=%lu%s\n",
-                            (unsigned long)l.time, l.eye, l.changing ? "change" : "free", l.way, l.speed, l.name,
+                std::printf("L t=%lu eye=%d %s way=%.2f v=%.1f power=%d n=%d rhythm=%d gap=%lu work=%lu%s\n",
+                            (unsigned long)l.time, l.eye, l.changing ? "change" : "free", l.way, l.speed, l.power,
                                 l.copies, l.rhythm,
                             (unsigned long)l.gap, (unsigned long)l.work, l.torn ? " TORN" : "");
                 vTaskDelay(2);
@@ -240,7 +241,7 @@ private:
         uint32_t time, gap, work;
         float way, speed;
         uint8_t eye, rhythm, copies;
-        bool changing, name, torn;
+        bool changing, power, torn;  // Power: the eye was using it.
     };
 
 #ifdef STOPWATCH_EYES_SOAK_ALL
@@ -343,8 +344,8 @@ private:
     // --------------------------------------------------- The scripts
     // ---------------------------------------------------
 
-    // 1: every change both ways with time for each, then fast series, and to and fro. First without the name, then
-    // with it.
+    // 1: every change both ways with time for each, then fast series, and to and fro. Then a tap asks the eye for
+    // its power, the next key cuts that short, and all of it comes once more.
     void changes(uint32_t at)
     {
         struct Phase {
@@ -415,7 +416,9 @@ private:
         if (at < 1000) return;
         if (at >= Lasts[Run] - 5000) {  // Then it must come to rest.
             if (_check == 0 && _mode == 0) _mode = 1, _check = _now + 3500, _still = _now + 4900;
-            if (_mode == 1 && at >= Lasts[Run] - 4000) _mode = 2, touch({.lasts = 200, .x = 300, .y = 300});
+            // A hand that rests on the glass, longer than a tap: a tap would ask the eye for its power, and then
+            // it may turn its pattern by itself.
+            if (_mode == 1 && at >= Lasts[Run] - 4000) _mode = 2, touch({.lasts = 600, .x = 300, .y = 300});
             return;
         }
         if (at >= _next) {
@@ -487,7 +490,7 @@ private:
             case 3:  // With a tap that has just lifted.
                 if (once(0, _leave + 400)) tap(), _finger.lasts = 75;
                 break;
-            default:  // With the name, and a finger on the glass.
+            default:  // Asked for its power as it opens, and with a finger on the glass.
                 if (once(0, 30)) tap();
                 if (once(1, _leave + 200)) touch({.lasts = 2000, .radius = 150, .turn = 3.0f});
         }

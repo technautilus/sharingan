@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -109,9 +109,9 @@ void calm()
             ++casts;
         }
         if (life.casting()) since_cast = 0.0f;
-        else assert(life.turned() == 0.0f && now.split == 0.0f);
+        else assert(life.pose().turn == 0.0f && now.split == 0.0f);
         casting = life.casting();
-        turned += life.turned();
+        turned += life.pose().turn;
         parted = parted || now.split > 0.1f;
         assert(now.upper >= 0.0f && now.upper <= 1.0f && now.lower >= 0.0f && now.lower <= 1.0f);
         // No glare: but for its power the lids may narrow a part of the way to it.
@@ -171,7 +171,7 @@ void calm()
     assert(longest <= int(Life::jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
     assert(blinks >= 30 && blinks <= 110 && glances >= 15 && stares >= 2 && tiny >= 100 && dips >= 1);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.
-    const float whole = std::fabs(feel::CastTurn);
+    const float whole = std::fabs(Turn::Angle);
     assert(casts >= 2 && casts < stares && std::fabs(std::remainder(turned, whole)) < 1e-3f);
     assert(parted && std::fabs(turned) > 0.5f * whole && std::fabs(turned) < (casts - 0.5f) * whole);
 }
@@ -304,7 +304,7 @@ void input_wins()
             assert(now.white <= before.white && before.white - now.white <= from.white * share + 1e-6f);
             assert(now.upper * from.white >= from.upper * now.white - 1e-6f && now.lower * from.white >= from.lower * now.white - 1e-6f);
             if (i >= Quick) assert(now == Pattern && life.quiet());
-            assert(life.turned() == 0.0f);  // A pattern that turned by itself stops where it is.
+            assert(life.pose().turn == 0.0f);  // A pattern that turned by itself stops where it is.
             before = now;
         }
         // And the next rest begins anew, with the pattern alone.
@@ -343,15 +343,16 @@ struct Cast {
 // one way and with one peak of its speed, or it is seen twice and goes together again, or the one after the other and
 // never both at once. The rings of the last eyes draw together and are pushed out instead. While that goes on, and for
 // feel::CastAgain after it, it is not taken again.
-Cast cast(Life& life, Level level, bool turns)
+Cast cast(Life& life, const EyeDesign& eye)
 {
+    const bool turns = !eye.contours.empty();
     // It may use it by itself just then: as soon as it takes it, then.
     for (int i = 0, after = 0; !life.cast(); ++i) {
         after = life.casting() ? 0 : after + 1;
         assert(after < int(feel::CastAgain / Refresh) + 3 && i < 600);
         life.update(Refresh, true);
     }
-    const bool rings = level == Level::Rinnegan;
+    const bool rings = eye.level == Level::Rinnegan;
     Cast result;
     int pictures = 0, first = -1, last = -1, shown = -1;
     float before = 0.0f, way = 0.0f, apart = 0.0f;
@@ -359,7 +360,7 @@ Cast cast(Life& life, Level level, bool turns)
     Life::Pose earlier = life.pose();
     for (;;) {
         life.update(Refresh, true);
-        const float step  = life.turned();
+        const float step  = life.pose().turn;
         const float speed = std::fabs(step) / Refresh;
         // One way round, with one peak: it gets faster, and from then on only slower.
         if (step != 0.0f) {
@@ -374,7 +375,7 @@ Cast cast(Life& life, Level level, bool turns)
         result.turned += step;
         const Life::Pose pose = life.pose();
         // Seen twice: apart fast, and together again without parting anew. Never while the pattern turns fast.
-        assert(pose.split >= 0.0f && pose.split <= feel::SplitFar * 1.16f && (turns && !rings ? true : pose.split == 0.0f));
+        assert(pose.split >= 0.0f && pose.split <= Afterimage::Far * Afterimage::FarTo && (turns && !rings ? true : pose.split == 0.0f));
         closing = closing || pose.split < apart - 1e-5f;
         if (closing) assert(pose.split <= apart + 1e-5f);
         if (pose.split > 0.05f) assert(speed < 2.5f);
@@ -397,12 +398,13 @@ Cast cast(Life& life, Level level, bool turns)
     }
     result.began = shown * Refresh;
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
-    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(feel::CastTurn)) < 1e-4f);
+    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
     assert(life.pose().split == 0.0f);
     const Life::Pose end = life.pose();
     if (rings) {
         // Their rings draw together and are pushed out, and are back before it is over; what turns in them turns.
-        assert(result.tight > 0.9f * feel::GatherTight && result.near > 0.7f * feel::PushNear && result.near <= feel::PushNear);
+        assert(result.tight > 0.9f * RingPush::GatherTight && result.near > 0.7f * RingPush::PushNear);
+        assert(result.near <= RingPush::PushNear);
         assert(end.tight < feel::StareTight + 0.01f && end.near < feel::StareNear + 0.01f && turns == (result.shows() == 1));
     } else {
         // The pattern of the others does only what it does in every stare, and one thing or two show the power.
@@ -430,7 +432,7 @@ void settle(Life& life, Cast& result)
         life.update(Refresh, true);
         const Life::Pose pose = life.pose();
         if (life.casting() || far(pose) > 0.1f) return;  // Its life goes on.
-        assert(life.turned() == 0.0f && pose.split == 0.0f);
+        assert(life.pose().turn == 0.0f && pose.split == 0.0f);
         if (pose.upper == 1.0f && !shut) ++result.blinks;
         shut = pose.upper == 1.0f;
         // A second blink would follow the first at once.
@@ -462,12 +464,13 @@ void power()
         Kind& kind = kinds[level];
         for (int at = 0; at < 1500; at += 11) {
             Life life(1000 + at);
-            life.be(Level(level), true);
+            const EyeDesign& eye = eye_of(Level(level));
+            life.be(eye);
             for (int i = 0; i < at; ++i) life.update(Refresh, true);
-            Cast one = cast(life, Level(level), true);
+            Cast one = cast(life, eye);
             // And again at once: not the same thing shows it twice in a row.
             if (at % 3 == 0) {
-                const Cast two = cast(life, Level(level), true);
+                const Cast two = cast(life, eye);
                 if (level != int(Level::Rinnegan)) assert(one.shows() != two.shows() || one.shows() == 3);
                 one = two;
             }
@@ -483,7 +486,7 @@ void power()
             else if (open <= feel::StillMost * feel::Powers[level].open + 0.005f) ++kind.still;
             if (one.turned != 0.0f) {
                 range(kind.fastest, one.fastest), range(kind.lasted, one.lasted);
-                ++(one.turned * feel::CastTurn > 0.0f ? kind.forward : kind.backward);
+                ++(one.turned * Turn::Angle > 0.0f ? kind.forward : kind.backward);
             }
             ++kind.shows[one.shows()];
             kind.blinked += one.blinked, kind.aside += one.aside, kind.tired += one.tired;
@@ -524,8 +527,8 @@ void power()
     assert(kinds[0].blinks[2] > 3 && kinds[2].blinks[0] > 10);
     // Nothing but rings: no turn, and nothing is seen twice.
     Life ringed;
-    ringed.be(Level::Rinnegan, false);
-    Cast rings = cast(ringed, Level::Rinnegan, false);
+    ringed.be(eye_of(Level::Rinnegan, false));
+    Cast rings = cast(ringed, eye_of(Level::Rinnegan, false));
     settle(ringed, rings);
     std::printf("the power of rings: drawn together by %.3f, then pushed out by %.3f; %d casts in all\n", rings.tight, rings.near,
                 moments);
@@ -552,18 +555,18 @@ void power()
             assert(life.cast());
             float turned = 0.0f;
             for (int i = 0; i < 400 && std::fabs(turned) < 1.0f && life.pose().split < 0.15f; ++i) {
-                life.update(Refresh, true), turned += life.turned();
+                life.update(Refresh, true), turned += life.pose().turn;
             }
             const bool turns = std::fabs(turned) >= 1.0f;
             assert(turns || life.pose().split >= 0.15f);
             ++(turns ? turning : parted);
             for (int i = 0; i < 200; ++i) {
                 life.update(Refresh, !key, 0.8f);
-                turned += life.turned();
-                assert(key ? life.turned() == 0.0f : life.fighting());
+                turned += life.pose().turn;
+                assert(key ? life.pose().turn == 0.0f : life.fighting());
                 if (i >= (key ? Quick : 40)) assert(life.pose().split == 0.0f);
             }
-            if (turns) assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(feel::CastTurn)) < 1e-4f);
+            if (turns) assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(Turn::Angle)) < 1e-4f);
         }
     }
     assert(turning > 10 && parted > 10);
@@ -865,16 +868,10 @@ Colour colour(const Picture& picture, float u, float v)
 // rings instead of it with the last eyes.
 void whole()
 {
-    const auto named = [](const char* name) {
-        for (int i = 0; i < int(designs().size()); ++i)
-            if (std::string_view(designs()[i].name) == name) return i;
-        assert(false);
-        return 0;
-    };
     constexpr Life::Pose Rest{.upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1.0f};
     Picture picture, round;
     {
-        PosedEye eye(named("宇智波鼬"));
+        PosedEye eye(eye_named("宇智波鼬"));
         // Before the white comes up, the lids only cut the round pattern.
         Life::Pose blink = Rest;
         blink.white      = 0.0f, blink.upper = 0.5f;
@@ -963,7 +960,7 @@ void whole()
     {
         // The Rinnegan: no white. Its colour and its rings go on beyond the rim, from corner to corner, and they
         // turn with the ball.
-        PosedEye eye(named("长门 · 斑"));
+        PosedEye eye(eye_named("长门 · 斑"));
         eye.draw({}, round, false);
         eye.draw(Rest, picture);
         const auto rings = [&](const Picture& from, float y, float look) {
@@ -986,56 +983,6 @@ void whole()
 }
 
 // The whole screen: calm it blinks and becomes a whole eye, shaken it fights, and a finger ends both.
-// The afterimage: the shapes of the pattern are seen twice, each half as dark, one before its place and one behind
-// it. Nothing else in the picture changes, and hardly any light is won or lost: only where shapes of one eye lie
-// on top of each other, the two images together are a little darker. Rings alone have nothing to be seen twice.
-void afterimage()
-{
-    const auto named = [](const char* name) {
-        for (int i = 0; i < int(designs().size()); ++i)
-            if (std::string_view(designs()[i].name) == name) return i;
-        assert(false);
-        return 0;
-    };
-    constexpr Life::Pose Stare{.white = 1.0f, .near = feel::StareNear, .tight = feel::StareTight};
-    Life::Pose apart = Stare;
-    apart.split      = feel::SplitFar;
-    Picture one, two;
-    for (const int which : {0, 2, named("宇智波鼬"), named("佐助 · 永恒")}) {
-        PosedEye eye(which);
-        eye.draw(Stare, one);
-        assert(eye.raster->copies() == 1);
-        eye.draw(apart, two);
-        assert(eye.raster->copies() == 2);
-        long light[2] = {}, ink = 0, gone = 0, came = 0, outside = 0;
-        for (int y = 0; y < ScreenSize; ++y) {
-            for (int x = 0; x < ScreenSize; ++x) {
-                const int was = brightness(one[y * ScreenSize + x]), is = brightness(two[y * ScreenSize + x]);
-                const float far = std::hypot(x + 0.5f - Middle, y + 0.5f - Middle);
-                if (far > 1.03f * IrisRadius) {
-                    outside += was != is;
-                    continue;
-                }
-                light[0] += was, light[1] += is;
-                if (far < 0.25f * IrisRadius || far > 0.9f * IrisRadius) continue;  // The pupil and the rim are dark anyway.
-                ink  += was < 12;
-                gone += was < 12 && is > was + 8;
-                came += is < was - 8;
-            }
-        }
-        std::printf("the afterimage of %s: %ld dark pixels, %ld of them lighter, %ld others darker; the light of the iris "
-                    "%.1f %% of what it was\n", designs()[which].name, ink, gone, came, 100.0 * light[1] / light[0]);
-        assert(outside == 0 && ink > 500 && gone > ink / 3 && came > ink / 3);
-        assert(std::fabs(double(light[1]) / light[0] - 1.0) < 0.10);
-        // Back in one piece, it is the picture that it was.
-        eye.draw(Stare, two);
-        assert(one == two);
-    }
-    PosedEye rings(named("长门 · 斑"));
-    rings.draw(Stare, one), rings.draw(apart, two);
-    assert(one == two);
-}
-
 void screen()
 {
     EyeScreen screen(3);
@@ -1091,7 +1038,7 @@ void screen()
     assert(screen.idle() && screen.life().quiet());
     // A tap asks for the power. The eye that was only a pattern is a whole eye at once, and stares; then its pattern
     // turns by itself, once around, or is seen twice and goes together again, and lies as it lay. Not the same
-    // twice in a row. More taps in that time do nothing, and the name is never shown.
+    // twice in a row. More taps in that time do nothing.
     const auto tap = [&] {
         for (int i = 0; i < 4; ++i) next(true);
     };
@@ -1101,13 +1048,13 @@ void screen()
     for (int cast = 0; cast < 3; ++cast) {
         tap();
         for (int i = 0; i < 8; ++i) next();
-        assert(screen.life().casting() && screen.life().awake() && !screen.named());
+        assert(screen.life().casting() && screen.life().awake());
         float turned = 0.0f, last = screen.figure().turned(), fastest = 0.0f, apart = 0.0f;
         int pictures = 0, twice = 0;
         while (screen.life().casting()) {
             if (pictures % 20 < 4) next(true);
             else next();
-            assert(screen.idle() && !screen.named() && !screen.figure().changing());
+            assert(screen.idle() && !screen.figure().changing());
             turned += std::remainder(screen.figure().turned() - last, Whole);
             last    = screen.figure().turned();
             fastest = std::max(fastest, std::fabs(screen.speed()));
@@ -1156,7 +1103,7 @@ void screen()
     // And a key in the middle of a fight.
     screen.shake(1.0f);
     for (int i = 0; i < 100; ++i) next();
-    assert(!screen.named() && screen.life().fighting() && white() > 0.0);
+    assert(screen.life().fighting() && white() > 0.0);
     screen.step(1);
     for (int i = 0; i < Quick + 2; ++i) next();
     assert(screen.life().quiet() && screen.figure().changing() && white() == 0.0);
@@ -1200,7 +1147,6 @@ int main()
     looks();
     curves();
     whole();
-    afterimage();
     screen();
     std::puts("ok");
 }

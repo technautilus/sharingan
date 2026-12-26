@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -7,15 +7,15 @@
 // shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
 // ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
 //
-//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
-//   build/eyes_preview/gaze_preview poses out.rgb "宇智波鼬"
+//   build/eyes_preview/gaze_preview film   out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
+//   build/eyes_preview/gaze_preview effect out.rgb "宇智波鼬" afterimage [shrink [seed]]
+//   build/eyes_preview/gaze_preview poses  out.rgb "宇智波鼬"
 //   build/eyes_preview/gaze_preview work
 #include "../../tests/eye_pictures.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <memory>
 #include <string>
 
@@ -75,19 +75,32 @@ private:
     int _count = 0;
 };
 
-int eye_named(const char* name)
-{
-    const auto all = designs();
-    for (int i = 0; i < int(all.size()); ++i) {
-        if (std::strcmp(all[i].name, name) == 0) return i;
+// Beside a film there is a line for each picture: what the life gave.
+class Notes {
+public:
+    explicit Notes(const char* film) : _lines(std::fopen((std::string(film) + ".txt").c_str(), "w"))
+    {
+        if (!_lines) std::printf("cannot write the notes of %s\n", film), std::exit(1);
     }
-    std::printf("no eye with the name %s\n", name);
-    std::exit(1);
-}
+    ~Notes()
+    {
+        std::fclose(_lines);
+    }
+    void add(int picture, float time, const EyeScreen& screen)
+    {
+        const Life::Pose pose = screen.life().pose();
+        std::fprintf(_lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f "
+                             "split %.3f copies %d%s\n",
+                     picture, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
+                     pose.tight, screen.speed(), pose.split, screen.copies(), screen.life().casting() ? " power" : "");
+    }
+
+private:
+    FILE* _lines;
+};
 
 // One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, a key may be
-// pressed, and a finger may tap: at the seconds in a list like 2,6.5. Beside the film there is a line for each picture:
-// what the life gave.
+// pressed, and a finger may tap: at the seconds in a list like 2,6.5.
 void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
           float how_hard, float key_at, const char* taps)
 {
@@ -100,9 +113,8 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
         if (end == at && *end != '\0') break;
     }
     Film film(path, shrink);
-    const std::string notes = std::string(path) + ".txt";
-    FILE* const lines       = std::fopen(notes.c_str(), "w");
-    const auto screen       = std::make_unique<EyeScreen>(eye_named(name), seed);
+    Notes notes(path);
+    const auto screen = std::make_unique<EyeScreen>(eye_named(name), seed);
     Picture picture;
     bool pressed = false;
     for (float time = 0.0f; time < seconds; time += Refresh) {
@@ -113,14 +125,45 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
         screen->touch(finger, 233, 300, uint32_t(time * 1000.0f));
         draw(*screen, picture);
         film.add(picture);
-        const Life::Pose pose = screen->life().pose();
-        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f "
-                            "split %.3f copies %d%s\n",
-                     film.count() - 1, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
-                     pose.tight, screen->speed(), pose.split, screen->copies(), screen->life().casting() ? " power" : "");
+        notes.add(film.count() - 1, time, *screen);
     }
-    std::fclose(lines);
     std::printf("%s: %d pictures of %d pixels\n", path, film.count(), ScreenSize / shrink);
+}
+
+// One use of the power that shows one effect alone: from a moment before it until a moment after it. The eye has had
+// its first blink by then, and looks at you.
+void effect(const char* path, const char* name, const char* which, int shrink, uint32_t seed)
+{
+    constexpr float Before = 0.5f, After = 1.2f;  // Seconds around it.
+    const int eye = eye_named(name);
+    const Effects effects;
+    const int8_t number = effects.named(which);
+    if (number == Effects::None || !effects[number].fits(designs()[eye])) {
+        std::printf("%s cannot show \"%s\". It can show:", name, which);
+        for (int i = 0; i < Effects::Count; ++i)
+            if (effects[i].fits(designs()[eye])) std::printf(" %s", effects[i].name());
+        std::printf("\n");
+        std::exit(1);
+    }
+    Film film(path, shrink);
+    Notes notes(path);
+    const auto screen = std::make_unique<EyeScreen>(eye, seed);
+    Picture picture;
+    float time      = 0.0f;
+    const auto next = [&](bool keep) {
+        screen->touch(false, 0, 0, uint32_t(time * 1000.0f));
+        draw(*screen, picture);
+        if (keep) film.add(picture), notes.add(film.count() - 1, time, *screen);
+        time += Refresh;
+    };
+    while (screen->life().pose().white < 1.0f && time < 60.0f) next(false);
+    for (int i = 0; i < int(Before / Refresh); ++i) next(true);
+    if (!screen->cast(number)) std::printf("the eye does not take it now\n"), std::exit(1);
+    next(true);
+    while (screen->life().casting() && film.count() < 2000) next(true);
+    for (int i = 0; i < int(After / Refresh); ++i) next(true);
+    std::printf("%s: %s, %d pictures of %d pixels, %.1f s\n", path, effects[number].name(), film.count(), ScreenSize / shrink,
+                film.count() * Refresh);
 }
 
 // The poses of the lids and the looks of the ball, one picture each.
@@ -152,9 +195,9 @@ void poses(const char* path, const char* name)
         {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
         {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
         {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = feel::SplitFar},                                                        // 20 the afterimage of the power
+         .split = Afterimage::Far},                                                        // 20 the afterimage of the power
         {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = 0.4f * feel::SplitFar},                                                 // 21 going together again
+         .split = 0.4f * Afterimage::Far},                                                 // 21 going together again
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);
@@ -196,12 +239,15 @@ int main(int argc, char** argv)
         const uint32_t seed = argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed;
         film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f),
              number(10, -1.0f), argc > 11 ? argv[11] : "");
+    } else if (what == "effect" && argc >= 5) {
+        effect(argv[2], argv[3], argv[4], int(number(5, 2.0f)), argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed);
     } else if (what == "poses" && argc >= 4) {
         poses(argv[2], argv[3]);
     } else if (what == "work") {
         work();
     } else {
         std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]\n"
+                    "gaze_preview effect out.rgb eye effect [shrink [seed]]\n"
                     "gaze_preview poses out.rgb eye\ngaze_preview work\n");
         return 1;
     }
