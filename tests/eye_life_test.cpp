@@ -1348,7 +1348,28 @@ void screen()
                     most);
         assert(whole > 8 && !screen.life().casting() && picture[night] == 0);
         assert(all == 2 && most > 0 && most <= EyeRaster::Strips * 2 / 3 && panel.seams == 0);
-        for (int i = 0; i < int(feel::CastAgain / Refresh) + 8; ++i) next();
+        // The panel in the pictures after it, and in all that follow here: nothing of the grey is left on it.
+        const auto shown = [&](bool finger, int x) {
+            screen.touch(finger, x, 60, now += 17);
+            panel.show(screen, picture);
+            assert(panel.wrong(picture).empty());
+        };
+        for (int i = 0; i < int(feel::CastAgain / Refresh) + 8; ++i) shown(false, 233), assert(picture[night] == 0);
+        // A finger slides while the whole picture is turned over. The picture comes back in the pictures of the
+        // quick end, the panel shows each of them, and then only the pattern is there, in a black night.
+        assert(screen.cast(screen.life().effects().named("negative")));
+        for (int i = 0; i < 200 && screen.life().pose().negative != Zone{0.0f, 1.0f}; ++i) shown(false, 233);
+        for (int i = 0; i < 4; ++i) shown(false, 233);
+        assert((screen.life().pose().negative == Zone{0.0f, 1.0f}) && picture[night] != 0);
+        int back = 0;
+        for (int i = 0; i < Quick + 4; ++i) {
+            shown(true, 233 + 8 * i);
+            back += picture[night] != 0;
+        }
+        std::printf("a finger on the negative: the night is grey for %d pictures more\n", back);
+        assert(back <= 2 + Quick && screen.life().quiet() && !screen.life().casting() && picture[night] == 0);
+        for (int i = 0; i < 200; ++i) shown(false, 233), assert(picture[night] == 0);
+        assert(screen.idle() && panel.seams == 0);
     }
     // A finger that slides while the pattern turns by itself, or is seen twice: the same, and the pattern is one, and
     // goes with the finger.
