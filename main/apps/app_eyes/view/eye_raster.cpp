@@ -926,7 +926,7 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         const int in_from = std::clamp<int>(inside.from, from, to), in_to = std::clamp<int>(inside.to, in_from, to);
         const std::array<const uint16_t*, 2> base = {iris.base(y, 0), iris.base(y, 1)};
         // The pixels from x on and before end, of a run that stands at the pixel `start`: at most a block before x.
-        const auto span = [&](int start, int x, int end, Seen::Run run) {
+        const auto span = [&](int start, int x, int end, Seen::Run&& run) {
             // Some pixels of one block, where the span begins in the middle of a block or ends in one.
             const auto some = [&](int from, int to) {
                 const int32_t each = run.each();
@@ -1014,12 +1014,19 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
         const auto black = [&](int x, int to, int cover) {
             if (x >= to) return;
             if (cover >= 32) {
+                // Along the edge of a shape most of these are one pixel or two, and in the firmware a memset is a
+                // call of a function, however little it fills: see go_on().
+                if (to - x <= 2) {
+                    line[x] = line[to - 1] = 0;
+                    return;
+                }
                 std::memset(line + x, 0, (to - x) * sizeof(uint16_t));
                 return;
             }
             for (; x < to; ++x) line[x] = dim(line[x], 32 - cover);
         };
-        const auto lay = [&](int x, int to, int cover) {
+        // For every change of the cover along a row, which is every pixel of an edge: so it is no function of its own.
+        const auto lay = [&](int x, int to, int cover) __attribute__((always_inline)) {
             x  = std::max(x, first);
             to = std::min(to, end);
             if (red_from >= red_to || to <= red_from || x >= red_to) {

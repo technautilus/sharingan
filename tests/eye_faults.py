@@ -121,6 +121,8 @@ FAULTS = {
     "lids that move far from the inner corner are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && (place > 8 || asked == _asked[place]);"),
     "lids that get other columns are left as they stand": (LIDS, "bool stand = from == _from && to == _to;", "bool stand = true;"),
     "lids that stand are made anew all the same": (LIDS, "    if (stand) return;\n", ""),
+    "two black pixels at the edge of a shape: the second one keeps its light": (RASTER, "line[x] = line[to - 1] = 0;", "line[x] = 0;"),
+    "three black pixels at the edge of a shape: the middle one keeps its light": (RASTER, "if (to - x <= 2) {", "if (to - x <= 3) {"),
 }
 
 
