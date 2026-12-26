@@ -19,8 +19,9 @@ namespace eyes {
  * look into a table. The steps of the panel's few colours are hidden with four thresholds, in a pattern of 2 by 2.
  *
  * The tables go on beyond the rim, as far as the corner of the screen. There is the black night, until the eye is seen
- * as a whole: then the white of the eye lies there, lit by the iris and darker the further from it, with a little of
- * the colour of the iris just beside it. The last eyes have no white: their rings go on to the corners.
+ * as a whole: then the white of the eye lies there, painted like a cel: one even tone from a sharp edge at the iris to
+ * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. The last eyes
+ * have no white and no line: their rings go on to the corners.
  *
  * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
  * and writes each result to all the places of the tables that lie at that distance.
@@ -57,10 +58,19 @@ public:
         _swell      = int(radius * StepsEach);
         _swell_part = int(256.0f * part);
     }
-    // Before that, too: how much of the eye beyond the rim is lit, 0..1, and how far that light reaches into the dark,
-    // in radii of the iris from its middle.
-    void whole(float part, float reach = feel::WhiteReach);
+    // Before that, too: how much of the eye beyond the rim is lit, 0..1.
+    void whole(float part);
     void update(int half);
+    // With a white: beyond the rim and its edge of a pixel all is of this one colour, and needs no look into a table.
+    bool even() const
+    {
+        return _whole > 0 && !_ringed;
+    }
+    // The colour where the tables end, for the pixels of one row as base() has them: it goes on from there.
+    uint16_t beyond(int row, int column) const
+    {
+        return _base[(row & 1) * 2 + (column & 1)][Count - 1];
+    }
 
     // For the pixels of one row, first the even ones and then the odd ones. In the byte order of the panel.
     const uint16_t* base(int row, int column) const
@@ -123,13 +133,12 @@ private:
     const EyeDesign* _beyond_of = nullptr;
     std::array<uint8_t, AllSteps - Steps + 1> _beyond{};  // How much of the light is there at each step, 0..255.
     std::array<Rgb, Steps - LiftStep> _lifted{};         // The last eyes without their darker rim.
-    Rgb _outside{}, _beside{};  // The colour there, and that just beside the iris.
-    bool _ringed    = false;    // Rings go on there: no white.
-    int _whole      = 0;        // 0..256.
-    float _reach    = 2.0f;
-    // What each half has written beyond the rim: so much light, so far, of this eye.
+    Rgb _outside{};           // The colour there.
+    bool _ringed = false;     // Rings go on there: no white.
+    int _whole   = 0;         // 0..256.
+    // What each half has written beyond the rim: so much light, of this eye.
     struct Beyond {
-        float amount = 0.0f, reach = 0.0f;
+        float amount = 0.0f;
         const EyeDesign* of = nullptr;
         bool operator==(const Beyond&) const = default;
     };
@@ -140,7 +149,8 @@ private:
     // The iris gets darker from here to the rim.
     static constexpr float RimFrom = 212.0f;
     static constexpr int RimStep   = int(RimFrom) * StepsEach;
-    std::array<uint16_t, Steps - RimStep> _rim;  // How much light is left, 0..256.
+    std::array<uint16_t, Steps - RimStep> _rim;   // How much light is left, 0..256.
+    std::array<uint16_t, Steps - RimStep> _line;  // The same with a white around the iris: all of it, up to a black line.
 
     static float distance(int step)
     {

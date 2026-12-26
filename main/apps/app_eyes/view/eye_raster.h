@@ -144,7 +144,7 @@ private:
         int core_left = 0, core_right = 0, core_top = 0, core_bottom = 0;
 
         Run flat(int x, int y) const;
-        void within(int y, int& from, int& to) const;
+        void within(int y, float square, int& from, int& to) const;
     };
 
     static constexpr int Bands     = Strips * Halves;
