@@ -27,6 +27,8 @@ struct Watch {
             steps += result.step;
             changes += result.step != 0;
             leaves += result.leave;
+            // As in the app: a key lights the screen at once.
+            if (result.pressed) raw.dark = false;
         }
     }
     void press(bool& key, uint32_t down, uint32_t up)
@@ -72,6 +74,42 @@ int main()
         w.run(2000);
         assert(w.leaves == 1 && w.steps == 0);
         if (late == 0) assert(w.changes == 0);
+    }
+    {  // The first press on a dark screen only wakes it, the next one counts.
+        Watch w;
+        w.run(100);
+        w.raw.dark = true;
+        w.press(w.raw.right, 50, 50);
+        assert(w.steps == 0 && !w.raw.dark);
+        w.press(w.raw.right, 50, 50);
+        w.press(w.raw.left, 50, 50);
+        w.press(w.raw.left, 50, 50);
+        assert(w.steps == -1 && w.changes == 3);
+    }
+    for (const int late : {0, 17, 34, 200}) {  // Both keys leave from the dark too, and no eye changes for it.
+        Watch w;
+        w.run(100);
+        w.raw.dark = true;
+        w.raw.left = true;
+        w.run(late);
+        w.raw.right = true;
+        w.run(450);
+        assert(w.leaves == 0);
+        w.run(2000);
+        assert(w.leaves == 1 && w.changes == 0);
+    }
+    {  // Two keys that woke it and were let go again: then a key counts as always.
+        Watch w;
+        w.run(100);
+        w.raw.dark = true;
+        w.raw.right = true;
+        w.run(100);
+        w.press(w.raw.left, 100, 0);
+        w.raw.right = false;
+        w.run(50);
+        assert(w.changes == 0 && w.leaves == 0);
+        w.press(w.raw.left, 50, 50);
+        assert(w.steps == -1);
     }
     {  // The keys that opened the app must be let go first.
         Watch w;

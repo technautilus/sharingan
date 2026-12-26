@@ -137,28 +137,29 @@ void AppEyes::onRunning()
     // The usual click and vibration, and the state for the launcher.
     GetHAL().updateButtonStates();
 
-    const uint32_t now   = GetHAL().millis();
+    const uint32_t now = GetHAL().millis();
+    // A press or a finger on a dark screen only wakes it: the keys know that themselves, the finger is told below.
+    const bool was_off = _panel.value() == 0 && now - _last_active > 1000;
 #ifdef STOPWATCH_EYES_SOAK
     profile.begin(now);
     const auto touch = profile.point();
-    const auto input = _input.update({.now = now, .left = profile.left(), .right = profile.right()});
+    const auto input = _input.update({.now = now, .left = profile.left(), .right = profile.right(), .dark = was_off});
 #else
-    const auto touch     = GetHAL().getTouchPoint();
-    const auto input     = _input.update({
-            .now   = now,
-            .left  = GetHAL().isButtonADown(),
-            .right = GetHAL().isButtonBDown(),
+    const auto touch = GetHAL().getTouchPoint();
+    const auto input = _input.update({
+        .now   = now,
+        .left  = GetHAL().isButtonADown(),
+        .right = GetHAL().isButtonBDown(),
+        .dark  = was_off,
     });
 #endif
-    const bool was_off = _panel.value() == 0 && now - _last_active > 1000;
     if (input.pressed || touch.num > 0) _last_active = now;
     if (input.leave && !_leaving) {
         _leaving    = true;
         _leave_time = now;
         _screen->leave();
     }
-    // A press or a finger on a dark screen only wakes it.
-    if (!was_off) _screen->step(input.step);
+    _screen->step(input.step);
 #if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     _last_active = now;
     _screen->step(profile.step(now));

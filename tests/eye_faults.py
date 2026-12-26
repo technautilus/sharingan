@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
            "view/lids", "view/tears"]
-MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
+MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
                  "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
@@ -24,7 +24,7 @@ PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test",
 # with these.
 LIFE_TEST_EFFECTS = "Turn,Afterimage,RingPush,Glow,Negative,Blood"
 
-FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
+FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhythm.h", "model/eye_input.h"
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
@@ -66,6 +66,9 @@ FAULTS = {
     "nobody asks how far the last picture fell behind": (RHYTHM, "now + LastChance + _behind", "now + LastChance"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
     "a picture that is ready early goes out a refresh too soon": (RHYTHM, "        if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;\n", ""),
+    "a key changes the eye of a dark screen": (INPUT, "if (result.pressed && raw.dark) _waking = true;", ""),
+    "the second key of a pair counts on a screen that the first one has woken": (INPUT, "if (!_left.down && !_right.down) _waking = false;", "_waking = false;"),
+    "after a dark screen the keys count no more": (INPUT, "        if (!_left.down && !_right.down) _waking = false;\n", ""),
     "a knock counts as a stroke": (SHAKING, "lasts >= feel::StrokeLeast", "true"),
     "a swing in one direction counts as shaking": (SHAKING, "times(now, last) > Against * strong * size", "false"),
     "a finger that pushes the watch counts as shaking": (SHAKING, "in_use ? feel::ShakeWait", "false ? feel::ShakeWait"),
@@ -200,7 +203,7 @@ def attempt(name):
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING) else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT) else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []
