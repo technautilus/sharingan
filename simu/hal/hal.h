@@ -119,6 +119,8 @@ public:
     }
     // The foreground owner uses a consumed invalidation to cancel any pending touch.
     bool refreshMooncakeFrameIfNeeded(mcui::render::Compositor& compositor);
+    // Tells once whether something else has drawn on the screen.
+    bool takeMooncakeFrameOverwritten();
 
     /* ---------------------------------- Touch --------------------------------- */
     struct TouchPoint {
