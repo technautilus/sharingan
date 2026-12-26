@@ -67,13 +67,16 @@ inline constexpr Outline UchihaEye = {-2.28f, 0.45f, 2.27f, -0.47f,
 /**
  * @brief The lids. They are black in the black night and are never drawn: they only take light away where they stand
  * before it. So their edge is seen as a cut in the light of the eye, and nowhere else: a clean one, a pixel wide.
- * They throw no shadow.
+ *
+ * Under the upper lid lies its shadow, painted like a cel: one flat darker tone on the white and on the iris alike,
+ * with a clean edge. That edge is an arc between the same two corners as the lid, a little lower: so the shadow is a
+ * sickle, deepest where the lid stands furthest from the ball and gone in the corners, and never a second lid.
  *
  * Each lid has its own number: wide open, as it rests, or shut, and anything between. A third one narrows both to the
  * glare. The upper lid goes with the look, up and down, and the lower one a little.
  *
  * The lids tell the one who lights the eye which columns of each row lie between them: no light may be put anywhere
- * else. draw() then goes only where the edge of a lid takes some of that light away.
+ * else. draw() then goes only where a lid or its shadow takes some of that light away.
  */
 class Lids {
 public:
@@ -88,17 +91,18 @@ public:
     };
     struct Edges {
         int upper, lower;  // Rows on the screen, in steps. Dark above the one and below the other.
+        int shade;         // The shadow of the upper lid ends here.
     };
 
     // For one picture. Light is seen in these columns only.
     void set(const Pose& pose, int from = 0, int to = ScreenSize);
 
-    // Both edges in the middle of a column.
+    // The edges in the middle of a column.
     Edges at(int column) const
     {
-        return {_columns[column].upper, _columns[column].lower};
+        return {_columns[column].upper, _columns[column].lower, _columns[column].shade};
     }
-    // Wide open: the lids stand clear of the round iris that rests in the middle.
+    // Wide open: the lids stand clear of the round iris that rests in the middle, and so does the shadow.
     bool wide() const
     {
         return _pose == Pose{};
@@ -134,7 +138,7 @@ public:
         return _row_to[row];
     }
 
-    // Takes away the light that the edges of the lids hide, from rows that are lit in the columns from(row) to
+    // Takes away the light that the lids and the shadow hide, from rows that are lit in the columns from(row) to
     // to(row) and dark elsewhere: the pixels of these rows, from the column `left` on. The rows are those of one half
     // of a strip.
     void draw(int top, int rows, int left, int width, uint16_t* pixels) const;
@@ -144,13 +148,14 @@ private:
     static constexpr int BandRows = 8;  // The rows of one call of draw().
     struct Column {
         int16_t upper, lower;  // In the middle of the column.
+        int16_t shade;         // The edge of the shadow, there too.
         uint8_t up, down;      // How much of a pixel at the edge gets lit from one row to the next, 0..64.
         int16_t top, bottom;   // The rows in which light is put in this column: from the one, and before the other.
     };
-    // The rows of a column that have all of their light: from the one on, and before the other. Elsewhere an edge is
-    // near.
+    // The rows of a column between these: only the shadow lies on it from shade_from on and before shade_to, and it
+    // has all of its light from clear_from on and before clear_to. Elsewhere an edge is near.
     struct Zones {
-        int clear_from, clear_to;
+        int shade_from, shade_to, clear_from, clear_to;
     };
     // Rows from the middle of an edge to where it ends: half a pixel across it, more along a column if it is steep.
     static constexpr std::array<uint8_t, Sub + 1> Soft = [] {
@@ -161,8 +166,8 @@ private:
     static Zones zonesOf(const Column& column)
     {
         const int soft = Soft[column.up], firm = Soft[column.down];
-        const int upper = column.upper >> 6, lower = column.lower >> 6;
-        return {upper + soft + 1, lower - firm};
+        const int upper = column.upper >> 6, lower = column.lower >> 6, shade = column.shade >> 6;
+        return {upper + soft + 1, shade - soft, shade + soft + 1, lower - firm};
     }
     // The columns in which draw() has something to do for a piece of rows: those at the left of the place where a
     // lid turns back, and those at the right of it.

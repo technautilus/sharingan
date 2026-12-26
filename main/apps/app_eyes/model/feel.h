@@ -281,6 +281,10 @@ inline constexpr float FollowPace  = 45.0f;  // They come a little after the bal
 inline constexpr float SnapPace    = 80.0f;  // Lids that fly open,
 inline constexpr float LidPace     = 20.0f;  // that change in the ordinary way,
 inline constexpr float SettlePace  = 7.0f;   // and that come back from the stare, slowly.
+// The shadow of the upper lid, as a cel has it: one flat tone with a clean edge.
+inline constexpr float ShadowDeep  = 0.20f;  // Radii that it reaches below the lid where it is deepest: none in the corners.
+inline constexpr float ShadowOut   = 0.20f;  // Its edge turns this part of the way further towards the outer corner than the lid.
+inline constexpr float ShadowLight = 0.75f;  // It leaves this much of the light.
 
 // The look. It jumps; how long a jump takes belongs to how far it goes.
 inline constexpr float JumpLeast   = 0.030f;  // Seconds for the smallest jump,

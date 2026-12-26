@@ -312,7 +312,7 @@ void lids()
     const Picture all = light(Middle), iris = light(IrisRadius), night(ScreenSize * ScreenSize, 0);
     Lids lids;
     const auto at = [&](float u) { return lids.at(int(Middle + u * IrisRadius)); };
-    // Wide open, the resting iris is whole: nothing gives the eye away.
+    // Wide open, the resting iris is whole, with no shadow on it: nothing gives the eye away.
     lids.set({});
     assert(cut(lids, iris) == iris && lids.wide());
     const auto open = at(0.0f);
@@ -349,6 +349,18 @@ void lids()
                 rise, -over, low);
     assert(rise > 0.15f && rise < 0.30f && over > -0.3f && over < -0.1f && low > 0.6f && low < bottom - top - 0.2f);
 
+    // What the shadow leaves of full light: the same in every pixel of it.
+    lids.set({feel::UpperRest, feel::LowerRest});
+    const uint16_t shaded = cut(lids, all)[int(Middle - 0.32f * IrisRadius) * ScreenSize + int(Middle)];
+    std::printf("the shadow of the upper lid leaves %.0f %% of the light\n", 100.0f * brightness(shaded) / brightness(0xFFFF));
+    assert(brightness(shaded) > 0.65f * brightness(0xFFFF) && brightness(shaded) < 0.85f * brightness(0xFFFF));
+    float deepest = 0.0f;  // Of the shadow at rest, in pixels, and how deep it is near the corners.
+    for (float u = UchihaEye.inner_x; u < UchihaEye.outer_x; u += 0.05f) deepest = std::max(deepest, (at(u).shade - at(u).upper) / 64.0f);
+    const float inner = (at(UchihaEye.inner_x + 0.15f).shade - at(UchihaEye.inner_x + 0.15f).upper) / 64.0f;
+    const float outer = (at(UchihaEye.outer_x - 0.15f).shade - at(UchihaEye.outer_x - 0.15f).upper) / 64.0f;
+    std::printf("the shadow is %.1f pixels deep at most, and %.1f and %.1f near the corners\n", deepest, inner, outer);
+    assert(deepest > 0.12f * IrisRadius && deepest < 0.3f * IrisRadius && inner < 0.5f * deepest && outer < 0.5f * deepest);
+
     int off = 0, poses = 0;
     float tightest = 1e9f;  // The radius of the tightest turn of a lid, in pixels.
     for (const float upper : {0.0f, feel::UpperRest, 0.3f, 0.7f, 0.95f}) {
@@ -363,14 +375,20 @@ void lids()
                         for (int x = 1; x < ScreenSize - 1; ++x) {
                             const uint16_t pixel = seen[y * ScreenSize + x], full = all[y * ScreenSize + x];
                             if (covered) assert(pixel == 0);
-                            // All the light where the lids leave it, none where they are, and an edge of a pixel
-                            // between: the lids throw no shadow.
+                            // Light where the lids leave it, none where they are, and an edge of a pixel between.
+                            // Under the upper lid lies its shadow: one flat darker tone down to its own edge, which
+                            // is a pixel wide too, and all of the light below that.
                             const auto e = lids.at(x), a = lids.at(x - 1), b = lids.at(x + 1);
                             const float soft   = 1.5f + std::fabs(b.upper - a.upper) / 128.0f + std::fabs(b.lower - a.lower) / 128.0f;
                             const float below  = y + 0.5f - e.upper / 64.0f, above = e.lower / 64.0f - y - 0.5f;
                             const float inside = std::min(below, above);
+                            const float lit    = y + 0.5f - e.shade / 64.0f;  // Below the edge of the shadow.
                             if (inside < -soft && pixel != 0) ++off;
-                            if (inside > soft && pixel != full) ++off;
+                            if (inside > soft && lit > soft && pixel != full) ++off;
+                            if (inside > soft && lit < -soft && full != 0 && pixel != shaded) ++off;
+                            if (inside > soft && full != 0 && brightness(pixel) < brightness(shaded)) ++off;
+                            // The shadow is a sickle between the lid and an arc of its own: never above the lid.
+                            if (e.shade < e.upper) ++off;
                             // And the fill of the eye is told every pixel that has light.
                             if (pixel != 0 && (x < lids.from(y) || x >= lids.to(y))) ++off;
                         }
@@ -589,33 +607,37 @@ void whole()
         }
         // The white is painted like a cel: one cool tone everywhere, right up to the lids and to the corners, with no
         // pattern of thresholds in it and nothing of the red of the iris. So the outline of the eye is read from
-        // corner to corner, in every look.
+        // corner to corner, in every look. In the shadow of the upper lid it is one darker tone, and no third.
         for (const Life::Look look : {Life::Look{0.0f, 0.0f}, Life::Look{0.85f, 0.0f}, Life::Look{-0.85f, 0.0f}, Life::Look{0.3f, -0.5f}}) {
             Life::Pose pose = Rest;
             pose.look = look, pose.follow = look.y;
             eye.draw(pose, picture);
             Eyeball ball;
             ball.set({look.x, look.y});
-            const uint16_t white = picture[int(Middle + 0.42f * IrisRadius) * ScreenSize + int(Middle - 2.0f * IrisRadius)];
-            int whites = 0, others = 0;
+            int whites = 0, shades = 0, others = 0;
+            uint16_t white = 0, shade = 0;
             for (int y = 0; y < ScreenSize; ++y) {
                 for (int x = 1; x < ScreenSize - 1; ++x) {
                     const auto e = eye.lids->at(x), a = eye.lids->at(x - 1), b = eye.lids->at(x + 1);
                     const float soft   = 1.5f + std::fabs(b.upper - a.upper) / 128.0f + std::fabs(b.lower - a.lower) / 128.0f;
                     const float inside = std::min(y + 0.5f - e.upper / 64.0f, e.lower / 64.0f - y - 0.5f);
-                    if (inside <= soft) continue;
+                    const float lit    = y + 0.5f - e.shade / 64.0f;  // Below the edge of the shadow.
+                    if (inside <= soft || std::fabs(lit) <= soft) continue;
                     // Beyond the rim of the iris and its edge of a pixel.
                     const float far = std::sqrt(ball.seen((x + 0.5f - Middle) / IrisRadius, (y + 0.5f - Middle) / IrisRadius)) * IrisRadius;
                     if (far < IrisRadius + 2.5f) continue;
-                    ++(picture[y * ScreenSize + x] == white ? whites : others);
+                    const uint16_t pixel = picture[y * ScreenSize + x];
+                    uint16_t& tone       = lit > 0.0f ? white : shade;
+                    if (tone == 0) tone = pixel;
+                    ++(pixel != tone ? others : lit > 0.0f ? whites : shades);
                 }
             }
             if (look.x == 0.0f) {
                 const Colour tone = colour(picture, -2.0f, 0.42f);
-                std::printf("the white is %d %d %d, in %d pixels at rest\n", tone.r, tone.g, tone.b, whites);
+                std::printf("the white is %d %d %d, in %d pixels at rest, and darker in %d more\n", tone.r, tone.g, tone.b, whites, shades);
                 assert(tone.b >= tone.r && tone.r > 120 && tone.r < 215 && std::abs(tone.r - tone.g) < 15 && whites > 5000);
             }
-            assert(others == 0 && whites > 2000);
+            assert(others == 0 && whites > 2000 && shades > 500 && brightness(shade) < brightness(white) && shade != 0);
         }
         // Around the iris is one clean black line, a few pixels wide, between the red and the white: the same all
         // the way round, as far as the lids leave it.
