@@ -205,6 +205,7 @@ public:
             _scene_time = now;
             _scenes     = {};
             _sums       = {};
+            _heaviest   = {};
             _before     = 0;
         }
     }
@@ -225,6 +226,7 @@ public:
             if (!_running) return;
             count(_scenes[0], frame);
             _sums[0].add(frame);
+            if (frame.prepare + frame.draw > _heaviest.prepare + _heaviest.draw) _heaviest = frame;
             if (_shown) {
                 count(_scenes[1], frame, false);
                 _sums[1].add(frame);
@@ -332,6 +334,7 @@ private:
         }
     };
     std::array<Sums, 2> _sums{};
+    Frame _heaviest{};  // The picture of the scene with the most work: what is added to a picture must fit beside it.
 
     static int eye_named(std::string_view name)
     {
@@ -362,6 +365,7 @@ private:
                         p.edges * each, p.lay * each, p.lids * each, p.halo * each, p.table * each, p.blur * each,
                         p.lookup * each, p.dim * each);
         }
+        print("MOST", 0, _heaviest);
         for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
         _odds   = 0;
         _before = 0;
