@@ -352,7 +352,10 @@ inline constexpr float BesideReach = 0.21f;  // and is gone this many radii from
 
 // The ball behind the iris (view/eyeball.h). Lengths are in radii of the iris.
 inline constexpr float BallDeep = 1.55f;  // From the middle of the ball to the rim of the iris: less turns it more.
-inline constexpr float BallBowl = 0.24f;  // The middle of the iris lies this much deeper than its rim.
+// The iris is a slightly raised dome, like the clear front of an eye: its middle lies before its rim. So the pupil
+// leads a little towards the side that the eye looks to, and the far half of the pattern is squeezed more than the
+// near one. A hollow iris, with a number above zero, lets the pupil lag behind: such an eye seems to look elsewhere.
+inline constexpr float BallBowl = -0.10f;
 inline constexpr float BallMost = 0.82f;  // The sine of the angle that the ball turns at most.
 inline constexpr float PressDrop = 1.2f;  // A lid that presses the ball by a part pushes it down by so many parts.
 
