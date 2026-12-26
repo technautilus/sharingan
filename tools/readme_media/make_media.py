@@ -48,12 +48,15 @@ PAPER, INK, CASE = (24, 24, 28), (236, 232, 228), (52, 52, 58)
 # ------------------------------------------- Scenes: films of the preview -------------------------------------------
 
 
-def play(path, eye, seconds, seed, shrink=1, shake=None, key=-1.0, tap=""):
-    """Lets the preview play one eye. Returns the notes it takes for each picture."""
+def play(path, eye, seconds, seed, shrink=1, shake=None, key=-1.0, tap="", effect=""):
+    """Lets the preview play one eye. Returns the notes it takes for each picture. With an effect it is one use of the
+    power that shows this effect alone, and takes the time that it takes."""
     start, end, how_hard = shake or (-1.0, -1.0, 0.0)
-    command = [BUILD / "gaze_preview", "film", path, PREVIEW_NAME[eye], seconds, shrink, seed, start, end, how_hard, key]
-    if tap != "":
-        command.append(tap)
+    if effect:
+        command = [BUILD / "gaze_preview", "effect", path, PREVIEW_NAME[eye], effect, shrink, seed]
+    else:
+        command = [BUILD / "gaze_preview", "film", path, PREVIEW_NAME[eye], seconds, shrink, seed, start, end, how_hard,
+                   key, tap]
     with previews:
         subprocess.run([str(part) for part in command], check=True, stdout=subprocess.DEVNULL)
     return [Note(line) for line in Path(f"{path}.txt").read_text().splitlines()]
@@ -74,6 +77,9 @@ class Note:
         self.white = value("white")
         self.speed = abs(value("speed"))
         self.split = value("split")
+        self.near = value("near")
+        self.tight = value("tight")
+        self.glow = value("glow")
         self.power = "power" in words
 
 
@@ -142,7 +148,7 @@ def on_watch(picture, size, case, glass):
     return result
 
 
-def save_gif(film, name, size=260):
+def save_gif(film, name, size=260, colours=64):
     """Every second picture of the panel, at real speed. A GIF counts in hundredths of a second, so the times of its
     pictures differ by one, and the sum is right."""
     case, glass = round_mask(size), round_mask(size - 8)
@@ -153,7 +159,7 @@ def save_gif(film, name, size=260):
     joined = Image.new("RGB", (size, size * len(samples)))
     for index, sample in enumerate(samples):
         joined.paste(sample, (0, index * size))
-    palette = joined.quantize(64, dither=Image.Dither.NONE)
+    palette = joined.quantize(colours, dither=Image.Dither.NONE)
     frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
     ticks = [round(index * 2 * REFRESH * 100) for index in range(len(frames) + 1)]
     durations = [10 * (after - before) for before, after in zip(ticks, ticks[1:])]
@@ -194,9 +200,16 @@ def rest(folder):
 
 
 def rinnegan(folder):
-    """The power of an eye with rings."""
+    """The power of an eye with rings: they draw together, and are pushed out."""
     scene = {"eye": "Sasuke, Rinnegan", "seconds": 11.0, "tap": 5.5}
-    seed = best_seed(folder, score=lambda notes: power_points(notes, scene["tap"]), **scene)
+
+    def score(notes):
+        used = [note for note in notes if note.power and note.time > scene["tap"]]
+        if not used or used[-1].time > notes[-1].time - 1.0 or max(note.glow for note in used) > 0.0:
+            return 0.0
+        return 10.0 * (max(note.tight for note in used) + max(note.near for note in used)) - blinks(used)
+
+    seed = best_seed(folder, score=score, **scene)
     film, _ = pictures(folder, seed=seed, **scene)
     save_gif(cut(film, 4.5, 10.0), "rinnegan.gif")
 
@@ -211,6 +224,30 @@ def fight(folder):
 
     film, _ = pictures(folder, seed=best_seed(folder, score=score, **scene), **scene)
     save_gif(cut(film, 4.2, 10.4), "fight.gif")
+
+
+def one_effect(folder, eye, effect, opened, colours=64):
+    """One effect of the power alone. Its lids open wide, or stay about as they were."""
+
+    def score(notes):
+        used = [note for note in notes if note.power]
+        wide = min(note.upper for note in used) < 0.12
+        return (wide == opened) - blinks(used) - 0.5 * blinks(notes)
+
+    seed = best_seed(folder, eye, None, score, effect=effect)
+    save_gif(pictures(folder, eye, None, seed, effect=effect)[0], f"{effect}.gif", colours=colours)
+
+
+def glow(folder):
+    one_effect(folder, "Madara", "glow", True, colours=128)
+
+
+def negative(folder):
+    one_effect(folder, "Shisui", "negative", False)
+
+
+def blood(folder):
+    one_effect(folder, "Sasuke, Eternal", "blood", False)
 
 
 def changes(folder):
@@ -258,7 +295,7 @@ def all_eyes(folder):
 def check_order():
     code = (ROOT / "main/apps/app_eyes/model/eye_designs.cpp").read_text(encoding="utf-8")
     if re.findall(r'^ +\{"([^"]+)", Level::', code, re.MULTILINE) != [chinese for chinese, _ in EYES]:
-        raise SystemExit("EYES is not the list of eyes in eye_designs.cpp any more.")
+        raise SystemExit("EYES at the top of this script is not the list of eyes in eye_designs.cpp: add the new eye.")
 
 
 def main():
@@ -273,7 +310,7 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             make(folder)
 
-    scenes = (all_eyes, changes, alive, rest, rinnegan, fight)
+    scenes = (all_eyes, changes, alive, rest, rinnegan, fight, glow, negative, blood)
     with ThreadPoolExecutor(len(scenes)) as pool:
         list(pool.map(run, scenes))
 
