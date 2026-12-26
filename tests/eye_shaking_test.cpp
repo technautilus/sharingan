@@ -136,6 +136,10 @@ void everything_else()
     never("knocks five times a second", [](float t) {
         return Shaking::Motion{{0.0f, 0.0f, 2.5f * knock(std::fmod(t, 0.2f), 0.006f)}, {}};
     }, 3.0f);
+    never("something that rattles, to one side and to the other", [](float t) {
+        const float side = std::fmod(t, 0.2f) < 0.1f ? 1.0f : -1.0f;
+        return Shaking::Motion{{side * 2.5f * knock(std::fmod(t, 0.1f), 0.006f), 0.0f, 0.0f}, {}};
+    }, 3.0f);
     never("typing on the table", [](float t) {
         return Shaking::Motion{{0.0f, 0.05f * knock(std::fmod(t, 0.09f), 0.01f), 0.3f * knock(std::fmod(t, 0.13f), 0.01f)}, {}};
     }, 5.0f);

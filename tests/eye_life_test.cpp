@@ -120,7 +120,8 @@ Fight fight(Life& life, float shaken, int pictures)
         if (now.x == before.x && now.y == before.y && result.began >= 0) {
             if (++still == 1) {
                 // Locked on a point: never the one before.
-                assert(points.empty() || !(points.back().x == now.x && points.back().y == now.y));
+                // Another direction, not only another distance.
+                assert(points.empty() || std::fabs(std::remainder(std::atan2(now.y, now.x) - std::atan2(points.back().y, points.back().x), 6.2831853f)) > 0.5f);
                 points.push_back(now);
                 result.reached += far(now);
                 ++stops;
