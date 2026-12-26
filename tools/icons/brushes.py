@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Draws three designs for the launcher icon of Talk and writes them as PAM files. Needs Pillow.
+"""What the launcher icons are drawn with. Needs Pillow.
 
 Every shape is drawn 8 times larger than the icon and averaged down, so all edges are smooth. The look follows the
 stock icons: a coloured light behind frosted glass, a thin bright edge lit from the top left, and a glow on black.
@@ -15,11 +14,6 @@ SIZE = 200  # The icon, in pixels. All lengths below are in these pixels.
 SCALE = 8
 FULL = SIZE * SCALE
 
-# Colours of the Talk screen, from main/apps/app_talk/view/theme.h.
-TALK = (0xFF, 0x40, 0x50)
-TALK_WARM = (0xFF, 0x8A, 0x3C)
-HANDS_FREE = (0x3A, 0xA0, 0xFF)
-HANDS_FREE_DEEP = (0x8A, 0x6C, 0xFF)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 
@@ -85,11 +79,6 @@ def cut(mask, hole):
 
 def blur(image, radius):
     return image.filter(ImageFilter.GaussianBlur(radius * SCALE))
-
-
-def soften_corners(mask, radius):
-    """Rounds every corner, inner ones too."""
-    return blur(mask, radius).point(lambda value: 255 if value >= 128 else 0)
 
 
 def shrink(mask, width):
@@ -191,95 +180,6 @@ def black():
     return Image.new("RGB", (FULL, FULL))
 
 
-# --------------------------------------------------- Designs ---------------------------------------------------
-
-
-def design_a():
-    """The microphone itself is the object: a red-hot core in a glass capsule, on a glass stand."""
-    x = 100
-    shell = pill(x - 38, 19, x + 38, 129)
-    core = pill(x - 27, 30, x + 27, 118)
-    stand = union(
-        cradle(x, 91, 54, 13, 81),
-        pill(x - 7, 141, x + 7, 177),
-        pill(x - 32, 167, x + 32, 182),
-    )
-    stand = soften_corners(stand, 2.0)
-    heat = ramp([(0, TALK_WARM), (0.55, mix(TALK_WARM, TALK, 0.75)), (1, TALK)], (80, 30), (120, 118))
-
-    picture = shine(black(), heat, opacity(blur(shell, 10), 0.85))
-    picture = shine(picture, heat, opacity(blur(disc(x, 138, 26), 14), 0.75))
-    picture = shine(picture, heat, opacity(blur(core, 5), 0.8))
-    picture = glass(picture, stand, frost=(0.46, 0.34), shadow=0.25)
-    picture = glass(picture, shell, frost=(0.36, 0.22))
-    picture = lay(picture, heat, core)
-    picture = inner_shadow(picture, core, 6, 0.45, (0xB0, 0x10, 0x28))
-    picture = edge(picture, core, 0.8, 0.45)
-
-    # The grille is made of dots, as the rings of the Talk screen.
-    grille = empty()
-    for row, count in enumerate((2, 3, 2)):
-        for column in range(count):
-            disc(x + (column - (count - 1) / 2) * 15.5, 60 + row * 13.5, 5.0, grille)
-    return symbol(picture, grille, (0x90, 0x08, 0x20))
-
-
-def design_b():
-    """The Talk screen in small: the voice leaves the microphone as rings of dots."""
-    x = y = 100
-    slots = 18
-    tint = ramp([(0, HANDS_FREE), (1, HANDS_FREE_DEEP)], (45, 35), (155, 165))
-    dots, light = empty(), empty()
-    for ring, (radius, size, strength) in enumerate([(58, 4.0, 1.0), (69.5, 5.0, 0.92), (81.5, 6.0, 0.82)]):
-        for slot in range(slots):
-            turn = (slot + 0.5 * (ring % 2)) / slots
-            # Two soft arms, as on the Talk screen while it listens.
-            wave = 0.5 + 0.5 * math.cos(math.tau * (2 * turn - 0.25 - 0.12 * ring))
-            angle = math.tau * turn
-            place = x + math.sin(angle) * radius, y - math.cos(angle) * radius, size * (0.72 + 0.28 * wave)
-            disc(*place, dots)
-            light.paste(round(255 * strength * (0.70 + 0.30 * wave)), mask=disc(*place))
-    orb = disc(x, y, 48)
-
-    picture = shine(black(), tint, opacity(blur(orb, 11), 0.75))
-    picture = shine(picture, tint, opacity(blur(light, 5), 0.60))
-    picture = lay(picture, BLACK, dots)
-    picture = lay(picture, tint, light)
-    picture = lay(picture, tint, orb)
-    picture = lay(picture, WHITE, ImageChops.multiply(orb, shade(0.34, 0.0, (66, 66), (134, 134))))
-    picture = inner_shadow(picture, orb, 6, 0.35, (0x20, 0x10, 0x80))
-    picture = edge(picture, orb)
-    sign = union(
-        pill(x - 11.5, 66, x + 11.5, 105),
-        cradle(x, 94, 20, 6, 90),
-        pill(x - 3, 112, x + 3, 129),
-        pill(x - 12.5, 125, x + 12.5, 131),
-    )
-    return symbol(picture, sign, (0x20, 0x10, 0x80))
-
-
-def design_c():
-    """Words: a glass speech bubble, lit warm and cool from behind, with the wave of a voice in it."""
-    body = disc(101, 95, 74)
-    pen, _ = draw_on(body)
-    tail = [(38, 126), (94, 165), (31, 177)]
-    pen.polygon([(px * SCALE, py * SCALE) for px, py in tail], fill=255)
-    bubble = soften_corners(body, 5)
-
-    picture = shine(black(), TALK_WARM, opacity(blur(disc(69, 128, 44), 11), 1.0))
-    picture = shine(picture, TALK, opacity(blur(disc(80, 74, 48), 11), 0.95))
-    picture = shine(picture, HANDS_FREE_DEEP, opacity(blur(disc(130, 98, 47), 11), 1.0))
-    picture = glass(picture, bubble, frost=(0.30, 0.18), blurred=8)
-    wave = empty()
-    for index, half in enumerate((11, 27, 40, 21, 11)):
-        middle = 101 + (index - 2) * 21
-        pill(middle - 6, 95 - half, middle + 6, 95 + half, wave)
-    return symbol(picture, wave, (0x50, 0x08, 0x40))
-
-
-DESIGNS = {"a": design_a, "b": design_b, "c": design_c}
-
-
 # ----------------------------------------------------- Output -----------------------------------------------------
 
 
@@ -309,18 +209,13 @@ def to_panel_colours(image):
     return Image.frombytes("RGB", image.size, bytes(result))
 
 
-def save_pam(image, path):
+def save_pam(image, name):
+    """Writes the icon to main/assets/images, where the build takes it from."""
+    path = Path(__file__).resolve().parents[2] / f"main/assets/images/{name}.pam"
     header = f"P7\nWIDTH {image.width}\nHEIGHT {image.height}\nDEPTH 3\nMAXVAL 255\nTUPLTYPE RGB\nENDHDR\n"
     path.write_bytes(header.encode("ascii") + image.tobytes())
+    print(path)
 
 
-def main():
-    folder = Path(__file__).resolve().parent
-    for name, design in DESIGNS.items():
-        path = folder / f"icon_talk_{name}.pam"
-        save_pam(to_panel_colours(fade_out(design()).reduce(SCALE)), path)
-        print(path)
-
-
-if __name__ == "__main__":
-    main()
+def save_icon(picture, name):
+    save_pam(to_panel_colours(fade_out(picture).reduce(SCALE)), name)

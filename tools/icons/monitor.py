@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the launcher icon of Monitor and writes it as a PAM file. Needs Pillow. The brushes are those of Talk's icon."""
+"""Draws the launcher icon of Monitor and writes it as a PAM file. Needs Pillow."""
 
 import math
-from pathlib import Path
-import sys
 
-HERE = Path(__file__).resolve().parent
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(HERE.parent / "talk_icon"))
-from draw_icons import (SCALE, WHITE, black, blur, disc, draw_on, edge, empty, fade_out, glass, lay, mix, opacity, ramp,
-                        save_pam, shine, symbol, to_panel_colours)
+from brushes import (SCALE, WHITE, black, blur, disc, draw_on, edge, empty, glass, lay, mix, opacity, ramp, save_icon,
+                     shine, symbol)
 
 # The colours of the screen, from main/apps/app_monitor/view/monitor_ui.cpp.
 CPU = (0x33, 0x8C, 0xED)
@@ -49,6 +44,4 @@ def design():
 
 
 if __name__ == "__main__":
-    path = HERE.parents[1] / "main/assets/images/icon_monitor.pam"
-    save_pam(to_panel_colours(fade_out(design()).reduce(SCALE)), path)
-    print(path)
+    save_icon(design(), "icon_monitor")
