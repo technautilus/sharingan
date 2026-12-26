@@ -28,6 +28,11 @@ float far(const Life::Pose& pose)
 {
     return std::hypot(pose.look.x, pose.look.y);
 }
+// The direction of the look, as if it went equally far to all sides.
+float way(const Life::Pose& pose)
+{
+    return std::atan2(pose.look.y / (pose.look.y > 0.0f ? feel::LookDown : feel::LookUp), pose.look.x / feel::LookWide);
+}
 
 // The same seed gives the same life, another seed another one.
 void same_again()
@@ -155,7 +160,8 @@ Fight fight(Life& life, float shaken, int pictures)
         if (now.look == before.look && result.began >= 0) {
             if (++still == 1) {
                 // Locked on a point: never the one before.
-                assert(points.empty() || !(points.back().look == now.look));
+                // Another direction, not only another distance.
+                assert(points.empty() || std::fabs(std::remainder(way(now) - way(points.back()), 6.2831853f)) > 0.5f);
                 points.push_back(now);
                 result.reached += far(now);
                 ++stops;

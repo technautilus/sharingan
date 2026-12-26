@@ -15,11 +15,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_label", "view/eye_raster", "view/eye_screen", "view/iris"]
-MODEL_TESTS = ["turntable_test", "eye_rhythm_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
+SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_label", "view/eye_raster", "view/eye_screen", "view/iris",
+           "view/lids"]
+MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
+PICTURE_TESTS = ["eye_life_test", "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
+LIFE, SHAKING, LIDS = "model/life.h", "model/shaking.h", "view/lids.cpp"
 FIGURE, RASTER, SCREEN, LABEL, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen",
                                                                       "eye_label", "iris"))
 FAULTS = {
@@ -53,6 +55,15 @@ FAULTS = {
     "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
     "nobody asks how far the strips may fall behind": (RHYTHM, "std::max(_behind, behind)", "_behind"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
+    "a knock counts as a stroke": (SHAKING, "lasts >= feel::StrokeLeast", "true"),
+    "a swing in one direction counts as shaking": (SHAKING, "times(now, last) > Against * strong * size", "false"),
+    "a finger that pushes the watch counts as shaking": (SHAKING, "in_use ? feel::ShakeWait", "false ? feel::ShakeWait"),
+    "the eye lives while it is used": (SCREEN, "_life.update(seconds, idle(), _shaken);", "_life.update(seconds, true, _shaken);"),
+    "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
+    "the iris is not narrower where it looks": (RASTER, "_next_gaze.less    = 1.0f - quick_root(narrow);", "_next_gaze.less    = 0.0f;"),
+    "an old look is kept at rest": (RASTER, " || !(_gaze == _next_gaze)", ""),
+    "the lids cut the resting iris": (LIDS, "int upper         = pose.open_upper + moved;", "int upper         = pose.open_upper + moved + 12 * Sub;"),
+    "light between the closed lids": (LIDS, "const int over = Over * _closed >> 8;", "const int over = -Over * _closed >> 8;"),
 }
 
 
@@ -79,7 +90,7 @@ def attempt(name):
         return subprocess.run([f"{copy}/{test}"], capture_output=True).returncode != 0
 
     def search():
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM) else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING) else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []
