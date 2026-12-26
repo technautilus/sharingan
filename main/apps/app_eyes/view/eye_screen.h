@@ -81,7 +81,7 @@ public:
     // else into it.
     Ground ground(int strip) const
     {
-        return ground(strip, _lidded, *_lids, _raster, *_halo, _tears, _inversion);
+        return ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
     }
     // The same for parts that put() has posed.
     static Ground ground(int strip, bool lidded, const Lids& lids, const EyeRaster& raster, const Halo& halo,
@@ -122,6 +122,7 @@ public:
         note_outside(list, "figure", _figure.get());
         note_outside(list, "lids", _lids.get());
         note_outside(list, "halo", _halo.get());
+        note_outside(list, "tears", _tears.get());
         return list;
     }
     // For the measurement: where the time went since the last call. Not while a half is at work.
@@ -173,12 +174,17 @@ private:
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
     const Fast<Halo> _halo = make_fast<Halo>();
-    Tears _tears;
+    const Fast<Tears> _tears = make_fast<Tears>();
     Inversion _inversion;
 
     std::array<PartTimes, Halves> _times{};
 
     void show(int direction);
 };
+
+// The screen is the largest piece that the app asks of the fast memory, and that memory has no large gaps: so every
+// big table is a part of its own (make_fast), and the screen itself must stay small. 16384 bytes is where it went
+// wrong once: from that size on, the watch gives the other memory first to whoever does not ask for the fast one.
+static_assert(sizeof(EyeScreen) < 16384, "make a table of the screen a part of its own");
 
 }  // namespace eyes

@@ -1479,7 +1479,8 @@ void screen()
 
 int main()
 {
-    std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes\n", sizeof(Life), sizeof(Lids), sizeof(Iris));
+    std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes, the screen without its parts %zu bytes\n",
+                sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
     assert(sizeof(Life) <= 960 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();

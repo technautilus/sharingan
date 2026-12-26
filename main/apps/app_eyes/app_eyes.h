@@ -41,7 +41,7 @@ public:
 
 private:
     std::unique_ptr<DirectDisplay> _display;
-    std::unique_ptr<eyes::EyeScreen> _screen;
+    eyes::Fast<eyes::EyeScreen> _screen;
     std::unique_ptr<eyes::Partner> _partner;
     eyes::EyeInput _input;
     eyes::Shaking _shaking;

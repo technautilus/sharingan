@@ -71,7 +71,7 @@ void AppEyes::onOpen()
     profile.memory("on open");
 #endif
     const bool opened = eyes::openBoth(
-        _screen, _display, [this] { return std::make_unique<EyeScreen>(_eye); },
+        _screen, _display, [this] { return eyes::make_fast<EyeScreen>(_eye); },
         [] { return GetHAL().openDirectDisplay(); });
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("after the display");

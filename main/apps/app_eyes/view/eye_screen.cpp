@@ -117,7 +117,7 @@ void EyeScreen::update(float seconds)
     const float own = seconds > 0.0f ? pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
     clock.to(_times[0].figure);
-    put(pose, _lidded, *_lids, _raster, *_iris, *_halo, _tears, _inversion);
+    put(pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -217,7 +217,7 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     clock.to(_times[half].lids);
     _halo->draw(top, rows, left, width, first);
     clock.to(_times[half].halo);
-    _tears.draw(top, rows, left, width, first);
+    _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);
     _inversion.draw(top, rows, left, width, first);
     clock.to(_times[half].negative);

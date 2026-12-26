@@ -209,7 +209,7 @@ The SDK builds for this chip with `-fno-builtin-memcpy` and `-fno-builtin-memset
 
 The chip has no instruction that divides two floating-point numbers either: a division is a call into the compiler's library, and takes many times as long as a multiplication. A loop that fills a table therefore divides before it begins, not for each step. `Onward` in `view/iris.cpp` is such a place: the rings of the last eyes go on beyond the rim, and with two divisions for each step of that table the one picture in which the lids of such an eye came for the first time took longer than a refresh.
 
-The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it.
+The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it. That memory has no large gaps, so every big table is a part of its own, and each asks for the fast memory by itself: `make_fast()` in `view/fast_memory.h`. So does the screen that holds them. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so. `EyeScreen` does not compile if it grows that large.
 
 ## Credits
 

@@ -7,6 +7,7 @@
 #include <memory>
 #include <new>
 #include <string>
+#include <utility>
 #ifdef ESP_PLATFORM
 #include <esp_heap_caps.h>
 #include <esp_memory_utils.h>
@@ -40,15 +41,16 @@ template <typename T>
 using Fast = std::unique_ptr<T, FastDelete>;
 
 // PSRAM would be too slow for a smooth picture. The parts are separate, because the fast memory has no large gaps.
-template <typename T>
-Fast<T> make_fast()
+// A part that finds no room in it goes to the other memory: note_outside() says so.
+template <typename T, typename... Arguments>
+Fast<T> make_fast(Arguments&&... arguments)
 {
 #ifdef ESP_PLATFORM
     void* memory = heap_caps_malloc_prefer(sizeof(T), 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
 #else
     void* memory = std::malloc(sizeof(T));
 #endif
-    return Fast<T>(new (memory) T());
+    return Fast<T>(new (memory) T(std::forward<Arguments>(arguments)...));
 }
 
 // For what is seldom read: the other memory, so that the fast one is left to the parts that need it.

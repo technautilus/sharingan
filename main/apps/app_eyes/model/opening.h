@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include <memory>
 
 namespace eyes {
 
@@ -15,10 +14,11 @@ namespace eyes {
  * everywhere. But those must be there, and the picture also works, slower, with parts in the other memory. So if
  * nothing is left for the strips, the picture gives everything back and comes second. False, and nothing is kept, if
  * there is no room for the strips even then.
+ *
+ * The picture and the display are pointers that own what they point to, of any kind.
  */
 template <typename Picture, typename Display, typename MakePicture, typename OpenDisplay>
-bool openBoth(std::unique_ptr<Picture>& picture, std::unique_ptr<Display>& display, MakePicture&& make_picture,
-              OpenDisplay&& open_display)
+bool openBoth(Picture& picture, Display& display, MakePicture&& make_picture, OpenDisplay&& open_display)
 {
     picture = make_picture();
     display = open_display();
