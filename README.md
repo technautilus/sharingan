@@ -58,7 +58,7 @@ It has been built on macOS only. On another system the build leaves out the smal
 ## Build
 
 ```bash
-git clone https://github.com/technautilus/sharingan.git
+git clone https://github.com/yunho7687/sharingan.git
 cd sharingan
 python3 fetch_repos.py                 # fetches the components into components/
 idf.py -DIDF_TARGET=esp32s3 build      # in a shell where ESP-IDF is active
@@ -127,11 +127,11 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE), © 2026 Tech Nautilus and M5Stack Technology CO LTD.
+The code is under the [MIT licence](LICENSE), © 2026 Yunho Ding and M5Stack Technology CO LTD.
 
 **Not under MIT:** the shapes of the tomoe and of eight Mangekyo eyes are made from drawings on Wikimedia Commons by ShounenSuki and Ju gatsu mikka, and are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). So are the pictures of these eyes on this page and the launcher icon. [THIRD_PARTY.md](THIRD_PARTY.md) names the drawings, and the fonts and libraries with their licences.
 
-This is a fan project. It is not affiliated with, or endorsed by, the rights holders of Naruto and Boruto, to whom the names and designs belong, nor by M5Stack.
+This is a personal hobby project by a fan, made for fun. It is not affiliated with or endorsed by M5Stack or the rights holders of Naruto and Boruto, to whom the names and designs belong.
 
 ## Thanks
 

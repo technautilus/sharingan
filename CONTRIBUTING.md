@@ -1,6 +1,6 @@
 # Contributing
 
-Only the team pushes to this repository. Everybody else is welcome to open issues and pull requests.
+This is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
 
 - **Something is broken:** open an issue. Say what you did, what you saw and what you expected. A short film of the watch often says more than a description.
 - **An idea:** open an issue first, before you spend much time on it.

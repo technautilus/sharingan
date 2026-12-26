@@ -60,7 +60,7 @@
 ## 编译
 
 ```bash
-git clone https://github.com/technautilus/sharingan.git
+git clone https://github.com/yunho7687/sharingan.git
 cd sharingan
 python3 fetch_repos.py                 # 把依赖组件下载到 components/
 idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
@@ -129,11 +129,11 @@ build/eyes_preview/eyes_preview build/eyes_preview/out
 
 ## 许可
 
-代码使用 [MIT 许可证](LICENSE)，© 2026 Tech Nautilus 和 M5Stack Technology CO LTD。
+代码使用 [MIT 许可证](LICENSE)，© 2026 Yunho Ding 和 M5Stack Technology CO LTD。
 
 **不属于 MIT 的部分：** 勾玉和八只万花筒的图形，是根据 ShounenSuki 和 Ju gatsu mikka 在 Wikimedia Commons 上的图画制作的，使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans)。本页上这些眼睛的图片和启动器图标也一样。[THIRD_PARTY.md](THIRD_PARTY.md) 列出了这些图画，以及用到的字体和库各自的许可证。
 
-这是一个爱好者项目，与《火影忍者》《博人传》的权利人没有关系，也没有得到他们的认可；名称和设计归他们所有。本项目与 M5Stack 也没有隶属关系。
+这是一个粉丝出于兴趣做的个人小项目，与 M5Stack 以及《火影忍者》《博人传》的权利人都没有关系，也没有得到他们的认可；名称和设计归权利人所有。
 
 ## 致谢
 
