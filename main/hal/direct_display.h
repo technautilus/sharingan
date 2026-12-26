@@ -80,8 +80,8 @@ private:
     std::array<Strip, 2> _strips;
     const uint8_t* _sending = nullptr;
     StaticSemaphore_t _refresh_storage{};
-    SemaphoreHandle_t _refresh = nullptr;
-    bool _attached             = false;
+    SemaphoreHandle_t _refresh      = nullptr;
+    bool _attached                  = false;
     volatile uint32_t _refresh_time = 0;  // Microseconds.
 
     static void onRefresh(void* context);

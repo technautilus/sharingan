@@ -59,6 +59,8 @@ target_include_directories(${tinyusb_lib} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/apps
 
 target_compile_options(${COMPONENT_LIB} PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++20>
+    # A field that an initializer leaves out is zero, and the configurations of the drivers rely on that.
+    -Wno-missing-field-initializers
 )
 
 # The firmware is built for debugging. The screens of Talk and Sharingan need full speed for a smooth picture.

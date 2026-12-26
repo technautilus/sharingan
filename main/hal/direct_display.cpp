@@ -54,8 +54,8 @@ bool DirectDisplay::start()
 
 void DirectDisplay::onRefresh(void* context)
 {
-    BaseType_t wake     = pdFALSE;
-    auto* const display = static_cast<DirectDisplay*>(context);
+    BaseType_t wake        = pdFALSE;
+    auto* const display    = static_cast<DirectDisplay*>(context);
     display->_refresh_time = uint32_t(esp_timer_get_time());
     xSemaphoreGiveFromISR(display->_refresh, &wake);
     if (wake) portYIELD_FROM_ISR();

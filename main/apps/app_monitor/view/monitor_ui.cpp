@@ -202,7 +202,7 @@ void MonitorUi::drawRing(Canvas& canvas, const Ring& ring, float part) const
         const float left    = x + ring.radius * std::cos(radians) - RingWidth / 2.0f;
         const float top     = y + ring.radius * std::sin(radians) - RingWidth / 2.0f;
         canvas.RoundRect(id, {int16_t(std::lround(left)), int16_t(std::lround(top)), RingWidth, RingWidth},
-                         RingWidth / 2, color);
+                               RingWidth / 2, color);
     };
     const auto draw = [&](uint32_t id, int sweep, Color color) {
         color = Color::Lerp(Background, color, presence);

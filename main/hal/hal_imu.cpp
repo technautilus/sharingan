@@ -12,16 +12,16 @@
 #define BMI2_I2C_PRIM_ADDR 0x68
 #endif
 
-static const std::string_view _tag        = "HAL-IMU";
-static bmi270_bmm150_handle_t _imu_sensor = NULL;
+static const std::string_view _tag         = "HAL-IMU";
+static bmi270_bmm150_handle_t _imu_sensor  = NULL;
 static i2c_bus_device_handle_t _imu_device = NULL;  // For the values: they are read often.
 
 // Both senses lie one after the other. The driver reads each of them with all else that it knows, after asking whether
 // there is a new value, and at a quarter of this speed: 5 ms on the bus that the touch panel needs too, not 0.4.
-constexpr uint8_t FirstValue       = 0x0C;  // BMI2_ACC_X_LSB_ADDR
-constexpr uint32_t FastClock       = 400000;
-constexpr float ValuesPerG         = 8192.0f;  // As the driver sets the ranges: 4 g and 2000 degrees per second.
-constexpr float ValuesPerDegree    = 16.384f;
+constexpr uint8_t FirstValue    = 0x0C;  // BMI2_ACC_X_LSB_ADDR
+constexpr uint32_t FastClock    = 400000;
+constexpr float ValuesPerG      = 8192.0f;  // As the driver sets the ranges: 4 g and 2000 degrees per second.
+constexpr float ValuesPerDegree = 16.384f;
 
 void Hal::imu_init()
 {
