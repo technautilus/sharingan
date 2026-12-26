@@ -85,12 +85,22 @@ void calm()
 {
     Life life;
     Life::Pose before = life.pose();
-    int moving = 0, blinks = 0, glances = 0, stares = 0, longest = 0, tiny = 0, dips = 0;
-    float jumped = 0.0f, since_stare = 100.0f;
-    bool shut = false, away = false, wide = false, dipped = false;
+    int moving = 0, blinks = 0, glances = 0, stares = 0, longest = 0, tiny = 0, dips = 0, casts = 0;
+    float jumped = 0.0f, since_stare = 100.0f, since_cast = 100.0f, turned = 0.0f;
+    bool shut = false, away = false, wide = false, dipped = false, casting = false;
     for (int i = 0; i < 5 * 3600; ++i) {
         life.update(Refresh, true);
         const Life::Pose now = life.pose();
+        // Now and then a stare goes on to the power: the pattern turns by itself, and only then.
+        since_cast += Refresh;
+        if (life.casting() && !casting) {
+            assert(since_cast >= feel::CastEvery - 0.5f);
+            ++casts;
+        }
+        if (life.casting()) since_cast = 0.0f;
+        else assert(life.turned() == 0.0f);
+        casting = life.casting();
+        turned += life.turned();
         assert(now.upper >= 0.0f && now.upper <= 1.0f && now.lower >= 0.0f && now.lower <= 1.0f);
         assert(now.glare == 0.0f && !life.fighting() && now.white >= before.white && now.white <= 1.0f);
         assert(std::fabs(now.look.x) <= feel::LookWide + feel::TinyJump + 1e-4f);
@@ -125,10 +135,11 @@ void calm()
         wide   = stare;
         before = now;
     }
-    std::printf("five calm minutes: %d blinks, %d small ones in a jump, %d looks aside, %d stares, %d tiny jumps; a jump takes "
-                "at most %d pictures\n", blinks, dips, glances, stares, tiny, longest);
+    std::printf("five calm minutes: %d blinks, %d small ones in a jump, %d looks aside, %d stares, %d of them with the power, "
+                "%d tiny jumps; a jump takes at most %d pictures\n", blinks, dips, glances, stares, casts, tiny, longest);
     assert(longest <= int(Life::jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
     assert(blinks >= 30 && blinks <= 110 && glances >= 15 && stares >= 2 && tiny >= 100 && dips >= 1);
+    assert(casts >= 1 && casts < stares && std::fabs(turned - casts * feel::CastTurn) < 1e-3f);
 }
 
 struct Fight {
@@ -259,6 +270,7 @@ void input_wins()
             assert(now.white <= before.white && before.white - now.white <= from.white * share + 1e-6f);
             assert(now.upper * from.white >= from.upper * now.white - 1e-6f && now.lower * from.white >= from.lower * now.white - 1e-6f);
             if (i >= Quick) assert(now == Pattern && life.quiet());
+            assert(life.turned() == 0.0f);  // A pattern that turned by itself stops where it is.
             before = now;
         }
         // And the next rest begins anew, with the pattern alone.
@@ -269,6 +281,163 @@ void input_wins()
     }
     std::printf("%d moments of a key or a finger\n", cases);
     assert(cases > 1500);
+}
+
+// What a cast was like.
+struct Cast {
+    float upper = 1.0f, lower = 1.0f;  // The lids of the stare, just before the power.
+    float held    = 0.0f;  // Seconds from the first picture of the stare until the pattern moves,
+    float lasted  = 0.0f;  // that it turns,
+    float fastest = 0.0f;  // radians per second at most,
+    float turned  = 0.0f;  // and the whole angle.
+    float tight   = 0.0f;  // The most that the pattern was drawn together,
+    float near    = 0.0f;  // and that the ball came nearer.
+    bool tired    = false;  // Afterwards the lids sank below their rest.
+};
+
+// The power, asked for after some pictures of rest: at any moment of the life. The eye is on you and stares, and then
+// its pattern turns by itself, exactly once around, one way and with one peak of its speed; a pattern of rings draws
+// together instead. While that goes on, and for feel::CastAgain after it, it is not taken again. Then the lids come
+// back, and a blink ends it.
+Cast cast(Level level, bool turns, int rested, bool again = false)
+{
+    Life life;
+    life.be(level, turns);
+    for (int i = 0; i < rested; ++i) life.update(Refresh, true);
+    // It may use it by itself just then: as soon as it takes it, then.
+    for (int i = 0, after = 0; !life.cast(); ++i) {
+        after = life.casting() ? 0 : after + 1;
+        assert(after < int(feel::CastAgain / Refresh) + 3 && i < 400);
+        life.update(Refresh, true);
+    }
+    Cast result;
+    int pictures = 0, first = -1, last = -1;
+    float before = 0.0f;
+    bool fell    = false;
+    for (;;) {
+        life.update(Refresh, true);
+        const float step  = life.turned();
+        const float speed = std::fabs(step) / Refresh;
+        assert(step * feel::CastTurn >= 0.0f && (turns || step == 0.0f));
+        if (step != 0.0f) first = first < 0 ? pictures : first, last = pictures;
+        fell = fell || speed < before - 1e-3f;
+        if (fell) assert(speed <= before + 1e-3f);
+        before         = speed;
+        result.fastest = std::max(result.fastest, speed);
+        result.turned += step;
+        if (!life.casting()) break;
+        assert(!life.cast() && life.awake() && !life.fighting());
+        const Life::Pose pose = life.pose();
+        // It is on you, after the one jump that brings it there, and its lids never narrow to a glare.
+        if (pictures * Refresh > Life::jumpTime({0.0f, 0.0f}, {feel::LookWide, feel::FightDown}) + Refresh) assert(far(pose) == 0.0f);
+        assert(pose.glare == 0.0f && pose.upper >= 0.0f && pose.lower >= 0.0f);
+        if (pictures == int(feel::CastHoldFrom / Refresh) - 2) result.upper = pose.upper, result.lower = pose.lower;
+        result.tight = std::max(result.tight, pose.tight), result.near = std::max(result.near, pose.near);
+        assert(++pictures < 900);
+    }
+    assert(turns == (first >= 0));
+    if (turns) {
+        result.held   = first * Refresh;
+        result.lasted = (last - first + 1) * Refresh;
+        assert(std::fabs(result.turned - feel::CastTurn) < 1e-4f);
+    }
+    // The rings of the last eyes draw together and are pushed out, and are back before it is over. The pattern of
+    // the others does only what it does in every stare.
+    const Life::Pose end = life.pose();
+    if (level == Level::Rinnegan) {
+        assert(result.tight > 0.9f * feel::GatherTight && result.near > 0.9f * feel::PushNear && result.near <= feel::PushNear);
+        assert(end.tight < feel::StareTight + 0.01f && end.near < feel::StareNear + 0.01f);
+    } else {
+        assert(result.tight < feel::StareTight * 1.01f && result.near < feel::StareNear * 1.01f);
+    }
+    // Not again at once,
+    const int locked = int(feel::CastAgain / Refresh);
+    for (int i = 1; i < locked; ++i) {
+        assert(!life.cast());
+        life.update(Refresh, true);
+    }
+    life.update(Refresh, true), life.update(Refresh, true);
+    if (again) {
+        // but then, as often as it is asked.
+        assert(life.cast());
+        life.update(Refresh, true);
+        assert(life.casting());
+        return result;
+    }
+    // Left alone, the lids come back slowly, and a blink ends it: then it rests on you as ever.
+    bool shut = false;
+    int calm = -1, sunk = 0;
+    for (int i = 0; i < 500 && calm < 0; ++i) {
+        life.update(Refresh, true);
+        const Life::Pose pose = life.pose();
+        assert(life.turned() == 0.0f && !life.casting());
+        // Tired lids stay low for a while. A blink only passes there.
+        if (!shut && pose.upper > feel::UpperRest + 0.06f && pose.upper < 0.5f) result.tired = result.tired || ++sunk > 12;
+        shut = shut || pose.upper == 1.0f;
+        if (shut && std::fabs(pose.upper - feel::UpperRest) < 0.005f && std::fabs(pose.lower - feel::LowerRest) < 0.005f) calm = i;
+    }
+    assert(shut && calm >= 0 && life.pose().near < 0.002f && life.pose().white == 1.0f);
+    return result;
+}
+
+void power()
+{
+    // The four kinds of eye, asked while only the pattern is there: the stronger the eye, the less its lids open, the
+    // more slowly its pattern turns, and only the weaker ones are tired afterwards.
+    const Cast tomoe = cast(Level::Tomoe, true, 0), mangekyo = cast(Level::Mangekyo, true, 0);
+    const Cast eternal = cast(Level::Eternal, true, 0), rinnegan = cast(Level::Rinnegan, true, 0);
+    const Cast* before = nullptr;
+    for (const Cast* now : {&tomoe, &mangekyo, &eternal, &rinnegan}) {
+        std::printf("the power: lids at %.2f and %.2f, held %.2f s, then the pattern turns for %.2f s, %.1f rad/s at most%s\n",
+                    now->upper, now->lower, now->held, now->lasted, now->fastest, now->tired ? ", and it is tired" : "");
+        assert(now->held >= feel::CastHoldFrom - Refresh && now->held <= feel::CastHoldTo + 3.0f * Refresh);
+        assert(now->fastest < 14.0f && now->lasted < 3.0f);
+        if (before) {
+            assert(now->upper > before->upper + 0.02f && now->lower > before->lower + 0.04f);
+            assert(now->fastest < 0.9f * before->fastest && now->lasted > 1.1f * before->lasted);
+            assert(before->tired || !now->tired);
+        }
+        before = now;
+    }
+    assert(tomoe.upper < 0.01f && tomoe.lower < 0.01f && tomoe.tired);
+    assert(rinnegan.upper > feel::UpperRest - 0.05f && rinnegan.upper < feel::UpperRest - 0.01f && !rinnegan.tired);
+    // Nothing but rings: no turn.
+    const Cast rings = cast(Level::Rinnegan, false, 0);
+    std::printf("the power of rings: drawn together by %.3f, then pushed out by %.3f\n", rings.tight, rings.near);
+    // At every moment of the life, and one after the other.
+    int moments = 0;
+    for (int at = 0; at < 1800; at += 7) {
+        cast(Level(at / 7 % 4), at % 5 != 0, at, at % 2 != 0);
+        ++moments;
+    }
+    std::printf("%d casts that begin in the middle of something\n", moments);
+
+    // Asked while a key or a finger is at work, it waits for the rest. In a fight it is not taken at all.
+    {
+        Life life;
+        for (int i = 0; i < 20; ++i) life.update(Refresh, false);
+        assert(life.cast());
+        for (int i = 0; i < 20; ++i) life.update(Refresh, false), assert(life.quiet() && !life.casting());
+        life.update(Refresh, true);
+        assert(life.casting());
+        Life fighter;
+        for (int i = 0; i < 30; ++i) fighter.update(Refresh, true, 0.8f);
+        assert(fighter.fighting() && !fighter.cast());
+    }
+    // The watch is shaken while the pattern turns: the fight begins at once, and the pattern still comes to rest a
+    // whole turn further on. A key or a finger stops it where it is.
+    for (const bool key : {false, true}) {
+        Life life;
+        assert(life.cast());
+        float turned = 0.0f;
+        while (std::fabs(turned) < 1.0f) life.update(Refresh, true), turned += life.turned();
+        for (int i = 0; i < 200; ++i) {
+            life.update(Refresh, !key, 0.8f);
+            turned += life.turned();
+            assert(key ? life.turned() == 0.0f : life.fighting());
+        }
+        assert(key ? std::fabs(turned) < 2.0f : std::fabs(turned - feel::CastTurn) < 1e-4f);
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -728,17 +897,67 @@ void screen()
     screen.shake(0.8f);
     for (int i = 0; i < 100; ++i) next();
     assert(screen.life().fighting() && light() > 0.6 * pattern);
-    // The finger: soon only the pattern is there, whole and round.
-    for (int i = 0; i < Quick + 2; ++i) next(true);
+    // The finger, as soon as it slides: it is a hand on the eye, and soon only the pattern is there, whole and round.
+    // The first two pictures of it might still be a tap.
+    const auto slide = [&](int pictures) {
+        for (int i = 0; i < pictures; ++i) {
+            screen.touch(true, 233 + 8 * i, 60, now += 17);
+            draw(screen, picture);
+        }
+    };
+    slide(Quick + 4);
     assert(!screen.life().fighting() && screen.life().quiet() && white() == 0.0 && light() > 0.75 * pattern);
     screen.shake(0.0f);
-    // The name: no life while it is shown.
+    for (int i = 0; i < 200; ++i) next();
+    assert(screen.idle() && screen.life().quiet());
+    // A tap asks for the power. The eye that was only a pattern is a whole eye at once, and stares; then its pattern
+    // turns by itself, once around, and lies as it lay. More taps in that time do nothing, and the name is never shown.
+    const auto tap = [&] {
+        for (int i = 0; i < 4; ++i) next(true);
+    };
+    const float lay = screen.figure().turned();
+    tap();
+    for (int i = 0; i < 8; ++i) next();
+    assert(screen.life().casting() && screen.life().awake() && !screen.named());
+    float turned = 0.0f, last = lay, fastest = 0.0f;
+    int pictures = 0;
+    while (screen.life().casting()) {
+        if (pictures % 20 < 4) next(true);
+        else next();
+        assert(screen.idle() && !screen.named() && !screen.figure().changing());
+        turned += std::remainder(screen.figure().turned() - last, 6.2831853f);
+        last    = screen.figure().turned();
+        fastest = std::max(fastest, std::fabs(screen.speed()));
+        if (pictures == 15) assert(white() > 0.0 && screen.speed() == 0.0f);  // The stare, before anything turns.
+        assert(++pictures < 600);
+    }
+    std::printf("a tap: the pattern turns by %.4f in %.2f s, %.1f rad/s at most\n", turned, pictures * Refresh, fastest);
+    assert(std::fabs(turned - feel::CastTurn) < 1e-3f && fastest > 3.0f && white() > 0.0);
+    // A little later the next tap is taken, as the eye is.
+    for (int i = 0; i < int(feel::CastAgain / Refresh) + 8; ++i) next();
+    assert(!screen.life().casting());
+    tap();
+    for (int i = 0; i < 8; ++i) next();
+    assert(screen.life().casting());
+    // A finger that slides while the pattern turns by itself: the same, and the pattern goes with the finger.
+    for (int i = 0; i < 80 && screen.speed() == 0.0f; ++i) next();
+    assert(screen.speed() != 0.0f);
+    slide(Quick + 4);
+    assert(screen.life().quiet() && !screen.life().casting() && white() == 0.0 && !screen.idle());
+    for (int i = 0; i < 200; ++i) next();
+    assert(screen.idle() && screen.speed() == 0.0f);
+    // And a finger that only rests on the eye. As long as it may be a tap, nothing ends; then it is a hand.
+    tap();
+    for (int i = 0; i < 8; ++i) next();
+    assert(screen.life().casting());
+    constexpr int Tap = Turntable::TapMs / 17;
+    for (int i = 0; i < Tap - 1; ++i) next(true), assert(screen.idle() && screen.life().casting());
+    for (int i = 0; i < Quick + 3; ++i) next(true);
+    assert(screen.life().quiet() && white() == 0.0 && !screen.idle());
     for (int i = 0; i < 100; ++i) next();
-    assert(screen.named() && !screen.idle());
-    screen.shake(1.0f);
-    for (int i = 0; i < 300; ++i) next(), assert(screen.life().quiet());
+    assert(screen.idle());
     // And a key in the middle of a fight.
-    next(true);
+    screen.shake(1.0f);
     for (int i = 0; i < 100; ++i) next();
     assert(!screen.named() && screen.life().fighting() && white() > 0.0);
     screen.step(1);
@@ -778,6 +997,7 @@ int main()
     calm();
     fights();
     input_wins();
+    power();
     lids();
     ball();
     looks();

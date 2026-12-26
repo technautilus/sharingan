@@ -107,6 +107,40 @@ void basics(const bool grip)
         h.up(200);
         assert(h.taps == 0 && h.turned == 0.0f);
     }
+    {  // As long as a finger may still be only a tap, it is no hand on the wheel: the wheel is quiet. That ends when
+       // the finger has been there too long, or has gone too far, and for a tap when it is counted.
+        Hand h = Wheel();
+        assert(h.wheel.quiet() && !h.wheel.mayTap());
+        h.at(300, 200);
+        h.at(304, 203);  // It shakes, and the wheel goes with it a little.
+        assert(h.wheel.mayTap() && h.wheel.quiet() && !h.wheel.free());
+        h.up(Turntable::LostMs);
+        assert(h.wheel.mayTap() && h.wheel.quiet() && h.taps == 0);
+        h.tick(false);
+        assert(h.taps == 1 && !h.wheel.mayTap() && h.wheel.quiet());
+        h.up(200);
+        assert(h.wheel.quiet() && h.wheel.free());
+
+        int held = 0;
+        for (; h.wheel.mayTap() || held == 0; ++held) h.at(300, 200), assert(held < 100);
+        assert(std::abs(held * h.frame - int(Turntable::TapMs)) <= 2 * h.frame && !h.wheel.quiet());
+        h.up(200);
+        assert(h.taps == 1 && h.wheel.quiet());
+
+        h.at(300, 200);
+        h.at(300 + Turntable::TapPx / 2, 200);
+        assert(h.wheel.mayTap() && h.wheel.quiet());
+        h.at(300 + Turntable::TapPx + 1, 200);
+        assert(!h.wheel.mayTap() && !h.wheel.quiet());
+        h.up(17);
+        // A wheel that runs is not quiet, and a finger on it is a hand at once.
+        h.up(300);
+        h.drag(12.0f, 150);
+        h.up(100);
+        assert(!h.wheel.quiet() && !h.wheel.still());
+        h.polar();
+        assert(!h.wheel.mayTap() && !h.wheel.quiet());
+    }
     for (const float way : {2.0f, -2.0f}) {  // The wheel goes exactly as far as the finger, from its first pixel on.
         Hand h = Wheel();
         h.polar();

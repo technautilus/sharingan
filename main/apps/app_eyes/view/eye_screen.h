@@ -17,7 +17,10 @@
 namespace eyes {
 
 /**
- * @brief The whole screen: which eye it shows, how it moves and lights up, and its name.
+ * @brief The whole screen: which eye it shows, how it moves and lights up, and what it does by itself.
+ *
+ * The name of the eye is not shown any more: a tap asks the eye for its power instead. The label still stands here,
+ * and nothing turns it on.
  */
 class EyeScreen {
 public:
@@ -29,8 +32,8 @@ public:
 
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
-    // The finger, before update(): every report of the panel, and once for a frame without one. A tap turns the name on
-    // and off, a slide turns the eye.
+    // The finger, before update(): every report of the panel, and once for a frame without one. A slide turns the eye,
+    // and a tap asks it for its power.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()
@@ -69,15 +72,16 @@ public:
         return _raster.copies() > 1 && _label.presence() > 0.0f ? 2600 : 0;
     }
 
-    // Nothing turns or changes, and no finger is there.
+    // Nothing changes, and no hand turns the eye or has set it running. A finger that may still be only a tap is no
+    // hand yet, and the eye may turn its pattern by itself.
     bool still() const
     {
-        return _figure->resting() && _wheel.free();
+        return !_figure->changing() && _wheel.quiet();
     }
-    // The name is not shown either: then the eye has its own life.
+    // Then the eye has its own life, once it is open.
     bool idle() const
     {
-        return still() && !_leaving && _light >= 1.0f && _label.presence() == 0.0f;
+        return still() && !_leaving && _light >= 1.0f;
     }
     const Life& life() const
     {
@@ -109,7 +113,7 @@ public:
     {
         return *_figure;
     }
-    bool named() const
+    bool named() const  // Never, since nothing turns the name on.
     {
         return _label.presence() > 0.0f;
     }

@@ -317,6 +317,40 @@ inline constexpr float StareNear   = 0.025f;  // comes this part nearer,
 inline constexpr float StareTight  = 0.045f;  // and its pattern draws together by this part.
 inline constexpr float StareEvery  = 18.0f;   // Not more often than this.
 
+// The power. Now and then the eye uses it, and a tap makes it do so at once. First the stare: it is on you, its lids
+// open further and it holds that. Then its pattern turns by itself, a whole turn: pushed once, it runs and comes to
+// rest like a weight. The last eyes are rings, which show no turn: those around the pupil draw together slowly, and
+// then all of them are pushed out at once and come back.
+// What that costs an eye is seen in its lids, as an actor would show it. The weakest tears them open, strains while
+// the pattern turns, and is tired afterwards; the strongest hardly moves them, and takes its time.
+struct Power {
+    float open;    // The lids open this part of the way from their rest to wide open,
+    float strain;  // and the lower one comes this part of that way back while the pattern turns.
+    float pace;    // Of the turn, per second: it is fastest after 1 / pace, and there after TurnEnd / pace.
+    bool tires;    // Afterwards the lids sink for a while.
+};
+inline constexpr Power Powers[] = {  // By level: tomoe, Mangekyo, the Eternal one, Rinnegan.
+        {1.00f, 0.55f, 5.6f, true},
+        {0.62f, 0.35f, 4.6f, true},
+        {0.37f, 0.00f, 3.8f, false},
+        {0.16f, 0.00f, 3.2f, false},
+};
+inline constexpr float CastTurn     = -2.0f * 3.14159265f;  // Against the clock: the heads of the tomoe lead.
+inline constexpr float TurnEnd      = 8.0f;   // Then a hair's breadth is left of the turn, which is done at once.
+inline constexpr float TurnHeld     = 4.5f;   // The lids hold their pose until here: the last sixteenth runs out slowly.
+inline constexpr float CastHoldFrom = 0.40f;  // The stare before the power, in seconds.
+inline constexpr float CastHoldTo   = 0.60f;
+inline constexpr float GatherTight  = 0.16f;  // The rings around the pupil draw together by this part,
+inline constexpr float GatherPace   = 3.5f;   // slowly,
+inline constexpr float GatherTime   = 1.3f;   // for so long.
+inline constexpr float PushNear     = 0.12f;  // Then all rings are this part further out, as if the ball came nearer,
+inline constexpr float PushPace     = 40.0f;  // fast,
+inline constexpr float PushHeld     = 0.15f;  // stay there for so long,
+inline constexpr float PushTime     = 0.6f;   // and come back in this time, before the lids let go.
+inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
+inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
+inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
+
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom   = 0.15f;  // From here on the eye fights,
 inline constexpr float FightUntil  = 0.08f;  // until the shaking is weaker than this.

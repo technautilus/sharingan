@@ -7,7 +7,7 @@
 // shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
 // ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
 //
-//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at]]]]]
+//   build/eyes_preview/gaze_preview film  out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
 //   build/eyes_preview/gaze_preview poses out.rgb "宇智波鼬"
 //   build/eyes_preview/gaze_preview work
 #include "../../tests/eye_pictures.h"
@@ -85,11 +85,20 @@ int eye_named(const char* name)
     std::exit(1);
 }
 
-// One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, and a key may be
-// pressed. Beside the film there is a line for each picture: what the life gave.
+// One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, a key may be
+// pressed, and a finger may tap: at the seconds in a list like 2,6.5. Beside the film there is a line for each picture:
+// what the life gave.
 void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
-          float how_hard, float key_at)
+          float how_hard, float key_at, const char* taps)
 {
+    constexpr float TapTime = 0.07f;  // Seconds that the finger is on the glass.
+    std::vector<float> tapped;
+    for (const char* at = taps; at && *at;) {
+        char* end = nullptr;
+        tapped.push_back(std::strtof(at, &end));
+        at = *end == ',' ? end + 1 : end;
+        if (end == at && *end != '\0') break;
+    }
     Film film(path, shrink);
     const std::string notes = std::string(path) + ".txt";
     FILE* const lines       = std::fopen(notes.c_str(), "w");
@@ -99,12 +108,15 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
     for (float time = 0.0f; time < seconds; time += Refresh) {
         screen->shake(time >= shake_from && time < shake_to ? how_hard : 0.0f);
         if (key_at >= 0.0f && time >= key_at && !pressed) screen->step(1), pressed = true;
-        screen->touch(false, 0, 0, uint32_t(time * 1000.0f));
+        bool finger = false;
+        for (const float at : tapped) finger = finger || (time >= at && time < at + TapTime);
+        screen->touch(finger, 233, 300, uint32_t(time * 1000.0f));
         draw(*screen, picture);
         film.add(picture);
         const Life::Pose pose = screen->life().pose();
-        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f\n", film.count() - 1,
-                     time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near);
+        std::fprintf(lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f%s\n",
+                     film.count() - 1, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
+                     pose.tight, screen->speed(), screen->life().casting() ? " power" : "");
     }
     std::fclose(lines);
     std::printf("%s: %d pictures of %d pixels\n", path, film.count(), ScreenSize / shrink);
@@ -178,13 +190,13 @@ int main(int argc, char** argv)
     if (what == "film" && argc >= 5) {
         const uint32_t seed = argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed;
         film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f),
-             number(10, -1.0f));
+             number(10, -1.0f), argc > 11 ? argv[11] : "");
     } else if (what == "poses" && argc >= 4) {
         poses(argv[2], argv[3]);
     } else if (what == "work") {
         work();
     } else {
-        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at]]]]]\n"
+        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]\n"
                     "gaze_preview poses out.rgb eye\ngaze_preview work\n");
         return 1;
     }
