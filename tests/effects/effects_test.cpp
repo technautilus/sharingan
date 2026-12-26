@@ -19,7 +19,11 @@ int main()
     std::set<std::string> names;
     for (int i = 0; i < Effects::Count; ++i) {
         const Effect& effect = effects[i];
-        assert(names.insert(effect.name()).second && effects.named(effect.name()) == i && effect.over());
+        if (!names.insert(effect.name()).second) {
+            std::printf("two effects are called \"%s\": each needs a name() of its own\n", effect.name());
+            return 1;
+        }
+        assert(effects.named(effect.name()) == i && effect.over());
         bool fits = false;
         for (const EyeDesign& eye : designs()) fits = fits || effect.fits(eye);
         assert(fits);

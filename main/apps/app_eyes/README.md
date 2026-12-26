@@ -67,8 +67,8 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
-| An effect of the power | `effects/<name>.h` | One line in `effects/effects.h`. All effects are built, and the eye picks among them. |
-| A change from one eye to another | `changes/<name>.h` | One line in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
+| An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects are built, and the eye picks among them. |
+| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | One line in [`tools/eyes/order.py`](../../../tools/eyes/order.py). A tool writes `model/eye_designs.cpp` from them. All eyes of the list are built, in its order. |
@@ -118,19 +118,19 @@ If your effect needs something new in the picture, such as a new light or someth
 
 ### Add an effect
 
-1. Copy `effects/turn.h` to `effects/<name>.h`, rename the class, and make it yours. Its numbers stay in this file, as constants with a comment each.
-2. In `effects/effects.h`, add `#include "<name>.h"` and put the class into `Roster`. This is the one place that knows all effects; nothing else has to change. New effects go to the end of the list: the dice pick by position, and the existing ones stay as they are.
-3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; add what is special about yours.
+1. Copy `effects/turn.h` to `effects/<name>.h`, rename the class, let `name()` return your name, and make it yours. The previews and the tests call an effect by what `name()` returns, so no two effects may share it. Its numbers stay in this file, as constants with a comment each.
+2. In `effects/effects.h`, add `#include "<name>.h"`, and put the class at the end of the list `EYES_EFFECTS`. This is the one place that knows all effects; nothing else has to change. At the end, because the dice pick an effect by its place: so the existing ones keep theirs.
+3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours.
 4. Look at it, alone, on any eye that can show it:
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview effect out.rgb "宇智波鼬" <name>
-   magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif    # with ImageMagick
+   build/eyes_preview/gaze_preview effect build/out.rgb itachi <name>
+   magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
-   The eyes are named as in the files of `tools/eyes/patterns/`. `out.rgb.txt` holds one line for each picture with the pose.
-5. Run the tests: see below.
+   An eye is named by its file in `tools/eyes/patterns/`, here `itachi.py`. `build/out.rgb.txt` holds one line for each picture with the pose. What the previews write goes to `build/` here and below: git does not see that folder.
+5. Run the tests: see [Tests and previews](#tests-and-previews). No other test has to change for a new effect. Yours is tested by its own file, by `tests/effects/effects_test.cpp`, which goes over the list and over what is picked from it, and by the tests of the screen and of the character, which let the eye use all that the list holds. `tests/eye_life_test.cpp` is the one test that counts what the eye does with its power, effect by effect. It is written for the six effects that the watch came with and is built with just those, whatever the list holds by now: a seventh would change what the dice pick, and with that every count in it.
 
 What every effect must keep:
 
@@ -172,7 +172,7 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/eyes_preview out 5      # kind-04-05.png, kind-05-06.png and their ways back: the fifth eye
+   build/eyes_preview/eyes_preview build/out sasuke    # build/out/kind-04-05.png, kind-05-06.png and their ways back: it is the fifth eye
    ```
 
 4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep.
@@ -203,7 +203,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
-1. Copy `tools/eyes/patterns/example.py` to a file with the name of your eye, in small letters, and draw it there. This is all of the example:
+1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
    ```python
    """The smallest eye: one blade, three times around a pupil. It is not on the watch, as order.py does not name it."""
@@ -221,18 +221,43 @@ The app takes a new eye as it comes, by what it is and not by its number:
    )
    ```
 
-   A drawing is 300 units wide, and the middle of the eye is at (150, 150). A shape is given once, with the number of times the watch repeats it around the middle. [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with: `path()` for a path of an SVG file, `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. They give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
-2. Add the name of your file to `ORDER` in `tools/eyes/order.py`, beside the eyes it belongs to.
-3. Run the tool: `python tools/eyes/bake_eyes.py` (it needs numpy and shapely). It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`. Commit that file with your two.
-4. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
-5. Look at it, and at the changes to and from it. Its number is its place in `ORDER`:
+   This is that drawing on its sheet:
+
+   ![The example on its sheet: a square of 300 units, the iris a circle that touches its sides, one black blade above a pupil, and the blade twice more where the watch repeats it](../../../tools/eyes/patterns/example.svg)
+
+   The sheet is 300 units wide and high, the middle of the eye is at (150, 150), and y runs downwards, as in an SVG file. The iris is the circle of 150 units around the middle: it touches the four sides of the sheet. What a shape has beyond that rim is not drawn, so a shape that ends at the rim may go a little over it; the tool refuses what reaches further than 173 units from the middle. For a sense of size: the pupil of the eyes with tomoe has a radius of 25 units, their tomoe lie between 70 and 132 units from the middle, and the shapes of many Mangekyo reach the rim.
+
+   A shape is given once, with the number of times the watch repeats it around the middle. `path()` reads the `d` of a path as a drawing program writes it, with all its commands: `M L H V C S Q T A Z` and their small letters. It takes one closed outline. If your shape has several, a hole for example, give each of them to `path()` by itself, and join them with `a.union(b)` or cut one out of the other with `a.difference(b)`. The numbers are taken as they stand: scale your drawing to a sheet of 300 before you copy a path, and mind that a `transform` in the file is not applied. What `path()` cannot read it names, with the place.
+
+   [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
+2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:
+
+   ```bash
+   python3 -m venv build/eyes_tool
+   build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt
+   ```
+
+   [`requirements.txt`](../../../tools/eyes/requirements.txt) names the versions that give the table in the repository. Other versions may round a point the other way.
+3. See your drawing on its sheet, as above. This needs no build:
+
+   ```bash
+   build/eyes_tool/bin/python tools/eyes/sketch.py <name> build/<name>.svg      # open it in a browser
+   ```
+
+4. Add the name of your file to `ORDER` in `tools/eyes/order.py`, beside the eyes it belongs to.
+5. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`. Commit that file with your two.
+6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
+7. Look at it as the watch draws it: at rest, in the changes to and from its two neighbours, and alive.
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/eyes_preview out 8      # eye-08.png, kind-07-08.png, kind-08-09.png and their ways back
+   build/eyes_preview/eyes_preview build/out <name>              # build/out/eye-08.png, kind-07-08.png, kind-08-09.png and their ways back, for the eighth eye
+   build/eyes_preview/gaze_preview film build/out.rgb <name> 20  # 20 seconds of its life, at half size
+   magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
-6. Run the tests. They go over all the eyes of the table and over every two neighbours, so a new eye is tested with the two beside it. `Eyes` in `tests/eye_screen_test.cpp` and in `profile.h` is their number; some tests name the eyes that they need.
+   The numbers in the names of the pictures are places in `ORDER`. `gaze_preview effect build/out.rgb <name> turn` shows one effect of its power alone: see [Add an effect](#add-an-effect).
+8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. The tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it. The tests that need a certain eye name it.
 
 What an eye puts into the table is named after its file and stands in lines of its own. So two people who add an eye at different places of the order change different lines, and git merges both. Two eyes at the same place give a conflict in `order.py` and in the table. Do not solve the one in the table by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
 
@@ -250,10 +275,10 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview poses out.rgb "三勾玉"       # 25 poses of the lids, the look and the light
-   magick -size 466x466 -depth 8 rgb:out.rgb pose-%02d.png
-   build/eyes_preview/gaze_preview film out.rgb "三勾玉" 20     # 20 seconds of its life, at half size
-   magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif
+   build/eyes_preview/gaze_preview poses build/out.rgb three_tomoe    # the poses of the lids, the look and the light, one picture each
+   magick -size 466x466 -depth 8 rgb:build/out.rgb build/pose-%02d.png
+   build/eyes_preview/gaze_preview film build/out.rgb three_tomoe 20  # 20 seconds of its life, at half size
+   magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    ```
 
 4. Run `build/eyes_preview/eye_style_test_eyes`. It tests what a style must keep.
@@ -283,8 +308,8 @@ The character decides, and `model/life.h` acts it out: the life throws the dice 
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview film out.rgb "三勾玉" 60     # a minute of its life, at half size
-   magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif
+   build/eyes_preview/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
+   magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    ```
 
 4. Run `build/eyes_preview/eye_character_test_eyes`. It tests what a character must keep.
@@ -328,7 +353,9 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp` and `tests/effects/`.
 
-[`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one.
+[`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one. Both take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
+
+The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
 
 `python3 tests/eye_faults.py` puts one fault after the other into a copy of the code and looks whether a test finds it. It takes a long time; give it the names of single faults to try only those.
 
