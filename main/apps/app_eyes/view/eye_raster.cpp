@@ -306,9 +306,11 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
     const bool resting = figure.resting() && scale == 1.0f;
     const bool tabled  = _turning;  // The table of the last frame is still there.
     // The table is only for the flat round pattern. A key or a finger makes the eye that again within a few
-    // pictures, and until then its outlines are drawn, however fast it turns.
-    const bool plain   = _next_pose.plain() && !_next_opening;
-    _turning           = length >= TurnArc && !resting && plain;
+    // pictures, and until then its outlines are drawn, however fast it turns. Lids that stand wide open are clear of
+    // the pattern: the white may still go out around it while the table is used.
+    const bool flat    = _next_pose.plain();
+    const bool plain   = flat && !_next_opening;
+    _turning           = length >= TurnArc && !resting && flat && (!_next_opening || _next_opening->wide());
     const bool moved   = !(_pose == _next_pose);
     _fresh             = _turning || !resting || !_kept || moved;
     _kept              = !_turning && resting;

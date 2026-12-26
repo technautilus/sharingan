@@ -633,6 +633,24 @@ void screen()
     screen.step(1);
     for (int i = 0; i < Out + 2; ++i) next();
     assert(screen.life().quiet() && screen.figure().changing() && white() == 0.0);
+    // A key while it is a whole eye, calm: the change turns fast at once. As soon as the lids are open and the look is
+    // back, it is drawn from the table of the fast spin, which is the only way that is quick enough: also in the
+    // pictures in which the white still goes out around the pattern.
+    screen.shake(0.0f);
+    for (int i = 0; i < 900; ++i) next();
+    assert(screen.life().awake() && !screen.life().fighting() && white() > 0.0);
+    screen.step(1);
+    int tabled = 0;
+    for (int i = 1; i <= Out; ++i) {
+        next();
+        if (i < Quick || screen.life().quiet()) continue;
+        assert(white() > 0.0);
+        if (screen.speed() != 0.0f && screen.copies() == 0) ++tabled;
+        else assert(std::fabs(screen.speed()) < 2.0f);
+    }
+    assert(tabled >= 2);
+    for (int i = 0; i < 4; ++i) next();
+    assert(screen.life().quiet() && white() == 0.0);
 }
 
 }  // namespace
