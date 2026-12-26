@@ -238,4 +238,41 @@ inline constexpr Change Ripples = {
         .spread  = {0.0f, 1.0f},
 };
 
+// The eye is alive. After a change it rests like a pattern, then suddenly blinks and glances left and right. Later it
+// blinks now and then. When the watch is shaken it fights: the look jumps around, and at the end it stares at you.
+// Lengths are in radii of the iris.
+inline constexpr bool Alive        = true;         // Off: the eye never blinks or looks around.
+inline constexpr uint32_t LifeSeed = 2463534242u;  // The same seed gives the same times and points again.
+inline constexpr float IrisSize    = 0.55f;  // The iris takes this part of the screen: black room around it for the look.
+inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
+inline constexpr float FirstTo     = 5.0f;
+inline constexpr float AgainFrom   = 4.0f;   // And before each later blink, as with a calm person who stares.
+inline constexpr float AgainTo     = 12.0f;
+inline constexpr float LidShut     = 0.085f;  // The lids snap shut in five pictures,
+inline constexpr float LidHeld     = 0.05f;   // stay shut for three,
+inline constexpr float LidOpen     = 0.20f;   // and open in twelve, softly at the end.
+inline constexpr float PauseFrom   = 0.25f;  // Between a blink and the glance after it.
+inline constexpr float PauseTo     = 0.50f;
+inline constexpr float JumpTime    = 0.034f;  // A jump of the look takes two pictures,
+inline constexpr float FarJumpTime = 0.050f;  // or three if it goes further than FarJump.
+inline constexpr float FarJump     = 0.9f;
+inline constexpr float SideFrom    = 0.45f;  // A calm glance goes this part of the way to the corner,
+inline constexpr float SideTo      = 0.75f;
+inline constexpr float SideLockFrom = 0.35f;  // and stays there this long.
+inline constexpr float SideLockTo   = 0.80f;
+inline constexpr int GlanceOf      = 3;      // One of so many later blinks has a glance after it.
+// The fight. How hard the watch is shaken is a number from 0 to 1.
+inline constexpr float FightFrom   = 0.15f;  // From here on the eye fights,
+inline constexpr float FightUntil  = 0.08f;  // until the shaking is weaker than this.
+inline constexpr float LockFrom    = 0.10f;  // The look stays locked on a point this long when the shaking is hardest,
+inline constexpr float LockTo      = 0.35f;  // and this long when it is weakest.
+inline constexpr float FightNear   = 0.55f;  // Then the jumps go this part of the way to the outline, and all of it when hardest.
+inline constexpr float GlareIn     = 0.60f;  // After the fight the eye has found you: the lids narrow slowly, in this time,
+inline constexpr float GlareFrom   = 1.4f;   // hold the stare for so long,
+inline constexpr float GlareTo     = 2.4f;
+inline constexpr float GlareLight  = 0.30f;  // and the iris is this much lighter in it. A blink ends it.
+inline constexpr float QuickEnd    = 0.05f;  // A key or a finger: the lids are open and the look is back after this.
+inline constexpr float LidFollow   = 0.30f;  // The upper lid goes this part of the way up and down with the look.
+inline constexpr float Eyeball     = 2.2f;   // Its radius. The pattern gets narrower as on a ball that turns.
+
 }  // namespace eyes::feel

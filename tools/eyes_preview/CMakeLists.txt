@@ -33,9 +33,13 @@ add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
 target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview")
 target_link_libraries(eyes_preview PRIVATE eyes ZLIB::ZLIB)
 
+# What the eye that is alive would look like: see life_preview.cpp.
+add_executable(life_preview life_preview.cpp)
+target_link_libraries(life_preview PRIVATE eyes)
+
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
-foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test)
+foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_life_test)
     add_executable(${test} "${repo}/tests/${test}.cpp")
     target_link_libraries(${test} PRIVATE eyes)
     add_test(NAME ${test} COMMAND ${test})
