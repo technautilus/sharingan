@@ -95,7 +95,8 @@ private:
     bool _leaving = false;
     bool _fast    = false;
     float _light  = 0.0f;
-    float _strain = 0.0f;  // Of a fast change, 0..1: the shapes draw together and the iris lights up.
+    float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
+    float _glow   = 0.0f;  // and by which the iris lights up.
     float _breath = 0.0f;  // 0..1, once around for each breath.
 
     std::array<PartTimes, Halves> _times{};

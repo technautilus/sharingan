@@ -5,6 +5,9 @@
  */
 #include "sheet.h"
 #include <apps/app_eyes/view/eye_screen.h>
+#include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
@@ -78,23 +81,107 @@ private:
     std::vector<uint16_t> _picture = std::vector<uint16_t>(ScreenSize * ScreenSize);
 };
 
-// Every frame of the first second after the steps, and how the method of drawing changes.
-void write_change(const std::filesystem::path& out, const std::string& name, Player& player)
+// How bright the picture is in each of eight rings around the middle, 0..255.
+constexpr int Bands = 8;
+std::array<float, Bands> brightness(const std::vector<uint16_t>& picture)
 {
-    std::vector<preview::Shot> shots;
-    for (int frame = 1; frame <= 60; ++frame) {
-        const auto& picture = player.run(1);
-        const int copies    = player.screen().copies();
-        char speed[32];
-        std::snprintf(speed, sizeof(speed), "%.1f rad/s", player.screen().speed());
-        shots.push_back(preview::make_shot(picture, 200, std::to_string(frame) + (copies ? " outlines" : " table"),
-                                           speed, copies == 0));
-        if (frame <= 2 || (frame >= 19 && frame <= 23)) {
-            preview::write_png(out / (name + "-frame-" + std::to_string(frame) + ".png"), ScreenSize, ScreenSize,
-                               picture.data());
+    std::array<double, Bands> sum{};
+    std::array<int, Bands> count{};
+    for (int y = 0; y < ScreenSize; ++y) {
+        for (int x = 0; x < ScreenSize; ++x) {
+            const float distance = std::hypot(x - 232.5f, y - 232.5f);
+            const int band       = int(distance * Bands / 230.0f);
+            if (band >= Bands) continue;
+            const uint16_t pixel = picture[y * ScreenSize + x];
+            const int r = (pixel >> 11) * 255 / 31, g = (pixel >> 5 & 63) * 255 / 63, b = (pixel & 31) * 255 / 31;
+            sum[band] += 0.30 * r + 0.59 * g + 0.11 * b;
+            ++count[band];
         }
     }
-    preview::write_sheets(out, name, shots, 10, 6);
+    std::array<float, Bands> mean{};
+    for (int band = 0; band < Bands; ++band) mean[band] = float(sum[band] / count[band]);
+    return mean;
+}
+
+/**
+ * @brief The frames of a scene, one for each refresh of the panel: a sheet of pictures, and the brightness of every
+ * ring from frame to frame in numbers.
+ */
+class Scene {
+public:
+    Scene(std::string name, FILE* numbers) : _name(std::move(name)), _numbers(numbers) {}
+
+    void run(Player& player, int frames, const std::string& title, bool marked = false)
+    {
+        for (int frame = 0; frame < frames; ++frame) {
+            const auto& picture = player.run(1);
+            char detail[48];
+            std::snprintf(detail, sizeof(detail), "%.1f rad/s %s", player.screen().speed(),
+                          player.screen().copies() ? "" : "table");
+            _shots.push_back(preview::make_shot(picture, Size, std::to_string(_shots.size() + 1) + " " + title, detail,
+                                                marked && frame == 0));
+            _bright.push_back(brightness(picture));
+        }
+    }
+    // A part of the scene that has nothing to do with the frames before it.
+    void cut()
+    {
+        _cuts.push_back(int(_bright.size()));
+    }
+
+    void write(const std::filesystem::path& out)
+    {
+        preview::write_sheets(out, _name, _shots, 8, 100);
+        // A step is the change from one frame to the next. A jump is a step that differs from the steps around it.
+        std::fprintf(_numbers, "%s\nframe", _name.c_str());
+        for (int band = 0; band < Bands; ++band) std::fprintf(_numbers, "   ring%d", band + 1);
+        std::fprintf(_numbers, "   largest step, largest jump\n");
+        float worst_step = 0.0f, worst_jump = 0.0f;
+        int step_frame = 0, jump_frame = 0;
+        for (int frame = 0; frame < int(_bright.size()); ++frame) {
+            std::fprintf(_numbers, "%5d", frame + 1);
+            float step = 0.0f, jump = 0.0f;
+            const auto cut = [&](int at) { return std::find(_cuts.begin(), _cuts.end(), at) != _cuts.end(); };
+            for (int band = 0; band < Bands; ++band) {
+                std::fprintf(_numbers, " %7.1f", _bright[frame][band]);
+                if (frame == 0 || cut(frame)) continue;
+                const float now = _bright[frame][band] - _bright[frame - 1][band];
+                step            = std::max(step, std::fabs(now));
+                if (frame + 1 >= int(_bright.size()) || cut(frame + 1) || frame < 2 || cut(frame - 1)) continue;
+                const float before = _bright[frame - 1][band] - _bright[frame - 2][band];
+                const float after  = _bright[frame + 1][band] - _bright[frame][band];
+                jump               = std::max(jump, std::fabs(now - 0.5f * (before + after)));
+            }
+            std::fprintf(_numbers, "   %6.1f %6.1f\n", step, jump);
+            if (step > worst_step) worst_step = step, step_frame = frame + 1;
+            if (jump > worst_jump) worst_jump = jump, jump_frame = frame + 1;
+        }
+        std::fprintf(_numbers, "largest step %.1f at frame %d, largest jump %.1f at frame %d\n\n", worst_step,
+                     step_frame, worst_jump, jump_frame);
+        std::printf("%-22s largest step %5.1f at frame %2d, largest jump %5.1f at frame %2d\n", _name.c_str(),
+                    worst_step, step_frame, worst_jump, jump_frame);
+    }
+
+private:
+    static constexpr int Size = 232;
+    std::string _name;
+    FILE* _numbers;
+    std::vector<preview::Shot> _shots;
+    std::vector<std::array<float, Bands>> _bright;
+    std::vector<int> _cuts;
+};
+
+// One change from an eye at rest, with the frame before it.
+void write_kind(const std::filesystem::path& out, FILE* numbers, const std::string& name, int from, int step,
+                int frames = 48)
+{
+    Player player(from);
+    player.run(120);
+    Scene scene(name, numbers);
+    scene.run(player, 1, "rest");
+    player.screen().step(step);
+    scene.run(player, frames - 1, std::to_string(from + 1) + (step > 0 ? " on" : " back"), true);
+    scene.write(out);
 }
 
 }  // namespace
@@ -121,23 +208,47 @@ int main(int argc, char** argv)
         player.screen().step(1);
     }
 
-    // Changes, frame by frame.
-    for (const auto& [from, step] : {std::pair{0, 1}, {1, 1}, {2, 1}, {3, 1}, {5, 1}, {12, 1}, {18, 1}, {19, 1}, {21, -1}}) {
-        Player change(from);
-        change.run(120);
-        change.screen().step(step);
-        write_change(out, "change-" + std::to_string(from + 1) + (step > 0 ? "-on" : "-back"), change);
-    }
+    // Every kind of change, frame by frame: forward and backward, between simple and complex eyes.
+    FILE* numbers = std::fopen((out / "brightness.txt").string().c_str(), "w");
+    write_kind(out, numbers, "kind-tomoe", 0, 1);
+    write_kind(out, numbers, "kind-tomoe-2", 1, 1);
+    write_kind(out, numbers, "kind-tomoe-back", 2, -1);
+    write_kind(out, numbers, "kind-awakening", 2, 1);
+    write_kind(out, numbers, "kind-awakening-back", 3, -1);
+    write_kind(out, numbers, "kind-rings", 3, 1);
+    write_kind(out, numbers, "kind-rings-2", 5, 1);
+    write_kind(out, numbers, "kind-rings-3", 11, 1);
+    write_kind(out, numbers, "kind-rings-back", 13, -1);
+    write_kind(out, numbers, "kind-eternal", 17, 1, 56);
+    write_kind(out, numbers, "kind-eternal-2", 18, 1, 56);
+    write_kind(out, numbers, "kind-eternal-back", 18, -1, 56);
+    write_kind(out, numbers, "kind-ripples", 19, 1, 56);
+    write_kind(out, numbers, "kind-ripples-2", 20, 1, 56);
+    write_kind(out, numbers, "kind-ripples-3", 25, 1, 56);
+    write_kind(out, numbers, "kind-ripples-4", 26, 1, 56);
+    write_kind(out, numbers, "kind-ripples-back", 21, -1, 56);
+    write_kind(out, numbers, "kind-ripples-back-2", 20, -1, 56);
+    write_kind(out, numbers, "kind-ripples-back-3", 0, -1, 56);
 
-    // A second press in the middle of a change, and one that goes back.
-    for (const int second : {1, -1}) {
-        Player press(0);
-        press.run(120);
-        press.screen().step(1);
-        press.run(9);
-        press.screen().step(second);
-        write_change(out, second > 0 ? "press-on" : "press-back", press);
+    // Presses in the middle of a change: a second one of each kind, on and back.
+    {
+        Scene scene("kind-presses", numbers);
+        struct Press {
+            int from, first, wait, second;
+        };
+        for (const Press& press : {Press{0, 1, 6, 1}, {2, 1, 8, 1}, {5, 1, 10, -1}, {17, 1, 14, 1}, {19, 1, 9, 1},
+                                   {20, 1, 12, -1}}) {
+            Player player(press.from);
+            player.run(120);
+            scene.cut();
+            player.screen().step(press.first);
+            scene.run(player, press.wait, std::to_string(press.from + 1) + (press.first > 0 ? " on" : " back"), true);
+            player.screen().step(press.second);
+            scene.run(player, 24 - press.wait, press.second > 0 ? "on" : "back", true);
+        }
+        scene.write(out);
     }
+    std::fclose(numbers);
 
     // A flick with the finger, and a press while the eye still turns fast.
     {

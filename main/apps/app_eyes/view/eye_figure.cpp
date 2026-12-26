@@ -20,8 +20,9 @@ constexpr float StepTime    = 0.004f;
 constexpr float RestAngle   = 0.0002f;  // A twentieth of a pixel at the rim: the last step cannot be seen.
 constexpr float RestSpeed   = 0.004f;
 constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for the nearest shape.
-constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
 constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
+constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
+constexpr float SteadyEnd   = 0.002f;  // This near to its end a spin has arrived, also one that does not swing over.
 
 float wrap(float angle)
 {
@@ -40,14 +41,63 @@ float mix(float a, float b, float part)
 
 }  // namespace
 
-float EyeFigure::part(int shape) const
+EyeFigure::Now EyeFigure::now(int index) const
 {
-    float part = _way / _change.morph;
-    // Each shape has its own piece of the way, and the first one begins at once.
-    if (_change.stagger > 0.0f && _count > 1) {
-        part = part * (1.0f + _change.stagger) - _change.stagger * shape / (_count - 1);
+    const Shape& shape = _shapes[index];
+    switch (shape.motion) {
+        case Motion::Rim: {
+            // How far it is out: with the front of the ripples, or in its own piece of the way.
+            const bool pushed = _change.colours == Colours::Ripples;
+            float out         = std::min(_front, feel::Reach) * (1.0f / feel::Reach);
+            if (!pushed) {
+                const float done = smooth(_change.guests.part(_way));
+                out              = shape.ends ? done : 1.0f - done;
+            }
+            // One that leaves turns ahead, and one that comes catches up from behind.
+            const float twist = (shape.ends ? out : -out) * _side * _change.swing;
+            const bool gone   = shape.ends && out >= 1.0f;
+            return pushed ? Now{1.0f, out * feel::Reach, 0.0f, twist, gone}
+                          : Now{1.0f, 0.0f, out * shape.travel, twist, gone};
+        }
+        case Motion::Ride: {
+            // With the front, and slower over the last piece: it has no kink where it stops. It is in its place
+            // when the front is that much further, or at the rim.
+            const float place = std::max(shape.ends ? shape.from.radius : shape.to.radius, 1.0f);
+            const float along = _front / place;
+            const float end   = std::min(2.0f - feel::Landing, feel::Reach / place);
+            const float left  = (end - along) / (end - feel::Landing);
+            const float there = along >= end              ? 1.0f
+                                : along <= feel::Landing ? along
+                                                         : 1.0f - (1.0f - feel::Landing) * left * left;
+            const float part  = shape.ends ? 1.0f - there : there;
+            return {part, 0.0f, 0.0f, 0.0f, shape.ends && part >= 1.0f};
+        }
+        case Motion::Morph: break;
     }
-    return smooth(std::clamp(part, 0.0f, 1.0f));
+    float part = smooth(_change.morph.part(_way));
+    // What grows from nothing or shrinks to nothing does so by its area, so that the eye gets darker evenly.
+    if (shape.bare) part = shape.ends ? 1.0f - std::sqrt(1.0f - part) : std::sqrt(part);
+    return {part, 0.0f, 0.0f, 0.0f, shape.ends && part >= 1.0f};
+}
+
+// What follows the way of the change: the front of the ripples and the blur.
+void EyeFigure::follow()
+{
+    _front = feel::front(_change.spread.part(_way), _inward);
+
+    float more = 0.0f;
+    if (_change.smear > 0.0f && _change.dissolve > 0.0f) {
+        const float rise = (_way - _change.rings.from) / _change.dissolve + 1.0f;
+        const float fall = (_change.rings.to - _way) / _change.dissolve + 1.0f;
+        // The eye sees a blur get longer by a part of itself, not by so many degrees: so it grows slowly at first.
+        const float part = std::clamp(rise, 0.0f, 1.0f) * std::clamp(fall, 0.0f, 1.0f);
+        more             = _change.smear * part * part * part;
+    }
+    // The blur that the last change left goes in the same way, while this one makes its own: together they stay
+    // even.
+    const float gone = Span(_change.smear > 0.0f ? _change.rings.from : feel::SmearLeft).part(_way);
+    const float left = _smeared * (1.0f - gone * gone);
+    _smear           = std::min(more + left, feel::AllRings);
 }
 
 // Makes what is on the screen the start of the next change.
@@ -55,20 +105,51 @@ void EyeFigure::freeze()
 {
     int kept = 0;
     for (int i = 0; i < _count; ++i) {
-        Shape& shape     = _shapes[i];
-        const float part = this->part(i);
-        if (shape.ends && part >= 1.0f) continue;
-        if (part >= 1.0f) {
+        Shape& shape  = _shapes[i];
+        const Now now = this->now(i);
+        if (now.gone) continue;
+        const float part = now.part;
+        if (now.push > 0.0f || now.slide > 0.0f) {
+            // On its way to the rim it has another outline. Its new middle is the middle of that.
+            const float keep  = 1.0f - now.push / feel::Reach;
+            const float push  = now.push / PointUnit;
+            const float reach = feel::Reach / PointUnit;
+            std::array<float, 2 * PointsEach> pushed;
+            float sum_x = 0.0f, sum_y = 0.0f;
+            for (int k = 0; k < PointsEach; ++k) {
+                float x            = (shape.to.radius + now.slide) / PointUnit + shape.to.points[2 * k];
+                float y            = shape.to.points[2 * k + 1];
+                const float length = std::hypot(x, y);
+                float factor       = length >= 1.0f ? keep + push / length : 0.0f;
+                if (length * factor > reach) factor = reach / length;
+                x = length >= 1.0f ? x * factor : push;
+                y *= factor;
+                pushed[2 * k] = x, pushed[2 * k + 1] = y;
+                sum_x += x, sum_y += y;
+            }
+            const float length = std::hypot(sum_x, sum_y);
+            const float c      = length > 0.0f ? sum_x / length : 1.0f;
+            const float s      = length > 0.0f ? sum_y / length : 0.0f;
+            shape.from.radius  = length / PointsEach * PointUnit;
+            shape.from.angle   = shape.to.angle + now.twist + std::atan2(s, c);
+            for (int k = 0; k < PointsEach; ++k) {
+                const float x = pushed[2 * k], y = pushed[2 * k + 1];
+                shape.from.points[2 * k]     = int16_t(std::lround(x * c + y * s - length / PointsEach));
+                shape.from.points[2 * k + 1] = int16_t(std::lround(y * c - x * s));
+            }
+        } else if (part >= 1.0f) {
             shape.from = shape.to;
-            // The same place: after many changes the angle would be too large to be exact.
-            shape.from.angle = std::remainder(shape.from.angle, 2.0f * Pi);
         } else {
             shape.from.radius = mix(shape.from.radius, shape.to.radius, part);
             shape.from.angle  = mix(shape.from.angle, shape.to.angle, part);
             for (int k = 0; k < 2 * PointsEach; ++k)
                 shape.from.points[k] = int16_t(std::lround(mix(shape.from.points[k], shape.to.points[k], part)));
         }
-        shape.ends = false;
+        // The same place: after many changes the angle would be too large to be exact.
+        shape.from.angle = std::remainder(shape.from.angle, 2.0f * Pi);
+        shape.ends       = false;
+        shape.bare       = false;
+        shape.motion     = Motion::Morph;
         if (kept != i) _shapes[kept] = shape;
         ++kept;
     }
@@ -100,27 +181,34 @@ void EyeFigure::align(Pose& from, const Pose& to)
     std::rotate(from.points.begin(), from.points.begin() + 2 * best, from.points.end());
 }
 
-void EyeFigure::show(const EyeDesign& design, int direction, const Change& change)
+void EyeFigure::show(const EyeDesign& design, int direction, const Change& change, bool backward, int own)
 {
-    // The change takes over what the hand has done.
+    // The change takes over what the hand has done, and what is left of a change before it.
+    _smeared = _changing ? _smear : 0.0f;
     _angle += _hand;
     _speed = std::clamp(_speed + _hand_speed, -MaxSpeed, MaxSpeed);
     _hand = _hand_speed = 0.0f;
     freeze();
-    _change = change;
-    const float turn = change.turn;
+    _change            = backward ? change.reversed() : change;
+    _inward            = backward;
+    const float turn   = change.turn;
+    const bool ripples = change.colours == Colours::Ripples;
+    const bool guests  = change.guests.to > change.guests.from;
 
     // Where the new shapes are, without their outlines.
     struct Place {
         const Contour* contour;
         float radius, angle;
         int8_t old;
+        bool guest;
     };
     std::array<Place, MaxShapes> news;
     int count = 0;
+    int index = 0;
     for (const Contour& contour : design.contours) {
+        const bool guest = index++ >= own;
         for (int k = 0; k < contour.repeat && count < MaxShapes; ++k) {
-            news[count++] = {&contour, contour.radius, contour.angle + 2.0f * Pi * k / contour.repeat, -1};
+            news[count++] = {&contour, contour.radius, contour.angle + 2.0f * Pi * k / contour.repeat, -1, guest};
         }
     }
     // There must be room for every new shape. Only very quick presses leave so many old ones.
@@ -129,9 +217,14 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     for (int i = 0; i < olds; ++i) _shapes[i].from.angle += _angle + direction * turn;
     _angle = -direction * turn;
 
+    // These shapes do not turn into others. With ripples all go with the front. Guests come when the others are
+    // there, and backward they leave before the others change.
+    const auto apart_old = [&](const Shape& shape) { return ripples || (guests && backward && shape.guest); };
+    const auto apart_new = [&](const Place& place) { return ripples || (guests && !backward && place.guest); };
+
     const auto distance = [&](int old, const Place& place) {
         const Shape& shape = _shapes[old];
-        if (shape.hole != place.contour->hole) return std::numeric_limits<float>::max();
+        if (shape.hole != place.contour->hole || apart_old(shape)) return std::numeric_limits<float>::max();
         const float turn = wrap(place.angle - shape.from.angle) * AngleWeight;
         const float way  = place.radius - shape.from.radius;
         return turn * turn + way * way;
@@ -144,7 +237,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         float best = std::numeric_limits<float>::max();
         int o = -1, n = -1;
         for (int i = 0; i < count; ++i) {
-            if (news[i].old >= 0) continue;
+            if (news[i].old >= 0 || apart_new(news[i])) continue;
             for (int j = 0; j < olds; ++j) {
                 if (taken[j] >= 0) continue;
                 const float d = distance(j, news[i]);
@@ -156,76 +249,132 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         taken[o]    = int8_t(n);
     }
 
-    // Old shapes that are left melt into the nearest new one, or shrink away. Nothing may be left of them when the
-    // change is over: anything that sticks out or covers a hole would suddenly be gone at the end.
+    // How far a shape has to slide out along its own direction until its last point is at the rim.
+    const auto travel = [](const Pose& pose) {
+        float nearest = feel::Reach;
+        for (int k = 0; k < PointsEach; ++k) {
+            const float x = pose.radius + pose.points[2 * k] * PointUnit;
+            nearest       = std::min(nearest, std::hypot(x, pose.points[2 * k + 1] * PointUnit));
+        }
+        return feel::Reach - nearest;
+    };
+
     for (int j = 0; j < olds; ++j) {
         Shape& shape = _shapes[j];
         shape.ends   = taken[j] < 0;
-        int n        = taken[j];
+        shape.bare   = false;
+        shape.motion = Motion::Morph;
+        if (apart_old(shape)) {
+            shape.to = shape.from;
+            if (ripples && backward) {
+                // Into the pupil, on the front.
+                shape.motion = Motion::Ride;
+                if (!shape.hole) shape.to.radius = 0.0f;
+                shape.to.angle += direction * change.swing;
+                shape.to.points.fill(0);
+            } else {
+                shape.motion = Motion::Rim;
+                shape.travel = travel(shape.to);
+            }
+            continue;
+        }
+        // Old shapes that are left melt into the nearest new one, or shrink away. Nothing may be left of them when
+        // the change is over: anything that sticks out or covers a hole would suddenly be gone at the end.
+        int n = taken[j];
         if (n < 0) {
             float best = std::numeric_limits<float>::max();
-            for (int i = 0; i < count; ++i)
+            for (int i = 0; i < count; ++i) {
+                if (apart_new(news[i])) continue;
                 if (const float d = distance(j, news[i]); d < best) best = d, n = i;
+            }
         }
         if (n >= 0 && !(shape.hole && shape.ends)) {
             const Place& place = news[n];
             shape.to.radius    = place.radius;
             shape.to.angle     = shape.from.angle + wrap(place.angle - shape.from.angle);
-            if (shape.ends) {
+            const bool same = std::equal(shape.from.points.begin(), shape.from.points.end(), place.contour->points);
+            if (shape.ends && same) {
+                // Two tomoe melt into one: this one is hidden in the other when it is gone.
+                for (int k = 0; k < 2 * PointsEach; ++k) shape.to.points[k] = int16_t(shape.from.points[k] * Inside);
+            } else if (shape.ends) {
                 shape.to.points.fill(0);
+                shape.bare = true;
             } else {
                 std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
                 align(shape.from, shape.to);
+                shape.guest = place.guest;
             }
         } else {
             shape.to.radius = shape.hole ? shape.from.radius : 0.0f;
             shape.to.angle  = shape.from.angle;
             shape.to.points.fill(0);
+            shape.bare = true;
         }
     }
-    // New shapes that are left split off from the nearest old one, or grow out of the middle.
     for (int i = 0; i < count && _count < MaxShapes; ++i) {
         if (news[i].old >= 0) continue;
         const Place& place = news[i];
         Shape& shape       = _shapes[_count++];
         shape.hole         = place.contour->hole;
         shape.ends         = false;
+        shape.guest        = place.guest;
+        shape.bare         = false;
+        shape.motion       = Motion::Morph;
         shape.to.radius    = place.radius;
         shape.to.angle     = place.angle;
         std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
-        shape.from.points.fill(0);
+        if (apart_new(place)) {
+            shape.from = shape.to;
+            if (ripples && !backward) {
+                // Out of the pupil, on the front.
+                shape.motion = Motion::Ride;
+                if (!shape.hole) shape.from.radius = 0.0f;
+                shape.from.angle -= direction * change.swing;
+                shape.from.points.fill(0);
+            } else {
+                shape.motion = Motion::Rim;
+                shape.travel = travel(shape.to);
+            }
+            continue;
+        }
+        // New shapes that are left split off from the nearest old one, or grow out of the middle.
         int o      = -1;
         float best = std::numeric_limits<float>::max();
         for (int j = 0; j < olds && !shape.hole; ++j)
             if (const float d = distance(j, place); d < best) best = d, o = j;
+        shape.from.points.fill(0);
+        shape.bare = true;
         if (o >= 0) {
             const Pose& old   = _shapes[o].from;
             shape.from.radius = old.radius;
             shape.from.angle  = place.angle - wrap(place.angle - old.angle);
-            // A tomoe splits in two of its size. Any other shape has to grow, as it would cover what is around the old
-            // one from the first picture on.
+            // A tomoe splits in two of its size. Any other shape has to grow, as it would cover what is around the
+            // old one from the first picture on.
             if (std::equal(old.points.begin(), old.points.end(), place.contour->points)) {
                 for (int k = 0; k < 2 * PointsEach; ++k) shape.from.points[k] = int16_t(old.points[k] * Inside);
+                shape.bare = false;
             }
         } else {
             shape.from.radius = shape.hole ? place.radius : 0.0f;
             shape.from.angle  = place.angle;
         }
     }
-    _way      = 0.0f;
-    _side     = float(direction);
+    _way          = 0.0f;
+    _steady       = -1.0f;
+    _steady_speed = 0.0f;
+    _side         = float(direction);
     // The damping of a spring that swings over by this much.
     const float swing = std::log(std::max(change.bounce, 1e-4f));
     _damping          = -swing / std::sqrt(Pi * Pi + swing * swing);
     _changing = true;
     ++_version;
+    follow();
 }
 
 void EyeFigure::update(float seconds)
 {
     _moved = 0.0f;
     if (!_changing) return;
-    ++_version;
     // A spring: the speed builds up, has one peak and dies away. It swings over once that can be seen.
     const float stiffness = _change.pace * _change.pace;
     const float damping   = 2.0f * _change.pace * _damping;
@@ -235,18 +384,30 @@ void EyeFigure::update(float seconds)
         _speed += (-stiffness * _angle - damping * _speed) * step;
         _speed = std::clamp(_speed, -MaxSpeed, MaxSpeed);
         _angle += _speed * step;
+        _steady_speed += (-stiffness * _steady - damping * _steady_speed) * step;
+        _steady += _steady_speed * step;
     }
     _moved = _angle - before;
-    // The shapes never go back, also when the spin does.
+    if (_steady > -SteadyEnd) _steady = _steady_speed = 0.0f;
+    // The change follows the spin, but a spin that was fast already does not make it shorter. The shapes never go
+    // back, also when the spin does.
     const bool arrived = _angle * _side >= 0.0f;
-    _way               = arrived ? 1.0f : std::max(_way, 1.0f - std::fabs(_angle) / _change.turn);
-    if (_way >= _change.morph && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {
-        _way = 1.0f;
+    const float spun   = arrived ? 1.0f : 1.0f - std::fabs(_angle) / _change.turn;
+    _way               = std::max(_way, std::min(spun, 1.0f + _steady));
+    if (_steady == 0.0f && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {
+        _way     = 1.0f;
+        _smeared = 0.0f;
+        follow();
         freeze();
         _angle    = 0.0f;
         _speed    = 0.0f;
+        _smear    = 0.0f;
         _changing = false;
+        ++_version;
+        return;
     }
+    if (!waiting()) ++_version;
+    follow();
 }
 
 void EyeFigure::turn(float angle, float speed, float seconds)
@@ -260,19 +421,36 @@ void EyeFigure::turn(float angle, float speed, float seconds)
 void EyeFigure::outline(int index, float back, float scale, Point* points) const
 {
     const Shape& shape = _shapes[index];
-    const float part   = this->part(index);
-    const float turned = mix(shape.from.angle, shape.to.angle, part) + this->turned() - back;
+    const Now now      = this->now(index);
+    if (now.gone) {
+        std::fill_n(points, PointsEach, Point{0, 0});
+        return;
+    }
+    const float part   = now.part;
+    const float turned = mix(shape.from.angle, shape.to.angle, part) + now.twist + this->turned() - back;
     const float c      = std::cos(turned) * scale;
     const float s      = std::sin(turned) * scale;
-    const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
+    const float radius = (mix(shape.from.radius, shape.to.radius, part) + now.slide) / PointUnit;
     const float middle = Radius / PointUnit;
+    const float keep   = 1.0f - now.push / feel::Reach;
+    const float push   = now.push / PointUnit;
+    const float reach  = feel::Reach / PointUnit;
+    const bool moved   = now.push > 0.0f || now.slide > 0.0f;
     const int16_t* a   = shape.from.points.data();
     const int16_t* b   = shape.to.points.data();
     for (int k = 0; k < PointsEach; ++k, a += 2, b += 2) {
-        const float x = radius + mix(a[0], b[0], part);
-        const float y = mix(a[1], b[1], part);
-        points[k].x   = int16_t(middle + x * c - y * s + 0.5f);
-        points[k].y   = int16_t(middle + x * s + y * c + 0.5f);
+        float x = radius + mix(a[0], b[0], part);
+        float y = mix(a[1], b[1], part);
+        if (moved) {
+            // Pushed away from the middle of the eye, the nearer to the rim the flatter. Nothing goes beyond it.
+            const float square  = x * x + y * y;
+            const float inverse = square >= 1.0f ? inverse_root(square) : 0.0f;
+            const float factor  = std::min(keep + push * inverse, reach * inverse);
+            x = square >= 1.0f ? x * factor : push;
+            y *= factor;
+        }
+        points[k].x = int16_t(middle + x * c - y * s + 0.5f);
+        points[k].y = int16_t(middle + x * s + y * c + 0.5f);
     }
 }
 
@@ -282,10 +460,16 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
     constexpr float Quarter = FullTurn / 4.0f;
     constexpr int Fine      = FullTurn / 64;  // An edge that turns further is not straight enough by angle.
     const Shape& shape      = _shapes[index];
-    const float part        = this->part(index);
+    const Now now           = this->now(index);
+    if (now.gone) return 0;
+    const float part        = now.part;
+    const float keep        = 1.0f - now.push / feel::Reach;
+    const float push        = now.push / PointUnit;
     // Far above zero, so that the rounding below is the same everywhere.
-    const float turned = (mix(shape.from.angle, shape.to.angle, part) + this->turned()) * Unit + 64.0f * FullTurn + 0.5f;
-    const float radius = mix(shape.from.radius, shape.to.radius, part) / PointUnit;
+    const float whole  = mix(shape.from.angle, shape.to.angle, part) + now.twist + this->turned();
+    const float turned = whole * Unit + 64.0f * FullTurn + 0.5f;
+    const float radius = (mix(shape.from.radius, shape.to.radius, part) + now.slide) / PointUnit;
+    const float reach  = feel::Reach / PointUnit;
 
     struct Place {
         float x, y;
@@ -297,7 +481,7 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
     };
     const auto convert = [&](const Place& at) {
         const float square = at.x * at.x + at.y * at.y;
-        if (square < 1.0f) return Polar{int16_t(int(turned) & (FullTurn - 1)), 0};
+        if (square < 1.0f) return Polar{int16_t(int(turned) & (FullTurn - 1)), int16_t(push * scale)};
         const float inverse = inverse_root(square);
         // The angle from the nearer axis has a sine below 0.7072, where a short series is exact enough.
         const float ax = std::fabs(at.x), ay = std::fabs(at.y);
@@ -307,7 +491,9 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
         if (ay > ax) angle = Quarter - angle;
         if (at.x < 0.0f) angle = 2.0f * Quarter - angle;
         if (at.y < 0.0f) angle = -angle;
-        return Polar{int16_t(int(turned + angle) & (FullTurn - 1)), int16_t(square * inverse * scale)};
+        // What the front has pushed out is nearer to the rim, and the flatter the nearer. Nothing goes beyond it.
+        const float distance = std::min(push + square * inverse * keep, reach);
+        return Polar{int16_t(int(turned + angle) & (FullTurn - 1)), int16_t(distance * scale)};
     };
 
     int count         = 0;

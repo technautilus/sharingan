@@ -4,9 +4,96 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace eyes {
 
 /**
- * @brief How the eye feels when it moves: all the numbers to adjust. Angles are in radians, times in seconds.
+ * @brief A piece of the way of a change. The way goes from 0 to 1 with the spin, fast at first and slow at the end.
+ */
+struct Span {
+    float from = 0.0f;
+    float to   = 1.0f;
+
+    constexpr Span() = default;
+    constexpr Span(float to) : to(to) {}  // From the beginning.
+    constexpr Span(float from, float to) : from(from), to(to) {}
+
+    // How much of the piece is done, 0..1.
+    constexpr float part(float way) const
+    {
+        return to > from ? std::clamp((way - from) / (to - from), 0.0f, 1.0f) : way >= to ? 1.0f : 0.0f;
+    }
+    // The same piece of a change that runs the other way.
+    constexpr Span mirrored() const
+    {
+        return {1.0f - to, 1.0f - from};
+    }
+};
+
+// What the colours of the iris do in a change.
+enum class Colours : uint8_t {
+    Spread,   // The new ones spread softly from the middle.
+    Ripples,  // A front runs out from the pupil and pushes the old ones to the rim. Backward it runs in.
+};
+
+/**
+ * @brief One kind of change from an eye to another. All of it follows the way that the spin has gone, so that it is
+ * one movement.
+ */
+struct Change {
+    float turn;    // Radians that the whole eye spins.
+    float pace;    // Of the spin, per second.
+    float bounce;  // Part of the way that the spin runs past the end. The outlines and colours do not.
+    float pull = 0.0f;  // Part by which the shapes draw together at full speed.
+    float glow = 0.0f;  // Part by which the iris lights up then.
+
+    // The shapes that stay get their new outlines in this piece of the way.
+    Span morph;
+
+    float shutter;  // Part of a frame in which the movement is blurred.
+    // A blur that is longer than the movement: this many radians more. With a whole turn all shapes are rings.
+    float smear = 0.0f;
+    Span rings{0.0f, 0.0f};  // The piece of the way with all of it,
+    float dissolve = 0.0f;   // and the part of the way that it takes to get there, and to get back.
+
+    // The shapes of a second pattern come in from the rim in this piece, after those of the first. Backward they
+    // leave first.
+    Span guests{0.0f, 0.0f};
+    float swing = 0.0f;  // Radians that shapes turn further on their way between their place and the rim or the pupil.
+
+    Colours colours = Colours::Spread;
+    Span spread;  // The new colours go from the middle to the rim in this piece.
+
+    // The same kind for the way back.
+    constexpr Change reversed() const
+    {
+        Change back = *this;
+        back.morph  = morph.mirrored();
+        back.rings  = rings.mirrored();
+        back.guests = guests.mirrored();
+        back.spread = spread.mirrored();
+        return back;
+    }
+    // The way up to which the outlines are still the old ones.
+    constexpr float begun() const
+    {
+        return guests.to > guests.from ? std::min(morph.from, guests.from) : morph.from;
+    }
+    // The way from which nothing changes any more but the spin.
+    constexpr float formed() const
+    {
+        return std::max({morph.to, smear > 0.0f ? rings.to + dissolve : 0.0f, guests.to, spread.to});
+    }
+};
+
+}  // namespace eyes
+
+/**
+ * @brief How the eye feels when it moves: all the numbers to adjust. Angles are in radians, times in seconds, lengths
+ * in pixels.
  */
 namespace eyes::feel {
 
@@ -23,8 +110,116 @@ inline constexpr float Brake    = 0.35f;   // and what one in the other directio
 inline constexpr float Lead     = 0.024f;  // The picture is seen a little later: so far the wheel goes ahead of the finger.
 inline constexpr bool Circles   = true;    // Small circles beside the middle turn the wheel, too.
 
-// The spin from one eye to the next.
-inline constexpr float Pace   = 9.6f;    // Higher is faster: it reaches the end after about 2.8 / Pace.
-inline constexpr float Bounce = 0.046f;  // Part of the way that it runs past the end, once, before it comes back.
+// The spin from one eye to the next: the same spring for every kind of change.
+inline constexpr float Pace    = 9.6f;    // Higher is faster: it reaches the end after about 2.8 / Pace.
+inline constexpr float Bounce  = 0.046f;  // Part of the way that it runs past the end, once, before it comes back.
+inline constexpr float Shutter = 0.85f;   // Part of a frame in which the movement is blurred.
+inline constexpr float Degree  = 3.14159265f / 180.0f;
+inline constexpr float AllRings = 2.0f * 3.14159265f;  // A blur of a whole turn.
+// A change in the middle of another one takes over its long blur, which is gone after this part of the way.
+inline constexpr float SmearLeft = 0.3f;
+
+// At full speed the shapes draw together and the iris lights up. Both follow the speed this fast.
+inline constexpr float FullSpeed  = 16.0f;
+inline constexpr float StrainTime = 0.05f;
+
+// The ripples of the last eyes. The front runs from the pupil to the rim, where it dies away with its waves.
+inline constexpr float Reach      = 236.0f;  // Just beyond the rim: what is pushed out is gone there.
+inline constexpr float WaveEnd    = 45.0f;   // This near to it the front and the waves get weaker.
+inline constexpr float WaveLength = 26.0f;   // From one dark wave behind the front to the next.
+inline constexpr float WaveFade   = 20.0f;   // After this distance a wave has a third of its depth.
+inline constexpr float WaveDepth  = 0.85f;   // Of the first wave behind the front. The front itself is black.
+inline constexpr float WaveReach  = 64.0f;   // Behind the front there are waves this far.
+inline constexpr float FrontLine  = 2.0f;    // The black line of the front is about this wide.
+// A shape that rides on the front slows down from this part of its way and lets the front go on.
+inline constexpr float Landing = 0.7f;
+
+// Pressed colours lose their fine rings, which would flicker: from this many times narrower on, and all of them when
+// they are so many times narrower.
+inline constexpr float SoftFrom  = 1.2f;
+inline constexpr float SoftFully = 2.6f;
+inline constexpr float SoftWidth = 10.0f;  // The fine rings are spread over this distance to both sides.
+
+// Where the front is when this part of its way is done. The way of a change is slow at first, then fast, and slow
+// again at the end: this makes the front run evenly instead.
+inline float front(float part, bool inward)
+{
+    const float even = 0.5f * part + 0.5f * (1.0f - std::sqrt(std::max(1.0f - part, 0.0f)));
+    return (inward ? 1.0f - even : even) * Reach;
+}
+
+// 1 <-> 2 <-> 3 tomoe: a calm turn. The new tomoe splits off from an old one, or melts into it.
+inline constexpr Change Tomoe = {
+        .turn    = 120.0f * Degree,
+        .pace    = Pace,
+        .bounce  = Bounce,
+        .pull    = 0.03f,
+        .glow    = 0.06f,
+        .morph   = {0.05f, 0.90f},
+        .shutter = Shutter,
+        .spread  = 0.9f,
+};
+
+// Three tomoe to the first Mangekyo: the strongest. The tomoe draw together, stretch and are flung into the pattern.
+inline constexpr Change Awakening = {
+        .turn     = 380.0f * Degree,
+        .pace     = Pace,
+        .bounce   = Bounce,
+        .pull     = 0.24f,
+        .glow     = 0.35f,
+        .morph    = {0.12f, 0.70f},
+        .shutter  = Shutter,
+        .smear    = 50.0f * Degree,
+        .rings    = {0.30f, 0.34f},
+        .dissolve = 0.30f,
+        .spread   = {0.68f, 0.97f},  // The middle lights up when the pattern is there.
+};
+
+// From one Mangekyo to another: the old pattern dissolves into rings, and the new one comes out of them.
+inline constexpr Change Rings = {
+        .turn     = 300.0f * Degree,
+        .pace     = Pace,
+        .bounce   = Bounce,
+        .pull     = 0.07f,
+        .glow     = 0.14f,
+        .morph    = {0.18f, 0.68f},
+        .shutter  = Shutter,
+        .smear    = AllRings,
+        .rings    = {0.30f, 0.55f},
+        .dissolve = 0.30f,
+        .spread   = {0.15f, 0.75f},
+};
+
+// To an Eternal Mangekyo: the person's own pattern comes out of the rings first, then the brother's turns in from
+// the rim and joins it.
+inline constexpr Change Eternal = {
+        .turn     = 270.0f * Degree,
+        .pace     = Pace,
+        .bounce   = Bounce,
+        .pull     = 0.07f,
+        .glow     = 0.18f,
+        .morph    = {0.20f, 0.38f},
+        .shutter  = Shutter,
+        .smear    = AllRings,
+        .rings    = {0.25f, 0.39f},
+        .dissolve = 0.24f,
+        .guests   = {0.50f, 0.97f},
+        .swing    = 100.0f * Degree,
+        .spread   = {0.72f, 0.97f},  // The middle changes when both patterns are there.
+};
+
+// To and between the Rinnegan: ripples. Little spin; the shapes go with the front.
+inline constexpr Change Ripples = {
+        .turn    = 60.0f * Degree,
+        .pace    = Pace,
+        .bounce  = Bounce,
+        .pull    = 0.0f,
+        .glow    = 0.5f,
+        .morph   = 0.9f,
+        .shutter = Shutter,
+        .swing   = 40.0f * Degree,
+        .colours = Colours::Ripples,
+        .spread  = {0.0f, 1.0f},
+};
 
 }  // namespace eyes::feel

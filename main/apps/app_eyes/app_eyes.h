@@ -52,7 +52,6 @@ private:
     // The rhythm of the pictures. Times are in microseconds.
     bool _in_step     = false;  // The last picture is on the panel, and the next one follows it.
     int _rhythm       = 1;      // Refreshes for each picture.
-    uint32_t _slow    = 0;      // One bit for each eye whose change has been too much work for one refresh.
     int _too_much     = 0;      // Pictures in a row of the fast part of a change that were.
     bool _fast        = false;  // The last picture belonged to such a part.
     uint32_t _shown   = 0;      // When the refresh began in which the last picture was sent,
@@ -60,6 +59,7 @@ private:
     uint32_t _began   = 0;      // The work on it,
     uint32_t _waited  = 0;      // and how much of the time since then was only waiting for the panel.
     uint32_t _lead    = 0;      // From the beginning of the work to the first strip, smoothed.
+    uint32_t _behind  = 0;      // How far the last picture fell behind the reading line at most.
     uint32_t _slot    = 0;      // How long the last picture waited for its turn.
 
     void keepRhythm();

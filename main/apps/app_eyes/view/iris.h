@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../model/eye_design.h"
+#include "../model/feel.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -19,6 +20,10 @@ namespace eyes {
  *
  * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
  * and writes each result to all the places of the tables that lie at that distance.
+ *
+ * New colours spread softly from the middle, or as ripples: a black front runs out from the pupil with dark waves
+ * behind it, and presses the old colours against the rim. The new rings stay where the front has passed. Backward
+ * the front runs in, and the new colours come in from the rim behind it.
  */
 class Iris {
 public:
@@ -33,8 +38,10 @@ public:
     static constexpr int CoreCount  = (NearRadius * NearRadius) >> CoreShift;
     static constexpr int Halves     = 2;  // Of the work of a frame: one for each core.
 
-    // The new colours spread from the middle.
-    void show(const EyeDesign& design);
+    Iris();
+
+    // The new colours come in the way that is given. What is on the screen now is where they start from.
+    void show(const EyeDesign& design, Colours colours = Colours::Spread, bool inward = false);
     // Once for a frame: light is 0..1; the phase of the slow wave of light is 0..1 too. Then update() for both halves,
     // which may run at the same time. In a hurry each half makes only its inner or its outer part new, in turns: for
     // frames of a fast spin, where nobody sees that a part of the colours is one frame old.
@@ -62,20 +69,36 @@ private:
     static constexpr int Steps     = StepsEach * 234;
     static constexpr int CoreSteps = StepsEach * NearRadius;
 
-    struct Colours {
+    struct Tints {
         std::array<Rgb, Steps> base;
         std::array<Rgb, CoreSteps> core;
     };
 
     std::array<std::array<uint16_t, Count>, 4> _base;
     std::array<std::array<uint16_t, CoreCount>, 4> _core;
-    Colours _from{}, _to{};
+    Tints _from{}, _to{};
+    std::array<Rgb, Steps> _soft{};  // The colours that the ripples press together, without their fine rings.
+    int _softness = 0;               // How much of that is shown, 0..256.
     float _progress = 1.0f;
     float _light    = 0.0f;
     float _phase    = 0.0f;
+    Colours _colours = Colours::Spread;
+    bool _inward     = false;
+    int _front       = 0;  // Of the ripples, in steps from the middle.
+    int _squeeze     = 0;  // Turns steps beyond the front into steps of the colours that are pressed together there.
+    int _depth       = 0;  // Of the front and its waves, 0..256: they die away at the rim.
+    // How dark it is near the front, 0..256: first the steps just before it, then the front and the waves behind it.
+    static constexpr int EdgeSteps = 6;
+    static constexpr int WaveSteps = int(feel::WaveReach) * StepsEach;
+    std::array<uint16_t, EdgeSteps + WaveSteps> _dark;
     bool _hurry     = false;
     std::array<bool, Halves> _inner{true, false};  // The part that each half makes new next, in a hurry.
     std::array<int, Halves> _core_reach{};
+
+    // The iris gets darker from here to the rim.
+    static constexpr float RimFrom = 212.0f;
+    static constexpr int RimStep   = int(RimFrom) * StepsEach;
+    std::array<uint16_t, Steps - RimStep> _rim;  // How much light is left, 0..256.
 
     static float distance(int step)
     {
@@ -83,6 +106,9 @@ private:
     }
     // How much of the new colours is there at a step, 0..1.
     float arrived(int step) const;
+    // The colours of a step as they are now, without the light.
+    Rgb base(int step) const;
+    Rgb core(int step) const;
 };
 
 }  // namespace eyes

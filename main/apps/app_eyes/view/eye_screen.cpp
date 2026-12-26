@@ -16,27 +16,41 @@ constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
 constexpr float Dimmed     = 0.70f;  // The eye behind its name.
-constexpr float PullIn     = 0.07f;  // The shapes draw together in a fast spin.
-constexpr float FastSpin   = 16.0f;
-constexpr float Glow       = 0.12f;  // And the iris lights up.
-constexpr float StrainTime = 0.05f;  // From nothing to all of both, at least.
 constexpr float MaxStep    = 0.05f;
 
-// Two thirds of a turn: most eyes look the same after a third. The shapes are ready while the spin still slows down.
-constexpr Change Spin = {
-        .turn    = 240.0f * std::numbers::pi_v<float> / 180.0f,
-        .pace    = feel::Pace,
-        .bounce  = feel::Bounce,
-        .morph   = 0.90f,
-        .stagger = 0.0f,
-        .shutter = 0.85f,
-        .spread  = 0.95f,
-};
+// The eyes come in this order: those with tomoe, the Mangekyo of different people, the Eternal Mangekyo of two of
+// them, and the Rinnegan with the Rinne Sharingan as the last one.
+constexpr int FirstMangekyo = 3;
+constexpr int FirstEternal  = 18;
+constexpr int FirstRinnegan = 20;
 
-// Every pair of eyes can have its own kind of change.
-const Change& change_between(int, int)
+// The kind of change between two eyes that are neighbours. It runs backward on the way to the lower eye; after the
+// last eye the first one is the lower one too.
+const Change& change_between(int one, int other)
 {
-    return Spin;
+    const int lower = std::min(one, other), higher = std::max(one, other);
+    if (higher >= FirstRinnegan) return feel::Ripples;
+    if (higher >= FirstEternal) return feel::Eternal;
+    if (lower >= FirstMangekyo) return feel::Rings;
+    if (higher >= FirstMangekyo) return feel::Awakening;
+    return feel::Tomoe;
+}
+
+// The contours of an eye that are its own. An Eternal Mangekyo begins with all of the person's Mangekyo, and the rest
+// is the brother's.
+int own_contours(int index)
+{
+    const auto& all     = designs();
+    const auto contours = all[index].contours;
+    if (index < FirstEternal || index >= FirstRinnegan) return int(contours.size());
+    for (int other = FirstMangekyo; other < FirstEternal; ++other) {
+        const auto theirs = all[other].contours;
+        if (theirs.size() >= contours.size()) continue;
+        bool same = true;
+        for (size_t i = 0; i < theirs.size(); ++i) same = same && theirs[i].points == contours[i].points;
+        if (same) return int(theirs.size());
+    }
+    return int(contours.size());
 }
 
 }  // namespace
@@ -48,8 +62,14 @@ void EyeScreen::show(int direction)
     const int count = int(designs().size());
     const int old   = _index;
     _index          = ((_index + direction) % count + count) % count;
-    _figure->show(designs()[_index], direction > 0 ? 1 : -1, change_between(old, _index));
-    _iris->show(designs()[_index]);
+    // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
+    // out, so that one goes through the rings.
+    const Change& kind   = change_between(old, _index);
+    const bool whole     = _figure->formed() || kind.colours != Colours::Ripples;
+    const Change& change = whole ? kind : feel::Rings;
+    const bool backward  = whole && _index < old;
+    _figure->show(designs()[_index], direction > 0 ? 1 : -1, change, backward, own_contours(_index));
+    _iris->show(designs()[_index], change.colours, backward);
 }
 
 void EyeScreen::step(int eyes)
@@ -72,7 +92,8 @@ void EyeScreen::leave()
 
 void EyeScreen::update(float seconds)
 {
-    if (!_started) {
+    const bool first = !_started;
+    if (first) {
         _started = true;
         _index -= 1;
         show(1);
@@ -88,17 +109,26 @@ void EyeScreen::update(float seconds)
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
-    // The colours and the blur follow the spin.
+    // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
+    // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
     const Change& change = _figure->change();
-    const float spread   = _figure->changing() ? std::min(_figure->way() / change.spread, 1.0f) : 1.0f;
-    const float strain   = _figure->changing() ? std::min(std::fabs(_figure->changeSpeed()) / FastSpin, 1.0f) : 0.0f;
-    const float most     = seconds / StrainTime;
-    _strain += std::clamp(strain - _strain, -most, most);
-    const float glow = 1.0f + Glow * _strain;
-    // In the fast part, as it was in the last frame, the iris may make half of its tables new.
-    _iris->set(spread, _light * glow * (1.0f - Dimmed * _label.presence()), _breath, _fast);
-    _raster.begin(*_figure, 1.0f - PullIn * _strain, _figure->moved() * change.shutter);
-    _fast = !_figure->resting() && std::fabs(_figure->speed()) * seconds * change.shutter >= EyeRaster::TurnArc;
+    const bool changing  = _figure->changing();
+    const float spread   = changing ? change.spread.part(_figure->way()) : 1.0f;
+    const float strain   = changing ? std::min(std::fabs(_figure->changeSpeed()) / feel::FullSpeed, 1.0f) : 0.0f;
+    const float follow   = std::min(seconds / feel::StrainTime, 1.0f);
+    const float pull = _figure->waiting() ? 0.0f : change.pull * strain;
+    _pull += (pull - _pull) * follow;
+    _glow += (change.glow * strain - _glow) * follow;
+    if (pull == 0.0f && _pull < 0.001f) _pull = 0.0f;
+    // The blur lies behind the movement, and is as long as the kind of change makes it.
+    const float moved = _figure->moved();
+    const float arc   = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
+    _raster.begin(*_figure, 1.0f - _pull, arc);
+    _fast = !_figure->resting() && std::fabs(arc) >= EyeRaster::TurnArc;
+    // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
+    // too: they move so far in a frame that every ring would be seen twice.
+    const bool hurry = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
+    _iris->set(spread, _light * (1.0f + _glow) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
 }
 
 void EyeScreen::prepare(int half)

@@ -8,6 +8,7 @@
 #ifdef STOPWATCH_EYES_PROFILE
 #include "view/part_times.h"
 #include <esp_timer.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -27,8 +28,7 @@ public:
     {
         if (_first == 0) _first = _last = now;
         if (_flick == 0 && now - _first > 1500) _flick = 1, _flick_time = now;
-        if (_flick == 2 && _presses >= 46 && now - _last > 1500) {
-            report();  // This takes long: the finger comes in the next frame.
+        if (_flick == 2 && _presses >= AllPresses && now - _last > 1500) {
             _flick      = 3;
             _flick_time = 0;
             return false;
@@ -54,15 +54,22 @@ public:
         return since - start < 130;
     }
 
-    int step(uint32_t now)  // Presses the keys: every 1.5 s, at the end quickly.
+    // Presses the keys: through all eyes and back again, with time for each change, and then quickly.
+    int step(uint32_t now)
     {
         if (_flick != 2) return 0;
-        const bool quick = _presses >= 30;
-        if (now - _last < (quick ? 130u : 1500u) || _presses >= 46) return 0;
-        _last = now;
-        if (!quick || _presses == 30) report();
+        const bool quick = _presses >= 2 * Eyes;
+        // Printing takes long: it has to be while the eye rests.
+        if (!_reported && now - _last > 850u) {
+            report();
+            _reported = true;
+            return 0;
+        }
+        if (now - _last < (quick && _presses > 2 * Eyes ? 130u : 1250u) || _presses >= AllPresses) return 0;
+        _last     = now;
+        _reported = false;
         ++_presses;
-        return 1;
+        return _presses > Eyes && _presses <= 2 * Eyes ? -1 : 1;
     }
     bool done(uint32_t now)
     {
@@ -134,6 +141,9 @@ public:
     }
 
 private:
+    static constexpr int Eyes       = 27;
+    static constexpr int AllPresses = 2 * Eyes + 16;
+
     struct Frame {
         uint32_t prepare = 0, draw = 0, worst = 0, total = 0, gap = 0, line = 0;
         Shown shown;
@@ -146,7 +156,8 @@ private:
     int _presses    = 0;
     uint32_t _first = 0, _last = 0, _zero = 0, _begin = 0, _before = 0;
     float _low = 0, _high = 0;
-    bool _ended = false;
+    bool _ended    = false;
+    bool _reported = false;
     Frame _frame;
 
     // A free run, by its speed.
@@ -212,18 +223,23 @@ private:
     void report()
     {
         int torn = 0, late = 0;
+        uint32_t most = 0;
         for (int i = 1; i < _count; ++i) {
             const Frame& f      = _frames[i];
             const uint32_t work = f.prepare + f.draw;
             torn += f.torn;
             late += f.gap > period * 1.3f;
+            most = work > most ? work : most;
             _sum_work += work, _sum_gap += f.gap;
             _max_work = work > _max_work ? work : _max_work;
             _max_gap  = f.gap > _max_gap ? f.gap : _max_gap;
         }
-        std::printf("EYE %d frames=%d torn=%d late=%d\n", _presses, _count, torn, late);
-        if (_presses == 4 || _presses == 7 || _presses == 13 || _presses == 19 || _presses == 27 || _presses == 46) {
-            for (int i = 0; i < _count; ++i) print("F", i, _frames[i]);
+        std::printf("PRESS %d frames=%d torn=%d late=%d work max=%.1f ms\n", _presses, _count, torn, late,
+                    most / 1000.0);
+        // Every late or torn picture, with those around it.
+        for (int i = 1, next = 0; i < _count; ++i) {
+            if (!_frames[i].torn && _frames[i].gap <= period * 1.3f) continue;
+            for (next = std::max(next, i - 3); next < std::min(i + 4, _count); ++next) print("F", next, _frames[next]);
         }
         _all += _count - 1, _all_torn += torn, _all_late += late;
         _count  = 0;

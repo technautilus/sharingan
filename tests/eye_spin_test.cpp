@@ -50,7 +50,7 @@ int turn(int eye)
     std::vector<Contour> contours(designs()[eye].contours.begin(), designs()[eye].contours.end());
     EyeDesign design = designs()[eye];
     design.contours  = contours;
-    const Change change{.turn = 0.01f, .pace = 60.0f, .bounce = 0.0f, .morph = 0.9f, .stagger = 0.0f, .shutter = 1.0f,
+    const Change change{.turn = 0.01f, .pace = 60.0f, .bounce = 0.0f, .morph = 0.9f, .shutter = 1.0f,
                         .spread = 0.9f};
     std::vector<uint16_t> pixels(ScreenSize * EyeRaster::StripRows), before;
     int most = 0;

@@ -65,15 +65,25 @@ The code is in `main/apps/app_monitor/`: `mac/` holds the program for the Mac, `
 The round screen is the eye. There are 27, from the weakest level to the strongest: one to three tomoe, Mangekyo, Eternal Mangekyo, Rinnegan and Rinne Sharingan. There is no official order inside the Mangekyo level, and none is meant.
 
 - The **right key** shows the next eye, the **left key** the one before. After the last comes the first. Quick presses all count.
-- **Slide** round the middle to turn the eye like a heavy wheel. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
+- **Slide** round the middle to turn the eye like a heavy turntable. Let go while the finger moves, and it runs on as fast as the finger was and slows down by itself: a quick flick spins it fast. Small circles anywhere on the screen turn it too. Touch it to stop it.
 - **Tap** to see the name in Chinese, with the level and the powers below, and tap again to hide it.
 - Hold both keys to leave.
 
+The way from one eye to the next depends on both, and the way back is the same in reverse:
+
+| Change | What happens |
+| --- | --- |
+| 1, 2, 3 tomoe | A calm turn. The new tomoe splits off from an old one. |
+| Three tomoe to the first Mangekyo | The strongest one: the tomoe draw together, stretch, join and are flung out into the pattern. |
+| One Mangekyo to another | The pattern dissolves into blurred rings, and the new one comes out of them. |
+| To an Eternal Mangekyo | The person's own pattern comes out of the rings first. Then the brother's turns in from the rim and joins it. |
+| To and between Rinnegan and Rinne Sharingan | Ripples run from the pupil to the rim and push the old colours out. The tomoe come with them. |
+
 The screen dims after a minute, and turns off after two on battery; the first press then only wakes it.
 
-The code is in `main/apps/app_eyes/`: `model/` holds the keys (`eye_input.h`), the finger (`turntable.h`), the designs, and in `feel.h` the few numbers that set the friction of the wheel and the bounce at the end of a change, `view/` the picture. There are no stored pictures. An eye is a few outlines of 64 points (`eye_figure`), which spin and turn into those of the next eye point by point; the iris, its rings and the light are a table over the distance from the middle (`iris`); and `eye_raster` puts both together strip by strip, straight for the panel. In a fast spin it takes the shapes from a table by angle and distance, where a long blur costs as little as a short one. Both cores share the work (`partner.h`), and each picture is sent behind the line that the panel is reading, so that it never shows parts of two pictures. On leaving, the app writes its frames per second to the log. Built with `-DSTOPWATCH_EYES_PROFILE=ON`, the firmware opens only this app, turns the eye and presses the keys by itself for a minute and prints the times of every change; do not leave that one on the watch.
+The code is in `main/apps/app_eyes/`: `model/` holds the keys (`eye_input.h`), the finger (`turntable.h`, with `finger_speed.h` and `circle_finder.h`), the designs, and in `feel.h` the numbers to adjust: the friction of the wheel, the bounce at the end of a change, and one block for each kind of change. `Grip` there goes back to the first, simpler wheel. `view/` holds the picture. There are no stored pictures. An eye is a few outlines of 64 points (`eye_figure`), which spin and turn into those of the next eye point by point; the iris, its rings and the light are a table over the distance from the middle (`iris`); and `eye_raster` puts both together strip by strip, straight for the panel. In a fast spin it takes the shapes from a table by angle and distance, where a long blur costs as little as a short one; that table stays as long as the outlines do not change. Both cores share the work (`partner.h`), and each picture is sent behind the line that the panel is reading, so that it never shows parts of two pictures. On leaving, the app writes its frames per second to the log. Built with `-DSTOPWATCH_EYES_PROFILE=ON`, the firmware opens only this app, turns the eye and presses the keys by itself for two minutes and prints the times of every change; do not leave that one on the watch.
 
-`tools/eyes/bake_eyes.py` makes `model/eye_designs.cpp` and the two fonts, and holds the names, colours and shapes. `tools/eyes_preview` draws all eyes and changes on the computer with the watch's own code, and `tools/eyes/overview.py` puts them on one picture. The tests are `tests/eye_input_test.cpp` and `tests/turntable_test.cpp`, and two that compare pictures and are built with the preview: `tests/eye_spin_test.cpp` turns every eye once around, and `tests/eye_rest_test.cpp` lets every eye come to rest. [CREDITS.md](main/apps/app_eyes/CREDITS.md) names the drawings from Wikimedia Commons (CC BY-SA 3.0) behind some of the outlines.
+`tools/eyes/bake_eyes.py` makes `model/eye_designs.cpp` and the two fonts, and holds the names, colours and shapes. `tools/eyes_preview` draws all eyes and changes on the computer with the watch's own code, and `tools/eyes/overview.py` puts them on one picture. The tests are `tests/eye_input_test.cpp` and `tests/turntable_test.cpp`, and three that compare pictures and are built with the preview: `tests/eye_spin_test.cpp` turns every eye once around, `tests/eye_rest_test.cpp` lets every eye come to rest, and `tests/eye_change_test.cpp` looks for wrong spots in the changes. [CREDITS.md](main/apps/app_eyes/CREDITS.md) names the drawings from Wikimedia Commons (CC BY-SA 3.0) behind some of the outlines.
 
 ## Set up, build and flash this version
 

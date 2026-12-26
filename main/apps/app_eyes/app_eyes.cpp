@@ -22,10 +22,12 @@ namespace {
 
 constexpr uint32_t LeaveMs = 500;  // Leave even if the animation does not end.
 constexpr uint32_t Refresh = DirectDisplay::RefreshUs;
-// More work than this for a picture does not fit into one refresh for long.
-constexpr uint32_t TooMuch = Refresh * 97 / 100;
+// A picture that takes a little longer than a refresh only makes one of many late, and that one is not seen. Above
+// this too many would be.
+constexpr uint32_t TooMuch = Refresh * 9 / 8;
 constexpr int MaxSteps     = 6;  // Refreshes that the movement goes on at once.
-// So late in a refresh the first strip waits for the next one: the reading line is about to come back to it.
+// So late in a refresh the first strip waits for the next one: the reading line is about to come back to it. A picture
+// that is slower than the line in some places needs that much more time before it.
 constexpr uint32_t LastChance = 600;
 
 uint32_t clock_us()
@@ -78,12 +80,12 @@ void AppEyes::onOpen()
     if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, {}", heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                    _screen->inFastMemory() ? "all parts in it" : "some parts are outside");
-    _in_step = false;
+    _in_step  = false;
     _rhythm   = 1;
-    _slow     = 0;
     _too_much = 0;
     _fast     = false;
-    _lead    = 0;
+    _lead     = 0;
+    _behind   = 0;
     _frames  = 0;
     _work_us = 0;
     _opened  = esp_timer_get_time();
@@ -168,14 +170,12 @@ void AppEyes::keepRhythm()
         _waited = 0;
         return;
     }
-    // The fast part of a change keeps one rhythm. Two pictures in a row with too much work show that this eye needs
-    // the slower one: from then on, and from the beginning the next time.
+    // Two pictures in a row with too much work show that the fast part of this change needs the slower rhythm. It
+    // keeps that until its end.
     const uint32_t cost = clock_us() - _began - _waited;
-    const uint32_t eye  = 1u << _screen->current();
     _too_much           = _fast && cost > TooMuch ? _too_much + 1 : 0;
-    if (_too_much >= 2) _slow |= eye;
-    _fast   = _screen->fastPart();
-    _rhythm = _fast && (_slow & eye) ? 2 : 1;
+    _fast               = _screen->fastPart();
+    _rhythm             = _fast && (_too_much >= 2 || _rhythm == 2) ? 2 : 1;
 
     // The work before the first strip takes a while: that strip is ready when its refresh begins.
     _slot   = _display->waitUntil(_shown + _rhythm * Refresh - _lead);
@@ -215,6 +215,9 @@ void AppEyes::draw()
     ++_frames;
     uint32_t start    = 0;
     const auto strips = _display->strips();
+    // How far the strips fall behind a line that starts together with the first one, without the waiting.
+    uint32_t first = 0, waiting = 0;
+    int32_t behind = 0;
     _display->BeginFrame({0, 0, eyes::ScreenSize, eyes::ScreenSize});
     for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
         const auto& surface = strips[strip & 1];
@@ -232,10 +235,11 @@ void AppEyes::draw()
         if (strip == 0) {
             // Now it is known in which refresh the picture goes out: a later one if the work took too long.
             _lead += (int32_t(drawn - begin) - int32_t(_lead)) / 4;
-            start = refresh_at(drawn + LastChance);
+            start = refresh_at(drawn + LastChance + _behind);
             if (const int early = refreshes(start, meant); early > 0) start += early * Refresh;
             _shown   = start;
             _in_step = true;
+            first    = drawn;
         }
         const int16_t left  = int16_t(EyeScreen::border(strip));
         const int16_t top   = int16_t(strip * EyeRaster::StripRows);
@@ -243,10 +247,12 @@ void AppEyes::draw()
         const int16_t width = int16_t(eyes::ScreenSize - 2 * left);
         const uint32_t line = _display->waitForLine(top + rows, start);
         _waited += line;
+        waiting += line;
 #ifdef STOPWATCH_EYES_PROFILE
         const uint32_t push = clock_us();
 #endif
         _display->Present({left, top, width, rows}, {pixels, width, rows, width, surface.format});
+        behind = std::max(behind, int32_t(clock_us() - first - waiting) - top * DirectDisplay::LineNs / 1000);
 #ifdef STOPWATCH_EYES_PROFILE
         const uint32_t sent = clock_us();
         dma += (from - ready_from) + (sent - push);
@@ -256,6 +262,7 @@ void AppEyes::draw()
 #endif
     }
     _display->EndFrame();
+    _behind = uint32_t(behind);
 #ifdef STOPWATCH_EYES_PROFILE
     const auto times = _partner->takeTimes();
     profile.finish({.parts   = _screen->takeTimes(),

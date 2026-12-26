@@ -10,6 +10,7 @@
 #include "part_times.h"
 #include <array>
 #include <cstdint>
+#include <memory>
 
 namespace eyes {
 
@@ -71,7 +72,8 @@ private:
     static constexpr int Bands     = Strips * Halves;
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;
-    static constexpr int MaxLinks  = 12000;
+    static constexpr int MaxLinks  = 12000;  // Of edges to the bands that they cross.
+    static constexpr int MostTwice = 3200;   // With two copies of each shape.
     static constexpr int Words     = (ScreenSize + 2 + 31) / 32;
 
     // The table of the fast spin has one cell for 2 by 2 pixels, as the picture is not sharp then.
@@ -105,6 +107,7 @@ private:
     };
     // Distance and angle of every block in an eighth of the screen; the rest are mirror images.
     using Places = std::array<uint16_t, (Centre + 1) * (Centre + 2) / 2>;
+    static_assert(ShadeRow % 2 == 0);  // Two pixels are written at once.
     using Shades = std::array<std::array<uint16_t, ShadeRow>, Distances>;
     struct Range {
         int from, to;
@@ -118,6 +121,9 @@ private:
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
     const Fast<Shades> _shades = make_fast<Shades>();
+    // The rings before the blur, while the outlines wait for their change: then only the blur is made anew.
+    using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
+    const std::unique_ptr<Cells> _cells = std::make_unique<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
     std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
@@ -135,17 +141,25 @@ private:
     bool _kept        = false;  // Those of the resting figure are ready.
     float _scale      = 1.0f;
     float _back       = 0.0f;  // The angle of the blur, in radians.
+    bool _store       = false;  // The rings are kept before the blur,
+    bool _stored      = false;  // and they are those of this figure.
+    bool _even        = false;  // The blur goes once around: each ring has one cover.
     bool _forward     = true;  // The direction of the blur in the table.
     uint32_t _version = 0;     // Of the figure that is in the table.
     uint32_t _zero    = 0;     // The angle of the whole eye now, in the unit of the outlines: the table leaves it out.
     uint32_t _offset  = 0;     // The same with 65536 for a full turn: the pixels look the table up that much back.
 
+    void flatten();
     void turn(int half, const EyeFigure& figure);
     void shade(int half, const Iris& iris);
     bool blur(int ring);
-    bool sort(int curves);
+    void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine);
+    bool sort(int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
+    template <bool Even>
+    void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
+    void drawEven(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     void drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
 };
 

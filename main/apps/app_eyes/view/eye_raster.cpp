@@ -35,6 +35,7 @@ constexpr int FineTurn    = 65536;  // The table is looked up this fine, so that
 constexpr int FineShift   = 6;      // From the angle of a place to that.
 constexpr int FineBits    = 8;      // Steps from one angle of the table to the next.
 constexpr uint32_t Black  = 253;  // A blurred cover from here on is all black.
+constexpr uint32_t Clear  = 6;    // And below this it cannot be seen. The colour of a block is coarser than the iris.
 // A blur that differs by less than one part in this many from that in the table is left as it is.
 constexpr uint32_t BlurNear = 16;
 
@@ -153,6 +154,14 @@ constexpr int places_row(int smaller, int centre)
     return smaller * (centre + 1) - smaller * (smaller - 1) / 2;
 }
 
+// The four pixels of a block, row by row, under a cover that is not all black.
+inline std::array<uint16_t, 4> block_of(const uint16_t* shade, uint32_t cover)
+{
+    const uint32_t light = 256 - cover;
+    return {shade[((light + 2) >> 4) * 2], shade[((light + 10) >> 4) * 2 + 1], shade[((light + 14) >> 4) * 2 + 1],
+            shade[((light + 6) >> 4) * 2]};
+}
+
 }  // namespace
 
 EyeRaster::EyeRaster()
@@ -191,15 +200,16 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
     _count = figure.count();
     if (_turning) {
         Blur blur;
-        blur.arc    = uint32_t(std::min(length, Pi) * (FineTurn / (2.0f * Pi)));
+        blur.arc    = uint32_t(std::min(length * (FineTurn / (2.0f * Pi)) + 0.5f, float(FineTurn)));
         blur.window = arc > 0.0f ? 0 : FineTurn - blur.arc;
         blur.share  = (1u << 24) / blur.arc;
         const float turned   = std::remainder(figure.turned(), 2.0f * Pi);
         const uint32_t angle = uint32_t(int32_t(std::lround(turned * (FineTurn / (2.0f * Pi)))));
         const bool forward   = arc > 0.0f;
-        if (tabled && figure.version() == _version && scale == _scale && forward == _forward) {
+        if (tabled && !figure.changing() && figure.version() == _version && scale == _scale && forward == _forward) {
             // Only the whole eye has turned. Each half makes new the class whose blur is furthest from the right one.
             _due.fill(false);
+            _store = _stored = false;
             const auto far = [&](int c) {
                 const uint32_t has = _blurs[c].arc;
                 return has > blur.arc ? has - blur.arc : blur.arc - has;
@@ -210,12 +220,15 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
             }
         } else {
             _due.fill(true);
+            _stored  = tabled && _store && figure.version() == _version && scale == _scale;
+            _store   = figure.waiting();
             _version = figure.version();
             _forward = forward;
         }
         for (int c = 0; c < Classes; ++c) {
             if (_due[c]) _blurs[c] = blur;
         }
+        _even   = std::all_of(_blurs.begin(), _blurs.end(), [](const Blur& b) { return b.arc >= uint32_t(FineTurn); });
         _scale  = scale;
         _zero   = (angle + 2) >> 2;  // Rounded as the figure does it.
         _offset = angle & (FineTurn - 1);
@@ -258,7 +271,10 @@ void EyeRaster::end()
         for (int i = 0; i < Angles; ++i) sum += around[i];
         for (int ring = 0; ring < Around; ++ring) std::memset(_work->rings[ring].data(), sum / Angles, Angles + 1);
         if (sum >= Angles) _busy = {0, std::max(_busy.to, Around)};
-        if (std::find(_due.begin(), _due.end(), true) == _due.end()) return;
+        if (std::find(_due.begin(), _due.end(), true) == _due.end()) {
+            if (_even) flatten();
+            return;
+        }
         // Half way between two rings the cover is the mean of both. It is kept in the free half of the ring.
         for (int ring = std::max(_busy.from - 1, 0); ring <= std::min(_busy.to, Rings - 2); ++ring) {
             const auto* a = reinterpret_cast<const uint32_t*>(_work->rings[ring].data());
@@ -267,19 +283,33 @@ void EyeRaster::end()
             for (int i = 0; i < Angles / 4; ++i) mean[i] = (a[i] | b[i]) - ((a[i] ^ b[i]) >> 1 & 0x7F7F7F7F);
             reinterpret_cast<uint8_t*>(mean)[Angles] = uint8_t(mean[0]);
         }
+        if (_even) flatten();
         return;
     }
-    // Too many edges for two copies are rare. Then one is drawn, a little behind.
+    // An eye with so many edges is drawn once, a little behind: twice would take longer than a refresh.
     PartClock clock;
-    if (!sort(_copies * _count) && _copies > 1) {
-        _copies = 1;
-        sort(_count);
-    }
+    if (_copies > 1 && !sort(_copies * _count, MostTwice)) _copies = 1;
+    if (_copies == 1) sort(_count, MaxLinks);
     clock.to(_times[0].sort);
 }
 
-// Puts every edge into the bands it crosses.
-bool EyeRaster::sort(int curves)
+// One cover for each ring gives the same four pixels for all of its blocks. They take the place of the first shades.
+void EyeRaster::flatten()
+{
+    const auto* table = reinterpret_cast<const uint8_t*>(_work->rings.data());
+    const int from    = std::max(2 * _busy.from - 1, 0);
+    const int to      = std::min(2 * _busy.to + 1, Distances - 1);
+    for (int distance = from; distance <= to; ++distance) {
+        const uint32_t cover = table[(distance >> 1) * sizeof(Ring) + (distance & 1) * MeanAt];
+        auto& shades         = (*_shades)[distance];
+        std::array<uint16_t, 4> pixels{};
+        if (cover < Black) pixels = block_of(shades.data(), cover);
+        std::copy(pixels.begin(), pixels.end(), shades.begin());
+    }
+}
+
+// Puts every edge into the bands it crosses. False, and nothing to draw, if there are more than so many.
+bool EyeRaster::sort(int curves, int most)
 {
     constexpr int Height = Sub * HalfRows;
     static_assert(std::has_single_bit(unsigned(Height)));
@@ -304,11 +334,11 @@ bool EyeRaster::sort(int curves)
     each([&](int band, uint16_t) { ++count[band]; });
     int sum = 0;
     for (int b = 0; b <= Bands; ++b) {
-        _first[b] = uint16_t(std::min(sum, MaxLinks));
+        _first[b] = uint16_t(std::min(sum, most));
         sum += count[b];
         count[b] = _first[b];
     }
-    if (sum > MaxLinks) {
+    if (sum > most) {
         _first.fill(0);
         return false;
     }
@@ -320,13 +350,31 @@ bool EyeRaster::sort(int curves)
 // them. The table leaves out the angle of the whole eye.
 void EyeRaster::turn(int half, const EyeFigure& figure)
 {
-    constexpr int Turn = Angles * Sub;
     std::array<bool, Classes> mine{};
     for (int c = half; c < Classes; c += Halves) mine[c] = _due[c];
     if (!mine[half] && !mine[half + Halves]) return;
 
     PartClock clock;
-    auto& rings = _work->rings;
+    if (!_stored) turnOutlines(half, figure, mine);
+    clock.to(_times[half].table);
+
+    for (int c = half; c < Classes; c += Halves) {
+        if (!mine[c]) continue;
+        Range found{Rings, -1};
+        for (int ring = c; ring < Rings; ring += Classes) {
+            if (!_edged[ring] || !blur(ring)) continue;
+            found.from = std::min(found.from, ring);
+            found.to   = ring;
+        }
+        _found[c] = found;
+    }
+    clock.to(_times[half].blur);
+}
+
+void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine)
+{
+    constexpr int Turn = Angles * Sub;
+    auto& rings        = _work->rings;
     for (int ring = half; ring < Rings; ring += Halves) {
         if (!mine[ring % Classes]) continue;
         rings[ring].fill(0);
@@ -401,19 +449,6 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
             inner = outer;
         }
     }
-    clock.to(_times[half].table);
-
-    for (int c = half; c < Classes; c += Halves) {
-        if (!mine[c]) continue;
-        Range found{Rings, -1};
-        for (int ring = c; ring < Rings; ring += Classes) {
-            if (!_edged[ring] || !blur(ring)) continue;
-            found.from = std::min(found.from, ring);
-            found.to   = ring;
-        }
-        _found[c] = found;
-    }
-    clock.to(_times[half].blur);
 }
 
 // Writes one of the two shades of every step, from the colours that this half of the iris has just made.
@@ -448,22 +483,30 @@ FAST_CODE bool EyeRaster::blur(int ring)
     std::array<uint8_t, 2 * Angles + Angles / 2 + 2> cells;
     int cover      = 0;
     uint32_t total = 0;
-    for (int i = 0; i < Angles; ++i) {
-        cover += changes[i];
-        const int cell = std::clamp(cover >> 3, 0, 255);
-        cells[i]       = uint8_t(cell);
-        total += cell;
+    if (_stored) {
+        std::memcpy(cells.data(), (*_cells)[ring].data(), Angles);
+        for (int i = 0; i < Angles; ++i) total += cells[i];
+    } else {
+        for (int i = 0; i < Angles; ++i) {
+            cover += changes[i];
+            const int cell = std::clamp(cover >> 3, 0, 255);
+            cells[i]       = uint8_t(cell);
+            total += cell;
+        }
+        if (_store) std::memcpy((*_cells)[ring].data(), cells.data(), Angles);
     }
     auto* const blurred = reinterpret_cast<uint8_t*>(changes);
-    if (total == 0) {
-        std::memset(blurred, 0, Angles + 1);
-        return false;
+    const Blur& arc     = _blurs[ring % Classes];
+    if (total == 0 || arc.arc >= uint32_t(FineTurn)) {
+        const bool any = total >= Angles;
+        // All of the ring: nobody writes the mean behind an empty one, and the changes must not stay there.
+        std::memset(blurred, int(total / Angles), any ? Angles + 1 : sizeof(Ring));
+        return any;
     }
     std::memcpy(&cells[Angles], &cells[0], Angles);
     std::memcpy(&cells[2 * Angles], &cells[0], cells.size() - 2 * Angles);
 
     // The arc begins and ends inside a cell: 256 steps in each.
-    const Blur& arc      = _blurs[ring % Classes];
     const uint32_t first = arc.window >> 8, first_part = arc.window & 255;
     const uint32_t last = (arc.window + arc.arc) >> 8, last_part = (arc.window + arc.arc) & 255;
     const uint32_t share = arc.share;
@@ -493,7 +536,9 @@ void EyeRaster::draw(int strip, int half, const Iris& iris, uint16_t* pixels)
     PartClock clock;
     fill(top, rows, left, width, iris, pixels);
     clock.to(_times[half].fill);
-    if (_turning) {
+    if (_turning && _even) {
+        drawEven(top, rows, half, left, width, iris, pixels);
+    } else if (_turning) {
         drawTurned(top, rows, half, left, width, iris, pixels);
     } else {
         drawOutlines(top, rows, half, left, width, iris, pixels);
@@ -630,7 +675,10 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
     clock.to(_times[half].lay);
 }
 
-FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
+// Even is for a blur that goes once around: then the angle of a block does not matter.
+template <bool Even>
+[[gnu::always_inline]] inline void EyeRaster::drawBlocks(int top, int rows, int half, int left, int width,
+                                                         const Iris& iris, uint16_t* pixels)
 {
     PartClock clock;
     static constexpr int Stride = sizeof(Ring);
@@ -681,7 +729,7 @@ FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int 
         // The four pixels of a block under a cover. The steps of the cover are hidden like those of the colours:
         // each pixel rounds in its own way, and takes one of the two shades, like the fields of a chessboard.
         const auto put = [&](int block, uint32_t cover, const uint16_t* shade) {
-            if (cover == 0) return;
+            if (cover < Clear) return;
             if (block >= red_from && block < red_to) {
                 red(block, cover);
                 return;
@@ -702,7 +750,23 @@ FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int 
         const auto look = [&](uint32_t place, bool swapped, int x) {
             const uint32_t distance = place >> PlaceBits;
             const uint8_t* ring     = table + (distance >> 1) * Stride + (distance & 1) * MeanAt;
-            int angle           = place & ((1 << PlaceBits) - 1);
+            if constexpr (Even) {
+                const uint32_t cover = ring[0];
+                if (cover < Clear) return;
+                // Two pixels at a time: both are at an even place.
+                const auto* four = reinterpret_cast<const uint32_t*>(shades + distance * ShadeRow);
+                for (const int block : {Centre + x, Centre - x}) {
+                    if (block >= red_from && block < red_to) {
+                        red(block, cover);
+                    } else {
+                        *reinterpret_cast<uint32_t*>(line + 2 * block)         = four[0];
+                        *reinterpret_cast<uint32_t*>(line + 2 * block + width) = four[1];
+                    }
+                    if (x == 0) break;
+                }
+                return;
+            }
+            int angle               = place & ((1 << PlaceBits) - 1);
             if (swapped) angle = PlaceTurn / 4 - angle;
             if (down < 0) angle = -angle;
             angle <<= FineShift;
@@ -727,6 +791,16 @@ FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int 
         }
     }
     clock.to(_times[half].lookup);
+}
+
+FAST_CODE void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
+{
+    drawBlocks<false>(top, rows, half, left, width, iris, pixels);
+}
+
+void EyeRaster::drawEven(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
+{
+    drawBlocks<true>(top, rows, half, left, width, iris, pixels);
 }
 
 }  // namespace eyes

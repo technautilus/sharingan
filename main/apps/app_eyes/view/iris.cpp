@@ -12,8 +12,7 @@ namespace eyes {
 
 namespace {
 
-constexpr float RimFrom   = 212.0f;  // The iris gets darker from here,
-constexpr float RimTo     = 229.0f;  // and is black here.
+constexpr float RimTo     = 229.0f;  // The iris is black from here on.
 constexpr float MiddleAt  = 0.55f;   // Of the radius: the brightest place.
 constexpr float WaveDepth = 0.16f;
 constexpr float WaveLag   = 0.30f;  // The rim is this much of a breath behind the middle.
@@ -35,7 +34,8 @@ struct Light {
     float r, g, b;
 };
 
-Light mix(const Rgb& a, const Rgb& b, float part)
+template <typename Colour>
+Light mix(const Colour& a, const Colour& b, float part)
 {
     return {a.r + (b.r - a.r) * part, a.g + (b.g - a.g) * part, a.b + (b.b - a.b) * part};
 }
@@ -58,28 +58,82 @@ constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
 
 }  // namespace
 
+Iris::Iris()
+{
+    // The rim is dark whatever the colours do: it is not pressed together with them.
+    for (int s = RimStep; s < Steps; ++s) {
+        _rim[s - RimStep] = uint16_t(256.0f * (1.0f - smooth((distance(s) - RimFrom) / (RimTo - RimFrom))));
+    }
+    // The front is a black line. Behind it the waves get weaker, and the last one ends where the table does.
+    for (int i = 0; i < EdgeSteps; ++i) _dark[i] = uint16_t(256 * (i + 1) / (EdgeSteps + 1));
+    for (int i = 0; i < WaveSteps; ++i) {
+        const float behind = float(i) / StepsEach;
+        const float line   = std::exp(-behind * behind / (feel::FrontLine * feel::FrontLine));
+        const float wave   = 0.5f - 0.5f * std::cos(behind * (2.0f * std::numbers::pi_v<float> / feel::WaveLength));
+        const float fade   = std::exp(-behind / feel::WaveFade) * smooth(float(WaveSteps - i) / (WaveSteps / 4));
+        const float dark   = std::max(line, feel::WaveDepth * wave * fade);
+        _dark[EdgeSteps + i] = uint16_t(256.0f * dark);
+    }
+}
+
+Rgb Iris::base(int s) const
+{
+    const auto mixed = [](const Rgb& from, const Rgb& to, int part) {
+        return Rgb{uint8_t(from.r + ((int(to.r) - from.r) * part >> 8)), uint8_t(from.g + ((int(to.g) - from.g) * part >> 8)),
+                   uint8_t(from.b + ((int(to.b) - from.b) * part >> 8))};
+    };
+    if (_progress >= 1.0f) return _to.base[s];
+    if (_colours == Colours::Spread) return mixed(_from.base[s], _to.base[s], int(256.0f * arrived(s)));
+
+    // Inside the front are the colours in their places: the new ones if it runs out, the old ones if it runs in.
+    const Rgb* const inside  = (_inward ? _from : _to).base.data();
+    const Rgb* const outside = (_inward ? _to : _from).base.data();
+    const int behind         = _front - s;
+    if (behind >= WaveSteps) return inside[s];
+    static constexpr Rgb Black{0, 0, 0};
+    if (behind >= 0) return mixed(inside[s], Black, _dark[EdgeSteps + behind] * _depth >> 8);
+    // Beyond it, all the colours of the other eye lie between the front and the rim: each comes from a step that is
+    // nearer to the middle.
+    const int source  = std::min((-behind * _squeeze) >> 12, Steps - 1);
+    const Rgb pressed = mixed(outside[source], _soft[source], _softness);
+    return behind >= -EdgeSteps ? mixed(pressed, Black, _dark[EdgeSteps + behind] * _depth >> 8) : pressed;
+}
+
+Rgb Iris::core(int s) const
+{
+    const Rgb& from = _from.core[s];
+    const Rgb& to   = _to.core[s];
+    if (_progress >= 1.0f) return to;
+    const int part = _colours == Colours::Spread ? int(256.0f * arrived(s)) : int(256.0f * _progress);
+    return Rgb{uint8_t(from.r + ((int(to.r) - from.r) * part >> 8)), uint8_t(from.g + ((int(to.g) - from.g) * part >> 8)),
+               uint8_t(from.b + ((int(to.b) - from.b) * part >> 8))};
+}
+
 float Iris::arrived(int step) const
 {
     // Without a division: it would be a slow one for every step.
     return smooth((_progress * (1.0f + Spread) - distance(step) * (1.0f / Radius)) * (1.0f / Spread));
 }
 
-void Iris::show(const EyeDesign& design)
+void Iris::show(const EyeDesign& design, Colours colours, bool inward)
 {
-    // What is on the screen now.
-    for (int s = 0; s < Steps; ++s) {
-        const float part = arrived(s);
-        _from.base[s]    = round(mix(_from.base[s], _to.base[s], part), 1.0f);
-        if (s < CoreSteps) _from.core[s] = round(mix(_from.core[s], _to.core[s], part), 1.0f);
-    }
-    _progress = 0.0f;
+    // What is on the screen now. From the rim inwards, as pressed colours are read from steps nearer to the middle.
+    for (int s = Steps - 1; s >= 0; --s) _from.base[s] = base(s);
+    for (int s = 0; s < CoreSteps; ++s) _from.core[s] = core(s);
+    _colours = colours;
+    _inward  = inward;
+    set(0.0f, _light, _phase, _hurry);
 
     for (int s = 0; s < Steps; ++s) {
         const float d     = distance(s);
         const float place = d / Radius;
-        const Light light = place < MiddleAt ? mix(design.inner, design.middle, smooth(place / MiddleAt))
+        const Light plain = mix(design.outer, design.middle, 0.5f);
+        const float core  = design.core_out > 0.0f ? inside(d, design.core_out) - inside(d, design.core_in) : 0.0f;
+        Light light       = place < MiddleAt ? mix(design.inner, design.middle, smooth(place / MiddleAt))
                                              : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
-        float part        = 1.0f - smooth((d - RimFrom) / (RimTo - RimFrom));
+        // The ring that stays red has its colour here too. Where two black shapes meet in it, no line can be seen.
+        light = mix(light, plain, core);
+        float part        = 1.0f;
         for (const Ring& ring : design.rings) {
             const float cover = inside(d, ring.radius + ring.width / 2) - inside(d, ring.radius - ring.width / 2);
             part *= 1.0f - cover * ring.strength;
@@ -88,9 +142,22 @@ void Iris::show(const EyeDesign& design)
         _to.base[s] = round(light, part);
 
         if (s >= CoreSteps) continue;
-        const float core  = inside(d, design.core_out) - inside(d, design.core_in);
-        const Light plain = mix(design.outer, design.middle, 0.5f);
-        _to.core[s]       = design.core_out > 0.0f ? round(plain, core) : Rgb{0, 0, 0};
+        _to.core[s] = round(plain, core);
+    }
+    if (colours != Colours::Ripples) return;
+    // What the front presses together, with every step as the mean of those around it.
+    constexpr int Around   = int(feel::SoftWidth) * StepsEach;
+    const auto& outside    = (inward ? _to : _from).base;
+    int r = 0, g = 0, b = 0, count = 0;
+    const auto add = [&](int s, int sign) {
+        if (s < 0 || s >= Steps) return;
+        r += sign * outside[s].r, g += sign * outside[s].g, b += sign * outside[s].b, count += sign;
+    };
+    for (int s = 0; s < Around; ++s) add(s, 1);
+    for (int s = 0; s < Steps; ++s) {
+        add(s + Around, 1);
+        _soft[s] = {uint8_t(r / count), uint8_t(g / count), uint8_t(b / count)};
+        add(s - Around, -1);
     }
 }
 
@@ -100,6 +167,13 @@ void Iris::set(float progress, float light, float phase, bool hurry)
     _light    = light;
     _phase    = phase;
     _hurry    = hurry;
+    // Where the front of the ripples is. The colours beyond it are those of the whole eye, pressed together.
+    constexpr int Reach = int(feel::Reach) * StepsEach;
+    _front              = int(feel::front(progress, _inward) * StepsEach);
+    _squeeze            = _front < Reach ? (Reach << 12) / (Reach - _front) : 0;
+    _depth              = std::clamp((Reach - _front) * 256 / (int(feel::WaveEnd) * StepsEach), 0, 256);
+    const float narrow  = _squeeze * (1.0f / 4096.0f);
+    _softness = int(256.0f * std::clamp((narrow - feel::SoftFrom) / (feel::SoftFully - feel::SoftFrom), 0.0f, 1.0f));
 }
 
 // One half writes the two tables of the even rows, the other half those of the odd rows.
@@ -108,7 +182,6 @@ void Iris::update(int half)
     constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
     constexpr int FarCount  = Count - FarOffset;
     const int first         = half * 2;
-    const bool changing     = _progress < 1.0f;
     const uint32_t low = Thresholds[first], high = Thresholds[first + 1];
 
     // Each table is written from the middle outwards, up to the place where a step ends.
@@ -130,17 +203,12 @@ void Iris::update(int half)
     const bool outer = !_hurry || !_inner[half];
     _inner[half]     = !_inner[half];
     if (!inner) near.at = NearCount, core.at = CoreCount;
-    uint32_t gain    = 0;
-    int part         = 256;
+    uint32_t light   = 0;  // Of this piece of the iris,
+    uint32_t gain    = 0;  // and with the dark rim.
     int reach        = inner ? 0 : _core_reach[half];
-    const auto write = [&](Pair& pair, int end, const Rgb& from, const Rgb& to) {
+    const auto write = [&](Pair& pair, int end, const Rgb& colour) {
         if (end <= pair.at) return false;  // Near the middle the steps are finer than the tables.
-        uint32_t r = to.r, g = to.g, b = to.b;
-        if (changing) {
-            r = from.r + ((int(to.r) - from.r) * part >> 8);
-            g = from.g + ((int(to.g) - from.g) * part >> 8);
-            b = from.b + ((int(to.b) - from.b) * part >> 8);
-        }
+        uint32_t r = colour.r, g = colour.g, b = colour.b;
         if ((r | g | b) == 0 || gain == 0) {
             pair.fill(end, 0, 0);
             return false;
@@ -154,18 +222,19 @@ void Iris::update(int half)
     for (int s = inner ? 0 : CoreSteps; s < (outer ? Steps : CoreSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
-            gain = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            light = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
         }
-        if (changing) part = int(256.0f * arrived(s));
+        gain = s < RimStep ? light : light * _rim[s - RimStep] >> 8;
         // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
         const int square = (s + 1) * (s + 1);
         const auto end   = [square](int shift, int count) {
             const int middle = 8 << shift;  // Of a place, in the same unit.
             return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
         };
-        write(near, end(NearShift, NearCount), _from.base[s], _to.base[s]);
-        write(far, end(FarShift, FarCount), _from.base[s], _to.base[s]);
-        if (s < CoreSteps && write(core, end(CoreShift, CoreCount), _from.core[s], _to.core[s])) {
+        const Rgb colour = base(s);
+        write(near, end(NearShift, NearCount), colour);
+        write(far, end(FarShift, FarCount), colour);
+        if (s < CoreSteps && write(core, end(CoreShift, CoreCount), this->core(s))) {
             reach = std::min(s / StepsEach + 2, NearRadius);
         }
     }
