@@ -95,7 +95,8 @@ void EyeScreen::update(float seconds)
     const float most     = seconds / StrainTime;
     _strain += std::clamp(strain - _strain, -most, most);
     const float glow = 1.0f + Glow * _strain;
-    _iris->set(spread, _light * glow * (1.0f - Dimmed * _label.presence()), _breath);
+    // In the fast part, as it was in the last frame, the iris may make half of its tables new.
+    _iris->set(spread, _light * glow * (1.0f - Dimmed * _label.presence()), _breath, _fast);
     _raster.begin(*_figure, 1.0f - PullIn * _strain, _figure->moved() * change.shutter);
     _fast = !_figure->resting() && std::fabs(_figure->speed()) * seconds * change.shutter >= EyeRaster::TurnArc;
 }
@@ -105,7 +106,7 @@ void EyeScreen::prepare(int half)
     PartClock clock;
     _iris->update(half);
     clock.to(_times[half].iris);
-    _raster.build(half, *_figure);
+    _raster.build(half, *_figure, *_iris);
 }
 
 void EyeScreen::finish()

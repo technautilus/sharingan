@@ -31,12 +31,18 @@ constexpr float SharpArc = 0.010f;  // A shorter blur cannot be seen: 2 pixels a
 // above that its distance in half rings.
 constexpr int PlaceBits   = 8;
 constexpr int PlaceTurn   = 1024;
-constexpr int PlaceShift  = 2;
+constexpr int FineTurn    = 65536;  // The table is looked up this fine, so that a slow turn is smooth too.
+constexpr int FineShift   = 6;      // From the angle of a place to that.
+constexpr int FineBits    = 8;      // Steps from one angle of the table to the next.
 constexpr uint32_t Black  = 253;  // A blurred cover from here on is all black.
+// A blur that differs by less than one part in this many from that in the table is left as it is.
+constexpr uint32_t BlurNear = 16;
 
 static_assert(PointUnit * Sub == 1.0f);
 static_assert((2 * Sub) >> PlaceBit == Places);
 static_assert(EyeFigure::FullTurn == 256 * Sub);
+static_assert(PlaceTurn << FineShift == FineTurn && FineTurn >> FineBits == 256);
+static_assert(ScreenSize % 2 == 0);
 
 // The three colours of a pixel in the byte order of the panel, with room above each to multiply by up to 32.
 constexpr uint32_t Apart = 0x03E0FC1F;
@@ -176,29 +182,57 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
 {
     const float length = std::fabs(arc);
     const bool resting = figure.resting() && scale == 1.0f;
+    const bool tabled  = _turning;  // The table of the last frame is still there.
     _turning           = length >= TurnArc && !resting;
     _fresh             = _turning || !resting || !_kept;
     _kept              = !_turning && resting;
     if (!_fresh) return;
 
     _count = figure.count();
-    _scale = scale;
-    _back  = resting ? 0.0f : arc;
     if (_turning) {
-        _arc    = uint32_t(std::min(length, Pi) * (65536.0f / (2.0f * Pi)));
-        _window = arc > 0.0f ? 0 : 65536 - _arc;
-        _share  = (1u << 24) / _arc;
+        Blur blur;
+        blur.arc    = uint32_t(std::min(length, Pi) * (FineTurn / (2.0f * Pi)));
+        blur.window = arc > 0.0f ? 0 : FineTurn - blur.arc;
+        blur.share  = (1u << 24) / blur.arc;
+        const float turned   = std::remainder(figure.turned(), 2.0f * Pi);
+        const uint32_t angle = uint32_t(int32_t(std::lround(turned * (FineTurn / (2.0f * Pi)))));
+        const bool forward   = arc > 0.0f;
+        if (tabled && figure.version() == _version && scale == _scale && forward == _forward) {
+            // Only the whole eye has turned. Each half makes new the class whose blur is furthest from the right one.
+            _due.fill(false);
+            const auto far = [&](int c) {
+                const uint32_t has = _blurs[c].arc;
+                return has > blur.arc ? has - blur.arc : blur.arc - has;
+            };
+            for (int half = 0; half < Halves; ++half) {
+                const int c = far(half) >= far(half + Halves) ? half : half + Halves;
+                _due[c]     = far(c) * BlurNear > _blurs[c].arc;
+            }
+        } else {
+            _due.fill(true);
+            _version = figure.version();
+            _forward = forward;
+        }
+        for (int c = 0; c < Classes; ++c) {
+            if (_due[c]) _blurs[c] = blur;
+        }
+        _scale  = scale;
+        _zero   = (angle + 2) >> 2;  // Rounded as the figure does it.
+        _offset = angle & (FineTurn - 1);
         return;
     }
+    _scale = scale;
+    _back  = resting ? 0.0f : arc;
     _copies = length < SharpArc || resting ? 1 : MaxCopies;
     for (int curve = 0; curve < _copies * _count; ++curve) _hole[curve] = figure.hole(curve % _count);
 }
 
-void EyeRaster::build(int half, const EyeFigure& figure)
+void EyeRaster::build(int half, const EyeFigure& figure, const Iris& iris)
 {
     if (!_fresh) return;
     if (_turning) {
         turn(half, figure);
+        shade(half, iris);
         return;
     }
     // Each copy stands for one part of the way of the blur.
@@ -215,7 +249,8 @@ void EyeRaster::end()
 {
     if (!_fresh) return;
     if (_turning) {
-        _busy = {std::min(_found[0].from, _found[1].from), std::max(_found[0].to, _found[1].to)};
+        _busy = {Rings, -1};
+        for (const Range& found : _found) _busy = {std::min(_busy.from, found.from), std::max(_busy.to, found.to)};
         // An outline has no angle in the very middle of the screen. The cover there is that of the ring around it.
         constexpr int Around = 2;
         const auto* around   = reinterpret_cast<const uint8_t*>(_work->rings[Around].data());
@@ -272,22 +307,29 @@ bool EyeRaster::sort(int curves)
     return true;
 }
 
-// Writes the outlines into every second ring of the table, as changes from one angle to the next, and blurs them.
+// Writes the outlines into the rings of this half that are due, as changes from one angle to the next, and blurs
+// them. The table leaves out the angle of the whole eye.
 void EyeRaster::turn(int half, const EyeFigure& figure)
 {
     constexpr int Turn = Angles * Sub;
+    std::array<bool, Classes> mine{};
+    for (int c = half; c < Classes; c += Halves) mine[c] = _due[c];
+    if (!mine[half] && !mine[half + Halves]) return;
+
     PartClock clock;
     auto& rings = _work->rings;
     for (int ring = half; ring < Rings; ring += Halves) {
+        if (!mine[ring % Classes]) continue;
         rings[ring].fill(0);
         _edged[ring] = 0;
     }
+    const int zero = int(_zero);
 
     const auto edge = [&](int a0, int r0, int a1, int r1, bool hole) {
         // The angle takes the place of x: an edge that goes out covers what follows it.
         // By angle and distance the picture is mirrored, and with it the direction of the outlines.
         each_row(a0, r0, a1, r1, Rings - 1, !hole, [&](int row, int from, int to, int height) {
-            if ((row & 1) != half) return;
+            if (!mine[row % Classes]) return;
             _edged[row] = 1;
             add<Angles>(rings[row].data(), from, to, height, [](int, int) {});
         });
@@ -302,6 +344,7 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
     for (int i = 0; i < _count; ++i) {
         const bool hole = figure.hole(i);
         const int count = figure.polar(i, _scale, points.data());
+        for (int k = 0; k < count; ++k) points[k].angle = int16_t((points[k].angle - zero) & (Turn - 1));
         // A ring has the middle of its two pixels at an even distance. In the middle of the screen there is no
         // angle: take that of a neighbour.
         const auto ring_of = [&](int k) { return (points[k].distance + Sub) >> 1; };
@@ -318,7 +361,9 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
             if (way > Turn / 2) way -= Turn;
             if (way < -Turn / 2) way += Turn;
             const int b = a + way;
-            if (b >= 0 && b <= Turn) {
+            // A point just at the end of the table is the first one of the table for the edge after it. So this edge
+            // has crossed: without that, all rings inside of it would be black for one picture.
+            if (b >= 0 && b < Turn) {
                 edge(a, ra, b, rb, hole);
                 continue;
             }
@@ -327,7 +372,10 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
             edge(a, ra, seam, cross, hole);
             edge(Turn - seam, cross, b < 0 ? b + Turn : b - Turn, rb, hole);
             // Sorted by the ring, for what follows.
-            if (crossed == MaxCrossings) continue;
+            if (crossed == MaxCrossings) {
+                b < 0 ? edge(0, cross, 0, 0, hole) : edge(0, 0, 0, cross, hole);
+                continue;
+            }
             int at = crossed++;
             for (; at > 0 && crossings[at - 1].ring > cross; --at) crossings[at] = crossings[at - 1];
             crossings[at] = {cross, b < 0 ? -1 : 1};
@@ -346,14 +394,40 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
     }
     clock.to(_times[half].table);
 
-    Range found{Rings, -1};
-    for (int ring = half; ring < Rings; ring += Halves) {
-        if (!_edged[ring] || !blur(ring)) continue;
-        found.from = std::min(found.from, ring);
-        found.to   = ring;
+    for (int c = half; c < Classes; c += Halves) {
+        if (!mine[c]) continue;
+        Range found{Rings, -1};
+        for (int ring = c; ring < Rings; ring += Classes) {
+            if (!_edged[ring] || !blur(ring)) continue;
+            found.from = std::min(found.from, ring);
+            found.to   = ring;
+        }
+        _found[c] = found;
     }
-    _found[half] = found;
     clock.to(_times[half].blur);
+}
+
+// Writes one of the two shades of every step, from the colours that this half of the iris has just made.
+void EyeRaster::shade(int half, const Iris& iris)
+{
+    constexpr int Near = Iris::NearRadius * Iris::NearRadius;
+    // A step is two parts of 32. One shade is rounded down more often and the other one up.
+    constexpr uint32_t Quarter = 8 | 8 << 10 | 8 << 21;
+    PartClock clock;
+    const uint16_t* const base = iris.base(half, 1);
+    const uint32_t rounding    = half == 0 ? Quarter : 3 * Quarter;
+    for (int distance = 0; distance < Distances; ++distance) {
+        const int square   = distance * distance;
+        const int index    = square < Near ? square >> Iris::NearShift : (square >> Iris::FarShift) + Iris::FarOffset;
+        const uint32_t two = 2 * spread(base[index]);
+        uint16_t* shades   = (*_shades)[distance].data() + half;
+        uint32_t sum       = rounding;
+        for (int step = 0; step <= ShadeSteps; ++step) {
+            shades[step * Halves] = gather(sum);
+            sum += two;
+        }
+    }
+    clock.to(_times[half].dim);
 }
 
 // Turns the changes of one ring into its cover, blurred over the arc. False if nothing is covered.
@@ -380,9 +454,10 @@ bool EyeRaster::blur(int ring)
     std::memcpy(&cells[2 * Angles], &cells[0], cells.size() - 2 * Angles);
 
     // The arc begins and ends inside a cell: 256 steps in each.
-    const uint32_t first = _window >> 8, first_part = _window & 255;
-    const uint32_t last = (_window + _arc) >> 8, last_part = (_window + _arc) & 255;
-    const uint32_t share = _share;
+    const Blur& arc      = _blurs[ring % Classes];
+    const uint32_t first = arc.window >> 8, first_part = arc.window & 255;
+    const uint32_t last = (arc.window + arc.arc) >> 8, last_part = (arc.window + arc.arc) & 255;
+    const uint32_t share = arc.share;
     uint32_t whole       = 0;
     for (uint32_t cell = first; cell < last; ++cell) whole += cells[cell];
     const uint8_t* leaves = &cells[first];
@@ -550,19 +625,17 @@ void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, con
 {
     PartClock clock;
     static constexpr int Stride = sizeof(Ring);
-    const auto* table    = reinterpret_cast<const uint8_t*>(_work->rings.data());
+    const auto* table           = reinterpret_cast<const uint8_t*>(_work->rings.data());
+    const uint16_t* shades      = _shades->data()->data();
     if (_busy.from > _busy.to) return;
     // The blocks of every ring with something in it lie between two circles.
     const float inside    = _busy.from - 0.75f;
     const float outside   = _busy.to + 0.75f;
     const int core_radius = iris.coreRadius();
-    // First the cover of all blocks of this half of the strip, then the pixels under them.
-    std::array<std::array<uint8_t, Blocks>, HalfRows / 2> all_covers;
-    std::array<Range, HalfRows / 2> ranges;
+    const int offset      = int(_offset);
 
+    // Two rows of pixels at a time: one row of blocks.
     for (int pair = 0; pair < rows; pair += 2) {
-        auto& covers     = all_covers[pair / 2];
-        ranges[pair / 2] = {1, 0};
         const int y      = top + pair;
         const int down   = y / 2 - Centre;  // Blocks below the middle.
         const int height = std::abs(down);
@@ -574,23 +647,67 @@ void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, con
         const int to       = std::min(int(quick_root(outside * outside - square)) + 2, across);
         if (from > to) continue;
 
-        // The cover of each block of the row, from the table: once for the right half and once for the left.
+        uint16_t* const line = pixels + pair * width - left;  // By the column on the screen.
+        // Near the middle the shapes are not black: there each pixel is mixed with the colour below the shape.
+        const int reach = core_radius * core_radius;
+        const int inner = std::max(width_within(y, reach), width_within(y + 1, reach));
+        const int red_from = inner > 0 ? (Middle - inner) / 2 : Blocks;
+        const int red_to   = inner > 0 ? (Middle + inner + 1) / 2 : 0;
+        const auto red     = [&](int block, uint32_t cover) {
+            for (int row = 0; row < 2; ++row) {
+                const int dy          = y + row - Middle;
+                const uint16_t* core0 = iris.core(y + row, 0);
+                const uint16_t* core1 = iris.core(y + row, 1);
+                for (int at = 2 * block; at < 2 * block + 2; ++at) {
+                    const int side       = at < Middle ? Middle - 1 - at : at - Middle;
+                    const int index      = (side * side + side + dy * dy + dy) >> Iris::CoreShift;
+                    const uint16_t under = index < Iris::CoreCount ? (side & 1 ? core1 : core0)[index] : 0;
+                    const uint32_t step  = row ? (at & 1 ? 3 : 7) : (at & 1 ? 5 : 1);
+                    const uint32_t part  = cover >= Black ? 0 : (256 - cover + step) >> 3;
+                    uint16_t& pixel      = line[row * width + at];
+                    pixel                = blend(pixel, under, part);
+                }
+            }
+        };
+        // The four pixels of a block under a cover. The steps of the cover are hidden like those of the colours:
+        // each pixel rounds in its own way, and takes one of the two shades, like the fields of a chessboard.
+        const auto put = [&](int block, uint32_t cover, const uint16_t* shade) {
+            if (cover == 0) return;
+            if (block >= red_from && block < red_to) {
+                red(block, cover);
+                return;
+            }
+            uint16_t* const upper = line + 2 * block;
+            uint16_t* const lower = upper + width;
+            if (cover >= Black) {
+                upper[0] = upper[1] = lower[0] = lower[1] = 0;
+                return;
+            }
+            const uint32_t light = 256 - cover;
+            upper[0]             = shade[((light + 2) >> 4) * 2];
+            upper[1]             = shade[((light + 10) >> 4) * 2 + 1];
+            lower[0]             = shade[((light + 14) >> 4) * 2 + 1];
+            lower[1]             = shade[((light + 6) >> 4) * 2];
+        };
+        // The cover of a block comes from the table, for the right half of the row and for the left one.
         const auto look = [&](uint32_t place, bool swapped, int x) {
             const uint8_t* ring = table + (place >> (PlaceBits + 1)) * Stride;
             const bool between  = place >> PlaceBits & 1;
             int angle           = place & ((1 << PlaceBits) - 1);
             if (swapped) angle = PlaceTurn / 4 - angle;
             if (down < 0) angle = -angle;
+            angle <<= FineShift;
             const auto at = [ring, between](uint32_t turned) {
                 const auto in = [turned](const uint8_t* cell) {
-                    cell += turned >> PlaceShift;
+                    cell += turned >> FineBits;
                     const int low = cell[0];
-                    return low + ((cell[1] - low) * int(turned & ((1 << PlaceShift) - 1)) >> PlaceShift);
+                    return low + ((cell[1] - low) * int(turned & ((1 << FineBits) - 1)) >> FineBits);
                 };
-                return uint8_t(between ? (in(ring) + in(ring + Stride) + 1) >> 1 : in(ring));
+                return uint32_t(between ? (in(ring) + in(ring + Stride) + 1) >> 1 : in(ring));
             };
-            covers[Centre + x] = at(uint32_t(angle) & (PlaceTurn - 1));
-            covers[Centre - x] = at(uint32_t(PlaceTurn / 2 - angle) & (PlaceTurn - 1));
+            const uint16_t* shade = shades + (place >> PlaceBits) * ShadeRow;
+            put(Centre + x, at(uint32_t(angle - offset) & (FineTurn - 1)), shade);
+            if (x > 0) put(Centre - x, at(uint32_t(FineTurn / 2 - angle - offset) & (FineTurn - 1)), shade);
         };
         // Left of the diagonal the block is the mirror image of one in another row of the table of places.
         const uint16_t* places = _places->data();
@@ -602,67 +719,8 @@ void EyeRaster::drawTurned(int top, int rows, int half, int left, int width, con
         for (const uint16_t* place = places + places_row(height, Centre) + x - height; x <= to; ++x) {
             look(*place++, false, x);
         }
-        ranges[pair / 2] = {from, to};
     }
     clock.to(_times[half].lookup);
-
-    for (int pair = 0; pair < rows; pair += 2) {
-        const auto& covers = all_covers[pair / 2];
-        const int from = ranges[pair / 2].from, to = ranges[pair / 2].to;
-        if (from > to) continue;
-        for (int row = pair; row < std::min(pair + 2, rows); ++row) {
-            uint16_t* const line = pixels + row * width - left;
-            // The steps of the cover are hidden like those of the colours.
-            const uint32_t even = row & 1 ? 7 : 1, odd = row & 1 ? 3 : 5;
-            const auto black = [&](int block, int end) {
-                for (; block < end; ++block) {
-                    const uint32_t cover = covers[block];
-                    if (cover == 0) continue;
-                    uint16_t* const two = line + 2 * block;
-                    if (cover >= Black) {
-                        two[0] = two[1] = 0;
-                        continue;
-                    }
-                    two[0] = dim(two[0], (256 - cover + even) >> 3);
-                    two[1] = dim(two[1], (256 - cover + odd) >> 3);
-                }
-            };
-            // Near the middle the shapes are not black.
-            const int dy          = top + row - Middle;
-            const int inner       = width_within(top + row, core_radius * core_radius);
-            const uint16_t* core0 = iris.core(top + row, 0);
-            const uint16_t* core1 = iris.core(top + row, 1);
-            const auto red = [&](int block, int end) {
-                for (int at = 2 * block; at < 2 * end; ++at) {
-                    const uint32_t cover = covers[at / 2];
-                    if (cover == 0) continue;
-                    const int side       = at < Middle ? Middle - 1 - at : at - Middle;
-                    const int index      = (side * side + side + dy * dy + dy) >> Iris::CoreShift;
-                    const uint16_t under = index < Iris::CoreCount ? (side & 1 ? core1 : core0)[index] : 0;
-                    const uint32_t part  = cover >= Black ? 0 : (256 - cover + (at & 1 ? odd : even)) >> 3;
-                    line[at]             = blend(line[at], under, part);
-                }
-            };
-            const auto both = [&](int block, int end) {
-                if (inner == 0) {
-                    black(block, end);
-                    return;
-                }
-                const int red_from = std::clamp((Middle - inner) / 2, block, end);
-                const int red_to   = std::clamp((Middle + inner + 1) / 2, block, end);
-                black(block, red_from);
-                red(red_from, red_to);
-                black(red_to, end);
-            };
-            if (from == 0) {
-                both(Centre - to, Centre + to + 1);
-            } else {
-                both(Centre - to, Centre - from + 1);
-                both(Centre + from, Centre + to + 1);
-            }
-        }
-    }
-    clock.to(_times[half].dim);
 }
 
 }  // namespace eyes

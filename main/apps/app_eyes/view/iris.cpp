@@ -94,11 +94,12 @@ void Iris::show(const EyeDesign& design)
     }
 }
 
-void Iris::set(float progress, float light, float phase)
+void Iris::set(float progress, float light, float phase, bool hurry)
 {
     _progress = progress;
     _light    = light;
     _phase    = phase;
+    _hurry    = hurry;
 }
 
 // One half writes the two tables of the even rows, the other half those of the odd rows.
@@ -124,9 +125,14 @@ void Iris::update(int half)
     Pair far{near.even + FarOffset, near.odd + FarOffset, (NearRadius * NearRadius) >> FarShift};
     Pair core{_core[first].data(), _core[first + 1].data(), 0};
 
-    uint32_t gain = 0;
-    int part      = 256;
-    int reach     = 0;
+    // The inner part is all that the finer tables near the middle hold, and the outer part is the rest.
+    const bool inner = !_hurry || _inner[half];
+    const bool outer = !_hurry || !_inner[half];
+    _inner[half]     = !_inner[half];
+    if (!inner) near.at = NearCount, core.at = CoreCount;
+    uint32_t gain    = 0;
+    int part         = 256;
+    int reach        = inner ? 0 : _core_reach[half];
     const auto write = [&](Pair& pair, int end, const Rgb& from, const Rgb& to) {
         if (end <= pair.at) return false;  // Near the middle the steps are finer than the tables.
         uint32_t r = to.r, g = to.g, b = to.b;
@@ -144,7 +150,8 @@ void Iris::update(int half)
         pair.fill(end, pack(r, g, b, low), pack(r, g, b, high));
         return true;
     };
-    for (int s = 0; s < Steps; ++s) {
+    static_assert(CoreSteps % LightEach == 0);
+    for (int s = inner ? 0 : CoreSteps; s < (outer ? Steps : CoreSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             gain = uint32_t(256.0f * _light * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
@@ -162,7 +169,7 @@ void Iris::update(int half)
             reach = std::min(s / StepsEach + 2, NearRadius);
         }
     }
-    far.fill(FarCount, 0, 0);
+    if (outer) far.fill(FarCount, 0, 0);
     _core_reach[half] = reach;
 }
 

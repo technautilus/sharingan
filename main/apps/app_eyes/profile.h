@@ -22,9 +22,41 @@ public:
     // The panel: microseconds for a refresh and for a line, and when it read line 0 before the last signal.
     float period = 16821.65f, line = 34.9f;
 
-    int step(uint32_t now)  // Presses the keys: every 1.5 s, at the end quickly.
+    // A finger that turns the eye as fast as it goes and lets it run out: before the keys and after them.
+    bool finger(uint32_t now, int& x, int& y)
     {
         if (_first == 0) _first = _last = now;
+        if (_flick == 0 && now - _first > 1500) _flick = 1, _flick_time = now;
+        if (_flick == 2 && _presses >= 46 && now - _last > 1500) {
+            report();  // This takes long: the finger comes in the next frame.
+            _flick      = 3;
+            _flick_time = 0;
+            return false;
+        }
+        if (_flick == 3 && _flick_time == 0) _flick_time = now;
+        if (!flicking()) return false;
+        const uint32_t since = now - _flick_time;
+        if (since > 7600) {
+            run();
+            ++_flick;
+            _last = now;
+            return false;
+        }
+        // The second time with the name, which a tap turns on.
+        const uint32_t start = _flick == 3 ? 600 : 0;
+        if (since < start) {
+            x = y = 233;
+            return since < 60;
+        }
+        const float angle = (since - start) * 0.028f;
+        x                 = 233 + int(200.0f * std::cos(angle));
+        y                 = 233 + int(200.0f * std::sin(angle));
+        return since - start < 130;
+    }
+
+    int step(uint32_t now)  // Presses the keys: every 1.5 s, at the end quickly.
+    {
+        if (_flick != 2) return 0;
         const bool quick = _presses >= 30;
         if (now - _last < (quick ? 130u : 1500u) || _presses >= 46) return 0;
         _last = now;
@@ -34,8 +66,7 @@ public:
     }
     bool done(uint32_t now)
     {
-        if (_presses < 46 || now - _last < 1500 || _ended) return false;
-        report();
+        if (_flick != 4 || _ended) return false;
         total();
         return _ended = true;
     }
@@ -95,7 +126,11 @@ public:
         _frame.copies      = shown.copies;
         _frame.shown       = shown;
         _before            = now;
-        if (_count < int(_frames.size())) _frames[_count++] = _frame;
+        if (flicking()) {
+            add(_frame);
+        } else if (_count < int(_frames.size())) {
+            _frames[_count++] = _frame;
+        }
     }
 
 private:
@@ -114,9 +149,65 @@ private:
     bool _ended = false;
     Frame _frame;
 
+    // A free run, by its speed.
+    struct Band {
+        int frames = 0, late = 0, torn = 0, slow = 0;
+        uint32_t work = 0, most = 0;
+    };
+    int _flick           = 0;  // 1 and 3 while the eye runs.
+    uint32_t _flick_time = 0;
+    std::array<Band, 8> _bands{};
+    std::array<Frame, 24> _odd{};  // The first unusual pictures.
+    int _odds = 0;
+
+    bool flicking() const
+    {
+        return _flick == 1 || _flick == 3;
+    }
+    void add(const Frame& frame)
+    {
+        const int at        = int(std::fabs(frame.speed) / 4.0f);
+        Band& band          = _bands[at < 7 ? at : 7];
+        const uint32_t work = frame.prepare + frame.draw;
+        const bool late     = frame.gap > period * (frame.shown.rhythm + 0.3f);
+        ++band.frames;
+        band.late += late;
+        band.torn += frame.torn;
+        band.slow += frame.shown.rhythm > 1;
+        band.work += work;
+        if (work > band.most) band.most = work;
+        if ((late || frame.torn) && _odds < int(_odd.size())) _odd[_odds++] = frame;
+    }
+    void run()
+    {
+        for (int i = 0; i < int(_bands.size()); ++i) {
+            const Band& b = _bands[i];
+            if (b.frames == 0) continue;
+            std::printf("RUN %d speed %d.. frames=%d late=%d torn=%d slow=%d work avg=%.1f max=%.1f ms\n", _flick, i * 4,
+                        b.frames, b.late, b.torn, b.slow, b.work / 1000.0 / b.frames, b.most / 1000.0);
+        }
+        for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
+        _bands  = {};
+        _odds   = 0;
+        _before = 0;
+    }
+
     int _all = 0, _all_torn = 0, _all_late = 0;
     uint64_t _sum_work = 0, _sum_gap = 0;
     uint32_t _max_work = 0, _max_gap = 0;
+
+    static void print(const char* what, int i, const Frame& f)
+    {
+        const Shown& s = f.shown;
+        std::printf("%s %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
+                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu line=%lu slot=%lu",
+                    what, i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
+                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, f.line, s.slot);
+        const PartTimes& p = s.parts;
+        std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
+                    "edges=%lu lay=%lu\n",
+                    p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay);
+    }
 
     void report()
     {
@@ -132,19 +223,7 @@ private:
         }
         std::printf("EYE %d frames=%d torn=%d late=%d\n", _presses, _count, torn, late);
         if (_presses == 4 || _presses == 7 || _presses == 13 || _presses == 19 || _presses == 27 || _presses == 46) {
-            for (int i = 0; i < _count; ++i) {
-                const Frame& f = _frames[i];
-                const Shown& s = f.shown;
-                std::printf("F %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-                            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu line=%lu slot=%lu",
-                            i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
-                            f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, f.line, s.slot);
-                const PartTimes& p = s.parts;
-                std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
-                            "edges=%lu lay=%lu\n",
-                            p.figure, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges,
-                            p.lay);
-            }
+            for (int i = 0; i < _count; ++i) print("F", i, _frames[i]);
         }
         _all += _count - 1, _all_torn += torn, _all_late += late;
         _count  = 0;

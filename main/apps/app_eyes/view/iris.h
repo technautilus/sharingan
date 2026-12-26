@@ -36,8 +36,9 @@ public:
     // The new colours spread from the middle.
     void show(const EyeDesign& design);
     // Once for a frame: light is 0..1; the phase of the slow wave of light is 0..1 too. Then update() for both halves,
-    // which may run at the same time.
-    void set(float progress, float light, float phase);
+    // which may run at the same time. In a hurry each half makes only its inner or its outer part new, in turns: for
+    // frames of a fast spin, where nobody sees that a part of the colours is one frame old.
+    void set(float progress, float light, float phase, bool hurry = false);
     void update(int half);
 
     // For the pixels of one row, first the even ones and then the odd ones. In the byte order of the panel.
@@ -72,6 +73,8 @@ private:
     float _progress = 1.0f;
     float _light    = 0.0f;
     float _phase    = 0.0f;
+    bool _hurry     = false;
+    std::array<bool, Halves> _inner{true, false};  // The part that each half makes new next, in a hurry.
     std::array<int, Halves> _core_reach{};
 
     static float distance(int step)

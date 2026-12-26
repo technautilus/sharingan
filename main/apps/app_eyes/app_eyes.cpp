@@ -116,7 +116,13 @@ void AppEyes::onRunning()
     _screen->step(profile.step(now));
     profile.done(now);
 #endif
+#ifdef STOPWATCH_EYES_PROFILE
+    int x = 0, y = 0;
+    const bool finger = profile.finger(now, x, y);
+    _screen->touch(finger, x, y, now);
+#else
     _screen->touch(touch.num > 0, touch.x, touch.y, now);
+#endif
     if (was_off) _screen->ignoreTouch();
     _eye = _screen->current();
 

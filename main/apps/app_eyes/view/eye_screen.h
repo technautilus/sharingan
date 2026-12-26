@@ -52,10 +52,10 @@ public:
     {
         return _index;
     }
-    // The next frame belongs to the fast part of a change, which is blurred by the table.
+    // The next frame belongs to the fast part of a change, which is the most work. An eye that only turns is less.
     bool fastPart() const
     {
-        return _fast;
+        return _fast && _figure->changing();
     }
     bool inFastMemory() const
     {

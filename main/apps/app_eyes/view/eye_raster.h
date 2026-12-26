@@ -21,6 +21,7 @@ namespace eyes {
  * - Slow or at rest, each row adds up how much of every pixel at an edge the outlines cover, exactly.
  * - In a fast spin, everything moves along circles. The outlines go into a table by distance and angle, which is then
  *   blurred along the angle. A long blur costs as little as a short one, and a pixel only looks up its place.
+ *   While only the whole eye turns, the table stays, and the pixels look it up at another angle.
  *
  * The blur covers the way from where the eye was a frame ago to where it is now, in both methods.
  */
@@ -36,8 +37,8 @@ public:
 
     // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred.
     void begin(const EyeFigure& figure, float scale, float arc);
-    // Then this for both halves, which may run at the same time,
-    void build(int half, const EyeFigure& figure);
+    // Then this for both halves, which may run at the same time. Each needs its half of the iris of this frame.
+    void build(int half, const EyeFigure& figure, const Iris& iris);
     // and this.
     void end();
 
@@ -62,7 +63,7 @@ public:
     }
     bool inFastMemory() const
     {
-        return in_fast_memory(_work.get()) && in_fast_memory(_places.get());
+        return in_fast_memory(_work.get()) && in_fast_memory(_places.get()) && in_fast_memory(_shades.get());
     }
 
 private:
@@ -78,6 +79,14 @@ private:
     static constexpr int Centre = Blocks / 2;      // The block in the middle of the screen.
     static constexpr int Rings  = Centre + 1;      // Two pixels wide. Nothing can be seen in the last one.
     static constexpr int Angles = 256;
+    // A turn that goes on does not make the whole table new in one frame: each half of the work has two classes of
+    // rings, and makes at most one of them new.
+    static constexpr int Classes = 2 * Halves;
+    // The colours under a blurred shape: for every distance in pixels, in 17 steps from black to the colour of the
+    // iris, and each step twice, for a pattern that hides the steps of the panel's colours.
+    static constexpr int ShadeSteps = 16;
+    static constexpr int ShadeRow   = (ShadeSteps + 1) * Halves;
+    static constexpr int Distances  = 2 * Rings - 1;
 
     struct Outlines {
         std::array<EyeFigure::Point, MaxCurves * PointsEach> points;
@@ -94,17 +103,26 @@ private:
     };
     // Distance and angle of every block in an eighth of the screen; the rest are mirror images.
     using Places = std::array<uint16_t, (Centre + 1) * (Centre + 2) / 2>;
+    using Shades = std::array<std::array<uint16_t, ShadeRow>, Distances>;
     struct Range {
         int from, to;
+    };
+    struct Blur {
+        uint32_t arc    = 0;  // The angle of the blur without its direction, 65536 for a full turn.
+        uint32_t window = 0;  // Where the blur of an angle begins, in the same unit.
+        uint32_t share  = 0;  // Turns the sum over the arc into a mean.
     };
 
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
+    const Fast<Shades> _shades = make_fast<Shades>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
     std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};
-    std::array<Range, Halves> _found{};  // Rings with something in them, as each half found them.
+    std::array<Range, Classes> _found{};  // Rings with something in them, in each class.
+    std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
+    std::array<bool, Classes> _due{};     // The classes that are made new in this frame.
     std::array<uint8_t, Rings> _edged{};  // Rings that an edge has been written to.
     std::array<PartTimes, Halves> _times{};
     Range _busy{};
@@ -115,11 +133,13 @@ private:
     bool _kept        = false;  // Those of the resting figure are ready.
     float _scale      = 1.0f;
     float _back       = 0.0f;  // The angle of the blur, in radians.
-    uint32_t _arc     = 0;     // The same without its direction, 65536 for a full turn.
-    uint32_t _window  = 0;     // Where the blur of an angle begins, in the same unit.
-    uint32_t _share   = 0;     // Turns the sum over the arc into a mean.
+    bool _forward     = true;  // The direction of the blur in the table.
+    uint32_t _version = 0;     // Of the figure that is in the table.
+    uint32_t _zero    = 0;     // The angle of the whole eye now, in the unit of the outlines: the table leaves it out.
+    uint32_t _offset  = 0;     // The same with 65536 for a full turn: the pixels look the table up that much back.
 
     void turn(int half, const EyeFigure& figure);
+    void shade(int half, const Iris& iris);
     bool blur(int ring);
     bool sort(int curves);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
