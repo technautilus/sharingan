@@ -172,7 +172,8 @@ public:
         if (_check != 0 && _now >= _check) {
             _check = 0;
             ++_checks;
-            if (eye != ((_expected % 27) + 27) % 27) wrong("eye", float(eye));
+            const int eyes = int(designs().size());
+            if (eye != ((_expected % eyes) + eyes) % eyes) wrong("eye", float(eye));
         }
         if (at >= Lasts[Run]) {
             _ended = true;
@@ -231,6 +232,8 @@ private:
     static constexpr uint32_t Seed        = 20261226 + Run;
     static constexpr uint32_t ReportMs    = 9;
     static constexpr int MostLate         = 400;
+    // How long each of them lasts, in milliseconds. 1 and 2 go through all eyes, and these times are made for the
+    // 27 that the watch has: with more of them, such a script ends where it is when its time is up.
     static constexpr uint32_t Lasts[]     = {0, 285000, 285000, 290000, 285000, 290000, 275000};
 
     struct Finger {
@@ -359,16 +362,17 @@ private:
             int presses, direction;
             uint32_t each;
         };
-        static constexpr Phase Phases[] = {{27, 1, 1150}, {27, -1, 1150}, {54, 1, 130}, {54, -1, 130}, {40, 0, 260},
-                                           {27, 1, 420},  {27, -1, 420}};
-        constexpr int Count = std::size(Phases);
-        if (at < 1500 || at < _next || _phase >= 2 * Count) return;
-        if (_step == 0 && _phase == Count && _taps == 0) {
+        const int round      = int(designs().size());  // Once through all eyes.
+        const Phase phases[] = {{round, 1, 1150}, {round, -1, 1150}, {2 * round, 1, 130}, {2 * round, -1, 130},
+                                {40, 0, 260},     {round, 1, 420},   {round, -1, 420}};
+        const int count      = int(std::size(phases));
+        if (at < 1500 || at < _next || _phase >= 2 * count) return;
+        if (_step == 0 && _phase == count && _taps == 0) {
             tap();
             _next = at + 700;
             return;
         }
-        const Phase& phase = Phases[_phase % Count];
+        const Phase& phase = phases[_phase % count];
         // To and fro: two on and one back.
         press(phase.direction != 0 ? phase.direction : _step % 3 == 2 ? -1 : 1);
         _next = at + phase.each;
@@ -382,7 +386,7 @@ private:
     // 2: a wheel under a finger, ten seconds for each eye.
     void turning(uint32_t at)
     {
-        if (at < 1500 || at < _next || _phase >= 27) return;
+        if (at < 1500 || at < _next || _phase >= int(designs().size())) return;
         const float way = _phase % 2 ? -1.0f : 1.0f, radius = between(90, 215), angle = between(0, 6.28f);
         const auto wheel = [&](float speed, uint32_t lasts) {
             touch({.lasts = lasts, .radius = radius, .angle = angle, .turn = speed * way});

@@ -980,7 +980,7 @@ void ball()
     assert(worst < 2e-4f);
 }
 
-// Where an eye looks: every point of the resting pattern is seen where the ball shows it, with all 27 eyes.
+// Where an eye looks: every point of the resting pattern is seen where the ball shows it, with every eye.
 void looks()
 {
     struct Case {

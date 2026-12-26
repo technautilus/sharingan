@@ -21,7 +21,7 @@ using namespace eyes;
 namespace {
 
 constexpr float Pi = std::numbers::pi_v<float>;
-constexpr int Eyes = 27;
+const int Eyes = int(designs().size());  // All that the table holds: a new eye is tested by being there.
 
 // The first eye of a level. The order inside a level can be any.
 int first_of(Level level)
@@ -845,7 +845,6 @@ void nights()
 
 int main()
 {
-    assert(int(designs().size()) == Eyes);
     nights();
     rooms();
     bounce();

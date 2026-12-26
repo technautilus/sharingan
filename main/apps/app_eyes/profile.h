@@ -128,7 +128,7 @@ public:
     {
         if (_first == 0) _first = _last = now;
         if (_flick == 0 && now - _first > 1500) _flick = 1, _flick_time = now;
-        if (_flick == 2 && _presses >= AllPresses && now - _last > 1500) {
+        if (_flick == 2 && _presses >= allPresses() && now - _last > 1500) {
             _flick      = 3;
             _flick_time = 0;
             return false;
@@ -156,18 +156,19 @@ public:
             return 1;
         }
         if (_flick != 2) return 0;
-        const bool quick = _presses >= 2 * Eyes;
+        const int eyes   = eyeCount();
+        const bool quick = _presses >= 2 * eyes;
         // Printing takes long: it has to be while the eye rests.
         if (!_reported && now - _last > 850u) {
             report();
             _reported = true;
             return 0;
         }
-        if (now - _last < (quick && _presses > 2 * Eyes ? 130u : 1250u) || _presses >= AllPresses) return 0;
+        if (now - _last < (quick && _presses > 2 * eyes ? 130u : 1250u) || _presses >= allPresses()) return 0;
         _last     = now;
         _reported = false;
         ++_presses;
-        return _presses > Eyes && _presses <= 2 * Eyes ? -1 : 1;
+        return _presses > eyes && _presses <= 2 * eyes ? -1 : 1;
     }
     // After the last run: the power. Scene by scene the keys go to an eye, it rests, and then it is asked for one
     // effect alone, or the watch seems to be shaken: a fight, and the glare after it. Before the picture is made.
@@ -238,8 +239,16 @@ public:
     }
 
 private:
-    static constexpr int Eyes       = 27;
-    static constexpr int AllPresses = 2 * Eyes + 16;
+    // As many as the table holds: nobody counts them by hand.
+    static int eyeCount()
+    {
+        return int(designs().size());
+    }
+    // Through all eyes and back, and sixteen quick presses after that.
+    static int allPresses()
+    {
+        return 2 * eyeCount() + 16;
+    }
     static constexpr uint32_t FlickTime = 1300;  // Milliseconds from one flick of the finger to the next.
 
     std::array<Frame, 64> _frames;
