@@ -1,69 +1,27 @@
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# MacOS desktop metadata files
-.DS_Store
-
-# Build files
+# Build
 build/
 cmake-build-*/
+.pio/
+
+# Fetched by fetch_repos.py and by the component manager of ESP-IDF
 /components/
 managed_components/
 
-# PlatformIO
-.pio/
-
-# VSCode
-.vscode/
-.cache/
-
-# Python virtual environment
-.venv/
-
-# Debug / Release files
-Debug/
-debug/
-Release/
-release/
-out/
-bin/
-obj/
-
-*.code-workspace
-
+# Made from sdkconfig.defaults
 sdkconfig
 sdkconfig.old
 sdkconfig.m5stack-stopwatch
 
-# Flash backups of the real board
+# Copies of the flash of a watch: they hold its Wi-Fi passwords
 backup/
+/*.bin
+
+# Python
+.venv/
+__pycache__/
+
+# Editors and macOS
+.cache/
+.vscode/
+*.code-workspace
+.DS_Store

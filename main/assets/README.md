@@ -11,4 +11,6 @@ python -m pip install Pillow==11.3.0 uharfbuzz==0.50.2
 python tools/asset_baker/bake_montserrat.py
 ```
 
+`UiCommissioner108.h` is made from [Commissioner](https://github.com/kosbarts/Commissioner), and `ArcClockFont.h` from [Maple Mono](https://github.com/subframe7536/maple-font). Both came with M5Stack's source and are under the same licence: [Commissioner](fonts/commissioner/OFL.txt), [Maple Mono](fonts/maple_mono/OFL.txt).
+
 The Chinese fonts of Sharingan are described in [fonts/noto](fonts/noto/README.md).
