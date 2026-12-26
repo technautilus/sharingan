@@ -144,7 +144,10 @@ public:
                                uint8_t(shown.rhythm), uint8_t(f.copies), changing, screen.life().casting(), f.torn};
         }
         _top = std::max(_top, std::fabs(f.speed));
-        if (!std::isfinite(f.speed) || std::fabs(f.speed) > feel::TopSpeed + 30.0f) wrong("speed", f.speed);
+        // The speed is that of the figure plus that of the hand, and each of the two has feel::TopSpeed as its
+        // limit: the figure where a key takes over what the hand has done, and the hand in the wheel. A key while
+        // the finger still turns adds them up. Beyond twice that limit something has run away.
+        if (!std::isfinite(f.speed) || std::fabs(f.speed) > 2.0f * feel::TopSpeed) wrong("speed", f.speed);
         if (_still != 0 && _now >= _still) {
             _still = 0;
             ++_stops;
