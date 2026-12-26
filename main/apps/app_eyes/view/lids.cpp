@@ -17,6 +17,7 @@ namespace {
 constexpr float IrisRadius = Radius * feel::Size;
 constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
 constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
+constexpr int Shade        = int(32.0f * feel::ShadowLight + 0.5f);  // Of 32 parts of the light, in the shadow.
 
 // An arc between the corners of the outline, ready to be asked for many columns.
 struct Curve {
@@ -96,16 +97,22 @@ void Lids::set(const Pose& pose, int from, int to)
     const Arc lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested)
                           .lower(feel::LowerFollow * pose.down)
                           .to(o.shut, low.closed);
-    const Curve upper_line(o, upper), lower_line(o, lower);
+    // The shadow ends at an arc of its own, between the same corners. It turns a little nearer to the outer corner
+    // than the lid, so that the shadow is about as deep on both sides of the iris.
+    Arc shadow = upper.lower(feel::ShadowDeep);
+    shadow.x += feel::ShadowOut * (o.outer_x - shadow.x);
+    const Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
     const int over = int(Over * up.closed * low.closed);
 
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
-    struct Two {
-        int upper, lower;
+    struct Three {
+        int upper, lower, shade;
     };
     const auto edges = [&](int x) {
-        const float u = (x - Radius) * (1.0f / IrisRadius);
-        return Two{upper_line.at(u) + over, lower_line.at(u) - over};
+        const float u   = (x - Radius) * (1.0f / IrisRadius);
+        const int upper = upper_line.at(u) + over;
+        // The shadow is never above the lid that throws it, not by a part of a pixel near a corner.
+        return Three{upper, lower_line.at(u) - over, std::max(shade_line.at(u) + over, upper)};
     };
     // How much of a pixel is lit changes across the edge, and so more slowly along a column where the edge is steep.
     const auto across = [](int rise) {
@@ -113,18 +120,19 @@ void Lids::set(const Pose& pose, int from, int to)
         return uint8_t(Sub * inverse_root(1.0f + slope * slope));
     };
     // First each column for itself: its edges, and the rows in which a pixel of it has light.
-    Two here = edges(_from);
+    Three here = edges(_from);
     for (int piece = _from; piece < _to; piece += Piece) {
-        const Two next = edges(piece + Piece);
+        const Three next = edges(piece + Piece);
         const uint8_t up = across(next.upper - here.upper), down = across(next.lower - here.lower);
         for (int x = piece; x < std::min(piece + Piece, _to); ++x) {
             const int part = 2 * (x - piece) + 1;  // The middle of the column, in eighths of the piece.
             const auto at  = [part](int from, int to) { return int16_t(from + (to - from) * part / (2 * Piece)); };
             Column& column = _columns[x];
-            column = {at(here.upper, next.upper), at(here.lower, next.lower), up, down, int16_t(ScreenSize), 0};
+            column = {at(here.upper, next.upper), at(here.lower, next.lower), at(here.shade, next.shade), up, down,
+                      int16_t(ScreenSize), 0};
             if (column.lower <= column.upper) continue;
             const Zones zones = zonesOf(column);
-            column.top        = int16_t(std::clamp(zones.clear_from - 2 * Soft[up] - 1, 0, ScreenSize));
+            column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
             column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
         }
         here = next;
@@ -203,22 +211,29 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
         for (int x = side == 0 ? left_from : right_from; x < (side == 0 ? left_to : right_to); ++x) {
             const Column& edge = _columns[x];
             const Zones zones  = zonesOf(edge);
-            const int upper = edge.upper, lower = edge.lower;
+            const int upper = edge.upper, lower = edge.lower, shade = edge.shade;
+            const int shade_to = std::min(zones.shade_to, zones.clear_to);  // Up to here only the shadow lies on it.
             uint16_t* pixel = pixels + (x - left);
             int y = std::max<int>(edge.top, top);
             pixel += (y - top) * width;
             for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
+                if (y >= zones.shade_from && y < shade_to) {
+                    *pixel = dim(*pixel, Shade);
+                    continue;
+                }
                 if (y >= zones.clear_from && y < zones.clear_to) {
                     // All of it is lit from here to the lower lid.
                     const int skip = std::min(zones.clear_to, until) - 1 - y;
                     y += skip, pixel += skip * width;
                     continue;
                 }
-                // Half of a pixel is lit whose middle is at the edge.
+                // Half of a pixel is lit whose middle is at the edge of a lid, and half of one at the edge of the
+                // shadow is in it.
                 const int middle = y * Sub + Sub / 2;
                 const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
                 const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
-                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2;
+                const int shaded = std::clamp((shade - middle) * edge.up / Sub + Sub / 2, 0, Sub);
+                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2 * (32 * Sub - (32 - Shade) * shaded) >> 11;
                 if (part < 32) *pixel = dim(*pixel, uint32_t(part));
             }
         }
