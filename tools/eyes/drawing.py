@@ -34,48 +34,124 @@ class Eye:
 # ------------------------------------------------- Reading shapes -------------------------------------------------
 
 
-def path(d, steps=60):
-    """The outline of an SVG path with straight lines, curves and circular arcs."""
-    words = re.findall(r"[MLCAZmlcaz]|-?\d+(?:\.\d+)?", d)
-    points, i, command, at = [], 0, None, (0.0, 0.0)
+class Wrong(Exception):
+    """What does not work in an eye, in words for the one who drew it."""
 
-    def take(count):
+
+# The commands of an SVG path, and how many numbers each of them takes. A small letter counts from the last point.
+NUMBERS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+BETWEEN = r"[\s,]*"
+LETTER = re.compile(BETWEEN + r"([A-Za-z])")
+NUMBER = re.compile(BETWEEN + r"([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)")
+FLAG = re.compile(BETWEEN + r"([01])")  # The two of an arc may stand without anything between them.
+END = re.compile(BETWEEN + r"$")
+
+
+def path(d, steps=60):
+    """The outline of an SVG path: the `d` of a <path>, as a drawing program writes it.
+
+    All commands of a path are read: M L H V C S Q T A Z, and their small letters. The path must be one closed
+    outline. What consists of several is given piece by piece and put together: a.union(b) joins two shapes, and
+    a.difference(b) cuts a hole. The numbers are taken as they stand: a `transform` of the file is not applied.
+    """
+    points, at, i, command = [], (0.0, 0.0), 0, None
+    bend = None  # The kind of the last command, if it was a curve, and the point that it was pulled to last.
+
+    def wrong(what):
+        return Wrong(f"path(): {what}, at {d[max(i - 12, 0):i + 12].strip()!r}")
+
+    def numbers(count):
         nonlocal i
-        values = [float(word) for word in words[i : i + count]]
-        i += count
+        values = []
+        for k in range(count):
+            found = (FLAG if command in "Aa" and k in (3, 4) else NUMBER).match(d, i)
+            if not found:
+                raise wrong(f"{command} takes {count} numbers")
+            values.append(float(found[1]))
+            i = found.end()
         return values
 
-    while i < len(words):
-        if words[i].isalpha():
-            command = words[i]
-            i += 1
-        if command in "Zz":
-            continue
+    def curve(*control):
+        """A curve from where the path is, pulled to one point or two on its way to the last one."""
+        p = (at, *control)
+        degree = len(control)
+        for step in range(1, steps + 1):
+            t = step / steps
+            if degree == 3:
+                w = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3)
+            else:
+                w = ((1 - t) ** 2, 2 * t * (1 - t), t * t)
+            points.append(tuple(sum(w[k] * p[k][axis] for k in range(degree + 1)) for axis in (0, 1)))
+
+    def onward(kinds):
+        """Where S and T pull a curve that goes on: as far beyond this point as the last curve was pulled before it."""
+        return (2 * at[0] - bend[1][0], 2 * at[1] - bend[1][1]) if bend and bend[0] in kinds else at
+
+    while not END.match(d, i):
+        if letter := LETTER.match(d, i):
+            if points and (command in "Zz" or letter[1] in "Mm"):
+                raise wrong("a path is one outline, and this one goes on with another: give each of them to path() "
+                            "by itself, and join them with a.union(b) or cut a hole with a.difference(b)")
+            command, i = letter[1], letter.end()
+            if command.upper() not in NUMBERS:
+                raise wrong(f"{command!r} is no command of a path: those are M L H V C S Q T A Z and their small "
+                            "letters")
+            if not points and command not in "Mm":
+                raise wrong("a path begins with M")
+            if command in "Zz":
+                continue
+        elif command is None or command in "Zz" or not NUMBER.match(d, i):
+            raise wrong("this is neither a command nor a number")
         base = at if command.islower() else (0.0, 0.0)
         kind = command.upper()
-        if kind in "ML":
-            x, y = take(2)
-            at = (base[0] + x, base[1] + y)
-            points.append(at)
-            if kind == "M":
-                command = "l" if command.islower() else "L"
-        elif kind == "C":
-            v = take(6)
-            p = [at] + [(base[0] + v[k], base[1] + v[k + 1]) for k in (0, 2, 4)]
-            for step in range(1, steps + 1):
-                t = step / steps
-                w = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3)
-                points.append(tuple(sum(w[k] * p[k][axis] for k in range(4)) for axis in (0, 1)))
-            at = p[3]
-        elif kind == "A":
-            r, _, _, large, sweep, x, y = take(7)
-            end = (base[0] + x, base[1] + y)
-            points += arc(at, end, r, bool(large), bool(sweep), steps)
-            at = end
+        v = numbers(NUMBERS[kind])
+        if kind in "MLT":
+            end = (base[0] + v[0], base[1] + v[1])
+        elif kind == "H":
+            end = (base[0] + v[0], at[1])
+        elif kind == "V":
+            end = (at[0], base[1] + v[0])
+        else:
+            end = (base[0] + v[-2], base[1] + v[-1])
+        if kind in "MLHV":
+            points.append(end)
+            bend = None
+        elif kind in "CS":
+            first = (base[0] + v[0], base[1] + v[1]) if kind == "C" else onward("CS")
+            second = (base[0] + v[-4], base[1] + v[-3])
+            curve(first, second, end)
+            bend = (kind, second)
+        elif kind in "QT":
+            pull = (base[0] + v[0], base[1] + v[1]) if kind == "Q" else onward("QT")
+            curve(pull, end)
+            bend = (kind, pull)
+        else:
+            points.extend(oval(at, end, abs(v[0]), abs(v[1]), v[2], bool(v[3]), bool(v[4]), steps))
+            bend = None
+        at = end
+        if kind == "M":
+            command = "l" if command.islower() else "L"  # More numbers after it are lines.
+    if len(points) < 3:
+        raise Wrong(f"path(): an outline has three points or more, and {d.strip()!r} has {len(points)}")
     return Polygon(points).buffer(0)
 
 
+def oval(start, end, rx, ry, degrees, large, sweep, steps):
+    """An arc of an ellipse, as the A of a path gives it: its two radii, and how far it is turned."""
+    if start == end:
+        return []
+    if rx == 0 or ry == 0:
+        return [end]
+    if rx == ry:
+        return arc(start, end, rx, large, sweep, steps)
+    # On a sheet that is turned back and stretched along one axis, the ellipse is a circle.
+    c, s, stretch = math.cos(math.radians(degrees)), math.sin(math.radians(degrees)), rx / ry
+    flat = [(x * c + y * s, (y * c - x * s) * stretch) for x, y in (start, end)]
+    return [(x * c - y / stretch * s, x * s + y / stretch * c) for x, y in arc(*flat, rx, large, sweep, steps)]
+
+
 def arc(start, end, r, large, sweep, steps):
+    """An arc of a circle between two points: `large` takes the long way round, and `sweep` goes with the clock."""
     mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
     dx, dy = end[0] - start[0], end[1] - start[1]
     chord = math.hypot(dx, dy)

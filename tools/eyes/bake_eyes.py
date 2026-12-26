@@ -22,7 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
-from drawing import LEVELS, Eye  # noqa: E402
+from drawing import LEVELS, Eye, Wrong  # noqa: E402
 from order import ORDER  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -30,10 +30,6 @@ TABLE = ROOT / "main/apps/app_eyes/model/eye_designs.cpp"
 POINTS = 64
 UNIT = 64  # Of a stored point: steps in a pixel.
 SCALE = 233 / 150  # Pixels for one unit of a drawing.
-
-
-class Wrong(Exception):
-    """What does not work in an eye, in words for the one who drew it."""
 
 
 # ---------------------------------------------------- The eyes ----------------------------------------------------
