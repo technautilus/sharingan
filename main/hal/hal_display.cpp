@@ -306,7 +306,7 @@ std::unique_ptr<DirectDisplay> Hal::openDirectDisplay()
         _display->bypassFrameBuffer(false);
     });
     if (!direct->start()) direct.reset();
-#ifdef STOPWATCH_EYES_PROFILE
+#if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     // How long after the signal of line 40 comes that of another line? This gives the time of a refresh and of a line.
     const auto measure = [&](uint16_t line, int refreshes) {
         _display->setTearScanline(line);

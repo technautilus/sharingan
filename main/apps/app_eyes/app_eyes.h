@@ -32,6 +32,10 @@ public:
     void onRunning() override;
     void onClose() override;
 
+#ifdef STOPWATCH_EYES_SOAK
+    static bool soakOpens();  // Asked by the launcher: the test opens the app again.
+#endif
+
 private:
     std::unique_ptr<DirectDisplay> _display;
     std::unique_ptr<eyes::EyeScreen> _screen;

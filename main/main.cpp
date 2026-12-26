@@ -28,7 +28,7 @@ extern "C" void app_main(void)
     // HAL init
     GetHAL().init();
 
-#ifdef STOPWATCH_EYES_PROFILE
+#if defined(STOPWATCH_EYES_PROFILE) && STOPWATCH_EYES_SOAK != 4  // That one goes through the launcher.
     GetMooncake().openApp(GetMooncake().installApp(std::make_unique<AppEyes>()));
     while (1) {
         GetHAL().feedTheDog();

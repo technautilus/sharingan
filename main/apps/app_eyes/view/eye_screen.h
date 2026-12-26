@@ -83,6 +83,10 @@ public:
     {
         return *_figure;
     }
+    bool named() const
+    {
+        return _label.presence() > 0.0f;
+    }
     float speed() const
     {
         return _figure->speed();

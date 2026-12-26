@@ -6,6 +6,9 @@
 #include "app_launcher.h"
 
 #include <hal/hal.h>
+#ifdef STOPWATCH_EYES_SOAK
+#include <apps/app_eyes/app_eyes.h>
+#endif
 #include <mooncake_log.h>
 
 void AppLauncher::onLauncherCreate()
@@ -47,7 +50,17 @@ void AppLauncher::onLauncherRunning()
         _is_first_open = false;
     }
 
+#ifdef STOPWATCH_EYES_SOAK
+    // It opens this app again and again, and no other one.
+    _view->update();
+    int app_id = -1;
+    if (AppEyes::soakOpens()) {
+        for (const auto& app : getAppProps())
+            if (app.info.name == "Sharingan") app_id = app.appID;
+    }
+#else
     const int app_id = _view->update();
+#endif
     if (app_id >= 0 && openApp(app_id)) {
         _last_app_id = app_id;
         mclog::tagInfo(getAppInfo().name, "opening app {}", app_id);

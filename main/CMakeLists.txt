@@ -38,6 +38,11 @@ option(STOPWATCH_EYES_PROFILE "Only the app Sharingan, which switches by itself 
 if(STOPWATCH_EYES_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1)
 endif()
+set(STOPWATCH_EYES_SOAK 0 CACHE STRING "One of the long tests of Sharingan, 1 to 6 (app_eyes/soak.h)")
+if(STOPWATCH_EYES_SOAK)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
+                               STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
+endif()
 
 if(CONFIG_STOPWATCH_LAUNCHER_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_LAUNCHER_PROFILE=1)

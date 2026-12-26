@@ -6,6 +6,7 @@
 #include "app_eyes.h"
 #include "model/feel.h"
 #include "profile.h"
+#include "soak.h"
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
@@ -33,7 +34,9 @@ static_assert(EyeRaster::StripRows == DirectDisplay::StripRows);
 static_assert(Rhythm::Refresh == DirectDisplay::RefreshUs);
 static_assert(Rhythm::MaxSteps * Rhythm::Refresh <= EyeScreen::LongestStep * 1e6f);
 
-#ifdef STOPWATCH_EYES_PROFILE
+#ifdef STOPWATCH_EYES_SOAK
+eyes::Soak profile;
+#elifdef STOPWATCH_EYES_PROFILE
 eyes::Profile profile;
 #endif
 
@@ -60,9 +63,15 @@ void AppEyes::onOpen()
     _input            = {};
     _panel            = {};
 
+#ifdef STOPWATCH_EYES_SOAK
+    profile.memory("on open");
+#endif
     // First what needs the largest gaps in the fast memory. The strips of the display find room everywhere.
     _screen  = std::make_unique<EyeScreen>(_eye);
     _display = GetHAL().openDirectDisplay();
+#ifdef STOPWATCH_EYES_SOAK
+    profile.memory("after the display");
+#endif
     if (!_display) {
         _screen.reset();
         close();
@@ -83,7 +92,17 @@ void AppEyes::onOpen()
     // What the finger did before has nothing to do with the eye.
     std::array<Hal::TouchMove, Hal::MaxTouchMoves> before;
     GetHAL().readTouchMoves(_touch_seen, before);
+#ifdef STOPWATCH_EYES_SOAK
+    profile.open(_now);
+#endif
 }
+
+#ifdef STOPWATCH_EYES_SOAK
+bool AppEyes::soakOpens()
+{
+    return profile.closed(GetHAL().millis());
+}
+#endif
 
 void AppEyes::onRunning()
 {
@@ -93,12 +112,18 @@ void AppEyes::onRunning()
     GetHAL().updateButtonStates();
 
     const uint32_t now   = GetHAL().millis();
+#ifdef STOPWATCH_EYES_SOAK
+    profile.begin(now);
+    const auto touch = profile.point();
+    const auto input = _input.update({.now = now, .left = profile.left(), .right = profile.right()});
+#else
     const auto touch     = GetHAL().getTouchPoint();
     const auto input     = _input.update({
             .now   = now,
             .left  = GetHAL().isButtonADown(),
             .right = GetHAL().isButtonBDown(),
     });
+#endif
     const bool was_off = _panel.value() == 0 && now - _last_active > 1000;
     if (input.pressed || touch.num > 0) _last_active = now;
     if (input.leave && !_leaving) {
@@ -108,18 +133,22 @@ void AppEyes::onRunning()
     }
     // A press or a finger on a dark screen only wakes it.
     if (!was_off) _screen->step(input.step);
-#ifdef STOPWATCH_EYES_PROFILE
+#if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     _last_active = now;
     _screen->step(profile.step(now));
     profile.done(now, _partner->stackLeft());
 #endif
-#ifdef STOPWATCH_EYES_PROFILE
+#if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     int x = 0, y = 0;
     const bool finger = profile.finger(now, x, y);
     _screen->touch(finger, x, y, now);
 #else
     std::array<Hal::TouchMove, Hal::MaxTouchMoves> moves;
+#ifdef STOPWATCH_EYES_SOAK
+    const int count = profile.moves(moves);
+#else
     const int count = GetHAL().readTouchMoves(_touch_seen, moves);
+#endif
     if (!feel::Grip || (count == 0 && touch.num == 0)) {
         _screen->touch(touch.num > 0, touch.x, touch.y, now);
     } else {
@@ -136,7 +165,12 @@ void AppEyes::onRunning()
         _no_power = 0;
     } else if (now - _charging_asked >= ChargingMs) {
         _charging_asked = now;
-        _no_power       = GetHAL().isBatteryCharging() ? 0 : std::min(_no_power + 1, 2);
+#ifdef STOPWATCH_EYES_SOAK
+        const bool power = profile.power();
+#else
+        const bool power = GetHAL().isBatteryCharging();
+#endif
+        _no_power = power ? 0 : std::min(_no_power + 1, 2);
     }
     talk::State state;
     state.leaving    = _leaving;
@@ -152,6 +186,9 @@ void AppEyes::onRunning()
     } else {
         _rhythm.stop();
     }
+#ifdef STOPWATCH_EYES_SOAK
+    profile.end(_eye);
+#endif
     if (_leaving && (_screen->closed() || now - _leave_time >= LeaveMs)) close();
 }
 
@@ -233,16 +270,23 @@ void AppEyes::draw()
     _rhythm.sent(behind);
 #ifdef STOPWATCH_EYES_PROFILE
     const auto times = _partner->takeTimes();
-    profile.finish({.parts   = _screen->takeTimes(),
-                    .speed   = _screen->speed(),
-                    .copies  = _screen->copies(),
-                    .steps   = steps,
-                    .rhythm  = _rhythm.refreshes(),
-                    .here    = times.here,
-                    .there   = times.there,
-                    .partner = times.waiting,
-                    .dma     = dma,
-                    .slot    = _slot});
+    const eyes::Meter::Shown shown{.parts   = _screen->takeTimes(),
+                                   .speed   = _screen->speed(),
+                                   .copies  = _screen->copies(),
+                                   .steps   = steps,
+                                   .rhythm  = _rhythm.refreshes(),
+                                   .here    = times.here,
+                                   .there   = times.there,
+                                   .partner = times.waiting,
+                                   .dma     = dma,
+                                   .slot    = _slot,
+                                   .left    = int32_t(start + Rhythm::Refresh - first),
+                                   .behind  = behind};
+#ifdef STOPWATCH_EYES_SOAK
+    profile.finish(shown, *_screen, _panel.value(), _partner->stackLeft());
+#else
+    profile.finish(shown);
+#endif
 #endif
 }
 
