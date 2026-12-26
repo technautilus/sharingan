@@ -15,9 +15,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
-           "view/lids"]
+           "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "eye_life_test", "eye_style_test", "effects/turn_test",
+PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
                  "eye_rest_test", "eye_change_test", "eye_spin_test"]
 
@@ -28,6 +28,7 @@ TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/e
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
+BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -91,7 +92,7 @@ FAULTS = {
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
     "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * feel::Size) + 3", "int(Centre * feel::Size) - 3"),
-    "a strip with the halo in it counts as night": (SCREEN, "_lids->covers(top, rows) && !_halo->in(top, rows);", "_lids->covers(top, rows);"),
+    "a strip with the halo in it counts as night": (SCREEN, "if (!lids.covers(top, rows) || halo.in(top, rows)) return Ground::None;", "if (!lids.covers(top, rows)) return Ground::None;"),
     "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= IrisFrom || top >= IrisTo", "top + rows <= IrisFrom + 9 || top >= IrisTo"),
     "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
     "a strip that was lit is taken for night on the panel": (NIGHT, "_shown[strip]    = ground;", "_shown[strip]    = Ground::Night;"),
@@ -133,12 +134,36 @@ FAULTS = {
     "the negative is at the rim between two pictures": (NEGATIVE, "OutTime  = 0.10f;", "OutTime  = 0.108f;"),
     "a negative that is cut short stays": (NEGATIVE, "if (_on && !_returning) _returning = true, _back = _time + BackTime;", ""),
     "a key leaves the negative where it is": (LIFE, "pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);", ""),
-    "the negative closes a glow": (EFFECTS, " && first != Glows && second != Glows", ""),
-    "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == closing", "true"),
+    "what closes the power closes a glow": (EFFECTS, "if (!glows) add(i);", "add(i);"),
+    "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == 0 && ", ""),
+    "what can close the power closes it every time": (EFFECTS, "if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;", "if (of == 0 || !fits(i)) continue;"),
+    "all that can close the power closes it together": (EFFECTS, "            if (!glows) add(i);\n            break;\n", "            if (!glows) add(i);\n"),
     "the grey night of a negative is sent with every picture": (SCREEN, "return inversion.fills(top, rows) ? Ground::Negative : Ground::None;", "return Ground::None;"),
-    "the night under a negative is taken for black": (SCREEN, "    if (inversion.misses(top, rows)) return Ground::Night;\n", "    return Ground::Night;\n"),
+    "the night under a negative is taken for black": (SCREEN, "    if (plain) return Ground::Night;\n", "    return Ground::Night;\n"),
     "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
+    "any eye bleeds": (BLOOD, "return std::find(Eyes.begin(), Eyes.end(), std::string_view(eye.name)) != Eyes.end();", "return true;"),
+    "all of the blood is there at once": (BLOOD, "_blood.to = std::min(_blood.to + seconds / RunTime, 1.0f);", "_blood.to = 1.0f;"),
+    "the blood never runs off": (BLOOD, "        if (_time > RunTime + _hold) _off = true;\n", ""),
+    "blood that is cut short stays": (BLOOD, "    void stop() override\n    {\n        _off = true;\n    }", "    void stop() override\n    {\n    }"),
+    "the blood says that it is gone when it begins to run off": (BLOOD, "return (_off ? 0.0f : std::max(RunTime + _hold - _time, 0.0f)) + running;", "return _off ? 0.0f : std::max(RunTime + _hold - _time, 0.0f) + running;"),
+    "a key leaves the blood where it is": (LIFE, "            pose.blood.from += (pose.blood.to - pose.blood.from) * (1.0f - part);\n", ""),
+    "the screen draws no blood": (SCREEN, "    _tears.draw(top, rows, left, width, first);\n", ""),
+    "an eye that is only its pattern bleeds": (SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, pose.blood);"),
+    "the blood touches the lid": (TEARS_H, "LidLine = 3.0f;", "LidLine = 0.0f;"),
+    "the blood is as red as the iris": (TEARS_H, "Colour = {126, 10, 14};", "Colour = {230, 20, 20};"),
+    "the blood has a hard edge": (TEARS, "*pixel = Tones[part];", "*pixel = Tones[Lids::Sub];"),
+    "the blood runs on beyond the round screen": (TEARS, "        bottom           = std::min(bottom, Middle * Sub + half);\n", ""),
+    "the streaks hang in the air": (TEARS, "bottom = lid(x) + (between ? band_to : 0.0f);", "bottom = lid(x);"),
+    "the end of a streak waits above the lid": (TEARS, "shape.tail       = above + (end - above) * ran(blood.from);", "shape.tail       = above - 4.0f * height + (end - above + 4.0f * height) * ran(blood.from);"),
+    "the blood stays where the lids were": (TEARS, "if (blood == _blood && &lids == _lids && lids.made() == _made) return;", "if (blood == _blood && &lids == _lids) return;"),
+    "a streak that still runs is taken to stand": (TEARS, "if (top < run.whole_from || end > run.whole_to) return -1;", "if (top < run.whole_from) return -1;"),
+    "a streak that runs off is taken to stand": (TEARS, "if (top < run.whole_from || end > run.whole_to) return -1;", "if (end > run.whole_to) return -1;"),
+    "the blood at the lid is taken to stand": (TEARS, "    if (top < _hung) return -1;\n", ""),
+    "a strip with blood in it is taken for night": (SCREEN, "    if (tears.in(top, rows)) {", "    if (false) {"),
+    "blood that stands is sent with every picture": (SCREEN, "return plain && streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;", "return Ground::None;"),
+    "blood under a negative is taken to stand": (SCREEN, "return plain && streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;", "return streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;"),
+    "one streak on the panel is taken for the other": (NIGHT, "Ground(unsigned(Ground::Bled) + streaks - 1)", "Ground::Bled"),
 }
 
 

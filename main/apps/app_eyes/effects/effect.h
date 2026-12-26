@@ -39,10 +39,11 @@ public:
     virtual const char* name() const = 0;
     // Whether this eye can show it.
     virtual bool fits(const EyeDesign& eye) const = 0;
-    // It closes a use of the power: it never comes first or alone, only now and then when the others are over.
-    virtual bool closes() const
+    // One time in so many it closes a use of the power, when the others are over: such an effect never comes first
+    // or alone. 0: it is none of those.
+    virtual int closes() const
     {
-        return false;
+        return 0;
     }
     // It will be used: it throws the dice for how it will be this time, and says how long that takes.
     virtual Times plan(const Cue& cue, Dice& dice) = 0;

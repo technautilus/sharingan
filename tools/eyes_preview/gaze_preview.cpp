@@ -90,10 +90,10 @@ public:
     {
         const Life::Pose pose = screen.life().pose();
         std::fprintf(_lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f "
-                             "split %.3f glow %.3f negative %.3f %.3f copies %d%s\n",
+                             "split %.3f glow %.3f negative %.3f %.3f blood %.3f %.3f copies %d%s\n",
                      picture, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
-                     pose.tight, screen.speed(), pose.split, pose.glow, pose.negative.from, pose.negative.to, screen.copies(),
-                     screen.life().casting() ? " power" : "");
+                     pose.tight, screen.speed(), pose.split, pose.glow, pose.negative.from, pose.negative.to, pose.blood.from,
+                     pose.blood.to, screen.copies(), screen.life().casting() ? " power" : "");
     }
 
 private:
@@ -206,6 +206,12 @@ void poses(const char* path, const char* name)
         {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}},                    // 25 the negative of the power
         {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}},                    // 26 as it bursts out
         {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}},                    // 27 and as the picture comes back
+        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 1.0f}},                       // 28 the blood of the power
+        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.14f}},                      // 29 as it wells up
+        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.45f}},                      // 30 as it runs
+        {.upper = U, .lower = L, .white = 1, .blood = {0.55f, 1.0f}},                      // 31 as it runs off
+        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
+         .blood = {0.0f, 1.0f}},                                                           // 32 and below the stare
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);

@@ -40,6 +40,7 @@ In `view/`:
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `halo` | The light around an eye that glows: the only light outside the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
+| `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
 | `panel.h` | A colour as the panel gets it, and the pattern of thresholds that hides how few colours it has. |
 | `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
@@ -51,6 +52,8 @@ Above and below the eye the screen is black, in more than half of the strips. Th
 Nothing else draws on the panel while the app runs, but the app does not rely on it: with every second picture one black strip is sent again, each in its turn. Such a strip is black over black and can show no seam, so it is the only one that does not wait for the reading line. A picture therefore ends with the last strip that changes it, early or late in its refresh, and a picture of the shut eye with no strip at all. The rhythm does not go by that end: `Rhythm` gives every picture its refresh, and the next one starts in time for the refresh after it.
 
 A negative makes one grey of the night, and that grey is kept on the panel like the black: a strip has a `Ground`, the tone that all of it is, or none. So the whole screen is sent only twice for a negative, when the night has turned grey and when it is black again. A whole screen takes the bus a third of a refresh longer than the eye alone, which is why the edge of a negative crosses the screen in one picture: see `Zone::burst()` in `model/pose.h`.
+
+Blood that runs down below the eye is kept in the same way. Where a streak of it only runs through a strip, from the top of the strip to its bottom, the strip is the same in every picture: its `Ground` says which streaks run through it (`bled()` in `model/night.h`), and it is drawn and sent once. Only the strips in which the blood hangs from the lid, and those in which a streak ends, are work for a picture: four or five more than the eye alone while the blood runs, and none more while it hangs.
 
 The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
 
@@ -69,7 +72,7 @@ The patterns of the eyes, the way one eye turns into the next, and the character
 
 ## Effects of the power
 
-When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Now and then the whole picture is its negative for a moment when that is over. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
+When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Now and then something closes the power when that is over: the whole picture is its negative for a moment, or the eye bleeds. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
 
 The work is shared like this:
 
@@ -83,7 +86,7 @@ An effect is a class that answers these questions (`effects/effect.h`):
 | --- | --- |
 | `name()` | Its name, for the films and the tests. |
 | `fits(eye)` | Whether this eye can show it. Rings alone cannot be seen to turn, for example. |
-| `closes()` | Whether it closes a use of the power instead of showing it: it comes last, and only now and then. Most effects do not, and leave this out. |
+| `closes()` | One time in so many it closes a use of the power instead of showing it: it comes last, when everything else is over. Most effects do not, and leave this out. |
 | `plan(cue, dice)` | It is going to be used. It throws the dice for how it will be this time, and returns how long it takes. `cue.pace` says how fast this eye does things: a strong eye is slow. |
 | `begin()` | It starts. |
 | `update(seconds)` | Once for each picture, until it is over. |
@@ -101,6 +104,7 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 | `near`, `tight` | The ball comes nearer, and its pattern draws together. |
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and a halo lies around its lids. |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
+| `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these; an effect should have a good reason to touch them. |
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`Glare…` and `Ember…` in `model/feel.h`).
@@ -135,7 +139,9 @@ What every effect must keep:
 
 `Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
 
-An effect that `closes()` the power is picked apart from the others. One time in six it comes at the very end, when all the others are over, and never first or alone. Today that is the negative. It does not follow a glow: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. And it never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart.
+An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the three eyes that have Amaterasu, the black flames that cost an eye its blood: Itachi's, and the two of Sasuke.
+
+Neither of them follows a glow: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. A negative never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart. And the blood takes its time, four seconds or so: it wells up along the lid, runs down in two streaks, hangs, and runs off. The lids hold their stare until it begins to run off.
 
 ## The shape of the eye
 

@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "afterimage.h"
+#include "blood.h"
 #include "effect.h"
 #include "glow.h"
 #include "negative.h"
@@ -34,22 +35,22 @@ constexpr int8_t place_of(const std::tuple<All...>*)
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
  * last time; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
- * two belong together: what turns in them turns when their rings are pushed out, and never alone. And one time in
- * CloseOf an effect that closes the power comes at the very end: see Effect::closes(). Not after a glow, of which a
- * tenth is still in the picture when the next effect begins: the two would be seen at once, in the heaviest picture
- * that there is.
+ * two belong together: what turns in them turns when their rings are pushed out, and never alone. And now and then
+ * an effect that closes the power comes at the very end: each of them that the eye can show throws the dice for it,
+ * in their order here, and says itself how often it comes: see Effect::closes(). Not after a glow, of which a tenth
+ * is still in the picture when the next effect begins: the two would be seen at once, in the heaviest picture that
+ * there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
  */
 class Effects {
 public:
-    using Roster = std::tuple<Turn, Afterimage, RingPush, Glow, Negative>;
+    using Roster = std::tuple<Turn, Afterimage, RingPush, Glow, Negative, Blood>;
 
     static constexpr int Count    = std::tuple_size_v<Roster>;
     static constexpr int8_t None  = -1;
     static constexpr int FollowOf = 4;  // One of so many times a second effect follows the first.
-    static constexpr int CloseOf  = 6;  // One of so many times an effect that closes the power ends it.
 
     // What one use of the power shows, in the order in which it begins. An effect begins when all before it are
     // over, or together with the one before it.
@@ -97,13 +98,13 @@ public:
         constexpr int8_t Turns = place_of<Turn>(static_cast<Roster*>(nullptr));
         constexpr int8_t Glows = place_of<Glow>(static_cast<Roster*>(nullptr));
         const bool ringed      = fits(Rings);
-        // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice. Either of
-        // those that close the power, or of the others.
-        const auto one = [&](int8_t avoid, bool closing = false) {
+        // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice. None of
+        // those that close the power.
+        const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
             int count = 0;
             for (int8_t i = 0; i < Count; ++i)
-                if (i != avoid && (*this)[i].closes() == closing && !(ringed && i == Turns) && fits(i)) can[count++] = i;
+                if (i != avoid && (*this)[i].closes() == 0 && !(ringed && i == Turns) && fits(i)) can[count++] = i;
             return count == 0 ? None : can[count > 1 ? dice.next() % count : 0];
         };
         const auto add = [&](int8_t effect) {
@@ -116,9 +117,14 @@ public:
         const bool follows  = dice.next() % FollowOf == 0;
         const int8_t second = follows ? one(first) : None;
         if (second != None) add(second);
-        const bool closes        = dice.next() % CloseOf == 0 && first != Glows && second != Glows;
-        const int8_t last_of_all = closes ? one(None, true) : None;
-        if (last_of_all != None) add(last_of_all);
+        // What closes it: the first that throws its number.
+        const bool glows = first == Glows || second == Glows;
+        for (int8_t i = 0; i < Count; ++i) {
+            const int of = (*this)[i].closes();
+            if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;
+            if (!glows) add(i);
+            break;
+        }
         return program;
     }
 

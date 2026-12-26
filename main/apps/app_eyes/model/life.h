@@ -130,6 +130,8 @@ public:
             pose.white *= part;
             // A negative comes back from the middle, as it does by itself: Zone::burst().
             pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);
+            // Blood runs off, as it does by itself.
+            pose.blood.from += (pose.blood.to - pose.blood.from) * (1.0f - part);
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.follow *= held;

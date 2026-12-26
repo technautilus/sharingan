@@ -365,7 +365,8 @@ struct Cast {
     float tight   = 0.0f;  // The most that the pattern was drawn together,
     float near    = 0.0f;  // and that the ball came nearer.
     float glow    = 0.0f;  // The most that the eye glowed.
-    float negative = 0.0f;  // Seconds for which some of the picture was its negative, at the end.
+    float negative = 0.0f;  // Seconds for which some of the picture was its negative, at the end,
+    float blood    = 0.0f;  // or for which the eye bled.
     bool blinked  = false;  // Before the stare,
     bool aside    = false;  // or the look went aside first.
     bool tired    = false;  // Afterwards the lids sank below their rest,
@@ -384,8 +385,8 @@ struct Cast {
 // turns by itself, exactly once around, one way and with one peak of its speed; or it is seen twice and goes together
 // again; or the eye glows, once; or one of these after another, and never two at once. The rings of the last eyes
 // draw together and are pushed out, and what turns in them turns with that; or they glow. Now and then the picture
-// is its negative for a moment when all that is over. While that goes on, and for feel::CastAgain after it, it is
-// not taken again.
+// is its negative for a moment when all that is over, or an eye that has Amaterasu bleeds. While that goes on, and
+// for feel::CastAgain after it, it is not taken again.
 Cast cast(Life& life, const EyeDesign& eye)
 {
     const bool turns = !eye.contours.empty();
@@ -402,6 +403,8 @@ Cast cast(Life& life, const EyeDesign& eye)
     bool fell = false, closing = false, wide = false, fading = false;
     int negative = 0;  // 1 while the picture is turned over, 2 after it.
     Zone ring{0.0f, 0.0f};
+    int bleeding = 0;  // The same for the blood.
+    Flow flow{0.0f, 0.0f};
     Life::Pose earlier = life.pose();
     for (;;) {
         life.update(Refresh, true);
@@ -447,6 +450,17 @@ Cast cast(Life& life, const EyeDesign& eye)
         } else if (negative == 1) {
             negative = 2;
         }
+        // Or blood closes it, once, in an eye that has Amaterasu: it runs down, and then it runs off, and nothing of
+        // it ever goes back. The eye is on you all the time and does not blink, and nothing else shows the power.
+        if (const Flow blood = pose.blood; blood.to > blood.from) {
+            assert(Blood().fits(eye) && bleeding != 2 && negative == 0 && blood.from >= flow.from && blood.to >= flow.to);
+            assert(blood.from >= 0.0f && blood.to <= 1.0f && (blood.from == 0.0f || pictures * Refresh > Blood::HeldFrom));
+            assert(speed < 0.5f && pose.split < 0.03f && result.glow == 0.0f && far(pose) == 0.0f && pose.upper < 0.9f);
+            bleeding = 1, flow = blood;
+            result.blood += Refresh;
+        } else if (bleeding == 1) {
+            bleeding = 2;
+        }
         if (!life.casting()) break;
         assert(!life.cast() && life.awake() && !life.fighting() && pose.glare <= feel::NarrowWeak + 1e-3f);
         result.narrow = std::max(result.narrow, pose.glare);
@@ -465,9 +479,14 @@ Cast cast(Life& life, const EyeDesign& eye)
     result.began = shown * Refresh;
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
     assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
-    assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1);
+    assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1 && bleeding != 1);
     assert(result.glow == 0.0f || (result.glow >= Glow::MostFrom * 0.98f && fading));
     assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
+    // It bleeds for as long as the blood takes to run down, to hang and to run off.
+    if (result.blood != 0.0f) {
+        assert(result.blood > Blood::RunTime + Blood::HeldFrom + Blood::OffTime - 0.1f);
+        assert(result.blood < Blood::RunTime + Blood::HeldTo + Blood::OffTime + 0.1f);
+    }
     const Life::Pose end = life.pose();
     const int shows      = result.shows();
     assert(shows != 0 && result.first != 0 && (shows & result.first) == result.first);
@@ -529,7 +548,7 @@ void power()
         float open[2] = {1.0f, 0.0f}, narrow[2] = {1.0f, 0.0f}, fastest[2] = {100.0f, 0.0f}, lasted[2] = {100.0f, 0.0f};
         float began[2] = {100.0f, 0.0f}, opened = 0.0f;
         int count = 0, shows[16] = {}, forward = 0, backward = 0, blinked = 0, aside = 0, tired = 0, blinks[3] = {};
-        int still = 0, narrowed = 0, closed = 0;
+        int still = 0, narrowed = 0, closed = 0, bled = 0;
     };
     const auto range = [](float* of, float value) { of[0] = std::min(of[0], value), of[1] = std::max(of[1], value); };
     Kind kinds[4];
@@ -565,7 +584,7 @@ void power()
             }
             ++kind.shows[one.shows()];
             kind.blinked += one.blinked, kind.aside += one.aside, kind.tired += one.tired;
-            kind.closed += one.negative > 0.0f;
+            kind.closed += one.negative > 0.0f, kind.bled += one.blood > 0.0f;
             ++kind.blinks[std::min(one.blinks, 2)];
         }
         const float most = feel::Powers[level].open;
@@ -589,16 +608,19 @@ void power()
         }
         std::printf("    %d turns or pushes, %d afterimages, %d glows, %d times two of them; %d turns against the clock, %d with "
                     "it; first a blink %d times, a look aside %d; tired %d times; no blink after it %d times, one %d, two %d; "
-                    "the negative closed it %d times\n",
+                    "the negative closed it %d times, blood %d times\n",
                     alone[0], alone[1], alone[2], two, kind.forward, kind.backward, kind.blinked, kind.aside, kind.tired,
-                    kind.blinks[0], kind.blinks[1], kind.blinks[2], kind.closed);
+                    kind.blinks[0], kind.blinks[1], kind.blinks[2], kind.closed, kind.bled);
         // It is never the same: every way of it comes up, and the times differ.
         assert(kind.began[1] - kind.began[0] > 0.4f && kind.blinked > 5 && kind.aside > 5);
         assert(2 * kind.forward > 3 * kind.backward && kind.backward > 3 && kind.blinks[1] > 10);
         assert(alone[0] > 20 && alone[2] > 20 && two > 5 && alone[0] + alone[1] + alone[2] + two == kind.count);
         assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
-        // Only now and then, of the times without a glow.
-        assert(dark > 40 && kind.closed > dark / (3 * Effects::CloseOf) && kind.closed < 2 * dark / Effects::CloseOf);
+        // Only now and then, of the times without a glow. And blood only in an eye that has Amaterasu, of the times
+        // that the negative leaves to it.
+        assert(dark > 40 && kind.closed > dark / (3 * Negative::Of) && kind.closed < 2 * dark / Negative::Of);
+        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * Blood::Of) && kind.bled < 2 * dark / Blood::Of);
+        else assert(kind.bled == 0);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
         // From hardly anything to all that the kind opens them, and open only now and then.
         const int opened = kind.count - kind.still - kind.narrowed;
@@ -679,6 +701,29 @@ void power()
             const Zone now = life.pose().negative;
             if (i >= (key ? Quick : 5)) assert(now == (Zone{0.0f, 0.0f}));
             else if (now.to > now.from) assert(now.from > before.from && now.to == 1.0f), before = now;
+        }
+    }
+    // And the blood, cut short while it runs down or while all of it hangs. A key or a finger: it has run off within
+    // the moment of the quick end, the end after the head, and nothing jumps back. A fight: it runs off as it does
+    // by itself, while the eye fights already.
+    for (const bool key : {false, true}) {
+        for (const float until : {0.5f, 1.0f}) {
+            Life life(3);
+            life.be(designs()[eye_named("宇智波鼬")]);
+            assert(life.cast(life.effects().named("blood")));
+            for (int i = 0; i < 400 && life.pose().blood.to < until; ++i) life.update(Refresh, true);
+            Flow before = life.pose().blood;
+            assert(before.from == 0.0f && before.to >= until);
+            int left = 0;
+            for (int i = 1; i <= 100; ++i) {
+                life.update(Refresh, !key, 0.8f);
+                const Flow now = life.pose().blood;
+                assert(key || life.fighting());
+                if (now.to <= now.from) continue;
+                assert(now.from > before.from && now.to >= before.to && now.to <= 1.0f);
+                before = now, left = i;
+            }
+            assert(key ? left < Quick : left * Refresh > 0.4f && left * Refresh < Blood::OffTime + 0.05f);
         }
     }
 }
@@ -1410,6 +1455,8 @@ void screen()
     // spin, which is the only way that is quick enough.
     screen.shake(0.0f);
     for (int i = 0; i < 900; ++i) next();
+    // Not in the middle of a blink: a lid that opens again shows more of the white while that goes out.
+    for (int i = 0; i < 200 && screen.life().pose().upper > feel::UpperBored + 0.02f; ++i) next();
     assert(screen.life().awake() && !screen.life().fighting() && white() > 0.0);
     screen.step(1);
     const double lit = white();
@@ -1433,7 +1480,7 @@ void screen()
 int main()
 {
     std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes\n", sizeof(Life), sizeof(Lids), sizeof(Iris));
-    assert(sizeof(Life) <= 880 && sizeof(Lids) <= 8700);
+    assert(sizeof(Life) <= 960 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();

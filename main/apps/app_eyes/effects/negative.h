@@ -20,6 +20,7 @@ namespace eyes {
  */
 class Negative final : public Effect {
 public:
+    static constexpr int Of = 6;  // One time in so many it closes a use of the power.
     // Seconds until the negative has reached the rim of the screen: six refreshes of the panel, less a little. So
     // its edge is at the rim in the sixth picture, and at half of the way in the fifth: see Zone::burst().
     static constexpr float OutTime  = 0.10f;
@@ -37,9 +38,9 @@ public:
     {
         return true;
     }
-    bool closes() const override
+    int closes() const override
     {
-        return true;
+        return Of;
     }
     Times plan(const Cue&, Dice& dice) override
     {

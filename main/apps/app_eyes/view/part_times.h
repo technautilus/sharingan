@@ -31,6 +31,7 @@ struct PartTimes {
     uint32_t lay      = 0;  // and the pixels under it.
     uint32_t lids     = 0;  // What the lids and their shadow take away,
     uint32_t halo     = 0;  // the light around an eye that glows,
+    uint32_t blood    = 0;  // the blood below one that bleeds,
     uint32_t negative = 0;  // and the part of all that which is turned into its negative.
 
     PartTimes& operator+=(const PartTimes& other)
@@ -38,7 +39,7 @@ struct PartTimes {
         figure += other.figure, pose += other.pose, iris += other.iris, table += other.table, blur += other.blur;
         outlines += other.outlines, sort += other.sort;
         fill += other.fill, lookup += other.lookup, dim += other.dim, edges += other.edges, lay += other.lay;
-        lids += other.lids, halo += other.halo, negative += other.negative;
+        lids += other.lids, halo += other.halo, blood += other.blood, negative += other.negative;
         return *this;
     }
 };

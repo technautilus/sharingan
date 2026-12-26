@@ -117,7 +117,7 @@ void EyeScreen::update(float seconds)
     const float own = seconds > 0.0f ? pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
     clock.to(_times[0].figure);
-    put(pose, _lidded, *_lids, _raster, *_iris, *_halo, _inversion);
+    put(pose, _lidded, *_lids, _raster, *_iris, *_halo, _tears, _inversion);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -145,7 +145,7 @@ void EyeScreen::update(float seconds)
 }
 
 void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
-                    Inversion& inversion)
+                    Tears& tears, Inversion& inversion)
 {
     // Before the first blink the light is in the iris only, and the lids need no more than its columns.
     const bool whole = feel::WholeEye && lidded && pose.white > 0.0f;
@@ -160,6 +160,8 @@ void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& 
     // the eye at its lids, and is gone with it.
     iris.glow(lidded ? pose.glow : 0.0f);
     halo.set(lids, whole ? pose.glow * pose.white : 0.0f, iris.outside());
+    // Only a whole eye bleeds: the blood hangs from its lower lid, which is there from corner to corner.
+    tears.set(lids, whole ? pose.blood : Flow{});
     inversion.set(lidded ? pose.negative : Zone{});
 }
 
@@ -177,14 +179,21 @@ void EyeScreen::finish()
 }
 
 Ground EyeScreen::ground(int strip, bool lidded, const Lids& lids, const EyeRaster& raster, const Halo& halo,
-                         const Inversion& inversion)
+                         const Tears& tears, const Inversion& inversion)
 {
     const int top  = strip * EyeRaster::StripRows;
     const int rows = std::min(EyeRaster::StripRows, ScreenSize - top);
     if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;
     if (!lids.covers(top, rows) || halo.in(top, rows)) return Ground::None;
+    const bool plain = inversion.misses(top, rows);
+    if (tears.in(top, rows)) {
+        // Blood that only runs through a strip of the night stands in it. Where it hangs from the lid, or where a
+        // streak of it ends, the strip is another one in the next picture.
+        const int streaks = tears.through(top, rows);
+        return plain && streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;
+    }
     // The edge of a negative goes through some strips of the night: they are neither.
-    if (inversion.misses(top, rows)) return Ground::Night;
+    if (plain) return Ground::Night;
     return inversion.fills(top, rows) ? Ground::Negative : Ground::None;
 }
 
@@ -208,6 +217,8 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     clock.to(_times[half].lids);
     _halo->draw(top, rows, left, width, first);
     clock.to(_times[half].halo);
+    _tears.draw(top, rows, left, width, first);
+    clock.to(_times[half].blood);
     _inversion.draw(top, rows, left, width, first);
     clock.to(_times[half].negative);
 }

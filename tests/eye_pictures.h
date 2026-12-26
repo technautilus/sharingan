@@ -148,6 +148,7 @@ struct PosedEye {
     std::unique_ptr<EyeRaster> raster = std::make_unique<EyeRaster>();
     std::unique_ptr<Lids> lids        = std::make_unique<Lids>();
     std::unique_ptr<Halo> halo        = std::make_unique<Halo>();
+    Tears tears;
     Inversion inversion;
     // The lids only leave their opening to the ball, and draw nothing: for a look at the colours next to them.
     bool bare = false;
@@ -162,12 +163,12 @@ struct PosedEye {
     // What a strip of the picture is that pose() has posed last.
     Ground ground(int strip, bool lidded = true) const
     {
-        return EyeScreen::ground(strip, lidded, *lids, *raster, *halo, inversion);
+        return EyeScreen::ground(strip, lidded, *lids, *raster, *halo, tears, inversion);
     }
     // The parts get their pose, and nothing is drawn: enough to ask for the strips.
     void pose(const Life::Pose& pose, bool lidded = true)
     {
-        EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, inversion);
+        EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, tears, inversion);
     }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
@@ -188,6 +189,7 @@ struct PosedEye {
                 raster->draw(strip, half, *iris, pixels);
                 if (lidded && !bare) lids->draw(top, rows, left, width, first);
                 if (lidded && !bare) halo->draw(top, rows, left, width, first);
+                if (lidded && !bare) tears.draw(top, rows, left, width, first);
                 if (lidded && !bare) inversion.draw(top, rows, left, width, first);
             }
         });

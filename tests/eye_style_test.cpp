@@ -99,11 +99,48 @@ void living()
     std::puts("every kind of eye lives in it");
 }
 
+// An eye that bleeds, in this style. The blood lies in the night below the lower lid, inside the round screen, there
+// is a good deal of it, and the panel shows every picture of it: the strips in which it stands are kept truly.
+void bleeding()
+{
+    const int eye     = eye_named("佐助 · 永恒");
+    const auto screen = std::make_unique<EyeScreen>(eye);
+    PosedEye posed(eye);
+    Picture picture;
+    Panel panel;
+    uint32_t now = 0;
+    long most    = 0;
+    bool asked   = false;
+    for (int i = 0; i < 1500; ++i) {
+        if (i >= 500 && !asked) asked = screen->cast(screen->life().effects().named("blood"));
+        screen->touch(false, 233, 300, now += 17);
+        panel.show(*screen, picture);
+        assert(panel.wrong(picture).empty());
+        const Life::Pose pose = screen->life().pose();
+        if (pose.blood.to <= pose.blood.from) continue;
+        posed.pose(pose);
+        long red = 0;
+        for (int x = 0; x < ScreenSize; ++x) {
+            for (int y = posed.lids->at(x).lower / Sub + 2; y < ScreenSize; ++y) {
+                const int c = __builtin_bswap16(picture[y * ScreenSize + x]);
+                if (c == 0) continue;
+                assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
+                assert((c >> 11) <= 15 && (c >> 5 & 63) <= 2 && (c & 31) <= 1);
+                ++red;
+            }
+        }
+        most = std::max(most, red);
+    }
+    std::printf("an eye bleeds in it: %ld pixels of blood at most\n", most);
+    assert(asked && most > 5000 && panel.seams == 0 && !screen->life().casting());
+}
+
 }  // namespace
 
 int main()
 {
     shape();
     living();
+    bleeding();
     std::puts("ok");
 }

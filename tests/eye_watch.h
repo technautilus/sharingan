@@ -32,7 +32,8 @@ struct Work {
     int behind = 0;     // The strips in the middle fall so far behind the reading line.
     // The strips that change the picture. The others are night that the panel shows already: they are not sent,
     int from = 0, to = Strips;
-    int again = -1;  // but for this one, which is sent again in its turn.
+    uint32_t only = 0;  // Or exactly these strips, each a bit: for pictures whose strips do not lie together.
+    int again = -1;     // but for this one, which is sent again in its turn.
     // Of the strips that change the picture, those with the eye in them. The others are of one tone, or nearly: the
     // night, or what a negative makes of it. Such a strip is drawn in next to no time, as one that is sent again.
     int eye_from = 0, eye_to = Strips;
@@ -82,7 +83,7 @@ struct Watch : PanelTimes {
         uint32_t refresh = 0;
         int sent         = 0;
         for (int strip = 0; strip < Strips; ++strip) {
-            const bool change = strip >= work.from && strip < work.to;
+            const bool change = work.only != 0 ? (work.only >> strip & 1) != 0 : strip >= work.from && strip < work.to;
             if (!change && strip != work.again) continue;
             const bool eye = change && strip >= work.eye_from && strip < work.eye_to;
             now += (eye ? work.strip : work.plain) + (strip == work.at ? work.stall : 0);

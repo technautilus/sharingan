@@ -31,6 +31,13 @@ struct Zone {
     }
 };
 
+// What runs down from the lower lid to the rim of the screen, as parts of its way: 0 is before any of it wells up,
+// and 1 when the last of it has left the screen.
+struct Flow {
+    float from, to;  // So far its end has come, and its head: there is none of it where they are the same.
+    bool operator==(const Flow&) const = default;
+};
+
 /**
  * @brief The eye in one picture: all that those who draw it are told. The life makes it, and the effects of the
  * power change it. An eye that is only its round pattern, at rest, is the pose with nothing in it.
@@ -49,6 +56,7 @@ struct Pose {
     float turn   = 0.0f;  // The pattern turns by itself by this angle in this picture, in radians, clockwise.
     float glow   = 0.0f;  // The eye glows, 0..1: its iris is lighter and hotter, and a halo lies around its lids.
     Zone negative{0.0f, 0.0f};  // In this ring the picture is its negative: the night is lit, and what was light is dark.
+    Flow blood{0.0f, 0.0f};     // The eye bleeds: blood hangs from its lower lid and runs down into the night.
     bool operator==(const Pose&) const = default;
 };
 

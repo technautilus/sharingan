@@ -35,8 +35,8 @@ int main()
         const auto alone  = [&](int8_t effect) {
             return effects[effect].fits(eye) && !effects[effect].closes() && !(ringed && effect == turn);
         };
-        std::array<int, Effects::Count> first{};
-        int followed = 0, closed = 0, plain = 0, uses = 0, can = 0;
+        std::array<int, Effects::Count> first{}, closed{};
+        int followed = 0, plain = 0, uses = 0, can = 0;
         for (int8_t i = 0; i < Effects::Count; ++i) can += alone(i);
         assert(can >= 2);  // So that no eye shows its power the same way twice.
         int8_t last = Effects::None;
@@ -55,7 +55,7 @@ int main()
                 glows = glows || part.effect == glow;
                 if (effects[part.effect].closes()) {
                     assert(i > 0 && i == program.count - 1 && !part.together && !glows);
-                    ++closed;
+                    ++closed[part.effect];
                     continue;
                 }
                 if (part.together) {
@@ -77,7 +77,20 @@ int main()
             ++first[last];
         }
         assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
-        assert(plain > uses / 3 && closed > plain / (2 * Effects::CloseOf) && closed < 2 * plain / Effects::CloseOf);
+        // Each thing that closes the power does so as often as it says, of the times that are left to it by those
+        // before it; and never in an eye that cannot show it.
+        assert(plain > uses / 3);
+        float left = 1.0f;
+        for (int8_t i = 0; i < Effects::Count; ++i) {
+            const int of = effects[i].closes();
+            if (of == 0 || !effects[i].fits(eye)) {
+                assert(closed[i] == 0);
+                continue;
+            }
+            const float share = left / of * plain;
+            assert(closed[i] > 0.5f * share && closed[i] < 2.0f * share);
+            left -= left / of;
+        }
         // All that it can show come up, about as often as each other.
         for (int8_t i = 0; i < Effects::Count; ++i) assert(alone(i) ? first[i] > uses / (2 * can) : first[i] == 0);
         // Asked for, an effect is shown alone: but not one that the eye cannot show.
