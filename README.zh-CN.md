@@ -4,11 +4,22 @@
 
 这个固件把 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的圆屏变成一只《火影忍者》里的眼睛。一共 27 只：手指可以转动它们，它们能互相变化，没人碰的时候会自己看来看去。
 
-<p align="center"><img src="docs/images/alive.gif" width="260" alt="圆屏上鼬的眼睛：眨眼、瞥向一旁、睁大、出现一瞬间的重影、转一圈，然后平静下来"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：第一次眨眼、瞥向一旁、睁大、图案转一圈、出现一瞬间的重影，然后平静下来"></p>
 
-眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。
+眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
 
 ## 眼睛
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/changes.gif" width="260" alt="六只眼睛依次变化，从一勾玉到佐良娜"><br>按右键：一只眼睛变成下一只</td>
+    <td align="center"><img src="docs/images/rest.gif" width="260" alt="静止的三勾玉：第一次眨眼后眼白亮起，然后看来看去"><br>没人碰的时候</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="260" alt="佐助的轮回眼发动瞳力，圆环向中心收拢"><br>点一下：轮回眼发动瞳力</td>
+    <td align="center"><img src="docs/images/fight.gif" width="260" alt="摇晃手表时，斑的眼睛在各点之间跳动，最后怒视前方"><br>摇晃手表</td>
+  </tr>
+</table>
 
 ![全部 27 只眼睛和名字](docs/images/eyes.png)
 
@@ -26,8 +37,6 @@
 **活的眼睛。** 没人碰时，图案先静止 2 到 5 秒，然后眨一下眼，从这时起就是一只带眼皮的完整眼睛。它会眨眼、瞥向一旁、走神，有时盯着你看。这不是循环播放：接下来做什么由随机数决定。
 
 **瞳力。** 点一下时（它偶尔也会自己发动），眼睛直视着你，眼皮可能睁得更开、保持原样，或者眯起来。接着图案自己转一圈，或者出现一瞬间的重影，再合在一起。每次都不完全一样。
-
-![一次发动：平静、凝视、重影、合拢、转动、恢复平静](docs/images/power.png)
 
 一分钟不用，屏幕变暗；用电池时，两分钟后关屏。关屏后的第一次按键只负责唤醒。
 
@@ -109,6 +118,8 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
+
+`python tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow。
 
 `platformio.ini` 来自 M5Stack 的源码，这个版本没有用它试过。
 

@@ -4,11 +4,22 @@
 
 Firmware that turns the round screen of the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) into an eye from Naruto. There are 27 of them. They turn under your finger, change into each other, and look around when you leave them alone.
 
-<p align="center"><img src="docs/images/alive.gif" width="260" alt="Itachi's eye on the round screen: it blinks, glances aside, opens wide, is seen twice for a moment, turns once around and calms down again"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
 
-No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second.
+No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second. The animations on this page are not filmed: the preview tool renders them on a computer with the drawing code of the firmware, at real speed.
 
 ## The eyes
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/changes.gif" width="260" alt="Six eyes that turn into each other, from one tomoe to Sarada"><br>The right key: one eye turns into the next</td>
+    <td align="center"><img src="docs/images/rest.gif" width="260" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="260" alt="Sasuke's Rinnegan uses its power and its rings draw together"><br>A tap: the power of the Rinnegan</td>
+    <td align="center"><img src="docs/images/fight.gif" width="260" alt="Madara's eye jumps from point to point while the watch is shaken, and glares at the end"><br>Shaken</td>
+  </tr>
+</table>
 
 ![All 27 eyes with their names](docs/images/eyes.png)
 
@@ -26,8 +37,6 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
 **Living.** Left alone, the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, glances aside, loses interest, and sometimes stares at you. Nothing repeats in a loop: chance decides what comes next.
 
 **Its power.** When you tap, and now and then by itself, the eye looks straight at you, its lids further open, as they were, or narrowed. Then its pattern turns once around, or is seen twice for a moment and goes together again. No two times are quite the same.
-
-![One use of the power: at rest, the stare, the pattern seen twice, going together, turning, at rest again](docs/images/power.png)
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
 
@@ -107,6 +116,8 @@ You do not need a watch to work on the eyes. This draws all of them, and the cha
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
+
+`python tools/readme_media/make_media.py` makes the animations of this page again. It needs numpy and Pillow.
 
 `platformio.ini` comes from M5Stack's source and has not been tried with this version.
 
