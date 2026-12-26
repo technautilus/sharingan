@@ -10,14 +10,16 @@
 
 ## 眼睛
 
+<p align="center">
+  <img src="docs/images/changes.gif" width="260" alt="十只眼睛依次变化，从一勾玉到带土和卡卡西的万花筒"><br>
+  连按九次右键：一只眼睛变成下一只
+</p>
+
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/images/changes.gif" width="260" alt="六只眼睛依次变化，从一勾玉到佐良娜"><br>按右键：一只眼睛变成下一只</td>
-    <td align="center"><img src="docs/images/rest.gif" width="260" alt="静止的三勾玉：第一次眨眼后眼白亮起，然后看来看去"><br>没人碰的时候</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="260" alt="佐助的轮回眼发动瞳力，圆环向中心收拢"><br>点一下：轮回眼发动瞳力</td>
-    <td align="center"><img src="docs/images/fight.gif" width="260" alt="摇晃手表时，斑的眼睛在各点之间跳动，最后怒视前方"><br>摇晃手表</td>
+    <td align="center"><img src="docs/images/rest.gif" width="240" alt="静止的三勾玉：第一次眨眼后眼白亮起，然后看来看去"><br>没人碰的时候</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="佐助的轮回眼发动瞳力，圆环向中心收拢"><br>点一下：轮回眼发动瞳力</td>
+    <td align="center"><img src="docs/images/fight.gif" width="240" alt="摇晃手表时，斑的眼睛在各点之间跳动，最后怒视前方"><br>摇晃手表</td>
   </tr>
 </table>
 

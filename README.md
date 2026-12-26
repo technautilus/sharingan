@@ -10,14 +10,16 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
 
 ## The eyes
 
+<p align="center">
+  <img src="docs/images/changes.gif" width="260" alt="Ten eyes that turn into each other, from one tomoe to the eye of Obito and Kakashi"><br>
+  The right key, nine times: one eye turns into the next
+</p>
+
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/images/changes.gif" width="260" alt="Six eyes that turn into each other, from one tomoe to Sarada"><br>The right key: one eye turns into the next</td>
-    <td align="center"><img src="docs/images/rest.gif" width="260" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="260" alt="Sasuke's Rinnegan uses its power and its rings draw together"><br>A tap: the power of the Rinnegan</td>
-    <td align="center"><img src="docs/images/fight.gif" width="260" alt="Madara's eye jumps from point to point while the watch is shaken, and glares at the end"><br>Shaken</td>
+    <td align="center"><img src="docs/images/rest.gif" width="240" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="Sasuke's Rinnegan uses its power and its rings draw together"><br>A tap: the power of the Rinnegan</td>
+    <td align="center"><img src="docs/images/fight.gif" width="240" alt="Madara's eye jumps from point to point while the watch is shaken, and glares at the end"><br>Shaken</td>
   </tr>
 </table>
 

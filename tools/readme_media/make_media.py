@@ -13,6 +13,7 @@ script looks for the seed that shows it best. So they still fit when the behavio
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from threading import BoundedSemaphore
@@ -29,7 +30,7 @@ SEEDS = range(1, 49)
 WORKERS = max(2, (os.cpu_count() or 4) * 2 // 3)
 previews = BoundedSemaphore(WORKERS)  # All scenes are made at the same time, but not more films than this.
 
-# The eyes in the order of the right key: the name in the preview, which is that of tools/eyes/bake_eyes.py, and here.
+# The eyes in the order of the right key: the name in the firmware, and here. main() compares it with the firmware.
 EYES = [
     ("一勾玉", "One tomoe"), ("二勾玉", "Two tomoe"), ("三勾玉", "Three tomoe"), ("宇智波鼬", "Itachi"),
     ("宇智波佐助", "Sasuke"), ("佐助 · 永恒", "Sasuke, Eternal"), ("宇智波佐良娜", "Sarada"),
@@ -213,17 +214,25 @@ def fight(folder):
 
 
 def changes(folder):
-    """The right key, again and again. The preview presses it once in a film, so each change is a film of its own: at
-    its start the eye rests as it does at the end of the one before. A film opens with the light coming up, which is
-    over after 1.9 seconds, and the first blink may come after 2."""
-    press, start, end = 1.95, 1.9, 3.55
-    names = [english for _, english in EYES]
-    films = [cut(pictures(folder, eye, end + 0.1, 1, key=press)[0], start, end) for eye in names[:6]]
+    """The right key, nine times: the first ten eyes. The preview presses it once in a film, so each change is a film of
+    its own: at its start the eye rests as it does at the end of the one before. A film opens with the light coming up,
+    which is over after 1.9 seconds. A change takes up to 1.3 seconds, and then the new eye is left to be seen."""
+    start, press, end = 1.9, 1.95, 4.1
+
+    def change(eye):
+        for seed in SEEDS:
+            film, notes = pictures(folder, eye, end + 0.1, seed, key=press)
+            if first_blink(notes) > end:
+                return cut(film, start, end)
+        raise SystemExit(f"{eye}: with every seed the next eye blinks before {end} s")
+
+    films = [change(english) for _, english in EYES[:9]]
     for before, after in zip(films, films[1:]):
         jump = np.abs(before[-1].astype(int) - after[0]).max()
         if jump > 48:  # The light of an eye still settles a little: that is not seen.
             print(f"Look at changes.gif: two of its films do not fit together, by {jump} of 255")
-    save_gif(np.concatenate(films), "changes.gif")
+    first_eye = np.repeat(films[0][:1], round(0.9 / REFRESH), axis=0)
+    save_gif(np.concatenate([first_eye, *films]), "changes.gif")
 
 
 def all_eyes(folder):
@@ -246,7 +255,14 @@ def all_eyes(folder):
     print(f"eyes.png: {path.stat().st_size / 1e6:.2f} MB")
 
 
+def check_order():
+    code = (ROOT / "main/apps/app_eyes/model/eye_designs.cpp").read_text(encoding="utf-8")
+    if re.findall(r'^ +\{"([^"]+)", Level::', code, re.MULTILINE) != [chinese for chinese, _ in EYES]:
+        raise SystemExit("EYES is not the list of eyes in eye_designs.cpp any more.")
+
+
 def main():
+    check_order()
     subprocess.run(["cmake", "-S", ROOT / "tools/eyes_preview", "-B", BUILD, "-G", "Ninja"], check=True,
                    stdout=subprocess.DEVNULL)
     subprocess.run(["cmake", "--build", BUILD, "--target", "eyes_preview", "gaze_preview"], check=True,
