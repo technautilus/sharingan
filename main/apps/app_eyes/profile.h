@@ -51,7 +51,7 @@ public:
     {
         _frame.line += us;
     }
-    // A strip was sent between these times.
+    // A strip that changes the picture was sent between these times.
     void sent(int top, int rows, uint32_t from, uint32_t to)
     {
         // The refresh that first shows what was written.
@@ -72,13 +72,18 @@ public:
         uint32_t partner = 0;  // Then the app waited this long for the other core,
         uint32_t dma     = 0;  // this long until a strip was sent,
         int strips       = 0;  // of so many that were sent: the others are night, and the panel shows it already.
-        uint32_t slot    = 0;  // And it waited this long before the frame, for its refresh.
+        uint32_t slot    = 0;  // And it waited this long before the frame, for its refresh,
+        uint32_t start   = 0;  // which began at this time.
         int32_t left     = 0;  // The first strip was ready so long before the end of its refresh,
         int32_t behind   = 0;  // and so far the strips fell behind the reading line after it.
     };
 
     struct Frame {
-        uint32_t prepare = 0, draw = 0, worst = 0, total = 0, gap = 0, line = 0;
+        uint32_t prepare = 0, draw = 0, worst = 0, total = 0, line = 0;
+        // From the refresh of the last picture to its own, which tells a late picture: a picture ends with the last
+        // strip that it sends, early or late in its refresh. And the time between the two pictures without the wait
+        // for the refresh: the keys, the finger and whatever else the watch does.
+        uint32_t gap = 0, between = 0;
         Shown shown;
         float low = 0, high = 0, speed = 0;
         int copies = 0;
@@ -86,26 +91,31 @@ public:
     };
 
 protected:
-    uint32_t _before = 0;  // When the last picture was sent, 0 if the time since then does not count.
+    uint32_t _before = 0;  // When the refresh of the last picture began, 0 if the time since then does not count.
 
     Frame close(const Shown& shown)
     {
-        const uint32_t now = uint32_t(esp_timer_get_time());
-        _frame.total       = now - _begin;
-        _frame.gap         = _before ? now - _before : 0;
-        _frame.low         = _low;
-        _frame.high        = _high;
-        // A picture without a strip that was sent leaves the panel as it is.
-        _frame.torn        = _low <= _high && std::ceil(_low) != std::ceil(_high);
-        _frame.speed       = shown.speed;
-        _frame.copies      = shown.copies;
-        _frame.shown       = shown;
-        _before            = now;
+        const uint32_t now  = uint32_t(esp_timer_get_time());
+        const uint32_t idle = _begin - _ended;
+        _frame.total        = now - _begin;
+        _frame.gap          = _before ? shown.start - _before : 0;
+        _frame.between      = _before && idle > shown.slot ? idle - shown.slot : 0;
+        // A picture without a strip that changes it leaves the panel as it is.
+        const bool changed  = _low <= _high;
+        _frame.low          = changed ? _low : 0.0f;
+        _frame.high         = changed ? _high : 0.0f;
+        _frame.torn         = changed && std::ceil(_low) != std::ceil(_high);
+        _frame.speed        = shown.speed;
+        _frame.copies       = shown.copies;
+        _frame.shown        = shown;
+        _before             = shown.start;
+        _ended              = now;
         return _frame;
     }
 
 private:
     uint32_t _zero = 0, _begin = 0;
+    uint32_t _ended = 0;  // The last picture.
     float _low = 0, _high = 0;
     Frame _frame;
 };
@@ -316,7 +326,7 @@ private:
             ++frames;
             strips += uint32_t(frame.shown.strips);
             prepare += frame.prepare, draw += frame.draw, send += frame.shown.dma, line += frame.line;
-            between += frame.gap > frame.total ? frame.gap - frame.total : 0;
+            between += frame.between;
             partner += frame.shown.partner;
             parts += frame.shown.parts;
         }
@@ -365,9 +375,9 @@ private:
     {
         const Shown& s = f.shown;
         std::printf("%s %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu slot=%lu",
+                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu slot=%lu between=%lu",
                     what, i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
-                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, s.slot);
+                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, s.slot, f.between);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu\n",

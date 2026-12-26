@@ -750,6 +750,8 @@ void night(Nights& test)
         }
         // The first picture finds a panel that may show anything.
         if (i == 0) assert(panel.sent == EyeRaster::Strips);
+        // A strip that does not wait for the reading line has brought nothing new.
+        assert(panel.seams == 0);
         if (i > 0 && time < 2.0f) test.pattern = std::max(test.pattern, panel.sent);
         if (!screen.life().quiet() && screen.life().pose().white >= 1.0f && !left) {
             ++pictures, strips += panel.sent;
@@ -778,6 +780,8 @@ void night(Nights& test)
         panel.show(again, whole);
     }
     assert(test.healed > 0 && test.healed <= panel.night.Round);
+    // Only that strip found something else than its own picture: one of the night, if the eye has a night.
+    assert(panel.seams == (feel::Alive ? 1 : 0));
     std::fill(panel.shown.begin(), panel.shown.end(), uint16_t(0x07E0));
     panel.night.forget();
     panel.show(again, whole);

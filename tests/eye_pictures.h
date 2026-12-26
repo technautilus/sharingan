@@ -79,7 +79,10 @@ inline void draw(EyeScreen& screen, Picture& picture, float seconds = Refresh)
 struct Panel {
     Picture shown = Picture(ScreenSize * ScreenSize, 0xF81F);  // What no picture of the eye has left there.
     Night<EyeRaster::Strips> night;
-    int sent = 0;  // Strips of the last picture.
+    int sent  = 0;  // Strips of the last picture.
+    // Strips that were only sent again and yet changed the panel, of all pictures. Such a strip does not wait for the
+    // line that the panel is reading: with a change in it, it could be seen apart from the rest of its picture.
+    int seams = 0;
 
     // The next picture of the screen: on the panel, and whole, as it is when every strip is drawn.
     void show(EyeScreen& screen, Picture& whole, float seconds = Refresh)
@@ -91,11 +94,16 @@ struct Panel {
         sent = 0;
         assemble(whole, [&](int strip, uint16_t* pixels) {
             for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
-            if (!night.needed(strip, screen.dark(strip))) return;
+            const Sending sending = night.needed(strip, screen.dark(strip));
+            if (sending == Sending::None) return;
             ++sent;
+            bool same = true;
             each_row(strip, [&](int y, int left, int width, int row) {
-                std::copy_n(&pixels[row * width], width, &shown[y * ScreenSize + left]);
+                const uint16_t* const from = &pixels[row * width];
+                same = same && std::equal(from, from + width, &shown[y * ScreenSize + left]);
+                std::copy_n(from, width, &shown[y * ScreenSize + left]);
             });
+            seams += sending == Sending::Repeat && !same;
         });
     }
     // The strips in which the panel does not show the picture.

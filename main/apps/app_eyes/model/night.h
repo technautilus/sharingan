@@ -5,8 +5,16 @@
  */
 #pragma once
 #include <array>
+#include <cstdint>
 
 namespace eyes {
+
+// What a strip of a picture needs.
+enum class Sending : uint8_t {
+    None,    // The panel shows it already.
+    Repeat,  // So it does, but it is the turn of this strip to be sent again.
+    Change,  // It changes what the panel shows.
+};
 
 /**
  * @brief Remembers which strips of the panel show nothing but the night, so that they are not drawn and sent again.
@@ -16,7 +24,9 @@ namespace eyes {
  * of a refresh in waiting for the bus.
  *
  * Nothing else draws on the panel while the app runs. Should something do so one day, it would stay in a strip that is
- * never sent: so with every second picture one strip is sent in any case, each in its turn.
+ * never sent: so with every second picture one strip is sent in any case, each in its turn. Such a strip is black over
+ * black, and shows no seam whenever it arrives: unlike a strip that changes the picture, it need not wait for the line
+ * that the panel is reading, which may still be a quarter of a refresh away from it.
  */
 template <int Strips>
 class Night {
@@ -41,13 +51,14 @@ public:
         _again    = _turn;
     }
 
-    // Whether a strip of this picture must be drawn and sent. Dark, all of it is black in this picture. Asked once
-    // for a strip of a picture: what is needed is sent.
-    bool needed(int strip, bool dark)
+    // What a strip of this picture needs. Dark, all of it is black in this picture. Asked once for a strip of a
+    // picture: what is needed is drawn and sent.
+    Sending needed(int strip, bool dark)
     {
         const bool there = dark && _black[strip];
         _black[strip]    = dark;
-        return !there || strip == _again;
+        if (!there) return Sending::Change;
+        return strip == _again ? Sending::Repeat : Sending::None;
     }
 
 private:

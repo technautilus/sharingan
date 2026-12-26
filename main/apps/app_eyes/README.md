@@ -47,6 +47,8 @@ A picture is made in four steps. `EyeScreen::update()` moves everything on by th
 
 Above and below the eye the screen is black, in more than half of the strips. The panel keeps what it was sent, so a strip that is black in this picture and was black in the last one is neither drawn nor sent: `EyeScreen::dark()` says which strips are, and `Night` remembers what the panel shows. This matters more than it looks. A black strip is drawn much faster than the bus can carry it, and the app would wait for the bus: about 4 ms in every picture, a quarter of a refresh.
 
+Nothing else draws on the panel while the app runs, but the app does not rely on it: with every second picture one black strip is sent again, each in its turn. Such a strip is black over black and can show no seam, so it is the only one that does not wait for the reading line. A picture therefore ends with the last strip that changes it, early or late in its refresh, and a picture of the shut eye with no strip at all. The rhythm does not go by that end: `Rhythm` gives every picture its refresh, and the next one starts in time for the refresh after it.
+
 ## What you can add
 
 Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.
@@ -184,7 +186,7 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, and the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent. A picture is `late` when it goes out more refreshes after the one before it than the rhythm gives it, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
 
 The tables of the picture must lie in the fast memory of the chip: in the other one a picture takes too long. When the app opens, it writes into the log how much of the fast memory is left, and the names of the parts that did not get into it.
 

@@ -254,7 +254,8 @@ void AppEyes::draw()
     _display->BeginFrame({0, 0, eyes::ScreenSize, eyes::ScreenSize});
     for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
         // The night above and below the eye is on the panel already.
-        if (!_night.needed(strip, _screen->dark(strip))) continue;
+        const eyes::Sending sending = _night.needed(strip, _screen->dark(strip));
+        if (sending == eyes::Sending::None) continue;
         // One of the two strips may still be on its way to the panel: the next one is drawn into the other.
         const auto& surface = strips[sent & 1];
 #ifdef STOPWATCH_EYES_PROFILE
@@ -275,20 +276,24 @@ void AppEyes::draw()
         const int16_t top   = int16_t(strip * EyeRaster::StripRows);
         const int16_t rows  = int16_t(std::min<int>(EyeRaster::StripRows, eyes::ScreenSize - top));
         const int16_t width = int16_t(eyes::ScreenSize - 2 * left);
-        const uint32_t line = _display->waitForLine(top + rows, start);
+        // A strip that changes the picture stays behind the line that the panel is reading, as all of its picture
+        // does. Black over black shows no seam: such a strip would only make the picture wait for the line.
+        const bool change   = sending == eyes::Sending::Change;
+        const uint32_t line = change ? _display->waitForLine(top + rows, start) : 0;
         _rhythm.waited(line);
         waiting += line;
 #ifdef STOPWATCH_EYES_PROFILE
         const uint32_t push = clock_us();
 #endif
         _display->Present({left, top, width, rows}, {pixels, width, rows, width, surface.format});
-        behind = std::max(behind, int32_t(clock_us() - first - waiting) - top * DirectDisplay::LineNs / 1000);
+        if (change)
+            behind = std::max(behind, int32_t(clock_us() - first - waiting) - top * DirectDisplay::LineNs / 1000);
 #ifdef STOPWATCH_EYES_PROFILE
         const uint32_t pushed = clock_us();
         dma += (from - ready_from) + (pushed - push);
         profile.drawn(drawn - from);
         profile.waited(line);
-        profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
+        if (change) profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
 #endif
     }
     _display->EndFrame();
@@ -311,6 +316,7 @@ void AppEyes::draw()
                                    .dma     = dma,
                                    .strips  = sent,
                                    .slot    = _slot,
+                                   .start   = start,
                                    .left    = int32_t(start + Rhythm::Refresh - first),
                                    .behind  = behind};
 #ifdef STOPWATCH_EYES_SOAK

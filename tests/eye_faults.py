@@ -57,6 +57,7 @@ FAULTS = {
     "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
     "nobody asks how far the last picture fell behind": (RHYTHM, "now + LastChance + _behind", "now + LastChance"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
+    "a picture that is ready early goes out a refresh too soon": (RHYTHM, "        if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;\n", ""),
     "a knock counts as a stroke": (SHAKING, "lasts >= feel::StrokeLeast", "true"),
     "a swing in one direction counts as shaking": (SHAKING, "times(now, last) > Against * strong * size", "false"),
     "a finger that pushes the watch counts as shaking": (SHAKING, "in_use ? feel::ShakeWait", "false ? feel::ShakeWait"),
@@ -93,6 +94,7 @@ FAULTS = {
     "the lids of the last picture say what is night": (SCREEN, "    if (!_lidded) return _raster.dark(top, rows);\n", ""),
     "a strip that was lit is taken for night on the panel": (NIGHT, "_black[strip]    = dark;", "_black[strip]    = true;"),
     "no strip of the night is sent again": (NIGHT, "_again    = _turn;", "_again    = -1;"),
+    "a strip that changes the picture does not wait for the reading line": (NIGHT, "if (!there) return Sending::Change;", "if (!there && strip != _again) return Sending::Change;"),
     "the panel is trusted after a pause": (NIGHT, "_black.fill(false);", ""),
 }
 
