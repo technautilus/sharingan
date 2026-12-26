@@ -38,11 +38,12 @@ struct Curve {
         } else if (c <= 0.0f) {
             y = y2 - after * c;
         } else {
-            // How far along the arc this place is, from 0 at the inner corner to 1 at the outer one: there the three
-            // points, each with its weight, are as far to the left of the place as to the right of it.
-            const float t = -a * quick_inverse(b - a + quick_root(b * b - a * c));
-            const float s = 1.0f - t, both = 2.0f * pull * s * t;
-            y = (s * s * y0 + both * y1 + t * t * y2) * quick_inverse(s * s + both + t * t);
+            // How far along the arc this place is: there the three points, each with its weight, are as far to the
+            // left of the place as to the right of it. The way from the inner corner is to the way to the outer one
+            // as `on` is to `left`, and the row is the mean of the rows of the three points with these weights.
+            const float on = -a, left = b + quick_root(b * b - a * c);
+            const float first = left * left, both = 2.0f * pull * left * on, last = on * on;
+            y = (first * y0 + both * y1 + last * y2) * quick_inverse(first + both + last);
         }
         return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
     }

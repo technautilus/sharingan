@@ -20,8 +20,7 @@ using namespace eyes;
 
 namespace {
 
-constexpr int Quick = int(feel::QuickEnd / Refresh) + 1;   // Pictures after a key or a finger until lids and look are back,
-constexpr int Out   = int(feel::WhiteOut / Refresh) + 2;   // and until the white is out too.
+constexpr int Quick = int(feel::QuickEnd / Refresh) + 1;   // Pictures after a key or a finger until only the pattern is left.
 constexpr Life::Pose Pattern{};  // Only the pattern: lids wide open, the look in the middle, night around the iris.
 
 float far(const Life::Pose& pose)
@@ -246,22 +245,20 @@ void input_wins()
         if (life.quiet()) continue;
         ++cases;
         Life::Pose before = from;
-        for (int i = 1; i <= Out + 1; ++i) {
+        for (int i = 1; i <= Quick + 1; ++i) {
             life.update(Refresh, false, shaken(at + i));
             const Life::Pose now = life.pose();
-            // No jump: each picture takes at most its even share, and nothing grows.
+            // No jump: the look and the white take at most their even share in each picture, and nothing grows. The
+            // lids hold back at first, so that the white goes out where it stands: they have opened less than the
+            // white has gone out, and their last step is the largest, less than twice the even share.
             const float share = Refresh / feel::QuickEnd + 0.001f;
-            assert(now.upper <= before.upper && before.upper - now.upper <= from.upper * share + 1e-6f);
-            assert(now.lower <= before.lower && before.lower - now.lower <= from.lower * share + 1e-6f);
-            assert(now.glare <= before.glare && before.glare - now.glare <= from.glare * share + 1e-6f);
+            assert(now.upper <= before.upper && before.upper - now.upper <= from.upper * 2.0f * share + 1e-6f);
+            assert(now.lower <= before.lower && before.lower - now.lower <= from.lower * 2.0f * share + 1e-6f);
+            assert(now.glare <= before.glare && before.glare - now.glare <= from.glare * 2.0f * share + 1e-6f);
             assert(far(now) <= far(before) + 1e-6f && far(before) - far(now) <= far(from) * share + 1e-5f);
-            assert(now.white <= before.white && before.white - now.white <= from.white * (Refresh / feel::WhiteOut + 0.001f) + 1e-6f);
-            if (i >= Quick) {
-                Life::Pose left = now;
-                left.white      = 0.0f;
-                assert(left == Pattern);
-            }
-            if (i >= Out) assert(life.quiet());
+            assert(now.white <= before.white && before.white - now.white <= from.white * share + 1e-6f);
+            assert(now.upper * from.white >= from.upper * now.white - 1e-6f && now.lower * from.white >= from.lower * now.white - 1e-6f);
+            if (i >= Quick) assert(now == Pattern && life.quiet());
             before = now;
         }
         // And the next rest begins anew, with the pattern alone.
@@ -691,6 +688,14 @@ void screen()
                 if (std::abs(x - ScreenSize / 2) > IrisRadius + 30) sum += brightness(picture[y * ScreenSize + x]);
         return sum;
     };
+    // Light anywhere beyond the rim of the round pattern.
+    const auto beyond = [&] {
+        double sum = 0.0;
+        for (int y = 0; y < ScreenSize; ++y)
+            for (int x = 0; x < ScreenSize; ++x)
+                if (std::hypot(x + 0.5f - Middle, y + 0.5f - Middle) > IrisRadius + 2.0f) sum += brightness(picture[y * ScreenSize + x]);
+        return sum;
+    };
     for (int i = 0; i < 100; ++i) next();
     assert(screen.idle() && white() == 0.0);
     const double pattern = light();
@@ -702,7 +707,7 @@ void screen()
     for (int i = 0; i < 100; ++i) next();
     assert(screen.life().fighting() && light() > 0.6 * pattern);
     // The finger: soon only the pattern is there, whole and round.
-    for (int i = 0; i < Out + 2; ++i) next(true);
+    for (int i = 0; i < Quick + 2; ++i) next(true);
     assert(!screen.life().fighting() && screen.life().quiet() && white() == 0.0 && light() > 0.75 * pattern);
     screen.shake(0.0f);
     // The name: no life while it is shown.
@@ -715,26 +720,29 @@ void screen()
     for (int i = 0; i < 100; ++i) next();
     assert(!screen.named() && screen.life().fighting() && white() > 0.0);
     screen.step(1);
-    for (int i = 0; i < Out + 2; ++i) next();
+    for (int i = 0; i < Quick + 2; ++i) next();
     assert(screen.life().quiet() && screen.figure().changing() && white() == 0.0);
-    // A key while it is a whole eye, calm: the change turns fast at once. As soon as the lids are open and the look is
-    // back, it is drawn from the table of the fast spin, which is the only way that is quick enough: also in the
-    // pictures in which the white still goes out around the pattern.
+    // A key while it is a whole eye, calm: the change turns fast at once. The white goes out at once, with less light
+    // than it had in every picture, and as soon as only the pattern is left it is drawn from the table of the fast
+    // spin, which is the only way that is quick enough.
     screen.shake(0.0f);
     for (int i = 0; i < 900; ++i) next();
     assert(screen.life().awake() && !screen.life().fighting() && white() > 0.0);
     screen.step(1);
-    int tabled = 0;
-    for (int i = 1; i <= Out; ++i) {
+    const double lit = white();
+    for (int i = 1; i <= Quick; ++i) {
         next();
-        if (i < Quick || screen.life().quiet()) continue;
-        assert(white() > 0.0);
-        if (screen.speed() != 0.0f && screen.copies() == 0) ++tabled;
-        else assert(std::fabs(screen.speed()) < 2.0f);
+        assert(white() < 0.85 * lit);
     }
-    assert(tabled >= 2);
-    for (int i = 0; i < 4; ++i) next();
-    assert(screen.life().quiet() && white() == 0.0);
+    // Then it is night around the pattern at once, in every pixel: nothing of the white is left in the tables.
+    assert(screen.life().quiet() && beyond() == 0.0);
+    int tabled = 0;
+    for (int i = 0; i < 4; ++i) {
+        next();
+        if (screen.speed() != 0.0f && screen.copies() == 0) ++tabled;
+        assert(beyond() == 0.0);
+    }
+    assert(tabled >= 3 && screen.life().quiet());
 }
 
 }  // namespace

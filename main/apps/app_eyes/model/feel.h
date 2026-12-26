@@ -252,9 +252,10 @@ inline constexpr float IrisSize    = 0.42f;  // The iris takes this part of the 
 inline constexpr float Size        = Alive ? IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
-inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open,
-inline constexpr float WhiteOut    = 0.12f;  // and goes out in this time when a key or a finger comes.
-inline constexpr float QuickEnd    = 0.05f;  // A key or a finger: the lids are open and the look is back after this.
+inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open.
+// A key or a finger: after this the white is out, the lids are open and the look is back. The white goes out where it
+// stands: the lids hold back at first, so that the outline of the eye is never seen to fly open.
+inline constexpr float QuickEnd    = 0.05f;
 
 // A blink.
 inline constexpr float LidShut     = 0.085f;  // The lids snap shut in five pictures,
