@@ -197,16 +197,17 @@ EyeRaster::Seen::Run EyeRaster::Seen::flat(int x, int y) const
     const float dx = x + 0.5f - middle_x, dy = y + 0.5f - middle_y;
     const float lean = 2.0f * xy * dy;
     return {int32_t(((xx * dx + lean) * dx + yy * dy * dy) * float(1 << Bits)),
-            int32_t((xx * (2.0f * dx + 1.0f) + lean) * float(1 << StepBits)), int32_t(2.0f * xx * float(1 << GrowBits)), 0, 0};
+            int32_t((xx * (2.0f * Block * dx + Block * Block) + Block * lean) * float(1 << StepBits)),
+            int32_t(2.0f * Block * Block * xx * float(1 << GrowBits)), 0, 0};
 }
 
-// The same run, so many pixels further on in its row.
-EyeRaster::Seen::Run EyeRaster::Seen::Run::after(int pixels) const
+// The same run, so many blocks further on in its row.
+EyeRaster::Seen::Run EyeRaster::Seen::Run::after(int blocks) const
 {
-    if (pixels <= 0) return *this;
+    if (blocks <= 0) return *this;
     constexpr int Further = StepBits - Bits, Down = GrowBits - StepBits, Fine = BendBits - GrowBits;
-    // As many times as there are ways to pick one, two, three and four of the pixels.
-    const int64_t n = pixels, pairs = n * (n - 1) / 2, threes = pairs * (n - 2) / 3, fours = threes * (n - 3) / 4;
+    // As many times as there are ways to pick one, two, three and four of the blocks.
+    const int64_t n = blocks, pairs = n * (n - 1) / 2, threes = pairs * (n - 2) / 3, fours = threes * (n - 3) / 4;
     return {int32_t(square + ((n * step + ((pairs * grow + ((threes * bend + fours * more) >> Fine)) >> Down)) >> Further)),
             int32_t(step + ((n * grow + ((pairs * bend + threes * more) >> Fine)) >> Down)),
             int32_t(grow + ((n * bend + pairs * more) >> Fine)), int32_t(bend + n * more), more};
@@ -230,8 +231,8 @@ void EyeRaster::Seen::within(int y, int& from, int& to) const
 float EyeRaster::seenAt(int x, int y) const
 {
     const Seen::Row& inside = _seen.rows[y];
-    const Seen::Run run     = x >= inside.from && x < inside.to ? inside.run.after(x - inside.from) : _seen.flat(x, y);
-    return run.square * (1.0f / (1 << Seen::Bits));
+    const int32_t square    = x >= inside.from && x < inside.to ? inside.run.at(x - inside.from) : _seen.flat(x, y).square;
+    return square * (1.0f / (1 << Seen::Bits));
 }
 
 // The ball in its new position: the form of the turned disc, and the rows and columns of the iris.
@@ -262,17 +263,19 @@ void EyeRaster::curve(int half)
     constexpr float Rim = IrisRadius * IrisRadius, Unit = 1.0f / IrisRadius;
     constexpr float Whole = float(1 << Seen::Bits), Stepped = float(1 << Seen::StepBits), Grown = float(1 << Seen::GrowBits);
     constexpr float Bent = float(1 << Seen::BendBits);
+    constexpr float Flat = 16.0f;  // Half the length in pixels of the shortest piece of a row that gets a curve.
     Seen& seen       = _seen;
     const int middle = (seen.top + seen.bottom) / 2;
     for (int y = half == 0 ? 0 : middle; y < (half == 0 ? middle : ScreenSize); ++y) {
         Seen::Row& row = seen.rows[y];
         row.from = row.to = 0;
         if (y < seen.top || y >= seen.bottom) continue;
-        // Where the row crosses the rim. A piece of a few pixels at the top or the bottom is as good as flat.
+        // Where the row crosses the rim. A short piece at the top or the bottom is as good as flat: it lies in the
+        // dark rim, a pixel from its edge at most.
         const float dy   = y + 0.5f - seen.middle_y;
         const float lean = seen.xy * dy;
         const float room = lean * lean - seen.xx * (seen.yy * dy * dy - Rim);
-        if (room <= 4.0f * seen.xx * seen.xx) continue;
+        if (room <= Flat * Flat * seen.xx * seen.xx) continue;
         const float reach = quick_root(room) * seen.unxx;
         const float first = seen.middle_x - lean * seen.unxx - reach, length = 2.0f * reach;
         // The pixels whose middle is inside. The iris is never at the edge of the screen.
@@ -286,8 +289,8 @@ void EyeRaster::curve(int half)
         // What is more than at the rim is part (1 - part) (a + b part + c part part).
         const float c = 8.0f * (w1 - 2.0f * w2 + w3), b = 2.0f * (w3 - w1) - c, a = w2 - 0.5f * b - 0.25f * c;
         const float c1 = a, c2 = b - a, c3 = c - b, c4 = -c;
-        // From the first pixel on, and what a step of one pixel adds: to the distance, to that, and so on.
-        const float h = quick_inverse(length), at = (from + 0.5f - first) * h;
+        // From the first pixel on, and what a step of one block adds: to the distance, to that, and so on.
+        const float h = Seen::Block * quick_inverse(length), at = (from + 0.5f - first) * h * (1.0f / Seen::Block);
         const float h2 = h * h, h3 = h2 * h;
         const float square = Rim + (((c4 * at + c3) * at + c2) * at + c1) * at;
         const float step   = h * (c1 + c2 * (2.0f * at + h) + c3 * (3.0f * at * (at + h) + h2) +
@@ -295,6 +298,12 @@ void EyeRaster::curve(int half)
         const float grow   = h2 * (2.0f * c2 + 6.0f * c3 * (at + h) + c4 * ((12.0f * at + 24.0f * h) * at + 14.0f * h2));
         const float bend   = h3 * (6.0f * c3 + c4 * (24.0f * at + 36.0f * h));
         const float last   = 24.0f * c4 * h3 * h;
+        // Numbers that do not fit belong to a row that is too short for its curve, which is flat then.
+        constexpr float Most = 2.0e9f;
+        if (std::fabs(step * Stepped) >= Most || std::fabs(grow * Grown) >= Most || std::fabs(bend * Bent) >= Most ||
+            std::fabs(last * Bent) >= Most) {
+            continue;
+        }
         row = {int16_t(from), int16_t(to),
                {int32_t(square * Whole), int32_t(step * Stepped), int32_t(grow * Grown), int32_t(bend * Bent), int32_t(last * Bent)}};
     }
@@ -802,13 +811,15 @@ FAST_CODE void EyeRaster::fill(int top, int rows, int left, int width, const Iri
 }
 
 // The iris as the ball shows it, and the eye around it: the colour of a pixel is that of its place in the round
-// pattern. Beside the iris that place follows the flat disc, and inside the rim the curve of the row.
+// pattern. Beside the iris that place follows the flat disc, and inside the rim the curve of the row. Both are asked
+// once for a block of pixels and go straight inside it.
 FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const
 {
-    constexpr int Near    = Iris::NearRadius * Iris::NearRadius;
-    constexpr int Further = Seen::StepBits - Seen::Bits, Down = Seen::GrowBits - Seen::StepBits;
-    constexpr int Fine    = Seen::BendBits - Seen::GrowBits;
-    constexpr int FarBits = Seen::Bits + Iris::FarShift;
+    constexpr int Near        = Iris::NearRadius * Iris::NearRadius;
+    constexpr int32_t NearEnd = Near << Seen::Bits;
+    constexpr int FarBits     = Seen::Bits + Iris::FarShift;
+    constexpr int Block       = Seen::Block;
+    static_assert(Block == 4 && int64_t(Near) << Seen::Bits < INT32_MAX);
     const Seen& seen = _seen;
     const Lids* lids = _opening;
     for (int row = 0; row < rows; ++row) {
@@ -833,50 +844,39 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         std::memset(line + left, 0, sizeof(uint16_t) * (from - left));
         std::memset(line + to, 0, sizeof(uint16_t) * (left + width - to));
         const int in_from = std::clamp<int>(inside.from, from, to), in_to = std::clamp<int>(inside.to, in_from, to);
-        const uint16_t* const base0 = iris.base(y, 0);
-        const uint16_t* const base1 = iris.base(y, 1);
-        // Beside the iris every place is far from the middle: the coarse part of the tables.
-        const auto beside = [&](int x, int end) {
-            if (x >= end) return;
-            const uint16_t* const far0 = base0 + Iris::FarOffset;
-            const uint16_t* const far1 = base1 + Iris::FarOffset;
-            Seen::Run run      = seen.flat(x, y);
-            const int32_t grow = run.grow >> Down;
-            uint16_t* pixel    = line + x;
-            if (x & 1) {
-                *pixel++ = far1[run.square >> FarBits];
-                run.square += run.step >> Further;
-                run.step += grow;
-                ++x;
+        const std::array<const uint16_t*, 2> base = {iris.base(y, 0), iris.base(y, 1)};
+        // The pixels from x on and before end, of a run that stands at the pixel `start`: at most a block before x.
+        const auto span = [&](int start, int x, int end, Seen::Run run) {
+            // A block is an even number of pixels: each second pixel of all of them has the same table.
+            const uint16_t* const far0 = base[start & 1] + Iris::FarOffset;
+            const uint16_t* const far1 = base[~start & 1] + Iris::FarOffset;
+            for (; start < end; start += Block) {
+                const int32_t first = run.square, each = run.each();
+                run.on();
+                uint16_t* const pixel = line + start;
+                const bool all        = start >= x && start + Block <= end;
+                // Nearly every block is far from the middle at both ends: the coarse part of the tables.
+                if (all && std::min(first, run.square) >= NearEnd) {
+                    pixel[0] = far0[first >> FarBits];
+                    pixel[1] = far1[(first + each) >> FarBits];
+                    pixel[2] = far0[(first + 2 * each) >> FarBits];
+                    pixel[3] = far1[(first + 3 * each) >> FarBits];
+                    continue;
+                }
+                for (int k = std::max(x - start, 0); k < std::min(end - start, Block); ++k) {
+                    int32_t distance = (first + k * each) >> Seen::Bits;
+                    distance &= ~(distance >> 31);  // Never below zero.
+                    pixel[k] = base[(start + k) & 1][distance < Near ? distance >> Iris::NearShift
+                                                                     : (distance >> Iris::FarShift) + Iris::FarOffset];
+                }
             }
-            for (; x + 1 < end; x += 2, pixel += 2) {
-                pixel[0] = far0[run.square >> FarBits];
-                run.square += run.step >> Further;
-                run.step += grow;
-                pixel[1] = far1[run.square >> FarBits];
-                run.square += run.step >> Further;
-                run.step += grow;
-            }
-            if (x < end) *pixel = far0[run.square >> FarBits];
         };
-        beside(from, in_from);
+        if (from < in_from) span(from, from, in_from, seen.flat(from, y));
         if (in_from < in_to) {
-            Seen::Run run = inside.run.after(in_from - inside.from);
-            const auto put = [&run](uint16_t& pixel, const uint16_t* table) {
-                int32_t distance = run.square >> Seen::Bits;
-                distance &= ~(distance >> 31);  // Never below zero.
-                pixel = table[distance < Near ? distance >> Iris::NearShift : (distance >> Iris::FarShift) + Iris::FarOffset];
-                run.square += run.step >> Further;
-                run.step += run.grow >> Down;
-                run.grow += run.bend >> Fine;
-                run.bend += run.more;
-            };
-            int x = in_from;
-            if (x & 1) put(line[x++], base1);
-            for (; x + 1 < in_to; x += 2) put(line[x], base0), put(line[x + 1], base1);
-            if (x < in_to) put(line[x], base0);
+            const int blocks = (in_from - inside.from) / Block;
+            span(inside.from + blocks * Block, in_from, in_to, inside.run.after(blocks));
         }
-        beside(in_to, to);
+        if (in_to < to) span(in_to, in_to, to, seen.flat(in_to, y));
     }
 }
 
@@ -960,21 +960,23 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
                 }
             } else {
                 // Where each pixel is in the round pattern, as for the iris itself.
-                constexpr int Further = Seen::StepBits - Seen::Bits, Down = Seen::GrowBits - Seen::StepBits;
-                constexpr int Fine = Seen::BendBits - Seen::GrowBits;
                 const int in_at = std::clamp<int>(inside.from, at, stop), in_stop = std::clamp<int>(inside.to, in_at, stop);
                 black(at, in_at, cover);
-                Seen::Run run = inside.run.after(in_at - inside.from);
+                Seen::Run run  = inside.run.after((in_at - inside.from) / Seen::Block);
+                int part       = (in_at - inside.from) % Seen::Block;
+                int32_t each   = run.each();
+                int32_t square = run.square + part * each;
                 for (at = in_at; at < in_stop; ++at) {
-                    int32_t distance = run.square >> Seen::Bits;
+                    int32_t distance = square >> Seen::Bits;
                     distance &= ~(distance >> 31);
                     const uint16_t under =
                         distance < Iris::CoreCount << Iris::CoreShift ? (at & 1 ? core1 : core0)[distance >> Iris::CoreShift] : 0;
                     line[at] = cover >= 32 ? under : blend(line[at], under, 32 - cover);
-                    run.square += run.step >> Further;
-                    run.step += run.grow >> Down;
-                    run.grow += run.bend >> Fine;
-                    run.bend += run.more;
+                    square += each;
+                    if (++part == Seen::Block) {
+                        run.on();
+                        part = 0, square = run.square, each = run.each();
+                    }
                 }
                 black(in_stop, stop, cover);
             }
