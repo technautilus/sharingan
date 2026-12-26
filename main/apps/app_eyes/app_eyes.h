@@ -44,6 +44,7 @@ private:
     uint32_t _now         = 0;
     uint32_t _leave_time  = 0;
     uint32_t _last_active = 0;
+    uint32_t _touch_seen  = 0;
     int _frames           = 0;
     int64_t _work_us      = 0;  // Calculating, without waiting for the panel.
     int64_t _opened       = 0;

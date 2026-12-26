@@ -4,16 +4,19 @@
  * SPDX-License-Identifier: MIT
  */
 #include "app_eyes.h"
+#include "model/feel.h"
 #include "profile.h"
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
 #include <mooncake_log.h>
 #include <algorithm>
+#include <array>
 
 using namespace mooncake;
 using eyes::EyeRaster;
 using eyes::EyeScreen;
+namespace feel = eyes::feel;
 
 namespace {
 
@@ -86,6 +89,9 @@ void AppEyes::onOpen()
     _opened  = esp_timer_get_time();
     _now         = GetHAL().millis();
     _last_active = _now;
+    // What the finger did before has nothing to do with the eye.
+    std::array<Hal::TouchMove, Hal::MaxTouchMoves> before;
+    GetHAL().readTouchMoves(_touch_seen, before);
 }
 
 void AppEyes::onRunning()
@@ -121,7 +127,13 @@ void AppEyes::onRunning()
     const bool finger = profile.finger(now, x, y);
     _screen->touch(finger, x, y, now);
 #else
-    _screen->touch(touch.num > 0, touch.x, touch.y, now);
+    std::array<Hal::TouchMove, Hal::MaxTouchMoves> moves;
+    const int count = GetHAL().readTouchMoves(_touch_seen, moves);
+    if (!feel::Grip || (count == 0 && touch.num == 0)) {
+        _screen->touch(touch.num > 0, touch.x, touch.y, now);
+    } else {
+        for (int i = 0; i < count; ++i) _screen->touch(moves[i].down, moves[i].x, moves[i].y, moves[i].time);
+    }
 #endif
     if (was_off) _screen->ignoreTouch();
     _eye = _screen->current();

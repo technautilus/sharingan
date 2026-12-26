@@ -41,6 +41,10 @@ void Hal::input_sampler_loop()
 
         portENTER_CRITICAL(&_input_lock);
         _touch_sample = sample;
+        if (sample.valid) {
+            _touch_moves[_touch_move_count++ % MaxTouchMoves] = {sample.sampled_at, int16_t(sample.point.x),
+                                                                 int16_t(sample.point.y), sample.point.num > 0};
+        }
         portEXIT_CRITICAL(&_input_lock);
 
         if (_imu_requested.exchange(false, std::memory_order_relaxed)) {
@@ -61,6 +65,22 @@ Hal::TouchSample Hal::touch_snapshot()
 Hal::TouchPoint Hal::getTouchPoint()
 {
     return current_touch_sample().point;
+}
+
+int Hal::readTouchMoves(uint32_t& seen, std::array<TouchMove, MaxTouchMoves>& moves)
+{
+    if (_input_fallback.load(std::memory_order_acquire)) {
+        const auto point = getTouchPoint();
+        moves[0]         = {static_cast<uint32_t>(millis()), int16_t(point.x), int16_t(point.y), point.num > 0};
+        return 1;
+    }
+
+    portENTER_CRITICAL(&_input_lock);
+    const auto count = std::min<uint32_t>(_touch_move_count - seen, MaxTouchMoves);
+    for (uint32_t i = 0; i < count; ++i) moves[i] = _touch_moves[(_touch_move_count - count + i) % MaxTouchMoves];
+    seen = _touch_move_count;
+    portEXIT_CRITICAL(&_input_lock);
+    return static_cast<int>(count);
 }
 
 input::TouchContacts Hal::getTouchContacts()

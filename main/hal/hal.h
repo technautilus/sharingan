@@ -155,6 +155,16 @@ public:
     };
     TouchPoint getTouchPoint();
     input::TouchContacts getTouchContacts();
+    // The touch panel is read more often than an app draws. This gives every reading since the last call with the same
+    // `seen`, oldest first, but only the newest ones that fit. For a finger whose speed counts.
+    struct TouchMove {
+        uint32_t time = 0;
+        int16_t x     = -1;
+        int16_t y     = -1;
+        bool down     = false;
+    };
+    static constexpr int MaxTouchMoves = 16;
+    int readTouchMoves(uint32_t& seen, std::array<TouchMove, MaxTouchMoves>& moves);
     bool supportsMultiTouch() const;
 
     /* ---------------------------------- Audio --------------------------------- */
@@ -261,6 +271,8 @@ private:
     i2c_bus_handle_t _i2c_bus        = nullptr;
     mutable portMUX_TYPE _input_lock = portMUX_INITIALIZER_UNLOCKED;
     TouchSample _touch_sample;
+    std::array<TouchMove, MaxTouchMoves> _touch_moves{};
+    uint32_t _touch_move_count = 0;  // Since the start. The newest is at this, less one, in the ring.
     ImuData _imu_data;
     std::atomic_bool _imu_requested{false};
     std::atomic_bool _input_fallback{false};

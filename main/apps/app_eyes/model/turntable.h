@@ -4,35 +4,45 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "circle_finder.h"
 #include "feel.h"
+#include "finger_speed.h"
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstdint>
 
 namespace eyes {
 
 /**
- * @brief The finger on the glass: a tap, or a hand on a heavy wheel around the middle of the screen.
+ * @brief The finger on the glass: a tap, or a hand on a turntable that has its middle in the middle of the screen.
  *
- * The wheel goes exactly as far as the finger, by its angle around the middle. Let go, it runs on with the speed that
- * the finger had, and slows down to a stop. A finger on a running wheel stops it at once.
+ * The finger grips the disc where it touches it, and that place stays under it. Let go, the disc runs on with the speed
+ * that it had, and slows down to a stop. A finger on a running disc stops it at once.
+ *
+ * A finger that clearly goes round in a small circle beside the middle would only rock the disc to and fro. Then the
+ * disc turns as the finger does around its circle. It passes smoothly from the one to the other.
  */
 class Turntable {
 public:
-    static constexpr float TopSpeed  = feel::TopSpeed;
     static constexpr float CatchTime = 0.03f;  // Seconds to catch up with the finger after the first few pixels.
 
     static constexpr int ShakePx           = 3;    // A resting finger moves so far by itself.
     static constexpr int TapPx             = 12;   // A tap may move so far, and last so long.
     static constexpr uint32_t TapMs        = 450;
-    static constexpr uint32_t SpeedMs      = 90;   // The speed of the finger is that of its last way in this time.
-    static constexpr uint32_t FlickMs      = 400;  // A longer touch takes the speed out of the wheel for good.
+    static constexpr uint32_t MeanMs       = 90;   // The speed of the finger is that of its last way in this time.
+    static constexpr uint32_t LastMs       = 70;   // The same for a flick, which gets faster until the end.
+    static constexpr uint32_t NowMs        = 45;   // And for the lead, which must follow at once.
+    static constexpr uint32_t RestMs       = 28;   // A finger in the same place for so long rests. The panel often
+                                                   // reports a place twice, although the finger moves.
+    static constexpr uint32_t FlickMs      = 400;  // A longer touch takes the speed out of the disc for good.
     static constexpr uint32_t LostMs       = 60;   // The panel loses a finger for a moment: it is still the same one.
-    static constexpr float MiddlePx        = 60;   // Nearer to the middle the wheel turns less than the angle.
+    static constexpr float MiddlePx        = 60;   // Nearer to the middle the disc turns less than the angle.
+    static constexpr float SureTime        = 0.12f;  // Seconds from the one way of following to the other, at least.
     static constexpr int Middle            = 233;
 
-    // Once for a frame, before advance(). True for a tap, at the moment the finger lifts.
+    explicit Turntable(bool grip = feel::Grip) : _grip(grip) {}
+
+    // For every sample of the panel, or once for a frame. True for a tap, at the moment the finger lifts.
     bool touch(bool down, int x, int y, uint32_t now)
     {
         if (!down) {
@@ -51,8 +61,8 @@ public:
             _x      = x;
             _y      = y;
             _speed  = 0.0f;
-            _count  = 0;
             _tapped = true;
+            _finger.clear();
             sample(now);
         } else {
             begin(x, y, now);
@@ -64,21 +74,40 @@ public:
     void ignore()
     {
         _ready = _down = _known = false;
-        _behind = 0.0f;
+        _behind = _lead = 0.0f;
     }
 
-    // The angle that the wheel turns in this time, clockwise.
+    // The angle that the disc turns in this time, clockwise.
     float advance(float seconds)
     {
         // What the finger is ahead closes fast, but not in one step.
         float turned = _behind;
-        if (_catching) {
-            turned *= std::min(1.0f - std::exp(-seconds / CatchTime), 1.0f);
+        float speed  = 0.0f, fast = 1.0f;
+        if (_grip && _down && _follows) {
+            speed = _finger.mean(NowMs);
+            fast  = std::min(std::fabs(speed) / FastSpeed, 1.0f);
+        }
+        if (_catching || fast < 1.0f) {
+            // A slow finger on a panel that is never quite still would make the disc tremble.
+            const float share = _catching ? 1.0f - std::exp(-seconds / CatchTime) : 1.0f;
+            turned *= std::min(share, SlowShare + (1.0f - SlowShare) * fast);
             if (std::fabs(_behind - turned) < 0.002f) turned = _behind, _catching = false;
         }
         if (_down && !_follows) turned = 0.0f;
         _behind -= turned;
 
+        if (_down && _follows && _grip) {
+            // The finger moves on until the picture is seen. Its speed over a longer time is even; the last moment
+            // counts when it slows down, so that the disc does not run past a finger that stops.
+            const float even = _finger.mean(MeanMs);
+            const float calm =
+                speed * even > 0.0f ? std::copysign(std::min(std::fabs(speed) * 1.2f, std::fabs(even)), speed) : 0.0f;
+            const float lead = std::clamp(calm * feel::Lead, -MostLead, MostLead) * fast;
+            const bool more  = std::fabs(lead) > std::fabs(_lead);
+            const float step = (lead - _lead) * (more ? 1.0f - std::exp(-seconds / LeadTime) : 1.0f);
+            turned += step;
+            _lead += step;
+        }
         if (!_down && _speed != 0.0f) {
             // Both kinds of friction, exact for a step of any length, so that the way does not depend on the frames.
             const float before = std::fabs(_speed);
@@ -93,44 +122,53 @@ public:
         return turned;
     }
 
-    // Of the wheel, or of the finger that holds it. Clockwise is positive.
+    // Of the disc, or of the finger that holds it. Clockwise is positive.
     float speed() const
     {
-        return _down ? (_follows ? fingerSpeed() : 0.0f) : _speed;
+        return _down ? (_follows ? limited(_finger.mean(MeanMs)) : 0.0f) : _speed;
     }
     bool still() const
     {
         return _speed == 0.0f && _behind == 0.0f && !(_down && _follows);
     }
-    // Something else goes on with the speed of the wheel.
+    // Something else goes on with the speed of the disc.
     float take()
     {
         const float speed = this->speed();
         _speed = _carried = 0.0f;
         return speed;
     }
+    // How much the disc follows a circle beside the middle, 0..1.
+    float circling() const
+    {
+        return _sure;
+    }
 
 private:
-    struct Sample {
-        uint32_t time;
-        float angle;
-    };
-    static constexpr int MaxSamples = 16;
+    static constexpr float FastSpeed = 2.0f;   // Below this the finger is easy to follow, and noise would be seen.
+    static constexpr float SlowShare = 0.25f;  // Of the way to a finger that hardly moves, for each picture.
+    static constexpr float MostLead  = 0.45f;
+    static constexpr float LeadTime  = 0.05f;
+    static constexpr float FirstTop  = 28.0f;  // Without Grip.
 
+    bool _grip;
     bool _ready    = false;  // A finger that is there when the app opens must be lifted first.
     bool _down     = false;
     bool _known    = false;  // The last finger was a real one.
     bool _tapped   = false;  // This touch cannot be a tap any more.
-    bool _follows  = false;  // The wheel goes with the finger.
+    bool _follows  = false;  // The disc goes with the finger.
     bool _catching = false;
     int _x = 0, _y = 0, _first_x = 0, _first_y = 0;
-    uint32_t _down_time = 0, _up_time = 0;
+    uint32_t _down_time = 0, _up_time = 0, _moved_time = 0, _sure_time = 0;
     float _way     = 0.0f;  // The angle of the finger since it came.
-    float _behind  = 0.0f;  // Of it, what the wheel has not done yet.
-    float _speed   = 0.0f;  // Of the free wheel.
+    float _behind  = 0.0f;  // Of it, what the disc has not done yet.
+    float _lead    = 0.0f;  // The disc is so far ahead of the finger.
+    float _speed   = 0.0f;  // Of the free disc.
     float _carried = 0.0f;  // That it had when the finger came.
-    std::array<Sample, MaxSamples> _samples{};
-    int _count = 0;
+    float _sure    = 0.0f;
+    FingerSpeed _finger;
+    CircleFinder _finder;
+    CircleFinder::Circle _circle;
 
     void begin(int x, int y, uint32_t now)
     {
@@ -141,7 +179,7 @@ private:
             return;
         }
         _down = _known = true;
-        // A hand on a running wheel is no tap.
+        // A hand on a running disc is no tap.
         _tapped   = _speed != 0.0f;
         _carried  = _speed;
         _speed    = 0.0f;
@@ -150,14 +188,18 @@ private:
         _x = _first_x = x;
         _y = _first_y = y;
         _down_time    = now;
-        _way = _behind = 0.0f;
-        _count         = 0;
+        _sure_time    = now;
+        _way = _behind = _lead = _sure = 0.0f;
+        _finger.clear();
+        _finder.clear();
+        _finder.add(float(dx), float(dy));
         sample(now);
     }
 
     void follow(int x, int y, uint32_t now)
     {
-        const float turned = angle(_x, _y, x, y);
+        if (_grip && x == _x && y == _y && now - _moved_time < RestMs) return;
+        const float turned = turn(x, y, now);
         _x                 = x;
         _y                 = y;
         _way += turned;
@@ -169,71 +211,87 @@ private:
         if (square > TapPx * TapPx) _tapped = true;
     }
 
+    // The angle of one step of the finger.
+    float turn(int x, int y, uint32_t now)
+    {
+        const float x0 = float(_x - Middle), y0 = float(_y - Middle), x1 = float(x - Middle), y1 = float(y - Middle);
+        const float around = angle(x0, y0, x1, y1, MiddlePx);
+        if (!_grip || !feel::Circles) return around;
+        _finder.add(x1, y1);
+        const auto& circle = _finder.circle();
+        const float most  = float(now - _sure_time) / 1000.0f / SureTime;
+        _sure_time        = now;
+        _sure += std::clamp(circle.sure - _sure, -most, most);
+        if (circle.sure > 0.0f) _circle = circle;
+        _sure = std::clamp(_sure, 0.0f, 1.0f);
+        if (_sure == 0.0f) return around;
+        const float beside =
+            angle(x0 - _circle.x, y0 - _circle.y, x1 - _circle.x, y1 - _circle.y, _circle.radius * 0.6f);
+        return around + (beside - around) * _sure;
+    }
+
     bool release(uint32_t now)
     {
+        // The disc stays where the lead has brought it: the run goes on from there.
+        const float lead = _lead;
+        _lead            = 0.0f;
         if (!_tapped && now - _down_time <= TapMs) {
-            // The little that the wheel went with it goes back.
-            _behind   = _behind - _way;
+            // The little that the disc went with it goes back.
+            _behind   = _follows ? _behind - _way - lead : 0.0f;
             _catching = true;
             _tapped   = true;
-            if (!_follows) _behind = 0.0f;
             return true;
         }
         if (!_follows) {
             _behind = 0.0f;
             return false;
         }
-        float speed = fingerSpeed();
+        // In a circle there is no flick, and on a small one the bend would only be noise.
+        float speed = _finger.mean(MeanMs);
+        if (_grip) speed += (_finger.last(LastMs) - speed) * (1.0f - _sure);
         if (std::fabs(speed) < feel::LeastRun) return false;
-        if (speed * _carried > 0.0f && now - _down_time < FlickMs) speed += _carried * feel::Momentum;
-        _speed = std::clamp(speed, -TopSpeed, TopSpeed);
+        const uint32_t held = now - _down_time;
+        float carried       = held < FlickMs ? _carried : 0.0f;
+        if (_grip) carried *= 1.0f - float(held < FlickMs ? held : FlickMs) / FlickMs * 0.5f;
+        if (speed * carried > 0.0f) {
+            _speed = limited(limited(speed) + carried * feel::Momentum);
+        } else if (_grip && carried != 0.0f) {
+            // Against the run: a weak flick only brakes the disc, a strong one turns it back.
+            const float left = std::fabs(limited(speed)) - std::fabs(carried) * feel::Brake;
+            _speed           = left > feel::LeastRun ? std::copysign(left, speed) : 0.0f;
+        } else {
+            _speed = limited(speed);
+        }
         return false;
     }
 
     void sample(uint32_t now)
     {
-        if (_count == MaxSamples) {
-            std::copy(_samples.begin() + 1, _samples.end(), _samples.begin());
-            --_count;
-        }
-        _samples[_count++] = {now, _way};
+        _moved_time = now;
+        _finger.add(now, _way);
     }
 
-    // The slope of the straight line that fits the last samples best: one bad sample does little harm.
-    float fingerSpeed() const
+    // A harder flick is always faster, but there is a top speed: beyond it the eye could not see the direction.
+    float limited(float speed) const
     {
-        int first = _count;
-        while (first > 0 && _samples[_count - 1].time - _samples[first - 1].time <= SpeedMs) --first;
-        const int count = _count - first;
-        if (count < 2) return 0.0f;
-        float time = 0.0f, way = 0.0f;
-        for (int i = first; i < _count; ++i) {
-            time += float(_samples[i].time - _samples[first].time);
-            way += _samples[i].angle;
-        }
-        time /= count;
-        way /= count;
-        float above = 0.0f, below = 0.0f;
-        for (int i = first; i < _count; ++i) {
-            const float t = float(_samples[i].time - _samples[first].time) - time;
-            above += t * (_samples[i].angle - way);
-            below += t * t;
-        }
-        if (below < 1.0f) return 0.0f;
-        return std::clamp(above / below * 1000.0f, -TopSpeed, TopSpeed);
+        if (!_grip) return std::clamp(speed, -FirstTop, FirstTop);
+        constexpr float Room = feel::TopSpeed - feel::FreeTop;
+        const float over     = std::fabs(speed) - feel::FreeTop;
+        if (over <= 0.0f) return speed;
+        return std::copysign(feel::FreeTop + Room * (1.0f - std::exp(-over / Room)), speed);
     }
 
-    // The angle of a way around the middle. Near the middle a small way is a large angle: there it counts as if it
-    // were further out, and less the nearer it is, so that a slide through the middle does not throw the wheel round.
-    static float angle(int x0, int y0, int x1, int y1)
+    // The angle of a way around a point. Near that point a small way is a large angle: there it counts as if it were
+    // further out, and less the nearer it is, so that a slide through the middle does not throw the disc round.
+    static float angle(float x0, float y0, float x1, float y1, float least)
     {
-        const float dx = float(x1 - x0), dy = float(y1 - y0);
+        const float dx = x1 - x0, dy = y1 - y0;
         const int steps = int(std::max(std::fabs(dx), std::fabs(dy))) / 6 + 1;
         float sum       = 0.0f;
         for (int i = 0; i < steps; ++i) {
             const float t = (i + 0.5f) / steps;
-            const float x = x0 - Middle + dx * t, y = y0 - Middle + dy * t;
-            sum += (x * dy - y * dx) / steps / std::max(x * x + y * y, MiddlePx * MiddlePx);
+            const float x = x0 + dx * t, y = y0 + dy * t;
+            sum += (x * dy - y * dx) / steps / std::max(x * x + y * y, least * least);
         }
         return sum;
     }
