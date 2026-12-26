@@ -31,7 +31,7 @@ namespace eyes {
  *
  * It takes the time and how hard the watch is shaken, and gives a pose. It knows nothing of the screen or the
  * sensor, and all its times and points come from a seed. A key or a finger ends everything within feel::QuickEnd,
- * from where it is and without a jump; the white goes out a little later. The next rest begins anew.
+ * from where it is and without a jump; the white goes out with it. The next rest begins anew.
  */
 class Life {
 public:
@@ -104,11 +104,13 @@ public:
     {
         if (_ending) {
             Pose pose  = _left;
-            const float part = _end_part, white = _white_part;
+            const float part = _end_part;
             pose.look  = {pose.look.x * part, pose.look.y * part};
-            pose.upper *= part, pose.lower *= part, pose.glare *= part, pose.follow *= part;
             pose.press *= part, pose.near *= part, pose.tight *= part;
-            pose.white *= white;
+            pose.white *= part;
+            // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
+            const float held = part * (2.0f - part);
+            pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.follow *= held;
             return pose;
         }
         const float shut = std::max(_blink, _dip);
@@ -226,7 +228,6 @@ private:
     bool _ending      = false;
     Pose _left{};
     float _end_part   = 0.0f;
-    float _white_part = 0.0f;
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -234,14 +235,12 @@ private:
         _left       = pose();
         _ending     = true;
         _end_part   = 1.0f;
-        _white_part = 1.0f;
     }
     void end(float seconds)
     {
         if (!_ending) return;
-        _end_part   = std::max(_end_part - seconds / feel::QuickEnd, 0.0f);
-        _white_part = std::max(_white_part - seconds / feel::WhiteOut, 0.0f);
-        if (_end_part > 0.0f || (_white_part > 0.0f && _left.white > 0.0f)) return;
+        _end_part = std::max(_end_part - seconds / feel::QuickEnd, 0.0f);
+        if (_end_part > 0.0f) return;
         anew();
     }
     // All is as before the first blink. Only the dice roll on.

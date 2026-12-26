@@ -329,6 +329,14 @@ void Iris::update(int half)
     const float amount = _light * (whole * (1.0f / 256.0f));
     const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of} : Beyond{};
     const bool same    = !_ringed && now == _written[half];
+    if (!outer && whole == 0 && !same) {
+        // The night comes back at once, also in a hurry: the round pattern alone is drawn with these tables, and
+        // would show what is left in them beyond its rim.
+        constexpr int RimSquare = Steps * Steps * SquareFactor >> Finer;
+        constexpr int RimEnd    = std::min(((RimSquare - (8 << FarShift) - 1) >> (FarShift + 4)) + 1, FarCount);
+        Pair{far.even, far.odd, RimEnd}.fill(FarCount, 0, 0);
+        _written[half] = now;
+    }
     if (outer && !same) _written[half] = now;
     if (outer && whole > 0 && !same) {
         static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
