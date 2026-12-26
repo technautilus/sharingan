@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -108,7 +108,7 @@ private:
 class Profile : public Meter {
 public:
     // A finger that turns the eye fast and lets it run out: before the keys, and after them as fast as it goes, again
-    // and again, with a key each time and with the name, which a tap turns on.
+    // and again, with a key each time.
     bool finger(uint32_t now, int& x, int& y)
     {
         if (_first == 0) _first = _last = now;
@@ -127,20 +127,16 @@ public:
             _last = now;
             return false;
         }
-        if (_flick == 3 && since < TapTime) {
-            x = y = 233;
-            return since < 60;
-        }
-        const float angle = _flick == 3 ? (since - TapTime) * 0.060f : since * 0.028f;
+        const float angle = since * (_flick == 3 ? 0.060f : 0.028f);
         x                 = 233 + int(200.0f * std::cos(angle));
         y                 = 233 + int(200.0f * std::sin(angle));
-        return (_flick == 3 ? (since - TapTime) % FlickTime : since) < 130;
+        return (_flick == 3 ? since % FlickTime : since) < 130;
     }
 
     // Presses the keys: through all eyes and back again, with time for each change, and then quickly.
     int step(uint32_t now)
     {
-        if (_flick == 3 && _flick_time != 0 && now - _flick_time >= TapTime + _flick_presses * FlickTime + 200u) {
+        if (_flick == 3 && _flick_time != 0 && now - _flick_time >= _flick_presses * FlickTime + 200u) {
             ++_flick_presses;
             return 1;
         }
@@ -179,7 +175,7 @@ public:
 private:
     static constexpr int Eyes       = 27;
     static constexpr int AllPresses = 2 * Eyes + 16;
-    static constexpr uint32_t TapTime = 600, FlickTime = 1300;  // Milliseconds.
+    static constexpr uint32_t FlickTime = 1300;  // Milliseconds from one flick of the finger to the next.
 
     std::array<Frame, 64> _frames;
     int _count      = 0;

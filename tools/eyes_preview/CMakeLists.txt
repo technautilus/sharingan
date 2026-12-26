@@ -18,8 +18,8 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 # The eye as it is, and eyes_still with feel::Alive off: then the iris fills the screen.
 foreach(library eyes eyes_still)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
-                "${eyes}/view/eye_label.cpp" "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp"
-                "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp")
+                "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/iris.cpp"
+                "${eyes}/view/lids.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra)
     if(SANITIZE)
@@ -29,14 +29,14 @@ foreach(library eyes eyes_still)
         target_compile_options(${library} PUBLIC -fsanitize=thread)
         target_link_options(${library} PUBLIC -fsanitize=thread)
     endif()
-    target_include_directories(${library} PUBLIC "${repo}/main" "${repo}/main/assets/fonts" "${repo}/main/apps/app_talk")
-    target_link_libraries(${library} PUBLIC mcui::core)
+    target_include_directories(${library} PUBLIC "${repo}/main")
 endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 
 add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
-target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview")
-target_link_libraries(eyes_preview PRIVATE eyes ZLIB::ZLIB)
+target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
+                           "${repo}/main/apps/app_talk")
+target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
 
 # Pictures and films of the gaze: see gaze_preview.cpp.
 add_executable(gaze_preview gaze_preview.cpp)
@@ -55,3 +55,11 @@ endforeach()
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
 target_link_libraries(eye_life_test PRIVATE eyes)
 add_test(NAME eye_life_test COMMAND eye_life_test)
+# One for each effect of the power, and one for their roster: a new file there is found by itself.
+file(GLOB effect_tests CONFIGURE_DEPENDS "${repo}/tests/effects/*_test.cpp")
+foreach(source ${effect_tests})
+    get_filename_component(name "${source}" NAME_WE)
+    add_executable(effect_${name} "${source}")
+    target_link_libraries(effect_${name} PRIVATE eyes)
+    add_test(NAME effect_${name} COMMAND effect_${name})
+endforeach()

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -17,7 +17,6 @@ constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
 constexpr float Pupil      = 38.833f;  // Of the eyes with tomoe.
-constexpr float Dimmed     = 0.70f;    // The eye behind its name.
 
 // Whether an eye has all shapes of another one, and more: it is the Eternal Mangekyo of that person. Its first contours
 // are the person's own.
@@ -110,16 +109,15 @@ void EyeScreen::update(float seconds)
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
-    const EyeDesign& design = designs()[_index];
-    _life.be(design.level, !design.contours.empty());
+    _life.be(designs()[_index]);
     _life.update(seconds, idle(), _shaken);
-    _lidded = !_life.quiet();
+    const Life::Pose pose = _life.pose();
+    _lidded               = !_life.quiet();
     // The hand turns the pattern, and with its power the eye turns it by itself.
-    const float own = seconds > 0.0f ? _life.turned() : 0.0f;
+    const float own = seconds > 0.0f ? pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
     clock.to(_times[0].figure);
-    _label.update(design, seconds);
-    put(_life.pose(), _lidded, *_lids, _raster, *_iris);
+    put(pose, _lidded, *_lids, _raster, *_iris);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -135,14 +133,14 @@ void EyeScreen::update(float seconds)
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
     const float arc   = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _raster.begin(*_figure, 1.0f - _pull, arc, _lidded ? _life.pose().split : 0.0f);
+    _raster.begin(*_figure, 1.0f - _pull, arc, _lidded ? pose.split : 0.0f);
     _fast = !_figure->resting() && std::fabs(arc) >= EyeRaster::TurnArc;
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _glow) * (1.0f + feel::GlareLight * _life.pose().glare) * (1.0f - Dimmed * _label.presence()), _breath, hurry);
+    _iris->set(spread, _light * (1.0f + _glow) * (1.0f + feel::GlareLight * pose.glare), _breath, hurry);
 }
 
 void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris)
@@ -189,15 +187,6 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     }
     _raster.draw(strip, half, *_iris, pixels);
     _lids->draw(top, rows, left, width, first);
-}
-
-void EyeScreen::drawName(int strip, int half, uint16_t* pixels) const
-{
-    const int left  = border(strip);
-    const int width = ScreenSize - 2 * left;
-    const int top   = strip * EyeRaster::StripRows + half * EyeRaster::HalfRows;
-    const int rows  = std::min(EyeRaster::HalfRows, ScreenSize - top);
-    if (rows > 0) _label.draw(top, rows, left, width, _light, pixels + half * EyeRaster::HalfRows * width);
 }
 
 }  // namespace eyes

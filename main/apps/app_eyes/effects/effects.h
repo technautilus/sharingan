@@ -1,0 +1,163 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+#include "afterimage.h"
+#include "effect.h"
+#include "ring_push.h"
+#include "turn.h"
+#include <array>
+#include <cstdint>
+#include <string_view>
+#include <tuple>
+#include <type_traits>
+
+namespace eyes {
+
+// The place of a kind of effect in a roster, or -1.
+template <typename Kind, typename... All>
+constexpr int8_t place_of(const std::tuple<All...>*)
+{
+    const bool is[] = {std::is_same_v<Kind, All>...};
+    for (int8_t i = 0; i < int8_t(sizeof...(All)); ++i)
+        if (is[i]) return i;
+    return -1;
+}
+
+/**
+ * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder,
+ * its #include above and its name in Roster below: nothing else changes for it.
+ *
+ * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
+ * last time; one time in FollowOf another one follows it. They never run on top of each other. Only the last eyes do
+ * the same every time: their rings are pushed out, and what turns in them turns with that.
+ *
+ * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
+ * place in the roster.
+ */
+class Effects {
+public:
+    using Roster = std::tuple<Turn, Afterimage, RingPush>;
+
+    static constexpr int Count    = std::tuple_size_v<Roster>;
+    static constexpr int8_t None  = -1;
+    static constexpr int FollowOf = 4;  // One of so many times a second effect follows the first.
+
+    // What one use of the power shows, in the order in which it begins. An effect begins when all before it are
+    // over, or together with the one before it.
+    struct Part {
+        int8_t effect;
+        bool together;
+    };
+    struct Program {
+        std::array<Part, 2> parts{};
+        int count = 0;
+        void add(int8_t effect, bool together = false)
+        {
+            parts[count++] = {effect, together};
+        }
+    };
+
+    Effect& operator[](int which)
+    {
+        return *all()[which];
+    }
+    const Effect& operator[](int which) const
+    {
+        return *all()[which];
+    }
+    // The number of the effect with this name, or None.
+    int8_t named(std::string_view name) const
+    {
+        for (int8_t i = 0; i < Count; ++i)
+            if (name == (*this)[i].name()) return i;
+        return None;
+    }
+
+    // What this eye shows this time. `last` is what it showed first the last time, and `wish` an effect that is
+    // asked for by its number: it is shown alone, if the eye can show it.
+    Program pick(const EyeDesign& eye, int8_t last, Dice& dice, int8_t wish = None) const
+    {
+        Program program;
+        const auto fits = [&](int8_t which) { return which != None && (*this)[which].fits(eye); };
+        if (fits(wish)) {
+            program.add(wish);
+            return program;
+        }
+        // The last eyes: their rings, and with them what turns.
+        constexpr int8_t Rings = place_of<RingPush>(static_cast<Roster*>(nullptr));
+        constexpr int8_t Turns = place_of<Turn>(static_cast<Roster*>(nullptr));
+        if (fits(Rings)) {
+            if (fits(Turns)) program.add(Turns);
+            program.add(Rings, program.count > 0);
+            return program;
+        }
+        // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice.
+        const auto one = [&](int8_t avoid) {
+            std::array<int8_t, Count> can{};
+            int count = 0;
+            for (int8_t i = 0; i < Count; ++i)
+                if (i != avoid && fits(i)) can[count++] = i;
+            return count == 0 ? None : can[count > 1 ? dice.next() % count : 0];
+        };
+        const int8_t first = one(fits(last) ? last : None);
+        if (first == None) return program;
+        program.add(first);
+        const bool follows = dice.next() % FollowOf == 0;
+        const int8_t second = follows ? one(first) : None;
+        if (second != None) program.add(second);
+        return program;
+    }
+
+    void begin(int which)
+    {
+        (*this)[which].begin();
+    }
+    // The power is cut short, or its time is up: see Effect::stop().
+    void stop()
+    {
+        for (Effect* effect : all())
+            if (!effect->over()) effect->stop();
+    }
+    void update(float seconds)
+    {
+        for (Effect* effect : all())
+            if (!effect->over()) effect->update(seconds);
+    }
+    // Something of the power is still in the picture.
+    bool busy() const
+    {
+        for (const Effect* effect : all())
+            if (!effect->over()) return true;
+        return false;
+    }
+    // Seconds until nothing is, if nothing cuts it short.
+    float left() const
+    {
+        float left = 0.0f;
+        for (const Effect* effect : all())
+            if (!effect->over()) left = std::max(left, effect->left());
+        return left;
+    }
+    void show(Pose& pose) const
+    {
+        for (const Effect* effect : all())
+            if (!effect->over()) effect->show(pose);
+    }
+
+private:
+    std::array<Effect*, Count> all()
+    {
+        return std::apply([](auto&... effect) { return std::array<Effect*, Count>{&effect...}; }, _roster);
+    }
+    std::array<const Effect*, Count> all() const
+    {
+        return std::apply([](const auto&... effect) { return std::array<const Effect*, Count>{&effect...}; }, _roster);
+    }
+
+    Roster _roster;
+};
+
+}  // namespace eyes

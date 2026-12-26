@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -30,8 +30,7 @@ struct Work {
     int strip  = 170;   // and for each strip.
     int stall = 0, at = -1;  // Something holds it up for this long in a strip, or before the first one.
     bool fast = false;       // The next picture belongs to the fast part of a change.
-    int behind = 0;     // The strips in the middle fall so far behind the reading line,
-    int told   = 0;     // and so much of it is known before.
+    int behind = 0;     // The strips in the middle fall so far behind the reading line.
 };
 
 // A panel that is read all the time, and an app that draws for it as AppEyes does.
@@ -79,7 +78,7 @@ struct Watch {
             // but the time to send them.
             if (work.behind > 0 && strip >= 10 && strip < 20)
                 now += 16 * Line - work.strip + work.behind / 10.0 + 16 * Line - Sending;
-            if (strip == 0) refresh = rhythm.ready(clock(), start(), uint32_t(work.told)), first = now;
+            if (strip == 0) refresh = rhythm.ready(clock(), start()), first = now;
             const int top = strip * 16, bottom = std::min(top + 16, 466);
             const double line = wait(refresh + uint32_t((bottom + 4) * Line));
             rhythm.waited(uint32_t(line));
@@ -198,17 +197,18 @@ void stalls()
     std::printf("after a stall: at most %d torn\n", worst);
 }
 
-// A picture that suddenly falls further behind the reading line than the one before it: it is not torn, however late in
-// its refresh it begins. A little of that is always expected, and more of it is told.
+// A picture that suddenly falls a little further behind the reading line than the one before it: it is not torn,
+// however late in its refresh it begins. Nor is one that falls far behind, if the one before it did so too: that one
+// has told how far.
 void behind()
 {
-    for (const auto& [behind, told] : {std::pair{400, 0}, std::pair{2500, 2600}}) {
+    for (const auto& [last, now] : {std::pair{0, 400}, std::pair{2000, 2000}}) {
         int late = 0;
         for (int before = 0; before < 40000; before += 50) {
             Watch watch;
-            watch.run(20, {});
+            watch.run(20, {.behind = last});
             watch.reset();
-            watch.run(1, {.stall = before, .behind = behind, .told = told});
+            watch.run(1, {.stall = before, .behind = now});
             assert(watch.torn == 0);
             late += watch.late;
             watch.run(5, {});

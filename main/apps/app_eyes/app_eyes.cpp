@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Tech Nautilus
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
  *
  * SPDX-License-Identifier: MIT
  */
@@ -160,7 +160,7 @@ void AppEyes::onRunning()
     if (feel::Alive) shake(now, input.pressed || touch.num > 0);
     _eye = _screen->current();
 
-    // Talk's rules, but the picture itself is what the owner looks at: no dimming before a minute on battery either.
+    // Talk's rules, but here the picture itself is what one looks at: no dimming before a minute on battery either.
     const uint32_t idle = now - _last_active;
     const bool lately   = idle < talk::PanelBrightness::ConnectedDimMs;
     if (lately) {
@@ -249,15 +249,12 @@ void AppEyes::draw()
         _display->WaitSurfaceReady(surface);
         auto* pixels         = reinterpret_cast<uint16_t*>(surface.BytesData());
         const uint32_t from  = clock_us();
-        _partner->both([&](int half) {
-            _screen->draw(strip, half, pixels);
-            _screen->drawName(strip, half, pixels);
-        });
+        _partner->both([&](int half) { _screen->draw(strip, half, pixels); });
         const uint32_t drawn = clock_us();
         _work_us += drawn - from;
 
         if (strip == 0) {
-            start = _rhythm.ready(drawn, _display->refreshStart(), _screen->mayFallBehind());
+            start = _rhythm.ready(drawn, _display->refreshStart());
             first = drawn;
         }
         const int16_t left  = int16_t(EyeScreen::border(strip));
