@@ -14,6 +14,12 @@
 #define EYES_STYLE uchiha
 #endif
 
+// The character of the eye, what it does and how often: a file in characters/.
+#ifndef EYES_CHARACTER
+#define EYES_CHARACTER uchiha
+#endif
+
 #define EYES_QUOTE(text) #text
 #define EYES_FILE(folder, name) EYES_QUOTE(folder/name.h)
 #include EYES_FILE(styles, EYES_STYLE)
+#include EYES_FILE(characters, EYES_CHARACTER)

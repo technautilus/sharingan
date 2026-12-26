@@ -572,10 +572,12 @@ private:
         const bool awake = _alert > 0.0f;
         uint8_t what     = 0;
         const uint32_t dice = next() % 100;
-        if (dice < 30) what = 1;                                              // A glance.
-        else if (dice < 45 && !awake) what = 2;                               // It loses interest.
-        else if (dice < 60 && _since_stare >= feel::StareEvery) what = 3;     // The stare.
-        else if (dice < 68 && _since_ember >= feel::EmberEvery) what = 4;     // It glows.
+        const uint32_t glances = feel::GlanceOf, wanders = glances + feel::AwayOf, stares = wanders + feel::StareOf;
+        const uint32_t glows = stares + feel::EmberOf;
+        if (dice < glances) what = 1;                                           // A glance.
+        else if (dice < wanders && !awake) what = 2;                            // It loses interest.
+        else if (dice < stares && _since_stare >= feel::StareEvery) what = 3;   // The stare.
+        else if (dice < glows && _since_ember >= feel::EmberEvery) what = 4;    // It glows.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {

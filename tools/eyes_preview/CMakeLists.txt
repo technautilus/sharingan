@@ -15,9 +15,10 @@ find_package(ZLIB REQUIRED)  # Part of macOS.
 
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
-# The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; and eyes_round with the example
-# of another shape of the eye, app_eyes/styles/round.h.
-foreach(library eyes eyes_still eyes_round)
+# The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
+# another shape of the eye, app_eyes/styles/round.h; and eyes_restless with the example of another character,
+# app_eyes/characters/restless.h.
+foreach(library eyes eyes_still eyes_round eyes_restless)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -35,6 +36,7 @@ foreach(library eyes eyes_still eyes_round)
 endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
+target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
 
 add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
 target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
@@ -46,6 +48,8 @@ add_executable(gaze_preview gaze_preview.cpp)
 target_link_libraries(gaze_preview PRIVATE eyes)
 add_executable(gaze_preview_round gaze_preview.cpp)
 target_link_libraries(gaze_preview_round PRIVATE eyes_round)
+add_executable(gaze_preview_restless gaze_preview.cpp)
+target_link_libraries(gaze_preview_restless PRIVATE eyes_restless)
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
@@ -62,6 +66,12 @@ foreach(style eyes eyes_round)
     add_executable(eye_style_test_${style} "${repo}/tests/eye_style_test.cpp")
     target_link_libraries(eye_style_test_${style} PRIVATE ${style})
     add_test(NAME eye_style_test_${style} COMMAND eye_style_test_${style})
+endforeach()
+# What every character of the eye must keep: for the one that is chosen, and for the example.
+foreach(character eyes eyes_restless)
+    add_executable(eye_character_test_${character} "${repo}/tests/eye_character_test.cpp")
+    target_link_libraries(eye_character_test_${character} PRIVATE ${character})
+    add_test(NAME eye_character_test_${character} COMMAND eye_character_test_${character})
 endforeach()
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
 target_link_libraries(eye_life_test PRIVATE eyes)

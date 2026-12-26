@@ -11,6 +11,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `model/` | What the eye is and does, without a pixel and without the hardware. |
 | `effects/` | What shows the power of the eye: one file for each effect. |
 | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and `choice.h` names the one that is built. |
+| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and `choice.h` names the one that is built. |
 | `view/` | The drawing. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
@@ -22,7 +23,7 @@ In `model/`:
 | `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py). |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
-| `feel.h` | Every number that can be felt: times, paces, how often the eye blinks, how one eye turns into the next. |
+| `feel.h` | The numbers that can be felt and belong to no style and no character: the wheel under the finger, how one eye turns into the next, the first blink, the glow. |
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
@@ -67,8 +68,9 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | One line in `effects/effects.h`. All effects are built, and the eye picks among them. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
+| A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
 
-The patterns of the eyes, the way one eye turns into the next, and the character of the eye (how often it blinks, glances or uses its power) are not files of their own yet. The patterns are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py); the other two are numbers in `model/feel.h`.
+The patterns of the eyes and the way one eye turns into the next are not files of their own yet. The patterns are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py); the changes are numbers in `model/feel.h`.
 
 ## Effects of the power
 
@@ -107,7 +109,7 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these; an effect should have a good reason to touch them. |
 
-The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`Glare…` and `Ember…` in `model/feel.h`).
+The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye).
 
 If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `view/` learns to draw it. That is a change to the foundation: please open an issue first.
 
@@ -176,6 +178,40 @@ The other tests with pictures measure the style of the watch. With another style
 
 `gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` without a change to `choice.h`: so the example always compiles, and you can compare. Your own style can be tried the same way, with `-DEYES_STYLE=<name>` for the compiler.
 
+## The character of the eye
+
+A **character** is what the eye does, how often, and how fast: how long it rests on you before it blinks, what its blinks are like, how often it glances aside, loses interest or stares, how fast its lids and its look move, what its power costs each kind of eye and how often it uses it by itself, how it fights and glares, and when it glows. All of it is numbers in one file. `characters/uchiha.h` is the character of the watch: an eye that rests on you, calm and sure of itself, and now and then does something sudden. `characters/restless.h` is an example of another one: it blinks often, glances about, and never rests on you for long.
+
+The character decides, and `model/life.h` acts it out: the life throws the dice that the character names, and the body follows with the paces that it names. So a character has no code. What it cannot change is what belongs to the watch: before its first blink the eye is only a round pattern, and nobody can guess the moment (`FirstFrom` and `FirstTo` in `model/feel.h`); a key or a finger ends whatever it does at once; and where the lids stand is a matter of the style.
+
+### Make a character
+
+1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers.
+2. In `choice.h`, write `#define EYES_CHARACTER <name>`.
+3. Look at it for a while. Pauses say more than movement:
+
+   ```bash
+   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+   build/eyes_preview/gaze_preview film out.rgb "三勾玉" 60     # a minute of its life, at half size
+   magick -delay 2 -size 233x233 -depth 8 rgb:out.rgb out.gif
+   ```
+
+4. Run `build/eyes_preview/eye_character_test_eyes`. It tests what a character must keep.
+5. Build the firmware as always. It has your character.
+
+A character must keep this, and the test says which of it yours does not:
+
+- Its numbers are ones that the life can use: no time below zero, no dice without a side, shares of a hundred that add up to a hundred or less, parts of a way between none and all of it.
+- It blinks: twenty times in ten minutes at the least.
+- It looks at you: for half of its time or more.
+- A tap makes every kind of eye use its power, and a key ends that at once.
+- Shaken, it fights; then it finds you, glares, and a blink ends it.
+- Every pose that it takes is one that the drawing can draw.
+
+The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
+
+`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` without a change to `choice.h`. Your own character can be tried the same way, with `-DEYES_CHARACTER=<name>` for the compiler.
+
 ## What is whose
 
 If you work on one effect, these files are yours:
@@ -184,12 +220,13 @@ If you work on one effect, these files are yours:
 - `tests/effects/<name>_test.cpp`
 - your two lines in `effects/effects.h`
 
-If you make a style, `styles/<name>.h` is yours. The line in `choice.h` says what the watch looks like for everybody: a pull request that adds a style should leave it as it is.
+If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. The lines in `choice.h` say what the watch looks like and how it behaves for everybody: a pull request that adds a style or a character should leave them as they are.
 
 These are the foundation. Many things depend on them, and the look of the eye is tuned in them, so please open an issue before you change them:
 
-- `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, and the way one kind of eye differs from another.
+- `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, and what belongs to no style and no character.
 - `styles/uchiha.h` and `styles/outline.h`: the look of the watch as it is.
+- `characters/uchiha.h` and `characters/character.h`: the way the watch behaves as it is.
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
 
@@ -211,7 +248,7 @@ The chip has no instruction that divides two floating-point numbers either: a di
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
-The watch has little of the fast memory left for the app, so what does not need it must not take it. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
+The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 
 The chip has a third memory: 8 KB that belong to its clock (RTC). The SDK counts them as internal, and hands them out without a word when the fast memory has no piece that is large enough. They are several times slower. The stack of the task on the other core once lay there, and that core took one and a half times as long for all that it did: in a measuring run of 200 seconds, 42 pictures came late. So that task is made before the picture, while the fast memory is at its emptiest; `make_fast()` gives such a piece back, and takes the other memory; and nothing in the memory of the clock counts as fast.
 
