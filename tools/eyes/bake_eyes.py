@@ -30,6 +30,7 @@ TABLE = ROOT / "main/apps/app_eyes/model/eye_designs.cpp"
 POINTS = 64
 UNIT = 64  # Of a stored point: steps in a pixel.
 SCALE = 233 / 150  # Pixels for one unit of a drawing.
+FILE_LETTERS = 31  # Of the name of a file: the table has room for so many.
 
 
 # ---------------------------------------------------- The eyes ----------------------------------------------------
@@ -37,8 +38,9 @@ SCALE = 233 / 150  # Pixels for one unit of a drawing.
 
 def load(file):
     """The eye of patterns/<file>.py."""
-    if not re.fullmatch("[a-z][a-z0-9]*(_[a-z0-9]+)*", file):
-        raise Wrong("the table names what it holds after the file: small letters and digits, in words joined by one _")
+    if not re.fullmatch("[a-z][a-z0-9]*(_[a-z0-9]+)*", file) or len(file) > FILE_LETTERS:
+        raise Wrong("the table names what it holds after the file: small letters and digits, in words joined by one _, "
+                    f"and no more than {FILE_LETTERS} letters in all")
     if not (HERE / "patterns" / f"{file}.py").is_file():
         raise Wrong("order.py names it, and there is no such file")
     eye = getattr(importlib.import_module(f"patterns.{file}"), "EYE", None)
@@ -183,8 +185,13 @@ def bake(files):
         entries.append(f'    {{"{eye.name}", Level::{eye.level}, {f"{file}_shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '
                        f"{eye.core[0] * SCALE:.3f}f, {eye.core[1] * SCALE:.3f}f}},")
-    lines += ["", "constexpr EyeDesign Designs[] = {", *entries, "};", "", "}  // namespace", "",
-              "std::span<const EyeDesign> designs()", "{", "    return Designs;", "}", "", "}  // namespace eyes", ""]
+    # The names of the files are letters in a table of their own, and no texts beside those of the eyes: so a
+    # firmware that never asks for them is linked without them.
+    lines += ["", "constexpr EyeDesign Designs[] = {", *entries, "};", "",
+              f"constexpr char Files[][{FILE_LETTERS + 1}] = {{", *(f'    "{file}",' for file in files), "};", "",
+              "}  // namespace", "", "std::span<const EyeDesign> designs()", "{", "    return Designs;", "}", "",
+              "const char* design_file(int index)", "{", "    return Files[index];", "}", "",
+              "}  // namespace eyes", ""]
     return "\n".join(lines), len(known)
 
 

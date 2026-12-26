@@ -178,11 +178,28 @@ void write_kind(const std::filesystem::path& out, FILE* numbers, const std::stri
     scene.write(out);
 }
 
+// The eye that is given by its file in tools/eyes/patterns/, or by its number from 1 on: it must be there.
+int eye_given(const char* word)
+{
+    const int count = int(designs().size());
+    for (int i = 0; i < count; ++i)
+        if (std::string(word) == design_file(i)) return i;
+    char* end        = nullptr;
+    const long place = std::strtol(word, &end, 10);
+    if (end != word && *end == 0 && place >= 1 && place <= count) return int(place) - 1;
+    std::printf("no eye is %s. Give a number from 1 to %d, or one of:", word, count);
+    for (int i = 0; i < count; ++i) std::printf(" %s", design_file(i));
+    std::printf("\n");
+    std::exit(1);
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
 {
     const std::filesystem::path out = argc > 1 ? argv[1] : "out";
+    std::vector<int> given;  // The eyes that are named after the folder: a wrong one is said before anything is drawn.
+    for (int i = 2; i < argc; ++i) given.push_back(eye_given(argv[i]));
     std::filesystem::create_directories(out);
     std::printf("EyeScreen: %zu bytes\n", sizeof(EyeScreen));
 
@@ -219,11 +236,8 @@ int main(int argc, char** argv)
     for (const Level one : Levels)
         for (const Level other : Levels)
             for (const int eye : pairs(one, other)) write_pair(eye);
-    // And all changes to and from the eyes with the numbers given after the folder.
-    for (int i = 2; i < argc; ++i) {
-        const int eye = std::clamp(std::atoi(argv[i]), 1, count) - 1;
-        write_pair((eye + count - 1) % count), write_pair(eye);
-    }
+    // And all changes to and from the eyes that are given.
+    for (const int eye : given) write_pair((eye + count - 1) % count), write_pair(eye);
 
     // Presses in the middle of a change: a second one of each kind, on and back.
     {

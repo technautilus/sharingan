@@ -7,10 +7,12 @@
 // shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
 // ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
 //
-//   build/eyes_preview/gaze_preview film   out.rgb "宇智波鼬" 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
-//   build/eyes_preview/gaze_preview effect out.rgb "宇智波鼬" afterimage [shrink [seed]]
-//   build/eyes_preview/gaze_preview poses  out.rgb "宇智波鼬"
+//   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
+//   build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
+//   build/eyes_preview/gaze_preview poses  out.rgb itachi
 //   build/eyes_preview/gaze_preview work
+//
+// An eye is named by its file in tools/eyes/patterns/, as here, or by the name that the file gives it.
 #include "../../tests/eye_pictures.h"
 #include <chrono>
 #include <cmath>
@@ -225,7 +227,7 @@ void work()
 {
     using Clock = std::chrono::steady_clock;
     Picture picture;
-    for (const char* name : {"宇智波鼬", "佐助 · 永恒", "长门 · 斑"}) {
+    for (const char* name : {"itachi", "sasuke_eternal", "nagato"}) {
         PosedEye eye(eye_named(name));
         const Life::Pose rest{.upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1};
         const Life::Pose pattern{};

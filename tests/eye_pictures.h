@@ -23,12 +23,16 @@ namespace eyes {
 
 inline constexpr float Refresh = 0.016822f;  // Seconds: one picture of the panel.
 
-// The number of the eye with this name: it must be there.
+// The number of the eye with this name, or of the one that is drawn in this file of tools/eyes/patterns/: it must be
+// there.
 inline int eye_named(std::string_view name)
 {
-    for (int i = 0; i < int(designs().size()); ++i)
-        if (name == designs()[i].name) return i;
-    std::printf("no eye with the name %.*s\n", int(name.size()), name.data());
+    const int count = int(designs().size());
+    for (int i = 0; i < count; ++i)
+        if (name == designs()[i].name || name == design_file(i)) return i;
+    std::printf("no eye with the name %.*s. The eyes are:", int(name.size()), name.data());
+    for (int i = 0; i < count; ++i) std::printf(" %s", design_file(i));
+    std::printf("\n");
     std::exit(1);
 }
 // The first eye of a kind, with shapes that can turn or with nothing but rings.

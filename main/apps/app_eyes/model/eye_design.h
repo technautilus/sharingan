@@ -51,6 +51,10 @@ struct EyeDesign {
     float core_in, core_out;  // This ring stays red above the black shapes.
 };
 
+// The eyes of the watch, in their order.
 std::span<const EyeDesign> designs();
+// The file of tools/eyes/patterns/ in which one of them is drawn, without its ending: a second name, in plain
+// letters, for the films and the tests. The watch never asks for it, and so its firmware does not hold these names.
+const char* design_file(int index);
 
 }  // namespace eyes

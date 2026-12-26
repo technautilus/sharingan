@@ -114,11 +114,46 @@ constexpr EyeDesign Designs[] = {
     {"辉夜 · 十尾 · 斑", Level::Rinnegan, kaguya_shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, kaguya_rings, 21.591f, 0.000f, 0.000f},
 };
 
+constexpr char Files[][32] = {
+    "one_tomoe",
+    "two_tomoe",
+    "three_tomoe",
+    "itachi",
+    "sasuke",
+    "sasuke_eternal",
+    "sarada",
+    "fugaku",
+    "shisui",
+    "obito_kakashi",
+    "shin",
+    "naori",
+    "naka",
+    "rai",
+    "baru",
+    "nanashi",
+    "indra",
+    "izuna",
+    "madara",
+    "madara_eternal",
+    "nagato",
+    "sasuke_rinnegan",
+    "momoshiki",
+    "momoshiki_gold",
+    "urashiki",
+    "urashiki_blue",
+    "kaguya",
+};
+
 }  // namespace
 
 std::span<const EyeDesign> designs()
 {
     return Designs;
+}
+
+const char* design_file(int index)
+{
+    return Files[index];
 }
 
 }  // namespace eyes
