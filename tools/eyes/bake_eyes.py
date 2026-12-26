@@ -257,7 +257,8 @@ BLUE = ((0x90, 0xA8, 0xE4), (0x68, 0x84, 0xD0), (0x3C, 0x50, 0xA0))
 RIPPLES = [(21.5 * k, 3.0, 0.92) for k in range(1, 7)]
 ORBIT = [(90, 2.6, 0.32)]
 SIX = [(tomoe(21.5, 0.40, -90), 3), (tomoe(43, 0.40, 90), 3)]
-NINE = SIX + [(tomoe(64.5, 0.40, -90), 3)]
+WAVES = [(48, 2.6, 1), (83, 2.6, 1), (117, 2.6, 1)]
+NINE = [(tomoe(48, 0.5, -90), 3), (tomoe(83, 0.5, 90), 3), (tomoe(117, 0.5, -90), 3)]
 
 # name, small line, shapes, colours, rings (radius, width, strength), pupil, red ring above the shapes (from, to)
 EYES = [
@@ -298,7 +299,7 @@ EYES = [
     ("桃式 · 金色", "四级 轮回眼 · 吞噬金式之后", [], GOLD, RIPPLES, 6.5, (0, 0)),
     ("大筒木浦式", "四级 轮回眼 · 穿越空间 (动画)", SIX, CRIMSON, RIPPLES, 6.5, (0, 0)),
     ("浦式 · 蓝色", "四级 轮回眼 · 回到过去 (动画)", [], BLUE, RIPPLES, 6.5, (0, 0)),
-    ("辉夜 · 十尾 · 斑", "五级 轮回写轮眼 · 无限月读", NINE, CRIMSON, RIPPLES, 6.5, (0, 0)),
+    ("辉夜 · 十尾 · 斑", "五级 轮回写轮眼 · 无限月读", NINE, CRIMSON, WAVES, 13.5, (0, 0)),
 ]
 
 
