@@ -928,6 +928,59 @@ void curves()
     assert(worst < 1.5f && worst_inside < 6.0f);
 }
 
+// The colours of the ball are those of the tables, at the place in the pattern that the row has for each pixel. A
+// row asks whole blocks of pixels in one go, between the lids, where it may begin and end in the middle of a block:
+// every pixel gets what it would get alone. Without shapes before the pattern, and before the lids draw anything.
+void colours()
+{
+    constexpr int Near = Iris::NearRadius * Iris::NearRadius;
+    // The row counts on from block to block, and seenAt() jumps to its pixel: they differ by less than this part of a
+    // squared pixel, which shows where one place of the tables ends and the next begins.
+    constexpr float Hair = 0.125f;
+    int near = 0, far = 0, cut = 0;
+    for (const char* const name : {"宇智波鼬", "长门 · 斑"}) {
+        EyeDesign design = designs()[eye_named(name)];
+        design.contours  = {};
+        PosedEye eye(design);
+        eye.bare = true;
+        Picture picture;
+        for (const Eyeball::Pose& pose : {Eyeball::Pose{0.85f, 0.0f}, {-0.85f, 0.0f}, {0.0f, -0.5f}, {0.0f, 0.48f},
+                                          {0.6f, -0.35f}, {-0.6f, 0.34f}, {0.3f, 0.1f}, {0.03f, -0.01f}}) {
+            eye.draw({.look = {pose.x, pose.y}, .upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1.0f}, picture);
+            Eyeball ball;
+            ball.set(pose);
+            for (int y = 0; y < ScreenSize; ++y) {
+                const int from = eye.lids->from(y), to = eye.lids->to(y);
+                bool last = false;  // The pixel before this one was looked at.
+                for (int x = from; x <= to; ++x) {
+                    // Well inside the rim, where seenAt() tells what the row counts with.
+                    const float exact = ball.seen((x + 0.5f - Middle) / IrisRadius, (y + 0.5f - Middle) / IrisRadius);
+                    const bool inside = x < to && exact < 0.9f * 0.9f;
+                    cut += last && x == to;  // The lid ends the row in the middle of the iris.
+                    last = inside;
+                    if (!inside) continue;
+                    const float seen  = eye.raster->seenAt(x, y);
+                    const auto colour = [&](float square) {
+                        const int distance = std::max(int(std::floor(square)), 0);
+                        return eye.iris->base(y, x)[distance < Near ? distance >> Iris::NearShift
+                                                                    : (distance >> Iris::FarShift) + Iris::FarOffset];
+                    };
+                    const uint16_t has = picture[y * ScreenSize + x];
+                    if (has != colour(seen - Hair) && has != colour(seen + Hair)) {
+                        std::printf("%s, look %.2f %.2f: the pixel %d, %d has not the colour of its place\n", name, pose.x,
+                                    pose.y, x, y);
+                        std::exit(1);
+                    }
+                    ++(seen < Near ? near : far);
+                }
+            }
+        }
+    }
+    std::printf("the colours of %d pixels near the middle and %d further out are those of their places; "
+                "%d rows end at a lid\n", near, far, cut);
+    assert(near > 100000 && far > 50000 && cut > 100);
+}
+
 struct Colour {
     int r, g, b;
 };
@@ -1243,6 +1296,7 @@ int main()
     ball();
     looks();
     curves();
+    colours();
     whole();
     screen();
     std::puts("ok");

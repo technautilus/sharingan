@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <numbers>
 
 namespace eyes {
@@ -818,7 +819,8 @@ FAST_CODE void EyeRaster::fill(int top, int rows, int left, int width, const Iri
 }
 
 // One colour for the pixels from x on and before end: `even` in the even columns and `odd` in the odd ones. Two pixels
-// at a time, at places where the memory takes two.
+// at a time, at places where the memory takes two: the compiler must be told that they are such places, or it copies
+// byte by byte.
 inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
 {
     if (x < end && (reinterpret_cast<uintptr_t>(line + x) & 2) != 0) {
@@ -827,8 +829,51 @@ inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
     }
     const uint16_t first = x & 1 ? odd : even, second = x & 1 ? even : odd;
     const uint32_t both  = first | uint32_t(second) << 16;
-    for (; x + 1 < end; x += 2) std::memcpy(line + x, &both, sizeof(both));
+    for (; x + 1 < end; x += 2) std::memcpy(std::assume_aligned<sizeof(both)>(line + x), &both, sizeof(both));
     if (x < end) line[x] = first;
+}
+
+// The colours of whole blocks of a row: so many, from this pixel on, of a run that stands at the first of them and
+// then stands behind the last. The tables are those of that pixel and of the one after it. A block that lies all in
+// the coarse part of the tables, or all in the fine one, takes four looks; only one across the border between them is
+// asked pixel by pixel.
+FAST_CODE void EyeRaster::fillBlocks(uint16_t* pixel, int blocks, Seen::Run& along, const uint16_t* base0,
+                                     const uint16_t* base1)
+{
+    constexpr int Near        = Iris::NearRadius * Iris::NearRadius;
+    constexpr int32_t NearEnd = Near << Seen::Bits;
+    constexpr int NearBits    = Seen::Bits + Iris::NearShift;
+    constexpr int FarBits     = Seen::Bits + Iris::FarShift;
+    static_assert(Seen::Block == 4);
+    const uint16_t* const far0 = base0 + Iris::FarOffset;
+    const uint16_t* const far1 = base1 + Iris::FarOffset;
+    Seen::Run run              = along;  // Its numbers stay at hand in the loop.
+    for (; blocks > 0; --blocks, pixel += Seen::Block) {
+        const int32_t first = run.square, each = run.each();
+        run.on();
+        // The four pixels lie between the two ends of the block. What a pixel adds is rounded down, so they may be up
+        // to 3 below the lower end: from 4 on none of them is below zero.
+        const int32_t low = std::min(first, run.square), high = std::max(first, run.square);
+        if (low >= NearEnd) {
+            pixel[0] = far0[first >> FarBits];
+            pixel[1] = far1[(first + each) >> FarBits];
+            pixel[2] = far0[(first + 2 * each) >> FarBits];
+            pixel[3] = far1[(first + 3 * each) >> FarBits];
+        } else if (high < NearEnd && low >= Seen::Block) {
+            pixel[0] = base0[first >> NearBits];
+            pixel[1] = base1[(first + each) >> NearBits];
+            pixel[2] = base0[(first + 2 * each) >> NearBits];
+            pixel[3] = base1[(first + 3 * each) >> NearBits];
+        } else {
+            for (int k = 0; k < Seen::Block; ++k) {
+                int32_t distance = (first + k * each) >> Seen::Bits;
+                distance &= ~(distance >> 31);  // Never below zero.
+                pixel[k] = (k & 1 ? base1 : base0)[distance < Near ? distance >> Iris::NearShift
+                                                                    : (distance >> Iris::FarShift) + Iris::FarOffset];
+            }
+        }
+    }
+    along = run;
 }
 
 // The iris as the ball shows it, and the eye around it: the colour of a pixel is that of its place in the round
@@ -837,11 +882,9 @@ inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
 // all.
 FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const
 {
-    constexpr int Near        = Iris::NearRadius * Iris::NearRadius;
-    constexpr int32_t NearEnd = Near << Seen::Bits;
-    constexpr int FarBits     = Seen::Bits + Iris::FarShift;
-    constexpr int Block       = Seen::Block;
-    static_assert(Block == 4 && int64_t(Near) << Seen::Bits < INT32_MAX);
+    constexpr int Near  = Iris::NearRadius * Iris::NearRadius;
+    constexpr int Block = Seen::Block;
+    static_assert(int64_t(Near) << Seen::Bits < INT32_MAX);
     // The iris ends here, with its black line and the edge of the white, which is all one colour further out; and the
     // tables of colours end here.
     constexpr float IrisEnd   = (Radius * feel::Size + 3.0f) * (Radius * feel::Size + 3.0f);
@@ -883,29 +926,27 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         const std::array<const uint16_t*, 2> base = {iris.base(y, 0), iris.base(y, 1)};
         // The pixels from x on and before end, of a run that stands at the pixel `start`: at most a block before x.
         const auto span = [&](int start, int x, int end, Seen::Run run) {
-            // A block is an even number of pixels: each second pixel of all of them has the same table.
-            const uint16_t* const far0 = base[start & 1] + Iris::FarOffset;
-            const uint16_t* const far1 = base[~start & 1] + Iris::FarOffset;
-            for (; start < end; start += Block) {
-                const int32_t first = run.square, each = run.each();
-                run.on();
-                uint16_t* const pixel = line + start;
-                const bool all        = start >= x && start + Block <= end;
-                // Nearly every block is far from the middle at both ends: the coarse part of the tables.
-                if (all && std::min(first, run.square) >= NearEnd) {
-                    pixel[0] = far0[first >> FarBits];
-                    pixel[1] = far1[(first + each) >> FarBits];
-                    pixel[2] = far0[(first + 2 * each) >> FarBits];
-                    pixel[3] = far1[(first + 3 * each) >> FarBits];
-                    continue;
-                }
-                for (int k = std::max(x - start, 0); k < std::min(end - start, Block); ++k) {
-                    int32_t distance = (first + k * each) >> Seen::Bits;
+            // Some pixels of one block, where the span begins in the middle of a block or ends in one.
+            const auto some = [&](int from, int to) {
+                const int32_t each = run.each();
+                for (int k = from - start; k < to - start; ++k) {
+                    int32_t distance = (run.square + k * each) >> Seen::Bits;
                     distance &= ~(distance >> 31);  // Never below zero.
-                    pixel[k] = base[(start + k) & 1][distance < Near ? distance >> Iris::NearShift
-                                                                     : (distance >> Iris::FarShift) + Iris::FarOffset];
+                    line[start + k] = base[(start + k) & 1][distance < Near ? distance >> Iris::NearShift
+                                                                            : (distance >> Iris::FarShift) + Iris::FarOffset];
                 }
+            };
+            if (start < x) {
+                some(x, std::min(end, start + Block));
+                run.on();
+                start += Block;
             }
+            if (start >= end) return;
+            // A block is an even number of pixels: each second pixel of all of them has the same table.
+            const int whole = (end - start) / Block;
+            fillBlocks(line + start, whole, run, base[start & 1], base[~start & 1]);
+            start += whole * Block;
+            if (start < end) some(start, end);
         };
         if (from < in_from) span(from, from, in_from, seen.flat(from, y));
         if (in_from < in_to) {

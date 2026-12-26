@@ -148,12 +148,15 @@ struct PosedEye {
     std::unique_ptr<EyeRaster> raster = std::make_unique<EyeRaster>();
     std::unique_ptr<Lids> lids        = std::make_unique<Lids>();
     std::unique_ptr<Halo> halo        = std::make_unique<Halo>();
+    // The lids only leave their opening to the ball, and draw nothing: for a look at the colours next to them.
+    bool bare = false;
 
-    explicit PosedEye(int eye)
+    explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
+    explicit PosedEye(const EyeDesign& design)
     {
-        figure.show(designs()[eye], 1, feel::Rings);
+        figure.show(design, 1, feel::Rings);
         for (int i = 0; i < 400; ++i) figure.update(Refresh);
-        iris->show(designs()[eye]);
+        iris->show(design);
     }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
@@ -172,8 +175,8 @@ struct PosedEye {
                 if (rows <= 0) continue;
                 uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
                 raster->draw(strip, half, *iris, pixels);
-                if (lidded) lids->draw(top, rows, left, width, first);
-                if (lidded) halo->draw(top, rows, left, width, first);
+                if (lidded && !bare) lids->draw(top, rows, left, width, first);
+                if (lidded && !bare) halo->draw(top, rows, left, width, first);
             }
         });
     }

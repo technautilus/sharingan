@@ -275,6 +275,7 @@ private:
     bool sort(int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
+    static void fillBlocks(uint16_t* pixel, int blocks, Seen::Run& along, const uint16_t* base0, const uint16_t* base1);
     void stand();
     void curve(int half);
     void boundCore(const Iris& iris);
