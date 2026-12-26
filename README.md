@@ -66,7 +66,7 @@ The round screen is the eye. There are 27, and those that belong together are ne
 
 - The **right key** shows the next eye, the **left key** the one before. After the last comes the first. Quick presses all count.
 - **Slide** round the middle to turn the eye like a heavy turntable. Let go while the finger moves, and it runs on as fast as the finger was and slows down by itself: a quick flick spins it fast. Small circles anywhere on the screen turn it too. Touch it to stop it.
-- **Tap** to make the eye use its power: it is on you with its lids open further, and then its pattern turns once around by itself. Until that is over, and for 0.2 seconds after it, more taps do nothing.
+- **Tap** to make the eye use its power: it is on you with its lids open further, and then its pattern turns once around by itself, or is seen twice for a moment and goes together again. No two times are quite the same. Until that is over, and for 0.2 seconds after it, more taps do nothing.
 - Hold both keys to leave.
 
 The way from one eye to the next depends on both, and the way back is the same in reverse:

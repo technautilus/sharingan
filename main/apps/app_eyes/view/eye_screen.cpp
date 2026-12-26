@@ -135,7 +135,7 @@ void EyeScreen::update(float seconds)
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
     const float arc   = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _raster.begin(*_figure, 1.0f - _pull, arc);
+    _raster.begin(*_figure, 1.0f - _pull, arc, _lidded ? _life.pose().split : 0.0f);
     _fast = !_figure->resting() && std::fabs(arc) >= EyeRaster::TurnArc;
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.

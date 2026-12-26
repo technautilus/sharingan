@@ -338,8 +338,14 @@ inline constexpr Power Powers[] = {  // By level: tomoe, Mangekyo, the Eternal o
 inline constexpr float CastTurn     = -2.0f * 3.14159265f;  // Against the clock: the heads of the tomoe lead.
 inline constexpr float TurnEnd      = 8.0f;   // Then a hair's breadth is left of the turn, which is done at once.
 inline constexpr float TurnHeld     = 4.5f;   // The lids hold their pose until here: the last sixteenth runs out slowly.
-inline constexpr float CastHoldFrom = 0.40f;  // The stare before the power, in seconds.
-inline constexpr float CastHoldTo   = 0.60f;
+inline constexpr float CastHoldFrom = 0.30f;  // The stare before the power, in seconds.
+inline constexpr float CastHoldTo   = 0.80f;
+// No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and turns
+// most slowly, every time.
+inline constexpr float OpenLeast    = 0.72f;  // The lids open this part of what the eye opens them at most, or more.
+inline constexpr float PaceVaries   = 0.08f;  // The pace of the turn is this part higher or lower.
+inline constexpr int BackwardOf     = 4;      // One of so many turns goes with the clock.
+inline constexpr int BothOf         = 4;      // One of so many times the turn and the afterimage follow each other.
 inline constexpr float GatherTight  = 0.16f;  // The rings around the pupil draw together by this part,
 inline constexpr float GatherPace   = 3.5f;   // slowly,
 inline constexpr float GatherTime   = 1.3f;   // for so long.
@@ -347,6 +353,17 @@ inline constexpr float PushNear     = 0.12f;  // Then all rings are this part fu
 inline constexpr float PushPace     = 40.0f;  // fast,
 inline constexpr float PushHeld     = 0.15f;  // stay there for so long,
 inline constexpr float PushTime     = 0.6f;   // and come back in this time, before the lids let go.
+// Or, instead of the turn, the pattern is seen twice for a moment: an afterimage parts from it to both sides, and
+// the two go together again slowly. One of the two shows the power, and not the same as the last time.
+inline constexpr float SplitFar     = 0.32f;  // Radians between the two images at most, a little more or less,
+inline constexpr float SplitPace    = 28.0f;  // which they reach fast,
+inline constexpr float SplitHeldFrom = 0.15f;  // and keep for so long.
+inline constexpr float SplitHeldTo   = 0.40f;
+inline constexpr float MergePace    = 1.3f;   // They go together at so many times the pace of the eye's turn.
+inline constexpr float MergeHeld    = 3.0f;   // The lids hold their pose until here, as with the turn,
+inline constexpr float MergeLeft    = 3.5f;   // and this is left until the two are one.
+inline constexpr float MergeDone    = 5.0f;   // A turn that follows them waits until here: they are as good as one.
+inline constexpr float SplitGone    = 0.006f; // Radians: nearer than this nobody can tell them apart.
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.

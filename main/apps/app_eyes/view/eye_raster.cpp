@@ -309,10 +309,12 @@ void EyeRaster::curve(int half)
     }
 }
 
-void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
+void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float split)
 {
     const float length = std::fabs(arc);
-    const bool resting = figure.resting() && scale == 1.0f;
+    _drawn             = figure.version();
+    const bool twice   = split != 0.0f && length < SharpArc && _drawn != _single;
+    const bool resting = figure.resting() && scale == 1.0f && !twice;
     const bool tabled  = _turning;  // The table of the last frame is still there.
     // The table is only for the flat round pattern. A key or a finger makes the eye that again within a few
     // pictures, and until then its outlines are drawn, however fast it turns. Lids that stand wide open are clear of
@@ -385,7 +387,8 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc)
     }
     _scale = scale;
     _back  = resting ? 0.0f : arc;
-    _copies = length < SharpArc || resting ? 1 : MaxCopies;
+    _split = twice ? split : 0.0f;
+    _copies = twice ? MaxCopies : length < SharpArc || resting ? 1 : MaxCopies;
     for (int curve = 0; curve < _copies * _count; ++curve) _hole[curve] = figure.hole(curve % _count);
 }
 
@@ -404,9 +407,9 @@ void EyeRaster::build(int half, const EyeFigure& figure, const Iris& iris)
     }
     if (!_plain && half == 0) boundCore(iris);
     std::memset(&_work->outlines.cover[half], 0, sizeof(_work->outlines.cover[half]));
-    // Each copy stands for one part of the way of the blur.
+    // Each copy stands for one part of the way of the blur. Split, one lies before the place and one behind it.
     for (int curve = half; curve < _copies * _count; curve += Halves) {
-        const float back = _back * (curve / _count + 0.5f) / _copies;
+        const float back = _split != 0.0f ? _split * (curve / _count - 0.5f) : _back * (curve / _count + 0.5f) / _copies;
         EyeFigure::Point* const points = &_work->outlines.points[curve * PointsEach];
         figure.outline(curve % _count, back, _scale, points);
         if (!_plain) project(points);
@@ -477,7 +480,10 @@ void EyeRaster::end()
     }
     // An eye with so many edges is drawn once, a little behind: twice would take longer than a refresh.
     PartClock clock;
-    if (_copies > 1 && !sort(_copies * _count, MostTwice)) _copies = 1;
+    if (_copies > 1 && !sort(_copies * _count, MostTwice)) {
+        _copies = 1;
+        if (_split != 0.0f) _single = _drawn;  // Nor split, from the next frame on: it stays whole and in its place.
+    }
     if (_copies == 1) sort(_count, MaxLinks);
     clock.to(_times[0].sort);
 }
