@@ -31,7 +31,7 @@ float far(const Life::Pose& pose)
 // The direction of the look, as if it went equally far to all sides.
 float way(const Life::Pose& pose)
 {
-    return std::atan2(pose.look.y / (pose.look.y > 0.0f ? feel::LookDown : feel::LookUp), pose.look.x / feel::LookWide);
+    return std::atan2(pose.look.y / (pose.look.y > 0.0f ? feel::FightDown : feel::FightUp), pose.look.x / feel::LookWide);
 }
 
 // The same seed gives the same life, another seed another one.

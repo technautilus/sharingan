@@ -139,14 +139,14 @@ public:
     }
 
     // A point in one of eight directions, every eighth of a turn from the right, clockwise: so much of the way to
-    // where the look ends there.
+    // where the look of a fight ends there.
     static constexpr int Points = 8;
     static Look point(int eighth, float part)
     {
         constexpr float H = 0.70710678f;
         constexpr std::array<Look, Points> Ways = {{{1, 0}, {H, H}, {0, 1}, {-H, H}, {-1, 0}, {-H, -H}, {0, -1}, {H, -H}}};
         const Look way = Ways[eighth];
-        return {feel::LookWide * part * way.x, (way.y > 0.0f ? feel::LookDown : feel::LookUp) * part * way.y};
+        return {feel::LookWide * part * way.x, (way.y > 0.0f ? feel::FightDown : feel::FightUp) * part * way.y};
     }
     // How long a jump of the look takes.
     static float jumpTime(Look from, Look to)

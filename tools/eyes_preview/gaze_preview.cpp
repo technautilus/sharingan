@@ -134,6 +134,10 @@ void poses(const char* path, const char* name)
         {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},   // 13 the fight, far right
         {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},  // 14 far left
         {.upper = U, .lower = L, .white = 0.4f},                                          // 15 the white comes up
+        {.look = {0.0f, -feel::FightUp}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -feel::FightUp, .white = 1},     // 16 the fight, up
+        {.look = {0.0f, feel::FightDown}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = feel::FightDown, .white = 1},   // 17 down
+        {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
+        {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);

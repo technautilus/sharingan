@@ -320,6 +320,10 @@ inline constexpr float FightUntil  = 0.08f;  // until the shaking is weaker than
 inline constexpr float LockFrom    = 0.10f;  // The look stays locked on a point this long when the shaking is hardest,
 inline constexpr float LockTo      = 0.35f;  // and this long when it is weakest.
 inline constexpr float FightNear   = 0.55f;  // Then the jumps go this part of the way to the corners, and all of it when hardest.
+// In a fight the look goes much further up and down than a calm eye ever looks: half of the iris goes behind a lid,
+// and the white is seen at the other side of it. So up, down, left and right are four clear directions.
+inline constexpr float FightUp     = 0.50f;
+inline constexpr float FightDown   = 0.48f;
 // What counts as shaking (model/shaking.h): strokes to and fro, one soon after the other.
 inline constexpr float ShakeForce  = 0.55f;   // A stroke pushes the watch with this much more than its weight, in g,
 inline constexpr float ShakeTurn   = 200.0f;  // or turns it this fast, in degrees per second.
