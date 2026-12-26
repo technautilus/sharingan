@@ -213,12 +213,12 @@ EyeRaster::Seen::Run EyeRaster::Seen::Run::after(int blocks) const
             int32_t(grow + ((n * bend + pairs * more) >> Fine)), int32_t(bend + n * more), more};
 }
 
-// The columns of a row in which the flat disc lies within the tables of colours: it is night further out.
-void EyeRaster::Seen::within(int y, int& from, int& to) const
+// The columns of a row in which the flat disc lies within a squared distance: none of them is further out.
+void EyeRaster::Seen::within(int y, float square, int& from, int& to) const
 {
     const float dy   = y + 0.5f - middle_y;
     const float lean = xy * dy;
-    const float room = lean * lean - xx * (yy * dy * dy - float(Iris::MostSquare - 2 * (1 << Iris::FarShift)));
+    const float room = lean * lean - xx * (yy * dy * dy - square);
     if (room <= 0.0f) {
         to = from;
         return;
@@ -810,9 +810,24 @@ FAST_CODE void EyeRaster::fill(int top, int rows, int left, int width, const Iri
     }
 }
 
+// One colour for the pixels from x on and before end: `even` in the even columns and `odd` in the odd ones. Two pixels
+// at a time, at places where the memory takes two.
+inline void go_on(uint16_t* line, int x, int end, uint16_t even, uint16_t odd)
+{
+    if (x < end && (reinterpret_cast<uintptr_t>(line + x) & 2) != 0) {
+        line[x] = x & 1 ? odd : even;
+        ++x;
+    }
+    const uint16_t first = x & 1 ? odd : even, second = x & 1 ? even : odd;
+    const uint32_t both  = first | uint32_t(second) << 16;
+    for (; x + 1 < end; x += 2) std::memcpy(line + x, &both, sizeof(both));
+    if (x < end) line[x] = first;
+}
+
 // The iris as the ball shows it, and the eye around it: the colour of a pixel is that of its place in the round
 // pattern. Beside the iris that place follows the flat disc, and inside the rim the curve of the row. Both are asked
-// once for a block of pixels and go straight inside it.
+// once for a block of pixels and go straight inside it. A white around the iris is one colour, which is not asked at
+// all.
 FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const
 {
     constexpr int Near        = Iris::NearRadius * Iris::NearRadius;
@@ -820,8 +835,14 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
     constexpr int FarBits     = Seen::Bits + Iris::FarShift;
     constexpr int Block       = Seen::Block;
     static_assert(Block == 4 && int64_t(Near) << Seen::Bits < INT32_MAX);
+    // The iris ends here, with its black line and the edge of the white, which is all one colour further out; and the
+    // tables of colours end here.
+    constexpr float IrisEnd   = (Radius * feel::Size + 3.0f) * (Radius * feel::Size + 3.0f);
+    constexpr float TablesEnd = float(Iris::MostSquare - 2 * (1 << Iris::FarShift));
+    static_assert(IrisEnd < TablesEnd);
     const Seen& seen = _seen;
     const Lids* lids = _opening;
+    const bool even  = iris.even();
     for (int row = 0; row < rows; ++row) {
         const int y               = top + row;
         const Seen::Row& inside   = seen.rows[y];
@@ -832,7 +853,6 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         int from = iris_here ? inside.from - 1 : 0, to = iris_here ? inside.to + 1 : 0;
         if (_whole) {
             from = lids->from(y), to = lids->to(y);
-            if (seen.far && from < to) seen.within(y, from, to);
         } else if (lids) {
             from = std::max<int>(from, lids->from(y)), to = std::min<int>(to, lids->to(y));
         }
@@ -843,6 +863,15 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         }
         std::memset(line + left, 0, sizeof(uint16_t) * (from - left));
         std::memset(line + to, 0, sizeof(uint16_t) * (left + width - to));
+        // The pixels whose colour is asked. Further out the colour at the end of the tables goes on.
+        if (_whole && (even || seen.far)) {
+            const int lit_from = from, lit_to = to;
+            seen.within(y, even ? IrisEnd : TablesEnd, from, to);
+            from = std::min(from, lit_to), to = std::max(to, from);
+            go_on(line, lit_from, from, iris.beyond(y, 0), iris.beyond(y, 1));
+            go_on(line, to, lit_to, iris.beyond(y, 0), iris.beyond(y, 1));
+            if (from >= to) continue;
+        }
         const int in_from = std::clamp<int>(inside.from, from, to), in_to = std::clamp<int>(inside.to, in_from, to);
         const std::array<const uint16_t*, 2> base = {iris.base(y, 0), iris.base(y, 1)};
         // The pixels from x on and before end, of a run that stands at the pixel `start`: at most a block before x.

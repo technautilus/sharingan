@@ -280,8 +280,6 @@ inline constexpr float FollowPace  = 45.0f;  // They come a little after the bal
 inline constexpr float SnapPace    = 80.0f;  // Lids that fly open,
 inline constexpr float LidPace     = 20.0f;  // that change in the ordinary way,
 inline constexpr float SettlePace  = 7.0f;   // and that come back from the stare, slowly.
-inline constexpr int ShadowRows    = 32;     // The shadow under the upper lid is this many pixels deep, a power of two.
-inline constexpr float ShadowLight = 0.45f;  // Right under the lid it leaves this much of the light, and ever more further down.
 
 // The look. It jumps; how long a jump takes belongs to how far it goes.
 inline constexpr float JumpLeast   = 0.030f;  // Seconds for the smallest jump,
@@ -340,15 +338,13 @@ inline constexpr float GlareTo     = 2.4f;
 inline constexpr float GlareLight  = 0.30f;  // and the iris is this much lighter in it. A blink ends it.
 inline constexpr float AlertTime   = 9.0f;   // So long after a fight the eye stays more awake: wider, and less patient.
 
-// The eye as a whole, from the first blink on: the white around the iris, lit by it. The last eyes have none: their
-// rings go on to the corners.
-inline constexpr Rgb White        = {188, 193, 205};  // Cool, and less light than the iris.
-inline constexpr float WhiteReach = 2.9f;   // Radii from the middle of the iris at which its light has fallen into the dark,
-inline constexpr float WhiteWider = 1.2f;   // and so many more for each radius that the eye looks aside.
-inline constexpr float WhiteRise  = 2.5f;   // Pixels in which the white begins beside the black rim.
-inline constexpr float RingsFurther = 1.35f;  // Rings instead of a white are seen so many times further out.
-inline constexpr float Beside     = 0.35f;  // So much of the colour of the iris lies on the white just beside it,
-inline constexpr float BesideReach = 0.21f;  // and is gone this many radii from the rim.
+// The eye as a whole, from the first blink on: the white around the iris, painted like a cel. It is one even tone
+// from the iris to the lids, so that the whole outline of the eye is read from corner to corner, and nothing glows or
+// fades. The last eyes have none: their rings go on to the corners.
+// Light and a little cool: the tone that the owner chose. It is one colour of the panel, in the middle between its
+// neighbours: so it has no pattern of thresholds, and its tint stays when the light changes a little.
+inline constexpr Rgb White     = {192, 192, 208};
+inline constexpr float RimLine = 4.5f;  // Pixels of the clean black line around the iris, when the white is there.
 
 // The ball behind the iris (view/eyeball.h). Lengths are in radii of the iris.
 inline constexpr float BallDeep = 1.55f;  // From the middle of the ball to the rim of the iris: less turns it more.

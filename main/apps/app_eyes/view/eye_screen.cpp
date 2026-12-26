@@ -149,10 +149,8 @@ void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& 
                  whole ? ScreenSize : EyeRaster::IrisTo);
     }
     raster.look({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lidded ? &lids : nullptr, whole);
-    // The further the eye looks aside, the more of its white lies on the other side: the light reaches further.
     // The glare makes the iris lighter, not the white.
-    iris.whole(whole ? pose.white / (1.0f + feel::GlareLight * pose.glare) : 0.0f,
-               feel::WhiteReach + feel::WhiteWider * std::hypot(pose.look.x, pose.look.y));
+    iris.whole(whole ? pose.white / (1.0f + feel::GlareLight * pose.glare) : 0.0f);
 }
 
 void EyeScreen::prepare(int half)

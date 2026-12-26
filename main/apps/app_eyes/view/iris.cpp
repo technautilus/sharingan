@@ -55,6 +55,15 @@ inline uint16_t pack(uint32_t r, uint32_t g, uint32_t b, uint32_t threshold)
     return __builtin_bswap16(uint16_t(r << 11 | g << 5 | b));
 }
 
+// The nearest colour of the panel, the same for every pixel: an even tone has no pattern of thresholds in it.
+inline uint16_t pack(uint32_t r, uint32_t g, uint32_t b)
+{
+    r = std::min<uint32_t>((r + 1024) >> 11, 31);
+    g = std::min<uint32_t>((g + 512) >> 10, 63);
+    b = std::min<uint32_t>((b + 1024) >> 11, 31);
+    return __builtin_bswap16(uint16_t(r << 11 | g << 5 | b));
+}
+
 constexpr uint32_t Thresholds[4] = {0, 2, 3, 1};
 
 Rgb mixed(const Rgb& from, const Rgb& to, int part)
@@ -89,7 +98,8 @@ Iris::Iris()
 {
     // The rim is dark whatever the colours do: it is not pressed together with them.
     for (int s = RimStep; s < Steps; ++s) {
-        _rim[s - RimStep] = uint16_t(256.0f * (1.0f - smooth((distance(s) - RimFrom) / (RimTo - RimFrom))));
+        _rim[s - RimStep]  = uint16_t(256.0f * (1.0f - smooth((distance(s) - RimFrom) / (RimTo - RimFrom))));
+        _line[s - RimStep] = uint16_t(256.0f * inside(distance(s), Radius - feel::RimLine / feel::Size));
     }
     // The front is a black line. Behind it the waves get weaker, and the last one ends where the table does.
     for (int i = 0; i < EdgeSteps; ++i) _dark[i] = uint16_t(256 * (i + 1) / (EdgeSteps + 1));
@@ -187,15 +197,12 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
     }
 }
 
-void Iris::whole(float part, float reach)
+void Iris::whole(float part)
 {
     const int whole = int(256.0f * std::clamp(part, 0.0f, 1.0f));
     // The eye beyond the rim is that of the pattern that is shown when its light comes up.
     if (whole > 0 && _whole == 0 && _beyond_of != _design && _design) lookBeyond();
     _whole = _beyond_of ? whole : 0;
-    // The light is gone before the tables end, so that nothing is cut where they do: far out when the eye looks aside.
-    constexpr float Most = 0.985f * 330.0f / (Radius * feel::Size);
-    _reach = std::clamp(reach * (_ringed ? feel::RingsFurther : 1.0f), 1.1f, std::max(Most, 1.1f));
 }
 
 void Iris::lookBeyond()
@@ -204,11 +211,10 @@ void Iris::lookBeyond()
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
     _outside   = _ringed ? design.middle : feel::White;
-    _beside    = _ringed ? design.inner : design.middle;
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
-        // The white begins softly at the black rim of the iris.
-        const float part = _ringed ? ringed(design, d, true) : smooth((d - Radius) * feel::Size / feel::WhiteRise);
+        // The white begins at the black line around the iris, with an edge of one pixel of the screen.
+        const float part = _ringed ? ringed(design, d, true) : std::min((d - Radius) * feel::Size, 1.0f);
         _beyond[i]       = uint8_t(255.0f * part + 0.5f);
     }
     // The last eyes are of one colour from the middle of the iris on, with their rings.
@@ -260,6 +266,7 @@ void Iris::update(int half)
     uint32_t light   = 0;  // Of this piece of the iris,
     uint32_t gain    = 0;  // and with the dark rim.
     int reach        = inner ? 0 : _core_reach[half];
+    bool even        = false;  // An even tone: no thresholds.
     const auto write = [&](Pair& pair, int end, const Rgb& colour) {
         if (end <= pair.at) return false;
         uint32_t r = colour.r, g = colour.g, b = colour.b;
@@ -269,12 +276,18 @@ void Iris::update(int half)
         }
         r = std::min<uint32_t>(r * gain, 65535), g = std::min<uint32_t>(g * gain, 65535);
         b = std::min<uint32_t>(b * gain, 65535);
-        pair.fill(end, pack(r, g, b, low), pack(r, g, b, high));
+        if (even) {
+            pair.fill(end, pack(r, g, b), pack(r, g, b));
+        } else {
+            pair.fill(end, pack(r, g, b, low), pack(r, g, b, high));
+        }
         return true;
     };
-    // The eye as a whole: the last eyes lose their dark rim, and are of one colour.
+    // The eye as a whole: the last eyes lose their dark rim, and are of one colour. The others get a white, and their
+    // soft dark rim becomes a clean black line before it.
     const int whole   = _whole;
     const bool lifted = whole > 0 && _ringed;
+    const bool lined  = whole > 0 && !_ringed;
     static_assert(CoreSteps % LightEach == 0);
     // From the square of a step to 16 times that of the distance on the screen.
     constexpr int Finer        = 10;
@@ -288,8 +301,9 @@ void Iris::update(int half)
         }
         gain = light;
         if (s >= RimStep) {
-            const uint32_t rim = _rim[s - RimStep];
-            gain               = light * (lifted ? rim + ((256 - rim) * whole >> 8) : rim) >> 8;
+            const int rim = _rim[s - RimStep];
+            const int to  = lifted ? 256 : lined ? _line[s - RimStep] : rim;
+            gain          = light * uint32_t(rim + ((to - rim) * whole >> 8)) >> 8;
         }
         // 16 times the squared distance at which this step ends. A place belongs to the step that holds its middle.
         const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
@@ -309,38 +323,33 @@ void Iris::update(int half)
             reach = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
         }
     }
-    // Beyond the rim: the light falls into the dark, and beside the iris it has a little of its colour. A white does
-    // not breathe with the iris, so it stays as it is until its light or its reach changes; rings that go on from the
-    // iris must breathe with it.
+    // Beyond the rim. A white is one even tone from its edge at the iris on, and does not breathe with the iris: so
+    // it stays as it is until its light changes. Rings that go on from the iris must breathe with it; where the
+    // tables end, their colour goes on without them.
     const float amount = _light * (whole * (1.0f / 256.0f));
-    const Beyond now = whole > 0 ? Beyond{amount, _reach, _beyond_of} : Beyond{};
+    const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of} : Beyond{};
     const bool same    = !_ringed && now == _written[half];
     if (outer && !same) _written[half] = now;
     if (outer && whole > 0 && !same) {
         static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
-        const float fall    = 1.0f / (_reach - 1.0f);
-        const float narrow  = 1.0f / feel::BesideReach;
-        Rgb colour = _outside;
-        uint32_t piece = 0;
+        uint32_t piece = uint32_t(256.0f * amount);
+        even           = !_ringed;
         for (int s = Steps; s < AllSteps; ++s) {
             const int i = s - Steps;
-            if (i % LightEach == 0) {
-                const float d    = 1.0f + (i + LightEach / 2) * (1.0f / Steps);  // In radii, the middle of this piece.
-                const float left = std::max((_reach - d) * fall, 0.0f);
+            if (_ringed && i % LightEach == 0) {
                 const float turn = _phase - (s / StepsEach) * (WaveLag / Radius);
-                const float wave = _ringed ? 1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn)) : 1.0f;
-                piece            = uint32_t(256.0f * amount * wave * left * quick_root(left + 1e-6f));
-                const float near = std::max(1.0f - (d - 1.0f) * narrow, 0.0f);
-                colour           = mixed(_outside, _beside, int(256.0f * feel::Beside * near * near));
-                if (piece == 0) break;  // Only the night from here on.
+                piece            = uint32_t(256.0f * amount * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
             }
             const int square = (s + 1) * (s + 1) * SquareFactor >> Finer;
             const int middle = 8 << FarShift;
             const int end    = square > middle ? std::min(((square - middle - 1) >> (FarShift + 4)) + 1, FarCount) : 0;
             if (end <= far.at) continue;
             gain = piece * _beyond[i] >> 8;
-            write(far, end, colour);
+            write(far, end, _outside);
+            if (!_ringed && _beyond[i] == 255) break;  // The edge is done: all the rest is the same.
         }
+        gain = piece;
+        write(far, FarCount, _outside);
     }
     if (outer && !same) far.fill(FarCount, 0, 0);
     if (inner) core.fill(CoreCount, 0, 0);

@@ -17,35 +17,33 @@ namespace {
 constexpr float IrisRadius = Radius * feel::Size;
 constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
 constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
-constexpr int Shade        = int(32.0f * feel::ShadowLight + 0.5f);  // Of 32 parts of the light, under the upper lid.
 
-// A stroke between the corners of the outline, ready to be asked for many columns.
-struct Line {
-    float inner_x, inner_y;
-    float first;         // The slope of the first line,
-    float turn1, turn2;  // and what each turn adds to it.
-    float x1, round1, quarter1;
-    float x2, round2, quarter2;
+// An arc between the corners of the outline, ready to be asked for many columns.
+struct Curve {
+    float x0, y0, x1, y1, x2, y2, pull;
+    float before, after;  // Beyond the corners it goes on straight, as it leaves them.
 
-    Line(const Outline& o, const Stroke& s)
-        : inner_x(o.inner_x), inner_y(o.inner_y), first((s.y1 - o.inner_y) / (s.x1 - o.inner_x)),
-          turn1((s.y2 - s.y1) / (s.x2 - s.x1) - first),
-          turn2((o.outer_y - s.y2) / (o.outer_x - s.x2) - (s.y2 - s.y1) / (s.x2 - s.x1)), x1(s.x1), round1(s.round1),
-          quarter1(0.25f / s.round1), x2(s.x2), round2(s.round2), quarter2(0.25f / s.round2)
+    Curve(const Outline& o, const Arc& arc)
+        : x0(o.inner_x), y0(o.inner_y), x1(arc.x), y1(arc.y), x2(o.outer_x), y2(o.outer_y), pull(arc.pull),
+          before((arc.y - o.inner_y) / (arc.x - o.inner_x)), after((o.outer_y - arc.y) / (o.outer_x - arc.x))
     {
     }
-    // The first line goes on until a turn adds the change to the next one.
-    static float turn(float past, float round, float quarter)
-    {
-        if (past <= -round) return 0.0f;
-        if (past >= round) return past;
-        return (past + round) * (past + round) * quarter;
-    }
-    // The row of the stroke at a place, in steps from the top of the screen.
+    // The row of the arc at a place, in steps from the top of the screen.
     int at(float u) const
     {
-        const float y = inner_y + first * (u - inner_x) + turn1 * turn(u - x1, round1, quarter1) +
-                        turn2 * turn(u - x2, round2, quarter2);
+        const float a = x0 - u, b = pull * (x1 - u), c = x2 - u;
+        float y;
+        if (a >= 0.0f) {
+            y = y0 - before * a;
+        } else if (c <= 0.0f) {
+            y = y2 - after * c;
+        } else {
+            // How far along the arc this place is, from 0 at the inner corner to 1 at the outer one: there the three
+            // points, each with its weight, are as far to the left of the place as to the right of it.
+            const float t = -a * quick_inverse(b - a + quick_root(b * b - a * c));
+            const float s = 1.0f - t, both = 2.0f * pull * s * t;
+            y = (s * s * y0 + both * y1 + t * t * y2) * quick_inverse(s * s + both + t * t);
+        }
         return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
     }
 };
@@ -91,16 +89,16 @@ void Lids::set(const Pose& pose, int from, int to)
     // The upper lid does the closing. The lower one comes up to meet it at the end of its way.
     low.closed = std::max(low.closed, smooth((up.closed - 0.6f) / 0.4f));
     // The glare narrows the lids as they rest.
-    const Stroke upper = o.wide_upper.to(o.rest_upper.to(o.glare_upper, glare), up.rested)
-                             .lower(feel::LidFollow * pose.down)
-                             .to(o.shut, up.closed);
-    const Stroke lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested)
-                             .lower(feel::LowerFollow * pose.down)
-                             .to(o.shut, low.closed);
-    const Line upper_line(o, upper), lower_line(o, lower);
+    const Arc upper = o.wide_upper.to(o.rest_upper.to(o.glare_upper, glare), up.rested)
+                          .lower(feel::LidFollow * pose.down)
+                          .to(o.shut, up.closed);
+    const Arc lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested)
+                          .lower(feel::LowerFollow * pose.down)
+                          .to(o.shut, low.closed);
+    const Curve upper_line(o, upper), lower_line(o, lower);
     const int over = int(Over * up.closed * low.closed);
 
-    // The strokes are asked at every fourth column, and go straight between: nobody sees corners that flat.
+    // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
     struct Two {
         int upper, lower;
     };
@@ -125,7 +123,7 @@ void Lids::set(const Pose& pose, int from, int to)
             column = {at(here.upper, next.upper), at(here.lower, next.lower), up, down, int16_t(ScreenSize), 0};
             if (column.lower <= column.upper) continue;
             const Zones zones = zonesOf(column);
-            column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
+            column.top        = int16_t(std::clamp(zones.clear_from - 2 * Soft[up] - 1, 0, ScreenSize));
             column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
         }
         here = next;
@@ -194,14 +192,6 @@ void Lids::set(const Pose& pose, int from, int to)
 
 FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixels) const
 {
-    constexpr int Deep = feel::ShadowRows * Sub;  // The shadow, in steps,
-    constexpr int Dark = 32 - Shade;              // and what it takes of 32 parts of the light right under the lid.
-    static_assert(Deep == 1 << 11);
-    // So much of the light is left this many steps below the upper lid: the shadow goes out softly.
-    const auto shaded = [](int below) {
-        const uint32_t left = uint32_t(std::max(Deep - below, 0));
-        return 32 - int(Dark * left * left >> 22);
-    };
     const Band& band = _bands[top / BandRows];
     const int end    = top + rows;
     // First the columns at the left of the place where a lid turns back, then those at the right of it, and none twice.
@@ -213,17 +203,10 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
             const Column& edge = _columns[x];
             const Zones zones  = zonesOf(edge);
             const int upper = edge.upper, lower = edge.lower;
-            const int shade_to = std::min(zones.clear_from, zones.clear_to);  // Up to here only the shadow lies on it.
             uint16_t* pixel = pixels + (x - left);
             int y = std::max<int>(edge.top, top);
             pixel += (y - top) * width;
             for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
-                const int middle = y * Sub + Sub / 2;
-                if (y >= zones.shade_from && y < shade_to) {
-                    const int part = shaded(middle - upper);
-                    if (part < 32) *pixel = dim(*pixel, uint32_t(part));
-                    continue;
-                }
                 if (y >= zones.clear_from && y < zones.clear_to) {
                     // All of it is lit from here to the lower lid.
                     const int skip = std::min(zones.clear_to, until) - 1 - y;
@@ -231,11 +214,10 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
                     continue;
                 }
                 // Half of a pixel is lit whose middle is at the edge.
-                const int above = (middle - upper) * edge.up / Sub + Sub / 2;
-                const int below = (lower - middle) * edge.down / Sub + Sub / 2;
-                int part        = std::clamp(std::min(above, below), 0, Sub) / 2;
-                // And the shadow of the upper lid lies on it too.
-                part = part * shaded(middle - upper) >> 5;
+                const int middle = y * Sub + Sub / 2;
+                const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
+                const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
+                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2;
                 if (part < 32) *pixel = dim(*pixel, uint32_t(part));
             }
         }
