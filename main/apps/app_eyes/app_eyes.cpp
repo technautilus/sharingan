@@ -158,6 +158,9 @@ void AppEyes::onRunning()
 #endif
     if (was_off) _screen->ignoreTouch();
     if (feel::Alive) shake(now, input.pressed || touch.num > 0);
+#if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
+    profile.power(now, *_screen);
+#endif
     _eye = _screen->current();
 
     // Talk's rules, but here the picture itself is what one looks at: no dimming before a minute on battery either.

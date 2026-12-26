@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// Only with -DSTOPWATCH_EYES_PROFILE=ON: presses the keys by itself and prints the times of every change. The long tests
-// in soak.h measure in the same way.
+// Only with -DSTOPWATCH_EYES_PROFILE=ON: presses the keys by itself and prints the times of every change, and then of
+// the power of the eye and of a fight. The long tests in soak.h measure in the same way.
 #ifdef STOPWATCH_EYES_PROFILE
+#include "view/eye_screen.h"
 #include "view/part_times.h"
 #include <esp_timer.h>
 #include <algorithm>
@@ -14,6 +15,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <iterator>
+#include <string_view>
 
 namespace eyes {
 
@@ -154,9 +157,47 @@ public:
         ++_presses;
         return _presses > Eyes && _presses <= 2 * Eyes ? -1 : 1;
     }
+    // After the last run: the power. Scene by scene the keys go to an eye, it rests, and then it is asked for one
+    // effect alone, or the watch seems to be shaken: a fight, and the glare after it. Before the picture is made.
+    void power(uint32_t now, EyeScreen& screen)
+    {
+        if (_flick != 4) return;
+        if (!feel::Alive || _scene == int(std::size(Scenes))) {
+            ++_flick;
+            _last = now;
+            return;
+        }
+        const Scene& scene = Scenes[_scene];
+        const int eyes     = int(designs().size());
+        const int ahead    = ((eye_named(scene.eye) - screen.current()) % eyes + eyes) % eyes;
+        const Life& life   = screen.life();
+        _shown             = life.casting() || life.pose().glow > 0.0f;
+        if (_running) {
+            const uint32_t since = now - _scene_time;
+            if (scene.effect == nullptr && since < FightTime) screen.shake(FightShake);
+            if (since < (scene.effect != nullptr ? CastTime : FightTime + GlareTime)) return;
+            tell(scene);
+            _running = false;
+            _last    = now;
+            ++_scene;
+        } else if (ahead != 0) {
+            // The short way round, a key at a time.
+            if (now - _last < KeyTime) return;
+            screen.step(ahead <= eyes / 2 ? 1 : -1);
+            _last = now;
+        } else if (now - _last >= RestTime && screen.still()) {
+            // The eye does not take every wish: it may be busy with itself. Then it is asked again.
+            const int8_t effect = scene.effect != nullptr ? life.effects().named(scene.effect) : Effects::None;
+            if (scene.effect != nullptr && !screen.cast(effect)) return;
+            _running    = true;
+            _scene_time = now;
+            _scenes     = {};
+            _before     = 0;
+        }
+    }
     void done(uint32_t now, uint32_t stack)
     {
-        if (_flick != 4 || _ended || now - _last < 100) return;
+        if (_flick != 5 || _ended || now - _last < 100) return;
         std::printf("STACK of the other core: %lu bytes left\n", stack);
         total();
         _ended = true;
@@ -167,6 +208,10 @@ public:
         const Frame frame = close(shown);
         if (flicking()) {
             add(frame);
+        } else if (_flick == 4) {
+            if (!_running) return;
+            count(_scenes[0], frame);
+            if (_shown) count(_scenes[1], frame, false);
         } else if (_count < int(_frames.size())) {
             _frames[_count++] = frame;
         }
@@ -189,7 +234,7 @@ private:
         int frames = 0, late = 0, torn = 0, slow = 0;
         uint32_t work = 0, most = 0;
     };
-    int _flick           = 0;  // 1 and 3 while the eye runs.
+    int _flick           = 0;  // 1 and 3 while the eye runs, 4 for the power.
     uint32_t _flick_time = 0;
     int _flick_presses   = 0;
     std::array<Band, 8> _bands{};
@@ -202,8 +247,12 @@ private:
     }
     void add(const Frame& frame)
     {
-        const int at        = int(std::fabs(frame.speed) / 4.0f);
-        Band& band          = _bands[at < 7 ? at : 7];
+        const int at = int(std::fabs(frame.speed) / 4.0f);
+        count(_bands[at < 7 ? at : 7], frame);
+    }
+    // An unusual picture is kept to be printed, unless it has been counted before.
+    void count(Band& band, const Frame& frame, bool keep = true)
+    {
         const uint32_t work = frame.prepare + frame.draw;
         const bool late     = frame.gap > period * (frame.shown.rhythm + 0.3f);
         ++band.frames;
@@ -212,7 +261,7 @@ private:
         band.slow += frame.shown.rhythm > 1;
         band.work += work;
         if (work > band.most) band.most = work;
-        if ((late || frame.torn) && _odds < int(_odd.size())) _odd[_odds++] = frame;
+        if (keep && (late || frame.torn) && _odds < int(_odd.size())) _odd[_odds++] = frame;
     }
     void run()
     {
@@ -224,6 +273,48 @@ private:
         }
         for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
         _bands  = {};
+        _odds   = 0;
+        _before = 0;
+    }
+
+    // The power. An eye that is heavy to draw, and one of the last eyes: each with what it can show, and with a fight.
+    struct Scene {
+        const char* eye;     // Its name in the designs.
+        const char* effect;  // The name of the effect, or nullptr for a fight.
+    };
+    static constexpr Scene Scenes[] = {
+            {"佐助 · 永恒", "turn"}, {"佐助 · 永恒", "afterimage"}, {"佐助 · 永恒", "glow"}, {"佐助 · 永恒", nullptr},
+            {"长门 · 斑", "ring_push"}, {"长门 · 斑", "glow"}, {"长门 · 斑", nullptr},
+    };
+    static constexpr uint32_t KeyTime   = 130;    // Milliseconds from one key to the next on the way to an eye,
+    static constexpr uint32_t RestTime  = 1500;   // and of rest before the eye is asked.
+    static constexpr uint32_t CastTime  = 9000;   // A scene with an effect lasts so long: the stare and all of the effect.
+    static constexpr uint32_t FightTime = 4000;   // The watch is shaken for so long,
+    static constexpr uint32_t GlareTime = 6000;   // and the eye is watched for so long after it.
+    static constexpr float FightShake   = 0.8f;   // How hard, 0..1.
+
+    int _scene           = 0;
+    bool _running        = false;  // The scene is measured.
+    bool _shown          = false;  // The eye uses its power now, or glows.
+    uint32_t _scene_time = 0;
+    std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
+
+    static int eye_named(std::string_view name)
+    {
+        const auto all = designs();
+        for (int i = 0; i < int(all.size()); ++i)
+            if (name == all[i].name) return i;
+        return 0;
+    }
+    void tell(const Scene& scene)
+    {
+        const Band &all = _scenes[0], &lit = _scenes[1];
+        std::printf("POWER %s %s: frames=%d late=%d torn=%d slow=%d work avg=%.1f max=%.1f ms; "
+                    "with the power or a glow: frames=%d work avg=%.1f max=%.1f ms\n",
+                    scene.eye, scene.effect != nullptr ? scene.effect : "fight", all.frames, all.late, all.torn, all.slow,
+                    all.work / 1000.0 / std::max(all.frames, 1), all.most / 1000.0, lit.frames,
+                    lit.work / 1000.0 / std::max(lit.frames, 1), lit.most / 1000.0);
+        for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
         _odds   = 0;
         _before = 0;
     }
