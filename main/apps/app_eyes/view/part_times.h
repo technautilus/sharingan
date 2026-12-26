@@ -24,20 +24,21 @@ struct PartTimes {
     uint32_t outlines = 0;  // Or the exact outlines,
     uint32_t sort     = 0;  // and their edges into bands.
     // In the strips.
-    uint32_t fill   = 0;  // The iris.
-    uint32_t lookup = 0;  // The cover of the blocks from the table,
-    uint32_t dim    = 0;  // and the pixels under it.
-    uint32_t edges  = 0;  // Or the cover of the rows from the edges,
-    uint32_t lay    = 0;  // and the pixels under it.
-    uint32_t lids   = 0;  // What the lids and their shadow take away,
-    uint32_t halo   = 0;  // and the light around an eye that glows.
+    uint32_t fill     = 0;  // The iris.
+    uint32_t lookup   = 0;  // The cover of the blocks from the table,
+    uint32_t dim      = 0;  // and the pixels under it.
+    uint32_t edges    = 0;  // Or the cover of the rows from the edges,
+    uint32_t lay      = 0;  // and the pixels under it.
+    uint32_t lids     = 0;  // What the lids and their shadow take away,
+    uint32_t halo     = 0;  // the light around an eye that glows,
+    uint32_t negative = 0;  // and the part of all that which is turned into its negative.
 
     PartTimes& operator+=(const PartTimes& other)
     {
         figure += other.figure, pose += other.pose, iris += other.iris, table += other.table, blur += other.blur;
         outlines += other.outlines, sort += other.sort;
         fill += other.fill, lookup += other.lookup, dim += other.dim, edges += other.edges, lay += other.lay;
-        lids += other.lids, halo += other.halo;
+        lids += other.lids, halo += other.halo, negative += other.negative;
         return *this;
     }
 };

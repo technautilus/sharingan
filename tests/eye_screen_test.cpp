@@ -771,7 +771,7 @@ void night(Nights& test)
     EyeScreen again(test.eye, 31 + test.eye);
     for (int i = 0; i < 8 * Second; ++i) panel.show(again, whole);
     constexpr int Strip = 2;
-    assert(panel.wrong(whole).empty() && again.dark(Strip) == feel::Alive);
+    assert(panel.wrong(whole).empty() && (again.ground(Strip) == Ground::Night) == feel::Alive);
     Panel::each_row(Strip, [&](int y, int from, int width, int) { panel.shown[y * ScreenSize + from + width / 2] = 0xFFFF; });
     for (test.healed = 0; test.healed <= panel.night.Round; ++test.healed) {
         const auto wrong = panel.wrong(whole);

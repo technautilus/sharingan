@@ -128,6 +128,8 @@ public:
             pose.look  = {pose.look.x * part, pose.look.y * part};
             pose.press *= part, pose.near *= part, pose.tight *= part, pose.split *= part, pose.glow *= part;
             pose.white *= part;
+            // A negative comes back from the middle, as it does by itself: Zone::burst().
+            pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.follow *= held;

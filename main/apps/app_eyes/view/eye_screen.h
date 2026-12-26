@@ -5,11 +5,13 @@
  */
 #pragma once
 #include "../model/life.h"
+#include "../model/night.h"
 #include "../model/turntable.h"
 #include "eye_figure.h"
 #include "eye_raster.h"
 #include "fast_memory.h"
 #include "halo.h"
+#include "inversion.h"
 #include "iris.h"
 #include "lids.h"
 #include <cstdint>
@@ -51,8 +53,10 @@ public:
     void leave();
 
     // All that makes a picture of a pose of the life: how the ball stands, the lids before it, the light around the
-    // iris, and the halo around the lids of an eye that glows. Without the lids only the flat round pattern is drawn.
-    static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo);
+    // iris, the halo around the lids of an eye that glows, and what is turned into its negative. Without the lids
+    // only the flat round pattern is drawn.
+    static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
+                    Inversion& inversion);
     // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
     static float glareLight(const Life::Pose& pose)
     {
@@ -71,8 +75,15 @@ public:
         return EyeRaster::border(strip);
     }
     void draw(int strip, int half, uint16_t* pixels);
-    // Whether a strip of this picture is nothing but the black night: draw() would write no other pixel into it.
-    bool dark(int strip) const;
+    // Whether a strip of this picture is of one tone all over, the black night or the grey that a negative makes
+    // of it: draw() would write nothing else into it.
+    Ground ground(int strip) const
+    {
+        return ground(strip, _lidded, *_lids, _raster, *_halo, _inversion);
+    }
+    // The same for parts that put() has posed.
+    static Ground ground(int strip, bool lidded, const Lids& lids, const EyeRaster& raster, const Halo& halo,
+                         const Inversion& inversion);
 
     // Nothing changes, and no hand turns the eye or has set it running. A finger that may still be only a tap is no
     // hand yet, and the eye may turn its pattern by itself.
@@ -160,6 +171,7 @@ private:
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
     const Fast<Halo> _halo = make_fast<Halo>();
+    Inversion _inversion;
 
     std::array<PartTimes, Halves> _times{};
 

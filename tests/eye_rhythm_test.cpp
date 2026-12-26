@@ -5,127 +5,21 @@
  */
 // c++ -std=c++20 -Wall -Wextra tests/eye_rhythm_test.cpp -o build/eye_rhythm_test && build/eye_rhythm_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/rhythm.h"
+#include "eye_watch.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <functional>
 #include <utility>
 
-using eyes::Rhythm;
+using namespace eyes;
 
 namespace {
 
-constexpr double Period = 16821.65;  // Of the panel, in microseconds, and the time for one of its lines.
-constexpr double Line   = 34.9;
-constexpr int Strips    = 30;
-constexpr double Sending = 16 * 466 * 2 / 40.0;  // For a strip.
-constexpr int64_t Hour  = 3600ll * 1000000;
-
-// What a picture costs, in microseconds.
-struct Work {
-    int before = 2500;  // Before the first strip,
-    int strip  = 170;   // and for each strip.
-    int stall = 0, at = -1;  // Something holds it up for this long in a strip, or before the first one.
-    bool fast = false;       // The next picture belongs to the fast part of a change.
-    int behind = 0;     // The strips in the middle fall so far behind the reading line.
-    // The strips that change the picture. The others are night that the panel shows already: they are not sent,
-    int from = 0, to = Strips;
-    int again = -1;  // but for this one, which is sent again in its turn.
-};
-
-// A panel that is read all the time, and an app that draws for it as AppEyes does.
-struct Watch {
-    double now;
-    bool signals = true;  // The panel tells when a refresh begins.
-    Rhythm rhythm;
-    // Pictures that were torn, that came later than the rhythm says, and that came sooner: two for one refresh.
-    int torn = 0, late = 0, early = 0, pictures = 0;
-    double shown = 0.0;  // The refresh in which the last picture was seen.
-    double ended = 0.0;  // So long after its refresh began the last picture was sent, all of it.
-    int steps = 0;       // Refreshes that the movement went on in all.
-    int least = 100, most = 0;
-
-    explicit Watch(double start = 5e6) : now(start) {}
-
-    uint32_t clock() const
-    {
-        return uint32_t(int64_t(now));
-    }
-    uint32_t start() const
-    {
-        return signals ? uint32_t(int64_t(std::floor(now / Period) * Period)) : 0;
-    }
-    // As DirectDisplay::waitUntil().
-    double wait(uint32_t until)
-    {
-        const int32_t time = int32_t(until - clock());
-        if (time <= 0 || time > 3 * int32_t(Rhythm::Refresh)) return 0;
-        now += time;
-        return time;
-    }
-    void picture(const Work& work)
-    {
-        if (rhythm.inStep()) wait(rhythm.next(clock(), work.fast));
-        rhythm.woke(clock());
-        now += 200;  // The keys and the finger.
-        const int step = rhythm.begin(clock(), start());
-        steps += step;
-        least = std::min(least, step), most = std::max(most, step);
-        now += work.before + (work.at < 0 ? work.stall : 0);
-        double low = 1e18, high = -1e18, sending = now, first = 0.0, waiting = 0.0, behind = 0.0;
-        uint32_t refresh = 0;
-        int sent         = 0;
-        for (int strip = 0; strip < Strips; ++strip) {
-            const bool change = strip >= work.from && strip < work.to;
-            if (!change && strip != work.again) continue;
-            // Night is drawn in no time.
-            now += (change ? work.strip : 60) + (strip == work.at ? work.stall : 0);
-            // Ten strips take longer than the line needs for them. The ten before them were quicker than the line, by all
-            // but the time to send them.
-            if (work.behind > 0 && strip >= 10 && strip < 20)
-                now += 16 * Line - work.strip + work.behind / 10.0 + 16 * Line - Sending;
-            if (sent++ == 0) refresh = rhythm.ready(clock(), start()), first = now;
-            const int top = strip * 16, bottom = std::min(top + 16, 466);
-            // Black over black shows no seam: only a strip that changes the picture waits for the reading line.
-            const double line = change ? wait(refresh + uint32_t((bottom + 4) * Line)) : 0.0;
-            rhythm.waited(uint32_t(line));
-            waiting += line;
-            now            = std::max(now, sending);
-            const double a = now, b = now + (bottom - top) * 466 * 2 / 40.0;
-            sending        = b;
-            if (!change) continue;
-            // The refresh that first shows what was written.
-            low    = std::min({low, (a - top * Line) / Period, (b - (bottom - 1) * Line) / Period});
-            high   = std::max({high, (a - top * Line) / Period, (b - (bottom - 1) * Line) / Period});
-            behind = std::max(behind, now - first - waiting - top * Line);
-        }
-        now = sending;
-        // A picture that is all night, on a panel that shows it: there was nothing to send.
-        if (sent == 0) refresh = rhythm.ready(clock(), start());
-        rhythm.sent(int32_t(behind));
-        // Its refresh by the clock of the panel, which is what the rhythm has to hit.
-        const double began = now - int32_t(clock() - refresh);
-        const double seen  = low <= high ? std::ceil(high) : std::round(began / Period) + 1.0;
-        torn += low <= high && std::ceil(low) != seen;
-        late += pictures > 0 && seen - shown > rhythm.refreshes() + 0.5;
-        early += pictures > 0 && seen - shown < rhythm.refreshes() - 0.5;
-        shown = seen;
-        ended = now - began;
-        ++pictures;
-    }
-    void run(int count, const Work& work)
-    {
-        for (int i = 0; i < count; ++i) picture(work);
-    }
-    void reset()
-    {
-        torn = late = early = steps = 0;
-        least = 100, most = 0;
-    }
-};
+constexpr double Period = Watch::Period;
+constexpr int Strips    = Watch::Strips;
+constexpr int64_t Hour  = 3600ll * 1000000;  // In microseconds.
 
 void counting()
 {
@@ -280,7 +174,7 @@ void night()
         with.again = strip;
         one.picture(with);
         assert(one.torn == 0 && one.late == 0 && one.early == 0);
-        assert(one.ended >= plain.ended && one.ended < plain.ended + 60 + Sending + 1);
+        assert(one.ended >= plain.ended && one.ended < plain.ended + 60 + Watch::SendTime + 1);
     }
 }
 

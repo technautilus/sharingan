@@ -4,12 +4,31 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include <cmath>
 
 namespace eyes {
 
 struct Look {
     float x, y;  // From the middle, in radii of the iris. Down and right are positive.
     bool operator==(const Look&) const = default;
+};
+
+// A ring around the middle of the screen, from one distance to another: 0 is the middle, and 1 the rim of the screen.
+struct Zone {
+    float from, to;
+    bool operator==(const Zone&) const = default;
+
+    // An edge of a ring bursts out: it goes twice as far in this time, a little less than a refresh of the panel.
+    // So it is a point for a moment, and then it is everywhere. It is also the cheapest way across the screen. Every
+    // strip that such an edge runs through must be sent, also where it is night, and the bus needs a third of a
+    // refresh more for a picture that sends the whole screen. Twice as far with every refresh, only the picture in
+    // which the edge comes to the rim does that: the one before it stays within the half that the eye fills anyway.
+    static constexpr float Doubling = 0.0165f;
+    // How far an edge has come that will be at the rim in so many seconds, 0..1.
+    static float burst(float left)
+    {
+        return left > 0.0f ? std::exp2(-left / Doubling) : 1.0f;
+    }
 };
 
 /**
@@ -29,6 +48,7 @@ struct Pose {
     float split  = 0.0f;  // The pattern is seen twice, so many radians apart.
     float turn   = 0.0f;  // The pattern turns by itself by this angle in this picture, in radians, clockwise.
     float glow   = 0.0f;  // The eye glows, 0..1: its iris is lighter and hotter, and a halo lies around its lids.
+    Zone negative{0.0f, 0.0f};  // In this ring the picture is its negative: the night is lit, and what was light is dark.
     bool operator==(const Pose&) const = default;
 };
 

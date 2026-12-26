@@ -94,7 +94,7 @@ struct Panel {
         sent = 0;
         assemble(whole, [&](int strip, uint16_t* pixels) {
             for (int half = 0; half < EyeScreen::Halves; ++half) screen.draw(strip, half, pixels);
-            const Sending sending = night.needed(strip, screen.dark(strip));
+            const Sending sending = night.needed(strip, screen.ground(strip));
             if (sending == Sending::None) return;
             ++sent;
             bool same = true;
@@ -148,6 +148,7 @@ struct PosedEye {
     std::unique_ptr<EyeRaster> raster = std::make_unique<EyeRaster>();
     std::unique_ptr<Lids> lids        = std::make_unique<Lids>();
     std::unique_ptr<Halo> halo        = std::make_unique<Halo>();
+    Inversion inversion;
     // The lids only leave their opening to the ball, and draw nothing: for a look at the colours next to them.
     bool bare = false;
 
@@ -158,10 +159,20 @@ struct PosedEye {
         for (int i = 0; i < 400; ++i) figure.update(Refresh);
         iris->show(design);
     }
+    // What a strip of the picture is that pose() has posed last.
+    Ground ground(int strip, bool lidded = true) const
+    {
+        return EyeScreen::ground(strip, lidded, *lids, *raster, *halo, inversion);
+    }
+    // The parts get their pose, and nothing is drawn: enough to ask for the strips.
+    void pose(const Life::Pose& pose, bool lidded = true)
+    {
+        EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, inversion);
+    }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
     {
-        EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo);
+        this->pose(pose, lidded);
         iris->set(1.0f, EyeScreen::glareLight(pose), 0.0f);
         for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
         raster->begin(figure, 1.0f, 0.0f, lidded ? pose.split : 0.0f);
@@ -177,6 +188,7 @@ struct PosedEye {
                 raster->draw(strip, half, *iris, pixels);
                 if (lidded && !bare) lids->draw(top, rows, left, width, first);
                 if (lidded && !bare) halo->draw(top, rows, left, width, first);
+                if (lidded && !bare) inversion.draw(top, rows, left, width, first);
             }
         });
     }

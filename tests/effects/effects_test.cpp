@@ -25,15 +25,18 @@ int main()
         assert(fits);
     }
     assert(effects.named("no such effect") == Effects::None && !effects.busy() && effects.left() == 0.0f);
-    const int8_t turn = effects.named("turn"), rings = effects.named("ring_push");
+    const int8_t turn = effects.named("turn"), rings = effects.named("ring_push"), glow = effects.named("glow");
 
     Dice dice(7);
     for (const EyeDesign& eye : designs()) {
-        // In the last eyes a turn is no way of its own to show the power: it goes with the push of their rings.
+        // In the last eyes a turn is no way of its own to show the power: it goes with the push of their rings. And
+        // what closes the power is no way to show it either: it comes when that is over.
         const bool ringed = effects[rings].fits(eye);
-        const auto alone  = [&](int8_t effect) { return effects[effect].fits(eye) && !(ringed && effect == turn); };
+        const auto alone  = [&](int8_t effect) {
+            return effects[effect].fits(eye) && !effects[effect].closes() && !(ringed && effect == turn);
+        };
         std::array<int, Effects::Count> first{};
-        int followed = 0, uses = 0, can = 0;
+        int followed = 0, closed = 0, plain = 0, uses = 0, can = 0;
         for (int8_t i = 0; i < Effects::Count; ++i) can += alone(i);
         assert(can >= 2);  // So that no eye shows its power the same way twice.
         int8_t last = Effects::None;
@@ -42,11 +45,19 @@ int main()
             // Every eye shows its power with something, and only with what it can show.
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
             // One thing or two, the second after the first and not the same. Only the turn of the last eyes comes
-            // together with something: with the push of their rings, right behind it.
+            // together with something: with the push of their rings, right behind it. What closes the power is the
+            // last of all, by itself, and there is one such thing at most. It never follows a glow.
             int ways = 0;
+            bool glows = false;
             for (int i = 0; i < program.count; ++i) {
                 const Effects::Part part = program.parts[i];
                 assert(effects[part.effect].fits(eye));
+                glows = glows || part.effect == glow;
+                if (effects[part.effect].closes()) {
+                    assert(i > 0 && i == program.count - 1 && !part.together && !glows);
+                    ++closed;
+                    continue;
+                }
                 if (part.together) {
                     assert(ringed && part.effect == turn && program.parts[i - 1].effect == rings);
                     continue;
@@ -61,10 +72,12 @@ int main()
             // Not the same as the last time.
             assert(program.parts[0].effect != last);
             followed += ways == 2;
+            plain += !glows;
             last = program.parts[0].effect;
             ++first[last];
         }
         assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
+        assert(plain > uses / 3 && closed > plain / (2 * Effects::CloseOf) && closed < 2 * plain / Effects::CloseOf);
         // All that it can show come up, about as often as each other.
         for (int8_t i = 0; i < Effects::Count; ++i) assert(alone(i) ? first[i] > uses / (2 * can) : first[i] == 0);
         // Asked for, an effect is shown alone: but not one that the eye cannot show.

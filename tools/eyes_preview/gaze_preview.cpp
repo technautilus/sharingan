@@ -90,9 +90,9 @@ public:
     {
         const Life::Pose pose = screen.life().pose();
         std::fprintf(_lines, "%d %.3f look %.3f %.3f upper %.3f lower %.3f glare %.3f white %.3f near %.3f tight %.3f speed %.2f "
-                             "split %.3f glow %.3f copies %d%s\n",
+                             "split %.3f glow %.3f negative %.3f %.3f copies %d%s\n",
                      picture, time, pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.white, pose.near,
-                     pose.tight, screen.speed(), pose.split, pose.glow, screen.copies(),
+                     pose.tight, screen.speed(), pose.split, pose.glow, pose.negative.from, pose.negative.to, screen.copies(),
                      screen.life().casting() ? " power" : "");
     }
 
@@ -203,6 +203,9 @@ void poses(const char* path, const char* name)
          .glow = 1},                                                                       // 22 the glow of the power
         {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = feel::GlareGlow},         // 23 the glare glows
         {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f},                 // 24 and the eye by itself
+        {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}},                    // 25 the negative of the power
+        {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}},                    // 26 as it bursts out
+        {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}},                    // 27 and as the picture comes back
     };
     for (const Life::Pose& pose : all) {
         eye.draw(pose, picture);

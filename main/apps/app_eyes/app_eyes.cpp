@@ -254,7 +254,7 @@ void AppEyes::draw()
     _display->BeginFrame({0, 0, eyes::ScreenSize, eyes::ScreenSize});
     for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
         // The night above and below the eye is on the panel already.
-        const eyes::Sending sending = _night.needed(strip, _screen->dark(strip));
+        const eyes::Sending sending = _night.needed(strip, _screen->ground(strip));
         if (sending == eyes::Sending::None) continue;
         // One of the two strips may still be on its way to the panel: the next one is drawn into the other.
         const auto& surface = strips[sent & 1];
@@ -277,7 +277,7 @@ void AppEyes::draw()
         const int16_t rows  = int16_t(std::min<int>(EyeRaster::StripRows, eyes::ScreenSize - top));
         const int16_t width = int16_t(eyes::ScreenSize - 2 * left);
         // A strip that changes the picture stays behind the line that the panel is reading, as all of its picture
-        // does. Black over black shows no seam: such a strip would only make the picture wait for the line.
+        // does. One tone over the same tone shows no seam: such a strip would only make the picture wait for the line.
         const bool change   = sending == eyes::Sending::Change;
         const uint32_t line = change ? _display->waitForLine(top + rows, start) : 0;
         _rhythm.waited(line);

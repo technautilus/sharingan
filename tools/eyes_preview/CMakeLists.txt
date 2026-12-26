@@ -20,7 +20,7 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 foreach(library eyes eyes_still eyes_round)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
-                "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp")
+                "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra)
     if(SANITIZE)

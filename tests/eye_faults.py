@@ -14,11 +14,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/iris", "view/lids"]
+SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
+           "view/lids"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_iris_test", "eye_life_test", "eye_style_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
-                 "effects/glow_test", "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test",
-                 "eye_spin_test"]
+PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "eye_life_test", "eye_style_test", "effects/turn_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
+                 "eye_rest_test", "eye_change_test", "eye_spin_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
@@ -26,6 +27,7 @@ FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "e
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
+NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -91,8 +93,8 @@ FAULTS = {
     "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * feel::Size) + 3", "int(Centre * feel::Size) - 3"),
     "a strip with the halo in it counts as night": (SCREEN, "_lids->covers(top, rows) && !_halo->in(top, rows);", "_lids->covers(top, rows);"),
     "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= IrisFrom || top >= IrisTo", "top + rows <= IrisFrom + 9 || top >= IrisTo"),
-    "the lids of the last picture say what is night": (SCREEN, "    if (!_lidded) return _raster.dark(top, rows);\n", ""),
-    "a strip that was lit is taken for night on the panel": (NIGHT, "_black[strip]    = dark;", "_black[strip]    = true;"),
+    "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
+    "a strip that was lit is taken for night on the panel": (NIGHT, "_shown[strip]    = ground;", "_shown[strip]    = Ground::Night;"),
     "a block inside the iris takes both colours from one table": (RASTER, "pixel[1] = base1[(first + each) >> NearBits];", "pixel[1] = base0[(first + each) >> NearBits];"),
     "a block inside the iris does not go on from pixel to pixel": (RASTER, "pixel[2] = base0[(first + 2 * each) >> NearBits];", "pixel[2] = base0[first >> NearBits];"),
     "a block near the middle of the iris is asked below zero": (RASTER, "high < NearEnd && low >= Seen::Block", "high < NearEnd"),
@@ -101,7 +103,7 @@ FAULTS = {
     "the run stays behind after the first pixels of a span": (RASTER, "                run.on();\n                start += Block;", "                start += Block;"),
     "no strip of the night is sent again": (NIGHT, "_again    = _turn;", "_again    = -1;"),
     "a strip that changes the picture does not wait for the reading line": (NIGHT, "if (!there) return Sending::Change;", "if (!there && strip != _again) return Sending::Change;"),
-    "the panel is trusted after a pause": (NIGHT, "_black.fill(false);", ""),
+    "the panel is trusted after a pause": (NIGHT, "_shown.fill(Ground::None);", ""),
     "no piece of the iris is ever left as it stands": (IRIS, "if (part && !first && light < UINT16_MAX && lit[piece] == light) return true;", ""),
     "new colours leave the pieces of the iris as they stand": (IRIS, "    _swell   = 0;  // It is in those colours now.\n    ++_shown;\n", "    _swell   = 0;  // It is in those colours now.\n"),
     "a new eye beyond the rim leaves the pieces as they stand": (IRIS, "    const EyeDesign& design = *_design;\n    ++_shown;\n", "    const EyeDesign& design = *_design;\n"),
@@ -123,6 +125,20 @@ FAULTS = {
     "lids that stand are made anew all the same": (LIDS, "    if (stand) return;\n", ""),
     "two black pixels at the edge of a shape: the second one keeps its light": (RASTER, "line[x] = line[to - 1] = 0;", "line[x] = 0;"),
     "three black pixels at the edge of a shape: the middle one keeps its light": (RASTER, "if (to - x <= 2) {", "if (to - x <= 3) {"),
+    "the negative has the full light": (INVERSION, "    return (pair >> 1 & 0x6F7B6F7Bu) | (pair << 15 & 0x80008000u);", "    return pair;"),
+    "the negative loses a bit of its green": (INVERSION, "(pair << 15 & 0x80008000u)", "(pair << 15 & 0x00000000u)"),
+    "the negative goes on beyond its ring": (INVERSION, "const int last    = std::min(int(Middle + outer + 0.5f), left + width);", "const int last    = left + width;"),
+    "the picture comes back from the rim": (NEGATIVE, "_zone = {_returning ? Zone::burst(_back - _time) : 0.0f, Zone::burst(OutTime - _time)};", "_zone = {0.0f, _returning ? 1.0f - Zone::burst(_back - _time) : Zone::burst(OutTime - _time)};"),
+    "the edge of a negative goes evenly": (POSE, "return left > 0.0f ? std::exp2(-left / Doubling) : 1.0f;", "return left > 0.0f ? std::max(1.0f - left / (6.0f * Doubling), 0.0f) : 1.0f;"),
+    "the negative is at the rim between two pictures": (NEGATIVE, "OutTime  = 0.10f;", "OutTime  = 0.108f;"),
+    "a negative that is cut short stays": (NEGATIVE, "if (_on && !_returning) _returning = true, _back = _time + BackTime;", ""),
+    "a key leaves the negative where it is": (LIFE, "pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);", ""),
+    "the negative closes a glow": (EFFECTS, " && first != Glows && second != Glows", ""),
+    "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == closing", "true"),
+    "the grey night of a negative is sent with every picture": (SCREEN, "return inversion.fills(top, rows) ? Ground::Negative : Ground::None;", "return Ground::None;"),
+    "the night under a negative is taken for black": (SCREEN, "    if (inversion.misses(top, rows)) return Ground::Night;\n", "    return Ground::Night;\n"),
+    "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
+    "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
 }
 
 

@@ -365,6 +365,7 @@ struct Cast {
     float tight   = 0.0f;  // The most that the pattern was drawn together,
     float near    = 0.0f;  // and that the ball came nearer.
     float glow    = 0.0f;  // The most that the eye glowed.
+    float negative = 0.0f;  // Seconds for which some of the picture was its negative, at the end.
     bool blinked  = false;  // Before the stare,
     bool aside    = false;  // or the look went aside first.
     bool tired    = false;  // Afterwards the lids sank below their rest,
@@ -382,8 +383,9 @@ struct Cast {
 // The power, asked for now. The eye is on you, with its lids further open, as they were or narrowed. Then its pattern
 // turns by itself, exactly once around, one way and with one peak of its speed; or it is seen twice and goes together
 // again; or the eye glows, once; or one of these after another, and never two at once. The rings of the last eyes
-// draw together and are pushed out, and what turns in them turns with that; or they glow. While that goes on, and
-// for feel::CastAgain after it, it is not taken again.
+// draw together and are pushed out, and what turns in them turns with that; or they glow. Now and then the picture
+// is its negative for a moment when all that is over. While that goes on, and for feel::CastAgain after it, it is
+// not taken again.
 Cast cast(Life& life, const EyeDesign& eye)
 {
     const bool turns = !eye.contours.empty();
@@ -398,6 +400,8 @@ Cast cast(Life& life, const EyeDesign& eye)
     int pictures = 0, first = -1, last = -1, shown = -1;
     float before = 0.0f, way = 0.0f, apart = 0.0f, light = 0.0f;
     bool fell = false, closing = false, wide = false, fading = false;
+    int negative = 0;  // 1 while the picture is turned over, 2 after it.
+    Zone ring{0.0f, 0.0f};
     Life::Pose earlier = life.pose();
     for (;;) {
         life.update(Refresh, true);
@@ -430,6 +434,19 @@ Cast cast(Life& life, const EyeDesign& eye)
         if (pose.glow > 0.15f) assert(speed < 0.5f && pose.split < 0.03f && pose.tight < feel::StareTight * 1.05f);
         light       = pose.glow;
         result.glow = std::max(result.glow, pose.glow);
+        // Its negative closes the power, once: the picture turns over from the middle outwards, and comes back from
+        // the middle. Nothing else shows the power then, the eye is on you, and it does not blink. It never closes
+        // a use of the power in which the eye glowed. And not sooner than a second after the cast began: so no two
+        // of them are less than a second apart.
+        if (const Zone zone = pose.negative; zone.to > zone.from) {
+            assert(negative != 2 && zone.from >= ring.from && zone.to >= ring.to && zone.to <= 1.0f);
+            assert(speed < 0.5f && pose.split < 0.03f && result.glow == 0.0f && far(pose) == 0.0f && pose.upper < 0.9f);
+            assert(pictures * Refresh > 1.0f);
+            negative = 1, ring = zone;
+            result.negative += Refresh;
+        } else if (negative == 1) {
+            negative = 2;
+        }
         if (!life.casting()) break;
         assert(!life.cast() && life.awake() && !life.fighting() && pose.glare <= feel::NarrowWeak + 1e-3f);
         result.narrow = std::max(result.narrow, pose.glare);
@@ -448,8 +465,9 @@ Cast cast(Life& life, const EyeDesign& eye)
     result.began = shown * Refresh;
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
     assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
-    assert(life.pose().split == 0.0f && life.pose().glow == 0.0f);
+    assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1);
     assert(result.glow == 0.0f || (result.glow >= Glow::MostFrom * 0.98f && fading));
+    assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
     const Life::Pose end = life.pose();
     const int shows      = result.shows();
     assert(shows != 0 && result.first != 0 && (shows & result.first) == result.first);
@@ -511,7 +529,7 @@ void power()
         float open[2] = {1.0f, 0.0f}, narrow[2] = {1.0f, 0.0f}, fastest[2] = {100.0f, 0.0f}, lasted[2] = {100.0f, 0.0f};
         float began[2] = {100.0f, 0.0f}, opened = 0.0f;
         int count = 0, shows[16] = {}, forward = 0, backward = 0, blinked = 0, aside = 0, tired = 0, blinks[3] = {};
-        int still = 0, narrowed = 0;
+        int still = 0, narrowed = 0, closed = 0;
     };
     const auto range = [](float* of, float value) { of[0] = std::min(of[0], value), of[1] = std::max(of[1], value); };
     Kind kinds[4];
@@ -537,8 +555,9 @@ void power()
             assert(std::fabs(open - (feel::LowerRest - one.lower) / (feel::LowerRest - feel::LowerWide)) < 0.02f);
             range(kind.open, open), range(kind.began, one.began);
             kind.opened += open;
-            // Narrowed, they are not open too. A little may be left of the time before, if that was a moment ago.
-            if (one.narrow > 0.1f) ++kind.narrowed, range(kind.narrow, one.narrow), assert(open < 0.01f);
+            // Narrowed, they are not open too. A little may be left of the time before, if that was a moment ago:
+            // less than the least that any eye narrows them, which is 0.14.
+            if (one.narrow > 0.12f) ++kind.narrowed, range(kind.narrow, one.narrow), assert(open < 0.01f);
             else if (open <= feel::StillMost * feel::Powers[level].open + 0.005f) ++kind.still;
             if (one.turned != 0.0f) {
                 range(kind.fastest, one.fastest), range(kind.lasted, one.lasted);
@@ -546,6 +565,7 @@ void power()
             }
             ++kind.shows[one.shows()];
             kind.blinked += one.blinked, kind.aside += one.aside, kind.tired += one.tired;
+            kind.closed += one.negative > 0.0f;
             ++kind.blinks[std::min(one.blinks, 2)];
         }
         const float most = feel::Powers[level].open;
@@ -559,22 +579,26 @@ void power()
         const int push = Cast::Pushed | (eye_of(Level(level)).contours.empty() ? 0 : int(Cast::Turned));
         const int ways[3] = {level == int(Level::Rinnegan) ? push : int(Cast::Turned),
                              level == int(Level::Rinnegan) ? 0 : int(Cast::Parted), Cast::Glowed};
-        int alone[3] = {}, two = 0;
+        int alone[3] = {}, two = 0, dark = 0;  // Dark: without a glow.
         for (int shows = 1; shows < 16; ++shows) {
+            if (!(shows & Cast::Glowed)) dark += kind.shows[shows];
             bool one = false;
             for (int way = 0; way < 3; ++way)
                 if (ways[way] != 0 && shows == ways[way]) alone[way] = kind.shows[shows], one = true;
             if (!one) two += kind.shows[shows];
         }
         std::printf("    %d turns or pushes, %d afterimages, %d glows, %d times two of them; %d turns against the clock, %d with "
-                    "it; first a blink %d times, a look aside %d; tired %d times; no blink after it %d times, one %d, two %d\n",
+                    "it; first a blink %d times, a look aside %d; tired %d times; no blink after it %d times, one %d, two %d; "
+                    "the negative closed it %d times\n",
                     alone[0], alone[1], alone[2], two, kind.forward, kind.backward, kind.blinked, kind.aside, kind.tired,
-                    kind.blinks[0], kind.blinks[1], kind.blinks[2]);
+                    kind.blinks[0], kind.blinks[1], kind.blinks[2], kind.closed);
         // It is never the same: every way of it comes up, and the times differ.
         assert(kind.began[1] - kind.began[0] > 0.4f && kind.blinked > 5 && kind.aside > 5);
         assert(2 * kind.forward > 3 * kind.backward && kind.backward > 3 && kind.blinks[1] > 10);
         assert(alone[0] > 20 && alone[2] > 20 && two > 5 && alone[0] + alone[1] + alone[2] + two == kind.count);
         assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
+        // Only now and then, of the times without a glow.
+        assert(dark > 40 && kind.closed > dark / (3 * Effects::CloseOf) && kind.closed < 2 * dark / Effects::CloseOf);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
         // From hardly anything to all that the kind opens them, and open only now and then.
         const int opened = kind.count - kind.still - kind.narrowed;
@@ -643,6 +667,20 @@ void power()
         }
     }
     assert(turning > 10 && parted > 10 && glowing > 10);
+    // And the negative, cut short while the whole picture is turned over: it comes back from the middle, at once.
+    for (const bool key : {false, true}) {
+        Life life(3);
+        assert(life.cast(life.effects().named("negative")));
+        for (int i = 0; i < 400 && life.pose().negative.to < 1.0f; ++i) life.update(Refresh, true);
+        Zone before = life.pose().negative;
+        assert(before.from == 0.0f && before.to == 1.0f);
+        for (int i = 1; i <= 8; ++i) {
+            life.update(Refresh, !key, 0.8f);
+            const Zone now = life.pose().negative;
+            if (i >= (key ? Quick : 5)) assert(now == (Zone{0.0f, 0.0f}));
+            else if (now.to > now.from) assert(now.from > before.from && now.to == 1.0f), before = now;
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1229,8 +1267,13 @@ void screen()
             last    = screen.figure().turned();
             fastest = std::max(fastest, std::fabs(screen.speed()));
             apart   = std::max(apart, screen.life().pose().split);
-            if (screen.life().pose().glow == 0.0f) plain = std::max(plain, light());
-            else lit = std::max(lit, light());
+            // (Not the light of a negative: that is another matter.)
+            if (screen.life().pose().negative.to > 0.0f) {
+            } else if (screen.life().pose().glow == 0.0f) {
+                plain = std::max(plain, light());
+            } else {
+                lit = std::max(lit, light());
+            }
             // The halo of the brightest picture, around the lids: the screen draws what belongs to the pose.
             if (screen.life().pose().glow > glow && screen.life().pose().glow > 0.7f) {
                 PosedEye posed(screen.current());
@@ -1266,6 +1309,47 @@ void screen()
         assert(!screen.life().casting());
     }
     assert(int(turns) + int(parts) + int(glows) >= 2);
+    // Asked for its negative alone. While the whole picture is turned over the screen shows what the pose says, also
+    // in the night around the lids: that is a grey now. Afterwards the night is black again.
+    // The panel keeps what it was sent, and gets only the strips that the night asks for. It shows the picture all
+    // the time. The whole screen is sent twice: when the night has turned grey, and when it is black again. In
+    // between that grey is on the panel, and only the eye is sent.
+    {
+        assert(screen.cast(screen.life().effects().named("negative")));
+        const int night = (ScreenSize / 2) * ScreenSize + 4;
+        Panel panel;
+        int whole = 0, all = 0, most = 0;
+        for (int i = 0; i < 600 && (i < 8 || screen.life().casting()); ++i) {
+            screen.touch(false, 233, 60, now += 17);
+            panel.show(screen, picture);
+            assert(panel.wrong(picture).empty());
+            all += i > 0 && panel.sent == EyeRaster::Strips;  // The first picture finds a panel that shows anything.
+            const Life::Pose pose = screen.life().pose();
+            if (pose.negative.from != 0.0f || pose.negative.to != 1.0f) continue;
+            if (whole++ != 0) {
+                most = std::max(most, panel.sent);
+                continue;
+            }
+            PosedEye posed(screen.current());
+            Picture alone;
+            posed.draw(pose, alone);
+            long grey = 0;
+            for (int x = 0; x < ScreenSize; ++x) {
+                const Lids::Edges edges = posed.lids->at(x);
+                for (int y = 0; y < ScreenSize; ++y) {
+                    if ((y + 3) * Lids::Sub > edges.upper && (y - 2) * Lids::Sub < edges.lower) continue;
+                    assert(picture[y * ScreenSize + x] == alone[y * ScreenSize + x]);
+                    grey += alone[y * ScreenSize + x] != 0;
+                }
+            }
+            assert(grey > 100000 && picture[night] != 0);
+        }
+        std::printf("the negative on the screen: the whole picture for %d pictures, which send %d strips at most\n", whole,
+                    most);
+        assert(whole > 8 && !screen.life().casting() && picture[night] == 0);
+        assert(all == 2 && most > 0 && most <= EyeRaster::Strips * 2 / 3 && panel.seams == 0);
+        for (int i = 0; i < int(feel::CastAgain / Refresh) + 8; ++i) next();
+    }
     // A finger that slides while the pattern turns by itself, or is seen twice: the same, and the pattern is one, and
     // goes with the finger.
     for (int cast = 0; cast < 2; ++cast) {

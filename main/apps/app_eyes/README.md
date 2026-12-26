@@ -26,7 +26,7 @@ In `model/`:
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
-| `night.h` | Which strips of the panel show nothing but black already, and are not sent again. |
+| `night.h` | Which strips of the panel show nothing but the night already, and are not sent again. |
 | `soft.h`, `dice.h` | A number that follows its target softly, and the dice. |
 
 In `view/`:
@@ -39,15 +39,18 @@ In `view/`:
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `halo` | The light around an eye that glows: the only light outside the lids. |
+| `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
 | `panel.h` | A colour as the panel gets it, and the pattern of thresholds that hides how few colours it has. |
 | `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
 
 A picture is made in four steps. `EyeScreen::update()` moves everything on by the time of one refresh and asks the life for its pose. `prepare()` runs once on each core and makes the colours and the outlines. `finish()` ends that. Then `draw()` fills the 30 strips of 16 rows from the top, each strip half on one core and half on the other, and the app sends every strip just behind the line that the panel is reading.
 
-Above and below the eye the screen is black, in more than half of the strips. The panel keeps what it was sent, so a strip that is black in this picture and was black in the last one is neither drawn nor sent: `EyeScreen::dark()` says which strips are, and `Night` remembers what the panel shows. This matters more than it looks. A black strip is drawn much faster than the bus can carry it, and the app would wait for the bus: about 4 ms in every picture, a quarter of a refresh.
+Above and below the eye the screen is black, in more than half of the strips. The panel keeps what it was sent, so a strip that is black in this picture and was black in the last one is neither drawn nor sent: `EyeScreen::ground()` says which strips are, and `Night` remembers what the panel shows. This matters more than it looks. A black strip is drawn much faster than the bus can carry it, and the app would wait for the bus: about 4 ms in every picture, a quarter of a refresh.
 
 Nothing else draws on the panel while the app runs, but the app does not rely on it: with every second picture one black strip is sent again, each in its turn. Such a strip is black over black and can show no seam, so it is the only one that does not wait for the reading line. A picture therefore ends with the last strip that changes it, early or late in its refresh, and a picture of the shut eye with no strip at all. The rhythm does not go by that end: `Rhythm` gives every picture its refresh, and the next one starts in time for the refresh after it.
+
+A negative makes one grey of the night, and that grey is kept on the panel like the black: a strip has a `Ground`, the tone that all of it is, or none. So the whole screen is sent only twice for a negative, when the night has turned grey and when it is black again. A whole screen takes the bus a third of a refresh longer than the eye alone, which is why the edge of a negative crosses the screen in one picture: see `Zone::burst()` in `model/pose.h`.
 
 The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
 
@@ -66,7 +69,7 @@ The patterns of the eyes, the way one eye turns into the next, and the character
 
 ## Effects of the power
 
-When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
+When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Now and then the whole picture is its negative for a moment when that is over. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
 
 The work is shared like this:
 
@@ -80,6 +83,7 @@ An effect is a class that answers these questions (`effects/effect.h`):
 | --- | --- |
 | `name()` | Its name, for the films and the tests. |
 | `fits(eye)` | Whether this eye can show it. Rings alone cannot be seen to turn, for example. |
+| `closes()` | Whether it closes a use of the power instead of showing it: it comes last, and only now and then. Most effects do not, and leave this out. |
 | `plan(cue, dice)` | It is going to be used. It throws the dice for how it will be this time, and returns how long it takes. `cue.pace` says how fast this eye does things: a strong eye is slow. |
 | `begin()` | It starts. |
 | `update(seconds)` | Once for each picture, until it is over. |
@@ -96,6 +100,7 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 | `split` | The pattern is seen twice, this many radians apart. |
 | `near`, `tight` | The ball comes nearer, and its pattern draws together. |
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and a halo lies around its lids. |
+| `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these; an effect should have a good reason to touch them. |
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`Glare…` and `Ember…` in `model/feel.h`).
@@ -124,11 +129,13 @@ What every effect must keep:
 - It ends by itself, and soon after `stop()`. It leaves the pose as it found it: a pattern that has turned lies exactly as it lay.
 - It tells the truth about its time in `plan()` and `left()`: the lids and the look wait for it.
 - It does not call another effect, and it does not read the clock or the hardware.
-- It costs no more time than a picture has. `update()` and `show()` run once for a picture, so anything reasonable is fine there. What costs is what the pose asks of the drawing: a pattern that is seen twice is drawn twice.
+- It costs no more time than a picture has. `update()` and `show()` run once for a picture, so anything reasonable is fine there. What costs is what the pose asks of the drawing: a pattern that is seen twice is drawn twice, and a picture that is turned over is gone through once more.
 
 ### Which effect is shown
 
 `Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
+
+An effect that `closes()` the power is picked apart from the others. One time in six it comes at the very end, when all the others are over, and never first or alone. Today that is the negative. It does not follow a glow: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. And it never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart.
 
 ## The shape of the eye
 
