@@ -71,14 +71,6 @@ public:
         _screen->touch(down, x, y, _now);
         _now += 17;
     }
-    void tap()
-    {
-        touch(false);
-        touch(true, 233, 233);
-        touch(false);
-        _now += Turntable::LostMs;  // Now it is sure that the finger has lifted.
-        touch(false);
-    }
 
 private:
     uint32_t _now = 1000;
@@ -197,7 +189,7 @@ int main(int argc, char** argv)
     std::filesystem::create_directories(out);
     std::printf("EyeScreen: %zu bytes\n", sizeof(EyeScreen));
 
-    // Every eye at rest, one after the other, and with its name.
+    // Every eye at rest, one after the other.
     Player player(0);
     player.run(90);
     const int count = int(designs().size());
@@ -205,11 +197,6 @@ int main(int argc, char** argv)
         char name[32];
         std::snprintf(name, sizeof(name), "eye-%02d.png", i + 1);
         preview::write_png(out / name, ScreenSize, ScreenSize, player.run(90).data());
-        std::snprintf(name, sizeof(name), "name-%02d.png", i + 1);
-        player.tap();
-        preview::write_png(out / name, ScreenSize, ScreenSize, player.run(30).data());
-        player.tap();
-        player.run(30);
         player.screen().step(1);
     }
 

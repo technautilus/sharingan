@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The whole screen, as the app uses it: presses, the finger, the bounce, the way back, the name and leaving.
+// The whole screen, as the app uses it: presses, the finger, the bounce, the way back and leaving.
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_screen_test
 #undef NDEBUG
@@ -527,14 +527,6 @@ void finger()
     std::puts("the eye goes with the finger");
 }
 
-// The pixels of the name.
-int words(const Picture& picture)
-{
-    int count = 0;
-    for (int y = 180; y < 290; ++y)
-        for (int x = 60; x < 400; ++x) count += brightness(picture[y * ScreenSize + x]) > 150;
-    return count;
-}
 int brightest(const Picture& picture)
 {
     int most = 0;
@@ -542,33 +534,26 @@ int brightest(const Picture& picture)
     return most;
 }
 
-// A tap shows the name and the next one hides it. It goes dark together with the eye when the app is left.
-void name()
+// A tap shows no name any more. And the eye goes dark evenly when the app is left.
+void leaving()
 {
     for (const int eye : {0, 7, 26}) {
         EyeScreen screen(eye);
         Hand hand{screen};
-        Picture picture, plain_eye;
+        Picture picture;
         rest(screen);
-        draw(screen, plain_eye, Refresh, true);
-        const int none = words(plain_eye);
         hand.tap();
-        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
-        const int shown = words(picture);
-        assert(shown > none + 1000);
-        hand.tap();
-        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
-        assert(words(picture) == none);
+        for (int i = 0; i < 40; ++i) draw(screen, picture, Refresh, true), assert(!screen.named());
 
-        hand.tap();
-        for (int i = 0; i < 20; ++i) draw(screen, picture, Refresh, true);
-        assert(words(picture) == shown);
+        EyeScreen other(eye);
+        rest(other);
+        draw(other, picture, Refresh, true);
         const int full = brightest(picture);
-        screen.leave();
+        other.leave();
         float light = 1.0f;
         int last    = full;
-        while (!screen.closed()) {
-            draw(screen, picture, Refresh, true);
+        while (!other.closed()) {
+            draw(other, picture, Refresh, true);
             light          = std::max(light - Refresh / 0.16f, 0.0f);
             const int most = brightest(picture);
             assert(most <= last && std::abs(most - full * light) < 0.12f * full);
@@ -576,7 +561,7 @@ void name()
         }
         assert(last == 0);
     }
-    std::puts("the name comes and goes");
+    std::puts("no tap shows a name, and the eye goes dark when the app is left");
 }
 
 // Each core draws the name over its own rows. Together they are the whole of it, for every eye.
@@ -731,7 +716,7 @@ int main()
     assert(int(designs().size()) == Eyes);
     bounce();
     finger();
-    name();
+    leaving();
     nameInHalves();
     shapes();
     even();

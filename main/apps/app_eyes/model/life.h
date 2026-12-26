@@ -29,6 +29,10 @@ namespace eyes {
  * moment, the lids follow the ball a little late, fly open fast and come back slowly, and a look that holds a point
  * still makes tiny jumps. So every pose has a way in and a way out, from wherever the body is.
  *
+ * The power: now and then, and at once when it is asked for, the eye uses it. It stares, and then its pattern turns
+ * by itself, once around; the rings of the last eyes draw together and are pushed out. What that costs is seen in
+ * the lids, and depends on what kind of eye it is (feel::Powers).
+ *
  * It takes the time and how hard the watch is shaken, and gives a pose. It knows nothing of the screen or the
  * sensor, and all its times and points come from a seed. A key or a finger ends everything within feel::QuickEnd,
  * from where it is and without a jump; the white goes out with it. The next rest begins anew.
@@ -54,11 +58,28 @@ public:
 
     explicit Life(uint32_t seed = feel::LifeSeed) : _random(seed != 0 ? seed : 1) {}
 
+    // What kind of eye it is: that says what its power costs it, and what is seen of it. A pattern of nothing but
+    // rings shows no turn.
+    void be(Level level, bool turns)
+    {
+        _level = level;
+        _turns = turns;
+    }
+    // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
+    // feel::CastAgain after that, nor in a fight: false then, and nothing happens.
+    bool cast()
+    {
+        if (!feel::Alive || _fight || casting() || _since_cast < feel::CastAgain) return false;
+        _asked = true;
+        return true;
+    }
+
     // Once for a picture. At rest: no change, no turn, no finger, no name, not opening and not leaving. How hard the
     // watch is shaken, 0..1, counts only then.
     void update(float seconds, bool rest, float shaken = 0.0f)
     {
         if (!feel::Alive) return;
+        _turned = 0.0f;
         if (!rest) {
             if (!_ending) {
                 if (quiet()) return anew();
@@ -82,9 +103,10 @@ public:
             _fight = false;
             _won   = true;  // After the jump that is on its way.
         }
-        if (_count == 0) plan();
+        if (_count == 0 || _asked) plan();
         _alert = std::max(_alert - seconds, 0.0f);
         _since_stare += seconds;
+        _since_cast += seconds;
         for (float left = seconds; left > 0.0f;) {
             const Step& step = _steps[_at];
             const float used = std::min(left, step.time - _done);
@@ -113,11 +135,13 @@ public:
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.follow *= held;
             return pose;
         }
+        // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
+        // slowly.
         const float shut = std::max(_blink, _dip);
-        const float open = _upper.value;
+        const float open = std::max(_upper.value, 0.0f);
         return {{_look.x + _tiny.x, _look.y + _tiny.y},
                 open + (1.0f - open) * shut,
-                _lower.value,
+                std::max(_lower.value, 0.0f),
                 _glare.value,
                 _follow.value,
                 _white,
@@ -138,6 +162,16 @@ public:
     bool awake() const
     {
         return _awake;
+    }
+    // It uses its power: from the stare until the pattern has come to rest again, the last of its way included.
+    bool casting() const
+    {
+        return _casting || _turn_time >= 0.0f || _turned != 0.0f;
+    }
+    // The angle that the pattern has turned by itself in the last update, in radians, clockwise.
+    float turned() const
+    {
+        return _turned;
     }
 
     // A point in one of eight directions, every eighth of a turn from the right, clockwise: so much of the way to
@@ -167,10 +201,11 @@ private:
         Away,   // The look wanders to a point, slowly.
         Lids,   // The lids get another pose to go to. No time.
         Wake,   // Behind the shut lids: the eye becomes a whole eye, and the lids will open to their rest. No time.
-        See,    // It has seen you, or lets go again. No time.
+        See,    // It has seen you, or lets go again: the ball comes nearer and its pattern draws together. No time.
+        Turn,   // The pattern is pushed, and turns by itself from now on. No time.
     };
-    // The poses that the lids go to.
-    enum class Lid : uint8_t { Calm, Wide, Alert, Bored, Glare };
+    // The poses that the lids go to. The last two are those of the power, and depend on the eye.
+    enum class Lid : uint8_t { Calm, Wide, Alert, Bored, Glare, Stare, Strain };
     struct Step {
         Act act;
         float time;
@@ -221,6 +256,17 @@ private:
     bool _seen      = false;  // The first blink of this rest is planned.
     float _alert    = 0.0f;   // Seconds that it stays more awake.
     float _since_stare = 0.0f;
+    // The power.
+    Level _level     = Level::Tomoe;
+    bool _turns      = true;
+    bool _asked      = false;  // For it, and it has not begun.
+    bool _casting    = false;
+    float _since_cast = feel::CastEvery;
+    float _turn_time = -1.0f;  // Seconds that the pattern turns by itself already, below zero if it does not.
+    float _turn_pace = 0.0f;
+    float _turn_all  = 0.0f;   // The whole angle of that turn,
+    float _turn_gone = 0.0f;   // and the part of it that is done.
+    float _turned    = 0.0f;
     int8_t _point   = -1;     // Where the look jumped to last.
     uint8_t _last   = 0;      // What it did last.
     uint32_t _random;
@@ -243,11 +289,13 @@ private:
         if (_end_part > 0.0f) return;
         anew();
     }
-    // All is as before the first blink. Only the dice roll on.
+    // All is as before the first blink. Only the dice roll on, and it is the same eye, which may be asked for its
+    // power.
     void anew()
     {
-        const uint32_t random = _random;
-        *this                 = Life(random);
+        Life fresh(_random);
+        fresh._level = _level, fresh._turns = _turns, fresh._asked = _asked;
+        *this = fresh;
     }
 
     void act(const Step& step, float part, bool first)
@@ -297,9 +345,16 @@ private:
             _upper.set(_upper_to), _lower.set(_lower_to), _glare.set(_glare_to);
             break;
         case Act::See:
-            _near_to  = step.pace > 0.0f ? feel::StareNear : 0.0f;
-            _tight_to = step.pace > 0.0f ? feel::StareTight : 0.0f;
+            _near_to  = step.to.x;
+            _tight_to = step.to.y;
             _see_pace = step.pace > 0.0f ? step.pace : feel::SettlePace;
+            break;
+        case Act::Turn:
+            // What is left of a turn before it is done at once: a hair's breadth.
+            if (_turn_time >= 0.0f) _turned += _turn_all * (1.0f - _turn_gone);
+            _turn_time = _turn_gone = 0.0f;
+            _turn_all  = step.to.x;
+            _turn_pace = step.pace;
             break;
         }
     }
@@ -323,6 +378,19 @@ private:
         case Lid::Glare:
             _upper_to = feel::UpperRest, _lower_to = feel::LowerRest, _glare_to = 1.0f;
             break;
+        case Lid::Stare:
+        case Lid::Strain: {
+            // Open as far as this eye needs it for its power, from where the lids rest now. While it works the lower
+            // lid is tense: it comes back up.
+            const feel::Power& power = feel::Powers[int(_level)];
+            const float left         = 1.0f - power.open;
+            const float upper = alert ? feel::UpperAlert : feel::UpperRest, lower = alert ? feel::LowerAlert : feel::LowerRest;
+            _upper_to = feel::UpperWide + (upper - feel::UpperWide) * left;
+            _lower_to = feel::LowerWide + (lower - feel::LowerWide) * left;
+            if (lid == Lid::Strain) _lower_to += (lower - _lower_to) * power.strain;
+            _glare_to = 0.0f;
+            break;
+        }
         }
         _lid_pace = pace;
     }
@@ -367,6 +435,19 @@ private:
         const float far = std::hypot(dx, dy), step = seconds * (feel::TinyJump / feel::JumpLeast);
         _tiny = far <= step ? _tiny_to : Look{_tiny.x + dx / far * step, _tiny.y + dy / far * step};
         _follow.go(_look.y + _tiny.y, feel::FollowPace, seconds);
+        // The pattern, pushed once, turns like a weight that comes to rest by itself: fastest early, slower and slower
+        // after that, and then it lies exactly a whole turn further on.
+        if (_turn_time >= 0.0f) {
+            constexpr float Whole = 0.99698084f;  // Of the way, when feel::TurnEnd is reached.
+            _since_cast = 0.0f;
+            _turn_time += seconds;
+            const float x    = _turn_time * _turn_pace;
+            const bool over  = x >= feel::TurnEnd;
+            const float gone = over ? 1.0f : (1.0f - (1.0f + x) * std::exp(-x)) * (1.0f / Whole);
+            _turned += _turn_all * (gone - _turn_gone);
+            _turn_gone = gone;
+            if (over) _turn_time = -1.0f;
+        }
     }
 
     uint32_t next()
@@ -420,7 +501,11 @@ private:
         _count = _at = 0;
         _done        = 0.0f;
         _from        = _look;
+        // The power is used, or something has cut it short. A pattern that turns comes to rest by itself.
+        const bool spent = _casting;
+        if (_casting) _casting = false, _since_cast = 0.0f;
         if (_fight) {
+            _asked = false;
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
             // for its blink: it is lit at once, and its lids come into sight from wide open.
             _awake = true;
@@ -447,6 +532,22 @@ private:
             _alert = feel::AlertTime + 4.0f;
             blink();
             _last = 0;
+            return;
+        }
+        if (_asked) {
+            _asked = false;
+            return power(true);
+        }
+        if (spent) {
+            // The lids come back slowly, and a blink ends it. An eye that it has cost much is tired first: they sink.
+            const bool tired = feel::Powers[int(_level)].tires;
+            lids(tired ? Lid::Bored : Lid::Calm, feel::SettlePace);
+            add(Act::See, 0.0f);
+            // The look stays locked for as long as the pattern runs out.
+            if (_turn_time >= 0.0f) add(Act::Lock, std::max(feel::TurnEnd / _turn_pace - _turn_time, 0.0f));
+            add(Act::Wait, between(0.4f, 0.8f) * (tired ? 1.5f : 1.0f));
+            blink();
+            _last = 3;
             return;
         }
         if (!_seen) {
@@ -486,10 +587,12 @@ private:
         }
         case 3:
             _since_stare = 0.0f;
+            // Now and then the stare is the beginning of the power.
+            if (_since_cast >= feel::CastEvery && next() % feel::CastOf == 0) return power(false);
             if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.10f);
             lids(Lid::Wide, feel::SnapPace);
-            add(Act::See, 0.0f, {}, Lid::Wide, feel::SnapPace);
+            add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Wide, feel::SnapPace);
             add(Act::Lock, between(feel::StareFrom, feel::StareTo));
             lids(Lid::Calm, feel::SettlePace);
             add(Act::See, 0.0f);
@@ -505,6 +608,39 @@ private:
             }
             break;
         }
+    }
+    // The power: the stare, and then the pattern turns by itself. Asked for, it begins at once.
+    void power(bool at_once)
+    {
+        const feel::Power& power = feel::Powers[int(_level)];
+        _casting     = true;
+        _since_stare = 0.0f;
+        // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
+        _awake = _seen = true;
+        if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+        if (!at_once) add(Act::Lock, 0.10f);
+        lids(Lid::Stare, feel::SnapPace);
+        add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Stare, feel::SnapPace);
+        add(Act::Lock, between(feel::CastHoldFrom, feel::CastHoldTo));
+        if (_turns) {
+            lids(Lid::Strain, feel::LidPace);
+            add(Act::Turn, 0.0f, {feel::CastTurn, 0.0f}, Lid::Strain, power.pace);
+        }
+        if (_level == Level::Rinnegan) {
+            // The last eyes are rings from corner to corner, and their lids hardly move: a turn alone, of the little
+            // that turns in them, would not be seen. The rings around the pupil draw together slowly, like a breath
+            // that is taken. Then all of them are pushed out at once, as far as the corners, and come back.
+            add(Act::See, 0.0f, {feel::StareNear, feel::GatherTight}, Lid::Stare, feel::GatherPace);
+            add(Act::Lock, feel::GatherTime);
+            add(Act::See, 0.0f, {feel::PushNear, feel::StareTight}, Lid::Stare, feel::PushPace);
+            add(Act::Lock, feel::PushHeld);
+            add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Stare, feel::SettlePace);
+            add(Act::Lock, feel::PushTime);
+        } else {
+            // The lids let go while the pattern runs out.
+            add(Act::Lock, feel::TurnHeld / power.pace);
+        }
+        _last = 3;
     }
     // A calm glance: to one side, or to one and then to the other, and back.
     void glance(bool both)

@@ -85,7 +85,8 @@ void EyeScreen::step(int eyes)
 void EyeScreen::touch(bool down, int x, int y, uint32_t now)
 {
     if (_leaving) return;
-    if (_wheel.touch(down, x, y, now)) _label.toggle();
+    // A tap asks the eye for its power. It does not take every one: Life::cast().
+    if (_wheel.touch(down, x, y, now)) _life.cast();
 }
 
 void EyeScreen::leave()
@@ -106,14 +107,18 @@ void EyeScreen::update(float seconds)
     PartClock clock;
     _figure->update(seconds);
     const float turned = _wheel.advance(seconds);
-    _figure->turn(turned, _wheel.speed(), seconds);
-    clock.to(_times[0].figure);
-    _label.update(designs()[_index], seconds);
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
+    const EyeDesign& design = designs()[_index];
+    _life.be(design.level, !design.contours.empty());
     _life.update(seconds, idle(), _shaken);
     _lidded = !_life.quiet();
+    // The hand turns the pattern, and with its power the eye turns it by itself.
+    const float own = seconds > 0.0f ? _life.turned() : 0.0f;
+    _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
+    clock.to(_times[0].figure);
+    _label.update(design, seconds);
     put(_life.pose(), _lidded, *_lids, _raster, *_iris);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the

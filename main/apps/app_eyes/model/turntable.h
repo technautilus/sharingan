@@ -48,6 +48,7 @@ public:
     // finger has lifted: LostMs later.
     bool touch(bool down, int x, int y, uint32_t now)
     {
+        _now           = now;
         const bool tap = _lifted && now - _up_time >= LostMs;
         if (tap) {
             // The little that the disc went with it goes back.
@@ -154,6 +155,17 @@ public:
     {
         return _ready && !_down && !_lifted && still();
     }
+    // The finger that is there, or that has just lifted, may still be only a tap: touch() will tell.
+    bool mayTap() const
+    {
+        return _lifted || (_down && !_tapped && _now - _down_time <= TapMs);
+    }
+    // No hand turns the disc or holds it, and it does not run. A finger that may still be only a tap is no hand, and
+    // the little that the disc went with it does not count.
+    bool quiet() const
+    {
+        return _ready && (mayTap() || (!_down && _speed == 0.0f));
+    }
     // Something else goes on with the speed of the disc.
     void stop()
     {
@@ -182,6 +194,7 @@ private:
     bool _catching = false;
     int _x = 0, _y = 0, _first_x = 0, _first_y = 0;
     uint32_t _down_time = 0, _up_time = 0, _moved_time = 0, _sure_time = 0;
+    uint32_t _now = 0;  // Of the last report.
     float _way     = 0.0f;  // The angle of the finger since it came.
     float _behind  = 0.0f;  // Of it, what the disc has not done yet.
     float _lead    = 0.0f;  // The disc is so far ahead of the finger.
