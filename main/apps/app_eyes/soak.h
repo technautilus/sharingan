@@ -49,8 +49,7 @@ public:
     void memory(const char* when)
     {
         if (Run != Doors || _rounds > 3) return;
-        std::printf("HEAP %s, round %d: largest %u\n", when, _rounds,
-            unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
+        std::printf("HEAP %s, round %d: largest %u\n", when, _rounds, unsigned(fast_memory_piece()));
     }
     // Once for each time that the app runs: decides what the keys and the finger do now.
     void begin(uint32_t now)

@@ -16,7 +16,6 @@
 #include "lids.h"
 #include "tears.h"
 #include <cstdint>
-#include <string>
 
 namespace eyes {
 
@@ -111,25 +110,16 @@ public:
     {
         return _fast && _figure->changing();
     }
-    // The parts that did not get into the fast memory, by their names: nothing if all of them are in it. The other
-    // memory is much slower, and a picture with a part in it may not be ready in time.
-    std::string outside() const
-    {
-        std::string list;
-        parts([&](const char* name, const void* part) { note_outside(list, name, part); });
-        return list;
-    }
-    // All that should lie in the fast memory, each with its name.
+    // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
+    // with a part in one of them may not be ready in time.
     template <typename Each>
     void parts(Each&& each) const
     {
-        each("screen", this);
         each("iris", _iris.get());
         _raster.parts(each);
         each("figure", _figure.get());
         each("lids", _lids.get());
         each("halo", _halo.get());
-        each("tears", _tears.get());
     }
     // For the measurement: where the time went since the last call. Not while a half is at work.
     PartTimes takeTimes()
@@ -180,17 +170,14 @@ private:
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
     const Fast<Halo> _halo = make_fast<Halo>();
-    const Fast<Tears> _tears = make_fast<Tears>();
+    // The blood is seldom there, and from the other memory its picture was in time as well (0.55 ms of a picture,
+    // measured): so it leaves the fast one to the parts that are always at work.
+    const Fast<Tears> _tears = make_slow<Tears>();
     Inversion _inversion;
 
     std::array<PartTimes, Halves> _times{};
 
     void show(int direction);
 };
-
-// The screen is the largest piece that the app asks of the fast memory, and that memory has no large gaps: so every
-// big table is a part of its own (make_fast), and the screen itself must stay small. 16384 bytes is where it went
-// wrong once: from that size on, the watch gives the other memory first to whoever does not ask for the fast one.
-static_assert(sizeof(EyeScreen) < 16384, "make a table of the screen a part of its own");
 
 }  // namespace eyes

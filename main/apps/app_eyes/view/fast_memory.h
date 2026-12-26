@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include <cstddef>
 #include <memory>
 #include <new>
 #include <string>
@@ -40,38 +41,73 @@ struct FastDelete {
 template <typename T>
 using Fast = std::unique_ptr<T, FastDelete>;
 
-// PSRAM would be too slow for a smooth picture. The parts are separate, because the fast memory has no large gaps.
-// A part that finds no room in it goes to the other memory: note_outside() says so.
+// The chip has three memories. The fast one is small, and has no large gaps. The other one, PSRAM, is large, and too
+// slow for the tables of a smooth picture. And 8 KB belong to the clock of the chip (RTC): the SDK counts them as
+// internal, and hands them out to whoever asks for internal memory when the fast one has no piece that is large
+// enough. They are several times slower than it: a task whose stack lay there took one and a half times as long for
+// all that it did. So only the first counts as fast here.
+inline bool in_fast_memory(const void* memory)
+{
+#ifdef ESP_PLATFORM
+    return esp_ptr_in_dram(memory);
+#else
+    return memory != nullptr;
+#endif
+}
+
+// Room in the fast memory; if it has none, in the other one rather than in that of the clock.
+inline void* fast_room(std::size_t bytes)
+{
+#ifdef ESP_PLATFORM
+    void* memory = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (memory && !in_fast_memory(memory)) {
+        heap_caps_free(memory);
+        memory = nullptr;
+    }
+    return memory ? memory : heap_caps_malloc_prefer(bytes, 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
+#else
+    return std::malloc(bytes);
+#endif
+}
+
+// How much of the fast memory is free, and its largest free piece. The memory of the clock does not count: of all
+// that is internal, only the fast memory can be used for DMA.
+inline std::size_t fast_memory_left()
+{
+#ifdef ESP_PLATFORM
+    return heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+#else
+    return 0;
+#endif
+}
+inline std::size_t fast_memory_piece()
+{
+#ifdef ESP_PLATFORM
+    return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+#else
+    return 0;
+#endif
+}
+
+// The parts are separate, because the fast memory has no large gaps. A part that finds no room in it goes to the
+// other memory: note_outside() is there to say so.
 template <typename T, typename... Arguments>
 Fast<T> make_fast(Arguments&&... arguments)
 {
-#ifdef ESP_PLATFORM
-    void* memory = heap_caps_malloc_prefer(sizeof(T), 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
-#else
-    void* memory = std::malloc(sizeof(T));
-#endif
-    return Fast<T>(new (memory) T(std::forward<Arguments>(arguments)...));
+    return Fast<T>(new (fast_room(sizeof(T))) T(std::forward<Arguments>(arguments)...));
 }
 
-// For what is seldom read: the other memory, so that the fast one is left to the parts that need it.
-template <typename T>
-Fast<T> make_slow()
+// For what is seldom read, or was measured to be as quick there: the other memory, so that the fast one is left to
+// the parts that need it. Such a part is where it should be, and is not on the list of note_outside().
+template <typename T, typename... Arguments>
+Fast<T> make_slow(Arguments&&... arguments)
 {
 #ifdef ESP_PLATFORM
     void* memory = heap_caps_malloc_prefer(sizeof(T), 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
 #else
     void* memory = std::malloc(sizeof(T));
 #endif
-    return Fast<T>(new (memory) T());
-}
-
-inline bool in_fast_memory(const void* memory)
-{
-#ifdef ESP_PLATFORM
-    return esp_ptr_internal(memory);
-#else
-    return memory != nullptr;
-#endif
+    return Fast<T>(new (memory) T(std::forward<Arguments>(arguments)...));
 }
 
 // Puts the name of a part on a list if it did not get into the fast memory.

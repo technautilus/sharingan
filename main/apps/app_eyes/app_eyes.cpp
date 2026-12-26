@@ -8,7 +8,6 @@
 #include "model/opening.h"
 #include "profile.h"
 #include "soak.h"
-#include <esp_heap_caps.h>
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
@@ -71,8 +70,15 @@ void AppEyes::onOpen()
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("on open");
 #endif
+    // The task of the other core comes first: its stack must lie in the fast memory, and now that memory is at its
+    // emptiest. After the picture there may be no piece of that size, and then the chip gives the stack the slow
+    // memory of its clock, and says nothing.
+    _partner = std::make_unique<eyes::Partner>();
+    if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
+    // The screen itself lies in the other memory, and only its tables in the fast one. The watch has measured both:
+    // from there a picture took less than 0.1 ms longer, and 15 KB more of the fast memory stay free.
     const bool opened = eyes::openBoth(
-        _screen, _display, [this] { return eyes::make_fast<EyeScreen>(_eye); },
+        _screen, _display, [this] { return eyes::make_slow<EyeScreen>(_eye); },
         [] { return GetHAL().openDirectDisplay(); });
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("after the display");
@@ -81,14 +87,14 @@ void AppEyes::onOpen()
         close();
         return;
     }
-    _partner = std::make_unique<eyes::Partner>();
-    if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
-    const std::string outside = _screen->outside();
+    std::string outside;
+    const auto note = [&](const char* name, const void* part) { eyes::note_outside(outside, name, part); };
+    if (_partner->stack()) note("stack", _partner->stack());
+    _screen->parts(note);
     mclog::tagInfo(getAppInfo().name, "fast memory left: {}, largest piece {}, parts outside: {}",
-                   heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
-                   outside.empty() ? "none" : outside.c_str());
+                   eyes::fast_memory_left(), eyes::fast_memory_piece(), outside.empty() ? "none" : outside.c_str());
 #ifdef STOPWATCH_EYES_PROFILE
-    // Where each of them lies, and the stack of the other core. The chip has a slow memory that it counts as fast.
+    // Where each of them lies: the line above only says which of them are in the wrong place.
     std::string places;
     const auto place = [&](const char* name, const void* part) {
         char text[40];
@@ -96,6 +102,7 @@ void AppEyes::onOpen()
         places += text;
     };
     place("stack", _partner->stack());
+    place("screen", _screen.get());
     _screen->parts(place);
     mclog::tagInfo(getAppInfo().name, "places:{}", places);
 #endif
