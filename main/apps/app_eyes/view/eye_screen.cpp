@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "eye_screen.h"
+#include "../changes/changes.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -17,31 +18,6 @@ constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
 constexpr float Pupil      = 38.833f;  // Of the eyes with tomoe.
-
-// Whether an eye has all shapes of another one, and more: it is the Eternal Mangekyo of that person. Its first contours
-// are the person's own.
-bool contains(const EyeDesign& eye, const EyeDesign& own)
-{
-    return !own.contours.empty() && own.contours.size() < eye.contours.size() &&
-           std::equal(own.contours.begin(), own.contours.end(), eye.contours.begin(), [](auto& a, auto& b) {
-               return a.points == b.points && a.radius == b.radius && a.angle == b.angle && a.repeat == b.repeat;
-           });
-}
-
-// The kind of change between two eyes. It follows from what they are, so that their order can be any.
-struct Kind {
-    const Change& change;
-    bool backward;
-};
-Kind kind_of(const EyeDesign& from, const EyeDesign& to)
-{
-    const bool lower = to.level < from.level || (to.level == from.level && &to < &from);
-    if (from.level == Level::Rinnegan || to.level == Level::Rinnegan) return {feel::Ripples, lower};
-    if (from.level == Level::Tomoe && to.level == Level::Tomoe) return {feel::Tomoe, lower};
-    if (from.level == Level::Tomoe || to.level == Level::Tomoe) return {feel::Awakening, lower};
-    if (contains(to, from) || contains(from, to)) return {feel::Eternal, contains(from, to)};
-    return {feel::Rings, &to < &from};
-}
 
 // The contours of an eye that are its own: the rest of an Eternal Mangekyo is the brother's.
 int own_contours(const EyeDesign& design)
@@ -64,12 +40,12 @@ void EyeScreen::show(int direction)
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
     // out, and a brother's part needs the own pattern to join: without that it goes through the rings.
-    const Kind kind      = kind_of(from, to);
-    const bool possible  = &kind.change == &feel::Ripples   ? _figure->formed()
-                           : &kind.change == &feel::Eternal ? _figure->holds((kind.backward ? to : from).contours)
-                                                            : true;
-    const Change& change = possible ? kind.change : feel::Rings;
-    const bool backward  = possible && kind.backward;
+    const changes::Pick kind = changes::Roster::pick(from, to);
+    const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
+                               : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
+                                                          : true;
+    const Change& change     = possible ? kind.change : changes::Roster::plain();
+    const bool backward      = possible && kind.backward;
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
 }

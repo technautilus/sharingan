@@ -10,6 +10,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | --- | --- |
 | `model/` | What the eye is and does, without a pixel and without the hardware. |
 | `effects/` | What shows the power of the eye: one file for each effect. |
+| `changes/` | How one eye becomes another: one file for each kind of change. |
 | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and `choice.h` names the one that is built. |
 | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and `choice.h` names the one that is built. |
 | `view/` | The drawing. |
@@ -23,7 +24,7 @@ In `model/`:
 | `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py). |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
-| `feel.h` | The numbers that can be felt and belong to no style and no character: the wheel under the finger, how one eye turns into the next, the first blink, the glow. |
+| `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
@@ -67,10 +68,11 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | One line in `effects/effects.h`. All effects are built, and the eye picks among them. |
+| A change from one eye to another | `changes/<name>.h` | One line in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
 
-The patterns of the eyes and the way one eye turns into the next are not files of their own yet. The patterns are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py); the changes are numbers in `model/feel.h`.
+The patterns of the eyes are not files of this app: they are the table `EYES` in [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py), which makes `model/eye_designs.cpp` of them.
 
 ## Effects of the power
 
@@ -144,6 +146,43 @@ What every effect must keep:
 An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the three eyes that have Amaterasu, the black flames that cost an eye its blood: Itachi's, and the two of Sasuke.
 
 Neither of them follows a glow: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. A negative never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart. And the blood takes its time, four seconds or so: it wells up along the lid, runs down in two streaks, hangs, and runs off. The lids hold their stare until it begins to run off.
+
+## From one eye to another
+
+A key takes the eye to the next one, and what is seen then is a **change**: the pattern spins, and on its way the old shapes become the new ones. There are five kinds. Between the eyes with tomoe it is a calm turn; from three tomoe to a Mangekyo the tomoe are flung into the pattern; from one Mangekyo to another the old pattern dissolves into rings and the new one comes out of them; a Mangekyo keeps its own pattern while the brother's joins it, and is the Eternal one; and the Rinnegan push the old eye out with ripples. Each kind is one file in `changes/`.
+
+A change is three things (`changes/tomoe.h` is the smallest one, and says so):
+
+| Member | What it says |
+| --- | --- |
+| `How` | The numbers of the change, a `Change` (`changes/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
+| `between(from, to)` | Whether it is the change between these two eyes, and which way it runs then. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
+| `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
+
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two.
+
+A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
+
+### Add a change
+
+1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
+2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into `Roster`, before the first one that would take its eyes.
+3. Look at it, frame by frame, there and back:
+
+   ```bash
+   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+   build/eyes_preview/eyes_preview out 5      # kind-04-05.png, kind-05-06.png and their ways back: the fifth eye
+   ```
+
+4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep.
+
+What every change must keep:
+
+- Its numbers are ones that the drawing can use: every piece of the way lies within the way, and nothing changes after its end.
+- Two eyes have the same change there and back, forward one way and backward the other.
+- It ends, with the right eye, also when a key comes in the middle of it.
+- At least two eyes get it.
+- It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late.
 
 ## The shape of the eye
 
@@ -220,6 +259,8 @@ If you work on one effect, these files are yours:
 - `tests/effects/<name>_test.cpp`
 - your two lines in `effects/effects.h`
 
+If you add a change, `changes/<name>.h` and your two lines in `changes/changes.h` are yours.
+
 If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. The lines in `choice.h` say what the watch looks like and how it behaves for everybody: a pull request that adds a style or a character should leave them as they are.
 
 These are the foundation. Many things depend on them, and the look of the eye is tuned in them, so please open an issue before you change them:
@@ -229,6 +270,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 - `characters/uchiha.h` and `characters/character.h`: the way the watch behaves as it is.
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
+- `changes/change.h`, the five changes of the watch, and their order in the list.
 
 ## Tests and previews
 

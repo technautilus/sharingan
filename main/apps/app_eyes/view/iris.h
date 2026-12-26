@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../changes/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
 #include <algorithm>

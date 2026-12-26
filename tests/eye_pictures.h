@@ -5,6 +5,7 @@
  */
 // What the tests that look at pictures have in common.
 #pragma once
+#include "../main/apps/app_eyes/changes/changes.h"
 #include "../main/apps/app_eyes/model/night.h"
 #include "../main/apps/app_eyes/view/eye_screen.h"
 #include <algorithm>
@@ -156,7 +157,7 @@ struct PosedEye {
     explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
     explicit PosedEye(const EyeDesign& design)
     {
-        figure.show(design, 1, feel::Rings);
+        figure.show(design, 1, changes::Rings::How);
         for (int i = 0; i < 400; ++i) figure.update(Refresh);
         iris->show(design);
     }

@@ -1,0 +1,36 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+#include "../model/feel.h"
+#include "change.h"
+
+namespace eyes::changes {
+
+// Three tomoe to the first Mangekyo: the strongest. The tomoe draw together, stretch and are flung into the pattern.
+struct Awakening {
+    static constexpr Change How = {
+        .turn     = 380.0f * feel::Degree,
+        .pace     = feel::Pace,
+        .bounce   = feel::Bounce,
+        .pull     = 0.24f,
+        .flare    = 0.35f,
+        .morph    = {0.12f, 0.70f},
+        .shutter  = feel::Shutter,
+        .smear    = 50.0f * feel::Degree,
+        .rings    = {0.30f, 0.34f},
+        .dissolve = 0.30f,
+        .swell    = 14.0f,
+        .swollen  = {0.55f, 0.66f},
+        .spread   = {0.68f, 0.97f},  // The middle lights up when the pattern is there.
+    };
+    static constexpr Needs Asks = Needs::Nothing;
+    static Way between(const EyeDesign& from, const EyeDesign& to)
+    {
+        return from.level == Level::Tomoe || to.level == Level::Tomoe ? upward(from, to) : Way::None;
+    }
+};
+
+}  // namespace eyes::changes

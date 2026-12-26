@@ -19,7 +19,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
-                 "eye_rest_test", "eye_change_test", "eye_spin_test"]
+                 "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
@@ -29,6 +29,7 @@ GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h",
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
+CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -49,7 +50,7 @@ FAULTS = {
     "the eye stays bright when the app is left": (SCREEN, "_leaving ? -LeaveTime : OpenTime", "OpenTime"),
     "a press brakes a fast eye": (FIGURE, "-feel::TopSpeed, feel::TopSpeed", "-MaxSpeed, MaxSpeed"),
     "a press brakes a fast eye a picture later": (FIGURE, "std::max(MaxSpeed, std::fabs(_speed))", "MaxSpeed"),
-    "the pupil does not cover the gaps": (FEEL, ".swell    = 14.0f", ".swell    = 0.0f"),
+    "the pupil does not cover the gaps": (AWAKENING, ".swell    = 14.0f", ".swell    = 0.0f"),
     "outlines of an eye at rest are kept in a spin": (RASTER, "= !_turning && resting;", "= _kept || (!_turning && resting);"),
     "a tap with a small shake turns the eye": (TURNTABLE, "(_down || _lifted) && !_follows", "_down && !_follows"),
     "a tap counts at once": (TURNTABLE, "now - _up_time >= LostMs", "true"),
@@ -167,6 +168,10 @@ FAULTS = {
     "blood that stands is sent with every picture": (SCREEN, "return plain && streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;", "return Ground::None;"),
     "blood under a negative is taken to stand": (SCREEN, "return plain && streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;", "return streaks >= 0 ? bled(unsigned(streaks)) : Ground::None;"),
     "one streak on the panel is taken for the other": (NIGHT, "Ground(unsigned(Ground::Bled) + streaks - 1)", "Ground::Bled"),
+    "the way back to the own pattern goes through the rings": (ETERNAL, "contains(from, to) ? Way::Backward : Way::None", "Way::None"),
+    "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
+    "the change for any two eyes is asked first": (CHANGES, "List<Ripples, Tomoe, Awakening, Eternal, Rings>", "List<Rings, Ripples, Tomoe, Awakening, Eternal>"),
+    "a change that fits does not say what it needs": (CHANGES, "change = &how, way = its, needs = asks;", "change = &how, way = its;"),
 }
 
 
