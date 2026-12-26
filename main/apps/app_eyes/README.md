@@ -203,7 +203,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
-1. Copy `tools/eyes/patterns/example.py` to a file with the name of your eye, and draw it there. This is all of the example:
+1. Copy `tools/eyes/patterns/example.py` to a file with the name of your eye, in small letters, and draw it there. This is all of the example:
 
    ```python
    """The smallest eye: one blade, three times around a pupil. It is not on the watch, as order.py does not name it."""
@@ -234,7 +234,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 6. Run the tests. They go over all the eyes of the table and over every two neighbours, so a new eye is tested with the two beside it. `Eyes` in `tests/eye_screen_test.cpp` and in `profile.h` is their number; some tests name the eyes that they need.
 
-When somebody else's eye was merged before yours, git may show a conflict in `model/eye_designs.cpp`. Do not solve it by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
+What an eye puts into the table is named after its file and stands in lines of its own. So two people who add an eye at different places of the order change different lines, and git merges both. Two eyes at the same place give a conflict in `order.py` and in the table. Do not solve the one in the table by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
 
 ## The shape of the eye
 
