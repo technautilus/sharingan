@@ -75,7 +75,7 @@ void Lids::set(const Pose& pose, int from, int to)
     _from = from;
     _to   = to;
 
-    const Outline& o  = UchihaEye;
+    const Outline& o  = feel::Shape;
     const float glare = std::clamp(pose.glare, 0.0f, 1.0f);
     // A lid knows three shapes: wide open, as it rests, and shut. Its number says how far it is from the first to the
     // second, or from the second to the third.

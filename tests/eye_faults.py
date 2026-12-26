@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/iris", "view/lids"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test"]  # They need no other sources.
-PICTURE_TESTS = ["eye_life_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
+PICTURE_TESTS = ["eye_life_test", "eye_style_test", "effects/turn_test", "effects/afterimage_test", "effects/ring_push_test",
                  "effects/effects_test", "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test"]
 
 FEEL, TURNTABLE, RHYTHM = "model/feel.h", "model/turntable.h", "model/rhythm.h"
-LIFE, SHAKING, LIDS = "model/life.h", "model/shaking.h", "view/lids.cpp"
+LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 FAULTS = {
@@ -34,7 +34,7 @@ FAULTS = {
     "the end of the table by angle": (RASTER, "b >= 0 && b < Turn", "b >= 0 && b <= Turn"),
     "the kept table is used for another figure": (RASTER, "_store && figure.pattern() == _pattern", "_store"),
     "a blur of a whole turn without its table": (RASTER, "if (_even) flatten();", ""),
-    "every second row of the iris is dark": (IRIS, "gain = s < RimStep ? light :", "gain = half ? light / 2 : s < RimStep ? light :"),
+    "every second row of the iris is dark": (IRIS, "        gain = light;\n", "        gain = half ? light / 2 : light;\n"),
     "the brother's pattern does not come from the rim": (SCREEN, "backward, own_contours(to)", "backward, 1000"),
     "the own pattern does not land in its place": (FIGURE, "landing(pattern, direction, change.turn).value_or(change.turn)", "change.turn"),
     "a brother's part joins a pattern that is not there": (SCREEN, "_figure->holds((kind.backward ? to : from).contours)", "true"),
@@ -63,10 +63,10 @@ FAULTS = {
     "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
     "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
-    "the iris is not narrower where it looks": (RASTER, "_next_gaze.less    = 1.0f - quick_root(narrow);", "_next_gaze.less    = 0.0f;"),
-    "an old look is kept at rest": (RASTER, " || !(_gaze == _next_gaze)", ""),
-    "the lids cut the resting iris": (LIDS, "int upper         = pose.open_upper + moved;", "int upper         = pose.open_upper + moved + 12 * Sub;"),
-    "light between the closed lids": (LIDS, "const int over = Over * _closed >> 8;", "const int over = -Over * _closed >> 8;"),
+    "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
+    "an old look is kept at rest": (RASTER, " || !_kept || moved;", " || !_kept;"),
+    "the lids cut the resting iris": (LIDS, "way(pose.upper, feel::UpperRest);", "way(pose.upper + 0.2f, feel::UpperRest);"),
+    "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
 }
 
 
