@@ -342,7 +342,17 @@ inline constexpr float CastHoldFrom = 0.30f;  // The stare before the power, in 
 inline constexpr float CastHoldTo   = 0.80f;
 // No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and turns
 // most slowly, every time.
-inline constexpr float OpenLeast    = 0.72f;  // The lids open this part of what the eye opens them at most, or more.
+// Nor does it look at you for it the same way every time. Of a hundred times, so often its lids open: a little, or
+// all the way that its kind of eye opens them. So often they hardly move at all, and the power comes at once. The
+// other times they narrow instead.
+inline constexpr int OpenOf         = 55;
+inline constexpr int StillOf        = 25;
+inline constexpr float OpenLeast    = 0.25f;  // Open, this part of what the eye opens them at most, or more.
+inline constexpr float StillMost    = 0.10f;  // Hardly moving, this part of it at most,
+inline constexpr float StillHold    = 0.5f;   // and the stare before the power is so much shorter.
+inline constexpr float NarrowWeak   = 0.80f;  // Narrowed: so far on the way to the glare for the weakest eye at most,
+inline constexpr float NarrowStrong = 0.22f;  // and for one that opens nothing,
+inline constexpr float NarrowLeast  = 0.45f;  // and this part of it or more.
 inline constexpr float PaceVaries   = 0.08f;  // The pace of the turn is this part higher or lower.
 inline constexpr int BackwardOf     = 4;      // One of so many turns goes with the clock.
 inline constexpr int BothOf         = 4;      // One of so many times the turn and the afterimage follow each other.

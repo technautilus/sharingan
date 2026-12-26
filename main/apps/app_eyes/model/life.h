@@ -269,7 +269,8 @@ private:
     bool _turns      = true;
     bool _asked      = false;  // For it, and it has not begun.
     uint8_t _shown   = 0;      // What showed it the last time: 0 nothing yet, 1 the turn, 2 the afterimage.
-    float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most.
+    float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
+    float _narrow    = 0.0f;   // or narrow so far on the way to the glare.
     bool _casting    = false;
     float _since_cast = feel::CastEvery;
     float _turn_time = -1.0f;  // Seconds that the pattern turns by itself already, below zero if it does not.
@@ -402,7 +403,7 @@ private:
             _upper_to = feel::UpperWide + (upper - feel::UpperWide) * left;
             _lower_to = feel::LowerWide + (lower - feel::LowerWide) * left;
             if (lid == Lid::Strain) _lower_to += (lower - _lower_to) * power.strain;
-            _glare_to = 0.0f;
+            _glare_to = _narrow;  // Or they narrow instead.
             break;
         }
         }
@@ -642,7 +643,14 @@ private:
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;
-        _open        = between(feel::OpenLeast, 1.0f);
+        // How it looks at you for it: mostly its lids open, a little or all the way that its kind opens them. Or they
+        // hardly move, or they narrow instead: the more, the more the power costs the eye.
+        const uint32_t face = next() % 100;
+        const bool opens = face < feel::OpenOf, still = !opens && face < feel::OpenOf + feel::StillOf;
+        _open   = opens ? between(feel::OpenLeast, 1.0f) : still ? between(0.0f, feel::StillMost) : 0.0f;
+        _narrow = opens || still ? 0.0f
+                                 : between(feel::NarrowLeast, 1.0f) *
+                                       (feel::NarrowStrong + (feel::NarrowWeak - feel::NarrowStrong) * power.open);
         // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
         _awake = _seen = true;
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
@@ -661,7 +669,7 @@ private:
             lids(Lid::Stare, feel::SnapPace);
         }
         add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Stare, feel::SnapPace);
-        add(Act::Lock, between(feel::CastHoldFrom, feel::CastHoldTo));
+        add(Act::Lock, between(feel::CastHoldFrom, feel::CastHoldTo) * (still ? feel::StillHold : 1.0f));
         // One thing shows the power, and not the same as the last time; now and then the other follows it. The last
         // eyes always turn what turns in them.
         const bool rings = _level == Level::Rinnegan;
