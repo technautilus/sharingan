@@ -72,10 +72,10 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 | Lit pixels | 170,572 | 89,831 | **90 % more** |
 | Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
 | Pixels of the line along the lids | 26,390 | none | new |
-| Pixels of the skin | 145,179 | none | new |
+| Pixels of the skin | 145,107 | none | new |
 | Pixels filled with colour | 49,023 | 90,755 | 46 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
-| Tables in the fast memory | 128,968 bytes | 131,328 bytes | 2,360 bytes less |
+| Tables in the fast memory | 128,972 bytes | 131,328 bytes | 2,356 bytes less |
 
 The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at its power and at a fight first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
@@ -91,6 +91,13 @@ inline constexpr float LowerLineOut = 0.29f;
 ```
 
 He is still known by that ring. It takes a third off the line, 17,862 pixels against 27,178, and the strips sent in ten pictures went from 224 to 213. That was counted before his character changed. The tests of the style and of the pack pass with it. A width between the two is possible as well: 0.40 above and 0.30 below at the middle. The narrower the line, the more the skin has to fill, so measure it before you say that it is in time.
+
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Gaara | 我爱罗 | 我愛羅 |
+| `gaara` | Gaara | 我爱罗 | 我愛羅 |
 
 ## Made by
 

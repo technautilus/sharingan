@@ -97,11 +97,10 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 | Lit rows | 466 | 297 | **57 % more** |
 | Lit pixels | 170,579 | 89,831 | **90 % more** |
 | Pixels dimmed by the lids | 15,206 | 9,837 | **55 % more** |
-| Pixels of the halo | 15,360 | 14,032 | **9 % more** |
-| Pixels of the line along the lids | 8,795 | none | new |
+| Pixels of the line along the lids | 8,788 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
-| Tables in the fast memory | 136,070 bytes | 131,328 bytes | **4,742 bytes more** |
+| Tables in the fast memory | 136,074 bytes | 131,328 bytes | **4,746 bytes more** |
 
 The skin lights the whole screen, all the time. The heaviest pictures are those of Sakura, whose eye is the taller one: look at her blow first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
@@ -109,8 +108,9 @@ The skin lights the whole screen, all the time. The heaviest pictures are those 
 
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
-| The pack | Orochimaru | 大蛇丸 | 大蛇丸 |
+| The pack | Orochimaru and Sakura | 大蛇丸与小樱 | 大蛇丸とサクラ |
 | `orochimaru` | Orochimaru | 大蛇丸 | 大蛇丸 |
+| `sakura` | Sakura | 春野樱 | 春野サクラ |
 
 ## Made by
 

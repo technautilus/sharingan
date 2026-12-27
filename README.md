@@ -44,12 +44,17 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
     <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="The eyes of the pack uchiha"></td>
-    <td>One tomoe, Two tomoe, Three tomoe, Itachi, Sasuke, Sasuke (Eternal), Sarada, Fugaku, Shisui, Obito and Kakashi, Shin, Naori, Naka, Rai, Baru, Nanashi, Indra, Izuna, Madara, Madara (Eternal), Nagato and Madara, Sasuke (Rinnegan), Momoshiki, Momoshiki (gold), Urashiki, Urashiki (blue), Kaguya</td>
+    <td>One tomoe (Sasuke), Two tomoe (Sasuke), Three tomoe (Sasuke), Itachi, Sasuke, Sasuke (Eternal), Sarada, Fugaku, Shisui, Obito and Kakashi, Shin, Naori, Naka, Rai, Baru, Nanashi, Indra, Izuna, Madara, Madara (Eternal), Nagato and Madara, Sasuke (Rinnegan), Momoshiki, Momoshiki (gold), Urashiki, Urashiki (blue), Kaguya</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="The eyes of the pack byakugan"></td>
     <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
+  </tr>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="The eyes of the pack gaara"></td>
+    <td>Gaara</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
@@ -58,8 +63,8 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="The eyes of the pack orochimaru"></td>
-    <td>Orochimaru</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="The eyes of the pack orochimaru"></td>
+    <td>Orochimaru, Sakura</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>

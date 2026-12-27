@@ -44,12 +44,17 @@
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
     <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="パック uchiha の目"></td>
-    <td>一つ巴、二つ巴、三つ巴、うちはイタチ、うちはサスケ、うちはサスケ（永遠の万華鏡）、うちはサラダ、うちはフガク、うちはシスイ、オビトとカカシ、うちはシン、うちはナオリ、うちはナカ、うちはライ、うちはバル、ナナシ、大筒木インドラ、うちはイズナ、うちはマダラ、うちはマダラ（永遠の万華鏡）、長門とマダラ、うちはサスケ（輪廻眼）、大筒木モモシキ、大筒木モモシキ（金色）、大筒木ウラシキ、大筒木ウラシキ（青色）、大筒木カグヤ</td>
+    <td>一つ巴（サスケ）、二つ巴（サスケ）、三つ巴（サスケ）、うちはイタチ、うちはサスケ、うちはサスケ（永遠の万華鏡）、うちはサラダ、うちはフガク、うちはシスイ、オビトとカカシ、うちはシン、うちはナオリ、うちはナカ、うちはライ、うちはバル、ナナシ、大筒木インドラ、うちはイズナ、うちはマダラ、うちはマダラ（永遠の万華鏡）、長門とマダラ、うちはサスケ（輪廻眼）、大筒木モモシキ、大筒木モモシキ（金色）、大筒木ウラシキ、大筒木ウラシキ（青色）、大筒木カグヤ</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="パック byakugan の目"></td>
     <td>白眼、白眼（発動）、転生眼、浄眼</td>
+  </tr>
+  <tr>
+    <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="パック gaara の目"></td>
+    <td>我愛羅</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
@@ -58,8 +63,8 @@
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="パック orochimaru の目"></td>
-    <td>大蛇丸</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="パック orochimaru の目"></td>
+    <td>大蛇丸、春野サクラ</td>
   </tr>
   <tr>
     <td><b>BLEACH</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
