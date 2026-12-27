@@ -207,11 +207,14 @@ constexpr bool sound(const Track& track)
         if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
         if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
     }
-    // It comes to rest by itself: its last key sends it there, or lets it go back.
-    const Key& last  = track.keys[track.keys.count - 1];
-    const bool rests = last.to.like < 0 && last.to.less == Character::None &&
-                       (last.to.times == 0.0f || (last.to.of.from == 0.0f && last.to.of.to == 0.0f));
-    if (!rests && last.held <= 0.0f) return false;
+    // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
+    // under way, any key may be the last.
+    for (int at = track.cut == Cut::Finish ? 0 : track.keys.count - 1; at < track.keys.count; ++at) {
+        const Amount& to = track.keys[at].to;
+        const bool rests =
+            to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
+        if (!rests && track.keys[at].held <= 0.0f) return false;
+    }
     // And then it is over: a value on a spring never is zero.
     if (track.gone <= 0.0f || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
     const After& after = track.after;

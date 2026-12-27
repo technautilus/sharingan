@@ -306,6 +306,8 @@ static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {}; 
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {}; })));
 // It never comes to rest: its last key sends it somewhere, and does not let it go back.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {track.keys[0]}; })));
+// Cut short after its first key it would stay where that sends it: no other key comes that lets it go.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut = play::Cut::Finish; })));
 // At rest it is never over.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.gone = 0.0f; })));
 // Cut short, it has no pace to go to rest at.
