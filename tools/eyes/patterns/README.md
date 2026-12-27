@@ -68,7 +68,7 @@ The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/R
 
 ![The Byakugan at rest and activated, the Tenseigan and the Jōgan side by side, each using its power](../../../main/apps/app_eyes/packs/byakugan/casts.gif)
 
-Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because eight of them hang on one thread that nobody can see.
+Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
 
 - **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
 - **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
