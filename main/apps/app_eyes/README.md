@@ -1,6 +1,6 @@
-# Sharingan
+# The eye of Irisling
 
-The app that turns the round screen into an eye. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
+The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
 
 Nothing of the eye is a stored picture or a film. For every refresh of the panel, 59 times a second, the app works out a **pose**: where the eye looks, how its lids stand, what its power shows. Then it draws the eye in that pose. A picture has to be ready within one refresh, 16.8 ms, on both cores of an ESP32-S3.
 
@@ -296,6 +296,8 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
+Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
    ```python
@@ -324,14 +326,14 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
-   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes, as in `juzu.py`. The pupil is round, and another one is a shape, as in `tokage.py`, with `pupil` left out.
+   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
 
    If the pattern must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
 
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
-2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:
+2. The tool needs Python 3.12 or newer, with numpy and shapely. This makes an environment for it in `build/`, once:
 
    ```bash
    python3 -m venv build/eyes_tool
@@ -409,6 +411,8 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
 ### Make a style
+
+The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
 1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
@@ -527,6 +531,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 `python3 tools/eyes_preview/sheet.py out.png <films>` puts pictures of one or more films on one sheet, and needs nothing but Python. All of them take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
 
+[`tools/eyes_web`](../../../tools/eyes_web/README.md) is the living eye in a browser, from the same code: tap it, drag it, press the arrow keys, shake it.
+
 The tools and tests without a name behind theirs are the watch as it comes. For every part that waits, and every pack, there are more of them, with its name:
 
 | | Preview | Tests | Cost sheet |
@@ -549,8 +555,8 @@ A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/eye_cost_test                  # the watch as it comes: the pack uchiha
-build/eyes_preview/eye_cost_pack_konpeito         # a pack
-build/eyes_preview/eye_cost_style_gentle          # a style that waits in the folder, with the character of the watch
+build/eyes_preview/eye_cost_pack_kimetsu          # a pack
+build/eyes_preview/eye_cost_style_cold            # a style that waits in the folder, with the character of the watch
 build/eyes_preview/eye_cost_character_veteran     # a character that waits, with the style of the watch
 build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait too, and a sheet for each scene
 build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes
@@ -560,7 +566,7 @@ A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name
 
 **How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
 
-> style gentle, at rest (momoshiki, its power): 50,958 lit pixels, 33 % more than a picture of the default that is alike (38,331).
+> style cold, at rest, with blood (sasuke_eternal, effect blood): 11,379 pixels of blood, 10 % more than a picture of the default that is alike (10,301).
 
 - *Than the heaviest measured picture of the default* is the serious one: no watch has ever drawn so much in time.
 - *Than a picture of the default that is alike* means that the default has heavier pictures, but not in this state. The states are at rest, alive (the lids or the look are somewhere else) and in a change, each with what is laid over the eye: a glow, outlines drawn twice, a negative, blood. An eye rests for most of its time, so more at rest is more current, and less room for what comes on top.

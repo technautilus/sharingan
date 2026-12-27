@@ -1,0 +1,281 @@
+// The page: it passes the finger, the keys and the time to the engine, and puts the pictures that the engine draws onto
+// the canvas. Nothing of the eye is drawn here. What the calls mean is said in ../eye_api.h.
+"use strict";
+
+const get = (id) => document.getElementById(id);
+const canvas = get("eye"), context = canvas.getContext("2d", { alpha: false });
+
+// The panel of the watch shows 59 pictures a second. A faster screen skips one here and there.
+const LeastMs = 13;
+const SmallMs = 6;         // So much of the time of a picture is for the small pictures.
+const LongestStep = 0.05;  // Seconds: after a pause the eye goes on where it was.
+const ShakeMs = 1200;      // A click alone shakes the watch this long, and
+const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns.
+
+let engine = null;   // The module of the pack that is shown.
+let pack = "";
+let image = null;
+const modules = {};  // Those that are loaded, by their names.
+
+const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
+
+function script(name) {
+  return modules[name] ??= new Promise((done, failed) => {
+    const tag = document.createElement("script");
+    tag.src = `${name}.js`;
+    tag.onload = () => done(window[name]);
+    tag.onerror = () => failed(new Error(`${tag.src} is not there`));
+    document.head.append(tag);
+  });
+}
+const engines = {};
+const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => make());
+
+function button(parent, title, use) {
+  const made = document.createElement("button");
+  made.type = "button";
+  if (title) made.title = title;
+  made.addEventListener("click", use);
+  parent.append(made);
+  return made;
+}
+
+// ------------------------------------------------ The packs and the eyes ------------------------------------------
+
+// The eyes in the order of the keys: first those of the pack, each { place, file }, then those that were made here, each
+// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown.
+let items = [];
+let shown = null;         // The one on the screen.
+const placed = new Map();  // Which eye that was made is at a place.
+
+const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
+let made = [];
+
+function keep() {
+  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+}
+function remember() {
+  try {
+    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
+  } catch { /* What another version has kept is no eye here. */ }
+}
+
+const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);
+const isOwn = (item, eye) => item.own === eye;
+
+function place(item) {
+  if (!item.own) return item.place;
+  Own.give(engine, item.own);
+  const at = engine._own_place();
+  placed.set(at, item.own);
+  return at;
+}
+
+async function open(name, wanted) {
+  pack = name;
+  for (const tab of get("packs").children) tab.setAttribute("aria-pressed", tab.dataset.pack === name);
+  const loaded = await load(name);
+  if (pack !== name) return;  // Another one was chosen in the meantime.
+  if (!engine) engine = loaded, remember();
+  engine = loaded;
+  placed.clear();
+  events.length = 0;
+  const size = engine._eye_size();
+  if (canvas.width !== size) canvas.width = canvas.height = size;
+  image = context.createImageData(size, size);
+
+  // An eye that was made here stays on the screen: it looks out of the lids of the other pack now.
+  const own = shown?.own;
+  shown = null;
+  list();
+  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
+  show(item);
+}
+
+// The row of the eyes.
+function list() {
+  const count = engine._eye_count();
+  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)) }));
+  for (const own of made) items.push({ own });
+  const row = get("eyes");
+  row.replaceChildren();
+  const alone = items.length < 2;
+  row.hidden = get("before").hidden = get("after").hidden = get("keys").hidden = alone;
+  forgetSmall(row);
+  for (const item of items) {
+    const it = button(row, nameOf(item), () => go(item));
+    const picture = document.createElement("canvas");
+    picture.width = picture.height = 104;
+    it.append(picture);
+    item.button = it;
+    if (!alone) picturize(row, picture, () => drawItem(item));
+  }
+  const still = shown && items.find((item) => item.own ? isOwn(item, shown.own) : item.file === shown.file);
+  if (still) show(still);
+}
+function drawItem(item) {
+  if (!item.own) return engine._eye_still(item.place);
+  Own.give(engine, item.own);
+  return engine._own_still();
+}
+
+// To another eye, as the right key turns (1) or the left one (-1): without a side, the shorter way.
+function go(item, side = 0) {
+  if (!item || item === shown) return;
+  const way = items.indexOf(item) - items.indexOf(shown), half = items.length / 2;
+  engine._eye_go(place(item), side || (way > 0 === Math.abs(way) <= half ? 1 : -1));
+  show(item);
+}
+function step(eyes) {
+  if (items.length > 1) go(items[(items.indexOf(shown) + eyes + items.length) % items.length], eyes);
+  else engine._eye_go(place(shown), eyes);  // A watch with one eye shows its change all the same.
+}
+
+function show(item) {
+  shown = item;
+  get("name").textContent = nameOf(item);
+  history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
+  for (const one of items) one.button.setAttribute("aria-pressed", one === item);
+  item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  Editor.follow(item.own ?? null);
+}
+
+// The small pictures are drawn by the engine too, some between two pictures of the living eye. `draw` returns where one is.
+let small = [];
+function picturize(owner, picture, draw) {
+  forgetPicture(picture);
+  small.push({ owner, picture, draw });
+}
+function forgetPicture(picture) {
+  small = small.filter((one) => one.picture !== picture);
+}
+function forgetSmall(owner) {
+  small = small.filter((one) => one.owner !== owner);
+}
+function drawSmall() {
+  const { picture, draw } = small.shift();
+  const size = engine._eye_size(), at = draw();
+  const still = new ImageData(new Uint8ClampedArray(engine.HEAPU8.buffer, at, size * size * 4).slice(), size, size);
+  const whole = drawSmall.canvas ??= document.createElement("canvas");
+  whole.width = whole.height = size;
+  whole.getContext("2d").putImageData(still, 0, 0);
+  const wide = size * engine._eye_iris() * 1.04, from = (size - wide) / 2;
+  const to = picture.getContext("2d");
+  to.imageSmoothingQuality = "high";
+  to.drawImage(whole, from, from, wide, wide, 0, 0, picture.width, picture.height);
+}
+
+// ------------------------------------------------- The finger and the keys ----------------------------------------
+
+const events = [];  // What the finger did since the last picture.
+let finger = null;  // The one that is on the glass, by its number, and where it is.
+
+function report(event, down) {
+  const box = canvas.getBoundingClientRect(), scale = canvas.width / box.width;
+  const x = Math.round((event.clientX - box.left) * scale), y = Math.round((event.clientY - box.top) * scale);
+  finger = down ? { id: event.pointerId, x, y } : null;
+  events.push([down ? 1 : 0, x, y, Math.round(event.timeStamp)]);
+}
+canvas.addEventListener("pointerdown", (event) => {
+  if (finger || event.button) return;
+  canvas.setPointerCapture(event.pointerId);
+  report(event, true);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (finger?.id === event.pointerId) report(event, true);
+});
+for (const end of ["pointerup", "pointercancel"])
+  canvas.addEventListener(end, (event) => {
+    if (finger?.id === event.pointerId) report(event, false);
+  });
+
+// The panel reports a finger that lies still, too: so there is a report for every picture.
+function touch(now) {
+  if (events.length) for (const event of events.splice(0)) engine._eye_touch(...event);
+  else engine._eye_touch(finger ? 1 : 0, finger?.x ?? 0, finger?.y ?? 0, Math.round(now));
+}
+
+const shake = { from: 0, held: false, on: false };
+function hold(held) {
+  if (held && !shake.held) shake.from = performance.now();
+  shake.held = held;
+}
+get("shake").addEventListener("pointerdown", () => hold(true));
+for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListener(end, () => hold(false));
+get("shake").addEventListener("click", (event) => {
+  if (event.detail === 0) hold(true), hold(false);  // By the keyboard.
+});
+function shaking(now) {
+  const time = now - shake.from;
+  const on = shake.held || (shake.from > 0 && (time < ShakeMs || (time < ShakeMostMs && !engine._eye_fights())));
+  if (on === shake.on) return;
+  shake.on = on;
+  get("watch").classList.toggle("shaken", on);
+  engine._eye_shake(on ? 1 : 0);
+}
+
+get("before").addEventListener("click", () => step(-1));
+get("after").addEventListener("click", () => step(1));
+window.addEventListener("keydown", (event) => {
+  if (event.target.closest?.("input, select, textarea, dialog") || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === "ArrowLeft") step(-1);
+  else if (event.key === "ArrowRight") step(1);
+  else if (event.key === " " && event.target === canvas && !event.repeat) tap();
+  else return;
+  event.preventDefault();
+});
+function tap() {
+  const now = Math.round(performance.now()), middle = canvas.width / 2;
+  events.push([1, middle, middle, now], [0, middle, middle, now + 1]);
+}
+
+// ----------------------------------------------------- The pictures -----------------------------------------------
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!engine || !shown || now - last < LeastMs) return;
+  const seconds = Math.min((now - last) / 1000, LongestStep);
+  last = now;
+  touch(now);
+  shaking(now);
+  Editor.frame();
+  engine._eye_draw(seconds);
+  const at = engine._eye_rgba();
+  image.data.set(engine.HEAPU8.subarray(at, at + image.data.length));
+  context.putImageData(image, 0, 0);
+  if (!finger) for (const from = performance.now(); small.length;) {
+    drawSmall();
+    if (performance.now() - from > SmallMs) break;
+  }
+  rate?.(now);
+}
+
+// With ?rate in the address the page says how evenly the pictures come: those of the last ten seconds.
+const rate = new URLSearchParams(location.search).has("rate") ? (() => {
+  const Seconds = 10, Late = 25;  // More than one refresh of 60 in a second, in milliseconds.
+  const text = document.body.appendChild(document.createElement("output"));
+  text.id = "rate";
+  let pictures = [], told = 0;
+  document.addEventListener("visibilitychange", () => { pictures = []; });  // A page that is not seen gets no pictures.
+  return (now) => {
+    pictures.push({ now, work: performance.now() - now });
+    while (now - pictures[0].now > Seconds * 1000) pictures.shift();
+    if (now - told < 500 || pictures.length < 2) return;
+    told = now;
+    const time = now - pictures[0].now, gaps = pictures.slice(1).map((one, i) => one.now - pictures[i].now);
+    text.textContent = `${(gaps.length / time * 1000).toFixed(1)} pictures a second\n` +
+        `longest gap ${Math.max(...gaps).toFixed(0)} ms, ${gaps.filter((gap) => gap > Late).length} over ${Late} ms\n` +
+        `ready after ${Math.max(...pictures.map((one) => one.work)).toFixed(1)} ms at most\n` +
+        `in the last ${Math.round(time / 1000)} seconds`;
+  };
+})() : null;
+
+function start() {
+  for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
+  [...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; });
+  const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
+  open(PACKS.includes(asked) ? asked : PACKS[0], eye);
+  requestAnimationFrame(frame);
+}

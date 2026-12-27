@@ -14,7 +14,6 @@ enum class WifiMode {
     Connecting,
     Connected,
     ConfigAp,
-    BadgeAp,
     Error,
 };
 
@@ -23,7 +22,6 @@ struct WifiStatus {
     WifiMode mode   = WifiMode::Off;
     bool connected  = false;
     bool configMode = false;
-    bool badgeMode  = false;
     std::string ssid;
     std::string ipAddress;
     std::string apSsid;

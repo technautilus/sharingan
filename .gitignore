@@ -1,7 +1,6 @@
 # Build
 build/
 cmake-build-*/
-.pio/
 
 # Fetched by fetch_repos.py and by the component manager of ESP-IDF
 /components/
@@ -10,7 +9,6 @@ managed_components/
 # Made from sdkconfig.defaults
 sdkconfig
 sdkconfig.old
-sdkconfig.m5stack-stopwatch
 
 # Copies of the flash of a watch: they hold its Wi-Fi passwords
 backup/

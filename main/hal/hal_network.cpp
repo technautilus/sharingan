@@ -59,9 +59,9 @@ public:
         {
             std::lock_guard<std::recursive_mutex> lock(_mutex);
             const uint32_t now    = millis();
-            should_fallback_to_ap = _wifi_enabled && !_badge_active && _status.mode == Hal::WifiMode::Connecting &&
-                                    !_status.connected && deadline_expired(now, _station_deadline_ms);
-            should_restart_sta    = _restart_station_requested && _wifi_enabled && !_badge_active;
+            should_fallback_to_ap = _wifi_enabled && _status.mode == Hal::WifiMode::Connecting && !_status.connected &&
+                                    deadline_expired(now, _station_deadline_ms);
+            should_restart_sta    = _restart_station_requested && _wifi_enabled;
             if (should_restart_sta) {
                 _restart_station_requested = false;
             }
@@ -113,7 +113,7 @@ public:
     Hal::WifiStatus status()
     {
         std::lock_guard<std::recursive_mutex> lock(_mutex);
-        if (_initialized && !_badge_active) {
+        if (_initialized) {
             auto& wifi = WifiManager::GetInstance();
             if (_status.mode == Hal::WifiMode::Connected || _status.mode == Hal::WifiMode::Connecting) {
                 _status.connected = wifi.IsConnected();
@@ -130,47 +130,6 @@ public:
             }
         }
         return _status;
-    }
-
-    void enter_badge_ap()
-    {
-        {
-            std::lock_guard<std::recursive_mutex> lock(_mutex);
-            _badge_active              = true;
-            _restart_station_requested = false;
-        }
-
-        ensure_initialized();
-        stop_wifi_owner();
-
-        std::lock_guard<std::recursive_mutex> lock(_mutex);
-        _station_deadline_ms = 0;
-        _status.mode         = Hal::WifiMode::BadgeAp;
-        _status.badgeMode    = true;
-        _status.connected    = false;
-        _status.configMode   = false;
-        _status.ssid.clear();
-        _status.ipAddress.clear();
-        _status.apSsid.clear();
-        _status.apUrl   = "http://192.168.4.1";
-        _status.message = "Badge edit AP";
-    }
-
-    void exit_badge_ap()
-    {
-        bool should_resume_wifi = false;
-        {
-            std::lock_guard<std::recursive_mutex> lock(_mutex);
-            _badge_active      = false;
-            _status.badgeMode  = false;
-            should_resume_wifi = _wifi_enabled;
-        }
-
-        if (should_resume_wifi) {
-            start_station_or_config_ap("Resuming Wi-Fi");
-        } else {
-            set_off_status("Wi-Fi off");
-        }
     }
 
 private:
@@ -228,7 +187,7 @@ private:
 
         {
             std::lock_guard<std::recursive_mutex> lock(_mutex);
-            if (_badge_active || !_wifi_enabled) {
+            if (!_wifi_enabled) {
                 return;
             }
         }
@@ -245,7 +204,6 @@ private:
         _status.mode         = Hal::WifiMode::Connecting;
         _status.connected    = false;
         _status.configMode   = false;
-        _status.badgeMode    = false;
         _status.ssid.clear();
         _status.ipAddress.clear();
         _status.apSsid.clear();
@@ -261,7 +219,7 @@ private:
 
         {
             std::lock_guard<std::recursive_mutex> lock(_mutex);
-            if (_badge_active || !_wifi_enabled) {
+            if (!_wifi_enabled) {
                 return;
             }
         }
@@ -276,7 +234,6 @@ private:
         _status.mode         = Hal::WifiMode::ConfigAp;
         _status.connected    = false;
         _status.configMode   = true;
-        _status.badgeMode    = false;
         _status.ssid.clear();
         _status.ipAddress.clear();
         _status.apSsid  = wifi.GetApSsid();
@@ -303,7 +260,6 @@ private:
         _status.mode         = Hal::WifiMode::Off;
         _status.connected    = false;
         _status.configMode   = false;
-        _status.badgeMode    = false;
         _status.ssid.clear();
         _status.ipAddress.clear();
         _status.apSsid.clear();
@@ -314,10 +270,6 @@ private:
     void handle_event(WifiEvent event, const std::string& data)
     {
         std::lock_guard<std::recursive_mutex> lock(_mutex);
-        if (_badge_active) {
-            return;
-        }
-
         switch (event) {
             case WifiEvent::Scanning:
                 if (_wifi_enabled && _status.mode == Hal::WifiMode::Connecting) {
@@ -383,7 +335,6 @@ private:
     std::recursive_mutex _mutex;
     bool _initialized               = false;
     bool _wifi_enabled              = false;
-    bool _badge_active              = false;
     bool _restart_station_requested = false;
     uint32_t _station_deadline_ms   = 0;
     Hal::WifiStatus _status;
@@ -421,14 +372,4 @@ bool Hal::isWifiEnabled(bool loadFromSettings)
 Hal::WifiStatus Hal::getWifiStatus()
 {
     return get_network_controller().status();
-}
-
-void Hal::wifi_enter_badge_ap()
-{
-    get_network_controller().enter_badge_ap();
-}
-
-void Hal::wifi_exit_badge_ap()
-{
-    get_network_controller().exit_badge_ap();
 }

@@ -25,16 +25,6 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 0.5.3
-  espressif/esp-dsp:
-    component_hash: 12e44db246517a627bc0fe2b255b8335410c0215c98bfba2df5a8e3edea839ef
-    dependencies:
-    - name: idf
-      require: private
-      version: '>=4.2'
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
-    version: 1.8.0
   espressif/esp_codec_dev:
     component_hash: 0d9e9bc288156eb55f79338d312e1ebf8c9dfbd5e7d13ef0f20ccb031b4e15cf
     dependencies:
@@ -59,22 +49,6 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.5.0
-  espressif/tinyusb:
-    component_hash: 95e10bf67a64897daadb95681c032cfbbdc77240931fc23f47709a254a3db290
-    dependencies:
-    - name: idf
-      require: private
-      version: '>=5.0'
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
-    targets:
-    - esp32s2
-    - esp32s3
-    - esp32p4
-    - esp32h4
-    - esp32s31
-    version: 0.21.0~6
   idf:
     source:
       type: idf
@@ -82,11 +56,9 @@ dependencies:
 direct_dependencies:
 - 78/esp-wifi-connect
 - espressif/cmake_utilities
-- espressif/esp-dsp
 - espressif/esp_codec_dev
 - espressif/i2c_bus
-- espressif/tinyusb
 - idf
-manifest_hash: 0f23c16503795c6bb42004a0ea28b0007c223ac9149ac125afc313e16a25da08
+manifest_hash: 346884843d26a1a7d6384378e9f45c7714e363fea43195d91392eec6df3c0ed4
 target: esp32s3
 version: 2.0.0

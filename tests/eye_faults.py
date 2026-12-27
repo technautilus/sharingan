@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts one deliberate fault at a time into a copy of the app Sharingan and looks whether a test finds it.
+"""Puts one deliberate fault at a time into a copy of the app with the eye and looks whether a test finds it.
 
     python3 tests/eye_faults.py [name ...]
 
@@ -45,7 +45,7 @@ STYLES, LIDS_H = "styles/styles.h", "view/lids.h"
 # bright ball, beside a build whose only style is theirs.
 STYLES_TEST = "eye_styles_test"
 THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
-BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
+BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_cold_bright_ball"]
 THIRD_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),

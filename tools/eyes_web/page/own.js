@@ -1,0 +1,217 @@
+// An eye that somebody makes, as an object: what the page edits, saves and gives to the engine.
+//
+//   { name, level, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
+//     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns, pace }
+//
+// Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
+// a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
+// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. The last three are
+// `upright`, `turns` and `upright_pace` of a drawing. The page has no control for the pace: it goes with a copied eye.
+//
+// The file of an eye is this object with two more lines, and is a trial: another version may not read it.
+"use strict";
+
+function makeOwn() {
+  const Format = "irisling-eye-trial", Version = 0;
+  const Units = 150;  // Of a drawing, from the middle to the rim.
+  const MostUpright = 12;  // As the drawing tool allows.
+  const Letters = 31;  // Of the name of a file: as FILE_LETTERS in tools/eyes/bake_eyes.py.
+  const Words = new Set(("alignas alignof and and_eq asm auto bitand bitor bool break case catch char class compl concept " +
+    "const consteval constexpr constinit continue decltype default delete do double else enum explicit export extern " +
+    "false float for friend goto if inline int long mutable namespace new noexcept not not_eq nullptr operator or or_eq " +
+    "private protected public register requires return short signed sizeof static struct switch template this throw true " +
+    "try typedef typeid typename union unsigned using virtual void volatile while xor xor_eq eyes std drawing patterns " +
+    // And of Python.
+    "as assert async await def del elif except finally from global import in is lambda none nonlocal pass raise with yield")
+    .split(" "));
+
+  const all = (count, one) => Array.from({ length: count }, (_, i) => one(i));
+  const round = (value, digits) => Number(value.toFixed(digits));
+
+  // The shelf: the name of each drawing, and its place there.
+  const shelves = new WeakMap();
+  function shelf(engine) {
+    if (!shelves.has(engine))
+      shelves.set(engine, all(engine._shelf_size(), (i) => engine.UTF8ToString(engine._shelf_name(i))));
+    return shelves.get(engine);
+  }
+  const levels = (engine) => all(engine._own_levels(), (i) => engine.UTF8ToString(engine._own_level(i)));
+
+  // The eye of a drawing, to begin with.
+  function from(engine, drawing, name) {
+    return { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))) };
+  }
+
+  // Gives an eye to the engine: own_place() or own_still() ends it. What went further out than the engine allows is
+  // set back in the eye, too.
+  function give(engine, eye) {
+    engine._own_begin(levels(engine).indexOf(eye.level), eye.pupil, ...eye.core);
+    for (const [at, colour] of eye.colours)
+      engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
+    for (const shape of eye.shapes) {
+      const out = engine._own_shape(shelf(engine).indexOf(shape.from), shape.piece, shape.times, shape.out, shape.turn);
+      if (Math.abs(out - shape.out) > 1e-4) shape.out = round(out, 3);
+    }
+    for (const ring of eye.rings) engine._own_ring(...ring);
+    engine._own_stand(eye.upright, eye.turns ? 1 : 0, eye.pace);
+  }
+
+  // How many outlines an eye has, but for one of its shapes.
+  const outlines = (engine, shape) => engine._shelf_outlines(shelf(engine).indexOf(shape.from), shape.piece);
+  function room(engine, eye, except) {
+    const used = eye.shapes.reduce((sum, shape) => sum + (shape === except ? 0 : shape.times * outlines(engine, shape)), 0);
+    return engine._own_most() - used;
+  }
+
+  // ------------------------------------------------- Its file -----------------------------------------------------
+
+  const save = ({ name, level, colours, shapes, rings, pupil, core, upright, turns, pace }) =>
+    JSON.stringify({ format: Format, version: Version, name, level, colours, shapes, rings, pupil, core, upright, turns, pace }, null, 1)
+      .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
+
+  // Reads such a file, and says in plain words what is wrong with it. It may come from anybody: only what is checked here
+  // goes on.
+  function read(engine, text) {
+    const need = (kept, what) => { if (!kept) throw new Error(what); };
+    let file;
+    try { file = JSON.parse(text); } catch { throw new Error("This is not a saved eye."); }
+    need(file && typeof file === "object" && file.format === Format, "This is not a saved eye.");
+    need(file.version === Version, "This eye was saved by another version of the page.");
+    const number = (value, least, most, what) => {
+      need(typeof value === "number" && value >= least && value <= most, `${what} must be a number from ${least} to ${most}.`);
+      return value;
+    };
+    const list = (value, least, most, what) => {
+      need(Array.isArray(value) && value.length >= least && value.length <= most, `The file has no sound list of ${what}.`);
+      return value;
+    };
+    need(levels(engine).includes(file.level), "The level of this eye is not known here.");
+    const eye = {
+      name: typeof file.name === "string" ? file.name.slice(0, 60) : "",
+      level: file.level,
+      colours: list(file.colours, 2, 64, "colours").map((stop) => {
+        list(stop, 2, 2, "colours");
+        need(/^#[0-9a-f]{6}$/i.test(stop[1]), "A colour must be written as #rrggbb.");
+        return [number(stop[0], 0, 1, "The place of a colour"), stop[1].toLowerCase()];
+      }),
+      shapes: list(file.shapes, 0, 36, "shapes").map((shape) => {
+        const drawing = shelf(engine).indexOf(shape?.from);
+        need(drawing >= 0, `This page has no drawing "${String(shape?.from).slice(0, 40)}".`);
+        need(Number.isInteger(shape.piece) && shape.piece >= 0 && shape.piece < engine._shelf_pieces(drawing),
+             `The drawing "${shape.from}" has no such piece.`);
+        need(Number.isInteger(shape.times), "A shape goes around a whole number of times.");
+        return { from: shape.from, piece: shape.piece, times: number(shape.times, 1, engine._own_most(), "How often a shape goes around"),
+                 out: number(shape.out, -2, 2, "How far out a shape is"), turn: number(shape.turn, -360, 360, "The angle of a shape") };
+      }),
+      rings: list(file.rings, 0, 36, "rings").map((ring) => {
+        list(ring, 3, 3, "rings");
+        return [number(ring[0], 0, 1.1, "The radius of a ring"), number(ring[1], 0, 1, "The width of a ring"),
+                number(ring[2], 0, 1, "The strength of a ring")];
+      }),
+      pupil: number(file.pupil, 0, 1, "The pupil"),
+      core: list(file.core, 2, 2, "distances of the core").map((value) => number(value, 0, 1, "The core")),
+      // A file from before these three has none of them.
+      upright: number(file.upright ?? 0, 0, MostUpright, "In how many positions it stands upright"),
+      turns: file.turns ?? true,
+      pace: number(file.pace ?? 6, 1, 20, "How fast it swings back"),
+    };
+    need(Number.isInteger(eye.upright), "An eye stands upright in a whole number of positions.");
+    need(typeof eye.turns === "boolean", "Whether its power may turn it must be true or false.");
+    const places = eye.colours.map(([at]) => at);
+    need(places[0] === 0 && places.at(-1) === 1 && places.every((at, i) => !i || at > places[i - 1]),
+         "The colours must go from 0 to 1, each further out than the last.");
+    need(eye.core[0] <= eye.core[1], "The core must go from the smaller distance to the larger one.");
+    need(room(engine, eye) >= 0, "This eye has more shapes than the watch can show.");
+    return eye;
+  }
+
+  // ------------------------------------------ As files of the repository -----------------------------------------
+
+  // The name of its file: small letters and digits, in words joined by one _. A name in other letters gives none.
+  function fileName(name) {
+    const file = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_").replace(/^[_0-9]+|_+$/g, "").slice(0, Letters).replace(/_+$/, "");
+    return file || "my_eye";
+  }
+  const goodFile = (engine, file) => /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(file) && file.length <= Letters &&
+    !Words.has(file) && !shelf(engine).includes(file);
+
+  // One line of text without what would end it in Python or in C++.
+  const line = (text) => text.replace(/["\\\u0000-\u001f\u007f\u0085\u2028\u2029]/g, "").trim();
+
+  // tools/eyes/patterns/<file>.py
+  function pattern(engine, eye, file) {
+    const used = [...new Set(eye.shapes.map((shape) => shape.from))].sort();
+    const rgb = (colour) => `(${[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)).join(", ")})`;
+    const units = (value) => String(round(value * Units, 2));
+    const names = eye.shapes.map((_, i) => `SHAPE_${i + 1}`);
+    const three = eye.colours.length === 3 && eye.colours[1][0] === 0.55;
+    const colours = eye.colours.map(([at, colour]) => three ? rgb(colour) : `(${round(at, 4)}, ${rgb(colour)})`).join(", ");
+    const shapes = eye.shapes.map((shape, i) => {
+      const angle = engine._shelf_angle(shelf(engine).indexOf(shape.from), shape.piece);
+      const [x, y] = [Math.cos(angle), Math.sin(angle)].map((way) => round(way * shape.out * Units, 3) + 0);
+      let text = `piece(${shape.from}, ${shape.piece})`;
+      if (x || y) text = `affinity.translate(${text}, ${x}, ${y})`;
+      if (shape.turn) text = `turned(${text}, ${shape.turn})`;
+      return `${names[i]} = ${text}\n`;
+    });
+    const moved = shapes.some((text) => text.includes("affinity")), turns = shapes.some((text) => text.includes("turned"));
+    const title = line(eye.name) || file;
+    return `"""${title}, made in the editor of tools/eyes_web.` + (used.length ?
+`
+
+Its shapes are pieces of other eyes: ${used.map((name) => `${name}.py`).join(", ")}. Where one of those comes from
+somebody's drawing, its licence holds here too: see main/apps/app_eyes/CREDITS.md."""
+
+${moved ? "from shapely import affinity\n\n" : ""}from drawing import Eye${turns ? ", turned" : ""}
+from patterns import ${used.join(", ")}
+
+
+def piece(drawing, number):
+    """One black piece of another eye."""
+    parts = [part for shape, _ in drawing.EYE.shapes for part in getattr(shape, "geoms", [shape])]
+    return [part for part in parts if part.area > 1][number]
+
+
+${shapes.join("")}` : `"""\n\nfrom drawing import Eye\n`) + `
+EYE = Eye(
+    name="${title}",
+    about="Made in the editor",
+    level="${eye.level}",
+    shapes=[${eye.shapes.map((shape, i) => `(${names[i]}, ${shape.times})`).join(", ")}],
+    colours=[${colours}],
+${eye.rings.length ? `    rings=[${eye.rings.map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
+`    pupil=${units(eye.pupil)},
+${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""}` +
+`${eye.upright ? `    upright=${eye.upright},\n` : ""}${eye.pace !== 6 ? `    upright_pace=${eye.pace},\n` : ""}` +
+`${eye.turns ? "" : "    turns=False,\n"})
+`;
+  }
+
+  // The powers of the pack that the eye at a place can show. eye_pack_test wants two for every eye.
+  const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
+
+  // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with all else as in the pack in which it was made. `place`
+  // is where the engine has the eye.
+  function pack(engine, eye, file, place) {
+    const text = (at) => engine.UTF8ToString(at);
+    return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
+
+#define EYES_STYLE ${text(engine._pack_style())}
+
+#define EYES_CHARACTER ${text(engine._pack_character())}
+
+// The powers that this eye can show.
+#define EYES_EFFECTS ${powers(engine, place).join(", ")}
+
+// A watch with one eye needs one change, for a key that shows the same eye again.
+#define EYES_CHANGES ${text(engine._pack_change())}
+
+#define EYES_ORDER ${file}
+`;
+  }
+
+  return { shelf, levels, from, give, room, outlines, save, read, fileName, goodFile, pattern, powers, pack, round, MostUpright };
+}
+const Own = makeOwn();  // The worker of the cost sheet makes its own one.
+if (typeof module === "object") module.exports = Own;

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Runs on this computer what GitHub runs for every pull request (.github/workflows/check.yml).
 
-    python3 tools/check.py                    everything; the firmware only in a shell where ESP-IDF is active
+    python3 tools/check.py                    everything; what needs a tool that is not there is left out, and named
     python3 tools/check.py tests drawings     only these parts
 
-What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler. All of it takes about ten minutes
-on a computer with twelve cores, and half of that without the firmware.
+What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler, and the page with the living eye
+needs Emscripten. All of it takes about ten minutes on a computer with twelve cores, and half of that without the
+firmware.
+
+It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
 
 import os
@@ -17,12 +20,18 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
-THREADS = str(os.cpu_count() or 4)
 TESTS = OUT / "tests"
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
 PACKS = ROOT / "main/apps/app_eyes/packs"
 WATCH = "uchiha"  # The pack of the watch as it comes.
+
+JOBS = os.environ.get("CHECK_JOBS", "")
+if JOBS:
+    if not re.fullmatch(r"[1-9][0-9]*", JOBS):
+        sys.exit(f"CHECK_JOBS is a number of jobs, 1 or more, and not {JOBS!r}.")
+    # What `cmake --build` reads, and what idf.py reads: it starts Ninja itself. Ninja knows no such variable.
+    os.environ.update(CMAKE_BUILD_PARALLEL_LEVEL=JOBS, IDF_PY_BUILD_JOBS=JOBS)
 
 
 def run(*command, **more):
@@ -40,14 +49,13 @@ def build_tests():
 def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
     build_tests()
-    run("ctest", "--test-dir", TESTS, "-j", THREADS, "--output-on-failure")
+    run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
 
 
 def previews():
-    """What needs the component mooncake-ui: the preview that writes PNG files, and three tests of Talk."""
+    """What needs the component mooncake-ui: the preview that writes PNG files."""
     run(sys.executable, "fetch_repos.py", "mooncake-ui")
     build_tests()
-    run("ctest", "--test-dir", TESTS, "-L", "mooncake-ui", "--no-tests=error", "--output-on-failure")
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures")
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures/itachi", "itachi")
     film = OUT / "pictures/poses.rgb"
@@ -55,14 +63,68 @@ def previews():
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
-def drawings():
-    """The table of the eyes is what the drawings give, and the drawing tools work."""
+def readme():
+    """The commands of the READMEs that draw the eyes, in a copy of the repository without a component."""
+    blocks = {}
+    for page in ("README.md", "README.zh-CN.md"):
+        found = [block for block in re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
+                 if "eyes_preview" in block]
+        if len(found) != 1:
+            sys.exit(f"{page} has {len(found)} blocks of commands with eyes_preview, and not one.")
+        blocks[page] = [line.split(" #")[0].rstrip() for line in found[0].splitlines()]
+    if blocks["README.md"] != blocks["README.zh-CN.md"]:
+        sys.exit("The two READMEs do not draw the eyes with the same commands.")
+    copy = OUT / "readme"
+    shutil.rmtree(copy, ignore_errors=True)
+    files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
+                           stdout=subprocess.PIPE).stdout.decode().split("\0")
+    for file in filter(None, files):
+        if (ROOT / file).is_file():  # Not one that is deleted, but not yet in a commit.
+            (copy / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / file, copy / file)
+    for line in blocks["README.md"]:
+        print("+", line, flush=True)
+        subprocess.run(line, shell=True, cwd=copy, check=True)
+    if not list((copy / "build").glob("*/out/eye-*.png")):
+        sys.exit("The commands of the README draw no eye.")
+
+
+def site():
+    """The page that installs a ready firmware: every pack has what it needs for it, and no watch would be erased."""
+    run(sys.executable, "tools/make_site_test.py")
+
+
+def drawing_python():
+    """A Python with what the drawing tools need."""
     folder = OUT / "drawings"
     run(sys.executable, "-m", "venv", folder)
     python = folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run(python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", "tools/eyes/requirements.txt")
+    return python
+
+
+def drawings():
+    """The table of the eyes is what the drawings give, and the drawing tools work."""
+    python = drawing_python()
     run(python, "tools/eyes/bake_eyes.py", "--check")
     run(python, "tools/eyes/drawing_test.py")
+
+
+def emscripten_is_there():
+    return shutil.which("emcc") is not None
+
+
+def page():
+    """The page with the living eye: it shows the pictures that the tests look at, and writes the eyes that it shows."""
+    if not emscripten_is_there():
+        sys.exit("The page needs Emscripten (emcc): see tools/eyes_web/README.md.")
+    run("emcmake", "cmake", "-S", "tools/eyes_web", "-B", OUT / "web", "-G", "Ninja")
+    run("cmake", "--build", OUT / "web")
+    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja")
+    run("cmake", "--build", OUT / "web_here")
+    run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
+    run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
+    run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
 
 
 def idf_is_active():
@@ -111,8 +173,10 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, drawings, firmware, soak)}
-NEED_IDF = ("firmware", "soak")
+PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, page, firmware, soak)}
+NEEDS = {"page": (emscripten_is_there, "Emscripten"),
+         "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
+         "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}
 
 
 def main():
@@ -120,7 +184,7 @@ def main():
     if unknown := [name for name in names if name not in PARTS]:
         sys.exit(f"{__doc__}\nThere is no part {', '.join(unknown)}. The parts are:\n"
                  + "\n".join(f"    {name:10}{part.__doc__}" for name, part in PARTS.items()))
-    left_out = [] if names or idf_is_active() else NEED_IDF
+    left_out = [] if names else [name for name, (is_there, _) in NEEDS.items() if not is_there()]
     for name in names or [name for name in PARTS if name not in left_out]:
         print(f"\n== {name}: {PARTS[name].__doc__}", flush=True)
         try:
@@ -128,8 +192,8 @@ def main():
         except subprocess.CalledProcessError as error:
             sys.exit(f"{name} failed: {error}")
     print("\nAll of it passed.")
-    if left_out:
-        print(f"Not checked: {' and '.join(left_out)}. They need a shell where ESP-IDF v5.5.5 is active.")
+    for name in left_out:
+        print(f"Not checked: {name}. It needs {NEEDS[name][1]}.")
 
 
 if __name__ == "__main__":
