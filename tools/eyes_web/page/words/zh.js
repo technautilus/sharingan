@@ -258,7 +258,11 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
-    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
-      "目前每只眼睛的虹膜大小必须与包相同。",
+    "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
+      "“虹膜大小”是 {a}，而这个包的是 {b}。单只眼睛的虹膜可以比包的小，不能更大。",
+    "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
+      "“虹膜大小”是 {a}。在这个包里，单只眼睛最小可以是 {b}。",
+    "without WholeEye an eye cannot have an IrisSize of its own.":
+      "关掉“完整的眼睛”以后，虹膜不能有自己的大小。",
   },
 };

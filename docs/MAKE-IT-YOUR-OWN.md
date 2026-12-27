@@ -61,7 +61,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 **Not yet:**
 
-- The editor cannot change the size of the iris, and its skin goes to the rim in one tone. By hand both can be changed.
+- In the editor a skin goes to the rim in one tone. By hand it can fade before that.
 - A lid is one arc. A lid with a corner is not possible yet.
 - A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
