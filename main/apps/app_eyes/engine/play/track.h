@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../model/eye_design.h"
+#include "../model/words.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -192,15 +193,16 @@ struct Track {
 
 // Which eyes can show an effect. Nothing said: every eye.
 struct Fits {
-    bool shapes    = false;            // Only those with shapes in their pattern: rings alone cannot show it.
-    Level least    = Level::Tomoe;     // Only the kinds from this one
-    Level greatest = Level::Rinnegan;  // to this one.
+    bool shapes   = false;  // Only those with shapes in their pattern: rings alone cannot show it.
+    int8_t white  = -1;     // 1: only those with a white. 0: only those without one, whose rings go on to the corners.
+    uint16_t tags = 0;      // Only those that carry all of these: tag_of("..."). If the pack does not list one, that is no eye.
 };
 
 // Whether this eye is one of those.
 constexpr bool fits(const Fits& those, const EyeDesign& eye)
 {
-    return level_of(eye) >= those.least && level_of(eye) <= those.greatest && (!those.shapes || !eye.contours.empty());
+    return (!those.shapes || !eye.contours.empty()) && (those.white < 0 || eye.white == (those.white > 0)) &&
+           has_tags(eye, those.tags);
 }
 
 // How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a
@@ -410,7 +412,7 @@ constexpr bool sound(const Moves& moves)
 constexpr bool sound(const Effect& effect)
 {
     if (effect.name == nullptr || effect.name[0] == 0) return false;
-    if (effect.fits.least > effect.fits.greatest) return false;  // No eye could show it.
+    if (effect.fits.white < -1 || effect.fits.white > 1) return false;
     // It has tracks or a motion, and not both: one player carries it out.
     if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
     if (effect.tracks.count == 0) return false;

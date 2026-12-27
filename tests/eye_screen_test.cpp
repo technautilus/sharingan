@@ -23,18 +23,18 @@ namespace {
 constexpr float Pi = std::numbers::pi_v<float>;
 const int Eyes = int(designs().size());  // All that the table holds: a new eye is tested by being there.
 
-// The first eye of a level. The order inside a level can be any.
-int first_of(Level level)
+// The first eye of a kind. The order inside a kind can be any.
+int first_of(uint8_t kind)
 {
     const auto all = designs();
-    return int(std::find_if(all.begin(), all.end(), [&](const EyeDesign& eye) { return level_of(eye) == level; }) - all.begin());
+    return int(std::find_if(all.begin(), all.end(), [&](const EyeDesign& eye) { return eye.kind == kind; }) - all.begin());
 }
 
 // The person's own eye before an Eternal Mangekyo: the one whose shapes it begins with. -1 for any other eye.
 int own_eye(int eye)
 {
     const auto contours = designs()[eye].contours;
-    for (int other = 0; other < Eyes && level_of(designs()[eye]) == Level::Eternal; ++other) {
+    for (int other = 0; other < Eyes && designs()[eye].kind == kinds::Eternal; ++other) {
         const auto theirs = designs()[other].contours;
         if (!theirs.empty() && theirs.size() < contours.size() &&
             std::equal(theirs.begin(), theirs.end(), contours.begin(),
@@ -203,7 +203,7 @@ void fastest()
 void pupil()
 {
     int most = 0, pictures = 0;
-    const int mangekyo = first_of(Level::Mangekyo);
+    const int mangekyo = first_of(kinds::Mangekyo);
     for (const int eye : {mangekyo - 1, mangekyo}) {
         for (int offset = 0; offset < 8; ++offset) {
             EyeScreen screen(eye);
@@ -541,9 +541,9 @@ void kinds()
         rest(screen);
         screen.step(1);
         const Change& change = screen.figure().change();
-        const Level a = level_of(designs()[eye]), b = level_of(designs()[next]);
-        const bool ripples = a == Level::Rinnegan || b == Level::Rinnegan;
-        const bool tomoe   = a == Level::Tomoe || b == Level::Tomoe;
+        const uint8_t a = designs()[eye].kind, b = designs()[next].kind;
+        const bool ripples = a == kinds::Rinnegan || b == kinds::Rinnegan;
+        const bool tomoe   = a == kinds::Tomoe || b == kinds::Tomoe;
         assert((change.colours == Colours::Ripples) == ripples);
         assert(screen.figure().joining() == (own_eye(next) == eye));
         // Changes that are not on the watch may be in the list of a build, and are as they like.
@@ -742,7 +742,7 @@ void shapes()
     int wrong = 0, places = 0;
     for (const Place& c : cases) {
         if (c.wrong > 0) std::printf("%s: %d places are wrong\n", design_file(c.eye), c.wrong);
-        assert(c.outside > 100 && (c.inside > 100 || level_of(designs()[c.eye]) == Level::Rinnegan));
+        assert(c.outside > 100 && (c.inside > 100 || !designs()[c.eye].white));
         wrong += c.wrong, places += c.inside + c.outside;
     }
     std::printf("%d of %d places in and around the shapes are wrong\n", wrong, places);
@@ -892,8 +892,8 @@ void nights()
 void pieces()
 {
     int pictures = 0, lit = 0, fast = 0;
-    for (const Level level : {Level::Tomoe, Level::Eternal, Level::Rinnegan}) {
-        const int eye = first_of(level);
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Eternal, kinds::Rinnegan}) {
+        const int eye = first_of(kind);
         assert(eye < Eyes);
         EyeScreen plain(eye), shared(eye);
         std::array<Hand, 2> hands{Hand{plain}, Hand{shared}};

@@ -242,7 +242,7 @@ void Iris::lookBeyond()
     const EyeDesign& design = *_design;
     ++_shown;
     _beyond_of = _design;
-    _ringed    = level_of(design) == Level::Rinnegan && design.rings.size() >= 2;
+    _ringed    = !design.white && design.rings.size() >= 2;
     // The white and the black line around the iris are those of the style that the iris wears now.
     if (renewed())
         for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);

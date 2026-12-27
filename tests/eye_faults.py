@@ -129,7 +129,7 @@ FAULTS = {
     "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
     "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
     "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
-    "the last eyes clench": (CLENCH, "{.shapes = true, .greatest = Level::Eternal}", "{.shapes = true}"),
+    "the last eyes clench": (CLENCH, "{.shapes = true, .white = 1}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
@@ -147,7 +147,7 @@ FAULTS = {
     "one of the tags that are asked for is enough": (WORDS, "return (eye.tags & tags) == tags;", "return (eye.tags & tags) != 0;"),
     "a kind beyond the table is read from behind it": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind & 7]"),
     "a kind beyond the table pays as the first": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind < characters::Kinds ? kind : 0]"),
-    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.least = Level::Rinnegan},", ""),
+    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.white = 0},", ""),
     "an effect forgets what the stare has done already": (PLAYED, "const float less = number(key.to.less);", "const float less = 0.0f;"),
     "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
     "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),
@@ -155,7 +155,8 @@ FAULTS = {
     "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? _tracks[i - 1].last() : 0.0f", "0.0f"),
     "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
     "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
-    "an effect for some kinds of eyes is shown by all greater ones": (TRACK, " && level_of(eye) <= those.greatest", ""),
+    "an effect for eyes without a white is shown by all": (TRACK, "eye.white == (those.white > 0)", "eye.white >= (those.white > 0)"),
+    "an effect asks for tags, and every eye shows it": (TRACK, " &&\n           has_tags(eye, those.tags);", ";"),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
@@ -184,7 +185,7 @@ FAULTS = {
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
-    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .greatest = Level::Eternal", ".shapes = true"),
+    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
@@ -395,9 +396,9 @@ ELSEWHERE.update({name: ((file, ONCE, f"{ONCE}#include {what}\n"), "folders_test
     ("the engine includes FreeRTOS", NIGHT, "<freertos/FreeRTOS.h>"),
     ("the engine includes the display of the watch", HALO_H, "<hal/direct_display.h>"))})
 ELSEWHERE.update({
-    "the engine names an eye": ((IRIS, "level_of(design) == Level::Rinnegan && ", 'std::string_view(design.name) != "宇智波斑" && level_of(design) == Level::Rinnegan && '), "folders_test", []),
+    "the engine names an eye": ((IRIS, "!design.white && ", 'std::string_view(design.name) != "宇智波斑" && !design.white && '), "folders_test", []),
     "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (level_of(eye) == Level::Eternal) return;"), "folders_test", []),
-    "one more eye bleeds by its name": ((BLOOD, '{"宇智波鼬", ', '{"宇智波鼬", "宇智波止水", '), "folders_test", []),
+    "an effect asks for an eye by its name": ((BLOOD, 'tag_of("bleeds")', 'tag_of("itachi")'), "folders_test", []),
 })
 
 

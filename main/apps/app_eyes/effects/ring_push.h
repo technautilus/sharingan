@@ -20,7 +20,7 @@ namespace effects {
  */
 inline constexpr play::Effect ring_push = {
     .name   = "ring_push",
-    .fits   = {.least = Level::Rinnegan},
+    .fits   = {.white = 0},
     .tracks = {
         {
             .keys = {

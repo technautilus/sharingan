@@ -55,14 +55,16 @@ constexpr bool sound_words(std::string_view list, int most)
 static_assert(sound_words(KindWords, MostKinds), "EYES_KINDS names a kind twice, or has an empty place");
 static_assert(sound_words(TagWords, MostTags), "EYES_TAGS names a tag twice, has an empty place, or has more than 15 tags");
 
-// The same for the pack of the build: kind_of("mask"), tag_of("glows"), and for an eye tags_of("glows, sleeps").
+// The same for the pack of the build. An effect or a change asks for kind_of("wild") and tag_of("glows"), or for several tags
+// at once with tag_of("glows", "sings"). An eye carries tags_of("glows, sings").
 consteval uint8_t kind_of(std::string_view word)
 {
     return kind_in(KindWords, word);
 }
-consteval uint16_t tag_of(std::string_view word)
+template <typename... More>
+consteval uint16_t tag_of(std::string_view word, More... more)
 {
-    return tag_in(TagWords, word);
+    return uint16_t((tag_in(TagWords, word) | ... | tag_in(TagWords, more)));
 }
 consteval uint16_t tags_of(std::string_view words)
 {

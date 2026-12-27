@@ -167,7 +167,7 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, with `.white = 1` only those with a white and with `.white = 0` only those without one, and with `.tags = tag_of("...")` only those that carry this tag. Two tags are `tag_of("...", "...")`: then an eye needs both. If the pack does not list the word, no eye of it shows the effect. Without `fits`, every eye does. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
 | A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
 | A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. A target may lie below zero: below zero `Tight` drives the pattern outwards. |
 | A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` on an out that adds to `Near`, or `StareTight` on one that adds to `Tight`, takes off what the stare has done, so with it the number comes to `times`. The dice then give a part of the way from where the stare is to there. `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. A target can name the stare too (`.to = {.times = …, .less = …}`), as in the push of the rings: then the dice give the whole of the way, with the stare in it. That is only for a track with one out, which adds the value itself. In a new description the out names the stare. |
@@ -204,7 +204,7 @@ inline constexpr play::Effect negative = {
 
 The two times of a burst are a few refreshes of the panel, less a little: six and three. So its edge comes to the rim right before a picture, and only that one picture sends the whole screen. Another time of it plays as well, but may cost a second such picture, and nothing refuses it.
 
-What a description cannot say yet: that it is for some eyes by their names, and one throw of the dice for a length that several tracks share. The blood names its eyes in a small class on top of its description. An effect that needs more than that is a class with code of its own. None of the effects here is one any more, so write yours as a description if tracks can say it.
+What a description cannot say yet: one throw of the dice for a length that several tracks share. An effect that needs more than that is a class with code of its own. None of the effects here is one any more, so write yours as a description if tracks can say it.
 
 ### Add an effect
 
@@ -306,7 +306,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 - Its `tags` are words of `EYES_TAGS`. An effect or a change can be for the eyes that carry one.
 - An eye with `white=False` has no white: its rings go on to the corners, if it has two or more.
 - An eye that begins with all the shapes of another one is that person's Eternal Mangekyo (`contains()` in `engine/kinds/change.h`).
-- Every effect says in `fits(eye)` whether this eye can show it. Only the blood names its eyes (`effects/blood.h`).
+- Every effect says in `fits` which eyes can show it, and names none of them: the blood is for those with the tag `bleeds` (`effects/blood.h`).
 
 ### Add an eye
 

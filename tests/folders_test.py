@@ -24,11 +24,9 @@ APP = ROOT / "main/apps/app_eyes"
 SHELVES = ("styles", "characters", "effects", "changes")
 SEAMS = ("engine/view/fast_memory.h", "engine/view/part_times.h")
 # The eyes that a file names although it should not, by the names of their files.
-KNOWN = {"effects/blood.h": {"itachi", "sasuke", "sasuke_eternal"},
-         "changes/kamui.h": {"obito_kakashi"}}
+KNOWN = {}
 # How many lines of a file of the engine ask for the kind of an eye (Level), which is one of the four kinds of a series.
-LEVELS = {"engine/kinds/change.h": 1, "engine/model/eye_design.h": 3,
-          "engine/play/track.h": 3, "engine/view/iris.cpp": 1}
+LEVELS = {}
 
 
 def code_of(text):

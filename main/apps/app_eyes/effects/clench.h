@@ -23,7 +23,7 @@ namespace effects {
  */
 inline constexpr play::Effect clench = {
     .name   = "clench",
-    .fits   = {.shapes = true, .greatest = Level::Eternal},  // The rings of the last eyes leave no white to be small in.
+    .fits   = {.shapes = true, .white = 1},  // Rings that go on to the corners leave no white to be small in.
     .tracks = {
         {
             // How hard it clenches. Below zero it is wider open than it was.

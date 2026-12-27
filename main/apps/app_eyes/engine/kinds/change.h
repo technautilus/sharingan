@@ -142,7 +142,7 @@ inline bool contains(const EyeDesign& eye, const EyeDesign& own)
 // to the one that stands later in the list of the eyes.
 inline Way upward(const EyeDesign& from, const EyeDesign& to)
 {
-    return level_of(to) < level_of(from) || (level_of(to) == level_of(from) && &to < &from) ? Way::Backward : Way::Forward;
+    return to.kind < from.kind || (to.kind == from.kind && &to < &from) ? Way::Backward : Way::Forward;
 }
 
 }  // namespace eyes

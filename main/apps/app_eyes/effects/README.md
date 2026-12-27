@@ -9,11 +9,11 @@ Each effect is one file in this folder, and [`effects.h`](effects.h) lists them.
 | Effect | What you see | Which eyes |
 | --- | --- | --- |
 | `turn` | The pattern turns once around by itself, fast at first and then slower and slower. | All with shapes. In the Rinnegan it comes only together with `ring_push`. |
-| `afterimage` | The pattern is seen twice for a moment, and the two flow together again. | All with shapes, but not the Rinnegan |
-| `ring_push` | The rings draw together slowly, and are pushed out at once. | The Rinnegan |
+| `afterimage` | The pattern is seen twice for a moment, and the two flow together again. | All with shapes and a white: not the Rinnegan |
+| `ring_push` | The rings draw together slowly, and are pushed out at once. | Those without a white: the Rinnegan |
 | `glow` | The iris shines, and a halo of light lies around it. | All |
 | `negative` | The whole picture becomes its negative for a moment, from the pupil outward. Only at the end of another effect, one time in six. | All |
-| `blood` | Blood wells up at the lower lid and runs down in two streaks. Only at the end of another effect, one time in four. | Itachi's, and the two of Sasuke with Amaterasu |
+| `blood` | Blood wells up at the lower lid and runs down in two streaks. Only at the end of another effect, one time in four. | Those with the tag `bleeds`: Itachi's, and the two of Sasuke with Amaterasu |
 
 All of these were made by Yunho Ding.
 

@@ -29,7 +29,7 @@ constexpr play::Effect SlowFlow = {
 
 void as_its_numbers(Effect& effect, const play::Moves& moves)
 {
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     // The same twice: nothing is thrown.
     Dice dice(3);
     const Times times = effect.plan({eye, 4.0f}, dice);
@@ -72,18 +72,18 @@ void as_its_numbers(Effect& effect, const play::Moves& moves)
 }
 
 // A motion too says which eyes it is for.
-constexpr play::Effect ForTheLast = {
-    .name  = "for the last eyes",
-    .fits  = {.shapes = true, .least = Level::Rinnegan},
+constexpr play::Effect ForNoWhite = {
+    .name  = "for eyes without a white",
+    .fits  = {.shapes = true, .white = 0},
     .moves = {.motion = Motion::Burst, .out = 0.10f, .held = {0.2f, 0.2f}, .back = 0.05f},
 };
 void which_eyes()
 {
-    const play::PlayedAs<ForTheLast> last;
+    const play::PlayedAs<ForNoWhite> last;
     const play::PlayedAs<LongBurst> all;
     int shown = 0;
     for (const EyeDesign& eye : designs()) {
-        assert(all.fits(eye) && last.fits(eye) == (level_of(eye) == Level::Rinnegan && !eye.contours.empty()));
+        assert(all.fits(eye) && last.fits(eye) == (!eye.white && !eye.contours.empty()));
         shown += last.fits(eye);
     }
     assert(shown > 0);
@@ -107,10 +107,8 @@ static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.ba
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.0f, 0.0f}; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.4f, 0.2f}; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held.to = Never; })));
-// It is for no eye.
-static_assert(!play::sound(with(Good, [](play::Effect& effect) {
-    effect.fits = {.least = Level::Eternal, .greatest = Level::Tomoe};
-})));
+// It asks for a white in a way that there is not.
+static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.fits.white = 2; })));
 // A flow whose end does not go faster than its head.
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.back = effect.moves.out; })));
 // Tracks and a motion: two players would have to carry it out.
@@ -128,7 +126,7 @@ int main()
     as_its_numbers(slow_flow, SlowFlow.moves);
     which_eyes();
     // What every effect keeps, with these numbers too.
-    check(long_burst, eye_of(Level::Tomoe));
-    check(slow_flow, eye_of(Level::Tomoe));
+    check(long_burst, eye_of(kinds::Tomoe));
+    check(slow_flow, eye_of(kinds::Tomoe));
     std::puts("ok");
 }
