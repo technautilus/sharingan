@@ -341,7 +341,7 @@ add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
-               "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
+               "left out: characters/still.h, for all eyes: inline constexpr uint32_t TwiceOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
 # packs/ also has a file with its eyes, which must be what tools/eyes/write_packs.py makes of the pack as it is.
 function(add_bytes_test name library)
