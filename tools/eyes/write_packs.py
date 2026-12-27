@@ -48,10 +48,16 @@ def plain(markdown):
 
 
 def order(pack):
-    """The files of the eyes that a pack names."""
-    lines = (PACKS / pack / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
-    if found := re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE):
-        return [file.strip() for file in found.group(1).split(",")]
+    """The files of the eyes that a pack names, or that the pack names which it includes for all that it does not say."""
+    file = PACKS / pack / "pack.h"
+    while file.is_file():
+        lines = file.read_text(encoding="utf-8").replace("\\\n", " ")
+        if found := re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE):
+            return [eye.strip() for eye in found.group(1).split(",")]
+        found = re.search(r'^#include\s+"(.*pack\.h)"', lines, re.MULTILINE)
+        if not found:
+            break
+        file = file.parent / found.group(1)
     raise Wrong(f"packs/{pack}/pack.h names no eye: it needs the line #define EYES_ORDER one_eye, another")
 
 
