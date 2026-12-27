@@ -9,7 +9,7 @@ The right key leads from one eye to the next.
 | Eye | Whose | What you see |
 | --- | --- | --- |
 | [`byakugan`](../../../../../tools/eyes/patterns/byakugan.py) | Hinata, Neji and all of the Hyuga | **At rest.** Pale lilac, and no black pupil: only a soft disc that is a little darker. |
-| [`byakugan_active`](../../../../../tools/eyes/patterns/byakugan_active.py) | The same | **Activated.** The pupil shows as a thin broken ring, with a wreath of short hairs around it. |
+| [`byakugan_active`](../../../../../tools/eyes/patterns/byakugan_active.py) | The same | **Activated.** The pupil shows as an upright oval in a thin line, open at both sides, with a wreath of short hairs around it. |
 | [`tenseigan`](../../../../../tools/eyes/patterns/tenseigan.py) | Toneri | A pale lotus of twelve petals around a teal pupil, in a blue iris. |
 | [`jogan`](../../../../../tools/eyes/patterns/jogan.py) | Boruto, his right eye | A small iris, a ring of bright light around a pale blue pupil, in an eye that is dark where others are white. |
 
@@ -25,9 +25,12 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 
 ![The four eyes side by side: the first looks far away, the second beats, and the Tenseigan and the Jogan shine](casts.gif)
 
-**From one eye to the next:** when the Byakugan is activated, the ring of its pupil and the wreath grow out of the pale eye in one calm turn, and going back they sink into it again. The flower of the Tenseigan comes out of spinning rings, and the Jōgan is pushed out from the pupil in ripples.
+**From one eye to the next:** when the Byakugan is activated, the outline of its pupil and the wreath grow out of the pale eye in one calm turn, and going back they sink into it again. The flower of the Tenseigan comes out of spinning rings, and the Jōgan is pushed out from the pupil in ripples.
 
-What is missing: the veins beside the eye that swell when the Byakugan is activated. The watch draws nothing outside the lids today. And the petals of the Tenseigan have black lines, where the anime has white ones on blue: a shape can only be black.
+**What is missing**, because the engine cannot draw it yet:
+
+- **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The watch draws nothing outside the lids.
+- **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## What it names
 
@@ -67,10 +70,9 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels from the table of the fast spin, when the Byakugan is activated | 57,384 | 30,100 | 91 % more |
 | Pixels of the halo, when the Tenseigan glows | 21,941 | 14,032 | 56 % more |
 | Pixels dimmed by the lids | 12,002 | 9,837 | 22 % more |
-| Lit pixels, in the power of the activated Byakugan | 104,016 | 89,831 | 16 % more |
-| Outlines, when the Tenseigan comes out of the rings | 32 | 30 | 7 % more |
-| Edges of the outlines, on the way to the Jōgan | 2,769 | 2,612 | 6 % more |
+| Lit pixels, in the power of the activated Byakugan | 102,638 | 89,831 | 14 % more |
 | Pixels filled with colour | 98,890 | 90,755 | 9 % more |
+| Outlines, when the Tenseigan comes out of the rings | 24 | 30 | 20 % less |
 | Bytes of the fast memory, for all tables | 139,028 | 131,328 | 7,700 more, of 19,875 that are free |
 
 Most of it comes from the large iris. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
