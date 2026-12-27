@@ -363,6 +363,10 @@ ${heavy ? `
 // It takes more work to draw than the watch as it comes: its power and its fights have 30 pictures in a second, not 59.
 #define EYES_AT_30 Heavy
 ` : ""}
+// The kinds and the tags of its drawing are words of these lists.
+#define EYES_KINDS ${kinds(engine).join(", ")}
+${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}
+` : ""}
 #define EYES_ORDER ${file}
 `;
   }

@@ -110,6 +110,10 @@ for (const pack of packs) {
     need(character.includes("\ninline constexpr bool Turns = false;") === (turns && !may) && names === (turns && !may) && !!character === names,
          `${pack}: with turns=${may} its character is "${character}", and the pack ${names ? "names" : "does not name"} it`);
     need(!Own.pattern(engine, eye, "a_bar").includes("turns"), "the drawing says whether it turns");
+    // And the kinds and the tags that its drawing may name: a pack that does not list them has other ones.
+    const listed = (word) => (Own.pack(engine, eye, "a_bar", place).match(new RegExp(`^#define ${word} (.+)$`, "m"))?.[1] ?? "").split(", ").filter(Boolean);
+    need(`${listed("EYES_KINDS")}` === `${Own.kinds(engine)}` && `${listed("EYES_TAGS")}` === `${Own.tags(engine)}`,
+         `${pack}: a pack of the editor lists the kinds ${listed("EYES_KINDS")} and the tags ${listed("EYES_TAGS")}`);
   }
   if (still.includes("Turn") || still.some((power) => !free.includes(power))) wrong(`${pack}: it may not turn, and has ${still}`);
 }
