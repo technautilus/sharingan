@@ -33,8 +33,4 @@ ORDER = [
     "urashiki",
     "urashiki_blue",
     "kaguya",
-    "mikazuki",
-    "kakera",
-    "juzu",
-    "shibori",
 ]
