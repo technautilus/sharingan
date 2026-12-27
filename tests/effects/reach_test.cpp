@@ -48,6 +48,19 @@ constexpr play::Track Either = {.keys = {{.to = {.times = 0.05f, .other_way = 2}
                                 .outs = {{Channel::Near}, {Channel::Near, Mix::Add, 2.0f}},
                                 .cut_pace = 1.0f, .gone = 0.001f};
 static_assert(is(play::reach({Either}, Channel::Near), -0.15f, 0.15f));
+// The larger of the two: what is below rest is not seen, and two tracks do not add up. But they come on top of a track
+// that adds.
+constexpr play::Track larger(float from, float to, float times = 1.0f)
+{
+    return {.keys = {{.to = {.of = {from, 0.0f}}}, {.to = {.of = {0.0f, to}}, .held = 0.1f, .back = 1.0f}},
+            .outs = {{Channel::Glow, Mix::Most, times}}, .cut_pace = 1.0f, .gone = 0.001f};
+}
+constexpr play::Track Added = {.keys = {{.to = {.of = {-0.1f, 0.2f}}, .held = 0.1f, .back = 1.0f}},
+                               .outs = {{Channel::Glow}}, .cut_pace = 1.0f, .gone = 0.001f};
+static_assert(is(play::reach({larger(-0.8f, 1.0f)}, Channel::Glow), 0.0f, 1.0f));
+static_assert(is(play::reach({larger(-0.8f, 1.0f, -1.0f)}, Channel::Glow), 0.0f, 0.8f));
+static_assert(is(play::reach({larger(-0.8f, 1.0f), larger(0.0f, 0.55f)}, Channel::Glow), 0.0f, 1.0f));
+static_assert(is(play::reach({larger(-0.8f, 0.5f), Added}, Channel::Glow), -0.1f, 0.7f));
 
 // What an eye that may not be turned is asked for.
 static_assert(play::turned_by(effects::turn.tracks) > 6.28f && play::turned_by(effects::turn.tracks) < 6.29f);

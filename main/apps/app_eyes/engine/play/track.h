@@ -204,7 +204,8 @@ constexpr bool fits(const Fits& those, const EyeDesign& eye)
 }
 
 // How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a
-// track can go, and all tracks together. Where a description names what the stare has done, that is a part of it.
+// track can go, and all tracks together. Where a description names what the stare has done, that is a part of it. An out
+// that is the larger of the two (Mix::Most) takes nothing below what is there, and adds nothing to another such out.
 struct Reach {
     float least = 0.0f, greatest = 0.0f;
 };
@@ -214,10 +215,11 @@ constexpr Reach reach(const List<Track, MostTracks>& tracks, Channel channel)
         return times < 0.0f ? Reach{times * of.greatest, times * of.least} : Reach{times * of.least, times * of.greatest};
     };
     Reach all;
+    float most = 0.0f;
     for (const Track& track : tracks) {
         float times = 0.0f;
         for (const Out& out : track.outs)
-            if (out.channel == channel) times += out.times;
+            if (out.channel == channel && out.mix != Mix::Most) times += out.times;
         Reach value;
         std::array<Reach, MostKeys> keys{};
         for (int at = 0; at < track.keys.count; ++at) {
@@ -231,10 +233,15 @@ constexpr Reach reach(const List<Track, MostTracks>& tracks, Channel channel)
             value = {key.least < value.least ? key.least : value.least,
                      key.greatest > value.greatest ? key.greatest : value.greatest};
         }
+        for (const Out& out : track.outs) {
+            if (out.channel != channel || out.mix != Mix::Most) continue;
+            const float far = scaled(value, out.times).greatest;
+            most            = far > most ? far : most;
+        }
         value = scaled(value, times);
         all   = {all.least + value.least, all.greatest + value.greatest};
     }
-    return all;
+    return {all.least, all.greatest + most};
 }
 // The furthest that a description turns the pattern away from where it lay, in radians.
 constexpr float turned_by(const List<Track, MostTracks>& tracks)

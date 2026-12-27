@@ -323,6 +323,8 @@ ELSEWHERE = {
     "a pattern is drawn together further than the drawing is right": ((TRACK, "return {-0.2f, 0.2f};", "return {-0.2f, 0.3f};"), "effects/reach_test", []),
     "an effect may go as far as it likes": ((TRACK, "if (far.least < most.least || far.greatest > most.greatest) return false;", "if (far.least < most.least) return false;"), "effects/reach_test", []),
     "two tracks are held to a limit each for itself": ((TRACK, "all   = {all.least + value.least, all.greatest + value.greatest};", "all   = {all.least < value.least ? all.least : value.least, all.greatest > value.greatest ? all.greatest : value.greatest};"), "effects/reach_test", []),
+    "two lights of which the larger counts are added up": ((TRACK, "most            = far > most ? far : most;", "most += far;"), "effects/reach_test", []),
+    "what lies below the larger of the two counts": ((TRACK, "out.channel == channel && out.mix != Mix::Most", "out.channel == channel"), "effects/reach_test", []),
     "nobody counts the other side that the dice may take": ((TRACK, "if (to.other_way > 0) {\n                const float far", "if (false) {\n                const float far"), "effects/reach_test", []),
     "a tremble is a little more than it was": ((TRACK, "Tremble = 0.1f;", "Tremble = 0.12f;"), "effects/reach_test", []),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
