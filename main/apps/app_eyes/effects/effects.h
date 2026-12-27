@@ -36,13 +36,14 @@ namespace eyes {
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
  * and its #include above, and its name in the list EYES_EFFECTS of a pack: nothing else changes for it.
  *
- * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
- * last time, if it can show another; one time in FollowOf another one follows it. They never run on top of each other,
- * but for those that belong together: an effect that joins another one begins with it, and never comes alone in an eye
- * that can show both: see Effect::joins(). And now and then an effect that closes the power comes at the very end: each
- * of them that the eye can show throws the dice for it, in their order here, and says itself how often it comes: see
- * Effect::closes(). Not after an effect that glows, of which a tenth is still in the picture when the next one begins:
- * the two would be seen at once, in the heaviest picture that there is.
+ * Here is also decided what one use of the power shows. One effect that the eye can show and that its character has on
+ * its list, as often as the list says (engine/kinds/listed.h). Not the same as the last time, if there is another, but
+ * for one with a greater share than others. One time in FollowOf another one follows it. They never run on top of each
+ * other, but for those that belong together: an effect that joins another one begins with it, and never comes alone in
+ * an eye that shows both: see Effect::joins(). And now and then an effect that closes the power comes at the very end:
+ * each of them that the eye shows throws the dice for it, in their order here, and says itself how often it comes, if
+ * the character does not: see Effect::closes(). Not after an effect that glows, of which a tenth is still in the
+ * picture when the next one begins: the two would be seen at once, in the heaviest picture that there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
@@ -92,49 +93,76 @@ public:
         return None;
     }
 
+    // Whether this eye shows it: the eye can, and its character has it on its list (engine/kinds/listed.h).
+    bool shows(int which, const EyeDesign& eye) const
+    {
+        return characters::shares_of(eye).share[which] > 0 && (*this)[which].fits(eye);
+    }
+    // One time in so many it closes the power of this eye: as its character says, or else as it says itself.
+    int closes(int which, const EyeDesign& eye) const
+    {
+        const int own = (*this)[which].closes(), of = characters::shares_of(eye).closes_of[which];
+        return own != 0 && of != 0 ? of : own;
+    }
+
     // What this eye shows this time. `last` is what it showed first the last time, and `wish` an effect that is
-    // asked for by its number: it is shown alone, if the eye can show it.
+    // asked for by its number: it is shown alone, if the eye can show it, also when it is not on the list of its
+    // character. Only films and tests wish.
     Program pick(const EyeDesign& eye, int8_t last, Dice& dice, int8_t wish = None) const
     {
         Program program;
-        const auto fits = [&](int8_t which) { return which != None && (*this)[which].fits(eye); };
-        if (fits(wish)) {
+        if (wish != None && (*this)[wish].fits(eye)) {
             program.add(wish);
             return program;
         }
+        const Shares& given = characters::shares_of(eye);
+        const auto has      = [&](int8_t which) { return which != None && shows(which, eye); };
         // The effect that each of them comes together with in this eye, or None.
         std::array<int8_t, Count> with{};
         for (int8_t i = 0; i < Count; ++i) {
             const char* joins = (*this)[i].joins();
-            with[i]           = joins != nullptr && fits(named(joins)) ? named(joins) : None;
+            with[i]           = joins != nullptr && has(named(joins)) ? named(joins) : None;
         }
-        // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice. None of
-        // those that close the power.
+        // Those that can come first: none that close the power or come together with another.
+        const auto begins = [&](int8_t i) { return closes(i, eye) == 0 && with[i] == None && has(i); };
+        // One of those, but not `avoid`: the dice say which, if there is a choice, each as often as its share says.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
             int count = 0;
+            uint32_t shares = 0;
             for (int8_t i = 0; i < Count; ++i)
-                if (i != avoid && (*this)[i].closes() == 0 && with[i] == None && fits(i)) can[count++] = i;
-            return count == 0 ? None : can[count > 1 ? dice.next() % count : 0];
+                if (i != avoid && begins(i)) can[count++] = i, shares += given.share[i];
+            if (count == 0) return None;
+            if (count == 1) return can[0];
+            uint32_t at = dice.next() % shares;
+            int which   = 0;
+            for (; at >= given.share[can[which]]; ++which) at -= given.share[can[which]];
+            return can[which];
         };
         const auto add = [&](int8_t effect) {
             program.add(effect);
             for (int8_t i = 0; i < Count; ++i)
-                if (with[i] == effect && fits(i)) program.add(i, true);
+                if (with[i] == effect && has(i)) program.add(i, true);
         };
-        int8_t first = one(fits(last) ? last : None);
+        // The same comes twice running only if its share is greater than that of another: it is what the eye mostly
+        // shows, and could not come more often than every second time else.
+        bool again = false;
+        for (int8_t i = 0; i < Count && last != None; ++i)
+            again = again || (begins(i) && given.share[i] < given.share[last]);
+        int8_t first = one(again ? None : last);
         if (first == None) first = one(None);  // It has no other: the same again.
-        if (first == None) return program;
-        add(first);
-        const bool follows  = dice.next() % FollowOf == 0;
-        const int8_t second = follows ? one(first) : None;
-        if (second != None) add(second);
-        // What closes it: the first that throws its number.
+        if (first != None) {
+            add(first);
+            const bool follows  = dice.next() % FollowOf == 0;
+            const int8_t second = follows ? one(first) : None;
+            if (second != None) add(second);
+        }
+        // What closes it: the first that throws its number. In an eye that has nothing else it is all there is.
         bool glows = false;
         for (int i = 0; i < program.count; ++i) glows = glows || (*this)[program.parts[i].effect].glows();
         for (int8_t i = 0; i < Count; ++i) {
-            const int of = (*this)[i].closes();
-            if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;
+            const int of = closes(i, eye);
+            if (of == 0 || !has(i) || dice.next() % uint32_t(of) != 0) continue;
             if (!glows) add(i);
             break;
         }

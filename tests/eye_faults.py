@@ -35,6 +35,7 @@ PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/pl
 HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
+LISTED = "engine/kinds/listed.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
@@ -136,10 +137,10 @@ FAULTS = {
     "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
     "the last eyes clench": (CLENCH, "{.shapes = true, .white = 1}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
-    "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
-    "a turn alone in the last eyes": (EFFECTS, "with[i] == None && fits(i)", "fits(i)"),
+    "the same effect twice in a row": (EFFECTS, "one(again ? None : last)", "one(None)"),
+    "a turn alone in the last eyes": (EFFECTS, "with[i] == None && has(i)", "has(i)"),
     "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
-    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && fits(i)) program.add(i, true);", ";"),
+    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && has(i)) program.add(i, true);", ";"),
     "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
@@ -248,8 +249,8 @@ FAULTS = {
     "a negative that is cut short stays": (MOVED, "if (_on && !_leaving) leave(_time);", ""),
     "a key leaves the negative where it is": (LIFE, "pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);", ""),
     "what closes the power closes a glow": (EFFECTS, "if (!glows) add(i);", "add(i);"),
-    "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == 0 && ", ""),
-    "what can close the power closes it every time": (EFFECTS, "if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;", "if (of == 0 || !fits(i)) continue;"),
+    "what closes the power may show it alone": (EFFECTS, "closes(i, eye) == 0 && ", ""),
+    "what can close the power closes it every time": (EFFECTS, "if (of == 0 || !has(i) || dice.next() % uint32_t(of) != 0) continue;", "if (of == 0 || !has(i)) continue;"),
     "all that can close the power closes it together": (EFFECTS, "            if (!glows) add(i);\n            break;\n", "            if (!glows) add(i);\n"),
     "the grey night of a negative is sent with every picture": (SCREEN, "return inversion.fills(top, rows) ? Ground::Negative : Ground::None;", "return Ground::None;"),
     "the night under a negative is taken for black": (SCREEN, "    if (plain) return Ground::Night;\n", "    return Ground::Night;\n"),
@@ -370,7 +371,7 @@ CHARACTERS_TEST = "eye_characters_test"
 THREE_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/three_characters", "-DEYES_CHARACTERS_OF_THE_TEST"]
 SHORT_TEMPER = ["-DEYES_CHARACTER=../../../../tests/eye_curious_short_temper"]
 CHARACTER_FAULTS = {
-    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
+    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0;", "place < Worn_by.of.size() ? 0 : 0;"),
     "the life keeps the character of the last eye": (LIFE, "        behave_as(eye);\n", ""),
     "the life does not see that the next eye has another character": (LIFE, "!(wears(eye) && behaves_as(eye))", "!wears(eye)"),
     "a life that begins anew has the character of the pack": (LIFE, "        fresh.behave_as(*this);\n", ""),
@@ -389,6 +390,7 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -424,6 +426,13 @@ ELSEWHERE = {
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
     "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "an eye has the list of effects of the pack": ((CHARACTERS, "Share[Beside > 0 ? place_of(eye) : 0]", "Share[0]"), "eye_lists_test", OWN_LISTS),
+    "an eye shows what is not on its list": ((EFFECTS, "characters::shares_of(eye).share[which] > 0 && ", ""), "eye_lists_test", OWN_LISTS),
+    "all effects of a list come equally often": ((EFFECTS, "shares += given.share[i];", "shares += 1;"), "eye_lists_test", OWN_LISTS),
+    "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
+    "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
+    "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
     "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
