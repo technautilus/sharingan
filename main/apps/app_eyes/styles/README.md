@@ -7,8 +7,6 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | `uchiha` | **The style of the watch.** A long, low, slanted eye, measured from a picture of Itachi's. | Yunho Ding |
 | `round` | The example of another style: a rounder, wide-awake eye with a warmer white. | Yunho Ding |
 | [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Yunho Ding, with Claude |
-| [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Yunho Ding, with Claude |
-| [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Yunho Ding, with Claude |
 
 Two more styles belong each to the eyes of a series, and come with its [pack](../packs/README.md): `kimetsu` and `makima`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-series) shows them.
 
@@ -40,22 +38,10 @@ In the usual build, without a choice, every style has a preview of its own: `gaz
 
 A narrow eye that is not impressed. The upper lid is one long, nearly straight line just above the pupil, the shadow under it is thin and hard, and the outer corner is a point drawn far up. The white is cool. It moves its look and hardly its lids, and its glare is a slit. Made by Yunho Ding, with Claude.
 
-## gentle
-
-<img src="images/gentle.gif" width="233" alt="Itachi's pattern in a tall, round eye whose outer corner hangs lower than the inner one">
-
-A young, soft eye. The upper lid is a high arch that leaves nearly all of the iris to be seen, and falls in one bow to an outer corner that lies lower than the inner one. The white is light and warm. Even its glare looks more sulky than dangerous. Made by Yunho Ding, with Claude.
-
-## sleepy
-
-<img src="images/sleepy.gif" width="233" alt="Itachi's pattern below a heavy upper lid with a broad shadow; in the fight the lid lifts">
-
-An eye that would rather be left alone. The upper lid hangs flat across the iris, so low that the pupil lies in its broad, dark shadow, and the white is a tired grey. Shake the watch and the lid lifts for the fight. When it is over, it sinks again. Made by Yunho Ding, with Claude.
-
 ## The right eye
 
-![Each of the three styles as a pair, at rest and in the glare](images/pairs.png)
+![The style cold as a pair, at rest and in the glare](images/pairs.png)
 
-Every style on this page is a left eye. `cold_right`, `gentle_right` and `sleepy_right` are the right eyes that belong to them: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
+Every style on this page is a left eye. `cold_right` is the right eye that belongs to `cold`: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
 
 A new style gets its right eye from [`mirror.h`](mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.

@@ -490,7 +490,7 @@ A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name
 
 **How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
 
-> style gentle, at rest (momoshiki, its power): 50,958 lit pixels, 33 % more than a picture of the default that is alike (38,331).
+> style cold, at rest, with blood (sasuke_eternal, effect blood): 11,379 pixels of blood, 10 % more than a picture of the default that is alike (10,301).
 
 - *Than the heaviest measured picture of the default* is the serious one: no watch has ever drawn so much in time.
 - *Than a picture of the default that is alike* means that the default has heavier pictures, but not in this state. The states are at rest, alive (the lids or the look are somewhere else) and in a change, each with what is laid over the eye: a glow, outlines drawn twice, a negative, blood. An eye rests for most of its time, so more at rest is more current, and less room for what comes on top.
