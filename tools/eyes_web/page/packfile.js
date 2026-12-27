@@ -26,12 +26,13 @@ const PackFile = (() => {
   const where = ({ record, one, field, at }) =>
     record && [record + (one < 0 ? "" : `[${one}]`), field && ` ${field}`, `, byte ${at}`].join("");
 
-  // The pack that shows a file: its iris has the size of the file. One with the same words comes first, as its powers and
-  // changes know what the eyes are, and among those this one. `packs` has { iris, kinds, tags } of each by its name.
+  // The pack that shows a file. The powers and the changes are those of that pack, and with the same words they know what the
+  // eyes are. Among such packs one with an iris of the same size comes first, as that may be where the file is from, and
+  // then the one that is open. Without any the open pack shows it. `packs` has { iris, kinds, tags } of each by its name.
   function home(packs, now, file) {
-    const fitting = Object.keys(packs).filter((name) => Math.fround(packs[name].iris) === Math.fround(file.iris));
-    const alike = fitting.filter((name) => packs[name].kinds === file.kinds && packs[name].tags === file.tags);
-    return [alike, fitting].map((some) => some.includes(now) ? now : some[0]).find(Boolean);
+    const alike = Object.keys(packs).filter((name) => packs[name].kinds === file.kinds && packs[name].tags === file.tags);
+    const fitting = alike.filter((name) => Math.fround(packs[name].iris) === Math.fround(file.iris));
+    return [fitting, alike].map((some) => some.includes(now) ? now : some[0]).find(Boolean) ?? now;
   }
 
   // No more bytes than so many, and only whole letters.

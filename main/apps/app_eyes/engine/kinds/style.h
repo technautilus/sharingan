@@ -6,6 +6,7 @@
 #pragma once
 #include "../model/eye_design.h"
 #include "outline.h"
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -107,7 +108,33 @@
     number(53, float, lower_line_shut, LowerLineShut, 1.0f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                         \
            "So much of the width of the line of the lower lid is left when the upper one is shut")                     \
     number(54, float, iris_tall, IrisTall, 1.0f, EYES_AS_WRITTEN, Times, 1.0f, 1.4f,                                   \
-           "The iris of a whole eye is so many times as high as wide: a tall oval, if above 1")
+           "The iris of a whole eye is so many times as high as wide: a tall oval, if above 1")                        \
+    number(61, Rgb, lid_shade, LidShade, (::eyes::Rgb{0, 0, 0}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                \
+           "The shade around the line of the lids, on the skin: one colour of the panel, no lighter than the skin")    \
+    number(62, float, upper_shade_in, UpperShadeIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                           \
+           "The shade reaches so far above the line of the upper lid at the inner corner")                             \
+    number(63, float, upper_shade, UpperShade, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                \
+           "The shade reaches so far above the line of the upper lid half way between the corners")                    \
+    number(64, float, upper_shade_out, UpperShadeOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                         \
+           "The shade reaches so far above the line of the upper lid at the outer corner")                             \
+    number(65, float, lower_shade_in, LowerShadeIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                           \
+           "The shade reaches so far below the line of the lower lid at the inner corner")                             \
+    number(66, float, lower_shade, LowerShade, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                \
+           "The shade reaches so far below the line of the lower lid half way between the corners")                    \
+    number(67, float, lower_shade_out, LowerShadeOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                         \
+           "The shade reaches so far below the line of the lower lid at the outer corner")                             \
+    number(68, float, shade_in, ShadeIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                      \
+           "The shade goes on so far beyond the inner corner, and is round there")                                     \
+    number(69, float, shade_out, ShadeOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                    \
+           "The shade goes on so far beyond the outer corner, and is round there")                                     \
+    number(70, float, fold, Fold, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 0.5f,                                             \
+           "How wide the fold above the upper lid is, a line in the colour of LidLine on the skin: 0 is no fold")      \
+    number(71, float, fold_away, FoldAway, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 3.0f,                                    \
+           "The fold lies so far above the line of the upper lid, and goes with it")                                   \
+    number(72, float, fold_in, FoldIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                        \
+           "The fold ends so far before the inner corner")                                                             \
+    number(73, float, fold_out, FoldOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                      \
+           "The fold ends so far before the outer corner")
 
 namespace eyes {
 
@@ -237,7 +264,15 @@ constexpr StyleField::Type type_of(Rgb)
 }
 }  // namespace styles
 
-inline constexpr auto StyleFields = std::to_array<StyleField>({
+// The rows of the table with their numbers going up, wherever they are written.
+template <std::size_t count>
+constexpr std::array<StyleField, count> in_order(std::array<StyleField, count> rows)
+{
+    std::sort(rows.begin(), rows.end(), [](const StyleField& one, const StyleField& other) { return one.number < other.number; });
+    return rows;
+}
+
+inline constexpr auto StyleFields = in_order(std::to_array<StyleField>({
 #define EYES_CORNER(number, name, text)                                                                               \
     {number, #name, StyleField::Type::Point, StyleField::Unit::Iris, -4.0f, 4.0f,                                      \
      uint16_t(offsetof(Style, shape) + offsetof(Outline, name##_x)), text},
@@ -260,7 +295,7 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
     {number, #name, styles::type_of(type{}), StyleField::Unit::unit, least, greatest, uint16_t(offsetof(Style, name)), text},
     EYES_STYLE_NUMBERS(EYES_ONE)
 #undef EYES_ONE
-    // The faces of the lids came after the numbers: the rows go up.
+    // The faces of the lids have their numbers in the middle of the others: in_order() puts the rows where they belong.
     EYES_ARC(55, smile_lower, "The lower lid when the eye smiles")
     EYES_ARC(56, smile_shut, "Both lids when it smiles, shut")
     EYES_ARC(57, worried_upper, "The upper lid when the eye is worried")
@@ -270,6 +305,6 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
 #undef EYES_CORNER
 #undef EYES_ARC
 #undef EYES_ROWS
-});
+}));
 
 }  // namespace eyes

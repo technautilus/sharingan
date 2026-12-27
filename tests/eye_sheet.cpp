@@ -181,16 +181,19 @@ std::string written_or(const Type& name, const char* own)
     else
         return own;
 }
-// `own` is what the engine has for it, as it is written there.
-template <typename Type>
-Said said(const Type& number, const char* type, const char* name, const char* own, const char* text)
+// `own` is what the engine has for it, as it is written there. A file may write a number in another type than its field
+// has, such as an int or a bool for a uint32_t. The place is that of the number in the file: a copy in the type of the
+// field would have none.
+template <typename Type, typename Number>
+Said said(const Number& number, const char* type, const char* name, const char* own, const char* text)
 {
     const std::string begins = std::string("inline constexpr ") + type + " " + name + " = ";
     // One of several names, as Shake::Fight. The engine's word serves for a name that nobody has written down here.
     if constexpr (std::is_enum_v<Type>)
-        return {&number, begins + written_or(number, own) + ";", text, name, false};
+        return {&number, begins + written_or(Type(number), own) + ";", text, name, false};
     else
-        return {&number, begins + written(number) + ";", text, name, written(number) == written(Type{})};
+        return {&number, begins + written(Type(number)) + ";", text, name,
+                written(Type(number)) == written(Type{})};
 }
 
 // The list of effects. The first is the signature of the eye, and the others always come in the same order: two files
@@ -269,7 +272,7 @@ Said said_never(const Word (&list)[count])
 
 }  // namespace sheet
 
-// The numbers as each file of the build sees them: the engine, the pack, and the place 1 to 16 of a line for single
+// The numbers as each file of the build sees them: the engine, the pack, and the place 1 to 32 of a line for single
 // eyes. A place that the pack does not use sees those of the pack. `say` is the name of one of the two macros above.
 #define EYES_SHEET_PLACES(say)                                                                                       \
     namespace pack {                                                                                                 \
@@ -293,19 +296,39 @@ Said said_never(const Word (&list)[count])
     EYES_SHEET_PLACE(14, say)                                                                                        \
     EYES_SHEET_PLACE(15, say)                                                                                        \
     EYES_SHEET_PLACE(16, say)                                                                                        \
+    EYES_SHEET_PLACE(17, say)                                                                                        \
+    EYES_SHEET_PLACE(18, say)                                                                                        \
+    EYES_SHEET_PLACE(19, say)                                                                                        \
+    EYES_SHEET_PLACE(20, say)                                                                                        \
+    EYES_SHEET_PLACE(21, say)                                                                                        \
+    EYES_SHEET_PLACE(22, say)                                                                                        \
+    EYES_SHEET_PLACE(23, say)                                                                                        \
+    EYES_SHEET_PLACE(24, say)                                                                                        \
+    EYES_SHEET_PLACE(25, say)                                                                                        \
+    EYES_SHEET_PLACE(26, say)                                                                                        \
+    EYES_SHEET_PLACE(27, say)                                                                                        \
+    EYES_SHEET_PLACE(28, say)                                                                                        \
+    EYES_SHEET_PLACE(29, say)                                                                                        \
+    EYES_SHEET_PLACE(30, say)                                                                                        \
+    EYES_SHEET_PLACE(31, say)                                                                                        \
+    EYES_SHEET_PLACE(32, say)                                                                                        \
     }                                                                                                                \
     inline sheet::All seen_by_engine()                                                                               \
     {                                                                                                                \
         return say();                                                                                                \
     }                                                                                                                \
+    inline constexpr int Places = 33; /* That of the pack, and 32 for single eyes. */                                \
     inline sheet::All seen_by(int place)                                                                             \
     {                                                                                                                \
-        using See                   = sheet::All (*)();                                                              \
-        static constexpr See See_[] = {                                                                              \
+        using See                         = sheet::All (*)();                                                        \
+        static constexpr See See_[Places] = {                                                                        \
             pack::seen,          pack::slot_1::seen,  pack::slot_2::seen,  pack::slot_3::seen,  pack::slot_4::seen,  \
             pack::slot_5::seen,  pack::slot_6::seen,  pack::slot_7::seen,  pack::slot_8::seen,  pack::slot_9::seen,  \
             pack::slot_10::seen, pack::slot_11::seen, pack::slot_12::seen, pack::slot_13::seen, pack::slot_14::seen, \
-            pack::slot_15::seen, pack::slot_16::seen};                                                               \
+            pack::slot_15::seen, pack::slot_16::seen, pack::slot_17::seen, pack::slot_18::seen, pack::slot_19::seen, \
+            pack::slot_20::seen, pack::slot_21::seen, pack::slot_22::seen, pack::slot_23::seen, pack::slot_24::seen, \
+            pack::slot_25::seen, pack::slot_26::seen, pack::slot_27::seen, pack::slot_28::seen, pack::slot_29::seen, \
+            pack::slot_30::seen, pack::slot_31::seen, pack::slot_32::seen};                                          \
         return See_[place]();                                                                                        \
     }
 #define EYES_SHEET_PLACE(place, say) \
@@ -386,6 +409,7 @@ constexpr std::string_view SingleStyles = EYES_TEXT(EYES_STYLES);
 #else
 constexpr std::string_view SingleStyles = "";
 #endif
+static_assert(characters::All.size() <= characters::Places && styles::All.size() <= styles::Places);
 const Shelf Characters = {"character",
                           "characters/",
                           "EYES_CHARACTER",
@@ -515,7 +539,8 @@ Lived lived(const EyeDesign& eye)
     const Habits& habits = life.habits();
     const float longest  = std::max(0.5f, habits.jump_least + habits.jump_each * 2.0f * style.look_wide);
     float moves          = 0.0f;  // Seconds that its look is on the way.
-    Look look{0.0f, 0.0f};
+    // Where it is, and where the last way ended: a tiny jump beside you is no second glance.
+    Look look{0.0f, 0.0f}, from{0.0f, 0.0f};
     // Counts the beginning of something, and not every picture of it.
     const auto begins = [](bool& was, bool is) { return !std::exchange(was, is) && is; };
     for (float time = 0.0f; time < Minutes * 60.0f; time += Refresh) {
@@ -536,9 +561,10 @@ Lived lived(const EyeDesign& eye)
         } else {
             if (habits.away_of > 0 && moves > longest)
                 ++seen.away;
-            else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f)
+            else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f &&
+                     std::hypot(look.x - from.x, look.y - from.y) > 0.1f)
                 ++seen.glances;
-            moves = 0.0f;
+            moves = 0.0f, from = look;
         }
     }
     return seen;
@@ -961,19 +987,23 @@ void answers_are_said()
                     "once. Write what this eye does: inline constexpr Shake OnShake = Shake::Fight; or another name of "
                     "engine/kinds/answers.h");
         }
-        // In an eye that is hardly longer than its iris the look has no way to go.
-        const Habits& habits = characters::All[place];
+        // In an eye that is hardly longer than its iris the look has no way to go. It is measured where the eye fights: one
+        // that does something else when it is shaken hard fights only below that. A reach below 1 is a small fight on
+        // purpose.
+        const Habits& habits   = characters::All[place];
+        const bool fights_hard = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
+        const float shaken     = fights_hard ? 1.0f : std::max(habits.fight_from, habits.hard_from - 0.01f);
         std::vector<std::string> small;
         for (int eye = 0; eye < int(designs().size()); ++eye)
             if (characters::Worn_by.of[eye] == place && answers_with(habits, Shake::Fight) &&
-                habits.fight_reach == 1.0f && part_of(designs()[eye], way(designs()[eye], 1.0f, 20.0f)) < Seen)
+                habits.fight_reach >= 1.0f && part_of(designs()[eye], way(designs()[eye], shaken, 20.0f)) < Seen)
                 small.push_back(design_file(eye));
         if (!small.empty())
             left_out.push_back(
                 Characters.path(place) + ", for " + eyes_of(small) +
                 ": its fight is hardly seen, as the iris goes only a quarter of the opening or less. "
-                "Write how much further it goes than in a calm look: inline constexpr float FightReach = "
-                "2.0f; FightLids and FightBall make each blow larger too.");
+                "Write how much further it goes than its style says: inline constexpr float FightReach = "
+                "2.0f; FightNear is how much of that a weak fight has. FightLids and FightBall make each blow larger too.");
         // A file that says nothing of shaking leaves it to its pack on purpose.
         if (!itself.empty() && !lines.empty()) {
             std::string told;

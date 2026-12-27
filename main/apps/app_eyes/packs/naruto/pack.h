@@ -9,7 +9,7 @@
 #define EYES_STYLE     naruto
 #define EYES_CHARACTER naruto
 
-// The lids of the pack are those of his own eye. The fox has black rims, the sage narrower lids and the orange around
+// The lids of the pack are those of his own eye. The fox has black rims, the sage narrower lids and the orange beside
 // them, and the last eye the lighter skin and line of a face beside a cloak of light.
 #define EYES_STYLES (kyuubi, kyuubi), (sennin, sennin), (rikudo_sennin, rikudo_sennin)
 
@@ -17,8 +17,9 @@
 // nothing fast, and in Six Paths Sage Mode he is calm and certain. README.md has the profile of each.
 #define EYES_CHARACTERS (kyuubi, kyuubi), (sennin, sennin), (rikudo_sennin, rikudo_sennin)
 
-// What is built. Which of them an eye shows is on the list of its character.
-#define EYES_EFFECTS Grin, ChakraSurge, Outbreak, Heartbeat, Gather, Sense
+// What is built. Which of them an eye shows is on the list of its character. The last four are gestures, one for each eye:
+// what it does by itself now and then.
+#define EYES_EFFECTS Grin, ChakraSurge, Outbreak, Heartbeat, Gather, Sense, Cheer, Sneer, DeepBreath, Notice
 
 // The pupil takes its new form where it stands, without a spin.
 #define EYES_CHANGES NewPupil

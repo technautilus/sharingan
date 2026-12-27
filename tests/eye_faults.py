@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["packs/eye_designs", "engine/view/eye_figure", "engine/view/eye_raster", "engine/view/eye_screen", "engine/view/halo", "engine/view/inversion", "engine/view/iris",
-           "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/tears"]
+           "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/paint", "engine/view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test", "eye_words_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
@@ -57,6 +57,8 @@ SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
+PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
+PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
@@ -370,6 +372,22 @@ FAULTS = {
     "the halo is laid on the edge below the eye as on its skin": (SKIN, "eye_to = std::clamp(row(middle + soft), y, until);", "eye_to = std::clamp(row(middle - soft), y, until);", ALL_SKIN),
     "the halo is laid on the point of the eye as on its skin": (SKIN, "eye_from = std::clamp(here.from, y, until), ", "eye_from = std::clamp(here.to, y, until), ", TWO_LINED_SKINS),
     "the skin does not fade": (SKIN, "square <= from ? 0", "square <= 1 << 30 ? 0", SKINNED),
+    "the shade below the eye is as wide as the one above it": (PAINT, "width(s.lower_shade_in, s.lower_shade, s.lower_shade_out, part)", "width(s.upper_shade_in, s.upper_shade, s.upper_shade_out, part)", PAINTED),
+    "the shade ends at the outer corner": (PAINT, "beyond(last, 1, outer, s.shade_out)", "beyond(last, 1, outer, 0.0f)", PAINTED),
+    "the shade goes on beyond a corner without a reach": (PAINT, "if (reach <= 0.0f || part >= 1.0f) {", "if (part >= 1.0f) {\n                break;\n            }\n            if (reach < 0.0f) {", PAINTED),
+    "the shade does not get narrower beyond a corner": (PAINT, "half * quick_root(1.0f - part * part)", "half", PAINTED),
+    "the shade lies over the eye": (PAINT, "lay(_shade, _shaded, &lids,", "lay(_shade, _shaded, nullptr,", PAINTED),
+    "the shade has the colour of the line": (PAINT, "_shaded = tint(_style->lid_shade,", "_shaded = tint(_style->lid_line,", PAINTED),
+    "the paint is a step darker than its colour": (PAINT, "(256 * paint + skin - 1) / skin", "256 * paint / skin", PAINTED),
+    "the fold cuts off the columns of the shade": (PAINT, "run.to   = std::max(run.to, int16_t(std::min((i + 1) * Piece, ScreenSize)));", "run.to   = int16_t(std::min((i + 1) * Piece, ScreenSize));", PAINTED),
+    "the fold lies on the line of the lid": (PAINT, "at.middle()) - s.fold_away * unit;", "at.middle());", PAINTED),
+    "the fold goes from corner to corner": (PAINT, "(s.shape.inner_x + s.fold_in) * radius", "s.shape.inner_x * radius", PAINTED),
+    "the fold ends as wide as it is in its middle": (PAINT, "(1.0f - square * square) : 0.0f", "1.0f : 0.0f", PAINTED),
+    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * feel::Size, unit = radius * Sub;\n    const float inner", PAINTED),
+    "the paint stays where the lids stood": (PAINT, "_lids == &lids && _made == lids.made()", "_lids == &lids", PAINTED),
+    "there is paint without a skin": (PAINT, "_shown             = tone > 0 && (", "_shown             = tone >= 0 && (", PAINTED),
+    "a pixel that the shade has a part of is painted as a whole": (PAINT, "256 - ((256 - part) * has >> 6)", "part + 0 * has", PAINTED),
+    "a strip with paint on it is kept while the lids move": (SCREEN_H, "if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;", "{}", PAINTED),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -504,6 +522,7 @@ LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "
 FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 SLANTS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/slants", "-include", "../tests/eye_faces.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
+MANY_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/many_characters"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
 SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
@@ -656,6 +675,7 @@ ELSEWHERE = {
     "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
     "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
     "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "the last of 32 characters is never read": ((CHARACTERS, '#define EYES_SLOT 32\n#include "slot.h"\n', ""), "eye_many_characters_test", MANY_CHARACTERS),
     "a build has room for sixteen effects and no more": ((LISTED, "Built > 0 ? Built : 1;", "Built > 16 ? 16 : Built > 0 ? Built : 1;"), "eye_lists_test", OWN_LISTS),
     "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "a blink comes on top of a lid that an effect lowers": ((POSE, "leans > blink ? leans : blink", "leans > 0.0f ? leans + blink : blink"), "eye_leaning_test", LEANING),
@@ -770,6 +790,16 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
 )})
+# The tables in the fast memory: a build with the largest ones that a pack can have, and the watch as it comes.
+MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
+CROWDED = ["-DEYES_STYLE=../../../../tests/eye_crowded", "-DFIGURE_IN_FAST=false"]
+ELSEWHERE.update({name: ((file, old, new), "eye_tables_test", flags) for name, file, old, new, flags in (
+    ("the figure stays in the fast memory although it is crowded", SCREEN_H, "if (taken > MostTaken) sizes[FigureTable] = 0;", "", CROWDED),
+    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "_figure_in_fast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
+    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if (_figure_in_fast) each(", "each(", CROWDED),
+    ("the figure of the watch as it comes lies in the slow memory", SCREEN_H, "= 144 * 1024;", "= 128 * 1024;", ["-DFIGURE_IN_FAST=true"]),
+    ("a table takes only its own bytes", MEMORY, "return (whole + step - 1) / step * step + 4;", "return whole + 4;", ["-DFIGURE_IN_FAST=true"]),
+)})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
 # ones are one more #include each.
 ONCE = "#pragma once\n"
@@ -799,8 +829,9 @@ ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name
     ("the edges of a pack that is given have the room of the build", RASTER_H, "return int(12000 * size)", "return int(12000 * feel::Size)"),
     ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * size) + 3", "int(Centre * feel::Size) + 3"),
     ("the memory of the edges ends too soon", RASTER_H, "offsetof(Outlines, edges) + links_at", "offsetof(Outlines, cover) + links_at"),
-    ("the places of the fast spin end too soon", RASTER_H, "(reach_at(pattern_size()) + 1) * (reach_at(pattern_size()) + 2) / 2", "(reach_at(pattern_size()) + 1) * reach_at(pattern_size()) / 2"),
-    ("the shades of the fast spin end too soon", RASTER_H, "distances_at(pattern_size()) * sizeof(Shades::value_type)", "rings_at(pattern_size()) * sizeof(Shades::value_type)"),
+    ("the places of the fast spin end too soon", RASTER_H, "(reach_at(size) + 1) * (reach_at(size) + 2) / 2", "(reach_at(size) + 1) * reach_at(size) / 2"),
+    ("the figure of a pack that is given lies where that of the build does", SCREEN_H, "tables_at(pattern_size())[FigureTable] > 0", "FigureInFast"),
+    ("the shades of the fast spin end too soon", RASTER_H, "distances_at(size) * sizeof(Shades::value_type)", "rings_at(size) * sizeof(Shades::value_type)"),
 )})
 
 

@@ -126,7 +126,10 @@ void never()
             const Pose pose = life.pose();
             const bool won  = since < Glares;
             if (life.casting()) continue;
-            if (f::StareOf == 0) need(pose.tight == 0.0f, "with StareOf = 0 it never stares by itself");
+            // A hard blow draws the pattern of some eyes in. That is their answer and no stare, and fades to nothing.
+            const bool blows  = life.habits().blow_tight != 0.0f;
+            const float moved = blows && won ? 0.0f : std::fabs(pose.tight);
+            if (f::StareOf == 0) need(moved <= (blows ? 1e-6f : 0.0f), "with StareOf = 0 it never stares by itself");
             if (f::EmberOf == 0 && !won) need(pose.glow == 0.0f, "with EmberOf = 0 it never glows by itself");
         }
     }
@@ -177,7 +180,7 @@ void asked()
         for (int i = 0; i * Refresh < f::QuickEnd + 2.0f * Refresh; ++i) life.update(Refresh, false);
         assert(life.quiet() && !life.awake());
     }
-    std::puts("a tap makes every kind of eye use its power, and a key ends it at once");
+    std::puts("a tap makes every kind of eye answer, with its power if it has an effect, and a key ends it at once");
 }
 
 // Shaking, for a character that answers with something else than a fight and its glare (engine/kinds/answers.h): every

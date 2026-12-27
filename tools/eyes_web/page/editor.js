@@ -277,8 +277,11 @@ const Editor = (() => {
   // Every control here is made from the table of the engine. What is not in one of these groups is under More: so a new
   // number is there without a line in this file.
   const Groups = [["groupIris", /^iris_/], ["groupWhite", /^(white|rim_line)$/], ["groupShadow", /^shadow_/],
-                  ["groupSkin", /^skin/], ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
+                  ["groupSkin", /^skin/],
+                  ["groupPaint", /^(lid_shade|(upper|lower)_shade.*|shade_(in|out)|fold.*)$/],
+                  ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
   const Poses = { rest: "poseRest", wide: "poseWide", glare: "poseGlare", shut: "poseShut" };
+  // The shade and the fold are painted on the skin: without one they are not shown.
   // A skin is one tone as far as the rim of the screen: how it fades is not for this page yet.
   const SkinTo = 8, Skin = { colour: "skin", ends: ["skin_full", "skin_end"] };
   const words = (text) => write(get("style-wrong"), text || (() => ""));
@@ -398,12 +401,14 @@ const Editor = (() => {
       const its = [...left].filter((field) => which.test(field.name));
       its.forEach((field) => left.delete(field));
       if (!its.length) continue;
+      const has = now("skin") !== "#000000" && now("skin_end") > 0;
+      if (name === "groupPaint" && !has) continue;
       if (name !== "groupSkin") {
-        const to = group(name, name === "groupLids");
+        const to = group(name, name === "groupLids" || name === "groupPaint");
         its.forEach((field) => one(to, field));
         continue;
       }
-      const to = group(name), has = now("skin") !== "#000000" && now("skin_end") > 0;
+      const to = group(name);
       const skin = (value) => [[Skin.colour, value], ...Skin.ends.map((end) => [end, SkinTo])];
       tick(to, "skinToRim", has, (on) => restyle(on ? skin("#c89878") : [[Skin.colour, "#000000"], ...Skin.ends.map((end) => [end, 0])]));
       if (!has) continue;

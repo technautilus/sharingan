@@ -215,6 +215,7 @@ void EyeScreen::pose()
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
     if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
+    if constexpr (styles::Painted) _paint->set(*_lids, _skin->step());
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -329,6 +330,10 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     } else {
         _halo->draw(top, rows, left, width, first);
         clock.to(_times[half].halo);
+    }
+    if constexpr (styles::Painted) {
+        _paint->draw(*_lids, top, rows, left, width, first);
+        clock.to(_times[half].skin);
     }
     _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);

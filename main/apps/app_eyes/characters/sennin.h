@@ -12,7 +12,7 @@
 
 namespace eyes::feel {
 
-inline constexpr int GlanceOf = 85;  // The gliding look, nearly every time that he has rested on you.
+inline constexpr int GlanceOf = 65;  // The gliding look, most times that he has rested on you.
 inline constexpr int AwayOf   = 0;
 inline constexpr int StareOf  = 0;
 inline constexpr int EmberOf  = 0;
@@ -61,8 +61,10 @@ inline constexpr float CastHoldFrom = 0.02f;
 inline constexpr float CastHoldTo   = 0.06f;
 inline constexpr float PaceVaries   = 0.08f;
 
-// Rain does not move him. Hard shaking breaks his stillness: he looks about, short and fast. Then he blinks once,
-// slowly, and is still again, without a glare. His lids are worried from the first look until that blink.
+// Rain does not move him. Hard shaking breaks his stillness: he looks about. Then he takes a deep breath
+// and is still again, without a glare. His lids are worried from the first look until that breath.
+// Also now nothing about him is fast. Each look takes most of a second, as JumpLeast says: the lids sink a little, the ball
+// comes nearer and the look rolls aside, further than when he is calm; when it has got there the lids fly open.
 inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr Shake OnShakeHard = Shake::Fight;
 inline constexpr After AfterShake  = After::SlowBlink;
@@ -72,6 +74,9 @@ inline constexpr float HardFrom    = 0.60f;
 inline constexpr float LockFrom    = 0.08f;
 inline constexpr float LockTo      = 0.25f;
 inline constexpr float FightNear   = 0.40f;
+inline constexpr float FightReach  = 1.7f;
+inline constexpr float FightLids   = 0.20f;
+inline constexpr float FightBall   = 0.06f;
 inline constexpr float GlareGlow   = 0.0f;
 
 // How far his lids go with a face. They are level: he is never angry and never smiles. Only hard shaking worries him,
@@ -80,8 +85,20 @@ inline constexpr float SmileMost  = 0.0f;
 inline constexpr float LaughMost  = 0.0f;
 inline constexpr float WorryMost  = 0.5f;
 inline constexpr float AngerMost  = 0.0f;
-inline constexpr float FightSlant  = -1.0f;
+inline constexpr float FightSlant = -1.0f;
 inline constexpr Listed Effects[] = {{"Gather"}};
-inline constexpr Listed Gestures[] = {{"none"}};  // The grin after the shaking is that of Naruto himself.
+// A tap finds him calm: no blink and no look aside before his power, and no blink after it. If his look is aside, it
+// glides back, but does not let you wait.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+inline constexpr float TapComes      = 0.2f;
+// Under a finger nothing gives way.
+inline constexpr Finger OnFinger = Finger::Nothing;
+// Now and then he takes a deep breath, and after hard shaking too: he gathers himself anew.
+inline constexpr int GestureOf        = 25;
+inline constexpr float GestureEvery   = 25.0f;
+inline constexpr Listed Gestures[]    = {{"DeepBreath"}};
+inline constexpr After AfterShakeHard = After::Gesture;
 
 }  // namespace eyes::feel

@@ -10,7 +10,13 @@
 
 namespace eyes::feel {
 
-// Nothing is said of the finger: his rings are the same all around, so nobody could see them turn.
+// It is a Rinnegan: the rings are the same all around, so nobody could see them turn. He looks at the finger, late and
+// slowly, and not all the way.
+inline constexpr bool Turns       = false;
+inline constexpr Finger OnFinger  = Finger::Look;
+inline constexpr float FingerPace = 2.2f;
+inline constexpr float FingerBack = 1.5f;
+inline constexpr float FingerFar  = 0.75f;
 
 // Seldom a look to a place where nothing is, and then for long. It never stares: a stare tears the lids open. So its
 // power comes at a tap, and by itself it only glows.

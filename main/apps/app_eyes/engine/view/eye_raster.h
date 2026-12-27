@@ -246,17 +246,29 @@ private:
         uint32_t share  = 0;  // Turns the sum over the arc into a mean.
     };
 
+public:
+    // Its tables in the fast memory, in the order of parts(), for a pattern of this size.
 #ifdef EYES_STYLES_LIVE
-    static constexpr auto work_at = [](float size) {
-        return offsetof(Outlines, edges) + links_at(size) * sizeof(Outlines::Edges::value_type);
+    static constexpr auto tables_at = [](float size) {
+        return std::array<std::size_t, 3>{
+            offsetof(Outlines, edges) + links_at(size) * sizeof(Outlines::Edges::value_type),
+            (reach_at(size) + 1) * (reach_at(size) + 2) / 2 * sizeof(Places::value_type),
+            distances_at(size) * sizeof(Shades::value_type)};
     };
+#else
+    static constexpr auto tables_at = [](float) {
+        return std::array<std::size_t, 3>{sizeof(Work), sizeof(Places), sizeof(Shades)};
+    };
+#endif
+
+private:
+#ifdef EYES_STYLES_LIVE
     // The outlines need more than the rings at both ends, and both grow evenly with the size: so at every size between.
-    static_assert(work_at(SmallestSize) >= rings_at(SmallestSize) * sizeof(Ring) &&
-                  work_at(LargestSize) >= rings_at(LargestSize) * sizeof(Ring));
-    const Fast<Work> _work     = make_fast_beginning<Work>(work_at(pattern_size()));
-    const Fast<Places> _places = make_fast_beginning<Places>(
-        (reach_at(pattern_size()) + 1) * (reach_at(pattern_size()) + 2) / 2 * sizeof(Places::value_type));
-    const Fast<Shades> _shades = make_fast_beginning<Shades>(distances_at(pattern_size()) * sizeof(Shades::value_type));
+    static_assert(tables_at(SmallestSize)[0] >= rings_at(SmallestSize) * sizeof(Ring) &&
+                  tables_at(LargestSize)[0] >= rings_at(LargestSize) * sizeof(Ring));
+    const Fast<Work> _work     = make_fast_beginning<Work>(tables_at(pattern_size())[0]);
+    const Fast<Places> _places = make_fast_beginning<Places>(tables_at(pattern_size())[1]);
+    const Fast<Shades> _shades = make_fast_beginning<Shades>(tables_at(pattern_size())[2]);
 #else
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();

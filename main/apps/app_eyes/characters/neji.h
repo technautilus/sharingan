@@ -114,6 +114,11 @@ inline constexpr float FightUntil = 0.08f;
 inline constexpr float LockFrom   = 0.1f;  // Then short, exact jumps, one for each blow.
 inline constexpr float LockTo     = 0.24f;
 inline constexpr float FightNear  = 0.7f;
+// His eye is nearly as long as its iris: so each jump goes further than his style says, or nobody would see it. The lids
+// and the ball only twitch with it. The jump is what counts: short in time, and exact.
+inline constexpr float FightReach = 1.8f;
+inline constexpr float FightLids  = 0.08f;
+inline constexpr float FightBall  = 0.02f;
 inline constexpr float GlarePace  = 14.0f;
 inline constexpr float GlareFrom  = 1.2f;  // He has you again at once.
 inline constexpr float GlareTo    = 1.8f;

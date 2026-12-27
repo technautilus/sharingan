@@ -181,7 +181,7 @@ flowchart TD
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
     def["packs/left_out.h<br/>补充省略的行，不属于任何人"] --> choice
-    choice --> lids["styles/kimetsu.h"]
+    choice --> lids["styles/tanjiro.h"]
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>效果的清单"]
     choice --> ways["changes/changes.h<br/>变化的清单"]
@@ -205,6 +205,7 @@ flowchart TD
 | ……虹膜的大小、眼球的弧度 | 同一个文件 | *准备：* `Eyeball` 和 `EyeRaster` 计算每个点的位置。第 1 张 |
 | ……沿着眼皮的眼线 | 同一个文件 | *准备：* `Lids` 和 `LidLine`。第 3 张 |
 | ……眼睛周围的肤色 | 同一个文件 | *准备：* `Skin`。第 5 张 |
+| ……皮肤上的眼影和眼褶 | 同一个文件 | *准备：* `Paint`。第 5 张的最后 |
 | **包里某只眼睛单独的眼形** | `EYES_STYLES` | 同样的几步。换眼形只在看不见眼皮的那一帧进行 |
 | **行为**（性格，character），也可以为单只眼睛指定 | `characters/<name>.h`。`EYES_CHARACTER`、`EYES_CHARACTERS` | *走一步：* 只有 `Life` 读取，不传给绘图部分 |
 | **瞳力**（效果，effect） | `effects/<name>.h`。`EYES_EFFECTS` | *走一步：* `Life` 从清单里选一个这只眼睛能用的，播放器用它改变姿态。读取该数的那一张显示出效果：`Glow` 在第 1、4 张，`Split` 和 `Turn` 在第 1 张，血在第 6 张，负片在第 7 张 |
@@ -277,7 +278,7 @@ flowchart TD
 
 `Lids` 记录每一列上眼皮结束的行、下眼皮开始的行和影子结束的位置，精度是 1/64 像素。只有其中某个值改变时，才重新计算弧线。
 
-**眼线**（`LidLine`）贴着眼睛开口的外侧。**肤色**（`Skin`）是以屏幕中心为圆心的一片单色。它必须比眼睛大，否则看起来像黑暗里的一个洞。眼皮移动时它不动，所以只有肤色的条在下一帧保持不变，不用再送。眼睛醒来时，肤色分八级出现，而不是每帧变亮一点，因为每一级都要重送整片。
+**眼线**（`LidLine`）贴着眼睛开口的外侧。**肤色**（`Skin`）是以屏幕中心为圆心的一片单色。它必须比眼睛大，否则看起来像黑暗里的一个洞。眼皮移动时它不动，所以只有肤色的条在下一帧保持不变，不用再送。眼睛醒来时，肤色分八级出现，而不是每帧变亮一点，因为每一级都要重送整片。皮肤上还可以画两样跟着眼皮动的东西（`Paint`）：眼线外面的一圈**眼影**，和上眼皮上方的**眼褶**。它们只减少光，不增加光，表和代码都不在快速内存里。
 
 眼形里没有这两项的手表没有相应的开销：代码不会编入。肤色比以前省时间，但带肤色的最重画面仍然会迟到。包可以让这些场景以每秒 30 帧运行：[Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30)（英文）。
 
@@ -287,11 +288,11 @@ flowchart TD
 
 | 内存 | 大小 | 用途 |
 | --- | --- | --- |
-| **快内存**，在芯片里面 | 总共 512 KB。测量默认包时大约还剩 20 KB | `make_fast()`：最内层循环要读的表，还有另一个核心上那个任务的栈。`FAST_CODE`：最内层循环的代码本身 |
+| **快内存**，在芯片里面 | 总共 512 KB。测量默认包时还剩 28 KB | `make_fast()`：最内层循环要读的表，还有另一个核心上那个任务的栈。`FAST_CODE`：最内层循环的代码本身 |
 | PSRAM，单独的一块芯片 | 8 MB | `make_slow()`：其他一切，包括 `EyeScreen` 对象自己 |
 | 时钟的内存（RTC） | 8 KB | 不使用。SDK 会把它当作“内部内存”分配，但它慢好几倍 |
 
-表放错内存时，程序仍能运行，但会变慢。所以应用打开时在日志里写一行：`fast memory left: …, largest piece …, parts outside: none`。最后必须是 `none`。眼线让眼皮的表多占 1.3 KB，肤色自己要 1.5 KB，两者的代码合起来再多 2.5 KB。
+表放错内存时，程序仍能运行，但会变慢。所以应用打开时在日志里写一行：`fast memory left: …, largest piece …, parts outside: none`。最后必须是 `none`。眼线让眼皮的表多占 2 KB，肤色自己要 3 KB，两者的代码合起来再多 6.7 KB。构建固件时会统计全部占用，剩余不足 8 KB 就给出警告：[Too little fast memory](PERFORMANCE.md#too-little-fast-memory)（英文）。
 
 ## 速度的测量
 

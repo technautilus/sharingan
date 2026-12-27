@@ -5,7 +5,7 @@
  */
 #pragma once
 // For single eyes of a pack: the eye of Muzan Kibutsuji in Demon Slayer: Kimetsu no Yaiba, after stills of the anime.
-// It says what it changes, and all else is the style of its pack, which is kimetsu.
+// It says what it changes, and all else is the style of its pack, which is tanjiro.
 #include "../engine/model/eye_design.h"
 #include "../engine/kinds/outline.h"
 
@@ -56,5 +56,22 @@ inline constexpr float TipOutDrop   = -0.16f;
 
 // His face is pale, and lies in the shade in all of the stills: this is a tone between the two.
 inline constexpr Rgb Skin = {200, 172, 152};
+
+// The fold, high above the line, as he stands calm: from above the inner corner to the outer one.
+inline constexpr float Fold     = 0.030f;
+inline constexpr float FoldAway = 0.56f;
+inline constexpr float FoldIn   = 0.20f;
+inline constexpr float FoldOut  = 0.10f;
+
+// The dark violet around his eyes, on both lids and wider below, as in the still in which he stands in the fire.
+inline constexpr Rgb LidShade        = {128, 88, 104};
+inline constexpr float UpperShadeIn  = 0.16f;
+inline constexpr float UpperShade    = 0.26f;
+inline constexpr float UpperShadeOut = 0.20f;
+inline constexpr float LowerShadeIn  = 0.20f;
+inline constexpr float LowerShade    = 0.36f;
+inline constexpr float LowerShadeOut = 0.26f;
+inline constexpr float ShadeIn       = 0.44f;
+inline constexpr float ShadeOut      = 0.44f;
 
 }  // namespace eyes::feel

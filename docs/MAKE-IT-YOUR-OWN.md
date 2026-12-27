@@ -24,7 +24,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **What it is.** The iris: its colours from the middle to the rim, thin rings, the pupil, and black shapes, each repeated around the middle a given number of times.
 
-**How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Make it yours*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
+**How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Copy and edit*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
 **Not yet:** every shape is black. A colour for the shapes and highlights that lie over the iris are in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
@@ -48,6 +48,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **the line around the iris**, how large the iris is, and whether it is round or a tall oval
 - **a line along the lids**, in one colour, with a width that can vary from corner to corner
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
+- **a shade and a fold on that skin**: a band of another colour around the lids, and the thin line above the upper one
 - **the ball**: how far the eye turns when it looks aside
 - **the faces of the lids**: a smile, a laugh with shut eyes, worry and anger. Every style has them, and may give one of them an arc of its own
 
@@ -65,7 +66,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 - A lid is one arc. A lid with a corner is not possible yet.
 - A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
-- Nothing can be drawn on the skin, such as marks or veins.
+- Nothing that stands still can be drawn on the skin, such as marks or veins.
 - The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
 
 ## How it behaves
@@ -74,11 +75,11 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 **What it is.** How often and how the eye blinks, like a clock or never, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, what it does when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
 
-**How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
+**How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for fifteen kinds of people what is seen and which line says it. By hand: copy `characters/plain.h`, which is nobody, and add the lines of your eye. `characters/uchiha.h` explains every number, but its traits are those of an Uchiha: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs), and [an answer of its own to a tap](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests).
 
-**Not yet:** other new kinds of behaviour. A character sets how often and how fast the existing ones happen. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
+**Not yet:** a slit that narrows, a smile at rest, a laugh while it is shaken, and some more: [issue 105](https://github.com/yunho7687/irisling/issues/105) has the list. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
@@ -119,6 +120,6 @@ It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own
 
 ## Missing features
 
-If the engine cannot draw what an eye needs, [open an issue](https://github.com/yunho7687/irisling/issues), attach the still that shows it, and name the source of the still. Do not work around it in the pack. The line along the lids, the skin and the styles for single eyes were added after such reports. [Two kinds of pull request](../CONTRIBUTING.md#two-kinds-of-pull-request) describes how a request becomes a part of the engine.
+If the engine cannot draw what an eye needs, [open an issue](https://github.com/yunho7687/irisling/issues), attach the still that shows it, and name the source of the still. Do not work around it in the pack. The line along the lids, the skin, the shade and the fold on it, and the styles for single eyes were added after such reports. [Two kinds of pull request](../CONTRIBUTING.md#two-kinds-of-pull-request) describes how a request becomes a part of the engine.
 
 [How Irisling works](ARCHITECTURE.md#building-a-pack-into-the-firmware) describes what the engine does with these files.

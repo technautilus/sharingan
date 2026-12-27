@@ -35,6 +35,19 @@ Each eye has a skin and a line of its own. The widths were measured in stills, i
 | **Rengoku** | The same page, in the light of his fire. The line is 0.42 to 0.55 and climbs at the outer corner, a dark red brown. It goes on around the lower lid. The iris is small, and the eye reaches 2.3 radii to the outer corner. | 0.42 above, 0.09 below. The iris takes 44 % of the screen and not 54 %, so it stands free in its white. The eye reaches 1.9 radii: further out its corner would leave the screen while the eye gets its size. The tone of the skin is mine, near that of a small picture of him by day. |
 | **Muzan** | His calm face from the front in the Hashira training arc, a still in [an article of Oricon](https://www.oricon.co.jp/news/2333634/), and his face under the hat, [episode 8](https://demonslayer-anime.com/risshihen/story/08.html). The band above is 0.37 to 0.56 wide and nearly black, and runs out beyond both corners. Below there is a line of 0.11 from corner to corner. The lid hides nearly half of the iris. | 0.48 above and 0.12 below. The lid hides a quarter of the iris, so that the slit is seen. The skin is a tone between his face in the light and in the shade: in the stills it always lies in the shade. |
 
+**The fold.** All four have a thin line above the upper lid. In the stills above it is 0.02 to 0.03 wide, and here 0.03 (Nezuko 0.026): 2 to 4 pixels. Where it lies was measured from the upper edge of the line:
+
+| | Above the line | It goes |
+| --- | --- | --- |
+| **Tanjiro** | 0.38 | From above the outer rim of the iris to the inner corner |
+| **Nezuko** | 0.28 | From near the outer corner to over the inner part of the iris |
+| **Rengoku** | 0.30 | Over most of the eye. Where it ends is hidden by his hair in the still, so the ends are mine |
+| **Muzan** | 0.56 | Over the whole eye |
+
+Over a shut eye it lies at the same distance. That is a conclusion: in the one still of Nezuko asleep that was opened ([episode 21](https://demonslayer-anime.com/risshihen/story/21.html)) no fold is seen.
+
+**Muzan's shade.** In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it is 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he has it here all the time, because a style says how an eye looks and not when.
+
 Shut, each eye is one stroke, as the series draws a sleeping or laughing face (Nezuko in [episode 21](https://demonslayer-anime.com/risshihen/story/21.html)), but for Muzan and Rengoku, whose stroke is a little heavier.
 
 ## Profiles
@@ -136,7 +149,7 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h), which is Tanjiro's: the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
+| The shape of the eye | [`styles/tanjiro.h`](../../styles/tanjiro.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
 | Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |
@@ -148,9 +161,9 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 A still of the series shows more than this pack does. What is missing is missing because a pack is data, and the engine has no word for it today:
 
 - **The tall iris.** Tanjiro's and Nezuko's iris is an upright oval, about 1.25 times as high as wide. Here it is a circle.
-- **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)), and a dark violet shade lies around both lids ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). The skin is one tone, and nothing can be drawn on it.
+- **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)). Nothing that stands still can be drawn on the skin.
 - **Single lashes.** Nezuko has two or three small ones at each end of the lower lid, and a second one under the long lash. A line can say one point for each corner.
-- **The fold above the lid,** a thin line that all of them have, also over a shut eye, and the shade beside the nose.
+- **The shade beside the nose.**
 - **The highlights** that lie over the iris.
 
 ## Build it
@@ -164,7 +177,11 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 90 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 21 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,270 bytes more of the fast memory, of which the watch has 19,875 left, and the code of the line and the skin takes about 6.5 KB more: the log of the watch has to say whether all of it finds room. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it. With both it is **not measured**.
+
+No picture was late or torn in its 23 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 20.41 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 2.75 ms more work. 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
+
+Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Where the designs come from
 
@@ -188,13 +205,13 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | --- | --- | --- | --- | --- |
 | `tanjiro` | Signature | It rests on you for four to eight seconds. When it looks aside, it soon comes back to you. | 它注视你四到八秒。看向别处时，很快又回到你身上。 | 四秒から八秒あなたを見つめます。よそを見ても、すぐあなたに戻ります。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
-| | Shaken | It fights with angry lids: its look jumps from point to point. When it is hard, the eye is white with a small dot for a moment. At the end it narrows its lids. | 它竖起怒眼战斗：视线从一点跳到另一点。用力摇晃时，眼睛会有一瞬变成全白，只剩一个小点。最后它眯起眼睛。 | 怒りの目つきで戦い、視線が点から点へ跳びます。強く揺さぶると一瞬、目が真っ白になり小さな点だけが残ります。最後に目を細めます。 |
+| | Shaken | Its lids turn angry, and its look jumps from point to point. When it is hard, the eye is white with a small dot for a moment. | 它竖起怒眼，视线从一点跳到另一点。用力摇晃时，眼睛会有一瞬变成全白，只剩一个小点。 | 怒りの目つきになり、視線が点から点へ跳びます。強く揺さぶると一瞬、目が真っ白になり、小さな点だけが残ります。 |
 | `nezuko` | Signature | Its look drifts off, and it blinks slowly, often only half way. A tap opens its lids all the way. | 视线会飘走，眨眼很慢，常常只眨到一半。点一下，眼睛就完全睁开。 | 視線がふらりと離れ、まばたきはゆっくりで、途中までしか閉じないこともよくあります。タップすると目を大きく見開きます。 |
 | | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
-| | Shaken | Light shaking rocks it: the lids sink further and further. When it is hard, it fights. After both it sleeps for some seconds. | 轻轻摇晃会把它哄困：眼睑越沉越低。用力摇晃时它会战斗。两种情况之后，它都会睡几秒。 | 軽く揺さぶると、あやされるようにまぶたが下がっていきます。強く揺さぶると戦います。どちらのあとも、数秒眠ります。 |
+| | Shaken | Light shaking makes it sleepy: its lids sink further and further. When it is hard, its look jumps from point to point. After both it sleeps for some seconds. | 轻轻摇晃会让它犯困：眼睑越沉越低。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会睡几秒。 | 軽く揺さぶると眠くなり、まぶたが下がっていきます。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、数秒眠ります。 |
 | `rengoku` | Signature | It looks straight at you, jumps far aside and is back at once. Now and then it glows by itself. | 它直视你，视线远远跳开，又立刻回来。偶尔会自己发光。 | まっすぐあなたを見て、遠くへ視線を跳ばし、すぐに戻ります。ときどきひとりでに光ります。 |
 | | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
-| | Shaken | The lightest shaking is enough to make it fight. When it is over, it beams at you: the lower lid comes up, and the eye shines. | 最轻的摇晃就足以让它战斗。停下后，它对你灿烂一笑：下眼睑抬起，眼睛发光。 | ごく軽く揺さぶるだけで戦い始めます。収まると、あなたに明るく笑いかけます。下まぶたが上がり、目が光ります。 |
+| | Shaken | Light shaking is enough: its look jumps from point to point. Then it smiles: the lower lid comes up, and the eye shines. | 轻轻摇晃就够了：视线从一点跳到另一点。停下后它会笑：下眼睑抬起，眼睛发光。 | 軽く揺さぶるだけで、視線が点から点へ跳びます。収まると笑います。下まぶたが上がり、目が光ります。 |
 | `muzan` | Signature | It looks past you and comes back to you, always after the same time, like a clock. | 它看向你身旁，再回到你身上，每次间隔都一样，像钟表。 | あなたの横へ目をやっては戻ります。間隔はいつも同じで、時計のようです。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
 | | Shaken | Light shaking does not move it. When it is hard, it shuts until that is over. Then it looks at you for a long time. | 轻轻摇晃时它不动。用力摇晃时，它闭上眼睛，直到停下。之后它会久久地看着你。 | 軽く揺さぶっても動きません。強く揺さぶると、収まるまで目を閉じます。そのあと、長くあなたを見つめます。 |

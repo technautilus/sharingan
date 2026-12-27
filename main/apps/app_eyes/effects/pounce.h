@@ -11,9 +11,9 @@ namespace effects {
 
 // clang-format off
 /**
- * @brief A cat jumps. The lids sink further, the iris goes back a little, and it shifts to and fro on the spot, as a cat
- * does before it jumps. Then the lids fly open and it leaps at you in one go, lands a little less near, stays there, and
- * goes back when it likes.
+ * @brief A cat jumps. It grins and the lids sink further, the iris goes back a little, and it shifts to and fro on the
+ * spot, as a cat does before it jumps. Then the lids fly open and it leaps at you in one go, lands a little less near,
+ * stays there, and goes back when it likes.
  *
  * The second track begins with the last key of the first: so the leap comes in the picture in which the crouch ends,
  * whenever the dice say that this is.
@@ -31,7 +31,8 @@ inline constexpr play::Effect pounce = {
             {.at = {.times = 1.0f, .varies = {0.85f, 1.35f}}, .to = {.of = {0.0f, 0.0f}}, .pace = 75.0f},
         },
         .outs     = {{play::Channel::Near, play::Mix::Add, -0.090f}, {play::Channel::Tight, play::Mix::Add, 0.080f},
-                     {play::Channel::Upper, play::Mix::Add, 0.260f}, {play::Channel::Lower, play::Mix::Add, 0.160f}},
+                     {play::Channel::Upper, play::Mix::Add, 0.260f},
+                     {play::Channel::Smile, play::Mix::Add, 0.900f}},
         .cut      = play::Cut::Rest,
         .cut_pace = 16.0f,
         .gone     = 0.02f,

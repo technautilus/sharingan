@@ -5,7 +5,7 @@
  */
 #pragma once
 // For single eyes of a pack: the eye of Nezuko Kamado in Demon Slayer: Kimetsu no Yaiba, after stills of the anime. It
-// says what it changes, and all else is the style of its pack, which is kimetsu.
+// says what it changes, and all else is the style of its pack, which is tanjiro.
 #include "../engine/model/eye_design.h"
 
 namespace eyes::feel {
@@ -23,5 +23,12 @@ inline constexpr float TipOut       = 0.26f;
 inline constexpr float TipOutDrop   = -0.38f;
 
 inline constexpr Rgb Skin = {248, 224, 200};  // Paler than his, in the same still.
+
+// Her fold lies closer to the line than his and is as fine. It begins above the outer corner and ends before the inner
+// one.
+inline constexpr float Fold     = 0.026f;
+inline constexpr float FoldAway = 0.28f;
+inline constexpr float FoldIn   = 0.50f;
+inline constexpr float FoldOut  = 0.12f;
 
 }  // namespace eyes::feel

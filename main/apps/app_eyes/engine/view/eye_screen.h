@@ -16,9 +16,12 @@
 #include "inversion.h"
 #include "iris.h"
 #include "lids.h"
+#include "paint.h"
 #include "signs.h"
 #include "skin.h"
 #include "tears.h"
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
 
@@ -117,6 +120,9 @@ public:
     Ground ground(int strip) const
     {
         const Ground night = ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
+        // What is painted on the skin goes with the lids.
+        if constexpr (styles::Painted)
+            if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;
         if constexpr (styles::Skinned) return _skin->ground(night, strip * EyeRaster::StripRows, EyeRaster::StripRows);
         return night;
     }
@@ -162,7 +168,7 @@ public:
     {
         each("iris", _iris.get());
         _raster.parts(each);
-        each("figure", _figure.get());
+        if (_figure_in_fast) each("figure", _figure.get());
         each("lids", _lids.get());
         each("halo", _halo.get());
         if constexpr (styles::Skinned) each("skin", _skin.get());
@@ -182,6 +188,10 @@ public:
     {
         return *_figure;
     }
+    const auto& paint() const  // For the count of the tests: it lies in the other memory, so parts() has it not.
+    {
+        return _paint;
+    }
     float speed() const
     {
         return _figure->speed();
@@ -199,12 +209,48 @@ public:
         return _leaving && _light <= 0.0f;
     }
 
+    // The tables in the fast memory for a pattern of a size, in the order of parts(): 0 for one that is not there.
+    enum Table {
+        IrisTable,
+        OutlinesTable,
+        PlacesTable,
+        ShadesTable,
+        FigureTable,
+        LidsTable,
+        HaloTable,
+        SkinTable,
+        Tables
+    };
+    // The figure is read once for each outline of a picture, and never for a pixel or an edge. So it is the first to go
+    // when the tables would take more than this: a pack with a skin then has 8 KB left on the watch while it is
+    // measured.
+    static constexpr std::size_t MostTaken                      = 144 * 1024;
+    static constexpr auto tables_at                             = [](float size) {
+        const auto of_the_raster = EyeRaster::tables_at(size);
+        std::array<std::size_t, Tables> sizes{
+            sizeof(Iris),      of_the_raster[0], of_the_raster[1], of_the_raster[2],
+            sizeof(EyeFigure), sizeof(Lids),     sizeof(Halo),     styles::Skinned ? sizeof(Skin) : 0};
+        std::size_t taken = 0;
+        for (const std::size_t bytes : sizes) taken += bytes > 0 ? fast_taken(bytes) : 0;
+        if (taken > MostTaken) sizes[FigureTable] = 0;
+        return sizes;
+    };
+    // Those of the pack of this build.
+    static constexpr std::array<std::size_t, Tables> TableSizes = tables_at(feel::Size);
+    static constexpr bool FigureInFast                          = TableSizes[FigureTable] > 0;
+
 private:
+    // Where the size is only known at the start (EYES_STYLES_LIVE), so is this.
+#ifdef EYES_STYLES_LIVE
+    const bool _figure_in_fast = tables_at(pattern_size())[FigureTable] > 0;
+#else
+    static constexpr bool _figure_in_fast = FigureInFast;
+#endif
     int _index;
     // The most used first, in case the fast memory runs out.
     const Fast<Iris> _iris = make_fast<Iris>();
     EyeRaster _raster;
-    const Fast<EyeFigure> _figure = make_fast<EyeFigure>();
+    const Fast<EyeFigure> _figure = _figure_in_fast ? make_fast<EyeFigure>() : make_slow<EyeFigure>();
     Turntable _wheel;
     bool _started = false;
     bool _leaving = false;
@@ -226,6 +272,7 @@ private:
     const Fast<Tears> _tears = make_slow<Tears>();
     Inversion _inversion;
     [[no_unique_address]] decltype(skin_of_the_build()) _skin = skin_of_the_build();
+    [[no_unique_address]] decltype(paint_of_the_build()) _paint = paint_of_the_build();
 
     std::array<PartTimes, Halves> _times{};
     std::array<uint32_t, TintJobs> _tinted{};  // Each job for itself: two cores may be at two jobs of one half.

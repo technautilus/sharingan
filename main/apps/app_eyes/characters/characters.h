@@ -33,8 +33,8 @@
 #else
 #define EYES_CHARACTER_SLOTS 0
 #endif
-#if EYES_CHARACTER_SLOTS > 16
-#error "EYES_CHARACTERS names more than 16 characters: a pack has room for so many beside its own."
+#if EYES_CHARACTER_SLOTS > 32
+#error "EYES_CHARACTERS names more than 32 characters: a pack has room for so many beside its own."
 #endif
 
 // Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
@@ -142,6 +142,38 @@ inline constexpr Lists SlotLists = pack::Said;
 #define EYES_SLOT 15
 #include "slot.h"
 #define EYES_SLOT 16
+#include "slot.h"
+#define EYES_SLOT 17
+#include "slot.h"
+#define EYES_SLOT 18
+#include "slot.h"
+#define EYES_SLOT 19
+#include "slot.h"
+#define EYES_SLOT 20
+#include "slot.h"
+#define EYES_SLOT 21
+#include "slot.h"
+#define EYES_SLOT 22
+#include "slot.h"
+#define EYES_SLOT 23
+#include "slot.h"
+#define EYES_SLOT 24
+#include "slot.h"
+#define EYES_SLOT 25
+#include "slot.h"
+#define EYES_SLOT 26
+#include "slot.h"
+#define EYES_SLOT 27
+#include "slot.h"
+#define EYES_SLOT 28
+#include "slot.h"
+#define EYES_SLOT 29
+#include "slot.h"
+#define EYES_SLOT 30
+#include "slot.h"
+#define EYES_SLOT 31
+#include "slot.h"
+#define EYES_SLOT 32
 #include "slot.h"
 
 namespace eyes {
