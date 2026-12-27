@@ -159,7 +159,11 @@ private:
     // lie within NearRadius there, in whole pieces of the light.
     static constexpr int NearSteps = std::min((int(CoreSteps / feel::Size) + LightEach) / LightEach * LightEach, Steps);
     static constexpr int HaloSteps = int(feel::HaloReach * Steps);  // From the rim to where the halo ends.
-    static_assert((!feel::Alive || Steps + HaloSteps < AllSteps) && int64_t(HaloSteps) * HaloSteps * 256 < INT32_MAX);
+    // So large may an iris be: 0.76 of the screen, as the table of fields says (engine/kinds/style.h, field 10).
+    static_assert(!feel::Alive || Steps + HaloSteps < AllSteps,
+                  "The IrisSize of the style of the pack is too large. The light around the iris has to end before the "
+                  "corner of the screen: 0.76 is the largest IrisSize.");
+    static_assert(int64_t(HaloSteps) * HaloSteps * 256 < INT32_MAX);
 
     struct Tints {
         std::array<Rgb, Steps> base;

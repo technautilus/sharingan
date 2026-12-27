@@ -24,7 +24,7 @@
 #define EYES_AS_WRITTEN(value) value
 #define EYES_OF_SCREEN(pixels) ((pixels) / ::eyes::Radius)  // A file says pixels of the screen, the value parts of its radius.
 #define EYES_STYLE_NUMBERS(number)                                                                                     \
-    number(10, float, iris_size, IrisSize, 0.42f, EYES_AS_WRITTEN, Screen, 0.15f, 1.0f,                                \
+    number(10, float, iris_size, IrisSize, 0.42f, EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,                               \
            "The radius of the iris: the eye is so much longer than it")                                               \
     number(11, float, upper_rest, UpperRest, 0.19f, EYES_AS_WRITTEN, Part, 0.01f, 0.95f,                               \
            "Where the upper lid rests: 0 wide open, 1 shut. There it lies on its arc of rest")                         \
