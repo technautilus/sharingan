@@ -139,20 +139,22 @@ for (const pack of PACKS) {
 }
 need(PACKS.length < 12 || strange >= 5, `only ${strange} files are seen in a pack with other powers`);
 {
-  // Half of what every power does is another life; and a file from before there were powers in it has those of its pack.
-  const pack = PACKS[0], engine = engines[pack], half = good[pack].slice(), view = new DataView(half.buffer);
+  // Powers that come a tenth slower are another life; and a file from before there were powers in it has those of its pack.
+  const pack = PACKS[0], engine = engines[pack], slower = good[pack].slice(), view = new DataView(slower.buffer);
   let numbers = 0;
-  for (let i = 0; i < 32; ++i) for (let track = 0; track < 4; ++track) for (let out = 0; out < 4; ++out) {
-    const at = fieldAt(half, 8, [2, i, 7, track, 2, out, 3]);
-    if (at) view.setFloat32(at, view.getFloat32(at, true) / 2, true), ++numbers;
+  for (let i = 0; i < 32; ++i) for (let track = 0; track < 4; ++track) for (let key = 0; key < 8; ++key) {
+    const at = fieldAt(slower, 8, [2, i, 7, track, 1, key, 9]);
+    if (at) view.setFloat32(at, view.getFloat32(at, true) * 0.9, true), ++numbers;
   }
-  const file = PackFile.read(engine, seal(half)), built = played(engine);
-  need(numbers > 0 && !file.fault, `with half of its ${numbers} numbers ${pack}/pack.bin is refused: ${JSON.stringify(file.fault)}`);
-  need(shownAs(engine, half) !== built, `half of what a power does looks as all of it in ${pack}`);
+  const file = PackFile.read(engine, seal(slower)), built = played(engine);
+  need(numbers > 0 && !file.fault, `with ${numbers} slower paces ${pack}/pack.bin is refused: ${JSON.stringify(file.fault)}`);
+  need(shownAs(engine, slower) !== built, `a power that comes slower looks as before in ${pack}`);
   let at = 24;
   while (new DataView(good[pack].buffer).getUint16(at, true) !== 8) at += 8 + new DataView(good[pack].buffer).getUint32(at + 4, true);
   const after = at + 8 + new DataView(good[pack].buffer).getUint32(at + 4, true);
-  const old = seal(new Uint8Array([...good[pack].subarray(0, at), ...good[pack].subarray(after)])), said = PackFile.read(engine, old);
+  const old = new Uint8Array([...good[pack].subarray(0, at), ...good[pack].subarray(after)]), head = new DataView(old.buffer);
+  head.setUint32(16, 0, true), head.setUint32(20, head.getUint32(20, true) - 1, true);  // No words of a description, and a record less.
+  const said = PackFile.read(engine, seal(old));
   need(!said.fault && said.effects === null && said.at_30 === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? [said.effects, said.at_30])}`);
   need(shownAs(engine, old) === built, `an older file has other powers than ${pack}`);
   engine._file_hide();
@@ -397,7 +399,9 @@ const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({
       const engine = await require(join(page, `cost_${pack}.js`))();
       if (bytes) PackFile.read(engine, bytes), engine._file_show();
       const scenes = engine._cost_begin(0);
-      return engine._cost_play(3), `${scenes} ${engine.UTF8ToString(engine._cost_sheet())}`;  // Behind two changes and a fight.
+      engine._cost_play(3);  // Behind two changes and a fight.
+      // A build calls an effect by the name in its description, and a file by that of its code.
+      return `${scenes} ${engine.UTF8ToString(engine._cost_sheet()).replaceAll("effect sand_coffin", "effect SandCoffin")}`;
     };
     const [built, there, its] = await Promise.all([power("gaara"), power(other, good.gaara), power(other)]);
     need(built === there, `the first power of gaara/pack.bin costs other in ${other}:\n${built}\n${there}`);
