@@ -6,10 +6,10 @@
 #pragma once
 #include "../choice.h"
 #include "eye_design.h"
-// The shape of the eye and its character, as the pack of this build names them: the styles of its eyes, one for each
-// or one for all (styles/styles.h), and what they do.
+// The shape of the eye and its character, as the pack of this build names them, one for each eye or one for all: the
+// styles (styles/styles.h) and the characters (characters/characters.h).
+#include "../characters/characters.h"
 #include "../styles/styles.h"
-#include EYES_FILE(../characters, EYES_CHARACTER)
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

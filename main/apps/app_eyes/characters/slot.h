@@ -1,0 +1,40 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// One character that a pack names beside its own, in its line EYES_CHARACTERS. characters.h includes this file once for
+// each place that such a character can have, with the place as EYES_SLOT: so it must not be guarded against that.
+//
+// The file of the character is read with its namespace eyes::feel renamed to one inside that of the character of the
+// pack. So a number that the file leaves out is found there, and one that the pack leaves out too in the engine.
+#if EYES_SLOT <= EYES_CHARACTER_SLOTS
+
+#define EYES_SLOT_NAMED EYES_APPLY(EYES_JOIN(EYES_PICK_, EYES_SLOT), (EYES_CHARACTERS))  // (file, eye, eye, ...)
+#if !EYES_IN_BRACKETS(EYES_SLOT_NAMED)
+#error "EYES_CHARACTERS is written as (character, eye, eye), (character, eye): each character in brackets with its eyes."
+#endif
+#define EYES_SLOT_FILE EYES_APPLY(EYES_HEAD, EYES_SLOT_NAMED)
+#define EYES_SLOT_SPACE EYES_JOIN(slot_, EYES_SLOT)
+
+#define feel characters::pack::EYES_SLOT_SPACE
+#include EYES_FILE(., EYES_SLOT_FILE)
+#undef feel
+
+namespace eyes::characters {
+namespace pack::EYES_SLOT_SPACE {
+inline constexpr Habits Whole = EYES_HABITS_HERE;
+// A file that the build has read before is not read again, and would be the character of the pack without a word.
+static_assert(!same_places(EYES_HABIT_PLACES, Places) || std::string_view(EYES_TEXT(EYES_SLOT_FILE)) == EYES_TEXT(EYES_CHARACTER),
+              "A character of EYES_CHARACTERS says nothing of its own: its file is named twice in the pack. Name it "
+              "once, with all the eyes that have it.");
+}  // namespace pack::EYES_SLOT_SPACE
+template <>
+inline constexpr Habits Slot<EYES_SLOT> = pack::EYES_SLOT_SPACE::Whole;
+}  // namespace eyes::characters
+
+#undef EYES_SLOT_NAMED
+#undef EYES_SLOT_FILE
+#undef EYES_SLOT_SPACE
+#endif
+#undef EYES_SLOT

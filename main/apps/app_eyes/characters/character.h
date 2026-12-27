@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// What every character of the eye is made of. characters/uchiha.h is the character of the watch.
+// What every file of a character is written with. characters/uchiha.h is the character of the watch, and habits.h lists
+// all the numbers that a character has.
 
-namespace eyes::feel {
+namespace eyes {
 
 // What the power costs an eye is seen in its lids, as an actor would show it. A character says this for each kind of
 // eye.
@@ -17,4 +18,9 @@ struct Power {
     bool tires;    // Afterwards the lids sink for a while.
 };
 
-}  // namespace eyes::feel
+// By this name the tests ask for it, as they do for the numbers: feel::Power.
+namespace feel {
+using eyes::Power;
+}
+
+}  // namespace eyes
