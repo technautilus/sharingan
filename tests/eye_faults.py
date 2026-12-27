@@ -29,7 +29,7 @@ LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", 
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
-PLAYED, HEARTBEAT = "engine/play/played.h", "effects/heartbeat.h"
+PLAYED, HEARTBEAT, RING_PUSH = "engine/play/played.h", "effects/heartbeat.h", "effects/ring_push.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
@@ -87,6 +87,9 @@ FAULTS = {
     "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
     "both thumps of a heart are as strong": (HEARTBEAT, ".to = {.times = 0.55f, .like = 0}", ".to = {.times = 1.0f, .like = 0}"),
     "a heart that is cut short sinks back slowly": (HEARTBEAT, "play::Cut::Finish,", "play::Cut::Rest, .cut_pace = 1.0f,"),
+    "the rings are pushed out while they draw together": (RING_PUSH, ".follows = true,", ".follows = false,"),
+    "the rings stay pushed out": (RING_PUSH, ".pace = 40.0f, .held = 0.15f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near", ".pace = 40.0f, .held = 1000.0f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near"),
+    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.least = Level::Rinnegan},", ""),
     "an effect forgets what the stare has done already": (PLAYED, "const float less = number(key.to.less);", "const float less = 0.0f;"),
     "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
     "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),

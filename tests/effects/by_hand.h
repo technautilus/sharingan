@@ -10,7 +10,9 @@
 #pragma once
 #include "../../main/apps/app_eyes/effects/afterimage.h"
 #include "../../main/apps/app_eyes/effects/heartbeat.h"
+#include "../../main/apps/app_eyes/effects/ring_push.h"
 #include <algorithm>
+#include <cmath>
 
 namespace eyes::by_hand {
 
@@ -155,6 +157,69 @@ private:
     float _to    = 0.0f;             // Where the iris swells to now, or 0: it sinks back.
     float _until = 0.0f;             // It does so until then.
     Soft _swell;
+};
+
+class RingPush final : public Effect {
+public:
+    static constexpr const play::Track &Together = effects::ring_push.tracks[0], &Out = effects::ring_push.tracks[1];
+    static constexpr const play::Key &Gather = Together.keys[0], &LetGo = Together.keys[1], &Push = Out.keys[0];
+
+    const char* name() const override
+    {
+        return "ring_push";
+    }
+    bool fits(const EyeDesign& eye) const override
+    {
+        return eye.level == Level::Rinnegan;
+    }
+    Times plan(const Cue&, Dice& dice) override
+    {
+        _gather         = LetGo.at.times * dice.between(LetGo.at.varies.from, LetGo.at.varies.to);
+        _push           = Push.to.times * dice.between(Push.to.of.from, Push.to.of.to) - feel::StareNear;
+        const float all = _gather + Push.held + Out.after.left;
+        return {all, all};
+    }
+    void begin() override
+    {
+        _time = 0.0f;
+    }
+    void stop() override
+    {
+        if (_time >= 0.0f) _time = std::max(_time, _gather + Push.held);  // Back at once, softly.
+    }
+    void update(float seconds) override
+    {
+        if (_time < 0.0f) return;
+        _time += seconds;
+        const bool gathers = _time <= _gather, pushes = !gathers && _time <= _gather + Push.held;
+        const float pace = gathers ? Gather.pace : pushes ? Push.pace : feel::SettlePace;
+        _near.go(pushes ? _push : 0.0f, pace, seconds);
+        _tight.go(gathers ? Gather.to.times - feel::StareTight : 0.0f, pace, seconds);
+        // Back, and nothing left of it that could be seen.
+        if (!gathers && !pushes && std::fabs(_near.value) < Out.gone && std::fabs(_tight.value) < Out.gone) {
+            _near.set(0.0f), _tight.set(0.0f);
+            _time = -1.0f;
+        }
+    }
+    bool over() const override
+    {
+        return _time < 0.0f;
+    }
+    float left() const override
+    {
+        return _time < 0.0f ? 0.0f : std::max(_gather + Push.held + Out.after.left - _time, 0.0f);
+    }
+    void show(Pose& pose) const override
+    {
+        pose.near += _near.value;
+        pose.tight += _tight.value;
+    }
+
+private:
+    float _gather = 0.0f;   // This time: it draws together for so long,
+    float _push   = 0.0f;   // and is pushed out by so much more than the stare brings the ball nearer.
+    float _time   = -1.0f;  // Seconds since it began, below zero when it is over.
+    Soft _near, _tight;     // What it adds to the ball.
 };
 
 }  // namespace eyes::by_hand

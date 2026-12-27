@@ -502,8 +502,9 @@ Cast cast(Life& life, const EyeDesign& eye)
         // that, and never alone. Or they glow.
         assert(!(shows & Cast::Parted) && bool(shows & Cast::Turned) == (turns && (shows & Cast::Pushed)));
         if (shows & Cast::Pushed) {
-            assert(result.tight > 0.9f * RingPush::GatherTight && result.near > 0.7f * RingPush::PushNear);
-            assert(result.near <= RingPush::PushNear);
+            const float together = effects::ring_push.tracks[0].keys[0].to.times;
+            const float out      = effects::ring_push.tracks[1].keys[0].to.times;
+            assert(result.tight > 0.9f * together && result.near > 0.7f * out && result.near <= out);
         }
         assert(end.tight < feel::StareTight + 0.01f && end.near < feel::StareNear + 0.01f);
     } else {
@@ -1490,7 +1491,7 @@ int main()
                 sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
     // The life may grow, but not without a word. An effect that is played from its description keeps what the dice
     // gave each of its keys: some 230 bytes, in the slow memory of the watch, where the life lies with its screen.
-    assert(sizeof(Life) <= 1350 && sizeof(Lids) <= 8700);
+    assert(sizeof(Life) <= 1550 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();
