@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These two are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These three are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -41,6 +41,15 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Which eyes:** all but the Rinnegan, which have no white around their iris
 - **To have it:** name `Clench` in the list of a pack, as below
 - **Its file:** [`clench.h`](clench.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `strike`
+
+The eye takes aim: its rings draw together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
+
+- **Which eyes:** all
+- **To have it:** name `Strike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
+- **Its file:** [`strike.h`](strike.h), a description with two tracks
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects

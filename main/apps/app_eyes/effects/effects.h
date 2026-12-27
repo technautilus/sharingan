@@ -13,6 +13,7 @@
 #include "heartbeat.h"
 #include "negative.h"
 #include "ring_push.h"
+#include "strike.h"
 #include "turn.h"
 #include <array>
 #include <cstdint>
