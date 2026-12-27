@@ -692,6 +692,18 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 
 Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
 
+The same numbers make different people. What tells them apart most is how long a look takes, `JumpLeast`, and how soon the next one comes, `LockFrom`:
+
+![An Uchiha, Neji, Sakura and Naruto in Sage Mode while the watch is shaken: Neji goes to each point in one exact jump and his lids hardly move, the lids of Sakura fly open at each quick look, and the sage rolls his look slowly aside under heavy lids](../../../docs/images/four-fights.gif)
+
+| | `FightReach` | `FightLids` | `FightBall` | A look takes | The iris goes this part of the opening |
+| --- | --- | --- | --- | --- | --- |
+| Neji: short and exact | 1.8 | 0.08 | 0.02 | 0.02 s and more | 33 %, before 18 % |
+| Sakura: quick and alarmed | 1.5 | 0.25 | 0.03 | 0.03 s and more | 27 % and more, before 18 % |
+| The sage: heavy | 1.7 | 0.20 | 0.06 | 0.8 s and more | 43 %, before 25 % |
+
+The parts are from the sheet of the eye, which calls a fight hardly seen below 27 %: `eye_sheet_pack_<name>`. Sakura fights only while the shaking is weak, and is dizzy after that: so hers is that of weak shaking, and in the film she is shaken at 1.5 g and the others at 3 g.
+
 **An eye that does not fight** can still show that the shaking has become hard. All four numbers are off by default.
 
 | Number | What it does |
