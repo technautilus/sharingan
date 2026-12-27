@@ -176,7 +176,7 @@ public:
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.bright *= held, pose.follow *= held;
-            if constexpr (Effects::Leans) pose.smile *= held;
+            if constexpr (Effects::Leans || characters::Slants) pose.smile *= held;
             if constexpr (Effects::Leans || characters::Slants) pose.slant *= held;
             return pose;
         }
@@ -198,13 +198,16 @@ public:
                   .tight  = _tight.value,
                   .glow   = _glow.value};
         pose.bright = _habits->glare_light * pose.glare;
-        if constexpr (Effects::Leans) {
-            // An effect says a part of a face, and the character how far this eye goes with it.
+        if constexpr (Effects::Leans || characters::Slants) {
+            // An effect says a part of a face, and the character how far this eye goes with it. The smile that the eye
+            // has at rest is there before it: an effect takes it the rest of the way, and one that lets the lids worry
+            // or be angry takes it away.
             // Some smile a little and laugh with shut eyes: so there the way goes over to that of a laugh as the lid
             // shuts.
             const float rest = _style->upper_rest, shut = std::clamp((pose.upper - rest) / (1.0f - rest), 0.0f, 1.0f);
             const float laughs = shut * shut * (3.0f - 2.0f * shut);
-            pose.smile = _lean.smile * (_habits->smile_most + (_habits->laugh_most - _habits->smile_most) * laughs);
+            const float smile  = _lean.smile + smiles(_slant) * (1.0f - _lean.smile) * (1.0f - std::fabs(_lean.slant));
+            pose.smile         = smile * (_habits->smile_most + (_habits->laugh_most - _habits->smile_most) * laughs);
         }
         if constexpr (Effects::Leans || characters::Slants) {
             // The lids slant by themselves, and an effect takes them the rest of the way to where it says.
@@ -422,10 +425,12 @@ private:
     };
     [[no_unique_address]] std::conditional_t<characters::Gesture, Gesturing, Calm> _gesture;
 
-    // The lids that slant while the watch is shaken, or always. In a build without such an eye there is nothing of them.
+    // The lids that slant while the watch is shaken, or always, and those that smile at rest. In a build without such
+    // an eye there is nothing of them.
     struct Level {};
     struct Slanting {
         Soft now;
+        Soft smile;          // At rest alone: shaking and the power take it away.
         float held = 0.0f;   // What shaking has made of it,
         bool on    = false;  // until the eye has answered to the end,
         bool ends  = false;  // which has begun.
@@ -480,6 +485,14 @@ private:
     {
         return my.now.value;
     }
+    static float smiles(const Level&)
+    {
+        return 0.0f;
+    }
+    static float smiles(const Slanting& my)
+    {
+        return my.smile.value;
+    }
     static bool dazed(const Fights&)
     {
         return false;
@@ -514,6 +527,10 @@ private:
         const float to = !_awake && !_fight ? 0.0f : my.on ? my.held : _habits->rest_slant;
         my.now.go(to, my.on ? _habits->snap_pace : _habits->settle_pace, seconds);
         if (std::fabs(my.now.value - to) < 0.0001f) my.now.set(to);
+        const bool busy   = my.on || casting();
+        const float smile = _awake && !busy ? _habits->rest_smile : 0.0f;
+        my.smile.go(smile, busy ? _habits->snap_pace : _habits->settle_pace, seconds);
+        if (std::fabs(my.smile.value - smile) < 0.0001f) my.smile.set(smile);
     }
     // It has begun to end its answer: behind the blink of that, or with what comes next, the lids are level again.
     static void ending(Level&, bool)
@@ -532,7 +549,9 @@ private:
     void hide(Slanting& my)
     {
         ending(my, false);
-        if (!my.on) my.now.set(_habits->rest_slant);
+        if (my.on) return;
+        my.now.set(_habits->rest_slant);
+        if (!casting()) my.smile.set(_habits->rest_smile);
     }
 
     // The watch is shaken so hard: _shaken.

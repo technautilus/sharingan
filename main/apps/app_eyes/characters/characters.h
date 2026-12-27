@@ -327,11 +327,13 @@ constexpr bool one_strikes()
 }
 inline constexpr bool Strikes = Live || one_strikes();
 
-// Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
+// Whether the lids of some eye of the build slant or smile without an effect. If not, the build has nothing of it.
 constexpr bool one_slants()
 {
     for (const Habits& habits : All)
-        if (habits.fight_slant != 0.0f || habits.shaken_slant != 0.0f || habits.rest_slant != 0.0f) return true;
+        if (habits.fight_slant != 0.0f || habits.shaken_slant != 0.0f || habits.rest_slant != 0.0f ||
+            habits.rest_smile != 0.0f)
+            return true;
     return false;
 }
 inline constexpr bool Slants = Live || one_slants();

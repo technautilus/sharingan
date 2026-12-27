@@ -3,8 +3,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Lids that slant without an effect: in a fight, dizzy or disturbed, and at rest. And a gesture after the shaking.
-// Built with the pack tests/packs/slants, and the effect of tests/eye_faces.h.
+// Lids that slant without an effect: in a fight, dizzy or disturbed, and at rest. Lids that smile at rest. And a
+// gesture after the shaking. Built with the pack tests/packs/slants, and the effect of tests/eye_faces.h.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <algorithm>
@@ -16,7 +16,8 @@ namespace {
 
 static_assert(characters::Slants && characters::Gesture);
 // Whoever says nothing has lids that are level.
-static_assert(Habits{}.fight_slant == 0.0f && Habits{}.shaken_slant == 0.0f && Habits{}.rest_slant == 0.0f);
+static_assert(Habits{}.fight_slant == 0.0f && Habits{}.shaken_slant == 0.0f && Habits{}.rest_slant == 0.0f &&
+              Habits{}.rest_smile == 0.0f);
 
 bool about(float one, float other)
 {
@@ -185,12 +186,113 @@ void with_an_effect(uint32_t seed)
     need(about(eye.pose.slant, habits.rest_slant * habits.anger_most), eye.who + "then it is angry by its part again");
 }
 
+// How far it smiles when its lids are open, and nothing happens.
+float at_rest(const Habits& habits)
+{
+    return habits.rest_smile * habits.smile_most;
+}
+
+// It shows its power, or makes a gesture.
+bool busy(const Watched& eye)
+{
+    return eye.life.casting() || eye.life.gesturing();
+}
+
+// It smiles from the first blink on, laughs a little in a blink, and has nothing of it while it fights and glares.
+void smiles_at_rest(uint32_t seed)
+{
+    Life life(seed);
+    life.be(designs()[eye_named("sarada")]);
+    while (!life.awake()) {
+        need(life.pose().smile == 0.0f, "until the first blink it is only a pattern");
+        life.update(Refresh, true);
+    }
+    need(life.pose().smile > 0.0f, "behind the first blink it smiles at once");
+
+    Watched eye("sarada", seed);
+    const Habits& habits = eye.life.habits();
+    const float shuts    = habits.rest_smile * habits.laugh_most;
+    bool blinked         = false;
+    float calm           = 0.0f;  // Seconds since it has done something.
+    for (float time = 0.0f; time < 40.0f; time += Refresh) {
+        eye.see();
+        calm = busy(eye) ? 0.0f : calm + Refresh;
+        if (calm < 1.5f) continue;
+        need(eye.pose.smile >= at_rest(habits) - 0.001f && eye.pose.smile <= shuts + 0.001f,
+             eye.who + "it goes on smiling, whatever it looks at");
+        if (eye.shut()) blinked = true, need(about(eye.pose.smile, shuts), eye.who + "its shut lids bend up");
+    }
+    need(blinked, eye.who + "it blinks in that time");
+
+    while (busy(eye)) eye.see();
+    eye.live(1.5f, 0.9f);
+    need(eye.life.fighting() && eye.pose.smile == 0.0f, eye.who + "it does not smile while it fights");
+    bool glared = false;
+    for (float time = 0.0f; !glared || !eye.shut(); time += Refresh) {
+        need(time < 12.0f, eye.who + "a blink ends the glare");
+        need(eye.pose.smile == 0.0f, eye.who + "nor while it glares");
+        glared |= eye.pose.glare > 0.9f;
+        eye.see();
+    }
+}
+
+// While it shows its power it has the face of that, and no smile of its own. Then it smiles again.
+void a_smile_and_its_power(uint32_t seed)
+{
+    Watched eye("sarada", seed);
+    const Habits& habits = eye.life.habits();
+    while (busy(eye)) eye.see();
+    need(eye.life.cast(Effects().named("glow")), eye.who + "it may use its power");
+    for (float time = 0.0f; time < 0.1f || eye.life.casting(); time += Refresh)
+        eye.see(), need(time < 0.8f || eye.pose.smile == 0.0f, eye.who + "it does not smile while its power shows");
+    for (float calm = 0.0f; calm < 1.5f; calm = busy(eye) ? 0.0f : calm + Refresh) eye.see();
+    need(eye.pose.smile >= at_rest(habits) - 0.001f, eye.who + "but behind it");
+}
+
+// A gesture that smiles goes on from there, and one that worries or is angry takes it away.
+void a_smile_and_a_gesture(uint32_t seed)
+{
+    Watched eye("sarada", seed);
+    const Habits& habits = eye.life.habits();
+    float most = 0.0f, angry = 1.0f, time = 0.0f;
+    while (eye.life.gesturing()) eye.see();
+    float before = 0.0f;  // Its smile when the gesture begins.
+    for (; !eye.life.gesturing(); time += Refresh)
+        before = eye.pose.smile, eye.see(), need(time < 600.0f, eye.who + "it makes a gesture by itself");
+    need(before >= at_rest(habits) - 0.01f, eye.who + "and smiles before it");
+    for (; eye.life.gesturing(); eye.see()) {
+        if (eye.pose.upper < eye.life.style().upper_rest + 0.001f) most = std::max(most, eye.pose.smile);
+        if (eye.pose.slant > 0.98f * habits.anger_most) angry = std::min(angry, eye.pose.smile);
+        need(eye.pose.smile <= habits.laugh_most, eye.who + "two smiles do not add up");
+    }
+    need(about(most, habits.smile_most), eye.who + "it smiles as far as this eye does");
+    need(angry < 0.02f, eye.who + "it does not smile while it is wholly angry");
+}
+
+// Under a finger the smile fades, and it is there again behind the first blink after that.
+void a_smile_and_a_finger(uint32_t seed)
+{
+    Watched eye("sarada", seed);
+    while (busy(eye) || eye.pose.smile < 0.9f * at_rest(eye.life.habits())) eye.see();
+    float last = eye.pose.smile;
+    for (int i = 0; i < 12; ++i) {
+        eye.life.update(Refresh, false);
+        const float now = eye.life.pose().smile;
+        need(now <= last + 1e-6f && last - now < 0.6f * at_rest(eye.life.habits()), eye.who + "it fades, and no jump");
+        last = now;
+    }
+    need(last == 0.0f, eye.who + "nothing of it is left under the finger");
+    while (!eye.life.awake()) eye.see(), need(eye.life.awake() || eye.pose.smile == 0.0f, eye.who + "it waits");
+    need(eye.life.pose().smile >= at_rest(eye.life.habits()) - 0.001f, eye.who + "it comes back behind a blink");
+}
+
 // An eye beside them, whose character says nothing of this.
 void nobody_else(uint32_t seed)
 {
     Watched eye("three_tomoe", seed);
     for (float time = 0.0f; time < 30.0f; time += Refresh)
-        eye.see(time < 3.0f ? 1.0f : 0.0f), need(eye.pose.slant == 0.0f, eye.who + "its lids are level");
+        eye.see(time < 3.0f ? 1.0f : 0.0f),
+            need(eye.pose.slant == 0.0f && eye.pose.smile == 0.0f, eye.who + "its lids are level");
 }
 
 }  // namespace
@@ -201,6 +303,7 @@ int main()
         const uint32_t seed = one * 2654435761u;
         in_a_fight(seed), when_it_is_shaken(seed), cut_short(seed), hardly_shaken(seed), a_gesture_ends_it(seed),
             with_an_effect(seed);
+        smiles_at_rest(seed), a_smile_and_its_power(seed), a_smile_and_a_gesture(seed), a_smile_and_a_finger(seed);
         nobody_else(seed);
     }
     std::puts("ok");

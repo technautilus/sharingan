@@ -93,6 +93,7 @@ inline constexpr float AngerMost = 1.0f;
 // He is angry by a half all the time, and wholly from the first jump of a fight until the glare after it is over.
 inline constexpr float RestSlant  = 0.5f;
 inline constexpr float FightSlant = 1.0f;
+inline constexpr float RestSmile  = 0.0f;  // The smile at rest is that of Naruto himself.
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.
 inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};

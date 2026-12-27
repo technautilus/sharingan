@@ -811,6 +811,20 @@ The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`
 
 The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and `AfterShake = After::Gesture`. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
 
+**The lids can smile at rest.** `RestSmile` is the part of `SmileMost` that is there when nothing happens, 0 by default.
+
+![The same eye three times: level lids, a lower lid that has just come up to the ring of the iris, and one that cuts a piece of it off](../../../docs/images/character-rest-smile.png)
+
+*Naruto with `SmileMost` 1 and `RestSmile` 0, 0.15 and 0.4. The one in the middle is his own.*
+
+- It is there from the first blink on, also while the eye looks aside and blinks. In a blink it goes over to `LaughMost`, as any smile does.
+- It goes while the eye shows its power, so an effect has the lids for itself, and its pictures cost what they cost without a smile. It comes back behind that.
+- Shaking that makes the eye fight, dizzy or disturbed takes it away until the eye has answered. An eye that is `Unmoved` or `Shut` keeps it.
+- A gesture that smiles goes on from there. One that lets the lids worry or be angry takes it away, as far as it goes.
+- By count a calm eye takes as long with it as without it. Not measured on a watch.
+- Without `SmileMost` nothing is seen, and the tests refuse such a character.
+- A character for single eyes takes over what it leaves out from the character of its pack. So say `RestSmile = 0.0f` in those of the other eyes, if they are not to smile.
+
 **A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
 
 | Line | What it says |
@@ -908,7 +922,7 @@ inline constexpr float WorryMost = 0.5f;   // It worries by a half,
 inline constexpr float AngerMost = 0.0f;   // and never gets angry.
 ```
 
-Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`, and when they smile at rest, by `RestSmile`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
 
 #### The effects of a character
 

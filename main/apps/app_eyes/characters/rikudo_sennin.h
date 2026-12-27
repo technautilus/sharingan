@@ -70,6 +70,7 @@ inline constexpr After AfterShakeHard = After::Gesture;
 inline constexpr float FightFrom      = 0.15f;
 inline constexpr float FightUntil     = 0.08f;
 inline constexpr float GlareGlow      = 0.0f;
+inline constexpr float RestSmile      = 0.0f;  // The smile at rest is that of Naruto himself.
 
 // He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
 inline constexpr Listed Effects[] = {{"Sense"}};
