@@ -12,6 +12,8 @@ Two more styles belong each to the eyes of a series, and come with its [pack](..
 
 Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (with a green ball), `grimmjow` and `hollow_ichigo` (with a black one). They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
 
+One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
+
 ## Choose one
 
 Name it when you build, here `cold`. Give that build a folder of its own, so that your usual build stays what it is:
