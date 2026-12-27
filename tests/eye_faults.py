@@ -478,6 +478,7 @@ ELSEWHERE = {
     "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
     "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
     "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "a build has room for sixteen effects and no more": ((LISTED, "Built > 0 ? Built : 1;", "Built > 16 ? 16 : Built > 0 ? Built : 1;"), "eye_lists_test", OWN_LISTS),
     "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "a blink comes on top of a lid that an effect lowers": ((POSE, "leans > blink ? leans : blink", "leans > 0.0f ? leans + blink : blink"), "eye_leaning_test", LEANING),
     "an effect opens a lid wider than this eye can": ((POSE, "(stands - wide) * leans", "stands * leans"), "eye_leaning_test", LEANING),
