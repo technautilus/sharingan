@@ -256,6 +256,46 @@ void other_way()
     assert(turned > count / 6 && turned < count / 3);
 }
 
+// The same value as a place and as steps: the steps up to any picture add up to the place in it. The last step, with
+// which it is at rest again, is still shown, in a picture that the place does not need.
+constexpr play::Effect Place = {
+    .name   = "place",
+    .tracks = {with(OneSide.tracks[0], [](play::Track& track) { track.outs = {{Channel::Near, Mix::Add, 0.7f}}; })}};
+constexpr play::Effect Stepped = {.name = "steps", .tracks = {with(OneSide.tracks[0], [](play::Track& track) {
+                                                       track.outs = {{Channel::Turn, Mix::Step, 0.7f},
+                                                                     {Channel::Near, Mix::Add, 0.7f}};
+                                                   })}};
+
+void step_by_step()
+{
+    play::PlayedAs<Place> place;
+    play::PlayedAs<Stepped> stepped;
+    uses("steps", [&](uint32_t seed, float pace, float step, int stop_at) {
+        const EyeDesign& eye = eye_of(Level::Tomoe);
+        Dice dice(seed), dice_stepped(seed);
+        const Times times = place.plan({eye, pace}, dice), times_stepped = stepped.plan({eye, pace}, dice_stepped);
+        assert(same(times.held, times_stepped.held) && same(times.over, times_stepped.over));
+        place.begin(), stepped.begin();
+        float all    = 0.0f;
+        int pictures = 0;
+        for (;; ++pictures) {
+            if (pictures == stop_at) place.stop(), stepped.stop();
+            const bool was_over = place.over();
+            if (stepped.over()) break;
+            place.update(step), stepped.update(step);
+            Pose pose, pose_stepped;
+            if (!place.over()) place.show(pose);
+            stepped.show(pose_stepped);
+            all += pose_stepped.turn;
+            assert(same(pose.near, pose_stepped.near) && std::fabs(all - pose.near) < 1e-5f);
+            assert(was_over ? stepped.over() && pose_stepped.turn == 0.0f : !stepped.over());
+            assert(pictures < 2000);
+        }
+        assert(place.over() && std::fabs(all) < 1e-5f);
+        return pictures;
+    });
+}
+
 // What the compiler refuses: a description that the player could not carry out, or that would never end.
 static_assert(play::sound(AfterimageDescribed) && play::sound(HeartbeatDescribed) && play::sound(BothDescribed));
 // A track that can be played: each line below spoils one thing in it.
@@ -285,6 +325,9 @@ static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[
 // A time in paces of a key, before any key has a pace; dice that pick from the larger to the smaller.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; })));
+// A turn that is the value itself, and not its steps: it would turn on and on.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Add, 1.0f}}; })));
+static_assert(play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Step, 1.0f}}; })));
 // The lids let go after another effect may follow.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; })));
 
@@ -296,6 +339,7 @@ int main()
     two_tracks();
     which_eyes();
     other_way();
+    step_by_step();
     // What every effect keeps, for the two as descriptions too.
     play::PlayedAs<AfterimageDescribed> afterimage;
     play::PlayedAs<HeartbeatDescribed> heartbeat;

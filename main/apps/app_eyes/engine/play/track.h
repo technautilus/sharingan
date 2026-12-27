@@ -22,12 +22,15 @@ enum class Channel : uint8_t {
     Glow,   // The eye glows, 0..1.
     Near,   // The ball is this part nearer.
     Tight,  // Its pattern is drawn together by this part.
+    Turn,   // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
 };
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
     Add,   // On top of what is there.
     Most,  // The larger of the two.
+    Step,  // On top of what is there, but only what the value has moved since the last picture: for a number that is
+           // a step and not a place. At rest again, all steps together are nothing.
 };
 
 // What a time or a pace is counted in.
@@ -155,6 +158,14 @@ struct Effect {
     List<Track, MostTracks> tracks = {};
 };
 
+// Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
+constexpr bool steps(const Track& track)
+{
+    for (const Out& out : track.outs)
+        if (out.mix == Mix::Step) return true;
+    return false;
+}
+
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
@@ -175,6 +186,9 @@ constexpr bool sound(const Track& track)
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
         if (key.held < 0.0f || (key.held > 0.0f && key.back <= 0.0f)) return false;
     }
+    // A turn is a step: the value itself, added in every picture, would turn on and on.
+    for (const Out& out : track.outs)
+        if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;
     // It comes to rest by itself: its last key sends it there, or lets it go back.
     const Key& last = track.keys[track.keys.count - 1];
     const bool rests =

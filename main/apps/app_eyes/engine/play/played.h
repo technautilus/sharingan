@@ -129,6 +129,8 @@ private:
             _to    = 0.0f;
             _until = Never;
             _on    = true;
+            _last  = false;
+            _moved = 0.0f;
         }
         void stop(const Track& track)
         {
@@ -136,16 +138,25 @@ private:
             if (track.cut == Cut::Finish) return;
             if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;
             // Cut short before anything of it was seen: there is nothing to end.
-            if (_value.value == 0.0f) _on = false;
+            if (_value.value == 0.0f) _on = false, _moved = 0.0f;
         }
         void update(const Track& track, float seconds)
         {
             if (!_on) return;
+            const float before = _value.value;
+            _moved             = 0.0f;
+            if (_last) {
+                _on = false;
+                return;
+            }
             _time += seconds;
             if (_next < _count && _time > _keys[_next].at) take(track);
             if (_to != 0.0f && _time > _until) _to = 0.0f, _pace = _back;
             _value.go(_to, _pace, seconds);
             if (_to == 0.0f && _next == _count && std::fabs(_value.value) < track.gone) _value.set(0.0f), _on = false;
+            _moved = _value.value - before;
+            // Its last step is still to be seen: it is over with the next picture.
+            if (!_on && steps(track)) _on = _last = true;
         }
         bool over() const
         {
@@ -165,6 +176,11 @@ private:
         {
             for (const Out& out : track.outs) {
                 float& number = pose.*place(out.channel);
+                if (out.mix == Mix::Step) {
+                    const float step = out.times * _moved;
+                    number += step;
+                    continue;
+                }
                 number        = out.mix == Mix::Most ? std::max(number, out.times * _value.value)
                                                      : number + out.times * _value.value;
             }
@@ -182,9 +198,11 @@ private:
                 case Channel::Near:
                     return &Pose::near;
                 case Channel::Tight:
+                    return &Pose::tight;
+                case Channel::Turn:
                     break;
             }
-            return &Pose::tight;
+            return &Pose::turn;
         }
         // What the dice gave a key this time: its moment, and where the value goes. All else of it is in the
         // description.
@@ -211,6 +229,7 @@ private:
         uint8_t _count  = 0;      // Of the keys that are laid out,
         uint8_t _next   = 0;      // and the next of them to come.
         bool _on        = false;  // Something of it is in the picture, or will be.
+        bool _last      = false;  // This picture shows its last step, and with the next one it is over.
         float _eye_pace = 1.0f;   // The pace of the eye in this use.
         float _end      = 0.0f;   // When the last key has come, and is there if it is held.
         float _unit     = 1.0f;   // What the track counts its time after that in.
@@ -219,6 +238,7 @@ private:
         float _pace     = 1.0f;   // how fast,
         float _until    = Never;  // until when,
         float _back     = 0.0f;   // and how fast back to rest then.
+        float _moved    = 0.0f;   // What this picture has moved the value by.
         Soft _value;
     };
 
