@@ -48,7 +48,7 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 | Its character | [`uchiha`](../../characters/README.md): it rests on you, and now and then does something sudden. |
 | Characters of single eyes | 22: [see below](#22-eyes-with-a-character-of-their-own). |
 | What its power shows | `Turn, Afterimage, RingPush, Glow, Negative, Blood`: [the effects](../../effects/README.md). |
-| How one eye turns into another | `Ripples, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
+| How one eye turns into another | `Ripples, Waves, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
 | The eyes | [The 27 eyes of the series](../../../../../tools/eyes/patterns/README.md#the-eyes-of-the-series), and the watch begins with the first tomoe. |
 
 This is the watch of everybody: please open an issue before you change a line of [`pack.h`](pack.h). No other pack takes anything from it.
@@ -82,7 +82,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Not since 22 of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 3 % more now than in that run.
+**Not since 22 of its eyes have characters of their own, and not since the change `Waves` is in its list.** The last measuring run was before that. The cost sheet asks for at most 4 % more in a scene of an eye than in that run. `Waves` asks for as many pixels as `Ripples` did then, and for fewer outlines, but `eye_cost_test` compares it with the lighter changes and fails until a watch has drawn it.
 
 In that run no picture of this pack was late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
@@ -121,7 +121,7 @@ In that run no picture of this pack was late. Its heaviest pictures cost about a
 
 ## On the living page
 
-The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are. The other 17 eyes share one character and have no sentences.
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are. The other 17 eyes have no sentences yet.
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | `shisui` | Signature | It is open and steady, and a look aside is over almost at once. Its power turns the pattern, very slowly. | 它坦然而稳定，看向别处几乎一瞬就结束。它的瞳力让花纹非常慢地转动。 | おだやかで落ち着いていて、よそ見はほとんど一瞬です。瞳力を使うと、模様がとてもゆっくり回ります。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
 | | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it blinks once. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后眨一次眼。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると一度まばたきします。 |
-| `obito_kakashi` | Signature | It is distant: its look drifts away slowly, and many of its blinks stop half way. With its power its pattern is mostly seen twice for a moment. | 它很疏离：视线慢慢飘走，很多次眨眼只眨到一半。发动瞳力时，多半有一瞬能看到两重花纹。 | どこかよそよそしく、視線がゆっくり離れ、まばたきの多くは途中で止まります。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
+| `obito_kakashi` | Signature | It is distant: its upper lid hangs half down, and its look drifts away slowly. With its power its pattern is mostly seen twice for a moment. | 它很疏离：上眼睑半垂，视线慢慢飘走。发动瞳力时，多半有一瞬能看到两重花纹。 | どこかよそよそしく、上まぶたは半ば下がり、視線がゆっくり離れます。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
 | `madara_eternal` | Signature | It takes its time. When you tap it, its lids rise slowly, the eye comes nearer, and mostly it glows. | 它从容不迫。点它一下，眼睑慢慢抬起，眼睛靠近，多半会发光。 | 急ぎません。タップするとまぶたがゆっくり上がり、目が近づき、たいてい光ります。 |
@@ -230,7 +230,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | `Blood`: Amaterasu, most of the time. `Turn`: his illusions, which are weak and short beside those of Itachi, but catch at one glance. [6] |
 | Never | Playful looks, wide lids, a soft blink. No `Negative`: Tsukuyomi is his brother's. No `Heartbeat`. |
 | Not known | How he blinks. A source for the blood on Sasuke himself: a fan page says it of both brothers [7], a better one only of Itachi. |
-| Not possible yet | Blood after most uses of the power: today it closes one in four at most, and never one with a glow or the negative. The black flames. The heavy blink after the power. |
+| Not possible yet | Blood after most uses of the power: today it closes one in four at most, and never one with a glow or the negative. The black flames. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site. [2] [Why the Five Kage Summit Is the Best Arc in Naruto](https://www.cbr.com/naruto-five-kage-summit-arc-underrated/), CBR. [3] [Sasuke Uchiha](https://en.wikipedia.org/wiki/Sasuke_Uchiha), Wikipedia. [4] [Amaterasu, Explained](https://gamerant.com/naruto-amaterasu-explained/), Game Rant. [5] Naruto: Shippuden, episodes 202 to 204, as told in the [list of season 10](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_10); episode 214 there has him going blind. [6] [うちはサスケ](https://ja.wikipedia.org/wiki/%E3%81%86%E3%81%A1%E3%81%AF%E3%82%B5%E3%82%B9%E3%82%B1), Japanese Wikipedia. [7] [Why Do Itachi's Eyes Bleed](https://myotakuworld.com/naruto/why-do-itachis-eyes-bleed-when-he-uses-amaterasu), MyOtakuWorld.
 
@@ -266,7 +266,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | His own slow turn: most of the time. `Afterimage`: his speed, seldom, and together with a fast look aside. |
 | Never | A warning before the power, a glare, menace. No `Negative`, no `Blood`, no `Heartbeat`. No glow together with the signature. |
 | Not known | How he blinks. Relaxed or gentle lids: no source says so. |
-| Not possible yet | An eighth of a turn: `Turn` always goes once around. A blink that comes before the power every time: today it comes in one use of four. |
+| Not possible yet | An eighth of a turn: `Turn` always goes once around. |
 
 **Sources.** [1] [Birthday column on Shisui](https://naruto-official.com/en/news/01_1625), the official site, with chapters 459, 550 and 590. [2] Naruto: Shippuden, episode 454, on the [official site](https://naruto-official.com/en/anime/naruto2/list/01_898), which counts it as 674.
 
@@ -320,7 +320,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | A single push: most of the time. `Glow`: his Susanoo, the "main use" of these eyes [5], seldom. `Turn`: very seldom. |
 | Never | Haste, trembling, fright, dizziness, a blink while he is shaken. No `Negative`, no `Blood`: this eye takes no harm from its use. [5] No `Heartbeat`: his heart does not beat faster for you. |
 | Not known | How he blinks. |
-| Not possible yet | The push as an effect of an eye with shapes: `RingPush` is for rings. It can be written as a description. A lid that rises slowly before the power. A glow in the blue of his Susanoo [5]: the glow is red with a red iris. |
+| Not possible yet | The push as an effect of an eye with shapes: `RingPush` is for rings. It can be written as a description. A glow in the blue of his Susanoo [5]: the glow is red with a red iris. |
 
 **Sources.** [1] Naruto: Shippuden, episodes 332 and 333, as told in the [list of season 15](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_15). [2] [Things You Didn't Know About Madara](https://screenrant.com/naruto-madara-uchiha-facts-trivia/), Screen Rant. The official site says the same of him: "[the rival he delights in fighting](https://naruto-official.com/en/news/01_1663)". [3] Episode 391, in the [list of season 18](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_18). [4] Episode 420, in the [list of season 20](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_20). [5] [What Was Madara Uchiha's Mangekyo Sharingan Ability?](https://gamerant.com/naruto-madara-uchiha-mangekyo-sharingan-ability/), Game Rant.
 
@@ -356,7 +356,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | `Turn`: most of the time. `Glow`: his Susanoo, seldom. |
 | Never | A look that searches for somebody, warmth, pleasure in a fight, a half-shut lid. No `Afterimage`, because there is nobody beside him. No `Negative`, no `Blood`, no `Heartbeat`. |
 | Not known | What his Mangekyo itself can do: the village fell to his first Sharingan. How he blinks. |
-| Not possible yet | An eye that mostly looks past you. A turn at an even pace: `Turn` begins fast and runs out. A look aside that belongs to the end of the power. |
+| Not possible yet | A turn at an even pace: `Turn` begins fast and runs out. A look aside that belongs to the end of the power. |
 
 **Sources.** [1] Naruto: Shippuden, episode 465, as told in the [list of season 21](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_21); the [official page](https://naruto-official.com/en/anime/naruto2/list/01_909) calls him a genius of ninshu. [2] [NARUTO -ナルト-の登場人物](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9), Japanese Wikipedia, on Ōtsutsuki Indra. [3] Episode 466, in the same list as [1]. [4] [One of Naruto's Most Underrated Characters Has a Tragic Backstory](https://www.cbr.com/naruto-indra-tragic-backstory/), CBR.
 
@@ -420,7 +420,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | --- | --- |
 | Who | The profile is that of Nagato, because the well-known scenes of this eye are his. An orphan of war who once was gentle and now wants the world to know pain. [1] [2] He cannot walk any more, moves only with a machine, and sees and acts through six dead bodies from far away. [1] His manner is calm. [2] At the end he believes in peace again and gives his life for it. [2] |
 | Signature | Almighty Push. The rings draw in slowly, everything is still for a moment, and then they are pushed outwards all at once, while the lids do not move at all. After it there is a long pause, in which nothing can come: the power has to recover. [3] |
-| Turning | By itself: no. With its power: no. At a key: no, the rings change by waves (`Ripples`). Nobody could see a turn: the rings are the same all around. |
+| Turning | By itself: no. With its power: no. At a key: no, the rings change by waves (`Waves`). Nobody could see a turn: the rings are the same all around. |
 | Habits | Weary, and hardly any movement. The longest rests of all eyes of this pack, slow blinks far apart, lids that are heavy but do not sink. Now and then the look goes to a place where nothing is and stays there: he sees something through other eyes. A conclusion from [1]. |
 | A tap | No fright and no hurry. The lids stay, and the rings begin to draw in. |
 | A finger | The rings do not turn: they are the same all around. His look goes to the finger, late and slowly, and not all the way. A choice of the maker of the pack. |
@@ -446,7 +446,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | The change of places: most of the time. `RingPush`, seldom: he has the powers of an ordinary Rinnegan too. [1] After a strong use the six tomoe fade for a while and come back: the eye has to recover. [1] [5] |
 | Never | A glare, haste, searching looks. No `Blood`, though he still has Amaterasu [5]: this eye is that of the Sage's gift. No `Negative`. |
 | Not known | How he blinks. How long the tomoe are gone. |
-| Not possible yet | A change of places as an answer to a tap: his looks aside do it already, there with the next picture. Tomoe that fade and come back. |
+| Not possible yet | An effect that changes places: at a tap his look does it, there with the next picture. Tomoe that fade and come back. |
 
 **Sources.** [1] [The Different Kinds Of Rinnegan, Explained](https://gamerant.com/naruto-different-kind-rinnegan-explained/), Game Rant. [2] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site. [3] [Sasuke Uchiha](https://en.wikipedia.org/wiki/Sasuke_Uchiha), Wikipedia, on how he was received. [4] [7 Best Rinnegan Abilities, Ranked](https://gamerant.com/naruto-best-rinnegan-abilities/), Game Rant. [5] [うちはサスケ](https://ja.wikipedia.org/wiki/%E3%81%86%E3%81%A1%E3%81%AF%E3%82%B5%E3%82%B9%E3%82%B1), Japanese Wikipedia: after too much use the eye hurts and the tomoe vanish.
 
@@ -482,7 +482,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | Going away and coming close: most of the time. `RingPush`: a push for fun, seldom. `Glow`: seldom. |
 | Never | Dignity, a long and solemn look, weariness. No `Negative`, no `Blood`. |
 | Not known | How he blinks. |
-| Not possible yet | An effect in which the eye looks away before it comes. Boredom that grows while nobody touches the watch. |
+| Not possible yet | Boredom that grows while nobody touches the watch. |
 
 The going back in time that is told of him belongs to his other eye, `urashiki_blue`: "the blue Rinnegan allowed Urashiki to manipulate time". [3]
 

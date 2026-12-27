@@ -210,7 +210,8 @@ void played()
     // A list without such a change has nothing to fall back from.
     bool asks = false;
     for (const EyeDesign& from : all)
-        for (const EyeDesign& to : all) asks = asks || (&from != &to && changes::between(from, to).needs == Needs::Whole);
+        for (const EyeDesign& to : all)
+            asks = asks || (&from != &to && changes::between(from, to).needs == Needs::Whole);
     assert(halfway > 0 || !asks);
     std::puts("every change ends with its eye, there, back, and when a key comes in the middle of it");
 }
