@@ -28,7 +28,7 @@ The app has three places, as a game has an engine and its maps:
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
-| | `pack_file.h` | How a front end takes the eyes of its pack from the file `packs/<name>/pack.bin`, and what it says of a file that it cannot show. |
+| | `pack_file.h` | How a front end takes the eyes of its pack from the file `packs/<name>/pack.bin`, and what it says of a file that it cannot show. `watch_pack.cpp` does it on the watch, when the app is first opened. |
 | | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
 In `engine/model/`:
