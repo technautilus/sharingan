@@ -1,6 +1,6 @@
 # The styles
 
-A style is what the eye looks like around its pattern: the outline of the lids, how much of the iris they cover, the shadow under the upper lid, and the white. Each one is a file of numbers in this folder, and one of them is built. They change nothing that the eye does, and nothing about the keys, the tap, the finger or the shaking.
+A style is what the eye looks like around its pattern: the outline of the lids, how much of the iris they cover, the shadow under the upper lid, and the white. Each one is a file of numbers in this folder, and one of them is built. What an outline is made of is a type of the engine: [`outline.h`](../engine/kinds/outline.h). They change nothing that the eye does, and nothing about the keys, the tap, the finger or the shaking.
 
 | Name | What it is | Made by |
 | --- | --- | --- |

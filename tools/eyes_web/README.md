@@ -2,7 +2,7 @@
 
 The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Make it yours* copies the eye that you see and opens the editor.
 
-It is the engine of the watch itself, `main/apps/app_eyes/`, compiled to WebAssembly without a change. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
+It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
 
 ## Open it
 
