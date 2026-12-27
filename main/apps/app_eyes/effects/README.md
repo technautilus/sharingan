@@ -113,6 +113,39 @@ The rings of the iris draw together slowly around the pupil, like a breath that 
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `sand_coffin`
+
+<img src="../../../../docs/images/sand_coffin.gif" width="260" alt="Gaara's eye: the iris closes in slowly, stands, is pressed small at once, and opens again slowly">
+
+Sand closes around you. The edge of the iris draws in from all sides, slowly and in one movement, for about three seconds, and stands. Then it presses once, hard and short, and lets go slowly. The eye never comes nearer and is never larger than it was: that is the difference to `clench`, which trembles and springs open.
+
+- **Which eyes:** all with a white: not the Rinnegan. It was made for a small iris in a large white
+- **To have it:** name `SandCoffin` in the list of a pack, as below
+- **Its file:** [`sand_coffin.h`](sand_coffin.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `single_blow`
+
+<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: the pupil draws together and stands, the iris thumps once, and is back">
+
+A decision, and one blow. The pattern draws together quickly and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows.
+
+- **Which eyes:** all
+- **To have it:** name `SingleBlow` in the list of a pack, as below
+- **Its file:** [`single_blow.h`](single_blow.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `killing_intent`
+
+<img src="../../../../docs/images/killing_intent.gif" width="260" alt="Orochimaru's eye: nothing moves but the slit and the strokes beside it, which draw together slowly and let go">
+
+It fixes you. The eye does not come nearer, and does not get larger or smaller. Only the pattern draws together, very slowly, for three seconds, and lets go. It is the quietest of the effects: the drawing allows a pattern to draw together by a fifth, and no more.
+
+- **Which eyes:** all with shapes
+- **To have it:** name `KillingIntent` in the list of a pack, as below
+- **Its file:** [`killing_intent.h`](killing_intent.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
