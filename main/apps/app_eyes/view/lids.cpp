@@ -93,6 +93,10 @@ void Lids::set(const Pose& pose, int from, int to)
 {
     from = std::clamp(from, 0, ScreenSize);
     to   = std::clamp(to, from, ScreenSize);
+    if (renewed()) {
+        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.
+        if constexpr (styles::Lined) _line.forget();
+    }
     if (pose == _pose && from == _from && to == _to) return;
     bool stand = from == _from && to == _to;  // The lids may come out where they stand, with another pose.
     _pose      = pose;

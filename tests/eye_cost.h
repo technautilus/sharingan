@@ -222,7 +222,7 @@ private:
     // Where the ball shows the flat pattern, as EyeRaster finds it beside the iris.
     class Disc {
     public:
-        void set(const Eyeball::Pose& pose, const Styled& whose)
+        void set(const Eyeball::Pose& pose, const Lids& whose)
         {
             constexpr float Rim = Radius * feel::Size;
             _ball.wear(whose);

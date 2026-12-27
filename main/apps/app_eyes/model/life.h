@@ -45,7 +45,9 @@ namespace eyes {
  * sensor, and all its times and points come from a seed. A key or a finger ends everything within feel::QuickEnd,
  * from where it is and without a jump; the white goes out with it. The next rest begins anew.
  */
-class Life : public Styled {
+class Life {
+    EYES_WEARS_A_STYLE
+
 public:
     using Look = eyes::Look;
     using Pose = eyes::Pose;

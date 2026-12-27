@@ -51,7 +51,9 @@ inline uint16_t sum(uint16_t one, uint16_t other)
  * It comes and goes with the white of the eye, but in steps: with each of them the panel gets every strip of the patch.
  * So it takes no more than Steps of them to come, never two in pictures that follow each other, and a single one to go.
  */
-class Skin : public Styled {
+class Skin {
+    EYES_WEARS_A_STYLE
+
 public:
     static constexpr int Steps = 8;  // From the night to the full tone.
 

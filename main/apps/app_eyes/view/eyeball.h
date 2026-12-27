@@ -27,7 +27,9 @@ namespace eyes {
  * Lengths are in radii of the iris. On the screen they count from its middle, with down and right positive. Nothing
  * here divides or takes a root for a point, except the quick ones of fast_math.h.
  */
-class Eyeball : public Styled {
+class Eyeball {
+    EYES_WEARS_A_STYLE
+
 public:
     struct Pose {
         float x = 0.0f, y = 0.0f;  // Where the middle of the rim is seen: the look.

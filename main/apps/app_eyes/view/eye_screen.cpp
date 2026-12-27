@@ -30,7 +30,7 @@ int own_contours(const EyeDesign& design)
 
 // The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
 // middle they are EyeRaster::IrisFrom and IrisTo.
-std::pair<int, int> columns(const Eyeball::Pose& look, const Styled& whose)
+std::pair<int, int> columns(const Eyeball::Pose& look, const Lids& whose)
 {
     Eyeball ball;
     ball.wear(whose);
@@ -42,7 +42,8 @@ std::pair<int, int> columns(const Eyeball::Pose& look, const Styled& whose)
 
 // Before the first blink the light is in the iris only. In a style without anything beside the iris this is so for
 // ever.
-bool whole_eye(const Life::Pose& pose, bool lidded, const Styled& whose)
+template <typename Whose>
+bool whole_eye(const Life::Pose& pose, bool lidded, const Whose& whose)
 {
     return whose.style().whole_eye && lidded && pose.white > 0.0f;
 }

@@ -28,7 +28,11 @@ namespace eyes {
  * The lids tell the one who lights the eye which columns of each row lie between them: no light may be put anywhere
  * else. draw() then goes only where a lid or its shadow takes some of that light away.
  */
-class Lids : public Styled {
+class Lids {
+    // Their outline, where they rest, and their shadow are those of this style. Another one is put on in a picture in
+    // which no lid is seen.
+    EYES_WEARS_A_STYLE
+
 public:
     static constexpr int Sub = 64;  // Steps in a pixel.
     struct Pose {
@@ -44,15 +48,6 @@ public:
         int shade;         // The shadow of the upper lid ends here.
     };
 
-    // The style whose lids these are: their outline, where they rest, and their shadow. Another one is put on in a
-    // picture in which no lid is seen.
-    template <typename Whose>
-    void wear(const Whose& whose)
-    {
-        if (!Styled::wear(whose)) return;
-        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stood was of the other one.
-        if constexpr (styles::Lined) _line.forget();
-    }
     // For one picture: how much of the white is there, 0..1. The line along the lids is lit with it, and it needs lids
     // over the whole screen.
     void light(float white)
