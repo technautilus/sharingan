@@ -134,24 +134,28 @@ private:
         }
         void stop(const Track& track)
         {
+            if (settles(track)) return;  // Also before its first picture: it goes all the way.
             _next = _count;
             if (track.cut == Cut::Finish) return;
             if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;
             // Cut short before anything of it was seen: there is nothing to end.
-            if (_value.value == 0.0f) _on = false, _moved = 0.0f;
+            if (_value.value == 0.0f) end();
         }
         void update(const Track& track, float seconds)
         {
             if (!_on) return;
+            if (_last) return end();
             const float before = _value.value;
-            _moved             = 0.0f;
-            if (_last) {
-                _on = false;
-                return;
-            }
             _time += seconds;
             if (_next < _count && _time > _keys[_next].at) take(track);
             if (_to != 0.0f && _time > _until) _to = 0.0f, _pace = _back;
+            if (settles(track)) {
+                settle();
+                _moved = _value.value - before;
+                // The last thousandth of a pixel may have been too small to be a step.
+                if (_last && _moved == 0.0f) end();
+                return;
+            }
             _value.go(_to, _pace, seconds);
             if (_to == 0.0f && _next == _count && std::fabs(_value.value) < track.gone) _value.set(0.0f), _on = false;
             _moved = _value.value - before;
@@ -166,6 +170,7 @@ private:
         {
             if (!_on) return 0.0f;
             const After& after = track.after;
+            if (settles(track)) return _last ? 0.0f : std::max(after.left / _unit - _time, 0.0f);
             if (after.per == Per::Key) {
                 return _next < _count ? std::max(_end - _time, 0.0f) + after.left / _unit : after.left_gone / _pace;
             }
@@ -223,6 +228,21 @@ private:
             const Key& key    = track.keys[_next % track.keys.count];
             const Thrown& now = _keys[_next++];
             _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = key.back;
+        }
+
+        void end()
+        {
+            _on    = false;
+            _moved = 0.0f;
+            _value.set(0.0f);
+        }
+        // The way of a spring from rest, in closed form: from its time alone, so that it is there exactly at its end.
+        void settle()
+        {
+            constexpr float Whole = 0.99698084f;  // Of the way of a spring, at SettleEnd.
+            const float x         = _time * _pace;
+            _last                 = x >= SettleEnd;
+            _value.set(_to * (_last ? 1.0f : (1.0f - (1.0f + x) * std::exp(-x)) * (1.0f / Whole)));
         }
 
         std::array<Thrown, MostPlanned> _keys{};

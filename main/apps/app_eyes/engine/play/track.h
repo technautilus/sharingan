@@ -46,6 +46,14 @@ enum class Cut : uint8_t {
     Finish,  // No further key is taken, and what is under way ends as it would by itself.
 };
 
+// How a key brings its value to the target.
+enum class Curve : uint8_t {
+    Spring,  // Through the spring that the lids use. It comes as near as one likes, and is never quite there.
+    Settle,  // The way of that spring from rest, but with an end: after SettleEnd times 1 / its pace the value is there
+             // exactly, and the track is over. For a pattern that must lie as it lay: nothing cuts it short.
+};
+inline constexpr float SettleEnd = 8.0f;
+
 // What a list of a description holds beyond its room. It is declared and nowhere defined: a constant that calls it is
 // no constant, and the compiler says so with this name.
 void more_than_a_list_of_a_description_holds();
@@ -104,6 +112,7 @@ struct Key {
     Per pace_per = Per::Second;
     float held   = 0.0f;  // Above zero: so many seconds after its moment the value goes back to rest,
     float back   = 0.0f;  // at this pace, per second.
+    Curve curve  = Curve::Spring;
 };
 
 // A number of the pose gets so many times the value.
@@ -166,6 +175,12 @@ constexpr bool steps(const Track& track)
     return false;
 }
 
+// Whether the value goes once to its target and is there: the only key of such a track settles.
+constexpr bool settles(const Track& track)
+{
+    return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
+}
+
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
@@ -189,13 +204,24 @@ constexpr bool sound(const Track& track)
     // A turn is a step: the value itself, added in every picture, would turn on and on.
     for (const Out& out : track.outs)
         if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;
+    // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
+    // is then is no rest, so only its steps may be seen.
+    if (settles(track)) {
+        const Key& key = track.keys[0];
+        for (const Out& out : track.outs)
+            if (out.mix != Mix::Step) return false;
+        if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
+        if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+    }
+    for (const Key& key : track.keys)
+        if (key.curve == Curve::Settle && !settles(track)) return false;
     // It comes to rest by itself: its last key sends it there, or lets it go back.
     const Key& last = track.keys[track.keys.count - 1];
     const bool rests =
         last.to.like < 0 && (last.to.times == 0.0f || (last.to.of.from == 0.0f && last.to.of.to == 0.0f));
-    if (!rests && last.held <= 0.0f) return false;
+    if (!rests && last.held <= 0.0f && !settles(track)) return false;
     // And then it is over: a value on a spring never is zero.
-    if (track.gone <= 0.0f || (track.cut == Cut::Rest && track.cut_pace <= 0.0f)) return false;
+    if ((track.gone <= 0.0f && !settles(track)) || (track.cut == Cut::Rest && track.cut_pace <= 0.0f)) return false;
     const After& after = track.after;
     return after.per != Per::Pace && after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f &&
            after.left_gone >= 0.0f;
