@@ -83,7 +83,7 @@ WORDS.en = {
   groupLids: "A line along the lids",
   groupMore: "More",
   skinToRim: "Skin up to the rim",
-  slowSkin: "Drawing a skin still takes the watch too long: some pictures come late, and the movement is uneven. This is being repaired.",
+  slowSkin: "A skin takes the watch much more time to draw. The count at the end of this column says what follows from it.",
   asInPack: "All as in the pack",
 
   save: "Save",
@@ -96,7 +96,7 @@ WORDS.en = {
   wholeSheet: "The whole sheet",
   counting: "Counting\u2026",
   counted: "{verdict} ({part} counted)",
-  heavier: "This eye takes more work to draw than the default watch, which was measured. On a watch some pictures may come late, and the movement is uneven then.",
+  heavier: "This eye takes more work to draw than the default watch, which was measured. So the pack that the editor writes shows its power and its fights at 30 pictures a second on a watch, and all else at 59. The movement is less smooth there, but even. This page always shows 59.",
   notHeavierYet: "No heavier than the measured watch up to now.",
   notHeavier: "No heavier than the watch as it comes, which was measured in time.",
   isNew: "new",

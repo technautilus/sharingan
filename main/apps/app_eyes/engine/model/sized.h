@@ -30,12 +30,13 @@ constexpr bool has_size(const Style& style)
 }
 // Whether an eye of the build has one. A watch whose eyes are all of one size has nothing of what follows from it: no
 // number in a pose, and no line of code. A switch of the build like Lined and Skinned (engine/view/lid_line.h, skin.h).
-inline constexpr bool Sized = std::any_of(All.begin(), All.end(), has_size);
+inline constexpr bool Sized = Live || std::any_of(All.begin(), All.end(), has_size);
 
 // By which part the whole eye of a style is larger than the pattern. It is smaller: the part is below zero.
 constexpr float larger(const Style& style)
 {
-    if constexpr (Sized) return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;
+    // The difference first: so it is nothing at all for an eye of the size of its pack, and not a rounding.
+    if constexpr (Sized) return (style.iris_size - All[0].iris_size) * (1.0f / All[0].iris_size);
     return 0.0f;
 }
 // The radius of its iris in pixels: the lengths of a style count in it.
@@ -93,7 +94,7 @@ constexpr void enlarge(Pose& pose, float by)
 // holds nothing in another way than a value without it, and the code of the watch as it comes would no longer be byte
 // for byte what was measured. There the number belongs to no value at all. A pack with styles for single eyes has it
 // as a member: one that holds nothing, until one of those styles has a size.
-#if EYES_SLOTS == 0
+#if EYES_SLOTS == 0 && !defined(EYES_STYLES_LIVE)
 #define EYES_MAY_BE_LARGER static constexpr ::eyes::NoNumber larger{};
 #define EYES_HAS_ITS_SIZE  static constexpr ::eyes::NoNumber sized{};
 #else

@@ -80,7 +80,7 @@ WORDS.ja = {
   groupLids: "アイライン",
   groupMore: "その他",
   skinToRim: "画面の端まで肌",
-  slowSkin: "肌の描画は、腕時計ではまだ時間がかかります。一部のコマが遅れ、動きが滑らかでなくなります。修正中です。",
+  slowSkin: "肌の描画には、腕時計でずっと長い時間がかかります。その影響は、この欄の最後の集計に表示されます。",
   asInPack: "すべてパックのとおりに戻す",
 
   save: "保存",
@@ -92,7 +92,7 @@ WORDS.ja = {
   wholeSheet: "コスト表をすべて見る",
   counting: "計算中\u2026",
   counted: "{verdict}（{part} まで計算）",
-  heavier: "この目の描画には、実測済みの標準の腕時計より多くの処理が必要です。腕時計では一部のコマが遅れ、動きが滑らかでなくなる可能性があります。",
+  heavier: "この目の描画には、実測済みの標準の腕時計より多くの処理が必要です。そのため、エディターが書き出すパックでは、腕時計は瞳力の発動中と戦闘中に毎秒 30 コマ、それ以外は 59 コマで表示します。動きの滑らかさは下がりますが、間隔は均等です。このページでは常に 59 コマで表示します。",
   notHeavierYet: "今のところ、実測済みの腕時計より重くありません。",
   notHeavier: "標準の腕時計より重くありません。標準のほうは実測済みで、遅れたコマはありませんでした。",
   isNew: "新規",
@@ -258,7 +258,11 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
-    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
-      "虹彩の大きさは、まだ目ごとには変えられません。パックの大きさのままになります。",
+    "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
+      "「虹彩の大きさ」は {a}、このパックは {b} です。目ごとの虹彩は、パックより小さくできますが、大きくはできません。",
+    "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
+      "「虹彩の大きさ」は {a} です。このパックでは {b} より小さくできません。",
+    "without WholeEye an eye cannot have an IrisSize of its own.":
+      "「目全体」がオフの目には、独自の虹彩の大きさを設定できません。",
   },
 };

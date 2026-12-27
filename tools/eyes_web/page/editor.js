@@ -339,11 +339,7 @@ const Editor = (() => {
         const set = (part) => Own.round(from + (value - from) * part, digits);
         towards(field.name, (part) => i < 0 ? set(part) : all.with(i, set(part)));
       }, (value) => field.unit === "pixels" ? word("pixels", { n: Own.round(value, 1) }) : String(Own.round(value, 3)), true);
-      if (!field.fixed) return explain(control, field);
-      control.querySelector("input").disabled = true;
-      const why = document.createElement("p");
-      why.className = "quiet", write(why, field.fixed);
-      to.append(why);
+      return explain(control, field);
     };
     const colour = (to, field, set = (value) => [[field.name, value]]) => {
       const [label, called, input] = ["label", "span", "input"].map((kind) => document.createElement(kind));
@@ -413,7 +409,9 @@ const Editor = (() => {
   // The points on the picture: the two corners, and the middle of each lid. A lid is an arc that a point pulls and never
   // reaches: that one is worked out from where the middle is to be.
   function drawPoints(fields, arcs, now) {
-    const box = get("posed"), iris = engine._eye_iris() / 2;
+    const box = get("posed"), pack = Own.table(engine).pack.iris_size;
+    // The lengths of a style count in the radius of the iris, which can be smaller than that of the pack.
+    const iris = () => engine._eye_iris() / 2 * Math.min(now("iris_size") / pack, 1);
     box.querySelectorAll("button").forEach((one) => one.remove());
     const corners = () => fields.filter(({ type }) => type === "point").map(({ name }) => now(name));
     const middle = ([x, y, pull]) => {
@@ -427,7 +425,7 @@ const Editor = (() => {
     const points = [];
     const put = () => points.forEach(({ handle, at }) => {
       const [x, y] = at();
-      handle.style.left = `${(0.5 + x * iris) * 100}%`, handle.style.top = `${(0.5 + y * iris) * 100}%`;
+      handle.style.left = `${(0.5 + x * iris()) * 100}%`, handle.style.top = `${(0.5 + y * iris()) * 100}%`;
     });
     const point = (field, kind, at, set) => {
       const handle = button(box, () => fieldText(field), () => {});
@@ -447,7 +445,7 @@ const Editor = (() => {
       });
       handle.addEventListener("pointermove", (event) => {
         if (!held || !event.buttons) return;
-        const scale = box.getBoundingClientRect().width * iris;
+        const scale = box.getBoundingClientRect().width * iris();
         held.moved = true;
         move([held.at[0] + (event.clientX - held.x) / scale, held.at[1] + (event.clientY - held.y) / scale]);
       });
@@ -500,7 +498,7 @@ const Editor = (() => {
       write(get("file-wrong"), "onePower");
     const style = Own.style(engine, eye, file);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current(), Cost.heavy())],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
       line.className = "line";
@@ -565,13 +563,16 @@ const Editor = (() => {
     go(next, -1), list();
   });
 
-  return { follow, frame };
+  // The files are on the screen, and one of them says something else now.
+  const retell = () => { if (get("files").open) drawTexts(); };
+
+  return { follow, frame, retell };
 })();
 
 // The cost sheet of the eye in the editor, counted beside the page in a worker: half a minute of work, and the first
 // words come after a second or two.
 const Cost = (() => {
-  let worker = null, timer = 0, run = 0;
+  let worker = null, timer = 0, run = 0, heavy = false;
 
   // This is the whole worker. It is made of the text of its parts, as a page from the disk may not load one from a file.
   function work(make, Own) {
@@ -601,6 +602,7 @@ const Cost = (() => {
   // An eye that is still being changed is not worth a sheet.
   function ask() {
     stop();
+    heavy = false;
     get("cost").classList.add("old");
     write(get("verdict"), "counting");
     timer = setTimeout(start, 900, run);
@@ -623,6 +625,7 @@ const Cost = (() => {
   function tell({ failed, part, beyond, counts }) {
     if (failed) return console.error(failed), write(get("verdict"), "notCounted");
     get("cost").classList.remove("old");
+    if (beyond.length && !heavy) heavy = true, Editor.retell();  // The pack of this eye says so, too.
     const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
     write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
     get("verdict").className = beyond.length ? "heavy" : "";
@@ -641,5 +644,5 @@ const Cost = (() => {
     get("cost").replaceChildren(...rows([...counts].sort((a, b) => b.share - a.share).slice(0, 3)));
     get("sheet").replaceChildren(...rows(counts));
   }
-  return { ask, stop };
+  return { ask, stop, heavy: () => heavy };
 })();

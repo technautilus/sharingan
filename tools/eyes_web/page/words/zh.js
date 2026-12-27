@@ -80,7 +80,7 @@ WORDS.zh = {
   groupLids: "眼线",
   groupMore: "更多",
   skinToRim: "皮肤铺到屏幕边",
-  slowSkin: "手表绘制肤色的速度还不够快：部分画面来不及显示，动作会不连贯。正在修复。",
+  slowSkin: "手表绘制肤色需要多得多的时间。由此带来的影响见本栏末尾的统计。",
   asInPack: "恢复为包的设置",
 
   save: "保存",
@@ -92,7 +92,7 @@ WORDS.zh = {
   wholeSheet: "完整的开销单",
   counting: "正在计算\u2026",
   counted: "{verdict}（已计算 {part}）",
-  heavier: "绘制这只眼睛的开销大于实测过的默认手表。在手表上，部分画面可能来不及显示，动作会不连贯。",
+  heavier: "绘制这只眼睛的开销大于实测过的默认手表。因此，编辑器生成的眼睛包让手表在发动瞳力和战斗时每秒显示 30 帧，其余时候 59 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
   notHeavierYet: "到目前为止，开销不大于实测过的默认手表。",
   notHeavier: "开销不大于默认手表。默认手表已经实测，没有一帧迟到。",
   isNew: "新增",
@@ -258,7 +258,11 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
-    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
-      "目前每只眼睛的虹膜大小必须与包相同。",
+    "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
+      "“虹膜大小”是 {a}，而这个包的是 {b}。单只眼睛的虹膜可以比包的小，不能更大。",
+    "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
+      "“虹膜大小”是 {a}。在这个包里，单只眼睛最小可以是 {b}。",
+    "without WholeEye an eye cannot have an IrisSize of its own.":
+      "关掉“完整的眼睛”以后，虹膜不能有自己的大小。",
   },
 };
