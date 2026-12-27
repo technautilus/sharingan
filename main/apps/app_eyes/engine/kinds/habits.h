@@ -203,7 +203,15 @@
     number(114, float, after_from, AfterFrom, 2.0f, Seconds, 0.0f, 60.0f,                                              \
            "After the shaking it looks at you, or sleeps, so long or longer")                                          \
     number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
-           "It does so long at most")
+           "It does so long at most")                                                                                  \
+    number(116, float, fight_reach, FightReach, 1.0f, Times, 0.1f, 4.0f,                                               \
+           "In a fight the look goes so many times as far as its style says, and never off the screen")                \
+    number(117, float, fight_lids, FightLids, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "With each jump of a fight the lids come together by this part and fly open again, the more the harder it is")\
+    number(118, float, fight_ball, FightBall, 0.0f, Part, 0.0f, 0.2f,                                                  \
+           "With each jump of a fight the ball comes nearer by this part, and is back when the look has stopped")      \
+    number(119, uint32_t, fight_home, FightHome, 0, Hundred, 0, 100,                                                   \
+           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you")
 
 namespace eyes {
 
