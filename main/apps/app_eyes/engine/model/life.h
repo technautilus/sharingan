@@ -1519,8 +1519,9 @@ private:
             _last = 3;
             return;
         }
-        if (!_seen) {
-            // The first time after a rest has begun: until the blink it is only a pattern.
+        if (!_seen || (characters::Answers && !_awake)) {
+            // The first time after a rest has begun: until the blink it is only a pattern. Shaking may have thrown that
+            // blink away, and an eye that never blinks by itself has no other.
             _seen = true;
             add(Act::Lock, between(feel::FirstFrom, feel::FirstTo));
             blink(Lid::Calm, Blink::Plain);

@@ -20,8 +20,9 @@ pack::Table table;
 
 // A build with STOPWATCH_EYES_FROM_FILE: the styles and the characters are those of the file, too.
 #ifdef EYES_CHARACTERS_LIVE
-// The lists of effects of its characters, as numbers of this build. They are asked for once in a use of the power.
-std::array<Shares, pack::MostCharacters> shares;
+// The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, and their
+// gestures, asked for when one is due.
+std::array<Shares, pack::MostCharacters> shares, moves;
 #endif
 
 }  // namespace
@@ -53,6 +54,11 @@ const Shares& characters::given_shares(const EyeDesign& eye)
     const auto* const its = table.character(eye);
     return its ? shares[std::size_t(its - table.characters().data())] : built_shares(eye);
 }
+const Shares& characters::given_moves(const EyeDesign& eye)
+{
+    const auto* const its = table.character(eye);
+    return its ? moves[std::size_t(its - table.characters().data())] : built_moves(eye);
+}
 #endif
 
 int first_eye()
@@ -78,8 +84,10 @@ bool open_pack()
         return false;
     }
 #ifdef EYES_CHARACTERS_LIVE
-    for (std::size_t i = 0; i < table.characters().size(); ++i)
+    for (std::size_t i = 0; i < table.characters().size(); ++i) {
         shares[i] = shares_in<Shares>(table.characters()[i].effects, EYES_TEXT(EYES_EFFECTS));
+        moves[i]  = shares_in<Shares>(table.characters()[i].gestures, EYES_TEXT(EYES_EFFECTS));
+    }
 #endif
     mclog::tagInfo("Irisling", "{} eyes from a pack of {} bytes: a table of {} bytes at {}, in {} us", table.eyes().size(),
                    pack_bytes().size(), table.size(), room, esp_timer_get_time() - begin);

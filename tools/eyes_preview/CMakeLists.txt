@@ -91,8 +91,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
     eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_sizes eyes_given_large eyes_given_little
-    eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks
-    eyes_one_character eyes_leaning eyes_faces eyes_slants
+    eyes_given_tall eyes_given_changes eyes_given_gestures eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps
+    eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
     eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -241,6 +241,10 @@ foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_gi
         eyes_given_large eyes_given_little eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
+# The build that is given the file of gestures has its eyes and its effects, and no character that makes a gesture.
+target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
+                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato)
+target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
 # watch as it comes shows, as the words are looked up in the file.
@@ -295,6 +299,7 @@ set(eyes_of_eyes_given_large test_style_kimetsu)
 set(eyes_of_eyes_given_little test_style_gaara)
 set(eyes_of_eyes_given_tall test_tall)
 set(eyes_of_eyes_given_changes test_own_changes)
+set(eyes_of_eyes_given_gestures test_gestures)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -449,9 +454,10 @@ function(add_profile_test name library)
     target_compile_definitions(${name} PRIVATE ${ARGN})
     add_test(NAME ${name} COMMAND ${name} "${CMAKE_CURRENT_BINARY_DIR}/${name}.log")
 endfunction()
-# An effect of its own that glows is played as often as the glow.
-add_profile_test(eye_profile_test_espada eyes_pack_espada)
-# Few eyes in several styles: all are measured, and the log names the style of each.
+# Few eyes in several styles: all are measured, and the log names the style of each. An effect of a pack that glows is
+# played as often as the glow.
+add_profile_test(eye_profile_test_espada eyes_pack_espada
+                 "PICKED=\"ulquiorra*:ulquiorra ulquiorra_segunda:ulquiorra_segunda\"")
 add_profile_test(eye_profile_test_grandline eyes_pack_grandline
                  "PICKED=\"mihawk*:hawk imu_shadow:imu_shadow imu:imu\"")
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
@@ -489,10 +495,10 @@ set(round_and_skins "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_ski
 add_profile_test(eye_profile_test_two_skins eyes_two_skins "PICKED=\"${round_and_skins}\"")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 1 5 "three_tomoe:round itachi:eye_skinned sasuke:eye_all_skin")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 5 7 "sasuke:eye_all_skin sasuke_eternal*:round sarada:round")
-add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round indra:round")
 add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball\"")
 add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
-add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
+add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball indra:uchiha madara:cold")
 add_profile_test(eye_profile_test_drawn eyes_drawn "PICKED=\"tanjiro*:eye_drawn nezuko:eye_drawn_unlined sasuke_eternal:eye_drawn\"")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 # A pack of four eyes, which have a style each: every one of them is measured.
@@ -719,6 +725,7 @@ add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
+add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
