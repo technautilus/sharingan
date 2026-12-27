@@ -961,19 +961,23 @@ void answers_are_said()
                     "once. Write what this eye does: inline constexpr Shake OnShake = Shake::Fight; or another name of "
                     "engine/kinds/answers.h");
         }
-        // In an eye that is hardly longer than its iris the look has no way to go.
-        const Habits& habits = characters::All[place];
+        // In an eye that is hardly longer than its iris the look has no way to go. It is measured where the eye fights: one
+        // that does something else when it is shaken hard fights only below that. A reach below 1 is a small fight on
+        // purpose.
+        const Habits& habits   = characters::All[place];
+        const bool fights_hard = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
+        const float shaken     = fights_hard ? 1.0f : std::max(habits.fight_from, habits.hard_from - 0.01f);
         std::vector<std::string> small;
         for (int eye = 0; eye < int(designs().size()); ++eye)
             if (characters::Worn_by.of[eye] == place && answers_with(habits, Shake::Fight) &&
-                habits.fight_reach == 1.0f && part_of(designs()[eye], way(designs()[eye], 1.0f, 20.0f)) < Seen)
+                habits.fight_reach >= 1.0f && part_of(designs()[eye], way(designs()[eye], shaken, 20.0f)) < Seen)
                 small.push_back(design_file(eye));
         if (!small.empty())
             left_out.push_back(
                 Characters.path(place) + ", for " + eyes_of(small) +
                 ": its fight is hardly seen, as the iris goes only a quarter of the opening or less. "
-                "Write how much further it goes than in a calm look: inline constexpr float FightReach = "
-                "2.0f; FightLids and FightBall make each blow larger too.");
+                "Write how much further it goes than its style says: inline constexpr float FightReach = "
+                "2.0f; FightNear is how much of that a weak fight has. FightLids and FightBall make each blow larger too.");
         // A file that says nothing of shaking leaves it to its pack on purpose.
         if (!itself.empty() && !lines.empty()) {
             std::string told;
