@@ -40,11 +40,11 @@ def run(*command, **more):
 
 
 def names_of(macro, pack):
-    """What the pack of the build, or the watch as it comes, names in one of its lists."""
+    """What the pack of the build names in one of its lists, or what is left to a pack that does not say it."""
     packs = ROOT / "main/apps/app_eyes/packs"
-    for file in (packs / pack / "pack.h", packs / "uchiha/pack.h"):
+    for file in (packs / pack / "pack.h", packs / "left_out.h"):
         text = file.read_text(encoding="utf-8").replace("\\\n", " ")
-        if found := re.search(rf"#define\s+{macro}\s+([^\n]+)", text):
+        if found := re.search(rf"#define\s+{macro}\b([^\n]*)", text):
             return re.findall(r"\w+", found[1])
     sys.exit(f"No pack has {macro}.")
 

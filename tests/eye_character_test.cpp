@@ -31,12 +31,14 @@ constexpr uint32_t Seeds[] = {1u, 77u, f::LifeSeed};
 
 bool sound(const Pose& pose)
 {
-    const float reach = f::LookWide + f::TinyJump + 1e-4f;
+    // A fight may go further than the look of a calm eye.
+    const float more = std::max(1.0f, f::FightReach), reach = more * f::LookWide + f::TinyJump + 1e-4f;
     for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
                          pose.near, pose.tight, pose.split, pose.turn, pose.glow})
         if (!std::isfinite(number)) return false;
     return part(pose.upper) && part(pose.lower) && part(pose.glare) && part(pose.white) && part(pose.glow) &&
-           std::fabs(pose.look.x) <= reach && pose.look.y >= -f::FightUp - f::TinyJump && pose.look.y <= f::FightDown + f::TinyJump;
+           std::fabs(pose.look.x) <= reach && pose.look.y >= -more * f::FightUp - f::TinyJump &&
+           pose.look.y <= more * f::FightDown + f::TinyJump;
 }
 bool shut(const Pose& pose)
 {
@@ -167,6 +169,32 @@ void asked()
     std::puts("a tap makes every kind of eye use its power, and a key ends it at once");
 }
 
+// Shaking, for a character that answers with something else than a fight and its glare (engine/kinds/answers.h): every
+// pose can be drawn, it fights if it says so and not else, and soon after the end it looks at you as before.
+void answers()
+{
+    for (const float strength : {0.3f, 1.0f}) {
+        Life life(f::LifeSeed);
+        life.be(eye_of(kinds::Tomoe));
+        while (!life.awake()) life.update(Refresh, true);
+        for (int i = 0; i < int(5.0f / Refresh); ++i) {
+            life.update(Refresh, true, strength);
+            assert(sound(life.pose()));
+            if (life.fighting()) assert(f::OnShake == Shake::Fight || f::OnShakeHard == Shake::Fight);
+        }
+        int on             = 0;
+        const int pictures = int((f::AfterTo + 20.0f) / Refresh);
+        for (int i = 0; i < pictures; ++i) {
+            life.update(Refresh, true);
+            assert(sound(life.pose()) && !life.fighting());
+            on += on_you(life.pose()) && !shut(life.pose());
+        }
+        need(on > pictures / 3,
+             "after the shaking it looks at you again: AfterFrom and AfterTo say how long that takes.");
+    }
+    std::puts("shaken, it answers as it says, and then it looks at you");
+}
+
 // Shaking: it fights, and its look jumps to more than one point. When the shaking ends it finds you, glares, and a
 // blink ends that.
 void shaken()
@@ -243,7 +271,10 @@ int main()
     never();
     again();
     asked();
-    shaken();
+    if (characters::Answers)
+        answers();
+    else
+        shaken();
     if (f::Alive) drawn();
     std::puts("ok");
 }

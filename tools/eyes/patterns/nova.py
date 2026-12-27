@@ -10,7 +10,7 @@ PETAL = path(
 
 EYE = Eye(
     name="Nova",
-    kind="mangekyo",
+    kind="middle",
     shapes=[(PETAL, 4)],
     colours=[
         (0, (255, 250, 228)), (0.21, (255, 244, 252)), (0.37, (255, 192, 230)),

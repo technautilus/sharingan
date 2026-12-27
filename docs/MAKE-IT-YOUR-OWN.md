@@ -9,14 +9,14 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | What | Name | File | How | Code |
 | --- | --- | --- | --- | --- |
 | [The pattern and the colours](#the-pattern-and-the-colours) | an **eye** | `tools/eyes/patterns/<name>.py` | In the [editor](https://yunho7687.github.io/irisling/), or [by hand](../main/apps/app_eyes/README.md#add-an-eye) | No: a drawing in numbers |
-| [Which way the pattern stands](#which-way-the-pattern-stands) | `upright`, `turns` | Two lines of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
+| [Which way the pattern stands](#which-way-the-pattern-stands) | `upright` | One line of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
 | [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
 | [How it behaves](#how-it-behaves): blinking, glancing, staring | a **character** | `characters/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-character) | No: numbers |
 | [Its powers](#its-powers): what a tap shows | an **effect** | `effects/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-an-effect) | Mostly no: a description in numbers |
 | [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
 | [All of it together](#a-pack-puts-it-together), also different for single eyes | a **pack** | `packs/<name>/pack.h` | In the editor for one eye, or [by hand](../main/apps/app_eyes/packs/README.md#make-a-pack) | No: names |
 
-None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is as in the default watch: the lids, the habits and the effects of the Uchiha. So a pack with eyes of its own names all of them.
+None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is nobody's: a plain shape, quiet habits, no effect. It is never taken from another pack.
 
 ## The pattern and the colours
 
@@ -30,7 +30,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 ## Which way the pattern stands
 
-**What it is.** A finger can turn every pattern. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. `turns=False` prevents the power of the eye from turning the pattern. Use it for an eye that does not turn in its story, such as a Byakugan or a slit. A pattern that a finger does not turn is in work.
+**What it is.** A finger can turn a pattern, if [the character of the eye](#how-it-behaves) lets it turn. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. A second line, `turns=False`, prevents the power of the eye from turning the pattern in every pack.
 
 **How.** Two lines in the drawing: [An eye that stands upright](../main/apps/app_eyes/README.md#an-eye-that-stands-upright). The editor has both.
 
@@ -49,8 +49,13 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **a line along the lids**, in one colour, with a width that can vary from corner to corner
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
+- **the faces of the lids**: a smile, a laugh with shut eyes, worry and anger. Every style has them, and may give one of them an arc of its own
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/), under *The eye around it*: drag the corners and the lids and choose the colours. *For a pull request* writes a style that says only what you changed. Or by hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
+
+![Six eyes: a third of a smile, a whole smile, a laugh with shut eyes, worry, anger](images/faces.gif)
+
+A smile brings the lower lid up in a bow, worry and anger turn the upper lid, and a smile with shut lids is a laugh. The laugh needs a line along the lids: without one a shut eye is black. [The faces of the lids](../main/apps/app_eyes/README.md#make-a-style) says more.
 
 **For single eyes.** A pack has one style, and may give single eyes another: `#define EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. Such a style may be two lines long. [A style for single eyes](../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) has more.
 
@@ -61,16 +66,17 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing can be drawn on the skin, such as marks or veins.
+- The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
 
 ## How it behaves
 
 <img src="images/character-single.gif" width="312" alt="Two eyes side by side: the left one looks to one side and the other and blinks, the right one stays on you">
 
-**What it is.** How often and how the eye blinks, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, how it fights when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
+**What it is.** How often and how the eye blinks, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, what it does when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
 
 **How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
-**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen. Gestures of its own, and other answers to shaking than a fight, are in work.
+**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen. Gestures of its own, and an answer of its own to a tap, are in work.
 
 ## Its powers
 
