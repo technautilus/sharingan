@@ -220,7 +220,7 @@ for (const pack of PACKS) {
     need(!Own.wrong(engine, eye), `${pack}: ${file.eyes[place].id} is refused as it is: ${Own.wrong(engine, eye)}`);
     const before = lives(engine, place, long), next = lives(engine, other, long);
     eye.pupil = 0.31, eye.colours[0][1] = "#30f0a0", eye.name = `Another \"<b>${place}`;
-    Own.restyle(engine, eye, [["shadow_light", 0.5]]);
+    Own.restyle(engine, eye, [["shadow_light", 0.4321]]);  // As no style has it: else the file would get no new one.
     Own.give(engine, eye);
     const changed = lives(engine, engine._own_place(), long), { file: said, bytes } = save([eye]);
     need(changed !== before, `${pack}: ${file.eyes[place].id} is the same after a change`);
