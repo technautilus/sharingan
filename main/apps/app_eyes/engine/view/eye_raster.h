@@ -78,8 +78,13 @@ public:
     void draw(int strip, int half, const Iris& iris, uint16_t* pixels);
 
     // For the tests: the squared distance in the round pattern, in squared pixels, that a pixel of the ball is drawn
-    // with. After build(), with a ball that is not the flat pattern.
-    float seenAt(int x, int y) const;
+    // with. After build(), with a ball that is not the flat pattern. Under a shape a row counts on from the pixel in
+    // which the last edge was: that may be another place by a hair than the one that is asked for at the pixel itself.
+    float seenAt(int x, int y, int from) const;
+    float seenAt(int x, int y) const
+    {
+        return seenAt(x, y, x);
+    }
     // For the measurement: outlines drawn for each shape, 0 with the table of the fast spin.
     int copies() const
     {

@@ -295,11 +295,18 @@ void EyeRaster::Seen::within(int y, float square, int& from, int& to) const
     to   = std::min(to, int(centre + reach - 0.5f));
 }
 
-float EyeRaster::seenAt(int x, int y) const
+float EyeRaster::seenAt(int x, int y, int from) const
 {
     const Seen::Row& inside = _seen.rows[y];
-    const int32_t square    = x >= inside.from && x < inside.to ? inside.run.at(x - inside.from) : _seen.flat(x, y).square;
-    return square * (1.0f / (1 << Seen::Bits));
+    constexpr float Unit    = 1.0f / (1 << Seen::Bits);
+    if (x < inside.from || x >= inside.to) return _seen.flat(x, y).square * Unit;
+    // Nor does it begin before the lid ends, or where nothing can be red.
+    if (_opening) from = std::max<int>(from, _opening->from(y));
+    from          = std::min(std::max({from, int(inside.from), _seen.core_left}), x);
+    int block     = (from - inside.from) / Seen::Block;
+    Seen::Run run = inside.run.after(block);
+    for (; block < (x - inside.from) / Seen::Block; ++block) run.on();
+    return (run.square + (x - inside.from) % Seen::Block * run.each()) * Unit;
 }
 
 // The ball in its new position: the form of the turned disc, and the rows and columns of the iris.

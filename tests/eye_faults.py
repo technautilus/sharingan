@@ -419,6 +419,8 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("an edge keeps its cover for the next strip", "                *change = 0;\n", ""),
     ("an edge under a lid keeps its cover for the next strip", "                        sums[at] = 0;\n", ""),
     ("a pixel that is all covered keeps its light", "                    *pixel = black;\n", ""),
+    ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
+    ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
 )})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

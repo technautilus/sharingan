@@ -20,6 +20,7 @@
 #include <deque>
 #include <functional>
 #include <numbers>
+#include <optional>
 #include <random>
 
 using namespace eyes;
@@ -63,6 +64,7 @@ using Outline = std::array<Point, Points>;
 struct Cover {
     static constexpr int Wide = ScreenSize + 2;
     std::vector<int> change   = std::vector<int>(Wide * ScreenSize);
+    std::vector<bool> touched = std::vector<bool>(Wide * ScreenSize);  // By an edge, also if it changes nothing.
 
     // An edge in one row: it covers what is right of it.
     void part(int row, int from, int to, int height)
@@ -79,6 +81,7 @@ struct Cover {
             const int places = (left + right) / 4;
             cells[x] += (until - done) * (32 - places);
             cells[x + 1] += (until - done) * places;
+            touched[row * Wide + x] = touched[row * Wide + x + 1] = true;
             done = until;
         }
     }
@@ -100,6 +103,12 @@ struct Cover {
             y = next;
         }
     }
+    void add(const std::vector<Outline>& outlines, const std::vector<bool>& holes)
+    {
+        for (std::size_t c = 0; c < outlines.size(); ++c)
+            for (int k = 0; k < Points; ++k)
+                edge(outlines[c][(k + Points - 1) % Points], outlines[c][k], holes[c % holes.size()]);
+    }
 };
 
 uint32_t mixed(uint16_t one, uint16_t other, int part, int shift, int bits)
@@ -111,7 +120,10 @@ uint32_t mixed(uint16_t one, uint16_t other, int part, int shift, int bits)
 // How often each way was gone in all pictures: a test that does not come there proves nothing.
 struct Ways {
     long one = 0, two = 0, many = 0, words = 0, off = 0, clipped = 0, red = 0, whole = 0, edge = 0;
+    long hair  = 0;  // Pixels in the red middle that would have another colour if a row did not count on from the edge.
     long twice = 0, behind = 0;  // Pictures with two copies, and with one instead of them.
+    // One half of the work has more edges than its half of the room, with one copy and with two.
+    std::array<long, 2> uneven{};
 } ways;
 
 void count(const Outline& points)
@@ -126,25 +138,39 @@ void count(const Outline& points)
     }
 }
 
-// On the ball the place of a pixel in the round pattern comes from that of the pixels before it, so in the red middle
-// the picture under everything may be one step of the table of colours away from it. Then `red` has these colours.
-using Reds = std::function<std::array<uint16_t, 3>(int x, int y)>;
+// On the ball the place of a pixel in the round pattern comes from that of the pixels before it, from the last edge on.
+// So in the red middle the picture under everything may be one step of the table of colours away from it. There this is
+// the colour of a pixel in a row that counts from another one, and nothing everywhere else.
+using Reds = std::function<std::optional<uint16_t>(int x, int y, int from)>;
 
 void compare(const std::string& what, const std::vector<Outline>& outlines, const std::vector<bool>& holes, int copies,
-             const Picture& bare, const Picture& under, const Picture& drawn, const Reds& red = {})
+             int its, const Picture& bare, const Picture& under, const Picture& drawn, const Reds& red = {})
 {
     Cover cover;
+    cover.add(outlines, holes);
+    for (const Outline& its : outlines) count(its);
+    // The shapes go to the halves of the work in turn. Each needs room for its edges in all bands that they cross.
+    std::array<int, EyeRaster::Halves> links{};
     for (std::size_t c = 0; c < outlines.size(); ++c) {
-        count(outlines[c]);
-        for (int k = 0; k < Points; ++k)
-            cover.edge(outlines[c][(k + Points - 1) % Points], outlines[c][k], holes[c % holes.size()]);
+        for (int k = 0; k < Points; ++k) {
+            const auto [low, high] = std::minmax(outlines[c][(k + Points - 1) % Points].y, outlines[c][k].y);
+            constexpr int Height   = Sub * EyeRaster::HalfRows;
+            constexpr int Last     = EyeRaster::Strips * EyeRaster::Halves - 1;  // The bands go on below the screen.
+            if (low != high && high > 0)
+                links[c % 2] += std::max(std::min((high - 1) / Height, Last) - std::max(low, 0) / Height + 1, 0);
+        }
     }
+    need(links[0] + links[1] == its, what + ": there are " + std::to_string(links[0]) + " and " +
+                                         std::to_string(links[1]) + " edges in the bands, and not " +
+                                         std::to_string(its));
+    ways.uneven[copies - 1] += std::max(links[0], links[1]) > EyeRaster::MaxLinks / 2 && its <= EyeRaster::MaxLinks;
     const int full = 64 * copies;
     for (int y = 0; y < ScreenSize; ++y) {
-        int sum = 0;
+        int sum = 0, last = 0;  // Where the last edge was.
         for (int x = 0; x < ScreenSize; ++x) {
             const int at = y * ScreenSize + x;
             sum += cover.change[y * Cover::Wide + x];
+            if (cover.touched[y * Cover::Wide + x]) last = x;
             const int part = std::clamp((sum + full / 2) >> (copies == 2 ? 7 : 6), 0, 32);
             ways.clipped += part > 0 && bare[at] == under[at] && bare[at] != 0;
             ways.red += part > 0 && under[at] != 0 && bare[at] != under[at];
@@ -153,16 +179,11 @@ void compare(const std::string& what, const std::vector<Outline>& outlines, cons
                 return int(mixed(below, bare[at], part, 11, 5) | mixed(below, bare[at], part, 5, 6) |
                            mixed(below, bare[at], part, 0, 5));
             };
-            const int is = __builtin_bswap16(drawn[at]);
-            bool right   = is == asked(under[at]);
-            if (!right && red) {
-                const auto reds = red(x, y);
-                if (reds != std::array<uint16_t, 3>{})
-                    for (const uint16_t below : reds) right = right || is == asked(below);
-            }
-            need(right, what + ": the pixel " + std::to_string(x) + ", " + std::to_string(y) + " under " +
-                            std::to_string(part) + " of 32 parts is " + std::to_string(is) + " and not " +
-                            std::to_string(asked(under[at])));
+            const int is         = __builtin_bswap16(drawn[at]);
+            const uint16_t below = part > 0 && red ? red(x, y, last).value_or(under[at]) : under[at];
+            need(is == asked(below), what + ": the pixel " + std::to_string(x) + ", " + std::to_string(y) + " under " +
+                                         std::to_string(part) + " of 32 parts is " + std::to_string(is) + " and not " +
+                                         std::to_string(asked(below)));
         }
     }
 }
@@ -212,22 +233,12 @@ void flat(const std::string& name, const EyeDesign& eye, const Shapes& shapes, f
         Outline& its = outlines.emplace_back();
         for (int k = 0; k < Points; ++k) its[k] = {points[k].x, points[k].y};
     }
-    compare(name, outlines, holes_of(it.figure), copies, bare, under, drawn);
+    compare(name, outlines, holes_of(it.figure), copies, it.raster->links(), bare, under, drawn);
 }
 
-// The pattern on the ball, between the lids.
-void ball(const std::string& name, const EyeDesign& eye, const Shapes& shapes, const Life::Pose& pose)
+// The shapes of an eye where they are seen on the ball.
+std::vector<Outline> on_ball(const PosedEye& it, const Life::Pose& pose, int copies)
 {
-    Shapes everything;
-    everything.disc(0.0f, 0.0f, 1.3f * Radius, 1.3f * Radius);
-    const Shapes nothing;
-    const EyeDesign own = with(eye, shapes), covered = with(eye, everything), empty = with(eye, nothing);
-    PosedEye it(own), all(covered), none(empty);
-    Picture drawn, under, bare;
-    for (auto* one : {&it, &all, &none}) one->bare = true;
-    it.draw(pose, drawn), all.draw(pose, under), none.draw(pose, bare);
-    const int copies = it.raster->copies();
-    need(copies == (pose.split != 0.0f ? 2 : 1), name + ": it is drawn in as many copies as the test means");
     Eyeball seen;
     seen.wear(*it.lids);
     seen.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press});
@@ -244,13 +255,56 @@ void ball(const std::string& name, const EyeDesign& eye, const Shapes& shapes, c
             its[k] = {int16_t(Centre + place.x * Unit + 0.5f), int16_t(Centre + place.y * Unit + 0.5f)};
         }
     }
-    compare(name, outlines, holes_of(it.figure), copies, bare, under, drawn, [&](int x, int y) {
-        const int place = int(it.raster->seenAt(x, y)) >> Iris::CoreShift;
-        std::array<uint16_t, 3> reds{};
-        for (int i = 0; i < 3; ++i)
-            if (const int its = std::max(place + i - 1, 0); its < Iris::CoreCount) reds[i] = it.iris->core(y, x)[its];
-        return reds;
-    });
+    return outlines;
+}
+
+std::optional<uint16_t> red_of(const PosedEye& it, int x, int y, int from)
+{
+    if (x < it.lids->from(y) || x >= it.lids->to(y)) return {};
+    const auto of   = [&](int place) { return place >= 0 && place < Iris::CoreCount ? it.iris->core(y, x)[place] : 0; };
+    const int place = std::max(int(it.raster->seenAt(x, y, from)), 0) >> Iris::CoreShift;
+    if (of(place - 1) == 0 && of(place) == 0 && of(place + 1) == 0) return {};
+    return of(place);
+}
+
+// The pattern on the ball, between the lids.
+void ball(const std::string& name, const EyeDesign& eye, const Shapes& shapes, const Life::Pose& pose)
+{
+    Shapes everything;
+    everything.disc(0.0f, 0.0f, 1.3f * Radius, 1.3f * Radius);
+    const Shapes nothing;
+    const EyeDesign own = with(eye, shapes), covered = with(eye, everything), empty = with(eye, nothing);
+    PosedEye it(own), all(covered), none(empty);
+    Picture drawn, under, bare;
+    for (auto* one : {&it, &all, &none}) one->bare = true;
+    it.draw(pose, drawn), all.draw(pose, under), none.draw(pose, bare);
+    const int copies = it.raster->copies();
+    need(copies == (pose.split != 0.0f ? 2 : 1), name + ": it is drawn in as many copies as the test means");
+    compare(name, on_ball(it, pose, copies), holes_of(it.figure), copies, it.raster->links(), bare, under, drawn,
+            [&](int x, int y, int from) { return red_of(it, x, y, from); });
+}
+
+// How many pixels of the red middle would have another colour if the row under a shape counted from its own first pixel
+// and not from the edge before it. Nothing is drawn for this: it is one pixel in some hundred poses.
+int by_a_hair(PosedEye& it, const Life::Pose& pose)
+{
+    it.pose(pose);
+    it.raster->begin(it.figure, 1.0f, 0.0f, 0.0f);
+    for (int half = 0; half < EyeRaster::Halves; ++half) it.raster->build(half, it.figure, *it.iris);
+    it.raster->end();
+    Cover cover;
+    cover.add(on_ball(it, pose, 1), holes_of(it.figure));
+    int found = 0;
+    for (int y = 0; y < ScreenSize; ++y) {
+        int sum = 0, last = -1;
+        for (int x = 0; x < ScreenSize; ++x) {
+            sum += cover.change[y * Cover::Wide + x];
+            if (cover.touched[y * Cover::Wide + x]) last = x;
+            if (sum < 64 || last < 0 || last == x) continue;
+            found += red_of(it, x, y, last) != red_of(it, x, y, last + 1);
+        }
+    }
+    return found;
 }
 
 }  // namespace
@@ -295,6 +349,19 @@ int main()
             return std::pair{r * std::cos(at), r * std::sin(at)};
         });
     }
+    // Every second one has long edges only, and the others are a few pixels, or none: one half of the work has nearly
+    // all of it.
+    Shapes uneven;
+    for (int i = 0; i < 8; ++i) {
+        int k = 0;
+        if (i % 2 != 0)
+            uneven.disc(-90.0f + 25.0f * i, 40.0f, 5.0f, i == 1 ? 5.0f : 0.0f);
+        else
+            uneven.add(0.0f, 0.0f, i == 6, [&](float at) {
+                const float r = ++k % 2 != 0 ? 195.0f - 8.0f * i : 10.0f + 3.0f * i;
+                return std::pair{r * std::cos(at), r * std::sin(at)};
+            });
+    }
     // Over the edge of the iris on all sides: beside it is the white of the eye, and there is no shape on that. Only
     // for the ball, as they are too large to be drawn three times as large.
     Shapes beyond;
@@ -302,8 +369,8 @@ int main()
     beyond.disc(0.6f * Radius, 20.0f, 0.7f * Radius, 0.4f * Radius);
     beyond.disc(0.0f, 0.0f, 1.2f * Radius, 0.2f * Radius);
     beyond.disc(10.0f, 0.0f, 0.2f * Radius, 1.2f * Radius);
-    const std::pair<const char*, const Shapes*> all[] = {
-        {"large", &large}, {"small", &small}, {"flat", &flat_ones}, {"wild", &wild}, {"beyond", &beyond}};
+    const std::pair<const char*, const Shapes*> all[] = {{"large", &large}, {"small", &small},   {"flat", &flat_ones},
+                                                         {"wild", &wild},   {"uneven", &uneven}, {"beyond", &beyond}};
     int pictures = 0;
     for (const auto& [name, shapes] : all) {
         for (const EyeDesign* eye : {&red, &black}) {
@@ -316,6 +383,7 @@ int main()
                     ++pictures;
                 }
             }
+            if (shapes == &uneven) continue;  // Near the watch it has too many edges for two copies.
             Life::Pose pose;
             for (int i = 0; i < 12; ++i) {
                 pose.look   = {throws(-0.35f, 0.35f), 0.0f};
@@ -331,6 +399,32 @@ int main()
             }
         }
     }
+    // Upright bars on a disc: nothing is seen of them, but a row has many edges in the red middle. Of all these poses
+    // only those are drawn in which it can be seen where a row counts from.
+    Shapes bars;
+    bars.disc(0.0f, 0.0f, 190.0f, 190.0f);
+    for (int i = 0; i < 13; ++i) bars.disc(12.0f * (i - 6), 0.0f, 1.0f, 150.0f);
+    PosedEye tried(with(red, bars));
+    tried.bare = true;
+    tried.iris->set(1.0f, 1.0f, 0.0f);
+    for (int half = 0; half < Iris::Halves; ++half) tried.iris->update(half);
+    constexpr int Telling = 3;
+    int poses = 0, telling = 0;
+    for (; poses < 10000 && telling < Telling; ++poses) {
+        Life::Pose pose;
+        pose.look       = {throws(-0.35f, 0.35f), 0.0f};
+        pose.look.y     = throws(-0.25f, 0.25f);
+        pose.near       = throws(0.15f, 0.2f);
+        pose.white      = 1.0f;
+        const int found = by_a_hair(tried, pose);
+        if (found == 0) continue;
+        ball("where a row counts from, pose " + std::to_string(poses), red, bars, pose);
+        ways.hair += found;
+        ++telling, ++pictures;
+    }
+    std::printf("Of %d poses %d show where a row under a shape counts from, in %ld pixels\n", poses, telling,
+                ways.hair);
+    need(telling == Telling, "some poses show where a row under a shape counts from");
     std::printf(
         "%d pictures of shapes are those of the plain sums. Edges in a row: %ld in one pixel, %ld in two, %ld in more, "
         "%ld in more than a word. Ends off the screen: %ld. Pixels: %ld under all of a shape, %ld under an edge, %ld "
@@ -341,5 +435,9 @@ int main()
         need(way > 50, "every way through the drawing is gone often");
     need(ways.twice > 0 && ways.behind > 0,
          "some of the shapes that turn are drawn twice, and some have too many edges for that");
+    std::printf("One half has more edges than its half of the room: %ld pictures of one copy, %ld of two\n",
+                ways.uneven[0], ways.uneven[1]);
+    need(ways.uneven[0] > 0 && ways.uneven[1] > 0,
+         "one half of the work has nearly all edges, with one copy and with two");
     return 0;
 }
