@@ -8,6 +8,7 @@
 //   pack_write <file> [title, author, licence, credits, tool]
 //
 // tools/eyes/write_packs.py builds it for each pack and calls it, with the texts from the page of the pack.
+#include "apps/app_eyes/engine/pack/reader.h"
 #include "compiled.h"
 #include <cstdio>
 #include <fstream>
@@ -35,11 +36,20 @@ int main(int count, char** arguments)
         std::memcpy(all.data(), bytes.data(), bytes.size());
         return all;
     }();
-    if (const Fault fault = check({reinterpret_cast<const uint8_t*>(words.data()), bytes.size()})) {
+    const std::span<const uint8_t> there(reinterpret_cast<const uint8_t*>(words.data()), bytes.size());
+    std::size_t needs = 0;
+    Fault fault       = check(there, &needs);
+    // What the effects are as a whole is asked where they lie in the room of an engine.
+    std::vector<Eye> room(needs / sizeof(Eye) + 1);
+    Pack<eyes::EyeDesign> read_again;
+    if (!fault) fault = read(there, std::as_writable_bytes(std::span(room)), read_again);
+    if (fault) {
         char why[300];
         tell(fault, why, sizeof why);
         std::fprintf(stderr, "no engine would take this pack: %s\n", why);
         if (fault.record == 5 && fault.one >= 0) std::fprintf(stderr, "that is the eye %s\n", compiled.eyes[std::size_t(fault.one)].design.name);
+        if (fault.record == EffectsKind && fault.one >= 0)
+            std::fprintf(stderr, "that is the effect %s\n", compiled.effects.said[std::size_t(fault.one)].name);
         return 1;
     }
     std::ofstream file(arguments[1], std::ios::binary);

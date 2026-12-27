@@ -36,6 +36,7 @@ HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", 
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
+PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
@@ -58,6 +59,7 @@ SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
+EVEN_30 = ("EYES_PACK=../../../../tests/packs/even_30", ["eye_even_30_test"])
 PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -192,14 +194,14 @@ FAULTS = {
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
     "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
     "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
-    "the iris of an eye that glows is no lighter": (IRIS, "const float shining   = _light * _shine;", "const float shining   = _light;"),
+    "the iris of an eye that glows is no lighter": (IRIS, "Effects::Dims ? _light * _shine * _shade : _light * _shine;", "Effects::Dims ? _light * _shade : _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
     "a white has no halo": (IRIS, "const int halo     = _ringed ? 0 : _halo;", "const int halo     = 0;"),
     "the halo on a white ends with a step": (IRIS, "const int lit = halo * left * left / (HaloSteps * HaloSteps);", "const int lit = left > 0 ? halo : 0;"),
     "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
-    "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = 1.0f + (_shine - 1.0f) * way * way;", "const float shine = _shine;"),
-    "rings in the halo are no lighter": (IRIS, "const float shine = 1.0f + (_shine - 1.0f) * way * way;", "const float shine = 1.0f;"),
+    "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
+    "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
@@ -398,6 +400,11 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
+    "an eye with an even 30 has it only in its heavy scenes": (SCREEN_H, "if (even(_index) || (_from_even && _figure->changing())) return true;", "", EVEN_30),
+    "the pace goes up when a change from an eye with an even 30 begins": (SCREEN_H, "even(_index) || (_from_even && _figure->changing())", "even(_index)", EVEN_30),
+    "the pace stays at 30 when a change from an eye with an even 30 is over": (SCREEN_H, "(_from_even && _figure->changing())", "_from_even", EVEN_30),
+    "the pace goes down only when a change to an eye with an even 30 is over": (SCREEN_H, "if (even(_index) ||", "if ((even(_index) && !_figure->changing()) ||", EVEN_30),
+    "a second key in a change lets the pace go up": (SCREEN, "_from_even = even(_index) || (_from_even && _figure->changing());", "_from_even = even(_index);", EVEN_30),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -528,6 +535,9 @@ STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 GESTURES = ["-DEYES_PACK=../../../../tests/packs/gestures", "-include", "../tests/eye_leaning.h"]
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
+# Two that take light from the iris, as the library eyes_dims has them.
+DIMS = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,Dusk,Nightfall", "-include", "../tests/eye_dims.h"]
+IRIS_H = "engine/view/iris.h"
 # And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
 FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 SLANTS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/slants", "-include", "../tests/eye_faces.h"]
@@ -565,6 +575,8 @@ AT_30 = ["-DEYES_AT_30=Heavy"]
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
+# The pack of tests/CMakeLists.txt that is broken in every way.
+BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -622,7 +634,7 @@ ELSEWHERE = {
     "a change that an eye names has to be meant for its kind": ((CHANGES, "                if (!Kind::can(from, to)) return Way::None;\n            return upward(from, to);", "                if (!Kind::can(from, to)) return Way::None;\n            return Way::None;"), OWN_CHANGE_TEST, OWN_CHANGES),
     "a change that an eye names is not asked whether it can be drawn": ((CHANGES, "if (!Kind::can(from, to)) return Way::None;", "{}"), OWN_CHANGE_TEST, OWN_CHANGES),
     "an eye that does not turn has a change that lives by its turn if it names it": ((CHANGES, "if (!turns && Kind::How.lives_by_its_turn()) return Way::None;", ""), OWN_CHANGE_TEST, OWN_CHANGES),
-    "a change that a file names twice takes the place of another": ((LISTED, "again = again || all.at[i] == place;", "{}"), "pack_broken_test", ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]),
+    "a change that a file names twice takes the place of another": ((LISTED, "again = again || all.at[i] == place;", "{}"), "pack_broken_test", BROKEN_PACK),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
@@ -721,6 +733,13 @@ ELSEWHERE = {
     "the slant of the lids stays under a finger": ((LIFE, " pose.slant *= held;", " pose.slant *= 1.0f;"), "eye_slant_test", SLANTS),
     "a gesture after a fight is shown with the anger of the fight": ((LIFE, "ending(_slant, false);  // A face", "ending(_slant, true);  // A face"), "eye_slant_test", SLANTS),
     "a blink ends the fight in place of the gesture": ((LIFE, "if (!gesture(_gesture)) blink();", "blink();"), "eye_slant_test", SLANTS),
+    "an effect takes no light from the iris": ((IRIS, "? _light * _shine * _shade : _light * _shine;", "? _light * _shine : _light * _shine;"), "eye_dims_test", DIMS),
+    "rings that go on beyond the iris keep their light": ((IRIS, " * (Effects::Dims ? _shade : 1.0f)", ""), "eye_dims_test", DIMS),
+    "the dark leaves the red inside a black shape": ((IRIS, "Effects::Dims && s < night ? darkened(s, this->core(s)) : this->core(s)", "this->core(s)"), "eye_dims_test", DIMS),
+    "the dark stays in the tables of the iris": ((IRIS_H, "if (night != _night) _made = {};", ""), "eye_dims_test", DIMS),
+    "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
+    "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
+    "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
     "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -847,6 +866,20 @@ ELSEWHERE.update({
     "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
+
+# The effects in the file of a pack.
+ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
+    ("a file has an effect that nobody can play", PACK_CHECK, "if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);", "", "pack_broken_test"),
+    ("a file has an effect that lasts for an hour", PACK_CHECK, "return play::longest(one) <= MostSeconds ||", "return true ||", "pack_broken_test"),
+    ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
+    ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
+    ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),
+    ("who does not say it has its heavy scenes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f,', "pack_broken_test"),
+    ("an effect of a file forgets which eyes it is for", PACK_FIELDS, "own.tags         = tags;", "", "eye_bytes_test"),
+    ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
+    ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
+    ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
+)})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
 # The compiler watches the memory: the tables are only as long as the size asks for.

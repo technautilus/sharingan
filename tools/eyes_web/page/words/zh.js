@@ -287,6 +287,7 @@ WORDS.zh = {
     fold_away: ["眼褶距离", "眼褶在上眼线上方多远，跟着上眼皮一起动"],
     fold_in: ["眼褶内端", "眼褶在离内眼角多远的地方结束"],
     fold_out: ["眼褶外端", "眼褶在离外眼角多远的地方结束"],
+    even_30: ["稳定的 30 帧", "开启后，这只眼睛的一切动作都是每秒 30 帧：给平静时在 59 帧下也来不及画完的眼睛用"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
@@ -411,5 +412,99 @@ WORDS.zh = {
       "小动作列表中的 none 只能单独出现，every 不能出现。",
     "\"none\" stands alone on a list of changes":
       "变化列表中的 none 只能单独出现。",
+    "a pack with the record effects says in its head which words it needs":
+      "文件里有力量效果，却没有写明需要哪个版本的格式。",
+    "no two effects have one name":
+      "有两个力量效果同名。",
+    "an effect goes with one that the pack has":
+      "有一个力量效果要与另一个一起出现，但文件中没有那一个。",
+    "an effect goes with one that goes with no other and does not close the power":
+      "与某个力量效果一起出现的那一个，不能再依赖别的效果，也不能是只在最后出现的效果。",
+    "no effect is called \"every\" or \"none\"":
+      "力量效果不能叫 every 或 none。",
+    "an effect is over after 30 seconds at most":
+      "有一个力量效果超过 30 秒。",
+    "a track has a key":
+      "有一个效果的动作没有步骤。",
+    "a track has an out":
+      "有一个效果的动作对眼睛没有任何作用。",
+    "beats go from 1 or more up":
+      "动作至少出现一次；次数要先写小的，再写大的。",
+    "all beats of a track have 8 keys together at most":
+      "一个动作连同重复，步骤超过 8 个。",
+    "the time between two beats is 0 or more, and not in the pace of a key":
+      "动作两次重复之间的时间小于 0，或者用了这里不允许的单位。",
+    "there is time between two beats":
+      "动作的两次重复之间必须有间隔。",
+    "a key comes at 0 or later, and not in the pace of a key":
+      "步骤的时间小于 0，或者用了这里不允许的单位。",
+    "what the dice give goes from the smaller to the larger":
+      "随机数的范围要先写小的，再写大的。",
+    "a key is like an earlier one of its track":
+      "步骤只能沿用同一动作中更早步骤的目标。",
+    "a key has a pace above 0, and not in that of a key":
+      "步骤的速度必须大于 0，并使用这里允许的单位。",
+    "a key is held for 0 seconds or more":
+      "步骤的停留时间小于 0 秒。",
+    "a key that is held has a pace for its way back":
+      "停留的步骤需要写明返回的速度。",
+    "a key takes the stare off only in a track with one out that adds the value as it is":
+      "步骤要减去凝视的部分，但它的动作改变了不止一项，或者没有原样加上数值。",
+    "a key takes off what the stare does to its own number":
+      "步骤减去的凝视部分，与它的动作改变的不是同一项。",
+    "a key that takes the stare off goes to one side only":
+      "减去凝视部分的步骤不能随机改变方向。",
+    "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish":
+      "动作不会结束：最后一步必须回到 0。如果被打断时动作要做完，每一步都必须回到 0。",
+    "a turn goes by steps, and nothing else does":
+      "花纹的转动必须逐步累加，其他项都不能这样。",
+    "an out takes off what the stare does to its own number, and only if it adds":
+      "动作只能减去凝视对同一项的影响，而且只有在累加数值时才可以。",
+    "what settles is seen by its steps":
+      "逐渐停稳的动作必须逐步累加。",
+    "what settles is one key, at once, and not held":
+      "逐渐停稳的动作只有一步，立即开始，不停留。",
+    "what settles has its own end, and no cut":
+      "逐渐停稳的动作会自己结束，不能写明别的结束方式。",
+    "of what settles nothing is left after 8, in the pace of its key":
+      "逐渐停稳的动作，结束时间必须是 8，以步骤的速度为单位。",
+    "only the first key of a track can settle":
+      "只有动作的第一步可以逐渐停稳。",
+    "a track has a size above 0 at which it counts as gone":
+      "动作必须写明一个大于 0 的值，低于它就算结束。",
+    "a track that a cut sends to rest has a pace for it":
+      "被打断时停下的动作，需要写明停下的速度。",
+    "what comes after the last key is in seconds or in the pace of that key":
+      "最后一步之后的时间用了这里不允许的单位。",
+    "after its last key a track is held for 0 or more, and is over then or later":
+      "最后一步之后的时间不能小于 0，动作也不能在停留结束之前就算结束。",
+    "a motion comes and leaves, each in a time that ends":
+      "负片或流血的出现和消失，时间都必须大于 0。",
+    "a flow leaves faster than it comes":
+      "血消失的速度必须比出现的快。",
+    "a motion stays for a time that ends":
+      "负片或流血的停留时间必须大于 0，范围先写小的，再写大的。",
+    "an effect has a name":
+      "有一个力量效果没有名字。",
+    "what an effect goes with has a name":
+      "有一个力量效果要与另一个一起出现，但那一个没有名字。",
+    "what closes the power goes with no other effect":
+      "结束力量的效果不能与另一个效果一起出现。",
+    "an effect does not go with itself":
+      "有一个力量效果要与它自己一起出现。",
+    "an effect is for eyes with a white, without, or both":
+      "有一个力量效果没有正确写明是否用于有眼白的眼睛。",
+    "the tags that an effect asks for are words, each there once":
+      "力量效果要求的标签写法不对，或者有重复。",
+    "an effect has tracks or a motion, and not both":
+      "一个力量效果既有动作，又有负片或流血，两者只能选一。",
+    "an effect has a track or a motion":
+      "有一个力量效果什么都不做。",
+    "the first track follows none":
+      "效果的第一个动作前面没有可以跟随的动作。",
+    "what settles follows no track, and none follows it":
+      "逐渐停稳的动作不能跟随其他动作，其他动作也不能跟随它。",
+    "all tracks together take a number of the pose no further than the drawing is made for":
+      "效果的动作超出了眼睛能画出的范围。",
   },
 };

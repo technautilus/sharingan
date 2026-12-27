@@ -247,6 +247,10 @@ protected:
                     return &Pose::tight;
                 case Channel::Turn:
                     return &Pose::turn;
+                case Channel::Dim:
+                    return &Pose::dim;
+                case Channel::Dark:
+                    return &Pose::dark;
                 default:
                     return nullptr;
             }
@@ -399,6 +403,8 @@ class PlayedAs final : public PlayerOf<Described> {
                   "This description cannot be played: broken() in engine/play/track.h lists what it must keep.");
 
 public:
+    static constexpr const play::Effect& Description = Described;
+
     PlayedAs() : PlayerOf<Described>(Described)
     {
     }
@@ -419,6 +425,7 @@ public:
         return play::fits(Described, eye, _tags);
     }
     static constexpr bool Leans = leans(Described);
+    static constexpr bool Dims  = dims(Described);
     // It does if one of its tracks takes the glow anywhere above rest.
     bool glows() const override
     {

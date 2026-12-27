@@ -7,6 +7,7 @@
 #include "../kinds/habits.h"
 #include "../kinds/style.h"
 #include "../model/eye_design.h"
+#include "../play/track.h"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -92,6 +93,10 @@ struct Sizes {
     float iris        = 0.0f;  // The largest of the looks. The tables of the drawing are made for it.
     uint16_t listed     = 0,
              never      = 0;  // Of one character, at most: the effects on one of its lists, and what it never does.
+    uint16_t effects    = 0;  // Of the pack.
+    uint16_t tracks     = 0;  // Of one effect, at most,
+    uint16_t keys       = 0,  // and of one of its tracks.
+        outs            = 0;
 };
 
 /**
@@ -605,6 +610,175 @@ inline constexpr auto CharacterFields = [] {
 }();
 inline constexpr Values ACharacter = values<Character>("character", CharacterFields);
 
+// ----------------------------------------------------- An effect -----------------------------------------------------
+
+// The description of an effect is that of engine/play/track.h, which says what each number does. Its words are said by
+// their numbers. What must hold between the numbers is said there, too: broken(). The reader asks it when it has a
+// whole effect, and here are only the ranges of the single numbers. They are wide, but no product of them is infinite.
+inline constexpr int MostOwnEffects = 32;      // As many as a list of a character has.
+inline constexpr float MostSeconds  = 30.0f;   // Of any time, and of a whole effect: play::longest().
+inline constexpr float MostPace     = 200.0f;  // Per second.
+inline constexpr float MostTimes    = 30.0f;
+
+// A track and an effect as a file has them: what they have a few of lies elsewhere.
+struct TrackSaid {
+    std::span<const play::Key> keys;
+    std::span<const play::Out> outs;
+    bool follows = false;
+    play::Beats beats;
+    play::Time every;
+    play::Cut cut       = play::Cut::Rest;
+    play::Pace cut_pace = 0.0f;
+    float gone          = 0.0f;
+    play::After after;
+
+    play::Track kept() const
+    {
+        play::Track track;
+        track.follows = follows, track.beats = beats, track.every = every, track.cut = cut, track.cut_pace = cut_pace;
+        track.gone = gone, track.after = after;
+        for (const play::Key& key : keys) track.keys.items[track.keys.count++] = key;
+        for (const play::Out& out : outs) track.outs.items[track.outs.count++] = out;
+        return track;
+    }
+};
+// An effect that the engine can play. The tags that it asks for are those of the pack, and are numbers here already:
+// the letters in the description stay empty.
+struct OwnEffect {
+    play::Effect effect;
+    uint16_t tags = 0;
+};
+struct EffectSaid {
+    const char* name = "";
+    play::Fits fits;
+    uint16_t tags     = 0;
+    uint8_t closes_of = 0;
+    const char* joins = "";  // Empty: with none.
+    std::span<const TrackSaid> tracks;
+    play::Moves moves;
+
+    OwnEffect kept() const
+    {
+        OwnEffect own;
+        own.effect.name = name, own.effect.fits = fits, own.effect.closes_of = closes_of, own.effect.moves = moves;
+        own.effect.joins = joins[0] ? joins : nullptr;
+        own.tags         = tags;
+        for (const TrackSaid& track : tracks) own.effect.tracks.items[own.effect.tracks.count++] = track.kept();
+        return own;
+    }
+};
+
+inline constexpr float LastNamed = float(play::Character::SettlePace), LastPer = float(play::Per::Key);
+
+inline constexpr auto KeyFields = std::to_array<Field>({
+    {1, "at", Type::F32, 1, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(play::Key, at.times),
+     "So long after the beginning of its beat it comes: so many times what the dice give"},
+    {2, "at_varies", Type::F32, 2, Held::Same, Unit::Times, 1.0f, 0.0f, MostTimes, offsetof(play::Key, at.varies),
+     "What the dice give for that: from, and to"},
+    {3, "at_per", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastPer, offsetof(play::Key, at.per),
+     "What that is counted in: 0 seconds, 1 the pace of the eye"},
+    {4, "to", Type::F32, 1, Held::Same, Unit::Times, 1.0f, -MostTimes, MostTimes, offsetof(play::Key, to.times),
+     "Where the value goes: so many times what the dice give"},
+    {5, "to_varies", Type::F32, 2, Held::Same, Unit::Times, 1.0f, -MostTimes, MostTimes, offsetof(play::Key, to.of),
+     "What the dice give for that: from, and to"},
+    {6, "like", Type::U8, 1, Held::Same, Unit::None, 255.0f, 0.0f, 255.0f, offsetof(play::Key, to.like),
+     "The place of an earlier key, whose target it takes in place of the dice, or 255"},
+    {7, "other_way", Type::U8, 1, Held::Same, Unit::OneOf, 0.0f, 0.0f, 255.0f, offsetof(play::Key, to.other_way),
+     "One time in so many it goes to the other side of rest, 0 never"},
+    {8, "less", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastNamed, offsetof(play::Key, to.less),
+     "What the stare has done already and is taken off: a name of the character by its number"},
+    {9, "pace", Type::F32, 1, Held::Same, Unit::Pace, 1.0f, 0.0f, MostPace, offsetof(play::Key, pace),
+     "How fast it goes there"},
+    {10, "pace_per", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastPer, offsetof(play::Key, pace_per),
+     "What the pace is counted in: 0 per second, 1 paces of the eye"},
+    {11, "held", Type::F32, 1, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(play::Key, held),
+     "Above 0: so long after its moment the value goes back to rest"},
+    {12, "back", Type::F32, 1, Held::Same, Unit::Pace, 0.0f, 0.0f, MostPace, offsetof(play::Key, back.number),
+     "How fast it goes back"},
+    {13, "back_of", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastNamed, offsetof(play::Key, back.named),
+     "A pace of the character in place of that number, by its number, or 0"},
+    {14, "curve", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::Curve::Settle),
+     offsetof(play::Key, curve), "How it goes there: 0 on a spring, 1 it settles"},
+});
+inline constexpr auto OutFields = std::to_array<Field>({
+    {1, "channel", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, float(play::Channels.size() - 1),
+     offsetof(play::Out, channel), "Which number of the pose gets the value"},
+    {2, "mix", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::Mix::Step), offsetof(play::Out, mix),
+     "How it gets it: 0 on top, 1 the larger of the two, 2 by its steps"},
+    {3, "times", Type::F32, 1, Held::Same, Unit::Times, 1.0f, -MostTimes, MostTimes, offsetof(play::Out, times),
+     "So many times the value"},
+    {4, "less", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastNamed, offsetof(play::Out, less),
+     "What the stare has done already and is taken off that: a name of the character by its number"},
+});
+inline constexpr Values AKey = values<play::Key>("key", KeyFields), AnOut = values<play::Out>("out", OutFields);
+
+// The table takes some rows of members as one field each, and a word as one byte.
+static_assert(sizeof(play::Range) == 8 && sizeof(play::Beats) == 2 && offsetof(play::After, per) == 16 &&
+              offsetof(play::After, left_gone) == 12 && sizeof(play::Channel) == 1 && sizeof(play::Mix) == 1 &&
+              sizeof(play::Per) == 1 && sizeof(play::Cut) == 1 && sizeof(play::Curve) == 1 &&
+              sizeof(play::Character) == 1 && sizeof(play::Motion) == 1 && sizeof(bool) == 1);
+
+inline constexpr auto TrackFields = std::to_array<Field>({
+    {1, "keys", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(play::MostKeys), offsetof(TrackSaid, keys),
+     "Its keys, one after the other", &AKey, 1, &Sizes::keys},
+    {2, "outs", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(play::MostOuts), offsetof(TrackSaid, outs),
+     "Which numbers of the pose get its value", &AnOut, 1, &Sizes::outs},
+    {3, "follows", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(TrackSaid, follows),
+     "1: it goes on where the track before it ends"},
+    {4, "beats", Type::U8, 2, Held::Same, Unit::None, 1.0f, 1.0f, float(play::MostPlanned), offsetof(TrackSaid, beats),
+     "Its keys come so many times: from, and to"},
+    {5, "every", Type::F32, 1, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(TrackSaid, every.times),
+     "From one beat to the next: so many times what the dice give"},
+    {6, "every_varies", Type::F32, 2, Held::Same, Unit::Times, 1.0f, 0.0f, MostTimes, offsetof(TrackSaid, every.varies),
+     "What the dice give for that: from, and to"},
+    {7, "every_per", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastPer, offsetof(TrackSaid, every.per),
+     "What that is counted in, as at_per of a key"},
+    {8, "cut", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::Cut::Finish), offsetof(TrackSaid, cut),
+     "When something cuts the power short: 0 it goes to rest, 1 it finishes what is under way"},
+    {9, "cut_pace", Type::F32, 1, Held::Same, Unit::Pace, 0.0f, 0.0f, MostPace, offsetof(TrackSaid, cut_pace.number),
+     "How fast it goes to rest then"},
+    {10, "cut_pace_of", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastNamed, offsetof(TrackSaid, cut_pace.named),
+     "A pace of the character in place of that number, by its number, or 0"},
+    {11, "gone", Type::F32, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(TrackSaid, gone),
+     "At rest again it is over when less than this is left of its value"},
+    {12, "after", Type::F32, 4, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(TrackSaid, after),
+     "After its last key: the lids hold, another effect may follow, nothing is seen, and nothing after a cut"},
+    {13, "after_per", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastPer, offsetof(TrackSaid, after.per),
+     "What these are counted in: 0 seconds, 2 the pace of that key"},
+});
+inline constexpr Values ATrack    = values<TrackSaid>("track", TrackFields);
+
+inline constexpr auto EffectFields = std::to_array<Field>({
+    {1, "name", Type::Text, 0, Held::Copied, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(EffectSaid, name),
+     "By this the lists of a character name it"},
+    {2, "shapes", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(EffectSaid, fits.shapes),
+     "1: only eyes with shapes in their pattern show it"},
+    {3, "white", Type::U8, 1, Held::Same, Unit::None, 255.0f, 0.0f, 255.0f, offsetof(EffectSaid, fits.white),
+     "1: only eyes with a white show it, 0: only those without, 255: all"},
+    {4, "tags", Type::Text, 0, Held::Words, Unit::None, 0.0f, 0.0f, 500.0f, offsetof(EffectSaid, tags),
+     "Only eyes that carry all of these show it: words of the tags of the pack, with one space between them", nullptr,
+     1, nullptr, nullptr, &Words::tags},
+    {5, "closes_of", Type::U8, 1, Held::Same, Unit::OneOf, 0.0f, 0.0f, 255.0f, offsetof(EffectSaid, closes_of),
+     "One time in so many it closes a use of the power, 0 it is none of those"},
+    {6, "joins", Type::Text, 0, Held::Copied, Unit::None, 0.0f, 0.0f, 40.0f, offsetof(EffectSaid, joins),
+     "The name of an effect that it begins with, in an eye that shows both"},
+    {7, "tracks", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(play::MostTracks),
+     offsetof(EffectSaid, tracks), "Its tracks, or none if it has a motion", &ATrack, 1, &Sizes::tracks},
+    {8, "motion", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::Motion::Flow),
+     offsetof(EffectSaid, moves.motion), "A motion of the engine: 0 none, 1 a burst, 2 a flow"},
+    {9, "out", Type::F32, 1, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(EffectSaid, moves.out),
+     "Until the motion has come"},
+    {10, "held", Type::F32, 2, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(EffectSaid, moves.held),
+     "So long it stays, as the dice say: from, and to"},
+    {11, "back", Type::F32, 1, Held::Same, Unit::Seconds, 0.0f, 0.0f, MostSeconds, offsetof(EffectSaid, moves.back),
+     "Until it has left"},
+});
+// An engine keeps what the player reads, and a tool what the file has.
+template <typename Kept>
+using EffectOf = std::conditional_t<std::is_same_v<Kept, Eye>, EffectSaid, OwnEffect>;
+template <typename Kept>
+inline constexpr Values AnEffect = values<EffectSaid, EffectOf<Kept>>("effect", EffectFields);
+
 // ---------------------------------------------------- The records ----------------------------------------------------
 
 struct About {
@@ -625,6 +799,14 @@ struct Looks {
 };
 struct Characters {
     std::span<const Character> characters;
+};
+inline constexpr uint8_t NoWordAt30 = 255;
+template <typename Kept>
+struct OwnEffects {
+    // Which scenes have 30 pictures in a second: At30 in engine/model/rhythm.h. In a file without this record: the word
+    // of the build.
+    uint8_t at_30 = NoWordAt30;
+    std::span<const EffectOf<Kept>> effects;
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -669,6 +851,14 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "The most names on one list of a character: of effects, of gestures or of changes"},
     {11, "never", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Sizes, never),
      "The most words of one character for what it never does"},
+    {12, "effects", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOwnEffects), offsetof(Sizes, effects),
+     "How many effects"},
+    {13, "tracks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::MostTracks), offsetof(Sizes, tracks),
+     "The most tracks of one effect"},
+    {14, "keys", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::MostKeys), offsetof(Sizes, keys),
+     "The most keys of one track"},
+    {15, "outs", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::MostOuts), offsetof(Sizes, outs),
+     "The most outs of one track"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.
@@ -696,6 +886,14 @@ inline constexpr auto CharactersFields = std::to_array<Field>({
     {1, "characters", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(MostCharacters), offsetof(Characters, characters),
      "The character of the pack, and then those that single eyes have", &ACharacter, 1, &Sizes::characters},
 });
+template <typename Kept>
+inline constexpr auto OwnEffectsFields = std::to_array<Field>({
+    {1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 2.0f, offsetof(OwnEffects<Kept>, at_30),
+     "Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones, 2 all"},
+    {2, "effects", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostOwnEffects),
+     offsetof(OwnEffects<Kept>, effects), "The effects, in the order in which the dice pick them", &AnEffect<Kept>, 1,
+     &Sizes::effects},
+});
 
 /**
  * @brief All of a pack that this engine knows: one member for each record.
@@ -709,6 +907,7 @@ struct Pack {
     Eyes<Kept> eyes;
     Looks looks;
     Characters characters;
+    OwnEffects<Kept> effects;
 };
 
 struct Record {
@@ -788,7 +987,10 @@ inline constexpr auto Records = std::to_array<Record>({
     {4, "outlines", true, false, offsetof(Pack<Kept>, outlines), values<Outlines>("outlines", OutlinesFields)},
     {5, "eyes", true, true, offsetof(Pack<Kept>, eyes), TheEyes<Kept>},
     {6, "looks", true, false, offsetof(Pack<Kept>, looks), values<Looks>("looks", LooksFields)},
-    {7, "characters", true, false, offsetof(Pack<Kept>, characters), values<Characters>("characters", CharactersFields)},
+    {7, "characters", true, false, offsetof(Pack<Kept>, characters),
+     values<Characters>("characters", CharactersFields)},
+    {8, "effects", true, false, offsetof(Pack<Kept>, effects),
+     values<OwnEffects<Kept>>("effects", OwnEffectsFields<Kept>)},
 });
 
 }  // namespace eyes::pack

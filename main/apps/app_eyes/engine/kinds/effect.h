@@ -87,6 +87,8 @@ public:
     }
     // A class of an effect that does so says it: static constexpr bool Leans = true. Nobody is asked for it else.
     static constexpr bool Leans = false;
+    // The same for one that takes light from the iris.
+    static constexpr bool Dims = false;
 
 protected:
     ~Effect() = default;  // Nobody owns an effect through this.

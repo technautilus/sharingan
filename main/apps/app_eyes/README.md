@@ -188,11 +188,11 @@ using Glow = play::PlayedAs<effects::glow>;
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 4 tracks. While it plays, it takes the memory of the tracks that it has. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, and for the faces of the lids `Smile` and `Slant`. Steps are for `Turn` alone, and it takes nothing else. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, for the faces of the lids `Smile` and `Slant`, and for the light of the iris `Dim` and `Dark`. Steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, and `Smile` from 0 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 <a name="the-lids-and-the-look"></a>
 
@@ -228,13 +228,36 @@ using Glow = play::PlayedAs<effects::glow>;
 - The look comes to you before the power begins, so an effect that begins with a look aside takes it there itself.
 - They cost the watch what a blink and a glance cost.
 
+**The light that goes out.** `Glow` adds light. Two other numbers take it away, from the iris alone:
+
+<img src="../../../docs/images/eclipse.gif" width="233" alt="The dark runs from a slit over a yellow iris until only a thin ring is left at its rim, stays there, and the yellow comes back from the rim">
+
+*`Dark` in [`effects/eclipse.h`](effects/eclipse.h).*
+
+| Number | What it does | 0 | At its most |
+| --- | --- | --- | --- |
+| `Dim` | The whole iris gives less light, evenly | All of its light | 0.9: a tenth of it is left |
+| `Dark` | The dark runs from the pupil outwards, with a soft edge | None | 1: the iris is dark up to its rim. 0.78 leaves a thin ring |
+
+```cpp
+// The dark runs out, stays for a second, and goes back.
+{.keys = {{.to = {.times = 1.0f}, .pace = 3.0f, .held = 1.8f, .back = 3.0f}},
+ .outs = {{play::Channel::Dark}},
+ .cut_pace = 16.0f, .gone = 0.004f, .after = {.held = 0.3f, .over = 1.6f, .left = 2.4f}},
+```
+
+- The white, the lids and the skin keep their light.
+- An eye without a white has rings up to the corners of the screen, and no rim at which the dark could stop. There `Dark` does what `Dim` does.
+- An effect that also glows lights up what is left, and not the dark.
+- While they change, all colours of the iris are written anew for each picture, as with a glow. Not measured on a watch.
+
 **`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `broken()` in that file lists what it must keep, each rule in words.
 
 The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks, and [`effects/turn.h`](effects/turn.h) one that settles. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
-The words of a description have numbers in [`engine/play/track.h`](engine/play/track.h): the channels, the curves, the motions and the others. A pack file will say them by these numbers, so they never change. If you add a word to the engine, it goes to the end of its list with the next number, and into [`tests/effects/vocabulary_test.cpp`](../../../tests/effects/vocabulary_test.cpp).
+The words of a description have numbers in [`engine/play/track.h`](engine/play/track.h): the channels, the curves, the motions and the others. A pack file says them by these numbers, so they never change. If you add a word to the engine, it goes to the end of its list with the next number, and into [`tests/effects/vocabulary_test.cpp`](../../../tests/effects/vocabulary_test.cpp). `Vocabulary` in the same file goes up by one then: by that an engine that does not have the word yet refuses the file.
 
 Two effects are not a value that comes and goes: the negative and the blood. Their time belongs to how they are drawn and to the refresh of the panel, so their way is a **motion** of the engine, in `engine/play/moved.h`. Such a description has no tracks. It names the motion and gives its numbers, as [`effects/negative.h`](effects/negative.h) does:
 
@@ -262,7 +285,7 @@ What a description cannot say yet: one throw of the dice for a length that sever
 An effect for one eye shows its signature. Say in its comment what it stands for in the story, and look at [whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is) first: it may be there already.
 
 1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, take a class from `tests/effects/by_hand.h`, where three effects are written by hand, rename it and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
-2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`.
+2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`. The file of such a pack has the numbers of your effect too: after a change in them run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes. [FORMAT.md](engine/pack/FORMAT.md#effects-8) says what a file cannot have: an effect that lasts longer than 30 seconds, for example.
 3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours. `tests/effects/glow_test.cpp` shows how a test reads the numbers of a description.
 4. Look at it, alone, on any eye that can show it:
 
@@ -587,7 +610,7 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
 - In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
-- What it costs: time in every picture, most of it at the edges, and little for the area. Measured on 28 December 2026, both cores together: skin, line, fold and the wide shade of Muzan took 7.0 to 9.1 ms of a picture, and without the shade 3.1 to 3.7. Skin, line and the orange of `sennin` took 6.5 ms. **A wide shade beside a fold is too much for 59 pictures a second:** calm pictures of Muzan came late, so his is switched off. That of `sennin` was in time.
+- What it costs: time in every picture, most of it at the edges, and little for the area. Measured on 28 December 2026, both cores together: skin, line, fold and the wide shade of Muzan took 7.0 to 9.1 ms of a picture, and without the shade 3.1 to 3.7. Skin, line and the orange of `sennin` took 6.5 ms. **A wide shade beside a fold is too much for 59 pictures a second:** calm pictures of Muzan came late. So his style says `Even30 = true`, and he has 30 in all that he does: see [An eye at an even 30](packs/README.md#an-eye-at-an-even-30). The shade of `sennin` was in time.
 - A strip with nothing but skin and paint is sent again only when the lids move. The sheet counts the pixels: "pixels painted on the skin". Paint takes no fast memory: its tables, 4.5 KB, and its code lie in the other memories.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.

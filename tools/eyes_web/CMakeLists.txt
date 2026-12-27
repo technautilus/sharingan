@@ -45,7 +45,7 @@ function(add_eye name pack)
     endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
     target_compile_options(${name} PRIVATE -Wall -Wextra ${eyes_engine_options})
-    target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${eyes}")
+    target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${eyes}" "${eyes}/../..")
     target_compile_definitions(${name} PRIVATE EYES_PACK=${pack} EYES_SHELF=${shelf}
                                EYES_STYLE_FILES=${style_files} EYES_CHARACTER_FILES=${character_files})
 endfunction()

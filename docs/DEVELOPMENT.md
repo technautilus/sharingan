@@ -217,7 +217,7 @@ For example Ulquiorra.
 | Has no face | Leave out `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost` | `ulquiorra` |
 | Shaken: not moved, also when it is hard | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `ulquiorra` |
 | Takes no notice of a finger | `OnFinger` `Finger::Nothing` | `ulquiorra_segunda` |
-| The light goes out of the iris | *Not possible yet:* an effect can add light, and not take it away | |
+| The light goes out of the iris | An effect with `Dark` or `Dim`: [The light that goes out](../main/apps/app_eyes/README.md#the-lids-and-the-look), such as `Eclipse` | `ulquiorra_segunda` |
 
 **Rather not:** trembling, a grin, a glare, a gesture that shows a feeling.
 
@@ -372,7 +372,8 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The upper lid sinks and slants with the inner corner up | `Sorrow`, as a gesture | Sadness: the second release of Ulquiorra | Proud characters |
 | Looks aside, grins and shakes a few times | `Snicker`, as a gesture | Mockery: the Hollow in Ichigo | Cold and gentle characters |
 | Grins under a low lid, for long | `Smirk`, as a gesture | Sure of himself: Grimmjow | Kind characters |
-| The iris draws far back and returns slowly | `Recede` | Despair: the second release of Ulquiorra. Only eyes with a white can show it | An eye whose power is an attack |
+| The dark runs over the iris, and a ring is left | `Eclipse` | Despair: the second release of Ulquiorra. Only eyes with a white can show it | An eye whose power is a light |
+| The iris draws far back and returns slowly | `Recede` | Nobody has it today. Only eyes with a white can show it | An eye whose power is an attack |
 | Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |
 | The lower lid comes up, then the eye is wide open | `Grin` | Naruto himself | Cold and calm characters |
 | The lower lid comes up, with a light in the look | `Beam`, as a gesture | Rengoku | Cold and calm characters |

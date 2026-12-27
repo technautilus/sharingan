@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../play/longest.h"
 #include "fields.h"
 #include <algorithm>
 #include <bit>
@@ -153,8 +154,10 @@ inline bool is_text(std::span<const uint8_t> text)
 inline constexpr std::array<uint8_t, 4> Mark = {0x45, 0x59, 0x45, 0x50};  // EYEP
 inline constexpr std::size_t HeadBytes = 24, RecordBytes = 8;
 inline constexpr uint16_t Major = 1, Minor = 0;
-inline constexpr uint32_t Vocabulary = 0;  // Descriptions have no numbers yet.
+// What the head says of the words that a pack needs: those of its effects, and 0 without that record.
+inline constexpr uint32_t Vocabulary   = play::Vocabulary;
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
+inline constexpr uint16_t EffectsKind  = 8;
 inline constexpr std::size_t RoomAlign = alignof(Eye);
 
 // The size of the largest value that a pack has, of this kind or in its lists.
@@ -180,8 +183,9 @@ public:
         _sizes  = &pack.sizes;
         _words  = &pack.words;
         _points = &pack.outlines.points;
-        if (records(Records<Kept>, &pack))
-            as_many(6, pack.sizes.looks, pack.looks.looks.size()) && as_many(7, pack.sizes.characters, pack.characters.characters.size());
+        if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
+            as_many(7, pack.sizes.characters, pack.characters.characters.size()))
+            effects(pack.effects.effects, pack.effects.at_30 != NoWordAt30);
         return _fault;
     }
     // How much of a room it needs, or has used.
@@ -226,6 +230,76 @@ private:
     {
         _here = {.record = record};
         return said == are || wrong(Wrong::Sizes, "the record sizes says another number of them");
+    }
+    // What no single number of an effect can say: whether the player can carry it out, and what the effects of a pack
+    // must keep among themselves. It is asked where they lie in the room, as they are played: one of them is too large
+    // for the stack of a watch.
+    template <typename Own>
+    bool effects(std::span<const Own> all, bool there)
+    {
+        if (!there) return true;
+        _at   = 16;
+        _here = {};
+        if (number(_at, 4) == 0)
+            return wrong(Wrong::Vocabulary, "a pack with the record effects says in its head which words it needs");
+        if (!_room) return true;
+        for (_at = HeadBytes; number(_at, 2) != EffectsKind;) _at += RecordBytes + (number(_at + 4, 4) + 3) / 4 * 4;
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            _here = {.record = EffectsKind, .one = int(i), .value = "effect"};
+            if constexpr (std::is_same_v<Own, OwnEffect>) {
+                if (!effect(all[i].effect)) return false;
+            } else {
+                if (!effect(all[i].kept().effect)) return false;
+            }
+            const auto of_name = [&](const char* name) {
+                return std::find_if(all.begin(), all.end(),
+                                    [&](const Own& one) { return std::string_view(name_of(one)) == name; });
+            };
+            if (of_name(name_of(all[i])) != all.begin() + long(i))
+                return wrong(Wrong::Rule, "no two effects have one name");
+            const char* const joins = joins_of(all[i]);
+            if (!joins || joins[0] == 0) continue;
+            const auto other = of_name(joins);
+            if (other == all.end()) return wrong(Wrong::Rule, "an effect goes with one that the pack has");
+            const char* const on = joins_of(*other);
+            if ((on && on[0] != 0) || closes_of(*other) > 0)
+                return wrong(Wrong::Rule,
+                             "an effect goes with one that goes with no other and does not close the power");
+        }
+        return true;
+    }
+    static const char* name_of(const OwnEffect& one)
+    {
+        return one.effect.name;
+    }
+    static const char* name_of(const EffectSaid& one)
+    {
+        return one.name;
+    }
+    static const char* joins_of(const OwnEffect& one)
+    {
+        return one.effect.joins;
+    }
+    static const char* joins_of(const EffectSaid& one)
+    {
+        return one.joins;
+    }
+    static int closes_of(const OwnEffect& one)
+    {
+        return one.effect.closes_of;
+    }
+    static int closes_of(const EffectSaid& one)
+    {
+        return one.closes_of;
+    }
+    bool effect(const play::Effect& one)
+    {
+        if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);
+        const std::string_view name = one.name;
+        if (name == EveryEffect || name == NoEffect)
+            return wrong(Wrong::Rule, "no effect is called \"every\" or \"none\"");
+        // The eye waits for its power: so an effect that takes an hour would hold it for an hour.
+        return play::longest(one) <= MostSeconds || wrong(Wrong::Rule, "an effect is over after 30 seconds at most");
     }
     std::size_t left() const
     {
@@ -506,7 +580,8 @@ private:
     }
 };
 
-// Whether this is a sound pack, and how large a room its table needs.
+// Whether this is a sound pack, and how large a room its table needs. What its effects are as a whole is asked when
+// they lie in that room: read() in reader.h, or Table::fill(), may still refuse it for that.
 template <typename Kept = EyeDesign>
 Fault check(std::span<const uint8_t> bytes, std::size_t* room = nullptr)
 {

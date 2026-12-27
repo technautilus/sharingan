@@ -16,14 +16,19 @@
 // played.h carries it out, and effects/glow.h is one.
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
-// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say which
-// numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
-// first.
+// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say
+// which numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows
+// the first.
 //
-// The words of a description (the seven lists of names below, from Channel to Motion) have numbers, and a pack file will
-// say them by these. So a number is never given to another word, and a word never changes what it means. A new one goes to
-// the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
+// The words of a description (the seven lists of names below, from Channel to Motion) have numbers, and a pack file
+// says them by these. So a number is never given to another word, and a word never changes what it means. A new one
+// goes to the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
 namespace eyes::play {
+
+// Which of these words an engine knows, as one number: a pack file says in its head the lowest that it needs. 1 is all
+// that there are today. Whoever adds a word makes it 2, and the writer (engine/pack/writer.h) then has to say 2 for a
+// pack that uses the new word, and 1 for any other.
+inline constexpr uint32_t Vocabulary = 1;
 
 // A number of the pose that a track can write.
 enum class Channel : uint8_t {
@@ -42,15 +47,24 @@ enum class Channel : uint8_t {
     // Habits::smile_most, laugh_most, worry_most and anger_most.
     Smile = 9,   // The lower lid comes up as cheeks push it. With shut lids the eye laughs.
     Slant = 10,  // The upper lid slants: below 0 the eye is worried, and above 0 angry.
+    // The light of the iris goes. The white around it and the halo stay as they are.
+    Dim  = 11,  // The whole iris gives this part less light.
+    Dark = 12,  // The dark runs from the pupil over the iris: 0 is none of it, and 1 all, up to the rim. An eye without
+                // a white has no rim at which it could stop: all of that one gets darker instead.
 };
 // All of them.
-inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight,
-                                     Channel::Turn,  Channel::Upper, Channel::Lower, Channel::LookX,
-                                     Channel::LookY, Channel::Smile, Channel::Slant};
+inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight, Channel::Turn,
+                                     Channel::Upper, Channel::Lower, Channel::LookX, Channel::LookY, Channel::Smile,
+                                     Channel::Slant, Channel::Dim,   Channel::Dark};
 // Whether it is the lids, their faces or the look, which the life puts into the pose.
 constexpr bool leans(Channel channel)
 {
     return channel >= Channel::Upper && channel <= Channel::Slant;
+}
+// Whether it takes light from the iris.
+constexpr bool dims(Channel channel)
+{
+    return channel == Channel::Dim || channel == Channel::Dark;
 }
 
 // How the pose gets the value of a track.
@@ -299,6 +313,10 @@ constexpr Reach limits(Channel channel)
             return {-1.0f, 1.0f};  // All of the way.
         case Channel::Smile:
             return {0.0f, 1.0f};
+        case Channel::Dim:
+            return {0.0f, 0.9f};  // Of an eye that is rings up to the corners nothing would be left at 1.
+        case Channel::Dark:
+            return {0.0f, 1.0f};
         case Channel::Turn:
             break;
     }
@@ -367,6 +385,14 @@ constexpr bool leans(const Effect& effect)
     for (const Track& track : effect.tracks)
         for (const Out& out : track.outs)
             if (leans(out.channel)) return true;
+    return false;
+}
+// And whether one takes light from the iris.
+constexpr bool dims(const Effect& effect)
+{
+    for (const Track& track : effect.tracks)
+        for (const Out& out : track.outs)
+            if (dims(out.channel)) return true;
     return false;
 }
 

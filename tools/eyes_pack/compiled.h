@@ -4,16 +4,17 @@
  * SPDX-License-Identifier: MIT
  */
 // The eyes of the pack of this build as the compiler knows them, ready to be written as bytes: those of the table that
-// tools/eyes/bake_eyes.py writes, with the names of their files, and all styles and characters of the pack.
+// tools/eyes/bake_eyes.py writes, with the names of their files, and all styles, characters and effects of the pack.
 //
-// The table is read here as text, and its two functions get other names. So whoever includes this can have the eyes that
-// the engine shows beside them, wherever those come from.
+// The table is read here as text, and its two functions get other names. So whoever includes this can have the eyes
+// that the engine shows beside them, wherever those come from.
 #pragma once
 #include "apps/app_eyes/choice.h"
 #include "apps/app_eyes/characters/characters.h"
 #include "apps/app_eyes/engine/model/words.h"
 #include "apps/app_eyes/engine/pack/writer.h"
 #include "apps/app_eyes/styles/styles.h"
+#include "effects.h"
 #define designs compiled_designs
 #define design_file compiled_design_file
 #ifndef EYES_TABLE
@@ -41,6 +42,7 @@ struct Compiled {
     std::vector<int16_t> points;
     std::vector<std::vector<Character::Word>> never;  // Of each character.
     std::vector<Character> characters;
+    EffectsOfBuild effects;
     Pack<Eye> pack;
 
     explicit Compiled(const About& about = {})
@@ -68,6 +70,7 @@ struct Compiled {
         pack.eyes       = {uint16_t(FirstEye), eyes};
         pack.looks      = {styles::All};
         pack.characters = {characters};
+        pack.effects    = effects.record();
         pack.sizes      = sizes_of(pack);
     }
     Compiled(const Compiled&) = delete;  // The pack points into it.

@@ -46,7 +46,7 @@ Each eye has a skin and a line of its own. The widths were measured in stills, i
 
 Over a shut eye it lies at the same distance. That is a conclusion: in the one still of Nezuko asleep that was opened ([episode 21](https://demonslayer-anime.com/risshihen/story/21.html)) no fold is seen.
 
-**Muzan's shade is switched off** for now, and the pictures here still show it: with it his calm pictures come late, see [Measured on the watch](#measured-on-the-watch). In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it was 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he had it here all the time, because a style says how an eye looks and not when.
+**Muzan's shade.** In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it is 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he has it here all the time, because a style says how an eye looks and not when.
 
 Shut, each eye is one stroke, as the series draws a sleeping or laughing face (Nezuko in [episode 21](https://demonslayer-anime.com/risshihen/story/21.html)), but for Muzan and Rengoku, whose stroke is a little heavier.
 
@@ -150,7 +150,7 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/tanjiro.h`](../../styles/tanjiro.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
-| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
+| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. But for Muzan: his shade asks for more, so he has 30 in all that he does (`Even30` in [his style](../../styles/muzan.h)). |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |
 | How one eye turns into another | `Dilate`: the pupil opens as wide as the iris and closes on the next eye. To Muzan and away from him `Kindle`: the light goes out, and the other eye lights up. His character names it. |
@@ -177,15 +177,17 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11.
+**Measured** on 28 December 2026, at commit 70c9fe08, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its 23 scenes, while a finger moved, and in the changes from one eye to another.
 
-**With the fold** Tanjiro, Nezuko and Rengoku were measured on 28 December 2026, at commit 1d02d90f, on a C152. No picture was late or torn in their 18 scenes. The heaviest took 21.27 ms, in the glow of Nezuko, and the least room was left in her fight: every picture could have borne 1.50 ms more work.
+- **Muzan** had 30 pictures a second from his first picture to his last. The heaviest took 23.72 ms, in his glow, and in each of his five scenes every picture could have borne 4 ms more work or more. Skin, line, fold and shade took 7.0 to 9.8 ms of a picture.
+- **Tanjiro, Nezuko and Rengoku** have 30 in their powers and in part of their fights, and else 59. The heaviest picture took 21.33 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 1.50 ms more work.
+- 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
 
-**Muzan** was in time without his shade on the same day, with the fold, in a larger pack that is not in the repository: no picture was late or torn in five scenes, the heaviest took 19.70 ms, and every picture could have borne 2.25 ms more. With the shade he was late. As it was drawn first, 14 to 28 of a hundred of his pictures came late. At 1d02d90f, where it is drawn for a third of the work, 58 of 2,294 did, all of them calm ones that are meant for 59 a second. Skin, line, fold and shade took 7.0 to 9.1 ms there, and 3.1 to 3.7 without the shade. In that run one more picture was late under a finger, and the log does not name its eye. So the shade is switched off.
+**Why Muzan has an even 30.** On the same day, at commit 1d02d90f, his calm pictures were meant for 59 a second, and 58 of 2,294 came late. Without the shade none did, and the skin took 3.1 to 3.7 ms. As the shade was drawn first, 14 to 28 of a hundred of his pictures came late.
 
-**Before the fold and the shade** no picture was late or torn in the 23 scenes of all four, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 20.41 ms, in the glow of Nezuko, and every picture could have borne 2.75 ms more work or more. 10,427 bytes of the fast memory were left then and since, the largest piece 8,192 bytes, and no table lay outside it.
+**Before the fold and the shade,** on 27 December 2026 at commit a2364776, nothing was late or torn either. The heaviest picture took 20.41 ms, in the glow of Nezuko, and every picture could have borne 2.75 ms more work or more.
 
-Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with the shade of Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Where the designs come from
 

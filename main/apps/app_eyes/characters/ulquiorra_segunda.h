@@ -39,6 +39,6 @@ inline constexpr Listed Gestures[]  = {{"Sorrow"}};
 inline constexpr float WorryMost    = 0.80f;
 
 // What his power shows: the light goes out. Seldom he is too fast to be followed.
-inline constexpr Listed Effects[] = {{"Recede", 12}, {"Afterimage"}};
+inline constexpr Listed Effects[] = {{"Eclipse", 12}, {"Afterimage"}};
 
 }  // namespace eyes::feel

@@ -55,8 +55,17 @@ struct Tried {
         fault = check<Eye>(bytes, &needs);
         room  = std::make_unique<std::byte[]>(needs);
         const Fault again = read(bytes, {room.get(), needs}, pack);
+        // What an effect is as a whole is only asked where it lies in the room.
+        if (!fault && again.record == EffectsKind && again.what == Wrong::Rule) fault = again;
         need(again.what == fault.what && again.at == fault.at, "the reader says what the check says");
-        need(check<EyeDesign>(bytes).what == fault.what, "and the engine says the same as a tool");
+        std::unique_ptr<std::byte[]> place;
+        Table table;
+        const Fault engine = table.fill(bytes, [&](std::size_t size) {
+            place = std::make_unique<std::byte[]>(size);
+            return place.get();
+        });
+        need(engine.what == fault.what && engine.at == fault.at && engine.record == fault.record,
+             "and the engine says the same as a tool");
     }
 };
 
@@ -113,7 +122,7 @@ void what_is_new_is_skipped()
     need(File(sound()).bytes() == sound(), "the test puts a pack together as the writer does");
 
     // A record of a later version.
-    for (const int kind : {8, 9, 40000}) {
+    for (const int kind : {9, 10, 40000}) {
         File file(sound());
         tree::Record record{kind, 0, {{{1, tree::U8, 3, {1, 2, 3}, {}}}}};
         auto at = file.records.begin();
@@ -141,8 +150,8 @@ void what_is_new_is_skipped()
             here.number      = std::min(field.number + from, 60000);
             value.insert(here);
         };
-        // A look and a character know more numbers than an eye.
-        for (tree::Record& record : file.records) into(record.value, record.kind == 6 || record.kind == 7 ? 200 : 0);
+        // A look, a character and an effect know more numbers than an eye, and `sizes` has its own up to 15.
+        for (tree::Record& record : file.records) into(record.value, record.kind == 2 || record.kind > 5 ? 200 : 0);
         need(eyes_of(file.bytes()) == eyes, "a field that is not known is skipped, in every value");
     }
     // Field 17 of an eye once said whether its power may turn it. Its number is nobody's now, whatever stands there.
@@ -196,6 +205,7 @@ void what_is_new_is_skipped()
     file = File(sound());
     file.records.erase(file.records.begin() + 2);
     for (tree::Value& eye : file.at(5).at(2).values) eye.drop(3), eye.drop(4);
+    for (tree::Value& effect : file.at(8).at(2).values) effect.at(4).data.clear();
     const Tried plain(file.bytes());
     need(!plain.fault, "a pack need not have words: " + said(plain.fault));
     for (const Eye& eye : plain.pack.eyes.eyes) need(eye.design.kind == NoWord && eye.design.tags == 0, "an eye without words");
@@ -223,8 +233,9 @@ void heads()
     refused("a length that is no multiple of 4", with(8, uint32_t(sound().size()) - 1, 4), Wrong::Length);
     refused("another checksum", with(12, 1, 4), Wrong::Checksum);
     refused("another byte", with(100, 0xEE, 1), Wrong::Checksum);
-    refused("words that this engine does not have", with(16, 1, 4), Wrong::Vocabulary);
-    refused("more records than there are", with(20, 8, 4), Wrong::Length);
+    refused("words that this engine does not have", with(16, play::Vocabulary + 1, 4), Wrong::Vocabulary);
+    refused("effects, and a head that asks for no words", with(16, 0, 4), Wrong::Vocabulary);
+    refused("more records than there are", with(20, 9, 4), Wrong::Length);
     refused("fewer records than there are", with(20, 4, 4), Wrong::Missing, 5);
     // The points of the outlines are read where they lie.
     std::vector<uint32_t> words(sound().size() / 4 + 1);
@@ -290,6 +301,7 @@ void parts()
         File file(sound());
         file.at(3).at(list).data = Bytes(text.begin(), text.end());
         for (tree::Value& eye : file.at(5).at(2).values) eye.at(4).data.clear();
+        for (tree::Value& effect : file.at(8).at(2).values) effect.at(4).data.clear();
         return file.bytes();
     };
     need(!Tried(more(2, many)).fault, "a pack may have fifteen tags");
@@ -506,7 +518,8 @@ void looks_and_characters()
     refused("no looks, and sizes says one", [](File& f) { f.records.erase(f.records.begin() + 5); }, Wrong::Sizes, 6);
     refused("more characters than sizes says", [&](File& f) { two(f), f.at(2).at(8).data[0] = 1; }, Wrong::Sizes, 7, "characters");
     refused("fewer characters than sizes says", [](File& f) { f.at(2).at(8).data[0] = 2; }, Wrong::Sizes, 7);
-    refused("no characters, and sizes says one", [](File& f) { f.records.pop_back(); }, Wrong::Sizes, 7);
+    refused(
+        "no characters, and sizes says one", [](File& f) { f.records.erase(f.records.begin() + 6); }, Wrong::Sizes, 7);
     refused("an empty list of looks", [](File& f) { f.at(6).at(1).values.clear(); }, Wrong::Range, 6, "looks");
     refused("no list of characters", [](File& f) { f.at(7).drop(1); }, Wrong::Missing, 7, "characters");
     refused("eighteen looks", [](File& f) { f.at(2).at(7).data[0] = 18; }, Wrong::Range, 2, "looks");
@@ -555,6 +568,179 @@ void looks_and_characters()
     refused("a power without a pace", character(3, 0.0f), Wrong::Range, 7, "power_1_pace");
 }
 
+// The record of the effects. The pack has Turn, which goes with RingPush, Afterimage, RingPush, Glow, Negative and
+// Blood.
+void effects_of_the_power()
+{
+    const auto number = [](const char* name) {
+        File whole(sound());
+        for (std::size_t i = 0; i < 6; ++i) {
+            const auto& text = whole.at(8).at(2).values[i].at(1).data;
+            if (std::string(text.begin(), text.end()) == name) return i;
+        }
+        std::printf("the test finds no effect %s\n", name);
+        std::exit(1);
+    };
+    const std::size_t turn = number("Turn"), push = number("RingPush"), glow = number("Glow"),
+                      negative = number("Negative"), afterimage = number("Afterimage");
+    const auto of    = [](File& f, std::size_t which) -> tree::Value& { return f.at(8).at(2).values[which]; };
+    const auto track = [&](File& f) -> tree::Value& { return of(f, glow).at(7).values[0]; };
+    const auto key   = [&](File& f, std::size_t which) -> tree::Value& { return track(f).at(1).values[which]; };
+    const auto out   = [&](File& f) -> tree::Value& { return track(f).at(2).values[0]; };
+    const auto text  = [](const std::string& said) { return Bytes(said.begin(), said.end()); };
+
+    const Tried whole(sound());
+    need(whole.pack.effects.at_30 == 0 && whole.pack.effects.effects.size() == 6,
+         "the pack has its effects and its rhythm");
+    const EffectSaid& its = whole.pack.effects.effects[turn];
+    need(std::string_view(its.name) == "Turn" && std::string_view(its.joins) == "RingPush",
+         "they are called as the lists call them");
+    need(whole.pack.sizes.effects == 6 && whole.pack.sizes.tracks > 0 && whole.pack.sizes.keys > 1 &&
+             whole.pack.sizes.outs > 0,
+         "sizes counts them");
+
+    // What is left out is what a description leaves out, and a file without the record says nothing of either.
+    File file(sound());
+    file.at(8).drop(1);
+    need(Tried(file.bytes()).pack.effects.at_30 == 1, "who does not say it has the heavy scenes at 30");
+    file.at(8).drop(2);
+    const Tried none(file.bytes());
+    need(!none.fault && none.pack.effects.effects.empty(), "a pack may have no effect: " + said(none.fault));
+    file = File(sound());
+    file.records.pop_back();
+    const Tried before(file.bytes());
+    need(!before.fault && before.pack.effects.at_30 == NoWordAt30,
+         "a pack need not have the record: " + said(before.fault));
+    File old(write(before.pack));
+    need(old.records.size() == 7 && old.head[16] == 0, "and is written without it, and asks for no words");
+    file = File(sound());
+    of(file, turn).at(6).data.clear();
+    need(!Tried(file.bytes()).fault, "an effect may go with none");
+    file                      = File(sound());
+    of(file, glow).at(4).data = text("kamui bleeds");
+    const Tried tagged(file.bytes());
+    need(!tagged.fault && tagged.pack.effects.effects[glow].tags == 3,
+         "the tags of an effect are bits: " + said(tagged.fault));
+
+    // What a single number says.
+    refused("a rhythm that is none", [](File& f) { f.at(8).at(1).data[0] = 3; }, Wrong::Range, 8, "at_30");
+    refused("an effect without a name", [&](File& f) { of(f, glow).drop(1); }, Wrong::Missing, 8, "name");
+    refused("an effect with an empty name", [&](File& f) { of(f, glow).at(1).data.clear(); }, Wrong::Range, 8, "name");
+    refused("a name of 41 letters", [&](File& f) { of(f, glow).at(1).data = Bytes(41, 'a'); }, Wrong::Range, 8, "name");
+    refused(
+        "a tag that the pack does not list", [&](File& f) { of(f, glow).at(4).data = text("sings"); }, Wrong::Word, 8,
+        "tags");
+    refused(
+        "a motion that no engine has", [&](File& f) { of(f, negative).at(8).data[0] = 3; }, Wrong::Range, 8, "motion");
+    refused(
+        "a channel that no pose has", [&](File& f) { out(f).at(1).data[0] = uint8_t(play::Channels.size()); },
+        Wrong::Range, 8, "channel");
+    refused("a mix that is none", [&](File& f) { out(f).at(2).data[0] = 3; }, Wrong::Range, 8, "mix");
+    refused("a curve that is none", [&](File& f) { key(f, 0).at(14).data[0] = 2; }, Wrong::Range, 8, "curve");
+    refused(
+        "a name of the character that is none", [&](File& f) { key(f, 0).at(8).data[0] = 4; }, Wrong::Range, 8, "less");
+    refused("a cut that is none", [&](File& f) { track(f).at(8).data[0] = 2; }, Wrong::Range, 8, "cut");
+    refused(
+        "a time that is counted in nothing", [&](File& f) { track(f).at(13).data[0] = 3; }, Wrong::Range, 8,
+        "after_per");
+    refused(
+        "a pace that is no number", [&](File& f) { key(f, 0).at(9).f32(std::numeric_limits<float>::quiet_NaN()); },
+        Wrong::Finite, 8, "pace");
+    refused("a pace of 201", [&](File& f) { key(f, 0).at(9).f32(201.0f); }, Wrong::Range, 8, "pace");
+    refused("a key after 31 seconds", [&](File& f) { key(f, 1).at(1).f32(31.0f); }, Wrong::Range, 8, "at");
+    refused(
+        "a target without an end", [&](File& f) { key(f, 0).at(4).f32(std::numeric_limits<float>::infinity()); },
+        Wrong::Finite, 8, "to");
+    refused("nine beats", [&](File& f) { track(f).at(4).data = {1, 9}; }, Wrong::Range, 8, "beats");
+    refused("a track without a key", [&](File& f) { track(f).at(1).values.clear(); }, Wrong::Range, 8, "keys");
+    refused("a track that says none", [&](File& f) { track(f).drop(1); }, Wrong::Missing, 8, "keys");
+    refused("a track without an out", [&](File& f) { track(f).drop(2); }, Wrong::Missing, 8, "outs");
+
+    // How many there may be.
+    refused("more effects than sizes says", [](File& f) { f.at(2).at(12).data[0] = 5; }, Wrong::Sizes, 8, "effects");
+    refused("more tracks than sizes says", [](File& f) { f.at(2).at(13).data[0] = 0; }, Wrong::Sizes, 8, "tracks");
+    refused("more keys than sizes says", [](File& f) { f.at(2).at(14).data[0] = 1; }, Wrong::Sizes, 8, "keys");
+    refused("more outs than sizes says", [](File& f) { f.at(2).at(15).data[0] = 0; }, Wrong::Sizes, 8, "outs");
+    refused("33 effects", [](File& f) { f.at(2).at(12).data[0] = 33; }, Wrong::Range, 2, "effects");
+    refused("five tracks", [](File& f) { f.at(2).at(13).data[0] = 5; }, Wrong::Range, 2, "tracks");
+    refused("nine keys", [](File& f) { f.at(2).at(14).data[0] = 9; }, Wrong::Range, 2, "keys");
+    refused("five outs", [](File& f) { f.at(2).at(15).data[0] = 5; }, Wrong::Range, 2, "outs");
+    const auto many = [&](int count) {
+        return [=](File& f) {
+            auto& all             = f.at(8).at(2).values;
+            const tree::Value one = all[glow];
+            all.clear();
+            for (int i = 0; i < count; ++i)
+                all.push_back(one), all.back().at(1).data = {'e', uint8_t('0' + i / 10), uint8_t('0' + i % 10)};
+            f.at(2).at(12).data[0] = 32;
+        };
+    };
+    many(32)(file = File(sound()));
+    need(!Tried(file.bytes()).fault, "a pack may have 32 effects");
+    refused("33 effects, and sizes says 32", many(33), Wrong::Range, 8, "effects");
+
+    // And what only the whole of an effect says. The engine of a build asks the compiler for the same.
+    const auto rule = [&](const std::string& what, const std::function<void(File&)>& change, const std::string& why,
+                          std::size_t which) {
+        refused(what, change, Wrong::Rule, 8);
+        File broken(sound());
+        change(broken);
+        const Fault fault = Tried(broken.bytes()).fault;
+        need(fault.rule && fault.rule == why && fault.one == int(which) && fault.value == std::string_view("effect"),
+             what + ": it says which effect and why, and not: " + said(fault));
+    };
+    rule(
+        "a like that is no place", [&](File& f) { key(f, 1).at(6).data[0] = 200; },
+        "a key is like an earlier one of its track", glow);
+    rule(
+        "a key that is like itself", [&](File& f) { key(f, 1).at(6).data[0] = 1; },
+        "a key is like an earlier one of its track", glow);
+    rule(
+        "a white that is neither", [&](File& f) { of(f, glow).at(3).data[0] = 2; },
+        "an effect is for eyes with a white, without, or both", glow);
+    rule(
+        "a track that stays", [&](File& f) { key(f, 1).at(5).f32(0.5f, 1); },
+        "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish", glow);
+    rule(
+        "a light that is too strong", [&](File& f) { out(f).at(3).f32(1.1f); },
+        "all tracks together take a number of the pose no further than the drawing is made for", glow);
+    rule(
+        "tracks and a motion", [&](File& f) { of(f, glow).at(8).data[0] = 1; },
+        "an effect has tracks or a motion, and not both", glow);
+    rule("neither", [&](File& f) { of(f, glow).at(7).values.clear(); }, "an effect has a track or a motion", glow);
+    rule(
+        "a motion that never comes", [&](File& f) { of(f, negative).at(9).f32(0.0f); },
+        "a motion comes and leaves, each in a time that ends", negative);
+    // 30 seconds until nothing of it is left. The glow goes out from its second key on, and that takes a while.
+    rule(
+        "a glow that waits too long", [&](File& f) { key(f, 1).at(1).f32(16.0f); },
+        "an effect is over after 30 seconds at most", glow);
+    rule(
+        "a light that creeps", [&](File& f) { key(f, 1).at(9).f32(0.1f); },
+        "an effect is over after 30 seconds at most", glow);
+    rule(
+        "a negative that stays", [&](File& f) { of(f, negative).at(10).f32(29.9f, 1); },
+        "an effect is over after 30 seconds at most", negative);
+    const auto named = [&](std::size_t which, const std::string& name) {
+        return [&, which, name](File& f) { of(f, which).at(1).data = text(name); };
+    };
+    rule("an effect that is called every", named(glow, "every"), "no effect is called \"every\" or \"none\"", glow);
+    rule("an effect that is called none", named(glow, "none"), "no effect is called \"every\" or \"none\"", glow);
+    rule("two effects with one name", named(std::max(glow, afterimage), glow > afterimage ? "Afterimage" : "Glow"),
+         "no two effects have one name", std::max(glow, afterimage));
+    const auto joins = [&](std::size_t which, const std::string& name) {
+        return [&, which, name](File& f) { of(f, which).at(6).data = text(name); };
+    };
+    rule("an effect that goes with nobody", joins(turn, "RingPull"), "an effect goes with one that the pack has", turn);
+    rule("an effect that goes with itself", joins(turn, "Turn"), "an effect does not go with itself", turn);
+    rule("an effect that goes with the end", joins(turn, "Negative"),
+         "an effect goes with one that goes with no other and does not close the power", turn);
+    rule("two that wait for each other", joins(push, "Turn"),
+         "an effect goes with one that goes with no other and does not close the power", std::min(turn, push));
+    rule("a third that waits for a second", joins(afterimage, "Turn"),
+         "an effect goes with one that goes with no other and does not close the power", afterimage);
+}
+
 // Where a length of the file is: every one of them, one too short and one too long, and as long as can be.
 void lengths()
 {
@@ -579,7 +765,7 @@ void lengths()
         }
     };
     std::size_t at = 24;
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i < 8; ++i) {
         all.push_back({at + 4, 4});
         at += 8;
         value(at);
@@ -746,6 +932,7 @@ int main()
     heads();
     parts();
     looks_and_characters();
+    effects_of_the_power();
     lengths();
     ends();
     std::printf("%d packs refused, each with its reason\n", refusals);
