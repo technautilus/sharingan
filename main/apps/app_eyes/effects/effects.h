@@ -14,6 +14,7 @@
 #include "clench.h"
 #include "concern.h"
 #include "deep_breath.h"
+#include "discern.h"
 #include "../engine/kinds/effect.h"
 #include "farsight.h"
 #include "gather.h"
@@ -29,6 +30,7 @@
 #include "notice.h"
 #include "omen.h"
 #include "outbreak.h"
+#include "pang.h"
 #include "pounce.h"
 #include "recede.h"
 #include "relish.h"
@@ -36,6 +38,7 @@
 #include "ring_wave.h"
 #include "sand_coffin.h"
 #include "sense.h"
+#include "shy_smile.h"
 #include "single_blow.h"
 #include "sneer.h"
 #include "soft_beats.h"
@@ -43,6 +46,7 @@
 #include "tide.h"
 #include "turn.h"
 #include "twinkle.h"
+#include "verdict.h"
 #include <array>
 #include <cstdint>
 #include <string_view>
