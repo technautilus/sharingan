@@ -49,6 +49,7 @@ TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES = "styles/styles.h"
+STYLE_KIND = "engine/kinds/style.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
 BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
@@ -324,9 +325,14 @@ THREE_SIZES = ("EYES_PACK=../../../../tests/packs/three_sizes", ["eye_sizes_test
 GROWS = "pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);"
 TELLS = "if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);"
 FAULTS.update({
-    "a single eye may be larger than the pattern": (STYLES, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
-    "a single eye may be as small as it likes": (STYLES, "if (one.iris_size < 0.5f * pack.iris_size) return SizeOf::Small;", "", THREE_SIZES),
-    "an eye without a white may have a size of its own": (STYLES, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
+    "a single eye may be larger than the pattern": (STYLE_KIND, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
+    "a single eye may be as small as it likes": (STYLE_KIND, "if (one.iris_size < OwnSizeLeast * pack.iris_size - 0.0005f) return SizeOf::Small;", "", THREE_SIZES),
+    "a single eye may be half as large as its pack": (STYLE_KIND, "OwnSizeLeast = 0.6f;", "OwnSizeLeast = 0.5f;", THREE_SIZES),
+    "a size at the least as it is written is refused": (STYLE_KIND, "OwnSizeLeast * pack.iris_size - 0.0005f)", "OwnSizeLeast * pack.iris_size)", THREE_SIZES),
+    "an eye without a white may have a size of its own": (STYLE_KIND, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
+    "the style of a pack may be as small as it likes": (STYLE_KIND, "return pack.iris_size >= PackSizeLeast && pack.iris_size", "return pack.iris_size", THREE_SIZES),
+    "the style of a pack may be as large as it likes": (STYLE_KIND, " && pack.iris_size <= PackSizeMost;", ";", THREE_SIZES),
+    "the table of fields allows a larger iris than the engine draws": (STYLE_KIND, "EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,", "EYES_AS_WRITTEN, Screen, 0.15f, 1.00f,", THREE_SIZES),
     "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
     "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
     "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),

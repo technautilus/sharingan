@@ -187,6 +187,37 @@ struct StyleField {
 
 inline constexpr float PullLeast = 0.05f, PullMost = 8.0f;  // Of how hard an arc is pulled, in every style.
 
+// The size of the iris (field 10) has rules beyond the range of its field. Who builds a pack and who reads one from a
+// file both ask them here, so that the two cannot disagree.
+namespace styles {
+// The style of a pack gives its size to the round pattern, which can be so small and so large. Below the least the
+// pattern has no room for the edges of its shapes: MaxLinks in engine/view/eye_raster.h has to be 3200 at least. Above
+// the greatest the light around the iris would not end before the corner of the screen: engine/view/iris.h.
+inline constexpr float PackSizeLeast = 0.27f, PackSizeMost = 0.76f;
+// A style for single eyes may say a smaller size than that of its pack: this part of it at the least. The pattern of
+// such an eye stands alone at the size of the pack until its first blink. At this part the eye that opens is still as
+// wide from corner to corner as the pattern that closed; a smaller one reads as another eye, not as one that blinked.
+inline constexpr float OwnSizeLeast = 0.6f;
+
+constexpr bool pack_size_fits(const Style& pack)
+{
+    return pack.iris_size >= PackSizeLeast && pack.iris_size <= PackSizeMost;
+}
+// What the engine can draw of the size of a style for single eyes, beside the style of its pack.
+enum class SizeOf { Fine, Larger, Small, NoWhite };
+constexpr SizeOf size_of(const Style& pack, const Style& one)
+{
+    if (one.iris_size == pack.iris_size) return SizeOf::Fine;
+    // Only a whole eye has a ball that can be of another size than the pattern.
+    if (!one.whole_eye) return SizeOf::NoWhite;
+    // The room for the edges of an eye, and the tables of its rim and its halo, are those of the pattern.
+    if (one.iris_size > pack.iris_size) return SizeOf::Larger;
+    // A size is written to the thousandth: one that is at the least as it is written is not below it.
+    if (one.iris_size < OwnSizeLeast * pack.iris_size - 0.0005f) return SizeOf::Small;
+    return SizeOf::Fine;
+}
+}  // namespace styles
+
 namespace styles {
 constexpr StyleField::Type type_of(float)
 {

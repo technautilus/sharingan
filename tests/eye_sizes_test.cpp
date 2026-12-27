@@ -7,7 +7,7 @@
 // whose eyes are all of one size, and for the pack of the tests whose eyes have three (tests/packs/three_sizes,
 // tools/eyes_preview/CMakeLists.txt). What must hold:
 //
-//   - What a pack may ask: a single eye is as large as the pattern of its pack or smaller, down to half of it, and
+//   - What a pack may ask: a single eye is as large as the pattern of its pack or smaller, down to 0.6 of it, and
 //     only a whole eye has a size of its own.
 //   - A build whose eyes are all of one size holds nothing for a size: no pose has a number for it.
 //   - All that is seen of a ball with a size is what is seen of the same ball without one, that many times as large
@@ -79,14 +79,39 @@ void a_pack_may_ask()
     need(size_of(pack, pack) == SizeOf::Fine && size_of(pack, sized(1.0f, false)) == SizeOf::Fine,
          "a style with the size of the pack's is drawn, with a white or without");
     need(size_of(pack, sized(0.99f)) == SizeOf::Fine && size_of(pack, sized(0.75f)) == SizeOf::Fine &&
-             size_of(pack, sized(0.5f)) == SizeOf::Fine,
-         "a single eye may be smaller than the pattern of its pack, down to half of it");
+             size_of(pack, sized(styles::OwnSizeLeast)) == SizeOf::Fine,
+         "a single eye may be smaller than the pattern of its pack, down to the least part of it");
     need(size_of(pack, sized(1.01f)) == SizeOf::Larger, "a single eye that is larger than the pattern of its pack is refused");
-    need(size_of(pack, sized(0.49f)) == SizeOf::Small, "a single eye of less than half of the pattern is refused");
+    need(size_of(pack, sized(styles::OwnSizeLeast - 0.01f)) == SizeOf::Small && size_of(pack, sized(0.5f)) == SizeOf::Small,
+         "a single eye of less than that part of the pattern is refused");
+    // As a pack writes them, to the thousandth: 0.276 is 0.6 of 0.46, whatever the last bit of the product says.
+    Style large = pack, small = pack;
+    large.iris_size = 0.46f;
+    small.iris_size = 0.276f;
+    need(size_of(large, small) == SizeOf::Fine, "a size at the least as it is written is drawn");
+    small.iris_size = 0.275f;
+    need(size_of(large, small) == SizeOf::Small, "and one a thousandth below it is refused");
     need(size_of(pack, sized(0.75f, false)) == SizeOf::NoWhite && size_of(pack, sized(1.2f, false)) == SizeOf::NoWhite,
          "a style without the whole eye is refused a size of its own");
     for (const SizeOf what : {SizeOf::Larger, SizeOf::Small, SizeOf::NoWhite})
         need(!styles::sizes_are(what), "the build has no style whose size the engine cannot draw");
+    // The style of a pack, whose size the round pattern has.
+    const auto of_size = [&](float size) {
+        Style one     = pack;
+        one.iris_size = size;
+        return one;
+    };
+    need(styles::pack_size_fits(pack) && styles::pack_size_fits(styles::All[0]), "the pattern of the engine and of this build can be drawn");
+    need(styles::pack_size_fits(of_size(styles::PackSizeLeast)) && styles::pack_size_fits(of_size(styles::PackSizeMost)),
+         "the style of a pack may be as small and as large as the engine says");
+    need(!styles::pack_size_fits(of_size(styles::PackSizeLeast - 0.01f)) && !styles::pack_size_fits(of_size(styles::PackSizeMost + 0.01f)),
+         "and no smaller or larger");
+    // The field of the table holds every size that these rules let through, and no larger one.
+    for (const StyleField& field : StyleFields) {
+        if (std::string(field.name) != "iris_size") continue;
+        need(field.greatest == styles::PackSizeMost && field.least <= styles::OwnSizeLeast * styles::PackSizeLeast,
+             "the range of the size in the table of fields is that of the rules");
+    }
 }
 
 void a_build_holds_what_it_needs()
@@ -112,7 +137,8 @@ void a_build_holds_what_it_needs()
         for (const Style& style : styles::All) {
             need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
                  "the iris of a style has the radius that it has in a build whose only style it is");
-            need(styles::larger(style) <= 0.0f && styles::larger(style) >= -0.5f, "no eye is larger than the pattern, or less than half of it");
+            need(styles::larger(style) <= 0.0f && styles::larger(style) >= styles::OwnSizeLeast - 1.002f,
+                 "no eye is larger than the pattern, or less than the least part of it");
         }
     }
     // With one style in the build the number belongs to no value: the code of the watch as it comes is what it was.

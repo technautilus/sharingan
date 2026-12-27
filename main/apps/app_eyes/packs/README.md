@@ -119,10 +119,11 @@ In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34
 
 What a pack must know of it:
 
-- The style that `EYES_STYLE` names has the largest `IrisSize` of the pack. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between half of the pack's size and all of it.
-- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So an eye that is much smaller than the pattern closes its first blink over a large pattern and opens it small.
+- The style that `EYES_STYLE` names has the largest `IrisSize` of the pack, between 0.27 and 0.76. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between 0.6 of the pack's size and all of it. Below 0.6 the eye that opens in the first blink is so much smaller than the pattern that closed that it reads as another eye.
+- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So a smaller eye closes its first blink over the pattern of the pack and opens it at its own size.
 - Only a style with the whole eye has a size of its own. A file with `WholeEye = false` leaves the line out.
 - The lines of the pattern get thinner with the eye. A ring of 2 pixels at the size of the pack is 1.3 pixels wide at two thirds of it: look at the smallest eye of a pack before you give it a fine pattern.
+- The code of a pack with styles for single eyes is laid out a little differently since such eyes can have sizes, also when all of its styles have one size: a few bytes in what runs once for a picture, and nothing for a row or a pixel. A pack with one style is byte for byte what it was.
 
 `eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
 
