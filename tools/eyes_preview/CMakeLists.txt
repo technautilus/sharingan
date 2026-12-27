@@ -89,7 +89,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_beyond
+    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_given_shaken
+    eyes_beyond
     eyes_leaning eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_shaken
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
@@ -198,8 +199,8 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles or three_characters.
-foreach(library eyes_given_styles eyes_given_characters)
+# three_styles, three_characters or shaken.
+foreach(library eyes_given_styles eyes_given_characters eyes_given_shaken)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
@@ -247,6 +248,7 @@ target_include_directories(pack_write_many_outlines PRIVATE "${eyes}/packs")
 set(eyes_of_eyes_given_styles test_three_styles)
 set(eyes_of_eyes_given_characters test_three_characters)
 set(eyes_of_eyes_given_tags test_other_tags)
+set(eyes_of_eyes_given_shaken test_shaken)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -506,6 +508,7 @@ add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 add_eye_test(eye_characters_test_shaken eyes_shaken eye_characters_test)
 # What an eye does while the watch is shaken, if that is not a fight.
 add_eye_test(eye_shaken_test eyes_shaken eye_shaken_test)
+add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library same_characters three_characters short_temper given_styles given_characters)
