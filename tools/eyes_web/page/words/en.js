@@ -25,6 +25,7 @@ WORDS.en = {
   noName: "No name",
   myEye: "My {eye}",
   percent: "{n} %",
+  pixels: "{n} px",
 
   // The editor.
   editor: "Editor",
@@ -57,6 +58,28 @@ WORDS.en = {
   uprightOne: "1 way",
   uprightWays: "{n} ways",
   mayTurn: "Its power may turn it",
+
+  // The eye around its pattern.
+  around: "The eye around it",
+  posedEye: "The eye with these lids",
+  dragPoints: "Drag the points.",
+  sentence: "{text}.",
+  poseRest: "At rest",
+  poseWide: "Wide open",
+  poseGlare: "Glare",
+  poseShut: "Shut",
+  upperBend: "Upper bend",
+  lowerBend: "Lower bend",
+  bend: "Bend",
+  groupWhite: "White",
+  groupShadow: "Shadow",
+  groupSkin: "Skin",
+  groupLids: "A line along the lids",
+  groupMore: "More",
+  skinToRim: "Skin up to the rim",
+  slowSkin: "A skin is still slow on the watch: the eye stutters there until that is repaired.",
+  asInPack: "All as in the pack",
+
   save: "Save",
   open: "Open",
   delete: "Delete",
@@ -80,9 +103,11 @@ WORDS.en = {
   fileName: "Name of the file",
   download: "Download",
   nameTaken: "There is an eye with this name already.",
+  packTaken: "There is a pack with this name already.",
+  styleTaken: "There is a style with this name already.",
   nameWrong: "Small letters and digits, in words joined by one _, and no word of a programming language.",
   onePower: "A watch wants two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its power turn it.",
-  putBoth: "Put both files into your copy of the repository and run {1}. {2} has the rest.",
+  putBoth: "Put these files into your copy of the repository and run {1}. {2} has the rest.",
   guide: "The guide",
 
   // What may be wrong with the file of an eye.
@@ -117,6 +142,14 @@ WORDS.en = {
   turnsForm: "Whether its power may turn it must be true or false.",
   colourOrder: "The colours must go from 0 to 1, each further out than the last.",
   coreOrder: "The core must go from the smaller distance to the larger one.",
+  noKind: "The kind of this eye is not known here.",
+  whiteForm: "Whether the eye has a white must be true or false.",
+  listTags: "tags",
+  noTag: "A tag of this eye is not known here.",
+  noStyle: "The file has no sound style.",
+  styleUnknown: "The style has a number that is not known here: \"{name}\".",
+  styleValue: "The style has no sound \"{name}\".",
+  outlineWhole: "The outline of the lids is not whole.",
   tooMany: "This eye has more shapes than the watch can show.",
 
   // With ?rate in the address.
@@ -124,4 +157,8 @@ WORDS.en = {
 
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},
+  // The numbers of a style, as [name on its control, what it is], by the names in engine/kinds/style.h; and why the build
+  // refuses a style, by the sentences in tests/eye_style_rules.h. These are English already, too.
+  fields: {},
+  refusals: {},
 };

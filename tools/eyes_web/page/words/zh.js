@@ -24,6 +24,7 @@ WORDS.zh = {
   noName: "没有名字",
   myEye: "我的{eye}",
   percent: "{n}%",
+  pixels: "{n} 像素",
 
   editor: "编辑器",
   name: "名字",
@@ -55,6 +56,27 @@ WORDS.zh = {
   uprightOne: "1 个方向",
   uprightWays: "{n} 个方向",
   mayTurn: "发动瞳力时可以转",
+
+  around: "花纹外面的眼睛",
+  posedEye: "眼皮这样时的眼睛",
+  dragPoints: "拖动图上的点。",
+  sentence: "{text}。",
+  poseRest: "平时",
+  poseWide: "睁大",
+  poseGlare: "怒视",
+  poseShut: "闭上",
+  upperBend: "上眼皮弯度",
+  lowerBend: "下眼皮弯度",
+  bend: "弯度",
+  groupWhite: "眼白",
+  groupShadow: "影子",
+  groupSkin: "肤色",
+  groupLids: "眼线",
+  groupMore: "更多",
+  skinToRim: "皮肤铺到屏幕边",
+  slowSkin: "肤色在手表上还很慢，修好之前这只眼睛会卡。",
+  asInPack: "全部照包里的来",
+
   save: "保存",
   open: "打开",
   delete: "删除",
@@ -76,9 +98,11 @@ WORDS.zh = {
   fileName: "文件名",
   download: "下载",
   nameTaken: "已经有一只眼睛叫这个名字了。",
+  packTaken: "已经有一个包叫这个名字了。",
+  styleTaken: "已经有一种眼形叫这个名字了。",
   nameWrong: "只能用小写英文字母和数字，单词之间用一个 _ 连起来，也不能是编程语言里的关键字。",
   onePower: "手表上的眼睛至少要有两种瞳力，这个包里适合你这只的只有一种。在眼睛上方换一个包，或者让它发动瞳力时可以转。",
-  putBoth: "把两个文件放进你那份仓库，运行 {1}。剩下的步骤见{2}。",
+  putBoth: "把这些文件放进你那份仓库，运行 {1}。剩下的步骤见{2}。",
   guide: "说明（英文）",
 
   notSaved: "这不是保存下来的眼睛。",
@@ -112,6 +136,14 @@ WORDS.zh = {
   turnsForm: "发动瞳力时能不能转，只能写 true 或 false。",
   colourOrder: "颜色要从 0 排到 1，一个比一个靠外。",
   coreOrder: "中心部分要先写小的距离，再写大的。",
+  noKind: "这里不认识这只眼睛的种类。",
+  whiteForm: "有没有眼白，只能写 true 或 false。",
+  listTags: "标签",
+  noTag: "这里不认识这只眼睛的一个标签。",
+  noStyle: "文件里的眼形不对。",
+  styleUnknown: "眼形里有一个这里不认识的数：“{name}”。",
+  styleValue: "眼形里的“{name}”不对。",
+  outlineWhole: "眼皮的轮廓不完整。",
   tooMany: "这只眼睛的图形太多，手表显示不了。",
 
   rate: "每秒 {rate} 帧\n最长间隔 {gap} 毫秒，{late} 次超过 {limit} 毫秒\n最慢 {ready} 毫秒画好\n最近 {seconds} 秒",
@@ -136,5 +168,94 @@ WORDS.zh = {
     "pixels of the negative": "负片的像素",
     "points in the table of the fast spin": "快速旋转表里的点",
     "pixels from the table of the fast spin": "从快速旋转表取的像素",
+  },
+  fields: {
+    inner: ["左眼角", "屏幕左边的眼角，从虹膜平时的位置量起"],
+    outer: ["右眼角", "屏幕右边的眼角"],
+    wide_upper: ["上眼皮，睁大", "睁大时的上眼皮"],
+    wide_lower: ["下眼皮，睁大", "睁大时的下眼皮"],
+    rest_upper: ["上眼皮，平时", "平时的上眼皮"],
+    rest_lower: ["下眼皮，平时", "平时的下眼皮"],
+    glare_upper: ["上眼皮，怒视", "怒视时的上眼皮"],
+    glare_lower: ["下眼皮，怒视", "怒视时的下眼皮"],
+    shut: ["闭上", "闭上时的两片眼皮"],
+    iris_size: ["虹膜大小", "虹膜的半径：它越大，眼睛越长"],
+    upper_rest: ["上眼皮平时", "上眼皮平时停在哪里：0 是睁大，1 是闭上。停在那里时，它就是“平时”那条弧"],
+    lower_rest: ["下眼皮平时", "下眼皮平时停在哪里"],
+    upper_wide: ["上眼皮凝视", "凝视时上眼皮停在哪里"],
+    lower_wide: ["下眼皮凝视", "凝视时下眼皮停在哪里"],
+    upper_alert: ["上眼皮战斗", "战斗时和刚打完时，上眼皮停在哪里"],
+    lower_alert: ["下眼皮战斗", "战斗时和刚打完时，下眼皮停在哪里"],
+    upper_bored: ["上眼皮无聊", "看腻了的时候，上眼皮停在哪里"],
+    lower_bored: ["下眼皮无聊", "看腻了的时候，下眼皮停在哪里"],
+    lid_follow: ["上眼皮跟随", "眼睛上下看时，上眼皮跟着动多少"],
+    lower_follow: ["下眼皮跟随", "眼睛上下看时，下眼皮跟着动多少"],
+    shadow_deep: ["影子长度", "上眼皮的影子最深的地方往下伸多远"],
+    shadow_out: ["影子偏外", "影子的边比眼皮更偏向外眼角多少"],
+    shadow_light: ["影子亮度", "影子里还剩多少光"],
+    look_wide: ["左右看", "往两边最多看多远"],
+    look_up: ["往上看", "平静时往上最多看多远"],
+    look_down: ["往下看", "平静时往下最多看多远"],
+    fight_up: ["战斗往上", "战斗时往上最多看多远"],
+    fight_down: ["战斗往下", "战斗时往下最多看多远"],
+    white: ["眼白", "虹膜周围的眼白，只能用屏幕有的颜色：红和蓝每 8 一档，绿每 4 一档"],
+    whole_eye: ["完整的眼睛", "关掉以后，虹膜旁边没有光，只剩眼皮之间的圆形花纹"],
+    rim_line: ["虹膜黑边", "有眼白的地方，虹膜外面那圈干净的黑线"],
+    ball_deep: ["眼球深度", "从眼球中心到虹膜边缘有多远：越小，转起来越明显"],
+    ball_bowl: ["虹膜凹陷", "虹膜中间比边缘往里凹多少：小于 0 就是往外鼓"],
+    ball_most: ["眼球转动", "眼球最多转多少，这里写的是角度的正弦"],
+    press_most: ["压扁", "闭上的眼皮把眼球压扁多少"],
+    press_drop: ["压低", "眼球压扁时往下移多少，按压扁的倍数算"],
+    lid_line: ["眼线", "沿着眼皮的线，只能用屏幕有的颜色：红和蓝每 8 一档，绿每 4 一档"],
+    upper_line_in: ["上眼线，内", "上眼线在内眼角有多宽"],
+    upper_line: ["上眼线，中", "上眼线在两个眼角正中间有多宽"],
+    upper_line_out: ["上眼线，外", "上眼线在外眼角有多宽"],
+    lower_line_in: ["下眼线，内", "下眼线在内眼角有多宽"],
+    lower_line: ["下眼线，中", "下眼线在两个眼角正中间有多宽"],
+    lower_line_out: ["下眼线，外", "下眼线在外眼角有多宽"],
+    tip_in: ["内侧线尖", "眼线从内眼角再伸出去多远，收成一个尖"],
+    tip_out: ["外侧线尖", "眼线从外眼角再伸出去多远，收成一个尖"],
+    tip_out_drop: ["线尖下垂", "外侧的尖比两片眼皮的正中低多少：小于 0 就是往上挑"],
+    skin: ["肤色", "眼睛周围、眼皮和眼线外面的皮肤：黑色就是没有皮肤，只有黑夜"],
+    skin_full: ["皮肤到哪里", "从屏幕中心往外，到哪里为止还是完整的肤色"],
+    skin_end: ["皮肤的尽头", "皮肤从那里开始变暗，到这里就全是黑夜：0 就是没有皮肤"],
+  },
+  refusals: {
+    "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
+      "“{name}”现在是 {value}，只能在 {least} 到 {most} 之间。",
+    "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
+      "左眼角要在中心的左边，右眼角要在右边。",
+    "both corners of Shape lie on the round screen: now they are at {a} and {b} of the way from the middle to its rim.":
+      "两个眼角都要在圆屏里面：把中心到屏幕边算作 1，它们现在在 {a} 和 {b}。",
+    "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "眼白要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
+    "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "眼线要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
+    "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "肤色要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
+    "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.":
+      "“皮肤的尽头”不能比“皮肤到哪里”更靠里。",
+    "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":
+      "眼睛看得最远时，虹膜也要留在屏幕里：把中心到屏幕边算作 1，它的边现在到了 {a}。把“虹膜大小”或“左右看”调小一点。",
+    "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
+      "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+    "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
+      "睁大时，影子不能碰到虹膜：把“影子长度”调小，或者把上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+    "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
+      "睁大时，下眼皮不能碰到虹膜：把“睁大”的下眼皮往下拉。碰到的地方离中心 {a} 个虹膜半径。",
+    "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "平时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
+    "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "战斗时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
+    "the middle of the pupil is seen between the lids bored: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "无聊时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
+    "the middle of the pupil is seen between the lids in the glare: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "怒视时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
+    "a lid that closes goes one way only: at {a} of its way the eye opens again. The arc for shut and the arcs for rest need about the same pull.":
+      "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
+    "shut, no light is left between the lids.":
+      "闭上时，两片眼皮之间不能漏光。",
+    "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot change from eye to eye yet: leave the line out of that style.":
+      "虹膜大小现在还不能每只眼睛不一样，只能照包里的来。",
   },
 };
