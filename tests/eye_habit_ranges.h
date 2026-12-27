@@ -57,6 +57,10 @@ inline std::string broken(const Habits& habits, float picture)
         return "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom";
     if (habits.fight_until >= habits.fight_from)
         return "FightUntil is less than FightFrom, or a fight would begin and end in every picture";
+    if (habits.tap_wait_from > habits.tap_wait_to) return "TapWaitFrom is TapWaitTo at most";
+    if (habits.tap_wait_to > 0.0f && habits.finger_tight < 0.01f)
+        return "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more";
+    if (habits.blink_before + habits.aside_before > 4) return "BlinkBefore and AsideBefore are 4 together at most";
     if (habits.after_from > habits.after_to) return "AfterFrom is AfterTo at most";
     if (habits.on_shake == Shake::AsWeak) return "OnShake names an answer: AsWeak is only for OnShakeHard";
     return {};

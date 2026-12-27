@@ -443,6 +443,8 @@ SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
 GESTURE_TEST = "eye_gesture_test"
+TAPS = ["-DEYES_PACK=../../../../tests/packs/taps"]
+TAP_TEST = "eye_tap_test"
 DROOPING = ["-DEYES_CHARACTER=../../../../tests/eye_drooping"]
 DROOP_TEST = "eye_droop_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
@@ -479,10 +481,18 @@ ELSEWHERE = {
     "a tap does not wake a lid that hangs": ((LIFE, "if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);", ""), DROOP_TEST, DROOPING),
     "an eye that loses interest lifts the lid that hangs": ((LIFE, "if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));", ""), DROOP_TEST, DROOPING),
     "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
+    "a tap lets nobody wait": ((LIFE, "add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));", ""), TAP_TEST, TAPS),
+    "an eye that lets you wait and turns does not show that it has felt you": ((LIFE, "const bool shows  = counts || waited;", "const bool shows  = counts;"), TAP_TEST, TAPS),
+    "the look jumps to you for the power of an eye that takes its time": ((LIFE, "if (_habits->tap_comes > 0.0f)", "if (false)"), TAP_TEST, TAPS),
+    "a power begins with a blink as often as before": ((LIFE, "before >= 4 - _habits->aside_before - _habits->blink_before", "before == 2"), TAP_TEST, TAPS),
+    "a power begins with a look aside as often as before": ((LIFE, "before >= 4 - _habits->aside_before;", "before == 3;"), TAP_TEST, TAPS),
+    "a power ends in a blink that nobody asked for": ((LIFE, "if (blinks > 0 && (tired || (dice >> 8) % 3 >= 3 - blinks)) blink();", "if (tired || (dice >> 8) % 3 != 0) blink();"), TAP_TEST, TAPS),
+    "an eye that looks past you stays on you after its power": ((LIFE, "if (elsewhere() && !(_look == home())) jump(_look, home());", ""), TAP_TEST, TAPS),
+    "an eye that looks past you glances about": ((LIFE, "        if (elsewhere()) {", "        if (false) {"), TAP_TEST, TAPS),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
-    "nobody sees at once that a finger is there": ((LIFE, "counts ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
+    "nobody sees at once that a finger is there": ((LIFE, "shows ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
     "an iris that is pushed goes to the finger": ((LIFE, "now == Act::Go && _habits->on_finger == Finger::Push", "false"), FINGER_TEST, FINGERS),
     "the look stays where the finger left it": ((LIFE, "if (went) my.goes = false;", "if (went) return;"), FINGER_TEST, FINGERS),
     "a finger moves an eye that does not mind it": ((LIFE, "_habits->on_finger != Finger::Nothing;", "true;"), FINGER_TEST, FINGERS),

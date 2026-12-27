@@ -1,0 +1,26 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// Each use of its power begins with a blink, and none ends in one.
+#include "../../../main/apps/app_eyes/engine/kinds/character.h"
+
+namespace eyes::feel {
+
+inline constexpr bool Turns           = false;
+inline constexpr int BlinkBefore     = 4;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+inline constexpr Listed Effects[]    = {{"Glow"}};
+// It rests on you for long, and does nothing else: so a blink that ends its power is not one of a rest.
+inline constexpr int GlanceOf   = 0;
+inline constexpr int AwayOf     = 0;
+inline constexpr int StareOf    = 0;
+inline constexpr int EmberOf    = 0;
+inline constexpr int BriefOf    = 0;
+inline constexpr float HoldFrom = 6.0f;
+inline constexpr float HoldTo   = 8.0f;
+
+}  // namespace eyes::feel
