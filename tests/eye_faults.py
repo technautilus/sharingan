@@ -34,6 +34,9 @@ RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
+# A fault that the style of the watch cannot show names another one, by its path from styles/: then eye_style_test looks
+# for it with that.
+STEEP = "../../../../tests/eye_steep"
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
@@ -203,13 +206,15 @@ FAULTS = {
     "the room lets a wait take up the work that is added": (ROOM, "std::max(later - int32_t(picture.line), int32_t(0)) + more", "std::max(later + more - int32_t(picture.line), int32_t(0))"),
     "the room forgets how far the last picture fell behind": (ROOM, "picture.left - int32_t(Rhythm::LastChance) - _behind", "picture.left - int32_t(Rhythm::LastChance)"),
     "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
+    "a column that the end of a streak has left first is forgotten": (TEARS, "            made.whole_from =\n", "            if (bottom > top && top < (Middle + reach(x)) * Sub) made.whole_from =\n", STEEP),
+    "light between the lids goes on beyond the rim of the round screen": (LIDS, "if constexpr (RimCuts) {", "if constexpr (false) {", STEEP),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 
 
 def attempt(name):
-    file, old, new = FAULTS[name]
+    file, old, new, *style = FAULTS[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -220,7 +225,8 @@ def attempt(name):
         return name, "CANNOT BE MADE: the code has changed"
     (app / file).write_text(text.replace(old, new))
 
-    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main"]
+    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main",
+             *(f"-DEYES_STYLE={name}" for name in style)]
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
@@ -235,7 +241,7 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             subprocess.run(["c++", *flags, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        for test in PICTURE_TESTS:
+        for test in ["eye_style_test"] if style else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
         return "NOT FOUND"

@@ -129,11 +129,14 @@ void Tears::set(const Lids& lids, Flow blood)
         for (int x = span.from; x < span.to; ++x) {
             const float top    = std::max(lid(x), shape.tail + dome(x));
             const float bottom = std::max(lid(x) + band_to, shape.head - dome(x));
+            // Its end leaves the round screen in the outermost column first. That column is empty then, and still the
+            // streak does not run through all of the rows there.
+            made.whole_from =
+                std::max<int16_t>(made.whole_from, int16_t(std::min((int(top) + Lids::Sub - 1) >> 6, ScreenSize)));
             if (!put(x, top, bottom)) continue;
             const Column& column = _columns[x - From];
             made.first           = std::min<int16_t>(made.first, column.top >> 6);
             made.last            = std::max<int16_t>(made.last, (column.bottom + Lids::Sub - 1) >> 6);
-            made.whole_from      = std::max<int16_t>(made.whole_from, int16_t((int(top) + Lids::Sub - 1) >> 6));
             made.whole_to        = std::min<int16_t>(made.whole_to, int16_t(int(bottom) >> 6));
         }
         // A head that is beyond the rim in all of its columns ends nowhere on the screen.

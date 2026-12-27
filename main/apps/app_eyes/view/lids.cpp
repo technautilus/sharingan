@@ -49,6 +49,30 @@ struct Curve {
     }
 };
 
+// Whether a lid of this style goes beyond the rim of the round screen somewhere, when it is wide open and the eye looks
+// as far up or down as it does: then light between the lids has to end at the rim. The point of an arc at a part of the
+// way needs no root.
+constexpr bool beyond_rim(const Style& style)
+{
+    const auto out = [&](const Arc& arc) {
+        const Outline& o = style.shape;
+        for (int i = 0; i <= 64; ++i) {
+            const float t = i / 64.0f, a = (1.0f - t) * (1.0f - t), b = 2.0f * arc.pull * t * (1.0f - t), c = t * t;
+            const float x = a * o.inner_x + b * arc.x + c * o.outer_x, y = a * o.inner_y + b * arc.y + c * o.outer_y;
+            const float all = (a + b + c) / style.iris_size;
+            if (x * x + y * y > all * all) return true;
+        }
+        return false;
+    };
+    const float up   = style.fight_up > style.look_up ? style.fight_up : style.look_up;
+    const float down = style.fight_down > style.look_down ? style.fight_down : style.look_down;
+    return out(style.shape.wide_upper) || out(style.shape.wide_lower) ||
+           out(style.shape.wide_upper.lower(-style.lid_follow * up)) ||
+           out(style.shape.wide_lower.lower(style.lower_follow * down));
+}
+// Asked once, when the code is compiled: a watch whose lids all stay on the screen has nothing of it.
+constexpr bool RimCuts = std::any_of(styles::All.begin(), styles::All.end(), beyond_rim);
+
 float smooth(float part)
 {
     part = std::clamp(part, 0.0f, 1.0f);
@@ -126,6 +150,15 @@ void Lids::set(const Pose& pose, int from, int to)
         const float slope = rise * (1.0f / (Piece * Sub));
         return uint8_t(Sub * inverse_root(1.0f + slope * slope));
     };
+    // The round screen is so many rows high above its middle in a column, and as many below it: in halves of a pixel
+    // all are whole numbers. It changes by a few rows from one column to the next.
+    int high          = 0;
+    const auto rim_in = [&](int x) {
+        const int beside = 2 * x + 1 - ScreenSize, most = ScreenSize * ScreenSize - beside * beside;
+        while (4 * (high + 1) * (high + 1) <= most) ++high;
+        while (4 * high * high > most) --high;
+        return high;
+    };
     // First each column for itself: its edges, and the rows in which a pixel of it has light.
     for (int piece = _from; piece < _to; piece += Piece) {
         const Asked& here = _asked[(piece - _from) / Piece];
@@ -141,6 +174,11 @@ void Lids::set(const Pose& pose, int from, int to)
             const Zones zones = zonesOf(column);
             column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
             column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
+            if constexpr (RimCuts) {
+                const int rows = rim_in(x);
+                column.top     = std::max(column.top, int16_t(ScreenSize / 2 - rows));
+                column.bottom  = std::max(column.top, std::min(column.bottom, int16_t(ScreenSize / 2 + rows)));
+            }
         }
     }
     // Then all together. The light of a row must be one piece, as it is put from a first column to a last one: so the
