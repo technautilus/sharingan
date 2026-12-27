@@ -75,7 +75,7 @@ inline constexpr Bounds NearBounds{-0.5f, 0.5f};   // The ball is half as large 
 inline constexpr Bounds TightBounds{-0.2f, 0.2f};  // Up to here the drawing is right to a quarter of a pixel.
 inline constexpr Bounds GlowBounds{0.0f, 1.0f};
 inline constexpr Bounds SplitBounds{0.0f, 1.0f};
-static_assert(1.0f + NearBounds.least > 0.0f, "The drawing divides by the size of the ball: view/eyeball.h");
+static_assert(1.0f + NearBounds.least > 0.0f, "The drawing divides by the size of the ball: engine/view/eyeball.h");
 
 constexpr Pose held(Pose pose)
 {

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// What is drawn is held within what the drawing can follow (held() in model/pose.h), whatever the stare and the effects
+// What is drawn is held within what the drawing can follow (held() in engine/model/pose.h), whatever the stare and the effects
 // come to together. Two screens live the same life, and an effect of the tests (eye_beyond.h) takes one number of the
 // pose of the first far beyond a bound, and that of the second just to it: they show the same pictures.
 #undef NDEBUG  // The checks stay in, whatever the build is.

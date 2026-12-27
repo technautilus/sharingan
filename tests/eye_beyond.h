@@ -6,7 +6,7 @@
 #pragma once
 // An effect for the tests, which no pack has: it puts one number of the pose where the test wants it, also where no
 // drawing can follow. No description may do that, but the stare and two effects that are seen at once may come to it.
-#include "../main/apps/app_eyes/effects/effect.h"
+#include "../main/apps/app_eyes/engine/kinds/effect.h"
 
 namespace eyes {
 
