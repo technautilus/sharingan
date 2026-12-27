@@ -212,12 +212,20 @@ static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[
 // The lids let go after another effect may follow.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; })));
 
+// How often it closes a use of the power is a number of the description. Without it, it is none of those that do.
+constexpr play::Effect ClosingDescribed = {.name = "closing", .tracks = {Good}, .closes_of = 5};
+void closing()
+{
+    assert(play::PlayedAs<ClosingDescribed>().closes() == 5 && play::PlayedAs<AfterimageDescribed>().closes() == 0);
+}
+
 }  // namespace
 
 int main()
 {
     as_their_classes();
     two_tracks();
+    closing();
     // What every effect keeps, for the two as descriptions too.
     play::PlayedAs<AfterimageDescribed> afterimage;
     play::PlayedAs<HeartbeatDescribed> heartbeat;

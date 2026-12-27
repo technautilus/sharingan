@@ -37,6 +37,10 @@ public:
     {
         return true;
     }
+    int closes() const override
+    {
+        return _described->closes_of;
+    }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override
     {

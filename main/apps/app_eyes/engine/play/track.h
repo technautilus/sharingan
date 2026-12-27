@@ -144,6 +144,7 @@ struct Track {
 struct Effect {
     const char* name               = nullptr;  // For films and tests: no two effects share it.
     List<Track, MostTracks> tracks = {};
+    uint8_t closes_of              = 0;  // One time in so many it closes a use of the power: see Effect::closes().
 };
 
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
