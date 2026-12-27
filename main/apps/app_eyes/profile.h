@@ -263,6 +263,9 @@ public:
     {
         if (_flick != 5 || _ended || now - _last < 100) return;
         std::printf("STACK of the other core: %lu bytes left" EYES_ONLY_PART "\n", stack);
+        // Here an eye begins anew, and its life is copied for that.
+        std::printf("STACK of the main task: %lu bytes left" EYES_ONLY_PART "\n",
+                    (unsigned long)uxTaskGetStackHighWaterMark(nullptr));
         total();
         _ended = true;
     }
