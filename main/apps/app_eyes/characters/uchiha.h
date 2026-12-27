@@ -136,6 +136,17 @@ inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
+// engine/kinds/answers.h.
+inline constexpr bool Turns        = true;
+inline constexpr Finger OnFinger   = Finger::Look;  // All of this is only for an eye whose pattern does not turn:
+inline constexpr float FingerPace  = 14.0f;         // how fast it goes with the finger,
+inline constexpr float FingerBack  = 8.0f;          // how fast it comes back,
+inline constexpr float FingerFar   = 0.9f;          // how far it goes at most, as a part of how far it looks,
+inline constexpr float FingerTight = 0.015f;        // how much its pattern draws together,
+inline constexpr bool FingerBlinks = false;         // and what it does when the finger has gone.
+inline constexpr bool FingerCasts  = false;
+
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.

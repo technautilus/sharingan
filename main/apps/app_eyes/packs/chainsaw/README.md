@@ -10,7 +10,7 @@ A watch has one eye with this pack. It rests on you and hardly moves, blinks sel
 
 Who this eye is, and how it should behave, in the form of [the page of the packs](../README.md). The sources were opened on 27 December 2026; they retell the series, and no episode was watched for this. A sentence that says *mine* is a conclusion of the maker and stands in no source.
 
-**The pack does only a part of this yet.** The eye has her habits: how it blinks, where it looks, how it takes a tap and shaking, as far as a character can say that in numbers today. Her signature is not built, a finger still turns the eye, and a tap still shows the effects of the pack, which the profile calls wrong for her. [What is still missing](#what-is-still-missing) lists it.
+**The pack does only a part of this yet.** The eye has her habits: how it blinks, where it looks, how it takes a tap and shaking, as far as a character can say that in numbers today. Her signature is not built, a finger does not make the rings draw in for as long as it stays, and a tap still shows the effects of the pack, which the profile calls wrong for her. [What is still missing](#what-is-still-missing) lists it.
 
 ### Makima, `makima`
 
@@ -26,7 +26,7 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 | Effects | The grip, and nothing else. |
 | Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`: no source has her eyes shine, and a heartbeat shows a feeling. Surprise, wide lids, quick or double blinks, glances about, a glare, dizziness, an X. |
 | Not known | How she blinks. A scene in which she is surprised, frightened or knocked down. |
-| Not possible yet | The grip itself, as an effect of her own. Rings that close one after the other. A look that goes with a finger. A fight that never begins. The third of a smile. |
+| Not possible yet | The grip itself, as an effect of her own. Rings that close one after the other. A fight that never begins. The third of a smile. |
 
 **Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power). [3] [List of Chainsaw Man episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Wikipedia.
 
@@ -36,7 +36,7 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 | --- | --- | --- |
 | The signature | Not built. A tap shows one of the three effects of the pack. | An effect of her own. |
 | The effects that the profile calls wrong | `Glow`, `Heartbeat` and `Negative` are still the list of the pack. | The same. |
-| A finger | Turns the eye, which nobody can see in rings. | An answer of its own in a character. |
+| A finger | Her look goes with the finger, but the rings draw in only at the press. | A number for a pattern that stays drawn in. |
 | Shaking | She fights only when the watch is shaken very hard, from four fifths of the hardest, and slowly. The cost sheet shakes an eye that hard and asks for a fight. | "Unmoved" as an answer in a character. |
 | The third of a smile | Not there. | A gesture of the lids. |
 

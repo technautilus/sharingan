@@ -102,10 +102,17 @@ public:
         return None;
     }
 
-    // Whether this eye shows it: the eye can, and its character has it on its list (engine/kinds/listed.h).
+    // Whether this eye can show it: its drawing has what the effect asks for, and an effect that turns the pattern is
+    // only for an eye whose character lets it turn.
+    bool fits(int which, const EyeDesign& eye) const
+    {
+        const Effect& effect = (*this)[which];
+        return effect.fits(eye) && (characters::AllTurn || !effect.turns() || characters::of(eye).turns);
+    }
+    // Whether it shows it: it can, and its character has it on its list (engine/kinds/listed.h).
     bool shows(int which, const EyeDesign& eye) const
     {
-        return characters::shares_of(eye).share[which] > 0 && (*this)[which].fits(eye);
+        return characters::shares_of(eye).share[which] > 0 && fits(which, eye);
     }
     // One time in so many it closes the power of this eye: as its character says, or else as it says itself.
     int closes(int which, const EyeDesign& eye) const
@@ -120,7 +127,7 @@ public:
     Program pick(const EyeDesign& eye, int8_t last, Dice& dice, int8_t wish = None) const
     {
         Program program;
-        if (wish != None && (*this)[wish].fits(eye)) {
+        if (wish != None && fits(wish, eye)) {
             program.add(wish);
             return program;
         }

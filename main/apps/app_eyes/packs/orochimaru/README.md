@@ -19,7 +19,7 @@ Two eyes of Naruto that have no power of the eye, each close by, as the anime dr
 
 ## Profiles
 
-Who the two are, and how each eye should behave because of that. The characters follow it as far as the engine goes today: the habits, the lids and the look at a tap, and how much shaking it takes to move them. Each has a list of effects of its own. **Not so yet:** their answers to shaking and to a finger are not made, and the lids cannot smile or slant.
+Who the two are, and how each eye should behave because of that. The characters follow it as far as the engine goes today: the habits, the lids and the look at a tap, and how much shaking it takes to move them. Each has a list of effects of its own. **Not so yet:** their answers to shaking are not made, and the lids cannot smile or slant.
 
 The sources were opened on 27 December 2026. They are articles about the chapters and episodes, and stills: no chapter was read and no episode watched. A time behind an episode is that of a still. The stills lie five to eight seconds apart, so they show how an eye looks, and not how it moves.
 
@@ -37,7 +37,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Effects | `Strike`: the snake. A second one of his own, for his killing intent, which paralyses with fear [8]: he fixes you. The look does not move at all. The lids close in on the slit and the pattern draws together, very slowly, for about three seconds, until a narrow gap looks at you; it stands, and lets go. That the lids do it is a conclusion from his narrowed eyes in [5] and [7]. The eye does not come nearer: that is the way of Imu in the pack `grandline`. |
 | Never | Fast blinks, or two in a row. Trembling, hurry, a worried look, dizziness. No `Heartbeat`: it shows fear or love, and he shows neither. No `Glow` and no `Negative`: no source that was opened shows a light in his eyes, or a world turned into its negative. |
 | Not known | How he blinks: no source says it. Whether his slit gets narrower or wider: the stills show it narrow each time. |
-| Not possible yet | A slit that narrows. The small smile of his pleasure, a third of what the lids can do at most: it is in work. A look that follows the finger. An answer to shaking other than the fight. For the killing intent: a power without a blink before it or after it. |
+| Not possible yet | A slit that narrows. The small smile of his pleasure, a third of what the lids can do at most: it is in work. An answer to shaking other than the fight. For the killing intent: a power without a blink before it or after it. |
 
 **Sources.** [1] [Orochimaru](https://naruto.fandom.com/wiki/Orochimaru), Narutopedia. [2] [Orochimaru](https://en.wikipedia.org/wiki/Orochimaru_(Naruto)), Wikipedia. [3] Chapter 47, [Predator!!](https://naruto.fandom.com/wiki/Predator!!). [4] Episode 30, [The Sharingan Revived: Dragon-Flame Jutsu!](https://naruto.fandom.com/wiki/The_Sharingan_Revived:_Dragon-Flame_Jutsu!). [5] Episode 72, [A Mistake from the Past: A Face Revealed!](https://naruto.fandom.com/wiki/A_Mistake_from_the_Past:_A_Face_Revealed!), 13:06; wide open and smiling at 07:57. [6] Episode 30, 06:03. [7] Episode 30, 09:20. [8] Chapter 47, pages 6 to 9, by [Killing Intent](https://naruto.fandom.com/wiki/Killing_Intent), Narutopedia; the paralysed Sasuke in episode 28, 12:11.
 
@@ -55,7 +55,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Effects | One of her own for the signature: a single thump, hard and short, which is also her punch, that breaks the ground [7]. `Heartbeat`: the heart of Naruto in her hand, and her fear for him [3]. |
 | Never | Menace, coldness, a long stare, half-shut lids that look down on you. No `Strike`: it is that of a snake. No `Glow` and no `Negative`: what she can do lies in her hands, and no source that was opened shows a light in her eyes. |
 | Not known | How she blinks: no source says it. |
-| Not possible yet | The slant of the lids, which is in work: worried up to the whole while she looks aside, and angry up to the whole when she decides. Today the lids are only wide, and then firm. A smile up to a half, also in work. Dizziness: it waits for [the answers to shaking](https://github.com/yunho7687/irisling/pull/31). A look that follows the finger. |
+| Not possible yet | The slant of the lids, which is in work: worried up to the whole while she looks aside, and angry up to the whole when she decides. Today the lids are only wide, and then firm. A smile up to a half, also in work. Dizziness: it waits for [the answers to shaking](https://github.com/yunho7687/irisling/pull/31). |
 
 **Sources.** [1] [Sakura Haruno](https://naruto.fandom.com/wiki/Sakura_Haruno), Narutopedia, with chapter 269 for the will and chapter 267 for the self-sacrifice. [2] Episode 32, [Sakura Blossoms!](https://naruto.fandom.com/wiki/Sakura_Blossoms!). [3] Chapter 663, [Absolutely](https://naruto.fandom.com/wiki/Absolutely), and episode 414 of Shippūden, [On the Brink of Death](https://naruto.fandom.com/wiki/On_the_Brink_of_Death). [4] Episode 28, 03:45 and 09:11. [5] Episode 28, 10:29; episode 32, 05:46; episode 77, 03:32. [6] Episode 32, 09:52. [7] [Cherry Blossom Impact](https://naruto.fandom.com/wiki/Cherry_Blossom_Impact), Narutopedia.
 

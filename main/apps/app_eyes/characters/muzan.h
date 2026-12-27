@@ -97,7 +97,7 @@ inline constexpr float AlertTime  = 0.0f;
 inline constexpr float GlareGlow  = 0.0f;
 inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
 
-// His slit stands, and it is back at once when a finger has turned it: nobody turns him.
+// His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
 
 // A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.

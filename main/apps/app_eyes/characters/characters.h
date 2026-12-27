@@ -170,6 +170,15 @@ constexpr bool only_fight()
     return true;
 }
 inline constexpr bool Answers = !only_fight();
+// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
+// else.
+constexpr bool all_turn()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns) return false;
+    return true;
+}
+inline constexpr bool AllTurn = all_turn();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS

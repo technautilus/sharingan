@@ -271,7 +271,7 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 
 `eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are. Only in the watch as it comes all eyes get it.
 
-**What it costs.** A pack with one character has its numbers written into the code: nothing is paid. A pack with characters for single eyes, as the watch as it comes, reads them from memory: 448 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than in the last measuring run of the watch as it comes. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code: nothing is paid. A pack with characters for single eyes, as the watch as it comes, reads them from memory: 480 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than in the last measuring run of the watch as it comes. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 
@@ -315,7 +315,7 @@ The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack as
 | The word | What has 30 pictures in a second | For which pack |
 | --- | --- | --- |
 | `Never`, or no line | Nothing | One that is in time |
-| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye keeps 59, also under a finger | One that is late only there, as most with a skin are |
 | `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
 
 - The movement is as fast as before: each picture goes on by two refreshes.

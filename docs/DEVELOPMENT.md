@@ -11,7 +11,7 @@ An eye is a character. How it blinks, looks, answers a tap and shows its power c
 This applies to people and to AI agents. An AI agent that is asked for an eye tends to copy the nearest pack. The result has the pattern of one character and the behaviour of another. So the order of work is fixed:
 
 1. **Material.** Look for the series, the scenes and stills, and open them. Whoever has no access asks for it.
-2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*.
+2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*. In the file of the character the signature is the first name of the list `Effects`, also when another effect comes more often.
 3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
 4. **Numbers and code.**
 
@@ -58,7 +58,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 
 | What is seen | Part | Whose trait, or what for | Not for |
 | --- | --- | --- | --- |
-| The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. `turns=False` in the drawing keeps it away |
+| The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. Only a character with `Turns = true` can show it |
 | Blood runs from the lid | `Blood` | Amaterasu: Itachi and Sasuke. Only eyes with the tag `bleeds` can show it | Everybody else |
 | The picture becomes its negative | `Negative` | Another world: Tsukuyomi, Itachi | An ending for any eye |
 | The rings are pushed out | `RingPush` | The Rinnegan. Only eyes without a white can show it | Eyes with a white |

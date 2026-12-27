@@ -67,6 +67,10 @@ bool same(After a, After b)
 {
     return a == b;
 }
+bool same(Finger a, Finger b)
+{
+    return a == b;
+}
 bool same(const Arc& a, const Arc& b)
 {
     return same(a.x, b.x) && same(a.y, b.y) && same(a.pull, b.pull);
