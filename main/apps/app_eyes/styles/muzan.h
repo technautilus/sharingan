@@ -63,15 +63,7 @@ inline constexpr float FoldAway = 0.56f;
 inline constexpr float FoldIn   = 0.20f;
 inline constexpr float FoldOut  = 0.10f;
 
-// The dark violet around his eyes, on both lids and wider below, as in the still in which he stands in the fire.
-inline constexpr Rgb LidShade        = {128, 88, 104};
-inline constexpr float UpperShadeIn  = 0.16f;
-inline constexpr float UpperShade    = 0.26f;
-inline constexpr float UpperShadeOut = 0.20f;
-inline constexpr float LowerShadeIn  = 0.20f;
-inline constexpr float LowerShade    = 0.36f;
-inline constexpr float LowerShadeOut = 0.26f;
-inline constexpr float ShadeIn       = 0.44f;
-inline constexpr float ShadeOut      = 0.44f;
+// The dark violet around his eyes (its numbers are in 1d02d90f) is switched off, all its widths are 0: on the watch it
+// takes 4 to 5 ms of each picture, and calm pictures of him came late.
 
 }  // namespace eyes::feel
