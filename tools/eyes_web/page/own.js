@@ -315,8 +315,8 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
   const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
 
   // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with all else as in the pack in which it was made. `place`
-  // is where the engine has the eye.
-  function pack(engine, eye, file, place) {
+  // is where the engine has the eye, and `heavy` says that its cost sheet is above that of the watch as it comes.
+  function pack(engine, eye, file, place, heavy = false) {
     const text = (at) => engine.UTF8ToString(at);
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
 
@@ -331,7 +331,10 @@ ${said(engine, eye).length ? `// What is around the eye is its own: ../../styles
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
 #define EYES_CHANGES ${text(engine._pack_change())}
-
+${heavy ? `
+// It takes more work to draw than the watch as it comes: its power and its fights have 30 pictures in a second, not 59.
+#define EYES_AT_30 Heavy
+` : ""}
 #define EYES_ORDER ${file}
 `;
   }

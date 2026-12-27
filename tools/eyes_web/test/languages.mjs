@@ -116,7 +116,12 @@ async function visit(language, turn) {
   await settle(() => browser.workers.length);
   const all = counts.map((one, i) => ({ ...one, value: 1234567, share: i ? 0.5 : 10 }));
   browser.workers.at(-1).onmessage({ data: { part: 0.4, beyond: [], counts: all } }), say("a part of the cost sheet");
-  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } }), say("the cost sheet");
+  // The pack of a heavy eye asks for 30 pictures a second, also when its files are already on the screen as that is found.
+  const at30 = () => get("texts").textContent.includes("#define EYES_AT_30 Heavy");
+  get("request").click(), need(!at30(), `${language}: a pack asks for 30 pictures a second, and its eye is not heavy`);
+  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } });
+  need(at30(), `${language}: the pack of a heavy eye does not ask for 30 pictures a second`);
+  get("files-done").click(), say("the cost sheet");
 
   get("file").files = [{ size: 10, text: async () => "{}" }];
   get("file").send("change");
@@ -128,6 +133,8 @@ async function visit(language, turn) {
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
   get("shapes").children[0].click(), get("bar").children[1].click();
   if (turn) turn(browser);
+  field("shadow_light", 0.7);
+  get("request").click(), need(!at30(), `${language}: an eye that has changed is heavy before it is counted`), get("files-done").click();
   say("all of it"), get("delete").click(), say("before it is deleted");
   get("done").click(), browser.pictures(40), say("the end");
   return { pictures, hash: hash.digest("hex"), seen, browser };
