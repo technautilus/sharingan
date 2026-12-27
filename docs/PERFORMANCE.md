@@ -65,7 +65,7 @@ What [the profile of the eye](DEVELOPMENT.md#the-character-of-an-eye) asks for s
 
 Change one thing, and look at [the cost sheet](#without-a-watch) before you ask for a run.
 
-**5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. A pack asks for it with one line in its `pack.h`: `#define EYES_AT_30 Heavy`. [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) says which scenes that are. No watch has measured it yet. Without the line the engine does it by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`). The log counts the pictures at this pace as `slow=`.
+**5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. A pack asks for it with one line in its `pack.h`: `#define EYES_AT_30 Heavy`. [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) says which scenes that are. Measured on 27 and 28 December 2026 with `kimetsu`: none of its heavy scenes was late. If one eye is late when it is calm too, its style says `Even30 = true`, and it has 30 in all that it does: [An eye at an even 30](../main/apps/app_eyes/packs/README.md#an-eye-at-an-even-30). Without either line the engine does it by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`). The log counts the pictures at this pace as `slow=`.
 
 **6. Only then the code.** See [What is still open](#what-is-still-open). Read [the traps](#traps) first.
 
@@ -247,7 +247,7 @@ The times are from a watch and are sums of both cores, unless the line says othe
 | **The outlines** (pull request 11) | Default, 佐助 · 永恒 in a glow: `edges` 2.60 to 1.96, `lay` 3.21 to 2.35, `bears` 2.25 to 3.00 |
 | **The skin near an edge, and the line along the lids** (not on `main` yet) | `drawn`, 灶门炭治郎 in a glow: `skin` 4.62 to 3.46, `lids` 5.38 to 4.15, late pictures 10 to 2 |
 | **The loop of the shadow under the lid** (not on `main` yet) | Default, 佐助 · 永恒 in a glow: `lids` 2.90 to 2.38, `bears` 2.25 to 2.50 |
-| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). On a watch, on 28 December 2026, the skin of 无惨 took 14.7 to 17.5 ms with the old way, 7.0 to 9.1 with the new one, and 3.1 to 3.7 without a shade. 386 of his pictures were late with the old way and 58 with the new one, so his shade is off. That of 仙人 was in time |
+| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). On a watch, on 28 December 2026, the skin of 无惨 took 14.7 to 17.5 ms with the old way, 7.0 to 9.1 with the new one, and 3.1 to 3.7 without a shade. 386 of his pictures were late with the old way and 58 with the new one, so he has 30 pictures a second in all that he does: `Even30` in his style. The shade of 仙人 was in time at 59 |
 
 ## What is still open
 

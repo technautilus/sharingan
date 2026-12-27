@@ -287,6 +287,7 @@ WORDS.zh = {
     fold_away: ["眼褶距离", "眼褶在上眼线上方多远，跟着上眼皮一起动"],
     fold_in: ["眼褶内端", "眼褶在离内眼角多远的地方结束"],
     fold_out: ["眼褶外端", "眼褶在离外眼角多远的地方结束"],
+    even_30: ["稳定的 30 帧", "开启后，这只眼睛的一切动作都是每秒 30 帧：给平静时在 59 帧下也来不及画完的眼睛用"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":

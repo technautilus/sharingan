@@ -94,7 +94,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
     eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
-    eyes_given_little eyes_painted_one eyes_painted
+    eyes_given_little eyes_painted_one eyes_painted eyes_even_30
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -162,6 +162,8 @@ target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/pac
 # a smaller size, and one has a skin without them.
 target_compile_definitions(eyes_painted_one PUBLIC EYES_STYLE=../../../../tests/eye_painted)
 target_compile_definitions(eyes_painted PUBLIC EYES_PACK=../../../../tests/packs/painted)
+# Nor has it two eyes with an even 30 pictures a second in all that they do.
+target_compile_definitions(eyes_even_30 PUBLIC EYES_PACK=../../../../tests/packs/even_30)
 # And the pack drawn has them as a maker draws them: a run on the watch says what they cost.
 target_compile_definitions(eyes_drawn PUBLIC EYES_PACK=../../../../tests/packs/drawn)
 # Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
@@ -273,7 +275,7 @@ endforeach()
 # name begins with style_ are the watch as it comes with that style, for the builds that are given one.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
     own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
-    many_characters style_kimetsu style_gaara painted)
+    many_characters style_kimetsu style_gaara painted even_30)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -552,7 +554,12 @@ foreach(word Never Heavy Always)
     string(TOLOWER "eye_at_30_test_${word}" name)
     add_eye_test(${name} eyes_one_character eye_at_30_test)
     target_compile_definitions(${name} PRIVATE EYES_AT_30=${word})
+    # And a pack in which two eyes have an even 30 by their style, whatever the word is.
+    string(TOLOWER "eye_even_30_test_${word}" name)
+    add_eye_test(${name} eyes_even_30 eye_even_30_test)
+    target_compile_definitions(${name} PRIVATE EYES_AT_30=${word})
 endforeach()
+add_eye_test(eye_even_30_test_kimetsu eyes_pack_kimetsu eye_even_30_test)
 # What every shape of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_style_test eyes_one_character eye_style_test)
 foreach(style ${styles})

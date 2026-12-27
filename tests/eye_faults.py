@@ -59,6 +59,7 @@ SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
+EVEN_30 = ("EYES_PACK=../../../../tests/packs/even_30", ["eye_even_30_test"])
 PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -399,6 +400,11 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
+    "an eye with an even 30 has it only in its heavy scenes": (SCREEN_H, "if (even(_index) || (_from_even && _figure->changing())) return true;", "", EVEN_30),
+    "the pace goes up when a change from an eye with an even 30 begins": (SCREEN_H, "even(_index) || (_from_even && _figure->changing())", "even(_index)", EVEN_30),
+    "the pace stays at 30 when a change from an eye with an even 30 is over": (SCREEN_H, "(_from_even && _figure->changing())", "_from_even", EVEN_30),
+    "the pace goes down only when a change to an eye with an even 30 is over": (SCREEN_H, "if (even(_index) ||", "if ((even(_index) && !_figure->changing()) ||", EVEN_30),
+    "a second key in a change lets the pace go up": (SCREEN, "_from_even = even(_index) || (_from_even && _figure->changing());", "_from_even = even(_index);", EVEN_30),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),

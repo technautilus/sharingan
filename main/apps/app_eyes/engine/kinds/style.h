@@ -134,7 +134,9 @@
     number(72, float, fold_in, FoldIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                        \
            "The fold ends so far before the inner corner")                                                             \
     number(73, float, fold_out, FoldOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                      \
-           "The fold ends so far before the outer corner")
+           "The fold ends so far before the outer corner")                                                             \
+    number(74, bool, even_30, Even30, false, EYES_AS_WRITTEN, None, 0.0f, 1.0f,                                        \
+           "On: 30 pictures a second in all that this eye does, for one whose calm pictures are late at 59")
 
 namespace eyes {
 

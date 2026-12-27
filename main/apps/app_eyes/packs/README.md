@@ -5,7 +5,7 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30 |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30. Muzan with his shade has 30 always: not measured |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
 | [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | Yes, in time |
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | Yes, in time |
@@ -353,6 +353,19 @@ The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack as
 - A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
 
 First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
+
+### An eye at an even 30
+
+Some eyes are late also when they are calm, and the others of their pack are not. Such an eye says it in its own style:
+
+```c++
+inline constexpr bool Even30 = true;  // In styles/<name>.h: 30 pictures a second in all that this eye does.
+```
+
+- It has this pace from its first picture to its last, whatever `EYES_AT_30` is, and never changes it. Its look, its blink and its answer to a finger are at 30 too. The other eyes keep their pace.
+- Between it and an eye at 59 the pace changes once: at the beginning of a change to it, and at the end of a change from it.
+- `muzan` has it, for the wide shade on his skin. In calm pictures that had 59 a second, a watch showed 58 one refresh late in five scenes. They took 17.2 to 18.4 ms, and a refresh takes 16.8.
+- The cost sheet names an eye that may need it: one with more painted pixels in a calm picture than any that a watch has drawn in time. Say it only when a watch has shown late pictures in calm scenes, or the eye is as heavy as `muzan`.
 
 ## Measured, or not
 
