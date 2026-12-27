@@ -753,7 +753,7 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 
 - The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
 - The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1.
-- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. `{{"every"}}` and `{{"none"}}` have no signature.
+- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
 - `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
@@ -794,8 +794,9 @@ inline constexpr std::string_view Never[] = {"stares", "tires", "Negative"};
 | `looks away` | it does not lose interest |
 | `tires` | its lids do not sink after its power |
 | `power by itself` | it uses its power only when it is tapped |
+| `turns` | no finger turns its pattern, and neither its power nor a change does: its character says `Turns = false` |
 
-The watch does not read the list. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) compares it with the numbers and lets the eye live for ten minutes. If the eye does one of these things it says `refused`, and which line to write. A sentence for which there is no word, such as that somebody never looks down, belongs into the profile, and nothing checks it. That a finger never turns the pattern cannot be said yet either.
+The watch does not read the list. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) compares it with the numbers and lets the eye live for ten minutes. If the eye does one of these things it says `refused`, and which line to write. A sentence for which there is no word, such as that somebody never looks down, belongs into the profile, and nothing checks it.
 
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 

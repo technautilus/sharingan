@@ -314,7 +314,7 @@ Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYE
 
 ## The sheet of an eye
 
-`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what a finger does, and the change to the next eye. It also says how far the iris goes in a look and in a fight, in pixels of the watch. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
+`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what shaking and a finger do, and the change to the next eye. It also says how far the iris goes in a look and in a fight, in pixels of the watch. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
 
 After the sheets it says what it has found, one line each:
 
@@ -322,7 +322,7 @@ After the sheets it says what it has found, one line each:
 | --- | --- |
 | `refused:` | The pack is not finished. It names no character or no style, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. |
-| `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
+| `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first name on the list `Effects`. If one of them is somebody else, it needs its own. |
 
 `python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is no part of the check of a pull request yet, because `chainsaw` and `kimetsu` have no character of their own.
 

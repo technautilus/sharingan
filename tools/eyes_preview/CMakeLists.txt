@@ -359,10 +359,11 @@ set(never 0)
 foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after a fight"
         "\"light\", but its power shows Glow, which glows" "\"looks away\", but it loses interest" "\"stares\", but it stares"
         "\"tires\", but its lids sink" "\"power by itself\", but a stare may" "\"Glow\", but its power shows it"
-        "\"Rings\", but it is the change between")
+        "\"Rings\", but it is the change between" "\"turns\", but a finger")
     math(EXPR never "${never} + 1")
     add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
 endforeach()
+add_sheet_test(eye_sheet_test_signature eye_sheet_own_lists "shared: itachi [^\n]*, sarada [^\n]* have one signature, Glow")
 # A build that is given its characters has all that a character can ask for, whatever those of the pack ask for.
 add_sheet(eye_sheet_given_characters eyes_given_characters "${eyes_of_eyes}")
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_given_characters idle)
