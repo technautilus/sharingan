@@ -340,13 +340,15 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 A **style** is what the eye looks like around its pattern: the outline between its two corners, where the lids stand when it is calm, alert, bored or glaring, the shadow under the upper lid, the colour of the white, the size of the iris, how far the look goes, and the ball behind the iris. All of it is numbers in one file. `styles/uchiha.h` is the style of the watch: a long, low, slanted eye, measured from a picture of Itachi's. `styles/round.h` is an example of another one. [The styles](styles/README.md) shows all that there are, with a picture of each.
 
+A pack has one style, and may give single eyes another: [A style for single eyes](packs/README.md#a-style-for-single-eyes). In the code a style is one value, `eyes::Style` ([`styles/style.h`](styles/style.h)): plain numbers, each with a line in the table `StyleFields` that says its number, its name, its type, its unit, the least and the greatest that it may be, and what it is. Lengths are parts of the radius of the iris or of the screen, never pixels. The lids, the ball, the iris and the life each wear one style (`Styled`, [`styles/styles.h`](styles/styles.h)) and read its numbers as `_style->upper_rest`. No part reads a number from a file of `styles/`.
+
 The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
 ### Make a style
 
-1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
+1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
@@ -370,6 +372,8 @@ A style must keep these things, because the drawing relies on them, or because t
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
+
+**A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`styles/style.h`](styles/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
 `WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
 
@@ -464,6 +468,7 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | An effect | `gaze_preview_all_effects effect` | `effect_<name>_test`, if it has a file in `tests/effects/` | `eye_cost_all_effects` |
 | A change | `gaze_preview_change_<name>` | `eye_changes_test_<name>` | `eye_cost_change_<name>` |
 | A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
+| The styles of single eyes | `gaze_preview_pack_<name>` | `eye_styles_test_<name>`, and `eye_styles_same` and `eye_styles_alike_*`, which compare what two builds draw | `eye_cost_pack_<name>` |
 | A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
 | A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
@@ -508,6 +513,7 @@ A count beyond the default is no verdict. It says what to look at on the watch, 
 - What is not a count: making the lids and the halo anew, which one core does alone while the other waits, and how evenly the two cores share the rest.
 - What else needs the fast memory: code that lies in it, fixed variables, stacks, and how it is cut into pieces.
 - What nobody played: a finger that turns the pattern, keys pressed fast one after the other, and the rare meeting that the dice of these scenes did not bring.
+- Numbers that are read from memory. A build with one style has them written into its code. A pack with [styles for single eyes](packs/README.md#a-style-for-single-eyes) reads them as variables in the lids, the ball, the iris and the life: the counts are the same, and the code is not. Only a watch can say what that costs, and it has to measure such a pack itself.
 
 **When nothing should change.** A change of the code that is not to touch the drawing can be shown without a watch: build the firmware before and after it, in the same folder, and compare the objects.
 

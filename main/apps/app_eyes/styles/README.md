@@ -9,6 +9,7 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Yunho Ding, with Claude |
 | [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Yunho Ding, with Claude |
+| [`dark`](#for-single-eyes) | For single eyes of a pack: the ball is dark around the iris, and the iris has no line around it. All else is the style of its pack. | Yunho Ding, with Claude |
 
 Three more styles belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
 
@@ -34,6 +35,12 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 In the usual build, without a choice, every style has a preview of its own: `gaze_preview_style_cold`. So several can be compared. [The guide of the app](../README.md#make-a-style) says how to make a style of your own.
 
+## For single eyes
+
+A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (gentle, sarada)`. Any style of this folder can be named there, if its iris is as large as that of the pack.
+
+A file that is made for single eyes says only what it changes. [`dark.h`](dark.h) has two lines, `White` and `RimLine`: the eye keeps the lids, the shadow and the look of its pack, and the ball around its iris is dark. A number that such a file leaves out is that of the style of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_STYLE=dark`, it is the style of the watch with a dark ball.
+
 ## cold
 
 <img src="images/cold.gif" width="233" alt="Itachi's pattern in a narrow, slanted eye: it blinks, glances aside, fights, and glares through a slit">
@@ -57,5 +64,7 @@ An eye that would rather be left alone. The upper lid hangs flat across the iris
 ![Each of the three styles as a pair, at rest and in the glare](images/pairs.png)
 
 Every style on this page is a left eye. `cold_right`, `gentle_right` and `sleepy_right` are the right eyes that belong to them: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
+
+A pack cannot name both eyes of a pair yet, one for its eyes and one for a single eye: the build says so.
 
 A new style gets its right eye from [`mirror.h`](mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.
