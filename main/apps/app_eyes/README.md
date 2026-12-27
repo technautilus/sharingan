@@ -87,7 +87,7 @@ The lids work the same way. A lid follows the look, and comes nearer to it for e
 An eye is a character, and its traits are its own. Before you add an eye, a character, a pack, or an effect for one of them, write [its profile](packs/README.md#the-profile-of-an-eye): who it is, what only this eye does, whether its pattern turns, how it answers, what it never does, each with a source. The numbers follow from the profile, and not from the file that you copy.
 
 - [Understand the character first](../../../AGENTS.md#understand-the-character-first): the rule, for people and for AI agents.
-- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
+- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): fifteen kinds of people, what is seen, the line that says it, and an eye that does it.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
 What a file or a pack leaves out is nobody's, and nothing of the Uchiha.

@@ -86,7 +86,7 @@ An eye is a character. Before a pack gets its numbers, its page says for each ey
 - An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
 - `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `byakugan`, `espada`, `gaara`, `grandline`, `hollow`, `orochimaru` and `uchiha` are there.
 
-An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
+An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) has the whole profile and her character. The grip is not made yet.
 
 | | |
 | --- | --- |
@@ -100,7 +100,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
 | Effects | One of her own, for the grip. |
 | Never | Surprise, wide lids, fast blinks, a glare. No glow, heartbeat, negative or afterimage: no source shows her eyes shining, and a heartbeat shows a feeling. |
 | Not known | How she blinks. A scene in which she is surprised. |
-| Not possible yet | Rings that close one after the other, an answer of her own to a finger. The test asks for two effects, and she has one. |
+| Not possible yet | Rings that close one after the other. |
 
 **Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
 
