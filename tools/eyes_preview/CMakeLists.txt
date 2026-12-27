@@ -89,9 +89,15 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
     eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond
+    eyes_scrambled eyes_other_tags
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
-    add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
+    set(eyes_from "${repo}/tools/eyes_pack/here.cpp")
+    if(library MATCHES "^eyes_(scrambled|other_tags)$")
+        # The eyes get the words of another file.
+        set(eyes_from "${repo}/tests/taken_designs.cpp")
+    endif()
+    add_library(${library} STATIC ${eyes_engine} "${eyes_from}")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra ${eyes_engine_options})
     if(SANITIZE)
@@ -177,6 +183,12 @@ target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../t
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
+# The watch as it comes, with its words from a file: the same words as in a build that has them in an order that makes no
+# sense, and the tags in another order than the build, with one more. Both show what the watch as it comes shows.
+target_compile_definitions(eyes_scrambled PUBLIC "EYES_KINDS=rinnegan, tomoe, eternal, mangekyo" "EYES_TAGS=kamui, bleeds"
+                           "TAKEN_KINDS=\"tomoe mangekyo eternal rinnegan\"" "TAKEN_TAGS=\"bleeds kamui\"")
+target_compile_definitions(eyes_other_tags PUBLIC
+                           "TAKEN_KINDS=\"tomoe mangekyo eternal rinnegan\"" "TAKEN_TAGS=\"kamui sings bleeds\"")
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -409,6 +421,12 @@ if(NOT eyes_chosen)
 endif()
 add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 0 3)
 add_same_films(eye_styles_alike_bright_ball eye_styles_test_bright_ball eye_styles_test_three_styles 2 3)
+# The words of a pack that is taken from a file: who asks for which eye, and the films of all eyes.
+foreach(words scrambled other_tags)
+    add_executable(eye_styles_test_${words} "${repo}/tests/eye_styles_test.cpp")
+    target_link_libraries(eye_styles_test_${words} PRIVATE eyes_${words})
+    add_same_films(eye_taken_same_${words} eye_styles_test eye_styles_test_${words})
+endforeach()
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_characters_test eyes eye_characters_test)
 foreach(pack ${packs})

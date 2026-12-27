@@ -115,6 +115,17 @@ namespace eyes {
 namespace styles {
 
 inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside its own.
+#ifdef EYES_STYLES_LIVE
+// A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): the style of an eye
+// that is not one of the pack. Who gives the styles says it. The watch is never built so.
+const Style& given(const EyeDesign& eye);
+// Any number can change here, so nothing may be left out because no style of the pack has it. Every switch that is asked
+// of All when the code is compiled begins with "Live ||": Lined (lid_line.h), Skinned (skin.h) and RimCuts (lids.cpp)
+// in engine/view/, and each one that comes after them.
+inline constexpr bool Live = true;
+#else
+inline constexpr bool Live = false;
+#endif
 // All of them, complete: that of the pack first.
 template <std::size_t... place>
 constexpr std::array<Style, sizeof...(place)> all(std::index_sequence<place...>)
@@ -139,12 +150,15 @@ static_assert(std::all_of(All.begin(), All.end(), [](const Style& one) { return 
               "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot "
               "change from eye to eye yet: leave the line out of that style.");
 
-// The style of an eye of the build. An eye that is not one of designs() has that of the pack.
+// The style of an eye of the build. An eye that is not one of the pack has that of the pack, or the one it is given.
 inline const Style& of(const EyeDesign& eye)
 {
     const auto eyes = designs();
     const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
     const std::size_t place = (at - first) / sizeof(EyeDesign);
+#ifdef EYES_STYLES_LIVE
+    if (at < first || place >= eyes.size() || place >= Worn_by.of.size()) return given(eye);
+#endif
     return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
 }
 
@@ -158,9 +172,9 @@ inline const Style& of(const EyeDesign& eye)
  * styles/; it puts on the style of an eye or of another part with wear(), and tells with style() which one it has.
  *
  * A build with one style has the numbers as constants: the part holds nothing, and every number is folded into its
- * code as if it were written there. A build whose eyes have styles of their own holds a pointer, and the part reads
- * the numbers as variables. This is the only place that knows which of the two a build is. It will be one way for all
- * when the watch as it comes has been measured with variables.
+ * code as if it were written there. A build whose eyes have styles of their own, or are given them while it runs,
+ * holds a pointer, and the part reads the numbers as variables. This is the only place that knows which of the two a
+ * build is. It will be one way for all when the watch as it comes has been measured with variables.
  *
  * It is a line in the class and not a class to inherit from, because of the first kind of build: the compiler of the
  * watch lays out a value that has a base, even an empty one, in another order than a value without, and the code of
@@ -174,7 +188,7 @@ inline const Style& of(const EyeDesign& eye)
  *   renewed()               whether another style has been put on since this was asked: then what the part has made
  *                           from the numbers of the old one is to be made again.
  */
-#if EYES_SLOTS == 0
+#if EYES_SLOTS == 0 && !defined(EYES_STYLES_LIVE)
 #define EYES_WEARS_A_STYLE                                                                                             \
 public:                                                                                                                \
     template <typename Whose>                                                                                          \

@@ -286,9 +286,9 @@ constexpr play::Effect ForAll    = for_eyes({});
 constexpr play::Effect ForShapes = for_eyes({.shapes = true});
 constexpr play::Effect ForWhite  = for_eyes({.white = 1});
 constexpr play::Effect ForBoth   = for_eyes({.shapes = true, .white = 0});
-constexpr play::Effect ForTag    = for_eyes({.tags = tag_of("bleeds")});
-constexpr play::Effect ForTags   = for_eyes({.tags = tag_of("bleeds", "kamui")});
-constexpr play::Effect ForAlien  = for_eyes({.tags = tag_of("unheard_of")});  // The pack does not list this word.
+constexpr play::Effect ForTag    = for_eyes({.tags = "bleeds"});
+constexpr play::Effect ForTags   = for_eyes({.tags = "bleeds, kamui"});
+constexpr play::Effect ForAlien  = for_eyes({.tags = "unheard_of"});  // The pack does not list this word.
 void which_eyes()
 {
     const play::PlayedAs<ForAll> all;
@@ -303,7 +303,7 @@ void which_eyes()
         const bool drawn = !eye.contours.empty(), last = !eye.white;
         assert(all.fits(eye) && shapes.fits(eye) == drawn && both.fits(eye) == (drawn && last));
         assert(white.fits(eye) == eye.white);
-        assert(tag.fits(eye) == ((eye.tags & tag_of("bleeds")) != 0) && !alien.fits(eye));
+        assert(tag.fits(eye) == ((eye.tags & tags_of("bleeds")) != 0) && !alien.fits(eye));
         EyeDesign more = eye;
         more.tags      = tags_of("bleeds, kamui, unheard_of");
         assert(!tags.fits(eye) && tags.fits(more) && tag.fits(more) && !alien.fits(more));

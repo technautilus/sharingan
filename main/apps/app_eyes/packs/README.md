@@ -105,7 +105,9 @@ EYE = Eye(name="...", kind="wild", tags=["glows"], ...)
 
 The engine knows none of these words. A kind is its place in the list: a greater one has a later line of `Powers` in the character, and a change between two eyes runs from the lesser one to the greater one. An eye beyond the fourth kind pays as the last line says. A tag is a yes or no that an effect or a change may ask for.
 
-An effect or a change may also ask for a word that your pack does not list, since it is made for every pack. That is no fault. No eye is of such a kind, and no eye carries such a tag: neither an eye without a kind, nor one with every tag that there is. So such an effect is never shown, and such a change never taken.
+An effect or a change says the word that it asks for in its file: `blood` the tag `bleeds`, `Tomoe` and `Awakening` the kind `tomoe`, `Snap` the kind `mangekyo`, `Kamui` the tag `kamui`. If your pack names one of them in `EYES_EFFECTS` or `EYES_CHANGES`, it must list the word. `eye_pack_test_<name>` fails if it does not, and says who asks for which word: it may be misspelt, or nobody in your pack needs who asks. A pack that leaves one of these two lines out has the effects or the changes of the watch as it comes, and they ask for `bleeds` and `tomoe`. So with words of your own, write both lines.
+
+No eye is of a kind that the pack does not have, and none carries such a tag: neither an eye without a kind, nor one with every tag that there is. So nothing breaks if a pack that is read from a file lacks a word: the effect is never shown, and the change never taken. The words of a file are looked up once, when the file is taken: `take_words()` in [`take_words.h`](../take_words.h). Its kinds and tags may stand in another order than in the build. The order of the kinds still means something: from the least to the greatest.
 
 A pack may have no kinds and no tags at all, with the two lines empty: `#define EYES_KINDS` and nothing behind it. If it has kinds, each of its eyes needs one of them. `eye_pack_test_<name>` and `python tools/eyes/bake_eyes.py --check` say which eye has a word that its pack does not list.
 
@@ -200,6 +202,7 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 
 - It names no eye, or one eye twice.
 - An eye has fewer than two powers to show. An eye that can show only one of `EYES_EFFECTS` shows that one at every tap, and one that can show none shows nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
+- An effect or a change asks for a kind or a tag that the pack does not list.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
