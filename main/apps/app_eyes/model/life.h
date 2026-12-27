@@ -665,7 +665,9 @@ private:
         const uint32_t before = whole ? next() % 4 : 0;
         Look from             = _look;
         if (before == 3) {
-            from = jump(from, aside(next() & 1 ? 1 : -1, between(0.3f, 0.55f)), false);
+            // One throw after the other: C++ leaves open which of two arguments is worked out first.
+            const int side = next() & 1 ? 1 : -1;
+            from           = jump(from, aside(side, between(0.3f, 0.55f)), false);
             add(Act::Lock, between(0.12f, 0.25f));
         }
         if (from.x != 0.0f || from.y != 0.0f) jump(from, {0.0f, 0.0f}, false);
