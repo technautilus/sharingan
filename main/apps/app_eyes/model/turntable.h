@@ -14,6 +14,13 @@
 
 namespace eyes {
 
+// How the disc of a Turntable stands, and how it should.
+struct Standing {
+    int ways   = 0;     // Upright in so many positions, evenly around, one of them at 0. None: the disc is free.
+    float pace = 1.0f;  // Of the way back, per second.
+    float off  = 0.0f;  // The angle of the disc now, clockwise.
+};
+
 /**
  * @brief The finger on the glass: a tap, or a hand on a turntable that has its middle in the middle of the screen.
  *
@@ -22,6 +29,10 @@ namespace eyes {
  *
  * A finger that clearly goes round in a small circle beside the middle would only rock the disc to and fro. Then the
  * disc turns as the finger does around its circle. It passes smoothly from the one to the other.
+ *
+ * A disc may have positions in which it stands upright (Standing). Then it does not stay where the finger or the run
+ * leaves it: when it has become slow, it is taken over with the speed that it has, and swings to the upright position
+ * that lies nearest to where it was going. Under the finger it is the same disc.
  */
 class Turntable {
 public:
@@ -97,7 +108,135 @@ public:
     }
 
     // The angle that the disc turns in this time, clockwise.
-    float advance(float seconds)
+    float advance(float seconds, const Standing& stands = {})
+    {
+        const bool swings  = stands.ways > 0 && !_down && !_lifted && _behind == 0.0f && _now - _up_time >= LostMs &&
+                             (_swings || std::fabs(_speed) <= feel::UprightCatch);
+        const float turned = swings ? swing(seconds, stands) : run(seconds);
+        if (!swings) _swings = false;
+        // What a tap has moved the disc by goes back by itself, and is not aslant.
+        _aslant = stands.ways > 0 && std::fabs(aside(stands, turned + _behind)) > Upright;
+        return turned;
+    }
+
+    // Of the disc, or of the finger that holds it. Clockwise is positive.
+    float speed() const
+    {
+        return _down ? (_follows ? limited(_finger.mean(MeanMs)) : 0.0f) : _speed;
+    }
+    bool still() const
+    {
+        return _speed == 0.0f && _behind == 0.0f && !((_down || _lifted) && _follows) && !_aslant;
+    }
+    // No finger is on the glass, nor may one come back, and nothing moves.
+    bool free() const
+    {
+        return _ready && !_down && !_lifted && still();
+    }
+    // The finger that is there, or that has just lifted, may still be only a tap: touch() will tell.
+    bool mayTap() const
+    {
+        return _lifted || (_down && !_tapped && _now - _down_time <= TapMs);
+    }
+    // No hand turns the disc or holds it, and it neither runs nor has a way back to go. A finger that may still be only
+    // a tap is no hand, and the little that the disc went with it does not count.
+    bool quiet() const
+    {
+        return _ready && (mayTap() || (!_down && _speed == 0.0f && !_aslant));
+    }
+    // Something else goes on with the speed of the disc, and with where it stands.
+    void stop()
+    {
+        _speed = _carried = 0.0f;
+        _swings = _aslant = false;
+    }
+    // How much the disc follows a circle beside the middle, 0..1.
+    float circling() const
+    {
+        return _sure;
+    }
+
+private:
+    static constexpr float FastSpeed = 2.0f;   // Below this the finger is easy to follow, and noise would be seen.
+    static constexpr float SlowShare = 0.25f;  // Of the way to a finger that hardly moves, for each picture.
+    static constexpr float MostLead  = 0.45f;
+    static constexpr float LeadTime  = 0.05f;
+    static constexpr float FirstTop  = 28.0f;  // Without Grip.
+    static constexpr float Upright   = 0.002f;  // This near the disc stands: half a pixel at the rim.
+    static constexpr float SwingStep = 0.004f;  // Seconds, at most: the swing is counted in steps.
+
+    bool _grip;
+    bool _ready    = false;  // A finger that is there when the app opens must be lifted first.
+    bool _down     = false;
+    bool _known    = false;  // The last finger was a real one.
+    bool _tapped   = false;  // This touch cannot be a tap any more.
+    bool _lifted   = false;  // It was one, if the finger does not come back.
+    bool _follows  = false;  // The disc goes with the finger.
+    bool _catching = false;
+    bool _swings   = false;  // It is on its way back to where it stands upright.
+    bool _aslant   = false;  // It does not stand as it should.
+    int _x = 0, _y = 0, _first_x = 0, _first_y = 0;
+    uint32_t _down_time = 0, _up_time = 0, _moved_time = 0, _sure_time = 0;
+    uint32_t _now = 0;  // Of the last report.
+    float _way     = 0.0f;  // The angle of the finger since it came.
+    float _behind  = 0.0f;  // Of it, what the disc has not done yet.
+    float _lead    = 0.0f;  // The disc is so far ahead of the finger.
+    float _speed   = 0.0f;  // Of the free disc.
+    float _carried = 0.0f;  // That it had when the finger came.
+    float _sure    = 0.0f;
+    // Of the way back:
+    float _beyond  = 0.0f;  // the disc is so far clockwise from its end,
+    float _pace    = 0.0f;
+    float _damping = 0.0f;
+    float _swung   = 0.0f;  // and it has lasted for so many seconds.
+    FingerSpeed _finger;
+    CircleFinder _finder;
+    CircleFinder::Circle _circle;
+
+    // How far the disc is clockwise from the upright position nearest to it, turned on by an angle.
+    static float aside(const Standing& stands, float on)
+    {
+        return std::remainder(stands.off + on, 2.0f * 3.14159265f / float(stands.ways));
+    }
+
+    // One picture of the way back. The friction of the run goes out while the pull comes in, so nothing is felt of the
+    // moment at which it begins.
+    float swing(float seconds, const Standing& stands)
+    {
+        if (!_swings) {
+            if (_speed == 0.0f && std::fabs(aside(stands, 0.0f)) <= Upright) return -aside(stands, 0.0f);
+            const float bounce = std::log(feel::UprightBounce);
+            _damping           = -bounce / std::sqrt(9.8696044f + bounce * bounce);
+            // Where the speed that it has would bring it, if the pull only held it back.
+            const float ahead = _speed * (0.5f * feel::UprightEase + 0.5f / (_damping * stands.pace));
+            _beyond           = aside(stands, ahead) - ahead;
+            _pace             = stands.pace / std::sqrt(std::max(std::fabs(_beyond) / feel::UprightFar, 1.0f));
+            _swung            = 0.0f;
+            _swings           = true;
+        }
+        float turned     = 0.0f;
+        const int steps  = int(std::ceil(seconds / SwingStep));
+        const float step = steps > 0 ? seconds / steps : 0.0f;
+        for (int i = 0; i < steps; ++i) {
+            _swung += step;
+            const float part = feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f;
+            const float pull = part * part * (3.0f - 2.0f * part);
+            const float rubs = (1.0f - pull) * (std::fabs(_speed) / feel::RunTime + feel::Drag) * step;
+            _speed -= std::copysign(std::min(rubs, std::fabs(_speed)), _speed);
+            _speed -= pull * (_pace * _pace * _beyond + 2.0f * _damping * _pace * _speed) * step;
+            _beyond += _speed * step;
+            turned += _speed * step;
+            if (part < 1.0f || std::fabs(_beyond) > Upright || std::fabs(_speed) > 10.0f * Upright) continue;
+            // It is there: exactly, whatever the sums have lost on the way.
+            _speed  = 0.0f;
+            _swings = false;
+            return -aside(stands, 0.0f);
+        }
+        return turned;
+    }
+
+    // One picture under the finger, or of the run after it.
+    float run(float seconds)
     {
         // What the finger is ahead closes fast, but not in one step.
         float turned = _behind;
@@ -141,70 +280,6 @@ public:
         return turned;
     }
 
-    // Of the disc, or of the finger that holds it. Clockwise is positive.
-    float speed() const
-    {
-        return _down ? (_follows ? limited(_finger.mean(MeanMs)) : 0.0f) : _speed;
-    }
-    bool still() const
-    {
-        return _speed == 0.0f && _behind == 0.0f && !((_down || _lifted) && _follows);
-    }
-    // No finger is on the glass, nor may one come back, and nothing moves.
-    bool free() const
-    {
-        return _ready && !_down && !_lifted && still();
-    }
-    // The finger that is there, or that has just lifted, may still be only a tap: touch() will tell.
-    bool mayTap() const
-    {
-        return _lifted || (_down && !_tapped && _now - _down_time <= TapMs);
-    }
-    // No hand turns the disc or holds it, and it does not run. A finger that may still be only a tap is no hand, and
-    // the little that the disc went with it does not count.
-    bool quiet() const
-    {
-        return _ready && (mayTap() || (!_down && _speed == 0.0f));
-    }
-    // Something else goes on with the speed of the disc.
-    void stop()
-    {
-        _speed = _carried = 0.0f;
-    }
-    // How much the disc follows a circle beside the middle, 0..1.
-    float circling() const
-    {
-        return _sure;
-    }
-
-private:
-    static constexpr float FastSpeed = 2.0f;   // Below this the finger is easy to follow, and noise would be seen.
-    static constexpr float SlowShare = 0.25f;  // Of the way to a finger that hardly moves, for each picture.
-    static constexpr float MostLead  = 0.45f;
-    static constexpr float LeadTime  = 0.05f;
-    static constexpr float FirstTop  = 28.0f;  // Without Grip.
-
-    bool _grip;
-    bool _ready    = false;  // A finger that is there when the app opens must be lifted first.
-    bool _down     = false;
-    bool _known    = false;  // The last finger was a real one.
-    bool _tapped   = false;  // This touch cannot be a tap any more.
-    bool _lifted   = false;  // It was one, if the finger does not come back.
-    bool _follows  = false;  // The disc goes with the finger.
-    bool _catching = false;
-    int _x = 0, _y = 0, _first_x = 0, _first_y = 0;
-    uint32_t _down_time = 0, _up_time = 0, _moved_time = 0, _sure_time = 0;
-    uint32_t _now = 0;  // Of the last report.
-    float _way     = 0.0f;  // The angle of the finger since it came.
-    float _behind  = 0.0f;  // Of it, what the disc has not done yet.
-    float _lead    = 0.0f;  // The disc is so far ahead of the finger.
-    float _speed   = 0.0f;  // Of the free disc.
-    float _carried = 0.0f;  // That it had when the finger came.
-    float _sure    = 0.0f;
-    FingerSpeed _finger;
-    CircleFinder _finder;
-    CircleFinder::Circle _circle;
-
     void begin(int x, int y, uint32_t now)
     {
         // The touch panel is square and also reports a hand at the corners outside the round glass.
@@ -214,8 +289,9 @@ private:
             return;
         }
         _down = _known = true;
-        // A hand on a running disc is no tap.
-        _tapped   = _speed != 0.0f;
+        // A hand on a running disc is no tap, nor one on a disc that is on its way back.
+        _tapped   = _speed != 0.0f || _aslant;
+        _swings   = false;
         _carried  = _speed;
         _speed    = 0.0f;
         _follows  = false;

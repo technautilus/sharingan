@@ -40,7 +40,7 @@ public:
     }
     bool fits(const EyeDesign& eye) const override
     {
-        return play::fits(_described->fits, eye);
+        return play::fits(*_described, eye);
     }
     int closes() const override
     {

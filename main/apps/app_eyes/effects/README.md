@@ -96,6 +96,17 @@ The eye takes aim: its pattern draws together, slowly and without light. Then it
 - **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with two tracks
 - **Made by:** Yunho Ding, with Claude
 
+### `ring_wave`
+
+<img src="../../../../docs/images/ring_wave.gif" width="260" alt="Three tomoe on a thin ring: they draw together slowly around the pupil, then are driven outwards three times, each time less, and settle; the rim of the iris stands still">
+
+The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
+
+- **Which eyes:** all. Shapes move as the rings do.
+- **To have it:** name `RingWave` in the list of a pack, as below
+- **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
