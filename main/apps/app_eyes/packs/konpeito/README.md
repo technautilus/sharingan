@@ -27,14 +27,23 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_konpeito film build/out.r
 
 ## Measured on the watch
 
-**No.** Nobody has measured whether its pictures are ready in time, so the eye may stutter on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_konpeito`, says what to look at there:
+**Yes, and it is in time.** One run of the measuring firmware on a watch, on 2026-12-27, from commit a60a64b:
 
-- The tables of the picture take 6,488 bytes more of the fast memory than those of the watch as it comes, which has 19,875 bytes of it left.
-- At rest it fills 75,000 pixels with colour, 84 % more than a picture of the watch as it comes that is alike: the iris is larger.
-- Its lids dim 21,180 pixels in one picture, 115 % more than the heaviest measured picture, and its halo has 20 % more pixels.
+| | This pack | The watch as it comes |
+| --- | --- | --- |
+| Pictures late | none | none |
+| Pictures torn | none | none |
+| Least room before the refresh | 0.64 ms, in the negative; 0.92 ms in the glow and in the fight | 0.6 ms |
+| Fast memory left | 13,731 bytes, the largest piece 11,264 | 19,875 bytes, the largest piece 13,824 |
+| Tables outside the fast memory | none | none |
+
+At rest a picture takes 3.0 to 3.7 ms of work, against 2.4 to 2.9 ms in the watch as it comes. The cost sheet, `build/eyes_preview/eye_cost_pack_konpeito`, says why:
+
+- At rest it fills 75,000 pixels with colour, 84 % more than a picture of the watch as it comes that is alike: the iris is larger, and so are its tables.
+- Its lids dim 21,180 pixels in one picture, 115 % more than the heaviest measured picture of the watch as it comes, and its halo has 20 % more pixels.
 - It draws 8 outlines, against 30: the pattern itself is light.
 
-[Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+[Measured, or not](../README.md#measured-or-not) says what such a run is, and what it is not.
 
 ## Made by
 

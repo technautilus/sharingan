@@ -4,11 +4,11 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
-| [`uchiha`](uchiha/README.md) | **The watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes |
-| [`originals`](originals/README.md) | The four eyes that were designed for this app, between the lids of the series. | 4 | No |
-| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | No |
-| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | No |
-| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | No |
+| [`uchiha`](uchiha/README.md) | **The watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
+| [`originals`](originals/README.md) | The four eyes that were designed for this app, between the lids of the series. | 4 | Yes, in time |
+| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | Yes, in time |
+| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | Yes, in time |
+| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | Yes: a few pictures are late when it glows |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
@@ -90,11 +90,13 @@ Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYE
 The test cannot say whether the pictures of a pack are ready in time. A picture has 16.8 ms, and the heaviest one of the watch as it comes is ready 0.6 ms before that. A larger iris, more outlines or more light can be too much, and then the eye stutters.
 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
-- Only a watch can say for certain: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late and what the line of the fast memory says.
+- Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late and what the line of the fast memory says.
 
 The measuring firmware was written for the watch as it comes: its scenes of the power ask two eyes of the series by name. A pack that does not have them plays those scenes with its first eye, and the log still calls it by the name of the other. Where a scene asks for an effect that this eye cannot show, the eye shows one that it picks itself.
 
-The README of a pack says which of the two it has: **measured**, with the result, or **not measured**, with what its cost sheet tells.
+The README of a pack says which of the two it has: **measured**, with the result, the day and the commit, or **not measured**, with what its cost sheet tells.
+
+Measured means one run of the measuring firmware on one watch. It lets the eyes rest and turn, presses the keys through all of them, and plays each power and a fight, with the two eyes named above or with the first eye of the pack. For each scene it counts the pictures that were late or torn, and says how long the heaviest one took. **Least room** is what was left between the end of such a picture and its refresh. Another run throws other dice, and its times differ by a few tenths of a millisecond: so a pack with half a millisecond of room is in time, and has nothing to give away.
 
 ## In a pull request
 

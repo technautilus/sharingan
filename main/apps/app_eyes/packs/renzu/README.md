@@ -27,14 +27,22 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_renzu film build/out.rgb 
 
 ## Measured on the watch
 
-**No.** Nobody has measured whether its pictures are ready in time, so the eye may stutter on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_renzu`, says what to look at there:
+**Yes, and it is not in time.** One run of the measuring firmware on a watch, on 2026-12-27, from commit a60a64b:
 
-- It is the heaviest of the packs, and the one that is most likely to be late.
-- The tables of the picture take 9,600 bytes more of the fast memory than those of the watch as it comes, which has 19,875 bytes of it left.
-- It fills 119,796 pixels with colour in one picture, 32 % more than the heaviest measured picture, and lights 106,068 of them, 18 % more.
+| | This pack | The watch as it comes |
+| --- | --- | --- |
+| Pictures late | 5, each by one refresh, in 3 of 8 scenes: in the glow and in the fight | none |
+| Pictures torn | none | none |
+| Least room before the refresh | none, in the glow and in the fight | 0.6 ms |
+| Fast memory left | 9,635 bytes, the largest piece 5,120 | 19,875 bytes, the largest piece 13,824 |
+| Tables outside the fast memory | none | none |
+
+So on a watch this eye stutters now and then when it glows. That is known, and the pack is kept as it is: it shows what the engine cannot yet do in time, and it is the test for the room that the engine is to gain. If you want to build on a pack that runs smoothly, take another one. The cost sheet, `build/eyes_preview/eye_cost_pack_renzu`, says where the time goes:
+
+- It fills 119,796 pixels with colour in one picture, 32 % more than the heaviest measured picture of the watch as it comes, and lights 106,068 of them, 18 % more.
 - It draws 36 outlines, 20 % more than the heaviest measured picture, and its halo has 44 % more pixels.
 
-[Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+[Measured, or not](../README.md#measured-or-not) says what such a run is, and what it is not.
 
 ## Made by
 
