@@ -100,7 +100,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Twenty of the 27 are written. Shin, Naka, Rai, Baru, Nanashi, the golden eye of Momoshiki and the blue one of Urashiki follow.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
@@ -128,6 +128,13 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | One tomoe (Sasuke as a boy) | Never long, frightened | Fast, sometimes two in a row | Quickly, to all sides and up | Startles, then the tomoe turns and stops on the way | Gets dizzy |
 | Two tomoe (Sasuke in his team) | Closely, alert | Quick, none while he watches | To both sides, always back | Looks at the place, and copies you | One jump for each blow, and better each time |
 | Three tomoe (Sasuke when he leaves) | Hard and straight | Quick and whole | Seldom, fast and exactly | No surprise, the turn begins at once | Strikes back ahead of the blow, a short glare |
+| Shin | Stares, in short stops | Quick, seldom | To his marks | Marks the place, then the pattern jerks | Hard, short jerks, then a glare |
+| Naka | Quietly | Ordinary | Hardly | A turn that is undone behind a blink, twice | Waits until it is over |
+| Rai | Quietly | Ordinary | Hardly | Comes nearer, and everything is as before | Few, heavy jumps |
+| Baru | Quietly | Ordinary | Hardly | A long pause, then it did not happen | Waits until it is over |
+| Nanashi | Guarded | Ordinary | When you have looked for long | A distrustful look, one slow turn | Fights, then shuts her eyes for a moment |
+| Momoshiki (gold) | Longer, from above | Hardly ever | Hardly ever | The rings are pushed out at once | Gives each blow back |
+| Urashiki (blue) | Waits | Uneven, some only half | Less than the red one | Lets it happen, and undoes it | Fights, and the last jump runs back |
 
 ### Itachi, `itachi`
 
@@ -496,6 +503,136 @@ Many Uchiha have the eyes with one, two and three tomoe. Here they are one perso
 | Not possible yet | A look that is there before the blow: the watch knows a blow only when it comes. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 146, 147 and 229 to 233. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
+
+### Shin, `shin`
+
+| | |
+| --- | --- |
+| Who | An experiment of Orochimaru who named himself Uchiha. He is obsessed with the name, above all with Itachi, and wants to bring back the Akatsuki. [1] He finds Sasuke not worthy of the name. [1] |
+| Signature | He moves from afar what he has marked. [1] [2] The look stays on you, and beside it the pattern makes a hard jerk to one side and back, as if somebody else had pulled at it. |
+| Turning | By itself: no. With its power: a jerk, no whole turn. At a key: yes. |
+| Habits | Stares, and looks to several places one after the other, always in short stops, as if he checked his marks. Quick blinks, seldom. A conclusion from [1]. |
+| A tap | He marks the place: a short look there, back to you, and then the jerk. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly: the look goes to his marks. Hard: he fights with hard, short jerks, and glares after it. |
+| Effects | The jerk: most of the time. `Glow`: seldom. |
+| Never | Calm like that of Itachi, whom he only wants to be. No `Negative`, no `Blood`: he has neither of the two powers. |
+| Not known | How he blinks. |
+| Not possible yet | A jerk of the pattern: `Turn` always goes once around. A look to the place of a tap. |
+
+**Sources.** [1] Boruto, episodes 21 and 22, as told in the [list of episodes 1 to 52](https://en.wikipedia.org/wiki/Boruto:_Naruto_Next_Generations_episodes_1%E2%80%9352): "obsessed with the Uchiha name, in particular with Sasuke's brother, Itachi". [2] [7 Strongest Mangekyou Sharingan Users (& 7 Weakest)](https://www.cbr.com/naruto-strongest-weakest-mangekyo-sharingan-users/), CBR.
+
+### Naka, Rai and Baru
+
+Three Uchiha from the story that Itachi tells of Izanagi. One source could be opened that says anything about them [1], and it says little. So their habits have the [quiet values](../../characters/README.md#quiet-values), except for the glow of this pack, and nothing is made up beyond that. All three used Izanagi, which turns an illusion into what is real, and undoes what has happened; the eye that casts it is lost. [2] What differs is how each of them used it.
+
+### Naka, `naka`
+
+| | |
+| --- | --- |
+| Who | A close comrade of Naori who became obsessed with Izanagi and killed people of his own clan with it, until Naori caught him in Izanami. [1] |
+| Signature | It did not happen. The pattern begins to turn, the lids shut once, and when they open the pattern stands as if nothing had been. He does it twice in a row: he cannot leave it alone. |
+| Turning | By itself: no. With its power: begins, and is undone. At a key: yes. |
+| Habits | Few, with the quiet values. |
+| A tap | The power, without a stare before it. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly and hard: waits until it is over. The quiet value, because nothing is known. |
+| Effects | Izanagi: most of the time. `Turn`, seldom. |
+| Never | Patience: that is Naori's. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What his Mangekyo can do, how he blinks, and nearly everything else. |
+| Not possible yet | A turn that is undone behind a blink. |
+
+**Sources.** [1] [10 Weakest Uchiha in Naruto, Ranked](https://www.cbr.com/naruto-weakest-uchiha-clan-members-ranked-list/), CBR. [2] [The Uchiha Forbidden Jutsu Of Izanami and Izanagi, Explained](https://gamerant.com/naruto-uchiha-forbidden-jutsu-izanami-izanagi/), Game Rant.
+
+### Rai, `rai`
+
+| | |
+| --- | --- |
+| Who | He awakened his Mangekyo young, and his sword breaks the ground with one stroke. He became obsessed with power, and Baru killed him. [1] |
+| Signature | It did not happen, for anybody. He could spread Izanagi over a whole battlefield. [1] The whole eye moves towards you, the lids shut once, and everything is as it was before: the look, the lids, the pattern. |
+| Turning | By itself: no. With its power: no. At a key: yes. |
+| Habits | Few, with the quiet values. |
+| A tap | A short stare, then the power. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly: waits. Hard: fights with few, heavy jumps. A conclusion from the stroke of his sword. |
+| Effects | Izanagi: most of the time. `Glow`, seldom: his obsession with power. |
+| Never | Haste. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What his Mangekyo can do, how he blinks, and nearly everything else. |
+| Not possible yet | A whole picture that goes back to what it was behind a blink. |
+
+**Sources.** [1] [10 Weakest Uchiha in Naruto, Ranked](https://www.cbr.com/naruto-weakest-uchiha-clan-members-ranked-list/), CBR. [2] [The Uchiha Forbidden Jutsu Of Izanami and Izanagi, Explained](https://gamerant.com/naruto-uchiha-forbidden-jutsu-izanami-izanagi/), Game Rant.
+
+### Baru, `baru`
+
+| | |
+| --- | --- |
+| Who | He awakened his Mangekyo young, challenged Rai for the lead of the clan, and killed him with the help of Izanagi. His own people killed him soon after that. [1] |
+| Signature | He uses it once, at the right moment. For a long time nothing happens after the tap; then the lids shut once, and the eye stands where it was before you touched it. |
+| Turning | By itself: no. With its power: no. At a key: yes. |
+| Habits | Few, with the quiet values. |
+| A tap | A long pause, then the power. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly and hard: waits until it is over. The quiet value, because nothing is known. |
+| Effects | Izanagi: most of the time. `Afterimage`, seldom: a choice. |
+| Never | The same power twice in a row. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What his Mangekyo can do, how he blinks, and nearly everything else. |
+| Not possible yet | An eye that goes back to what it was before a tap. |
+
+**Sources.** [1] [10 Weakest Uchiha in Naruto, Ranked](https://www.cbr.com/naruto-weakest-uchiha-clan-members-ranked-list/), CBR. [2] [The Uchiha Forbidden Jutsu Of Izanami and Izanagi, Explained](https://gamerant.com/naruto-uchiha-forbidden-jutsu-izanami-izanagi/), Game Rant.
+
+### Nanashi, `nanashi`
+
+| | |
+| --- | --- |
+| Who | A girl of the Era of Warring States, also called Hikari Uchiha. She is only in a game. [1] [2] Others used her as a weapon, she was sealed away for a hundred years, and woke with hatred of the shinobi, but was never truly evil: Boruto wins her over. [1] |
+| Signature | Yachihoko: she takes a memory from you and puts an order in its place. [1] The look holds you, the pattern turns slowly once, and when it is done the eye looks at you as if for the first time. |
+| Turning | By itself: no. With its power: once around, slowly. At a key: yes. |
+| Habits | Guarded. Rests on you from under lids that are a little lowered, and looks away when you have looked for long. Ordinary blinks. With time the lids rise. A conclusion from [1]. |
+| A tap | A short, distrustful look, then the power. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly: the lids narrow. Hard: she fights, and closes her eyes for a moment after it: her power strains them. [1] |
+| Effects | `Turn`, slowly: most of the time. `Negative`: her Tsukuyomi [1], seldom. `Glow`: seldom. |
+| Never | Pleasure in a fight, contempt. No `Heartbeat`. No `Blood`, though she has Amaterasu [1]: no source says that she bleeds. |
+| Not known | How she blinks. |
+| Not possible yet | Lids that rise as the watch is worn. |
+
+**Sources.** [1] [Naruto Officially Unveils New Member Of The Uchiha Clan](https://gamerant.com/naruto-new-member-uchiha-clan/), Game Rant, which calls her "non-canon". [2] [Naruto Introduces Another Uchiha Powerhouse, Hikari](https://comicbook.com/anime/news/naruto-boruto-who-is-nanashi-hikari-uchiha-powers-explained/), ComicBook.com.
+
+### Momoshiki (gold), `momoshiki_gold`
+
+| | |
+| --- | --- |
+| Who | Momoshiki after he has swallowed Kinshiki. He is stronger, one more Rinnegan stands on his forehead [1], and he fights Naruto and Sasuke at the same time. [2] |
+| Signature | He gives back. What the red eye has taken comes out again, many times stronger. [3] The rings are pushed out in one stroke, and the light of the whole eye goes out with them. Nothing is drawn in before it. |
+| Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
+| Habits | As those of the red eye, but he looks down on you now: the lids are a little lower, and the look rests longer. A conclusion from [2]. |
+| A tap | The answer comes at once and is greater than the tap. |
+| A finger | Nothing to be seen: the rings are the same all around. |
+| Shaking | Weakly: takes no notice. Hard: gives each blow back, with a push of the rings for each. |
+| Effects | `RingPush`: most of the time. `Glow`: seldom, and stronger than that of the red eye. |
+| Never | Fright, tiredness, a look that searches. No `Negative`, no `Blood`. |
+| Not known | How he blinks. Which of his eyes the drawing is, the one on the forehead or those in the palms: both are yellow. |
+| Not possible yet | A push of the rings without the drawing in before it. An answer to each blow. |
+
+**Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia. [2] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [3] [The Overpowered Blue Rinnegan, Explained](https://gamerant.com/naruto-overpowered-blue-rinnegan-explained/), Game Rant: the yellow Rinnegan "far surpassed even" the red one.
+
+### Urashiki (blue), `urashiki_blue`
+
+| | |
+| --- | --- |
+| Who | Urashiki when it becomes serious. He went back to the time in which Naruto was a boy, to take his power there. [1] He still plays, but he does not lose. |
+| Signature | Time runs back. With the blue eye he manipulates time, "and with it, the future itself". [2] The last movement of the eye plays backwards: the look goes the way back, the lids shut and open the other way round, the pattern turns back. Then the same moment comes once more, and this time it goes otherwise. |
+| Turning | By itself: no. With its power: no whole turn. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
+| Habits | As those of his red eye, but with fewer looks, and he waits: he already knows what you will do. [3] The lids are not bored any more. |
+| A tap | He lets it happen, and then he undoes it: the lids and the look go the way back. |
+| A finger | Nothing to be seen: the rings are the same all around. |
+| Shaking | Weakly: he waits. Hard: he fights, and afterwards the last jump runs back once. |
+| Effects | The way back: most of the time. `RingPush`: seldom. `Glow`: seldom. |
+| Never | Fright, weariness. No `Negative`, no `Blood`. |
+| Not known | How he blinks. |
+| Not possible yet | The way back: the life does not remember its last movement. |
+
+**Sources.** [1] [Boruto Made Naruto's Ultimate Villains Much Stronger With One Broken Power](https://screenrant.com/boruto-made-otsutsuki-stronger-karasuki-time-travel-broken-power/), Screen Rant: for the journey he used a tool, the Karasuki. [2] [The Overpowered Blue Rinnegan, Explained](https://gamerant.com/naruto-overpowered-blue-rinnegan-explained/), Game Rant. [3] Boruto, episode 135, as told in the [list of episodes 105 to 156](https://en.wikipedia.org/wiki/Boruto:_Naruto_Next_Generations_episodes_105%E2%80%93156): a "trick that enables him to see into the future".
 
 ## Made by
 
