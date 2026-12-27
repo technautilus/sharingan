@@ -11,7 +11,7 @@ Each effect is one file in this folder. [The guide of the app](../README.md#effe
 | `turn` | The pattern turns once around by itself, fast at first and then slower and slower. | All with shapes. In the Rinnegan it comes only together with `ring_push`. |
 | `afterimage` | The pattern is seen twice for a moment, and the two flow together again. | All with shapes, but not the Rinnegan |
 | `ring_push` | The rings draw together slowly, and are pushed out at once. | The Rinnegan |
-| `glow` | The iris shines, and a halo of light lies around the lids. | All |
+| `glow` | The iris shines, and a halo of light lies around it. | All |
 | `negative` | The whole picture becomes its negative for a moment, from the pupil outward. Only at the end of another effect, one time in six. | All |
 | `blood` | Blood wells up at the lower lid and runs down in two streaks. Only at the end of another effect, one time in four. | Itachi's, and the two of Sasuke with Amaterasu |
 
@@ -30,7 +30,7 @@ The eye beats like a heart that you hear in the silence. The whole iris thumps t
 - **Which eyes:** all
 - **To have it:** add `Heartbeat` to the list, as below
 - **Its file:** [`heartbeat.h`](heartbeat.h), with all its numbers
-- **Made by:** Claude (Opus 5.6, Anthropic)
+- **Made by:** Yunho Ding, with Claude
 
 ### `clench`
 
@@ -41,7 +41,7 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Which eyes:** all but the Rinnegan, which have no white around their iris
 - **To have it:** add `Clench` to the list, as below
 - **Its file:** [`clench.h`](clench.h), with all its numbers
-- **Made by:** Claude (Opus 5.6, Anthropic)
+- **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects
 

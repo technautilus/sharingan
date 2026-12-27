@@ -26,7 +26,7 @@ The old pattern whirls into the pupil, as if the eye sucked it in, and a moment 
 
 - File: [`kamui.h`](kamui.h)
 - Select it: put `Kamui` before `Rings` in the list.
-- Made by Yunho Ding with Claude.
+- Made by Yunho Ding, with Claude.
 
 ### Snap
 
@@ -36,7 +36,7 @@ Each of the three blades of the old pattern folds over into a blade of the new o
 
 - File: [`snap.h`](snap.h)
 - Select it: put `Snap` before `Rings` in the list.
-- Made by Yunho Ding with Claude.
+- Made by Yunho Ding, with Claude.
 
 ### Dilate
 
@@ -46,7 +46,7 @@ The pupil opens as wide as in the dark, until only a thin ring of the iris is le
 
 - File: [`dilate.h`](dilate.h)
 - Select it: put `Dilate` before `Rings` in the list.
-- Made by Yunho Ding with Claude.
+- Made by Yunho Ding, with Claude.
 
 ## How to select a change
 

@@ -4,7 +4,7 @@ Each file in this folder is one eye: its black shapes, the colours of its iris, 
 
 ## Choosing the eyes of your watch
 
-The list in `order.py` decides. The default list holds the 31 eyes below that have a number. The three [eyes of other worlds](#eyes-of-other-worlds) are not in it.
+The list in `order.py` decides. The default list holds the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The four [new designs](#new-designs) and the three [eyes of other worlds](#eyes-of-other-worlds) are not in it.
 
 - **Which eye comes first:** put its line at the top. The watch shows that eye after it is switched on.
 - **Fewer eyes:** delete the lines of the others. The files can stay.
@@ -22,7 +22,7 @@ Keep a list of your own to yourself: it changes the watch for everybody if it go
 
 ## New designs
 
-These four belong to nobody in the series. They were designed and drawn for this app. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
+These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: you add them to its list. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
 
 ### Mikazuki, the crescent moons
 
@@ -30,9 +30,9 @@ These four belong to nobody in the series. They were designed and drawn for this
 
 Four crescent moons stand back to back around the pupil and hold a small red square between them. The horns all point the same way, so the eye seems to roll even when it rests. In a fast turn the moons run together into a whirl.
 
-- **File:** [`mikazuki.py`](mikazuki.py), number 28 on the watch.
-- **Select it:** it is on the watch. Press the right key once after Kaguya's eye. To see it first, move `"mikazuki"` to the top of `order.py`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **File:** [`mikazuki.py`](mikazuki.py).
+- **Select it:** put `"mikazuki",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Kakera, the splinters
 
@@ -40,9 +40,9 @@ Four crescent moons stand back to back around the pupil and hold a small red squ
 
 Five splinters of flint point outward from the pupil, with straight edges and hard corners and no curve anywhere. No splinter is even on both sides, so you can tell at rest which way round the eye is.
 
-- **File:** [`kakera.py`](kakera.py), number 29 on the watch.
-- **Select it:** it is on the watch. Press the right key twice after Kaguya's eye. To see it first, move `"kakera"` to the top of `order.py`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **File:** [`kakera.py`](kakera.py).
+- **Select it:** put `"kakera",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Juzu, the prayer beads
 
@@ -50,9 +50,9 @@ Five splinters of flint point outward from the pupil, with straight edges and ha
 
 Four large beads sit in the gaps of a wide black ring, each with a red gap around it. Four small ones sit on a thin ring closer to the pupil, between the large ones. In a fast turn the beads melt into their rings, and they come apart again as the eye slows down.
 
-- **File:** [`juzu.py`](juzu.py), number 30 on the watch.
-- **Select it:** it is on the watch. Press the right key three times after Kaguya's eye. To see it first, move `"juzu"` to the top of `order.py`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **File:** [`juzu.py`](juzu.py).
+- **Select it:** put `"juzu",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Shibori, the shutter
 
@@ -60,9 +60,9 @@ Four large beads sit in the gaps of a wide black ring, each with a red gap aroun
 
 Six bowed blades stand open like the shutter of a camera, and leave a red hexagon in the middle with the pupil free in it. Between the blades run red slits, as thin as a hair at the hexagon and wide at the rim. It is the darkest of the four, with the calmest middle.
 
-- **File:** [`shibori.py`](shibori.py), number 31 on the watch, the last.
-- **Select it:** it is on the watch. Press the left key once at the eye with one tomoe. To see it first, move `"shibori"` to the top of `order.py`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **File:** [`shibori.py`](shibori.py).
+- **Select it:** put `"shibori",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## Eyes of other worlds
 
@@ -80,7 +80,7 @@ A large, soft eye in the manner of a romantic comedy. The iris goes from violet 
 - **The style:** large and round, all iris. The iris takes 56 % of the screen, against 42 % in the style of the watch, and the white is a little rosy.
 - **The character:** trusting and lively. It looks at you a lot, blinks often and softly, and opens its lids wide when something surprises it.
 - **Select it:** put `"konpeito",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE konpeito` and `#define EYES_CHARACTER konpeito`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Tokage, the lizard
 
@@ -92,7 +92,7 @@ The eye of a reptile, in the manner of dark fantasy. An upright slit runs from r
 - **The style:** a long slanted almond with sharp corners. The upper and the lower lid are the same shape, turned upside down.
 - **The character:** cold-blooded. It lies in wait, holds you for a long time without a tremble, and then its look is somewhere else at once. It blinks seldom and slowly.
 - **Select it:** put `"tokage",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE tokage` and `#define EYES_CHARACTER tokage`. To leave out the powers that would spin the slit, write `#define EYES_EFFECTS Afterimage, Glow` in [`effects.h`](../../../main/apps/app_eyes/effects/effects.h).
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Renzu, the lens
 
@@ -104,13 +104,13 @@ The lens of a machine. A white core shines in the middle, with rings of cyan and
 - **The style:** a lens that hangs in the dark. It has no white and no corners, and two shutters close it from above and below.
 - **The character:** exact. Every blink is like the last one, it never trembles, and its look goes to a point in one straight move and holds it.
 - **Select it:** put `"renzu",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE renzu` and `#define EYES_CHARACTER renzu`.
-- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series
 
 ![The 27 eyes of the series with their names](../../../docs/images/eyes.png)
 
-They came with the app. For those with a star the shapes, or the tomoe, come from drawings on Wikimedia Commons under CC BY-SA 3.0: [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) names the drawings and their authors.
+They came with the app, and were made by Yunho Ding. For those with a star the shapes, or the tomoe, come from drawings on Wikimedia Commons under CC BY-SA 3.0: [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) names the drawings and their authors.
 
 | Number | File | What it is |
 | --- | --- | --- |

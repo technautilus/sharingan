@@ -67,7 +67,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
-| An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects are built, and the eye picks among them. |
+| An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects of the list `EYES_EFFECTS` are built, and the eye picks among them. |
 | A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes of the list `EYES_CHANGES` are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
