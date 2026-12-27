@@ -359,6 +359,36 @@ FAULTS.update({
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
     "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
 })
+# The tall iris: eye_tall_test looks for these in the pack of the tests whose eyes have three heights, as in
+# tools/eyes_preview/CMakeLists.txt. The first ones are for the pair that the pose of a ball holds in such a build
+# (engine/view/eyeball.h): who reads or writes its press must see the number that it was. One is a fault of a style:
+# the test of a style finds a tall iris that leaves the round screen, in the watch whose one style is tall.
+TALL = ("EYES_PACK=../../../../tests/packs/tall", ["eye_tall_test"])
+SKINNED_TALL = ("EYES_STYLE=../../../../tests/eye_skinned_tall", ["eye_style_test"])
+HEIGHTENS = "if (whole) heighten(look, styles::taller(lids.style()) * pose.white);"
+FAULTS.update({
+    "who reads the press of a tall ball reads its height with it": (BALL, "        return press;\n    }\n    // Who writes how far", "        return press + taller;\n    }\n    // Who writes how far", TALL),
+    "a ball that is given its press is as much taller": (BALL, "constexpr PressedAndTall(float pressed) : press(pressed) {}", "constexpr PressedAndTall(float pressed) : press(pressed), taller(pressed) {}", TALL),
+    "who writes the press of a tall ball takes its height away": (BALL, "        press = pressed;\n        return *this;", "        press = pressed, taller = 0.0f;\n        return *this;", TALL),
+    "who writes the press of a tall ball writes its height": (BALL, "        press = pressed;\n        return *this;", "        taller = pressed;\n        return *this;", TALL),
+    "two balls that differ in their height alone are one pose": (BALL, "bool operator==(const PressedAndTall&) const = default;", "constexpr bool operator==(const PressedAndTall& other) const { return press == other.press; }", TALL),
+    "the height of a ball is read from its press": (BALL, "        return pose.press.taller;", "        return pose.press.press;", TALL),
+    "the height of a ball is written into its press": (BALL, "if constexpr (styles::Tall) pose.press.taller = by;", "if constexpr (styles::Tall) pose.press.press = by;", TALL),
+    "a build with a tall iris is taken for one without": (SIZED, "return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;", "return false && style.whole_eye && style.iris_tall != 1.0f;", TALL),
+    "the pattern of a style without a whole eye is tall": (SIZED, "return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;", "return feel::Alive && style.iris_tall != 1.0f;", TALL),
+    "every eye of a build with a tall iris is as tall": (SIZED, "return has_tall(style) ? style.iris_tall - 1.0f : 0.0f;", "return All[1].iris_tall - 1.0f;", TALL),
+    "an iris is as much flatter as its style makes it taller": (SIZED, "return has_tall(style) ? style.iris_tall - 1.0f : 0.0f;", "return has_tall(style) ? 1.0f - style.iris_tall : 0.0f;", TALL),
+    "the table of fields allows an iris twice as high as wide": (STYLE_KIND, "EYES_AS_WRITTEN, Times, 1.0f, 1.4f,", "EYES_AS_WRITTEN, Times, 1.0f, 2.0f,", TALL),
+    "the screen does not tell the ball the height of its iris": (SCREEN, HEIGHTENS, ";", TALL),
+    "the pattern alone is tall": (SCREEN, HEIGHTENS, "heighten(look, styles::taller(lids.style()));", TALL),
+    "an eye without lids is tall": (SCREEN, "if (whole) heighten(look,", "heighten(look,", TALL),
+    "a tall iris has all of its height with the first bit of its white": (SCREEN, "styles::taller(lids.style()) * pose.white);", "styles::taller(lids.style()) * (pose.white > 0.0f ? 1.0f : 0.0f));", TALL),
+    "a ball takes no height": (BALL, "        if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose);\n", "", TALL),
+    "a tall ball is as much wider": (BALL, "if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose);", "if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose), _size *= 1.0f + taller_of(pose);", TALL),
+    "a tall ball is pushed down by its height": (BALL, "_drop   = pose.press * _style->press_drop;", "_drop   = (pose.press + taller_of(pose)) * _style->press_drop;", TALL),
+    "an eye with a tall iris looks further down than the round screen goes": (STYLE_KIND, "fight_down, FightDown, 0.48f,", "fight_down, FightDown, 1.20f,", SKINNED_TALL),
+    "a tall ball is taken for the flat round pattern": (BALL, "            return *this == Pose{};\n", "            return x == 0.0f && y == 0.0f && near == 0.0f && tight == 0.0f && float(press) == 0.0f;\n", TALL),
+})
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
 CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
