@@ -44,7 +44,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
     <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="The eyes of the pack uchiha"></td>
-    <td>One tomoe, Two tomoe, Three tomoe, Itachi, Sasuke, Sasuke (Eternal), Sarada, Fugaku, Shisui, Obito and Kakashi, Shin, Naori, Naka, Rai, Baru, Nanashi, Indra, Izuna, Madara, Madara (Eternal), Nagato and Madara, Sasuke (Rinnegan), Momoshiki, Momoshiki (gold), Urashiki, Urashiki (blue), Kaguya</td>
+    <td>One tomoe (Sasuke), Two tomoe (Sasuke), Three tomoe (Sasuke), Itachi, Sasuke, Sasuke (Eternal), Sarada, Fugaku, Shisui, Obito and Kakashi, Shin, Naori, Naka, Rai, Baru, Nanashi, Indra, Izuna, Madara, Madara (Eternal), Nagato and Madara, Sasuke (Rinnegan), Momoshiki, Momoshiki (gold), Urashiki, Urashiki (blue), Kaguya</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>

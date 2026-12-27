@@ -140,6 +140,18 @@ The rings of the iris draw together slowly around the pupil, like a breath that 
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+## Whose effect
+
+An effect stands for something in a story. Name one in a pack if it means something for its eyes, and not because another pack has it. The profile of an eye says for each effect [what it stands for](../packs/README.md#the-profile-of-an-eye).
+
+- `turn` belongs to the Sharingan. The Byakugan does not turn, and neither does a slit.
+- `ring_push` belongs to the Rinnegan, `blood` to Amaterasu, and `negative` to Tsukuyomi.
+- `glow` is for a power that is seen as light in the story.
+
+[Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.
+
+`EYES_EFFECTS` says what a pack builds, for all its eyes. An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag. Which of them an eye has is on [the list of its character](../README.md#the-effects-of-a-character).
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):

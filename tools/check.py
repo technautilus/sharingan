@@ -109,10 +109,15 @@ def readme():
         sys.exit("The commands of docs/PREVIEW.md draw no eye.")
 
 
+# The packs that have a profile of every eye: a new eye of theirs needs one too. The others get theirs one by one.
+PROFILED = ("byakugan", "uchiha")
+
+
 def folders():
     """The engine of the eye knows nothing of its content, every link of the pages leads somewhere, and the tool that
-    compares two builds finds the objects that belong together."""
+    compares two builds finds the objects that belong together. The packs of PROFILED say who each of their eyes is."""
     run(sys.executable, "tests/folders_test.py")
+    run(sys.executable, "tests/profiles_test.py", *PROFILED)
     run(sys.executable, "tests/links_test.py")
     run(sys.executable, "tools/compare_objects_test.py")
 

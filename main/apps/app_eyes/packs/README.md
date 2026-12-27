@@ -55,10 +55,60 @@ The three options of the watch work here too. With one of them the whole build i
 cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sleepy
 ```
 
+## The profile of an eye
+
+An eye is a character. Before a pack gets its numbers, its page says for each eye who that is. [Understand the character first](../../../../AGENTS.md#understand-the-character-first) has the rule and the questions, and [CONTRIBUTING.md](../../../../CONTRIBUTING.md#what-an-eye-is-reviewed-by) says how it is reviewed. The form, to copy into the page of the pack under a heading *Profiles*:
+
+```markdown
+### Name, `eye`
+
+| | |
+| --- | --- |
+| Who | One sentence: the form or season, and what kind of person. [1] |
+| Signature | What this eye does and no other does, and what it stands for. [2] |
+| Turning | By itself: . With its power: . At a key: . |
+| Habits | How it blinks, where it looks, how long it holds a look. |
+| A tap | What is seen, and in which mood. |
+| A finger | Whether it lets itself be turned, and what it does if not. |
+| Shaking | Weakly: . Hard: . |
+| Effects | `Effect`: what it stands for. One after the other. |
+| Never | What would be wrong for this character. |
+| Not known | What no source says. "Nothing" if nothing is open. |
+| Not possible yet | What the engine cannot do. |
+
+**Sources.** [1] series, chapter or episode, or a link. [2] ...
+```
+
+- The heading has the name of the file of the eye in backquotes.
+- A number in brackets behind an answer names its source. A conclusion of your own says so.
+- An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
+- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` is there.
+
+An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
+
+| | |
+| --- | --- |
+| Who | A gentle superior who wants to control the world: "a Machiavellian manipulator" behind a gentle façade. [1] |
+| Signature | The grip: the rings draw in around the pupil in three steps, are held, and let go slowly. It stands for the scene in which she makes signs with her hands and her enemies are crushed far away. [2] |
+| Turning | By itself: no. With its power: no. At a key: no. Her pattern is rings, so a turn could not be seen in it. |
+| Habits | Rests on you for a long time and hardly looks aside. Few, slow, whole blinks: a conclusion from "usually quiet and stoic". [2] |
+| A tap | Does not startle her. The lids stay, and after half a second the grip comes. |
+| A finger | The rings draw in a little for as long as it stays. A choice of the maker, without a source. |
+| Shaking | Weakly and hard: unmoved. She "denies getting shot at all". [2] |
+| Effects | One of her own, for the grip. |
+| Never | Surprise, wide lids, fast blinks, a glare. No glow, heartbeat, negative or afterimage: no source shows her eyes shining, and a heartbeat shows a feeling. |
+| Not known | How she blinks. A scene in which she is surprised. |
+| Not possible yet | Rings that close one after the other, an answer of her own to a finger. The test asks for two effects, and she has one. |
+
+**Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
+
+[From a source to a number](../../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes on from here to the file of her character.
+
 ## Make a pack
 
-1. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
-2. In `pack.h`, keep the lines that say something about your eyes, and delete the others. What a line would have said is then nobody's: nothing is taken from another pack, so say at least the style and the character. A build of a pack without one of the two says so:
+1. Write [the profile](#the-profile-of-an-eye) of each eye first. The lines of the pack, and the character of each eye, follow from it.
+2. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
+3. In `pack.h`, keep the lines that say something about your eyes, and delete the others. What a line would have said is then nobody's: nothing is taken from another pack, so say at least the style and the character. A build of a pack without one of the two says so:
 
    | Line | What it names | Without the line |
    | --- | --- | --- |
@@ -74,16 +124,16 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
-3. In `README.md` beside it, write the first line, `# <name>: ` and the title of your pack, and the part "Made by": who made it, and its licence. Then write the file of the pack, and commit it with the others:
+4. In `README.md` beside it, write the first line, `# <name>: ` and the title of your pack, and the part "Made by": who made it, and its licence. Then write the file of the pack, and commit it with the others:
 
    ```bash
    python3 tools/eyes/write_packs.py <name>
    ```
 
    That is `pack.bin`: the eyes of the pack as bytes, with the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h` or these lines change: a test says when it is out of date.
-4. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
-5. Look at it: film every eye of it, and read its cost sheet.
-6. Write the rest of `README.md`: what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
+5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
+6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
+7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
 
 Every eye that is drawn is in the table of the eyes already, and `pack.bin` has those that the pack names: the others take no room in a watch. So a pack of eyes that exist needs no drawing tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 
