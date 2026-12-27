@@ -233,8 +233,8 @@ It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *F
 
 Most **effects** are values that rise and return. So an effect is a **description** and not code: a constant that the player (`engine/play/played.h`) carries out. `effects/glow.h` is an example:
 
-- An effect has one or two **tracks**. A track is one value that rests at 0 and moves through up to 8 **keys**: *from this moment on, go to this target, at this pace*.
-- A track goes to up to 4 **outs**. An out names a **channel**, one of the numbers of the pose that an effect may move, and how it is mixed in: added, the larger of the two, or by steps.
+- An effect has one to four **tracks**. A track is one value that rests at 0 and moves through up to 8 **keys**: *from this moment on, go to this target, at this pace*.
+- A track goes to up to 4 **outs**. An out names a **channel**, one of the numbers that an effect may move: of the pose, or how far it takes the lids and the look from where they are, and how it is mixed in: added, the larger of the two, or by steps.
 - Two effects are of another kind: the negative and the blood are a **motion** of the engine with its numbers (`engine/play/moved.h`).
 
 | Channel | An effect may take it to | What happens |

@@ -356,6 +356,8 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+# Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
+LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
@@ -399,6 +401,11 @@ ELSEWHERE = {
     "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
     "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
     "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
+    "a blink comes on top of a lid that an effect lowers": ((POSE, "leans > blink ? leans : blink", "leans > 0.0f ? leans + blink : blink"), "eye_leaning_test", LEANING),
+    "an effect opens a lid wider than this eye can": ((POSE, "(stands - wide) * leans", "stands * leans"), "eye_leaning_test", LEANING),
+    "the lids stay where they are when an effect moves the look": ((LIFE, "_follow.go(look().y", "_follow.go(_look.y + _tiny.y"), "eye_leaning_test", LEANING),
+    "an effect takes the look further than this eye looks": ((LIFE, "return std::clamp(to, std::min(from, -before), std::max(from, after));", "return to;"), "eye_leaning_test", LEANING),
+    "nobody asks the effects for the lids": ((LIFE, "if constexpr (Effects::Leans) _lean = _effects.lean();", ""), "eye_leaning_test", LEANING),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
     "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
