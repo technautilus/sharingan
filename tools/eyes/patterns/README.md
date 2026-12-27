@@ -53,7 +53,7 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 ### Bleach
 
-![Ulquiorra and Grimmjow, at rest, half covered, turned by a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+![Ulquiorra and Grimmjow, at rest, half covered, looking at a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
 
 ![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
@@ -66,7 +66,7 @@ The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/R
 
 ### One Piece
 
-![The hawk eye of Mihawk four times: at rest, half covered by the lid, under a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
+![The hawk eye of Mihawk four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
 **[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
 
@@ -84,7 +84,7 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ## The eyes of Naruto Uzumaki
 
-![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, turning, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
+![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, looking at a finger, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
 `naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
 
@@ -92,16 +92,25 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 - **Select it:** build with the pack [`naruto`](../../../main/apps/app_eyes/packs/naruto/README.md): `idf.py -B build/naruto -DIDF_TARGET=esp32s3 -DEYES_PACK=naruto build`.
 - **Made by:** Yunho Ding, with Claude. Own drawings after the look of the anime. MIT licence.
 
-## Orochimaru, the snake
+## Orochimaru and Sakura
 
-![A slanted eye with a brown and gold iris and an upright slit: it draws back, strikes at you, and sinks back slowly](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
+![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides, opens wide, looks aside once more and back; its lids narrow, its pupil draws together, and the iris thumps once](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
 
-Orochimaru is of the series too, and has no power of the eye. A narrow slit stands upright in brown, with a band of gold around it, a ragged fringe of level dark strokes on both sides, and a heavy black rim.
+These two are of the series too, and have no power of the eye. The pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md) has both, each with lids, a skin and habits of its own.
 
-- **Files:** the pattern [`orochimaru.py`](orochimaru.py), the style [`styles/orochimaru.h`](../../../main/apps/app_eyes/styles/orochimaru.h) and the character [`characters/orochimaru.h`](../../../main/apps/app_eyes/characters/orochimaru.h).
-- **The style:** a slanted almond with a low, pointed inner corner, and a grey white.
-- **The character:** a snake that waits. It hardly blinks, its look glides, and its lids sink with pleasure.
-- **Select it:** build with the pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md): `idf.py -B build/orochimaru -DIDF_TARGET=esp32s3 -DEYES_PACK=orochimaru build`.
+- **Orochimaru,** [`orochimaru.py`](orochimaru.py): a narrow slit stands upright in brown, with a band of gold around it, a ragged fringe of level dark strokes on both sides, and a heavy black rim. His style is [`styles/orochimaru.h`](../../../main/apps/app_eyes/styles/orochimaru.h), a slanted almond with a low, pointed inner corner. His character is [`characters/orochimaru.h`](../../../main/apps/app_eyes/characters/orochimaru.h), a snake that waits: it hardly blinks, and its look glides.
+- **Sakura Haruno,** [`sakura.py`](sakura.py): clear green, with a darker disc of the same green around a small pupil. Her style is [`styles/sakura.h`](../../../main/apps/app_eyes/styles/sakura.h), tall and round under one bold bow. Her character is [`characters/sakura.h`](../../../main/apps/app_eyes/characters/sakura.h): open, warm, and worried about others.
+- **Select it:** `idf.py -B build/orochimaru -DIDF_TARGET=esp32s3 -DEYES_PACK=orochimaru build`.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
+
+## Gaara of the sand
+
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once while both lids come in, and opens again slowly](../../../main/apps/app_eyes/packs/gaara/preview.gif)
+
+Gaara has no power of the eye either, and does not sleep. One flat, pale blue-green tone without a pupil, with a thin line around it: the smallest iris of them all, alone in a large white. What makes it his eye is the broad black ring around it, and that is in his style.
+
+- **Files:** the pattern [`gaara.py`](gaara.py), the style [`styles/gaara.h`](../../../main/apps/app_eyes/styles/gaara.h) and the character [`characters/gaara.h`](../../../main/apps/app_eyes/characters/gaara.h).
+- **Select it:** build with the pack [`gaara`](../../../main/apps/app_eyes/packs/gaara/README.md): `idf.py -B build/gaara -DIDF_TARGET=esp32s3 -DEYES_PACK=gaara build`.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series

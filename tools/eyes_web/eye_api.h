@@ -39,7 +39,8 @@ EYE_API int eye_formed();
 // The finger, in pixels of the screen and milliseconds: every time that it moves, and once for a picture in any case.
 EYE_API void eye_touch(int down, int x, int y, uint32_t now);
 // A hand shakes the watch to and fro with this force from now on, in g, and stops with 0. As on the watch, this does
-// nothing while the eye is in use: while a finger or a key turns it. eye_fights() says whether the eye has begun to fight.
+// nothing while the eye is in use: while a finger or a key turns it. eye_fights() says whether the eye has begun to
+// fight, or to do what its character does instead.
 EYE_API void eye_shake(float force);
 EYE_API int eye_fights();
 // Or a real sensor feels it, as that of a phone does: its force with the weight, in g, and how it turns, in degrees per
@@ -118,6 +119,8 @@ EYE_API const char* style_files();
 // and the change that takes every pair.
 EYE_API const char* pack_style();
 EYE_API const char* pack_character();
+// Whether that character lets a pattern turn.
+EYE_API int pack_turns();
 EYE_API const char* pack_effects(int eye);
 EYE_API const char* pack_change();
 }

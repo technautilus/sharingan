@@ -40,8 +40,8 @@ namespace {
 constexpr double Same = 1.01;
 // Another choice throws the dice in another order, and other things happen to meet in one picture: with other dice the
 // default itself goes up to 8 % beyond these numbers. So another choice is told what goes beyond them by more than
-// this. A default that has got one more eye or effect is another choice in this: the first eye opens out of the last
-// one, and the dice pick among more.
+// this. A default that has got one more eye, effect or character is another choice in this: the first eye opens out of
+// the last one, the dice pick among more, and an eye with a character of its own lives another life.
 constexpr double Told = 1.10;
 
 std::string with_commas(long long number)
@@ -72,10 +72,21 @@ std::string joined(const std::vector<std::string>& names, const char* between = 
     return text;
 }
 
+// The files of a line such as EYES_CHARACTERS, (a file, an eye, an eye), (a file, an eye): what stands behind each
+// bracket.
+std::vector<std::string> files_in(const std::string& list)
+{
+    std::vector<std::string> files;
+    for (std::size_t at = list.find('('); at != std::string::npos; at = list.find('(', at + 1))
+        files.push_back(list.substr(at + 1, list.find(',', at) - at - 1));
+    return files;
+}
+
 // What was chosen for this build. This is the one place that knows how a choice is made: whatever pack or name the
-// build was given, choice.h has made the five lists of it by now.
+// build was given, choice.h has made the lists of it by now.
 struct Choice {
     std::vector<std::string> style, character, effects, changes, eyes;
+    std::vector<std::string> own;  // The characters of single eyes.
 
     static Choice built()
     {
@@ -85,6 +96,9 @@ struct Choice {
                       names_in(COST_TEXT(EYES_CHANGES)),
                       {}};
         for (int i = 0; i < int(designs().size()); ++i) choice.eyes.push_back(design_file(i));
+#ifdef EYES_CHARACTERS
+        choice.own = files_in(COST_TEXT(EYES_CHARACTERS));
+#endif
         return choice;
     }
     // The watch as it comes: nothing was given to the compiler, and the pack uchiha names what the file was measured
@@ -105,6 +119,7 @@ struct Choice {
         };
         part("style", "styles", style, measured.style);
         part("character", "characters", character, measured.character);
+        part("character of a single eye", "characters of single eyes", own, measured.own);
         part("effect", "effects", effects, measured.effects);
         part("change", "changes", changes, measured.changes);
         part("eye", "eyes", eyes, measured.eyes);
@@ -199,6 +214,8 @@ struct Measured {
                 file.choice.style = names_in(rest);
             else if (kind == "character")
                 file.choice.character = names_in(rest);
+            else if (kind == "characters")
+                file.choice.own = names_in(rest);
             else if (kind == "effects")
                 file.choice.effects = names_in(rest);
             else if (kind == "changes")
@@ -294,12 +311,13 @@ public:
                 break;
             }
             case Scene::Kind::Fight:
+                // Or whatever its character does instead: who is not moved by the shaking is counted so.
                 run("", 1.5f);
-                _screen->shake(0.8f);
-                run("a fight", 4.0f);
-                must(_screen->life().fighting(), "it did not fight");
+                _screen->shake(Shaken);
+                run(fights() ? "a fight" : "shaken", 4.0f);
+                must(_screen->life().fighting() || !fights(), "it did not fight");
                 _screen->shake(0.0f);
-                run("a fight", 6.0f);
+                run(fights() ? "a fight" : "shaken", 6.0f);
                 break;
             case Scene::Kind::Change:
                 // From an eye at rest, and out of its life, with the lids still there.
@@ -318,6 +336,14 @@ private:
     uint32_t _now = 0;
     bool _used    = false;  // An effect of the power has been in a picture.
 
+    // Whether the eye fights when it is shaken so hard, for weak shaking and for hard.
+    static constexpr float Shaken = 0.8f;
+    bool fights() const
+    {
+        const Habits& habits = _screen->life().habits();
+        const bool hard      = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
+        return habits.on_shake == Shake::Fight && hard && habits.fight_from <= Shaken;
+    }
     // A scene in which nothing happens would be a cheap one.
     void must(bool happened, const char* what) const
     {
@@ -385,9 +411,9 @@ void write(const std::string& path, const Measured& old, const std::map<Like, La
     before.close();
     std::ofstream file(path);
     const Choice choice = Choice::built();
-    file << text << "\nstyle " << joined(choice.style) << "\ncharacter " << joined(choice.character) << "\neffects "
-         << joined(choice.effects) << "\nchanges " << joined(choice.changes) << "\neyes " << joined(choice.eyes)
-         << "\n\n";
+    file << text << "\nstyle " << joined(choice.style) << "\ncharacter " << joined(choice.character)
+         << (choice.own.empty() ? "" : "\ncharacters " + joined(choice.own)) << "\neffects " << joined(choice.effects)
+         << "\nchanges " << joined(choice.changes) << "\neyes " << joined(choice.eyes) << "\n\n";
     for (const char* const name : AskedNames) file << "count " << name << "\n";
     file << "\n# The largest of each count in pictures that are alike, in the order of the lines above, and what they "
             "are like.\n";
@@ -529,9 +555,12 @@ int main(int argc, char** argv)
     std::vector<Scene> plays;
     for (int eye = 0; eye < eyes; ++eye) {
         plays.push_back({Scene::Kind::Alive, eye, 0, {}, {}});
-        plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
+        // An eye without an effect that it can show has no power: a tap only makes it look, and it is alive for long
+        // enough to be seen. The list of a character that is made for one eye may have nothing that another can show.
+        const size_t before = plays.size();
         for (int effect = 0; effect < Effects::Count; ++effect)
             if (effects.shows(effect, designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
+        if (plays.size() > before) plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
         plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
         if (eyes > 1)
             plays.push_back({Scene::Kind::Change, eye, 1, {}, {}}),

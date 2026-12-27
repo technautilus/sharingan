@@ -402,12 +402,20 @@ constexpr Field field_of(const StyleField& one)
             .begins   = true,
             .within   = one.place == offsetof(Style, iris_size) ? &Sizes::iris : nullptr};
 }
+// Each kind of number by its name: so the compiler warns when the engine gets a new one.
+constexpr Type type_of(HabitField::Type type)
+{
+    switch (type) {
+        case HabitField::Type::Number: return Type::F32;
+        case HabitField::Type::Flag: return Type::U8;
+        case HabitField::Type::Count:
+        case HabitField::Type::Choice: return Type::U32;  // Of a name its number in engine/kinds/answers.h.
+    }
+    return Type::U32;
+}
 constexpr Field field_of(const HabitField& one)
 {
-    const Type type = one.type == HabitField::Type::Flag    ? Type::U8
-                      : one.type == HabitField::Type::Count ? Type::U32
-                                                            : Type::F32;
-    return {.number = one.number, .name = one.name, .type = type, .count = 1, .held = Held::Same, .unit = unit_of(one.unit),
+    return {.number = one.number, .name = one.name, .type = type_of(one.type), .count = 1, .held = Held::Same, .unit = unit_of(one.unit),
             .own = 0.0f, .least = one.least, .greatest = one.greatest, .place = one.place, .text = nullptr, .begins = true};
 }
 template <typename One, std::size_t count>
@@ -457,7 +465,7 @@ inline constexpr Values ALook = [] {
 
 /**
  * @brief A character as a file has it: its numbers, and the two lists that are beside them (engine/kinds/listed.h,
- * habits.h). An empty list of effects is every effect that the engine has.
+ * habits.h). An empty list of effects is no effect.
  */
 struct Character {
     Habits habits{};
@@ -495,7 +503,8 @@ inline constexpr Values AListed    = [] {
 }();
 inline constexpr Values ANever = values<Character::Word>("never", NeverFields);
 
-// Its numbers are those of the engine, and the lists come after them.
+// Its numbers are those of the engine, and the two lists are among them: a file has its fields in the order of their
+// numbers.
 inline constexpr auto CharacterFields = [] {
     constexpr auto numbers = fields_of(HabitFields);
     std::array<Field, numbers.size() + 2> all{};
@@ -511,7 +520,7 @@ inline constexpr auto CharacterFields = [] {
                                0.0f,
                                float(MostListed),
                                offsetof(Character, effects),
-                               "What its power shows, and how often each: none here is every effect",
+                               "What its power shows, and how often each: without one it shows nothing",
                                &AListed,
                                1,
                                &Sizes::listed};
@@ -529,6 +538,7 @@ inline constexpr auto CharacterFields = [] {
                                &ANever,
                                1,
                                &Sizes::never};
+    std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
     return all;
 }();
 inline constexpr Values ACharacter = values<Character>("character", CharacterFields);

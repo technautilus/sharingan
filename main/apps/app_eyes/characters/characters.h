@@ -44,8 +44,7 @@
 // What a list of effects must keep, wherever a character writes one.
 #define EYES_LISTED_WELL                                                                                               \
     static_assert(sound_list(Effects), "The list Effects of a character names an effect twice, or beside \"every\" or "   \
-                                       "\"none\", or has a share that is not 1 to 100");                                 \
-    static_assert(names_in(EYES_TEXT(EYES_EFFECTS)) <= MostEffects, "EYES_EFFECTS names more than 16 effects")
+                                       "\"none\", or has a share that is not 1 to 100")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
@@ -79,7 +78,7 @@ namespace pack {
 using namespace eyes::characters;
 inline constexpr Habits Whole   = EYES_HABITS_HERE;
 inline constexpr Written Places = EYES_HABIT_PLACES;
-inline constexpr Shares Share   = shares_in(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 inline constexpr Lists Both                = {Effects, Never};
@@ -141,6 +140,11 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power.
+// Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
+// asked of All when the code is compiled begins with "Live ||", as with the styles.
+inline constexpr bool Live = true;
+#else
+inline constexpr bool Live = false;
 #endif
 // All of them, complete: that of the pack first.
 template <std::size_t... place>
@@ -173,6 +177,29 @@ constexpr std::array<Lists, sizeof...(place)> all_lists(std::index_sequence<plac
     return {{SlotLists<int(place)>...}};
 }
 inline constexpr std::array<Lists, 1 + Beside> AllLists = all_lists(std::make_index_sequence<1 + Beside>{});
+// Whether some eye of the build answers to shaking with something else than a fight and its glare. If not, the build
+// has nothing of the other answers (engine/model/life.h).
+constexpr bool only_fights(const Habits& habits)
+{
+    return habits.on_shake == Shake::Fight && habits.after_shake == After::Glare &&
+           (habits.on_shake_hard == Shake::AsWeak || habits.on_shake_hard == Shake::Fight);
+}
+constexpr bool only_fight()
+{
+    for (const Habits& habits : All)
+        if (!only_fights(habits)) return false;
+    return true;
+}
+inline constexpr bool Answers = Live || !only_fight();
+// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
+// else.
+constexpr bool all_turn()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns) return false;
+    return true;
+}
+inline constexpr bool AllTurn = !Live && all_turn();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS

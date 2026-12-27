@@ -34,7 +34,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "main/apps/app_eyes"
 PACKS = APP / "packs"
-WATCH = "uchiha"  # The pack of the watch as it comes: what a pack leaves out is as there.
 TOOL = "Irisling, tools/eyes/write_packs.py"
 SHARED = "CC-BY-SA-3.0"  # The licence of the drawings that CREDITS.md lists.
 
@@ -49,12 +48,17 @@ def plain(markdown):
 
 
 def order(pack):
-    """The files of the eyes that a pack names."""
-    for name in (pack, WATCH):
-        lines = (PACKS / name / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
+    """The files of the eyes that a pack names, or that the pack names which it includes for all that it does not say."""
+    file = PACKS / pack / "pack.h"
+    while file.is_file():
+        lines = file.read_text(encoding="utf-8").replace("\\\n", " ")
         if found := re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE):
-            return [file.strip() for file in found.group(1).split(",")]
-    raise Wrong(f"packs/{WATCH}/pack.h has no line EYES_ORDER")
+            return [eye.strip() for eye in found.group(1).split(",")]
+        found = re.search(r'^#include\s+"(.*pack\.h)"', lines, re.MULTILINE)
+        if not found:
+            break
+        file = file.parent / found.group(1)
+    raise Wrong(f"packs/{pack}/pack.h names no eye: it needs the line #define EYES_ORDER one_eye, another")
 
 
 def credits_of(eyes):

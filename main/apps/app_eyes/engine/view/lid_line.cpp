@@ -145,8 +145,11 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
     // lengths of the style as such an eye has them.
     if constexpr (styles::Sized) {
         if (slopes.larger != 0.0f) {
-            make(grown(style, 1.0f + slopes.larger), lids,
-                 LidSlopes{slopes.upper_in, slopes.upper_out, slopes.lower_in, slopes.lower_out}, share);
+            const float times = 1.0f + slopes.larger;
+            make(grown(style, times), lids,
+                 LidSlopes{slopes.upper_in, slopes.upper_out, slopes.lower_in, slopes.lower_out, slopes.inner * times,
+                           slopes.outer * times},
+                 share);
             return;
         }
     }
@@ -160,9 +163,9 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
     const auto row   = [](float y) { return Middle + y * Unit; };
     const float in = style.lower_line_in * share, middle = style.lower_line * share, out = style.lower_line_out * share;
     // The rows of a tip go away from its corner, to the left at the inner one.
-    const Tip inner(Radius + o.inner_x * IrisRadius, row(o.inner_y), style.tip_in, 0.0f, style.upper_line_in,
-                    in, -slopes.upper_in, -slopes.lower_in);
-    const Tip outer(Radius + o.outer_x * IrisRadius, row(o.outer_y), style.tip_out, style.tip_out_drop,
+    const Tip inner(Radius + o.inner_x * IrisRadius, row(slopes.inner), style.tip_in, 0.0f, style.upper_line_in, in,
+                    -slopes.upper_in, -slopes.lower_in);
+    const Tip outer(Radius + o.outer_x * IrisRadius, row(slopes.outer), style.tip_out, style.tip_out_drop,
                     style.upper_line_out, out, slopes.upper_out, slopes.lower_out);
     const float length = 1.0f / (outer.x - inner.x);
     constexpr int Last = int(std::tuple_size_v<decltype(_places)>) - 1;

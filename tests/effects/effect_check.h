@@ -20,6 +20,7 @@ namespace eyes {
 struct Shown {
     Times times{};
     std::vector<Pose> poses;  // What it made of an empty pose in each picture, until it was over.
+    std::vector<Lean> leans;  // Where it took the lids and the look in each of them.
     float took() const
     {
         return poses.size() * Refresh;
@@ -70,6 +71,7 @@ inline Shown show(Effect& effect, const EyeDesign& eye, uint32_t seed, float pac
         Pose pose;
         effect.show(pose);
         shown.poses.push_back(pose);
+        effect.lean(shown.leans.emplace_back());
         use.keeps(i < 900, "it does not end by itself: after %.0f s over() is still false", 900 * Refresh);
     }
     use.keeps(effect.left() == 0.0f, "it is over, and left() is %.3f instead of 0", effect.left());

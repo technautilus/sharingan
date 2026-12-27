@@ -828,6 +828,38 @@ void lids()
     std::printf("the shadow is %.1f pixels deep at most, and %.1f and %.1f near the corners\n", deepest, inner, outer);
     assert(deepest > 0.12f * IrisRadius && deepest < 0.3f * IrisRadius && inner < 0.5f * deepest && outer < 0.5f * deepest);
 
+    // With a face, too, each pixel is as the lids say. A smile gives the lids another shape, and moves their corners:
+    // what is asked below of an arc is asked of the lids without one.
+    int faces = 0;
+    for (const float upper : {feel::UpperRest, 0.7f, 0.95f}) {
+        for (const auto& [smile, slant] : {std::pair{0.33f, 0.0f},
+                                           {0.5f, 0.0f},
+                                           {0.9f, 0.0f},
+                                           {1.0f, 0.0f},
+                                           {0.0f, -1.0f},
+                                           {0.0f, 1.0f},
+                                           {1.0f, 0.5f}}) {
+            lids.set({upper, feel::LowerRest, 0.0f, 0.0f, smile, slant});
+            const Picture seen = cut(lids, all);
+            for (int y = 0; y < ScreenSize; ++y) {
+                for (int x = 1; x < ScreenSize - 1; ++x) {
+                    const uint16_t pixel = seen[y * ScreenSize + x], full = all[y * ScreenSize + x];
+                    const auto e = lids.at(x), a = lids.at(x - 1), b = lids.at(x + 1);
+                    const float soft =
+                        1.5f + std::fabs(b.upper - a.upper) / 128.0f + std::fabs(b.lower - a.lower) / 128.0f;
+                    const float inside = std::min(y + 0.5f - e.upper / 64.0f, e.lower / 64.0f - y - 0.5f);
+                    const float lit    = y + 0.5f - e.shade / 64.0f;
+                    if (inside < -soft && pixel != 0) ++faces;
+                    if (inside > soft && lit > soft && pixel != full) ++faces;
+                    if (inside > soft && lit < -soft && full != 0 && pixel != shaded) ++faces;
+                    if (pixel != 0 && (x < lids.from(y) || x >= lids.to(y))) ++faces;
+                }
+            }
+        }
+    }
+    std::printf("lids with a face: %d pixels are not as they say\n", faces);
+    assert(faces == 0);
+
     int off = 0, poses = 0;
     float tightest = 1e9f;  // The radius of the tightest turn of a lid, in pixels.
     for (const float upper : {0.0f, feel::UpperRest, 0.3f, 0.7f, 0.95f}) {
