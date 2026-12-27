@@ -41,9 +41,9 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 
 ## In the list of the README
 
-| Eye | Naruto | 火影忍者 |
-| --- | --- | --- |
-| `orochimaru` | Orochimaru | 大蛇丸 |
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| `orochimaru` | Orochimaru | 大蛇丸 | 大蛇丸 |
 
 ## Made by
 

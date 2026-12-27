@@ -71,10 +71,10 @@ The outlines, which take most of the time in the watch as it comes, are nearly n
 
 ## In the list of the README
 
-| Eye | Bleach | 死神 |
-| --- | --- | --- |
-| `ulquiorra` | Ulquiorra | 乌尔奇奥拉 |
-| `grimmjow` | Grimmjow | 葛力姆乔 |
+| Eye | Bleach | 死神 | BLEACH |
+| --- | --- | --- | --- |
+| `ulquiorra` | Ulquiorra | 乌尔奇奥拉 | ウルキオラ・シファー |
+| `grimmjow` | Grimmjow | 葛力姆乔 | グリムジョー・ジャガージャック |
 
 ## Made by
 

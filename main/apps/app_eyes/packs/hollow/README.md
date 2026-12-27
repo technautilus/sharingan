@@ -70,10 +70,10 @@ One kind of picture the watch as it comes never has: a glow and a negative at on
 
 ## In the list of the README
 
-| Eye | Bleach | 死神 |
-| --- | --- | --- |
-| `hollow_ichigo` | Ichigo's Hollow | 虚化一护 |
-| `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） |
+| Eye | Bleach | 死神 | BLEACH |
+| --- | --- | --- | --- |
+| `hollow_ichigo` | Ichigo's Hollow | 虚化一护 | 内なる虚（黒崎一護） |
+| `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） | ウルキオラ・シファー（刀剣解放第二階層） |
 
 ## Made by
 
