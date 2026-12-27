@@ -12,12 +12,16 @@
 #include "clench.h"
 #include "../engine/kinds/effect.h"
 #include "farsight.h"
+#include "gather.h"
 #include "glow.h"
+#include "grin.h"
 #include "hawk_strike.h"
 #include "heartbeat.h"
 #include "negative.h"
+#include "outbreak.h"
 #include "ring_push.h"
 #include "ring_wave.h"
+#include "sense.h"
 #include "strike.h"
 #include "turn.h"
 #include "twinkle.h"
@@ -80,7 +84,9 @@ public:
     // Looks the words up that the effects ask for: once for a pack, see take_words.h.
     static void take_words(const WordLists& lists)
     {
-        [&]<typename... Kinds>(const std::tuple<Kinds...>*) { (take<Kinds>(lists), ...); }(static_cast<const Roster*>(nullptr));
+        [&]<typename... Kinds>(const std::tuple<Kinds...>*) {
+            (take<Kinds>(lists), ...);
+        }(static_cast<const Roster*>(nullptr));
     }
 
     Effect& operator[](int which)
@@ -134,7 +140,7 @@ public:
         // One of those, but not `avoid`: the dice say which, if there is a choice, each as often as its share says.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
-            int count = 0;
+            int count       = 0;
             uint32_t shares = 0;
             for (int8_t i = 0; i < Count; ++i)
                 if (i != avoid && begins(i)) can[count++] = i, shares += given.share[i];

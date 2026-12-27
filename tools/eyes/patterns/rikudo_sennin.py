@@ -1,5 +1,5 @@
-"""The eye of Naruto Uzumaki when Sage Mode and the Nine-Tails work together: the bar of the toad and the slit of the
-fox lie across each other, and make a cross in a bright yellow iris."""
+"""The eye of Naruto Uzumaki in Six Paths Sage Mode: the bar of the toad and the slit of the fox lie across each other,
+and make a cross in a bright yellow iris."""
 
 from drawing import Eye, path
 
@@ -11,8 +11,8 @@ BAR = path("M 80,150 C 80,142 90,139 104,138 C 116,137 122,136 128,132 L 172,132
            "C 122,164 116,163 104,162 C 90,161 80,158 80,150 z")
 
 EYE = Eye(
-    name="九尾仙人",
-    about="Naruto Uzumaki · Sage Mode with the Nine-Tails",
+    name="六道仙人",
+    about="Naruto Uzumaki · Six Paths Sage Mode",
     kind="eternal",
     shapes=[(SLIT.union(BAR), 1)],
     colours=[(0, (255, 236, 110)), (0.80, (255, 230, 80)), (0.82, (250, 204, 50)), (0.97, (250, 204, 50)),

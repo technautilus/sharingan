@@ -1,5 +1,5 @@
 """The ordinary eye of Naruto Uzumaki: clear blue, with a round pupil and one light at its left. His other eyes are
-kyuubi, sennin and bijuu_sennin. Own drawings after the look of the anime."""
+kyuubi, sennin and rikudo_sennin. Own drawings after the look of the anime."""
 
 from drawing import Eye, disc, path
 

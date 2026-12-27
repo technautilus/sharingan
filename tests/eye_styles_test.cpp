@@ -314,7 +314,9 @@ void lids_are_never_of_the_other_eye()
         need(at == 0 || (&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old),
              "before the key all is of the eye that is shown");
         ++runs, with_lids += lidded;
-        blinks += before.press > 0.0f, glares += before.glare > 0.5f, stares += before.near > 0.0f;
+        // A stare is an iris that has come nearer, gone back, or drawn tight.
+        stares += before.near != 0.0f || before.tight != 0.0f;
+        blinks += before.press > 0.0f, glares += before.glare > 0.5f;
         fights += screen.life().fighting(), pressed += before.press > 0.0f && old.press_most != young.press_most;
         screen.shake(0.0f);
         screen.step(key.by);
@@ -330,7 +332,7 @@ void lids_are_never_of_the_other_eye()
             need(&screen.life().style() == &young, "the life has the style of its eye from the picture of the key on");
             if (!gone) {
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
-                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && pose.near <= last.near + 1e-6f,
+                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && std::fabs(pose.near) <= std::fabs(last.near) + 1e-6f,
                      "after a key the pose of the last eye only fades, with its own numbers, until the lids are gone");
                 need(quiet || &parts.lids->style() == &old, "lids that fade are those of the eye that they belong to");
                 need(quiet || picture < within, "after a key the lids are gone within feel::QuickEnd");

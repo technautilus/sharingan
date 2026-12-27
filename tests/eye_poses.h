@@ -24,6 +24,7 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
     const float side = style.look_wide * habits.side_to;
     const float up = std::min(0.24f, style.look_up), down = std::min(0.30f, style.look_down);
     const float away = std::min(0.2f, 0.7f * style.look_down);
+    const float low = std::min(0.12f, style.look_down);
     // Of a fight, slantwise: seven tenths of the way to a side, and as much up or down.
     const float out = std::min(0.6f, 0.71f * style.look_wide), rise = std::min(0.35f, 0.71f * style.fight_up),
                 fall = std::min(0.34f, 0.71f * style.fight_down);
@@ -31,7 +32,7 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
         {"at rest", {.upper = U, .lower = L, .white = 1}},
         {"looks into the outer corner",
          {.look = {std::min(0.72f, side), -0.06f}, .upper = U, .lower = L, .follow = -0.06f, .white = 1}},
-        {"looks into the inner corner", {.look = {-std::min(0.70f, side), 0.12f}, .upper = U, .lower = L, .follow = 0.12f, .white = 1}},
+        {"looks into the inner corner", {.look = {-std::min(0.70f, side), low}, .upper = U, .lower = L, .follow = low, .white = 1}},
         {"looks up", {.look = {0.0f, -up}, .upper = U, .lower = L, .follow = -up, .white = 1}},
         {"looks down", {.look = {0.0f, down}, .upper = U, .lower = L, .follow = down, .white = 1}},
         {"the stare",
@@ -46,7 +47,7 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
         {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
         {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
         {"bored, and looks away",
-         {.look = {std::min(0.45f, 0.6f * style.look_wide), away}, .upper = style.upper_bored, .lower = style.lower_bored, .follow = away, .white = 1}},
+         {.look = {std::min({0.45f, 0.6f * style.look_wide, side}), away}, .upper = style.upper_bored, .lower = style.lower_bored, .follow = away, .white = 1}},
         {"alert", {.upper = style.upper_alert, .lower = style.lower_alert, .white = 1}},
         {"the fight, far right",
          {.look = {style.look_wide, 0.0f}, .upper = style.upper_alert, .lower = style.lower_alert, .white = 1}},

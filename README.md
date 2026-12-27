@@ -54,7 +54,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="The eyes of the pack naruto"></td>
-    <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Nine-Tails and Sage Mode)</td>
+    <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Six Paths Sage Mode)</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>

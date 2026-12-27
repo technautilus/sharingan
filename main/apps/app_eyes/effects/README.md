@@ -73,13 +73,57 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 
 ### `chakra_surge`
 
-<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
+<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A clear blue eye comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
 
 The chakra wells up in three waves, each larger and brighter than the one before. At the top the eye holds still for a moment, and then it lets all of it go. How strong the first waves are, and when they come, is never quite the same. The light only rises until the end, so nothing flickers.
 
 - **Which eyes:** all
 - **To have it:** name `ChakraSurge` in the list of a pack, as below
 - **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `gather`
+
+<img src="../../../../docs/images/gather.gif" width="233" alt="A golden eye with a lying bar as its pupil, orange skin around it: the bar slowly draws together, then the lids open wide and the iris comes nearer in one slow wave, and both sink back">
+
+The eye gathers its strength in stillness and lets it go once. For two to three seconds the pattern draws together, slowly and evenly, and nothing else moves. Then the lids open wide, slowly, the iris comes nearer in one wave while its pattern widens again, and all of it sinks back. Nothing jumps, trembles or shines. It was made for the Sage Mode of Naruto, who must not move while he gathers the energy of nature.
+
+- **Which eyes:** all
+- **To have it:** name `Gather` in the list of a pack, as below
+- **Its file:** [`gather.h`](gather.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `grin`
+
+<img src="../../../../docs/images/grin.gif" width="233" alt="A clear blue eye: the lower lid comes up for a second, then both lids are wide open and the iris is nearer">
+
+The eye grins, and then it means it. The lower lid comes up for a second and covers the foot of the iris. Then both lids are wide open at once, the iris comes nearer, and it looks straight at you without a blink. The lids do nearly all of it. It is the signature of Naruto, who is cheerful and never goes back on his word.
+
+- **Which eyes:** all
+- **To have it:** name `Grin` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`grin.h`](grin.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `outbreak`
+
+<img src="../../../../docs/images/outbreak.gif" width="233" alt="A red eye with an upright slit: the iris shrinks and trembles, breaks open with the lids torn apart, stands still, and sinks back">
+
+Rage that is held back until it breaks out, and is stopped. The iris shrinks and trembles in its size, seven times in a second and harder each time. Then it breaks open at once, larger than it was, with the lids torn wide in a twentieth of a second. At the height everything stops for 0.7 s, and then it lets go. `clench` is its quieter relative: there the pattern trembles in its angle, and the iris quivers at the end. It is the signature of Naruto when the Nine-Tails breaks out in him.
+
+- **Which eyes:** all
+- **To have it:** name `Outbreak` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`outbreak.h`](outbreak.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `sense`
+
+<img src="../../../../docs/images/sense.gif" width="233" alt="A yellow eye with a cross as its pupil: it looks up and aside at once, holds the look while the lid sinks a little, looks back at you, opens wider and lights up once">
+
+The eye has noticed what nobody else sees. Its look is up and aside at once and stays there for about a second, while the upper lid sinks a little. Then it is back on you, the lids are wider than at rest, and the iris swells and lights up once, evenly. The dice say to which side it looks. It is the signature of Naruto in Six Paths Sage Mode, who senses the shadows of an invisible world.
+
+- **Which eyes:** all
+- **To have it:** name `Sense` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`sense.h`](sense.h), a description
 - **Made by:** Yunho Ding, with Claude
 
 ### `strike`

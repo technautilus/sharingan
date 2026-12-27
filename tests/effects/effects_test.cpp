@@ -58,7 +58,7 @@ int main()
     const int8_t turn = effects.named("turn"), rings = effects.named("ring_push");
     // What glows and what joins another, by name: the test does not ask the engine for that. Whoever adds an effect of one of
     // these two adds it here.
-    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge", "twinkle"};
+    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge", "twinkle", "sense"};
     for (int i = 0; i < Effects::Count; ++i) {
         const std::string name = effects[i].name();
         need(effects[i].glows() == (glowing.count(name) != 0), "glows() of " + name + " is not what this test says.");
@@ -88,7 +88,8 @@ int main()
         if (can < 2) std::printf("%s has only %d of these effects to begin with\n", eye.name, can);
         if (can == 0) continue;
         int8_t last = Effects::None;
-        for (; uses < 400; ++uses) {
+        // So often that the rarest of a long list comes often enough to be counted.
+        for (const int most = std::max(400, 80 * can); uses < most; ++uses) {
             const Effects::Program program = effects.pick(eye, last, dice);
             // Every eye shows its power with something, and only with what it can show.
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
