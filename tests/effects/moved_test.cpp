@@ -6,6 +6,7 @@
 // The motions of the engine (main/apps/app_eyes/engine/play/moved.h). An effect whose description names one must be
 // what its class was, in every picture; and with other numbers it must keep what they say.
 #undef NDEBUG  // The checks stay in, whatever the build is.
+#include "../../main/apps/app_eyes/effects/blood.h"
 #include "../../main/apps/app_eyes/effects/negative.h"
 #include "../../main/apps/app_eyes/engine/play/played.h"
 #include "effect_check.h"
@@ -16,8 +17,8 @@ using play::Motion;
 
 namespace {
 
-// The negative as a description, with the numbers of its class. It stands here until it takes the place of that class
-// in effects/.
+// The negative and the blood as descriptions, with the numbers of their classes. They stand here until they take the
+// place of those classes in effects/.
 constexpr play::Effect NegativeDescribed = {
     .name      = "negative",
     .closes_of = Negative::Of,
@@ -25,6 +26,14 @@ constexpr play::Effect NegativeDescribed = {
                   .out    = Negative::OutTime,
                   .held   = {Negative::HeldFrom, Negative::HeldTo},
                   .back   = Negative::BackTime},
+};
+constexpr play::Effect BloodDescribed = {
+    .name      = "blood",
+    .closes_of = Blood::Of,
+    .moves     = {.motion = Motion::Flow,
+                  .out    = Blood::RunTime,
+                  .held   = {Blood::HeldFrom, Blood::HeldTo},
+                  .back   = Blood::OffTime},
 };
 
 bool same(float a, float b)
@@ -77,6 +86,10 @@ constexpr play::Effect LongBurst = {
     .name  = "long burst",
     .moves = {.motion = Motion::Burst, .out = 0.20f, .held = {1.5f, 1.5f}, .back = 0.10f},
 };
+constexpr play::Effect SlowFlow = {
+    .name  = "slow flow",
+    .moves = {.motion = Motion::Flow, .out = 2.6f, .held = {0.5f, 0.5f}, .back = 0.6f},
+};
 
 void as_its_numbers(Effect& effect, const play::Moves& moves)
 {
@@ -86,9 +99,18 @@ void as_its_numbers(Effect& effect, const play::Moves& moves)
     const Times times = effect.plan({eye, 4.0f}, dice);
     assert(dice.state() == Dice(3).state());
     assert(same(times.held, moves.out + moves.held.from) && same(times.over, times.held + moves.back));
-    const auto stretch = [&](const Pose& pose) { return Zone{pose.negative.from, pose.negative.to}; };
-    const auto near    = [](float a, float b) { return std::fabs(a - b) < 1.6f * Refresh; };
-    const Shown whole  = show(effect, eye, 3, 4.0f);
+    const auto stretch = [&](const Pose& pose) {
+        // It writes its own number of the pose and nothing else.
+        Pose own;
+        if (moves.motion == Motion::Burst)
+            own.negative = pose.negative;
+        else
+            own.blood = pose.blood;
+        assert(pose == own);
+        return Zone{own.negative.from + own.blood.from, own.negative.to + own.blood.to};
+    };
+    const auto near   = [](float a, float b) { return std::fabs(a - b) < 1.6f * Refresh; };
+    const Shown whole = show(effect, eye, 3, 4.0f);
     int there = 0, stays = 0;
     for (const Pose& pose : whole.poses) {
         there += stretch(pose).to < 1.0f;
@@ -119,9 +141,10 @@ constexpr play::Effect with(play::Effect effect, void (*change)(play::Effect&))
     change(effect);
     return effect;
 }
-constexpr const play::Effect& Good = NegativeDescribed;
+constexpr const play::Effect& Good = BloodDescribed;
 constexpr float Never              = std::numeric_limits<float>::infinity();
-static_assert(play::sound(Good) && play::sound(LongBurst));
+static_assert(play::sound(Good) && play::sound(NegativeDescribed));
+static_assert(play::sound(LongBurst) && play::sound(SlowFlow));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.name = ""; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.motion = Motion::None; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.out = 0.0f; })));
@@ -130,6 +153,8 @@ static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.ba
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.0f, 0.0f}; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.4f, 0.2f}; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held.to = Never; })));
+// A flow whose end does not go faster than its head.
+static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.back = effect.moves.out; })));
 // Tracks and a motion: two players would have to carry it out.
 static_assert(!play::sound(with(Good, [](play::Effect& effect) {
     effect.tracks = {{.keys = {{.held = 1.0f, .back = 1.0f}}, .outs = {{}}, .cut_pace = 1.0f, .gone = 0.1f}};
@@ -140,12 +165,19 @@ static_assert(!play::sound(with(Good, [](play::Effect& effect) {
 int main()
 {
     Negative negative;
+    Blood blood;
     play::PlayedAs<NegativeDescribed> negative_played;
+    play::PlayedAs<BloodDescribed> blood_played;
     as_its_class(negative, negative_played);
+    as_its_class(blood, blood_played);
     play::PlayedAs<LongBurst> long_burst;
+    play::PlayedAs<SlowFlow> slow_flow;
     as_its_numbers(long_burst, LongBurst.moves);
+    as_its_numbers(slow_flow, SlowFlow.moves);
     // What every effect keeps, with these numbers too.
     check(negative_played, eye_of(Level::Tomoe));
+    check(blood_played, eye_of(Level::Tomoe));
     check(long_burst, eye_of(Level::Tomoe));
+    check(slow_flow, eye_of(Level::Tomoe));
     std::puts("ok");
 }

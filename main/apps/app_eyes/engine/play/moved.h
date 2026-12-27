@@ -68,6 +68,11 @@ public:
                 _to   = Zone::burst(moves().out - _time);
                 _from = _leaving ? Zone::burst(_left - _time) : 0.0f;
                 break;
+            case Motion::Flow:
+                // What is under way runs on while its end follows, and faster.
+                _to = std::min(_to + seconds / moves().out, 1.0f);
+                if (_leaving) _from += seconds / moves().back;
+                break;
         }
         // The end has caught up with the head: nothing is left of it.
         if (_from >= _to) _on = false, _from = _to = 0.0f;
@@ -79,6 +84,11 @@ public:
     float left() const override
     {
         if (!_on) return 0.0f;
+        if (moves().motion == Motion::Flow) {
+            if (!_leaving) return std::max(_leave - _time, 0.0f) + moves().back;
+            // The end catches up with the head, or the head is at the rim before that and the end comes after it.
+            return std::min((_to - _from) / (1.0f / moves().back - 1.0f / moves().out), (1.0f - _from) * moves().back);
+        }
         return std::max((_leaving ? _left : _leave + moves().back) - _time, 0.0f);
     }
     void show(Pose& pose) const override
@@ -88,6 +98,9 @@ public:
                 break;
             case Motion::Burst:
                 pose.negative = {_from, _to};
+                break;
+            case Motion::Flow:
+                pose.blood = {_from, _to};
                 break;
         }
     }
@@ -107,7 +120,7 @@ private:
 
     const play::Effect* _described;  // Not a reference: the life is copied when an eye begins anew.
     float _leave = 0.0f;             // When it is to leave this time,
-    float _left  = 0.0f;             // and, once it does, when it has left.
+    float _left  = 0.0f;             // and, once it does, when a burst has left.
     float _time  = 0.0f;             // Seconds since it began.
     float _from = 0.0f, _to = 0.0f;  // Its end and its head, 0..1.
     bool _leaving = false;

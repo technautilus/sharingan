@@ -147,6 +147,8 @@ enum class Motion : uint8_t {
     None,
     Burst,  // Out and back: the ring of the negative bursts out to the rim of the screen, and then the picture comes
             // back the same way, from the middle. See Zone::burst().
+    Flow,   // Down and off: blood runs from the lower lid to the rim of the screen, hangs there, and runs off. Both
+            // of its ends go evenly, and one that is cut short runs on while the last of it follows, and faster.
 };
 
 // A motion and its numbers, all in seconds. It comes, stays for a while, and leaves.
@@ -204,6 +206,8 @@ constexpr bool sound(const Track& track)
 constexpr bool sound(const Moves& moves)
 {
     const auto ends = [](float seconds) { return seconds > 0.0f && seconds < std::numeric_limits<float>::infinity(); };
+    // The end of a flow would never catch up with its head.
+    if (moves.motion == Motion::Flow && moves.back >= moves.out) return false;
     return ends(moves.out) && moves.held.from >= 0.0f && moves.held.from <= moves.held.to && ends(moves.held.to) &&
            ends(moves.back);
 }
