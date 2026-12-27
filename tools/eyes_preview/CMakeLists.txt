@@ -92,7 +92,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
     eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_given_gestures
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
-    eyes_slants eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
+    eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
     eyes_given_little eyes_painted_one eyes_painted
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -138,7 +138,7 @@ endforeach()
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
-        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall eyes_painted_one)
+        eyes_dims eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall eyes_painted_one)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -177,6 +177,9 @@ target_compile_options(eyes_beyond PUBLIC "SHELL:-include \"${repo}/tests/eye_be
 target_compile_definitions(eyes_leaning PUBLIC EYES_EFFECTS=Glow,NodOff,Measure)
 target_compile_options(eyes_leaning PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 target_compile_options(eyes_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
+# And two that take light from the iris: see tests/eye_dims.h.
+target_compile_definitions(eyes_dims PUBLIC EYES_EFFECTS=Glow,Dusk,Nightfall)
+target_compile_options(eyes_dims PUBLIC "SHELL:-include \"${repo}/tests/eye_dims.h\"")
 # And one that moves the faces of the lids, in a pack with characters that have them: see tests/eye_faces.h.
 target_compile_definitions(eyes_faces PUBLIC EYES_PACK=../../../../tests/packs/faces EYES_EFFECTS=Glow,Moods)
 target_compile_options(eyes_faces PUBLIC "SHELL:-include \"${repo}/tests/eye_faces.h\"")
@@ -752,6 +755,8 @@ add_eye_test(eye_character_test eyes_one_character eye_character_test)
 add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 # The lids and the look in an effect.
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
+# The light of the iris in one.
+add_eye_test(eye_dims_test eyes_dims eye_dims_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
 add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.

@@ -87,7 +87,8 @@ static_assert(
     held(Channel::Split, 0.0f, 1.0f) && held(Channel::Glow, 0.0f, 1.0f) && held(Channel::Near, -0.5f, 0.3f) &&
         held(Channel::Tight, -0.2f, 0.2f) && held(Channel::Turn, -12.6f, 12.6f) && held(Channel::Upper, -1.0f, 1.0f) &&
         held(Channel::Lower, -1.0f, 1.0f) && held(Channel::LookX, -1.0f, 1.0f) && held(Channel::LookY, -1.0f, 1.0f) &&
-        held(Channel::Smile, 0.0f, 1.0f) && held(Channel::Slant, -1.0f, 1.0f),
+        held(Channel::Smile, 0.0f, 1.0f) && held(Channel::Slant, -1.0f, 1.0f) && held(Channel::Dim, 0.0f, 0.9f) &&
+        held(Channel::Dark, 0.0f, 1.0f),
     "How far an effect may go is what the packs that there are count on: a limit may become wider, and never narrower");
 // Two tracks that each stay within a limit may go beyond it together.
 static_assert(!play::sound(play::Effect{.name = "both", .tracks = {to(Channel::Tight, 0.15f).tracks[0], to(Channel::Tight, 0.15f).tracks[0]}}));
@@ -100,13 +101,16 @@ void drawn()
     int count = 0;
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         PosedEye posed(designs()[eye]);
-        for (const Channel channel : {Channel::Split, Channel::Glow, Channel::Near, Channel::Tight}) {
+        for (const Channel channel :
+             {Channel::Split, Channel::Glow, Channel::Near, Channel::Tight, Channel::Dim, Channel::Dark}) {
             for (const float far : {play::limits(channel).least, play::limits(channel).greatest}) {
                 for (const float look : {0.0f, feel::LookWide}) {
                     Pose pose{.look = {look, 0.0f}, .upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1.0f};
                     pose.*(channel == Channel::Split  ? &Pose::split
                            : channel == Channel::Glow ? &Pose::glow
                            : channel == Channel::Near ? &Pose::near
+                           : channel == Channel::Dim  ? &Pose::dim
+                           : channel == Channel::Dark ? &Pose::dark
                                                       : &Pose::tight) = far;
                     posed.draw(pose, picture);
                     int lit = 0;
