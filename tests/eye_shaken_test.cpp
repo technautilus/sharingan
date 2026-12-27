@@ -19,7 +19,7 @@ using namespace eyes;
 
 namespace {
 
-constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato"};
+constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -27,6 +27,7 @@ struct Watched {
     const Style& style;
     const Habits& habits;
     Pose pose{};
+    bool fought  = false;  // It fights, or its look is still on its way back.
     int blinks   = 0;     // How often it has been shut,
     float shut   = 0.0f;  // for how long the last time,
     float opened = 0.0f;  // and seconds since then.
@@ -43,7 +44,10 @@ struct Watched {
         pose = life.pose();
         for (const float part : {pose.upper, pose.lower, pose.glare, pose.white, pose.glow})
             assert(part >= 0.0f && part <= 1.0f);
-        assert(std::fabs(pose.look.x) <= style.look_wide + habits.tiny_jump);
+        // The iris stays on the screen, however far a fight goes.
+        assert(style.iris_size * (1.0f + far()) * (1.0f + pose.near) < 1.0f);
+        if (!fought && !life.fighting()) assert(std::fabs(pose.look.x) <= style.look_wide + habits.tiny_jump);
+        fought = life.fighting() || (fought && far() > 0.1f);
         // Whatever begins and ends, a lid and the ball are never somewhere else at once. The eye that wakes has its
         // lids from one picture to the next, but they are shut then.
         assert(std::fabs(pose.upper - before.upper) < 0.55f);
@@ -196,6 +200,37 @@ void rocked()
     std::puts("rocked: weak shaking makes the lids sink, hard shaking wakes it, and then it sleeps");
 }
 
+// A fight that is seen in a round eye too: the look goes further than that of the calm eye, and the lids and the ball
+// answer each jump.
+void bold()
+{
+    Watched eye(Names[4]);
+    eye.settle();
+    for (const float strength : {0.25f, 1.0f}) {
+        eye.live(0.3f, strength);
+        float furthest = 0.0f, narrow = 0.0f, wide = 1.0f, near = 0.0f;
+        int home = 0, stops = 0;
+        Look last = eye.pose.look, stop{9.0f, 9.0f};
+        for (int i = 0; i < 400; ++i) {
+            eye.step(strength);
+            assert(eye.life.fighting());
+            furthest = std::max(furthest, eye.far()), near = std::max(near, eye.pose.near);
+            narrow = std::max(narrow, eye.pose.upper), wide = std::min(wide, eye.pose.upper);
+            if (eye.pose.look == last && !(stop == last)) ++stops, home += eye.far() == 0.0f, stop = last;
+            last = eye.pose.look;
+        }
+        assert(near > 0.5f * eye.habits.fight_ball && near <= eye.habits.fight_ball + 1e-4f);
+        assert(wide < eye.style.upper_alert && narrow > eye.style.upper_alert + 0.1f && narrow < 0.9f);
+        // Every second point is the middle.
+        assert(stops >= 8 && std::abs(2 * home - stops) <= 2);
+        if (strength == 1.0f) assert(furthest > 1.2f * eye.style.look_wide);
+    }
+    // It ends as every fight does.
+    eye.live(1.5f);
+    assert(eye.far() < 0.1f && eye.pose.near < 0.01f && eye.pose.glare > 0.9f);
+    std::puts("bold: a fight with the whole eye");
+}
+
 // A hand is never even: its strength rises and falls with every stroke. An answer follows how much of it has got to the
 // eye, and does not go to and fro.
 void hand()
@@ -223,6 +258,7 @@ void hand()
                 const bool now = eye.pose.upper > 0.995f;
                 shuts += now && !shut, shut = now;
             }
+            if (eye.habits.fight_lids > 0.0f) continue;  // Its lids move with each blow.
             // Pauses of the hand may end it and begin it again, seldom.
             need(fights <= 3 && shuts <= 5,
                  std::string(name) + " changes its mind too often under an uneven hand: " + std::to_string(fights) +
@@ -283,6 +319,7 @@ int main()
     unmoved();
     shuts();
     rocked();
+    bold();
     hand();
     anywhere();
     again();

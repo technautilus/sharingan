@@ -502,7 +502,7 @@ private:
     {
         if (_habits->fight_reach == 1.0f) return 1.0f;
         const float widest = std::max({_style->look_wide, _style->fight_up, _style->fight_down});
-        const float room   = 0.98f / _style->iris_size - 1.0f - _habits->tiny_jump;
+        const float room   = 0.98f / (_style->iris_size * (1.0f + _habits->fight_ball)) - 1.0f - _habits->tiny_jump;
         return std::min(_habits->fight_reach, room / widest);
     }
     // A blow: the lids come together and the ball nearer, while the look jumps.
@@ -513,7 +513,8 @@ private:
         const float upper = _style->upper_alert, lower = _style->lower_alert;
         _upper_to = upper + (1.0f - upper) * shut, _lower_to = lower + (1.0f - lower) * 0.5f * shut, _glare_to = 0.0f;
         _lid_pace = _habits->snap_pace;
-        _near_to = _habits->fight_ball * hard, _tight_to = 0.0f;
+        _near_to  = _habits->fight_ball * hard;
+        _tight_to = 0.0f;
         _see_pace = _habits->snap_pace;
     }
 
