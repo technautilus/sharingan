@@ -112,7 +112,7 @@ void EyeScreen::move(float seconds)
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.be(eye);
-    if constexpr (!characters::AllTurn) {
+    if constexpr (characters::Feels) {
         const auto [x, y] = _wheel.place();
         _life.touch({_wheel.touched(), _wheel.held(), {x, y}});
     }

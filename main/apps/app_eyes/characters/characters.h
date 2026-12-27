@@ -175,8 +175,7 @@ constexpr bool only_fight()
     return true;
 }
 inline constexpr bool Answers = !only_fight();
-// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
-// else.
+// Whether a finger turns the pattern of every eye of the build.
 constexpr bool all_turn()
 {
     for (const Habits& habits : All)
@@ -184,6 +183,15 @@ constexpr bool all_turn()
     return true;
 }
 inline constexpr bool AllTurn = all_turn();
+// Whether a finger does something else to some eye of the build: its pattern does not turn, or it lets you wait after a
+// tap and shows before that that it has felt you. If not, the build has nothing of it.
+constexpr bool one_feels()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns || habits.tap_wait_to > 0.0f) return true;
+    return false;
+}
+inline constexpr bool Feels = one_feels();
 
 // Whether some eye of the build makes a gesture by itself. If not, the build has nothing of it.
 constexpr bool one_moves()

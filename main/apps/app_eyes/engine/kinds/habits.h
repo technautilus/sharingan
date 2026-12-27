@@ -195,6 +195,10 @@
            "How fast an eye that stands upright swings back to that when the finger has gone")                         \
     number(102, float, glare_light, GlareLight, 0.0f, Part, 0.0f, 0.5f,                                                \
            "The iris is lighter by this part when the lids are narrowed all the way to the glare")                     \
+    number(103, float, home_x, HomeX, 0.0f, Part, -1.0f, 1.0f,                                                         \
+           "Its look rests this part of the way to the right corner, or below 0 to the left one. 0: on you")           \
+    number(104, float, home_y, HomeY, 0.0f, Part, -1.0f, 1.0f,                                                         \
+           "It rests this part of the way down that it can look, or below 0 up. 0: on you")                            \
     number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
            "What it does while the watch is shaken: answers.h")                                                        \
     number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \
@@ -207,6 +211,18 @@
            "After the shaking it looks at you, or sleeps, so long or longer")                                          \
     number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
            "It does so long at most")                                                                                  \
+    number(140, float, tap_wait_from, TapWaitFrom, 0.0f, Seconds, 0.0f, 3.0f,                                          \
+           "After a tap it does nothing yet for so long or longer: it only shows that it has felt you")                \
+    number(141, float, tap_wait_to, TapWaitTo, 0.0f, Seconds, 0.0f, 3.0f,                                              \
+           "It lets you wait so long at most")                                                                         \
+    number(142, float, tap_comes, TapComes, 0.0f, Seconds, 0.0f, 3.0f,                                                 \
+           "For its power the look comes to you in this time, softly. 0: it jumps")                                    \
+    number(143, uint32_t, blink_before, BlinkBefore, 0, None, 0, 4,                                                    \
+           "Of four uses of its power so many begin with a blink")                                                     \
+    number(144, uint32_t, aside_before, AsideBefore, 0, None, 0, 4,                                                    \
+           "Of four uses of its power so many begin with a look aside")                                                \
+    number(145, uint32_t, blink_after_power, BlinkAfterPower, 3, None, 0, 3,                                           \
+           "Of three uses of its power so many end in a blink. One that tires it always does, unless this is 0")       \
     number(146, uint32_t, gesture_of, GestureOf, 0, Hundred, 0, 90,                                                    \
            "Of a hundred times it does one of its gestures: the list Gestures")                                        \
     number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \

@@ -356,7 +356,8 @@ private:
     };
     [[no_unique_address]] std::conditional_t<characters::Answers, Answering, Fights> _answering;
 
-    // The finger on an eye whose pattern does not turn. In a build in which every pattern turns there is nothing of it.
+    // The finger on an eye whose pattern does not turn, or that lets you wait after a tap. In a build in which every
+    // pattern turns and nobody waits there is nothing of it.
     struct Turning {};
     struct Touched {
         Touch now;
@@ -368,7 +369,7 @@ private:
         Look looked{0.0f, 0.0f};  // and the look when it began to go with it.
         Soft tight;               // The pattern draws together a little under it.
     };
-    [[no_unique_address]] std::conditional_t<characters::AllTurn, Turning, Touched> _finger;
+    [[no_unique_address]] std::conditional_t<characters::Feels, Touched, Turning> _finger;
 
     // The gestures. In a build in which no eye has one there is nothing of them.
     struct Calm {};
@@ -641,15 +642,19 @@ private:
     }
     void mind(Touched& my, float seconds)
     {
-        const bool takes  = !_habits->turns && !_fight && !_won && !waits(_answering);
+        const bool free   = !_fight && !_won && !waits(_answering);
+        const bool takes  = free && !_habits->turns;
         const bool counts = takes && my.now.on && (my.now.hand || !casting());
         const bool moves  = _habits->on_finger != Finger::Nothing;
         const bool left   = my.was && !my.now.on;
         my.was            = my.now.on;
         my.hand           = my.now.on ? my.hand || my.now.hand : my.hand && left;
-        // What says at once that the eye has felt it.
-        my.tight.go(counts ? _habits->finger_tight : 0.0f, counts ? _habits->snap_pace : _habits->finger_back, seconds);
-        if (!counts && my.tight.value < 0.0001f) my.tight.set(0.0f);
+        // What says at once that the eye has felt it. A pattern that turns says it by that, or by the power that comes
+        // at once: only if it lets you wait for that, it has this sign too.
+        const bool waited = free && _habits->tap_wait_to > 0.0f && my.now.on && !casting();
+        const bool shows  = counts || waited;
+        my.tight.go(shows ? _habits->finger_tight : 0.0f, shows ? _habits->snap_pace : _habits->finger_back, seconds);
+        if (!shows && my.tight.value < 0.0001f) my.tight.set(0.0f);
         if (counts && moves && !my.goes) {
             my.goes   = true;
             my.looked = _look;
@@ -1073,8 +1078,9 @@ private:
             // The look stays locked for as long as something of the power is left in the picture.
             if (const float left = _effects.left(); left > 0.0f) add(Act::Lock, left);
             add(Act::Wait, between(0.4f, 0.9f) * (tired ? 1.5f : 1.0f));
-            if (tired || (dice >> 8) % 3 != 0) blink();
-            if (tired && (dice >> 16) % 3 == 0) {
+            const uint32_t blinks = _habits->blink_after_power;
+            if (blinks > 0 && (tired || (dice >> 8) % 3 >= 3 - blinks)) blink();
+            if (blinks > 0 && tired && (dice >> 16) % 3 == 0) {
                 add(Act::Lock, 0.07f);
                 blink();
             }
@@ -1119,7 +1125,7 @@ private:
             add(Act::Away, between(_habits->away_from, _habits->away_to), to);
             add(Act::Wait, between(_habits->away_held_from, _habits->away_held_to));
             lids(Lid::Calm, _habits->lid_pace);
-            jump(to, {0.0f, 0.0f});
+            jump(to, elsewhere() ? home() : Look{0.0f, 0.0f});
             add(Act::Wait, between(0.5f, 1.2f));
             break;
         }
@@ -1158,6 +1164,7 @@ private:
             [[fallthrough]];
         default: {
             // It rests on you, mostly for a few seconds: now and then only for a moment, or for a long time.
+            if (elsewhere() && !(_look == home())) jump(_look, home());
             const uint32_t dice = next() % 100;
             const bool brief = dice < _habits->brief_of, lasting = !brief && dice < _habits->brief_of + _habits->long_of;
             const float hold = brief     ? between(_habits->brief_from, _habits->hold_from)
@@ -1192,21 +1199,34 @@ private:
                                         (_habits->narrow_weak - _habits->narrow_strong) * power.open);
         // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
         _awake = _seen = true;
+        // Somebody may let you wait after a tap. What says at once that the eye has felt it is the matter of the finger
+        // (finger_tight). An eye that was only a pattern has its lids in the meantime.
+        if (at_once && _habits->tap_wait_to > 0.0f) {
+            if (!whole) lids(Lid::Calm, _habits->lid_pace);
+            add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));
+        }
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
         // first. A blink would give away an eye that was only a pattern.
         const uint32_t before = whole ? next() % 4 : 0;
+        const bool looks_aside = before >= 4 - _habits->aside_before;
+        const bool blinks      = !looks_aside && before >= 4 - _habits->aside_before - _habits->blink_before;
         Look from             = _look;
-        if (before == 3) {
+        if (looks_aside) {
             // One throw after the other: C++ leaves open which of two arguments is worked out first.
             const int side = next() & 1 ? 1 : -1;
             from           = jump(from, aside(side, between(0.3f, 0.55f)), false);
             add(Act::Lock, between(0.12f, 0.25f));
         }
-        if (from.x != 0.0f || from.y != 0.0f) jump(from, {0.0f, 0.0f}, false);
-        if (before == 2) {
+        if (from.x != 0.0f || from.y != 0.0f) {
+            if (_habits->tap_comes > 0.0f)
+                add(Act::Away, _habits->tap_comes, {0.0f, 0.0f});
+            else
+                jump(from, {0.0f, 0.0f}, false);
+        }
+        if (blinks) {
             blink(Lid::Stare, Blink::Plain);
         } else {
-            if (!at_once || before == 3) add(Act::Lock, before == 3 ? 0.06f : 0.10f);
+            if (!at_once || looks_aside) add(Act::Lock, looks_aside ? 0.06f : 0.10f);
             lids(Lid::Stare, _habits->snap_pace);
         }
         add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
@@ -1238,8 +1258,25 @@ private:
         _last = 3;
     }
     // A calm glance: to one side, or to one and then to the other, and back.
+    // Its look does not rest on you, but past you.
+    bool elsewhere() const
+    {
+        return _habits->home_x != 0.0f || _habits->home_y != 0.0f;
+    }
+    Look home() const
+    {
+        const float y = _habits->home_y;
+        return {_habits->home_x * _style->look_wide, y * (y > 0.0f ? _style->look_down : _style->look_up)};
+    }
     void glance(bool both)
     {
+        if (elsewhere()) {
+            // From there it comes to you, holds you for a while, and leaves you again.
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f});
+            add(Act::Wait, between(_habits->side_lock_from, _habits->side_lock_to));
+            jump({0.0f, 0.0f}, home());
+            return;
+        }
         const int side = next() & 1 ? 1 : -1;
         Look from      = _look;
         from           = jump(from, aside(side, between(_habits->side_from, _habits->side_to)));
