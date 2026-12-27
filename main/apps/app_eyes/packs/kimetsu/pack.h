@@ -15,7 +15,7 @@
 
 // Without the turn: these eyes have an above and a below, and would stand on their heads. The heartbeat is for the
 // eye that is colours alone, which can show neither a turn nor an afterimage.
-#define EYES_EFFECTS Afterimage, Glow, Heartbeat, Negative
+#define EYES_EFFECTS Afterimage, Glow, Heartbeat, Negative, Beam
 
 // None of them turns. Between the first three the pupil opens and closes on the next one. Kindle is Muzan's: only his
 // character names it, and by itself it is for eyes without a white.

@@ -18,7 +18,7 @@ The keys go through the four, and the last is followed by the first. Each has ha
 
 ![The four eyes and Makima's, shaken weakly above and hard below](../../../../../docs/images/character-kimetsu-chainsaw-shaken.gif)
 
-*From the left Tanjiro, Nezuko, Rengoku and Muzan; the last eye is [Makima's](../chainsaw/README.md). Above they are shaken weakly and below hard, for as long as the bar is white. Tanjiro fights, and shaken hard he is gone for half a second. Nezuko is rocked to sleep, and shaken hard she fights and then sleeps. Rengoku fights both times. Muzan is not moved, and shaken hard he shuts the eye until it is over.*
+*From the left Tanjiro, Nezuko, Rengoku and Muzan; the last eye is [Makima's](../chainsaw/README.md). Above they are shaken weakly and below hard, for as long as the bar is white. Tanjiro fights with angry lids, and shaken hard he is gone for half a second. Nezuko is rocked to sleep, and shaken hard she fights and then sleeps. Rengoku fights both times, and beams when it is over. Muzan is not moved, and shaken hard he shuts the eye until it is over.*
 
 ## Profiles
 
@@ -36,11 +36,11 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Habits | Rests on you for four to eight seconds. His glances aside are short, and he comes back; he never loses interest. Ordinary, whole blinks. Mine, from his kindness and his attention to others. |
 | A tap | He is with you at once: the lids open, a breath, and then his power. |
 | A finger | His look follows the finger for as long as it stays. Mine. |
-| Shaking | A touch leaves him unmoved. From there on he fights, and holds one point for longer than others do: in the house of the drums "the rooms rotate each time the tsuzumi drum is played", and he fights on. [3] At the hardest he loses for a moment, with the white eye and the tiny pupil that his own series draws for him in its comic moments [4], and is back at once. |
+| Shaking | A touch leaves him unmoved. From there on he fights, and holds one point for longer than others do: in the house of the drums "the rooms rotate each time the tsuzumi drum is played", and he fights on. [3] At the hardest he loses for a moment, with the white eye and the tiny pupil that his own series draws for him in its comic moments [4], and is back at once. While he fights his lids are angry, by 0.6 and not by the whole, because he is kind. That number is a choice. |
 | Effects | The thread. The breath alone, without the stroke. |
 | Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`: no source has his eyes shine or double. A lid that hangs, a stare that presses on you, a long look away, an X, a spiral. |
 | Not known | How he blinks and where he looks. Whether he finds the thread by smell. A scene in which he is dizzy. |
-| Not possible yet | The thread as a line in the eye. A lid that slants with worry, or in anger while he fights. |
+| Not possible yet | The thread as a line in the eye. A lid that slants with worry. |
 
 **Sources.** [1] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 竈門炭治郎. [2] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episodes 1, 3 and 22. [3] The official story of [episode 12](https://demonslayer-anime.com/risshihen/story/12.html). [4] Official cards of episodes 7, 10 and 17, found by the developer of the shaking: [7](https://www.suruga-ya.jp/product/detail/892028750), [10](https://kimetunoyaiba.blog.jp/archives/5723549.html), [17](https://www.suruga-ya.jp/kaitori/kaitori_detail/892033738).
 
@@ -72,11 +72,11 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Habits | He looks straight at you for five to eight seconds, then far aside and back at once. Few blinks, quick and whole. Now and then the eye glows a little by itself: "His burning eyes mirror the flames that he wields". [5] The look and the blinks are mine. |
 | A tap | Answered at once, with the lids wide. |
 | A finger | The iris is pushed and springs back at once: he stands. Mine. |
-| Shaking | He fights at the lightest shaking of the four, fast and far, with light in the look afterwards. On the train the demon says of him 「これが柱の力」, this is the power of a Hashira. [3] Never dizzy. |
+| Shaking | He fights at the lightest shaking of the four, fast and far. Then he beams at you, with light in the look: he is 明るく快活, bright and cheerful [2]. That the lower lid shows it, and by 0.7, is a choice. On the train the demon says of him 「これが柱の力」, this is the power of a Hashira. [3] Never dizzy. |
 | Effects | The ninth form. The first form, one rush: he "charges towards his opponent at high speed". [4] |
-| Never | `Afterimage`, `Negative`, `Heartbeat`. A lid that hangs, a slow blink, tiredness. |
+| Never | `Afterimage`, `Negative`, `Heartbeat`. A lid that hangs, a slow blink, tiredness. Angry lids in a fight. |
 | Not known | Where he looks when he speaks. To whom he says 「心を燃やせ」, set your heart ablaze, which is the title of an episode. [3] |
-| Not possible yet | Flames around the iris. A grin of the lower lid. A fight that does not end in narrowed lids. A smaller iris in a wider eye, as the stills have it. |
+| Not possible yet | Flames around the iris. A smaller iris in a wider eye, as the stills have it. |
 
 **Sources.** [1] [List of characters](https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters), Wikipedia. [2] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 煉獄杏寿郎. [3] [Abema Times](https://times.abema.tv/articles/-/8668006). [4] [Otakumode](https://otakumode.com/otapedia/anime/kimetsu_no_yaiba_demon_slayer/kyojuro_rengoku). [5] [Epicstream](https://epicstream.com/article/best-demon-slayer-character-eyes).
 
@@ -114,7 +114,6 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | The signatures | Not built. A tap shows one of the four effects of the pack, in every eye. | An effect for each, and a list of effects for single eyes. |
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
 | A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | `OnFinger` in the characters of Nezuko, Rengoku and Muzan. |
-| After the shaking | Rengoku's lids narrow, as after any fight. | A grin of the lower lid after a fight. |
 
 ## What it names
 
@@ -122,7 +121,7 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | --- | --- |
 | The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
-| What its power shows | `Afterimage, Glow, Heartbeat, Negative`. Not the turn: these eyes have an above and a below, and would stand on their heads. |
+| What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |
 | How one eye turns into another | `Dilate`: the pupil opens as wide as the iris and closes on the next eye. To Muzan and away from him `Kindle`: the light goes out, and the other eye lights up. His character names it. |
 | The eyes | [`tanjiro`](../../../../../tools/eyes/patterns/tanjiro.py), [`nezuko`](../../../../../tools/eyes/patterns/nezuko.py), [`rengoku`](../../../../../tools/eyes/patterns/rengoku.py) and [`muzan`](../../../../../tools/eyes/patterns/muzan.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
 

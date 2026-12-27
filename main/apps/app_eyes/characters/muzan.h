@@ -101,8 +101,8 @@ inline constexpr float GlareLight  = 0.0f;  // No light: his iris is no lighter 
 // His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
 
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
+// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 // "What I hate is 'change'": on the way to another eye and back his light goes out, and nobody sees it happen.
 inline constexpr Named Changes[] = {{"Kindle"}};
