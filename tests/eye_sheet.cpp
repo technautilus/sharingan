@@ -59,6 +59,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -82,6 +83,13 @@ std::string written(uint32_t number)
 std::string written(bool flag)
 {
     return flag ? "true" : "false";
+}
+// A name of answers.h, by its number.
+template <typename Name>
+    requires std::is_enum_v<Name>
+std::string written(Name name)
+{
+    return std::to_string(uint32_t(name));
 }
 std::string written(Rgb colour)
 {
