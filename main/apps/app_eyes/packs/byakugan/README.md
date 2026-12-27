@@ -13,7 +13,7 @@ The right key leads from one eye to the next.
 | [`tenseigan`](../../../../../tools/eyes/patterns/tenseigan.py) | Toneri | A pale lotus of twelve petals around a teal pupil, in a blue iris. |
 | [`jogan`](../../../../../tools/eyes/patterns/jogan.py) | Boruto, his right eye | A small iris, a ring of bright light around a pale blue pupil, in an eye that is dark where others are white. |
 
-Each eye lies in the skin of its owner, which fills the round screen, and a dark line runs along its lids: a bold bow above and a thin line below, heavier around the Jōgan. The face of Toneri is in the dark gold light of the film, so the skin around the Tenseigan is.
+Each eye lies in the skin of its owner, which fills the round screen, and a dark line runs along its lids: a bold bow above and a thin line below, heavier around the Jōgan. The face of Toneri is in the dark gold light of the film: the skin around the Tenseigan is dark gold, and the ball of the eye is a lighter gold, not white.
 
 ![Each of the four eyes at rest, half covered by its lid, looking up and aside, turning fast, looking far away, and shining](eyes.png)
 
@@ -39,7 +39,7 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 | Line of [`pack.h`](pack.h) | | |
 | --- | --- | --- |
 | `EYES_STYLE` | `byakugan` | [`styles/byakugan.h`](../../styles/byakugan.h): a wide almond. The iris takes 58 % of the screen, against 42 % in the watch as it comes, and both lids cut it, as in the anime. |
-| `EYES_STYLES` | `byakugan_active`, `tenseigan`, `jogan`, each for the eye of its name | [What the others change](../README.md#a-style-for-single-eyes): the line along the lids and the colour of the skin. The shape of the eye is the same for all four. |
+| `EYES_STYLES` | `byakugan_active`, `tenseigan`, `jogan`, each for the eye of its name | [What the others change](../README.md#a-style-for-single-eyes): the line along the lids and the colour of the skin, and `tenseigan` the colour of the ball. The shape of the eye is the same for all four. |
 | `EYES_CHARACTER` | `hyuga` | [`characters/hyuga.h`](../../characters/hyuga.h): left alone it shuts 10 times in a minute, looks aside twice and stares once. |
 | `EYES_EFFECTS` | `Farsight, Heartbeat, Glow, Negative` | What the power shows: see above. All four fit an eye without a pattern. |
 | `EYES_CHANGES` | `Ripples, Tomoe, Rings` | `Ripples` to and from the Jōgan, `Tomoe` between the two Byakugan, `Rings` to and from the Tenseigan otherwise. |
