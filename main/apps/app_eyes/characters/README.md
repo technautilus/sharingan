@@ -23,6 +23,16 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom only very hard shaking moves.
+
+`makima`, who rests on you without end, blinks seldom and slowly, and is startled by nothing, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
+
+These five say what the power costs an eye in four equal lines: they are no Uchiha, and pay the same whatever kind the table takes their eye for.
+
+<img src="../../../../docs/images/character-kimetsu-chainsaw.gif" width="775" alt="Five eyes side by side. Tapped, the first opens wide, the lids of the second fly up, the third shines, the fourth narrows its lids and the fifth does not move. Shaken, the first and the third dart about and then glare, and the other three stay as they are">
+
+*From the left `tanjiro`, `nezuko`, `rengoku`, `muzan` and `makima`, each in its own eye, at the same seconds and at real speed. The bar below is white while the eyes are tapped, after 2.7 seconds, and while they are shaken at four tenths of the hardest, from 7.1 to 9.1 seconds. The light after the tap is the effect of their packs, not a trait of these characters.*
+
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
 ## Whose habits
@@ -82,4 +92,4 @@ It peeks to the left and to the right, near or as far as the corner, for an inst
 
 ---
 
-The pictures show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures: see [CREDITS.md](../CREDITS.md).
+The pictures of `sleepy`, `veteran` and `curious` show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures: see [CREDITS.md](../CREDITS.md).
