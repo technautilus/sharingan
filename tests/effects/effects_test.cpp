@@ -88,7 +88,8 @@ int main()
         if (can < 2) std::printf("%s has only %d of these effects to begin with\n", eye.name, can);
         if (can == 0) continue;
         int8_t last = Effects::None;
-        for (; uses < 400; ++uses) {
+        // So often that the rarest of a long list comes often enough to be counted.
+        for (const int most = std::max(400, 80 * can); uses < most; ++uses) {
             const Effects::Program program = effects.pick(eye, last, dice);
             // Every eye shows its power with something, and only with what it can show.
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
@@ -152,7 +153,8 @@ int main()
         for (int8_t wish = 0; wish < Effects::Count; ++wish) {
             const Effects::Program program = effects.pick(eye, last, dice, wish);
             assert(program.count >= 1);
-            if (effects[wish].fits(eye)) assert(program.count == 1 && program.parts[0].effect == wish);
+            if (effects.fits(wish, eye))
+                assert(program.count == 1 && program.parts[0].effect == wish);
             else assert(program.parts[0].effect != wish);
         }
     }

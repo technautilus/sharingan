@@ -76,7 +76,7 @@ EyeFigure::Now EyeFigure::now(int index) const
         }
         case Motion::Morph: break;
     }
-    float part = smooth(_change.morph.part(_way));
+    float part = smooth((shape.sinks ? _change.sink : _change.morph).part(_way));
     // What grows from nothing or shrinks to nothing does so by its area, so that the eye gets darker evenly.
     if (shape.bare) part = shape.ends ? 1.0f - std::sqrt(1.0f - part) : std::sqrt(part);
     return {part, 0.0f, 0.0f, 0.0f, shape.ends && part >= 1.0f};
@@ -237,6 +237,10 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     _change.turn       = turn;
     _joins             = joins;
     const bool ripples = change.colours == Colours::Ripples;
+    // The old shapes sink where they stand, and the new ones come out there. The lesser eye is the new one backward.
+    const bool sinks    = change.sinks();
+    const bool old_stay = change.in_place || (sinks && !backward), new_stay = change.in_place || (sinks && backward);
+    const bool apart = change.in_place || sinks;
 
     // Where the new shapes are, without their outlines.
     struct Place {
@@ -267,7 +271,10 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         const float turn = wrap(place.angle - shape.from.angle) * AngleWeight;
         const float way  = place.radius - shape.from.radius;
         const float far  = turn * turn + way * way;
-        return change.in_place && far > Nearby * Nearby ? std::numeric_limits<float>::max() : far;
+        // Where none turns into another one, a shape stays if the new eye has it too.
+        const bool same = far <= Nearby * Nearby &&
+                          std::equal(shape.from.points.begin(), shape.from.points.end(), place.contour->points);
+        return apart && !same ? std::numeric_limits<float>::max() : far;
     };
 
     // First one to one, always the nearest two that are left. With ripples no shape turns into another one: all go with
@@ -303,6 +310,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     for (int j = 0; j < olds; ++j) {
         Shape& shape = _shapes[j];
         shape.ends   = taken[j] < 0;
+        shape.sinks  = shape.ends && sinks && !backward;
         shape.bare   = false;
         shape.stays  = false;
         shape.motion = Motion::Morph;
@@ -351,7 +359,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 }
             }
         } else {
-            shape.to.radius = shape.hole || change.in_place ? shape.from.radius : 0.0f;
+            shape.to.radius = shape.hole || old_stay ? shape.from.radius : 0.0f;
             shape.to.angle  = shape.from.angle;
             shape.to.points.fill(0);
             shape.bare = true;
@@ -363,6 +371,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         Shape& shape       = _shapes[_count++];
         shape.hole         = place.contour->hole;
         shape.ends         = false;
+        shape.sinks        = sinks && backward;
         shape.guest        = place.guest;
         shape.bare         = false;
         shape.stays        = false;
@@ -402,7 +411,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 shape.bare = false;
             }
         } else {
-            shape.from.radius = shape.hole || change.in_place ? place.radius : 0.0f;
+            shape.from.radius = shape.hole || new_stay ? place.radius : 0.0f;
             shape.from.angle  = place.angle;
         }
     }
@@ -440,7 +449,8 @@ void EyeFigure::update(float seconds)
     if (_steady > -SteadyEnd) _steady = _steady_speed = 0.0f;
     // The change follows the spin, but a spin that was fast already does not make it shorter. The shapes never go
     // back, also when the spin does.
-    const bool arrived = _angle * _side >= 0.0f;
+    // A change without a turn has no spin to follow: what still turns then is left of the hand or of the last change.
+    const bool arrived = _change.turn <= 0.0f || _angle * _side >= 0.0f;
     const float spun   = arrived ? 1.0f : 1.0f - std::fabs(_angle) / _change.turn;
     _way               = std::max(_way, std::min(spun, 1.0f + _steady));
     if (_steady == 0.0f && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {

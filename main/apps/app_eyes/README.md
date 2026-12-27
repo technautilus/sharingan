@@ -89,7 +89,7 @@ An eye is a character, and its traits are its own. Before you add an eye, a char
 - [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
-Three things still come from the Uchiha today, and are [in work](https://github.com/yunho7687/irisling/issues/9): what a file or a pack leaves out is theirs, the effects are one list for a whole pack, and a finger turns the pattern of every eye.
+What a file or a pack leaves out is nobody's, and nothing of the Uchiha.
 
 ## What you can add
 
@@ -327,7 +327,7 @@ Five things that the numbers do not say at once:
 - The way back is the way there in a mirror. So let its pieces lie evenly around the middle of the way, or see that it looks right both ways.
 - `pull` draws the shapes together only while the eye spins fast, and never before `morph` has begun. Shapes that are to wait in the pupil need the piece `rings` or `guests` for that.
 - `swell` opens the pupil from the radius `pupil` on, in pixels: that of the eyes that the change is for. It darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
-- With `turn = 0` the eye does not turn. `pull` and `flare` then do nothing, as both follow the speed of the spin. With `in_place` each shape grows out of nothing where it stands, and sinks back there. `changes/surface.h` has both.
+- With `turn = 0` the eye does not turn. `pull` and `flare` then do nothing, as both follow the speed of the spin. With `in_place` each shape grows out of nothing where it stands, and sinks back there. `changes/surface.h` has both. With `sink` only the shapes of the lesser eye do so, in that piece of the way, and those of the greater one come out of the pupil in `morph`: `changes/bloom.h`.
 - `dark` takes the light from the iris in the piece `darkened`. In the full dark one eye can become another without being seen: `changes/kindle.h`. The white and the lids are gone after the first three pictures of any change.
 
 What every change must keep:
@@ -439,12 +439,12 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out. An eye that never turns in its story, such as a Byakugan, says `turns=False`: its power leaves the pattern alone then. A finger still turns it, and so does every change but `NewPupil`. An eye that a finger does not turn is [in work](https://github.com/yunho7687/irisling/issues/9).
+Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out.
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `turns` | `True`, `False` | `True` | Whether its power may turn the pattern. With `False` an effect that turns it further than a tremble is not for this eye. Its other effects are. |
+| `turns` | `True`, `False` | `True` | `False`: its power never turns this pattern, whatever its character says. An effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
 A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
 
@@ -464,7 +464,7 @@ EYE = Eye(
 | A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
 | A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
 
-Under the finger such an eye is as heavy as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
+If its character lets it turn, such an eye is as heavy under the finger as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
 
 Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
 
@@ -511,7 +511,7 @@ A style must keep these things, because the drawing relies on them, or because t
 
 A lid may meet its corner as steeply as you like, so an eye can be round: a ball, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
 
-**A line along the lids.** The lids are black before the black night, so an eye is only as sharply drawn as its white. A style can give the lids a line of one colour. Copy this into your style and change the numbers; what you leave out is 0, and with all widths at 0 there is no line:
+**A line along the lids.** The lids are black before the black night, so an eye is only as sharply drawn as its white. A style can give the lids a line of one colour. Copy this into your style and change the numbers; what you leave out is 0, but for `LowerLineShut`, which is 1, and with all widths at 0 there is no line:
 
 ```cpp
 inline constexpr Rgb LidLine        = {200, 88, 104};  // One colour of the panel: red and blue in steps of 8, green in steps of 4.
@@ -524,16 +524,20 @@ inline constexpr float LowerLineOut = 0.03f;
 inline constexpr float TipIn        = 0.00f;  // It runs out to a point so far beyond the inner corner,
 inline constexpr float TipOut       = 0.20f;  // and so far beyond the outer one. 0: as far as it is wide there.
 inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lower: higher, with a number below zero.
+inline constexpr float LowerLineShut = 1.00f;  // So much of the width of the lower line is left in a shut eye: 1 is all of it.
 ```
 
 - The line lies outside the opening. It takes nothing from the eye, and it moves with the lids. A width of 0 at one place beside a wider one thins out to nothing there.
-- Shut, the two lines are one, as wide as both together, from point to point. So an eye with a line is still seen when it blinks.
+- Shut, the two lines are one, as wide as both together, from point to point. So an eye with a line is still seen when it blinks. With wide lines that is a slab where a drawing has one stroke: `LowerLineShut` lets the lower one give way. It keeps its full width until the upper lid is half way from its rest to shut, so a bored or a half shut eye has all of it, and from there it falls to this part of it. In the glare both lines stay whole.
+
+  ![A blink of one eye, twice: above, both lines keep their width and are a slab when the eye is shut; below, one stroke is left](../../../docs/images/lower-line-shut.png)
+
 - A point goes on in the direction half way between its two lids: straight outwards from an open eye, and along the lid from a shut one.
 - The line ends at the rim of the round screen. For a point that is to be seen whole, leave room between the corner and the rim: `IrisSize` × (the corner's distance from the middle + `TipOut`) below 1.
 - It is lit with the white: it comes with the first blink, goes out after a key, and `WholeEye = false` has none. A glow begins at its outer edge, and blood hangs from it.
 - A black line is no line in the night, which is black already. Around an eye with a skin, below, it is the line of a drawing.
 - "In" is always the corner at the left of the screen, also in an outline that `mirrored()` has turned into a right eye: exchange the numbers of the two corners there by hand.
-- What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes about 2 KB more of the fast memory: 1.3 KB in the table `lids`, and the rest for its code. Have a pack with a line measured on a watch before you say that it is in time.
+- What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes a little over 3 KB more of the fast memory: 1.5 KB in the table `lids`, and the rest for its code. Have a pack with a line measured on a watch before you say that it is in time.
 
 **A skin around the eye.** Beyond the lids there is the night. A style can put a colour there: a round patch about the middle of the screen, which has its full tone at first and then fades into the night. Copy this into your style:
 
@@ -548,7 +552,44 @@ inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night
 - **Never make it smaller than the eye.** A patch that ends before the corners looks like a hole in the dark, with the eye half in it. For a skin that fades into the night before the rim, let `SkinFull` reach beyond the farthest point of the eye with its line: mostly a corner, which lies √(x² + y²) from the middle, and `TipIn` or `TipOut` further with a line that runs out to a point. If that leaves no room for the fade, let the skin go to the rim.
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
-- What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes about another 3 KB of the fast memory: 1.5 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+- What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. **One tone to the rim is the cheap one**, though it is the larger: it is laid two pixels at a time. Where a patch fades, each pixel is looked up by its distance from the middle, and there is no way around it. A build with a skin takes about another 6 KB of the fast memory: 3 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
+**The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
+
+![Six eyes with a line and a skin or without: a third of a smile, a whole smile, a laugh with shut eyes, worry, anger](../../../docs/images/faces.gif)
+
+A pose has two numbers for them (`engine/model/pose.h`):
+
+| Number | What it does |
+| --- | --- |
+| `smile`, 0 to 1 | A cheek pushes the lower lid up in a bow. At a third the bow is low and leaves most of the iris free. The whole smile covers the lower half of the iris and a part of the pupil. |
+| `slant`, -1 to 1 | The upper lid turns. Below 0 the eye is worried: the inner corner rises, and the outer one sinks. Half a worry is already two thirds of the way. Above 0 the eye is angry: the lid comes down towards the inner corner and leaves the pupil free. |
+| `smile` with shut lids | Shut, the lids meet in an arc that bends up: the eye laughs. Only the line along the lids shows it. **A style without a line shows nothing then:** the eye is black, as in a blink. |
+
+- **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
+- **Nothing uses them yet.** The life of the eye leaves both numbers at 0, and neither a character nor an effect can say them. That is the next step.
+- **How far an eye goes** belongs to its character, and the engine sets no limit. Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
+- In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
+
+If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
+
+```cpp
+inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
+                                  {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},
+                                  {-1.576f, -0.615f, 0.70f}, {1.03f, 1.09f, 2.00f},
+                                  {-0.40f, -0.33f, 0.70f}, {1.03f, 0.82f, 2.00f},
+                                  {1.03f, 0.91f, 2.00f},
+                                  {},                      // The lower lid in a whole smile.
+                                  {0.00f, -1.60f, 0.60f},  // Both lids in a laugh: this one is its own.
+                                  {},                      // The upper lid of a worried eye.
+                                  {},                      // And that of an angry one.
+                                  {},                      // So much further down the inner and the outer corner lie in a smile,
+                                  {}};                     // and when the eye is worried.
+```
+
+The editor of the living page does not show the faces yet. They follow the lids that you drag there.
+
+Give an arc of a face a pull that is not much more than twice that of the same lid at rest, or the lid swings back on its way.
 
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
@@ -568,7 +609,7 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody, with [the profile](packs/README.md#the-profile-of-an-eye) beside you: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, and [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers. For what no source says take [the quiet values](characters/README.md#quiet-values). `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`.
+1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has none, and a tap only makes the eye look at you.
 4. Look at it for a while. Pauses say more than movement:
@@ -592,8 +633,71 @@ A character must keep this, and the test says which of it yours does not:
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
-- Shaken, it fights; then it finds you, glares, and a blink ends it.
+- Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
+
+**What it does when the watch is shaken** is said by three names. They are listed in [`engine/kinds/answers.h`](engine/kinds/answers.h), and what is common to all of them is in `Life::answers()`.
+
+| Line | Names |
+| --- | --- |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over |
+| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
+
+![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
+
+The yellow line at the top shows how long the watch is shaken: hard, and weakly for the eye that is rocked.
+
+```cpp
+inline constexpr Shake OnShake     = Shake::Unmoved;  // Weak shaking does not move it.
+inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shuts the eye until that is over,
+inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
+inline constexpr float AfterFrom   = 4.0f;            // for four seconds
+inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+**A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.
+
+| Number | What it does |
+| --- | --- |
+| `FightReach` | The look goes so many times as far as in the calm eye, up to the edge of the screen. 2 to 2.5 suits an eye with a `LookWide` of 0.36 |
+| `FightLids` | The lids come together by this part with each jump and fly open again. 0.2 is a flinch, 0.5 half a blink |
+| `FightBall` | The ball comes nearer by this part with each jump |
+| `FightHome` | Of a hundred jumps from a point aside so many go back to the middle: the eye holds on to you and is thrown off again and again |
+
+![An Uchiha, Rengoku and Tanjiro, shaken as hard, the last two before and after](../../../docs/images/fight-round.gif)
+
+Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
+
+A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
+
+#### The finger, and who turns
+
+<img src="../../../docs/images/finger-answers.gif" width="699" alt="A finger comes down at the left of three eyes, slides below the middle to the right and goes: the pattern of the first turns with it and only the pattern is left, the second looks at the finger, and the iris of the third is pushed along and springs back">
+
+*The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
+
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+
+An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
+
+| `OnFinger` | |
+| --- | --- |
+| `Finger::Look` | It looks at the finger and goes with it. So does an eye that says nothing. |
+| `Finger::Push` | The finger pushes the iris along, wherever it is put down. |
+| `Finger::Nothing` | The eye goes on with what it does. |
+
+```cpp
+inline constexpr Finger OnFinger   = Finger::Push;
+inline constexpr float FingerPace  = 40.0f;   // How fast it goes with the finger: at 40 it is there at once, at 2 slowly.
+inline constexpr float FingerBack  = 20.0f;   // How fast it comes back.
+inline constexpr float FingerFar   = 1.0f;    // How far it goes at most, of the way that the eye looks.
+inline constexpr float FingerTight = 0.015f;  // How much the pattern draws together under the finger.
+inline constexpr bool FingerBlinks = true;    // It blinks when the finger has gone.
+inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
+```
+
+A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
 
 #### The effects of a character
 
@@ -608,7 +712,8 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 ```
 
 - The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
-- The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1. The one with the largest share is what people will know the eye by.
+- The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1.
+- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
 - `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
@@ -658,7 +763,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 | `film` | Some seconds of its life, with taps, a key or shaking. |
 | `effect` | One use of the power, with one effect. |
 | `change` | The way from one eye to others, at the seconds that you say. |
-| `finger` | A finger that turns it, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `finger` | A finger that goes round, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `slide` | A finger that comes down at the left, slides to the right and goes. |
 | `poses` | The lids and the looks, one by one. |
 | `count` | No picture: how often it does what in a minute. |
 
@@ -744,7 +850,7 @@ For each scene the `POWER` line says how many pictures were late or torn and how
 
 **When a picture is late.** A picture is late when its first strip is not ready in time for its refresh: 0.6 ms before that refresh ends, or sooner by what the strips of the picture before it fell behind the line that the panel is reading. It is then shown one refresh later. `late` counts those pictures, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `spare` is how much later the first strip of a picture could have been ready.
 
-**What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures: the keys, the finger, and the main loop of the firmware, whose part of it is `loop`. That loop sleeps until its next tick before every turn, which is up to a millisecond. A picture that is due sooner than that asks it to go on at once (`Hal::skipLoopRest()`), and it does so up to 30 times in a row. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
+**What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures: the keys, the finger, and the main loop of the firmware, whose part of it is `loop`. That loop sleeps until its next tick before every turn, which is up to a millisecond. A picture that is due sooner than that asks it to go on at once (`Hal::skipLoopRest()`), and it does so up to 30 times in a row. So when pictures end earlier than before, fewer of them are due, and `loop`, `between` and `cost` go up by the sleep, while `slot`, the wait for the refresh, goes down by it. That is no new work: `cost` then shows less of a gain than there is, and `bears` below is the number to go by. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
 
 **The room.** `bears` in the `ROOM` line is how much more work every picture of the scene could take without a late one, in steps of 0.25 ms up to 4 ms. It is calculated from the pictures of the scene, in `engine/model/room.h`, and it is careful: it holds wherever in a picture the work is added. This is the room of the watch: what is added to the watch as it comes must leave 0.5 ms of it in every scene. `lag` says how many refreshes after the reading line of its own refresh had passed them the first and the last strip of a picture were written: both between 0 and 1 in a picture that is whole.
 
@@ -754,7 +860,7 @@ The chip has no instruction that divides two floating-point numbers either: a di
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `engine/view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
-The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. A style with a line along its lids or with a skin adds to what lies there: 1.3 KB to the table `lids`, and 1.5 KB as a piece of its own, `skin`. Their code lies in the fast memory too: a pack with both had 2.5 KB less of it for that, before any table. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
+The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. A style with a line along its lids or with a skin adds to what lies there: 1.5 KB to the table `lids`, and 3 KB as a piece of its own, `skin`. Their code lies in the fast memory too, about 6.5 KB for both. [`tests/packs/drawn`](../../../tests/packs/drawn/pack.h) is a pack with both, for a run on the watch: a line as wide as a maker draws it, in a skin of one tone to the rim, and beside it the same eye without the line. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 
 The chip has a third memory: 8 KB that belong to its clock (RTC). The SDK counts them as internal, and hands them out without a word when the fast memory has no piece that is large enough. They are several times slower. The stack of the task on the other core once lay there, and that core took one and a half times as long for all that it did: in a measuring run of 200 seconds, 42 pictures came late. So that task is made before the picture, while the fast memory is at its emptiest; `make_fast()` gives such a piece back, and takes the other memory; and nothing in the memory of the clock counts as fast.
 

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "answers.h"
 #include "character.h"
 #include <array>
 #include <cstddef>
@@ -155,9 +156,9 @@
     number(82, float, cast_again, CastAgain, 0.20f, Seconds, 0.0f, 60.0f,                                              \
            "A tap counts again so long after the power has been used")                                                 \
     number(83, float, fight_from, FightFrom, 0.15f, Part, 0.01f, 1.0f,                                                 \
-           "It fights when the watch is shaken so hard: 0 not at all, 1 as hard as can be")                            \
+           "It answers when the watch is shaken so hard: 0 not at all, 1 as hard as can be")                           \
     number(84, float, fight_until, FightUntil, 0.08f, Part, 0.001f, 1.0f,                                              \
-           "It fights until the shaking is weaker than this")                                                          \
+           "It does so until the shaking is weaker than this")                                                         \
     number(85, float, lock_from, LockFrom, 0.10f, Seconds, 0.0f, 10.0f,                                                \
            "In a fight the look stays on a point so long when the shaking is hardest")                                 \
     number(86, float, lock_to, LockTo, 0.35f, Seconds, 0.0f, 10.0f,                                                    \
@@ -193,7 +194,43 @@
     number(101, float, upright_pace, UprightPace, 6.0f, Pace, 1.0f, 20.0f,                                             \
            "How fast an eye that stands upright swings back to that when the finger has gone")                         \
     number(102, float, glare_light, GlareLight, 0.0f, Part, 0.0f, 0.5f,                                                \
-           "The iris is lighter by this part when the lids are narrowed all the way to the glare")
+           "The iris is lighter by this part when the lids are narrowed all the way to the glare")                     \
+    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
+           "What it does while the watch is shaken: answers.h")                                                        \
+    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \
+           "What it does from the moment the shaking has been hard for a while, until it is over")                     \
+    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 4,                                            \
+           "What it does when the shaking is over")                                                                    \
+    number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
+           "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
+    number(114, float, after_from, AfterFrom, 2.0f, Seconds, 0.0f, 60.0f,                                              \
+           "After the shaking it looks at you, or sleeps, so long or longer")                                          \
+    number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
+           "It does so long at most")                                                                                  \
+    number(116, float, fight_reach, FightReach, 1.0f, Times, 0.1f, 4.0f,                                               \
+           "In a fight the look goes so many times as far as its style says, and never off the screen")                \
+    number(117, float, fight_lids, FightLids, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "With each jump of a fight the lids come together by this part and fly open again")                        \
+    number(118, float, fight_ball, FightBall, 0.0f, Part, 0.0f, 0.2f,                                                  \
+           "With each jump of a fight the ball comes nearer by this part, and is back when the look has stopped")      \
+    number(119, uint32_t, fight_home, FightHome, 0, Hundred, 0, 100,                                                   \
+           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you") \
+    number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
+           "A finger turns its pattern, and its power and a change may turn it too")                                   \
+    number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
+           "What it does under a finger if its pattern does not turn: answers.h")                                      \
+    number(162, float, finger_pace, FingerPace, 14.0f, Pace, 1.0f, 50.0f,                                              \
+           "How fast the look or the iris goes to where the finger takes it")                                          \
+    number(163, float, finger_back, FingerBack, 8.0f, Pace, 0.5f, 50.0f,                                               \
+           "How fast it comes back when the finger has gone")                                                          \
+    number(164, float, finger_far, FingerFar, 0.9f, Part, 0.0f, 1.0f,                                                  \
+           "It goes with the finger this part of the way that the eye looks at most")                                  \
+    number(165, float, finger_tight, FingerTight, 0.015f, Part, 0.0f, 0.1f,                                            \
+           "Under a finger its pattern is drawn together by this part, at once")                                       \
+    number(166, uint32_t, finger_blinks, FingerBlinks, 0, None, 0, 1,                                                  \
+           "It blinks when the finger has gone")                                                                       \
+    number(167, uint32_t, finger_casts, FingerCasts, 0, None, 0, 1,                                                    \
+           "It uses its power when a finger has gone that was more than a tap")
 
 namespace eyes {
 
@@ -261,6 +298,7 @@ struct HabitField {
         Number,  // One float.
         Count,   // One whole number, four bytes.
         Flag,    // One byte: 0 or 1.
+        Choice,  // One of the names of answers.h, by its number: four bytes.
     };
     enum class Unit : uint8_t {
         None,
@@ -271,6 +309,7 @@ struct HabitField {
         Part,     // Parts of one.
         Times,    // So many times something else.
         Iris,     // Parts of the radius of the iris.
+        Choice,   // A name and no measure.
     };
     uint16_t number;
     const char* name;
@@ -295,6 +334,18 @@ constexpr HabitField::Type type_of(float)
 constexpr HabitField::Type type_of(uint32_t)
 {
     return HabitField::Type::Count;
+}
+constexpr HabitField::Type type_of(Shake)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(After)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(Finger)
+{
+    return HabitField::Type::Choice;
 }
 }  // namespace characters
 

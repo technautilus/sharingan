@@ -73,7 +73,7 @@ void numbers()
         has(c.flare >= 0.0f && c.smear >= 0.0f && c.dissolve >= 0.0f && c.swell >= 0.0f && std::isfinite(c.swing),
             "flare, smear, dissolve and swell are never below 0");
         has(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread) &&
-                piece(c.darkened),
+                piece(c.darkened) && piece(c.sink),
             "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1");
         has(c.dark >= 0.0f && c.dark <= 1.0f, "dark must be a part from 0 to 1");
         // It begins with the old eye and ends with the new one: nothing changes after the end of the way.
@@ -87,8 +87,8 @@ void numbers()
         assert(mirrored(back.guests, c.guests) && mirrored(back.spread, c.spread) && piece(back.morph) && piece(back.spread));
     }
     Change uneven{};  // The dark of those that there are lies in the middle of their way.
-    uneven.darkened = {0.1f, 0.3f};
-    assert(mirrored(uneven.reversed().darkened, uneven.darkened));
+    uneven.darkened = uneven.sink = {0.1f, 0.3f};
+    assert(mirrored(uneven.reversed().darkened, uneven.darkened) && mirrored(uneven.reversed().sink, uneven.sink));
     std::printf("%d changes have numbers that can be drawn\n", Roster::Count);
 }
 

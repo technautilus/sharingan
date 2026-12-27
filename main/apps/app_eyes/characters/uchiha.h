@@ -125,10 +125,35 @@ inline constexpr float LockFrom   = 0.10f;  // The look stays locked on a point 
 inline constexpr float LockTo     = 0.35f;  // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
 inline constexpr float FightNear = 0.55f;
+// For an eye that is hardly longer than its iris there are four numbers more, as such a fight is hardly seen in it. This
+// one is long, and needs none of them.
+inline constexpr float FightReach   = 1.0f;  // The look goes so many times as far as in the calm eye.
+inline constexpr float FightLids    = 0.0f;  // With each jump the lids come together by this part,
+inline constexpr float FightBall    = 0.0f;  // and the ball comes nearer by this part.
+inline constexpr uint32_t FightHome = 0;     // Of a hundred jumps so many go back to the middle.
 inline constexpr float GlarePace = 8.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
+
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
+// engine/kinds/answers.h.
+inline constexpr bool Turns        = true;
+inline constexpr Finger OnFinger   = Finger::Look;  // All of this is only for an eye whose pattern does not turn:
+inline constexpr float FingerPace  = 14.0f;         // how fast it goes with the finger,
+inline constexpr float FingerBack  = 8.0f;          // how fast it comes back,
+inline constexpr float FingerFar   = 0.9f;          // how far it goes at most, as a part of how far it looks,
+inline constexpr float FingerTight = 0.015f;        // how much its pattern draws together,
+inline constexpr bool FingerBlinks = false;         // and what it does when the finger has gone.
+inline constexpr bool FingerCasts  = false;
+
+// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.
+inline constexpr float HardFrom    = 0.60f;          // It would be hard when so much of it has got to the eye.
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
+inline constexpr float AfterTo     = 3.5f;  // to so long.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.

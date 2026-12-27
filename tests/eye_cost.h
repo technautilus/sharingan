@@ -116,7 +116,10 @@ public:
         const bool whole  = lids.style().whole_eye && lidded && pose.white > 0.0f;
         // The disc of the iris on its ball: a pixel has a squared distance from the middle of the pattern.
         Disc disc;
-        disc.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lids);
+        Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+        // A whole eye with a size of its own is drawn that much smaller, as EyeScreen::place() tells its ball.
+        if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
+        disc.set(look, lids);
         constexpr float Rim = Radius * feel::Size;
         const float looked  = whole && iris.even() ? iris.evenFrom() : float(Iris::MostSquare);
         const float red     = float(iris.coreRadius() * iris.coreRadius());
@@ -172,7 +175,7 @@ public:
             _over.assign(_over.size(), 0);
             if (lidded)
                 strips([&](int top, int rows,
-                           uint16_t* pixels) { skin.draw(lids, false, top, rows, 0, ScreenSize, pixels); },
+                           uint16_t* pixels) { if (skin.in(top, rows)) skin.lay(lids, false, top, rows, 0, ScreenSize, pixels); },
                        _over);
             cost[Asked::Around] = lit(_over);
             for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];

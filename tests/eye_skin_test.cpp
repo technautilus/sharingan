@@ -7,6 +7,7 @@
 // a line along its lids too, tests/eye_all_skin.h, and the pack tests/packs/two_skins.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
+#include "apps/app_eyes/engine/view/panel.h"
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -55,6 +56,13 @@ std::vector<Named> poses(const Style& style)
             {"at rest", {.upper = upper, .lower = lower, .white = 1.0f}},
             {"in the glare", {.upper = upper, .lower = lower, .glare = 1.0f, .white = 1.0f}},
             {"nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f}},
+            {"worried", {.upper = upper, .lower = lower, .white = 1.0f, .slant = -1.0f}},
+            {"angry", {.upper = upper, .lower = lower, .white = 1.0f, .slant = 1.0f}},
+            {"with a third of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.33f}},
+            {"with most of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.8f}},
+            {"with a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing, nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
             {"shut", {.upper = 1.0f, .lower = lower, .white = 1.0f}}};
 }
 
@@ -66,6 +74,36 @@ float light_at(const Style& style, float distance)
     if (distance >= end) return 0.0f;
     const float part = (distance - full) / (end - full);
     return 1.0f - part * part * (3.0f - 2.0f * part);
+}
+
+// How much of a pixel the eye and its line have, in 1/Sub, from all four of their edges.
+int taken_by(const Lids& lids, int x, int y)
+{
+    const auto part = [](int off, int across) { return std::clamp(off * across / Sub + Sub / 2, 0, Sub); };
+    const LidLine::Edges rim  = lids.rim(x);
+    const Lids::Edges lid     = lids.at(x);
+    const Lids::Across across = lids.across(x);
+    const int middle          = y * Sub + Sub / 2;
+    // Between two lids that nearly meet the eye is as light as the nearer one leaves it.
+    const int all  = rim.lower <= rim.upper
+                         ? 0
+                         : part(middle - rim.upper, rim.up) + part(rim.lower - middle, rim.down) - Sub,
+              open = lid.lower <= lid.upper
+                         ? 0
+                         : std::min(part(middle - lid.upper, across.upper), part(lid.lower - middle, across.lower));
+    return std::max({all, open, 0});
+}
+
+// The light of two pixels together is that of each colour, and no more than its bits hold.
+void sums()
+{
+    for (uint32_t one = 0; one < 65536; one += 37) {
+        for (uint32_t other = 0; other < 65536; other += 41) {
+            const auto a = levels(uint16_t(one)), b = levels(uint16_t(other)), both = levels(sum(uint16_t(one), uint16_t(other)));
+            for (int c = 0; c < 3; ++c)
+                need(both[c] == std::min(a[c] + b[c], c == 1 ? 63 : 31), "each colour is added for itself");
+        }
+    }
 }
 
 // The skin fills what the eye and its line leave of the patch, and nothing else.
@@ -80,7 +118,7 @@ void around(int which)
         eye.draw(pose, picture);
         without.draw(pose, plain);
         const std::string where = std::string(", ") + name;
-        int pure                = 0;
+        int pure = 0, exact = 0;
         for (int x = 0; x < ScreenSize; ++x) {
             const LidLine::Edges rim = eye.lids->rim(x);
             const int up = SoftRows[std::max(rim.up, 1)], down = SoftRows[std::max(rim.down, 1)];
@@ -110,28 +148,23 @@ void around(int which)
                 }
                 pure += beside;
                 if (beside || inside) continue;
-                const float taken = [&] {
-                    // How much of the pixel the eye and its line have.
-                    const auto part = [](float off, int across) {
-                        return std::clamp(off * across / (Sub * Sub) + 0.5f, 0.0f, 1.0f);
-                    };
-                    const float middle = (y + 0.5f) * Sub;
-                    const float above = part(middle - rim.upper, rim.up), below = part(rim.lower - middle, rim.down);
-                    // Between two lids that nearly meet the eye is as light as the nearer one leaves it.
-                    const Lids::Edges lid     = eye.lids->at(x);
-                    const Lids::Across across = eye.lids->across(x);
-                    const float open = lid.lower <= lid.upper ? 0.0f
-                                                              : std::min(part(middle - lid.upper, across.upper),
-                                                                         part(lid.lower - middle, across.lower));
-                    return std::max(above + below - 1.0f, open);
-                }();
+                const int taken = taken_by(*eye.lids, x, y);
+                if (distance < std::min(style.skin_full * Radius * feel::Size, Radius) - 1.0f) {
+                    // In the full tone it is that to the last bit, whichever way the watch finds it.
+                    const uint16_t tone = pack(style.skin.r << 8, style.skin.g << 8, style.skin.b << 8,
+                                               Thresholds[2 * (y & 1) + (x & 1)]);
+                    need(picture[i] == sum(plain[i], dimmed(tone, uint32_t(Sub - taken) >> 1)),
+                         "at an edge the skin has just what the eye leaves" + where + at(x, y));
+                    ++exact;
+                }
                 for (int c = 0; c < 3; ++c)
-                    need(std::fabs(here[c] - before[c] - full[c] * light * (1.0f - taken)) < 3.1f,
+                    need(std::fabs(here[c] - before[c] - full[c] * light * (1.0f - float(taken) / Sub)) < 3.1f,
                          "at an edge the skin has what the eye leaves: " + std::to_string(here[c] - before[c]) + where +
                              at(x, y));
             }
         }
         need(pure > 5000, "there is skin around the eye" + where);
+        need(exact > 500 || pose.upper > 0.9f, "and edges in its full tone" + where);
     }
 }
 
@@ -191,6 +224,47 @@ void steps(int which)
     }
 }
 
+// A skin that is not there in full yet has tones between two of the panel, in a pattern that goes on up to the edges of
+// the eye without a break.
+void pattern(int which)
+{
+    Eye eye(which), without(which);
+    without.skinless = true;
+    if constexpr (styles::Skinned) {
+        const float full = std::min(eye.lids->style().skin_full * Radius * feel::Size, Radius) - 1.0f;
+        Pose pose        = poses(eye.lids->style())[1].pose;
+        int mixed        = 0;
+        for (const float white : {0.13f, 0.38f, 0.63f}) {
+            pose.white = white;
+            Picture picture, plain;
+            for (int i = 0; i < 2; ++i) eye.draw(pose, picture), without.draw(pose, plain);
+            std::array<int, 4> tones{-1, -1, -1, -1};
+            for (int x = 0; x < ScreenSize; ++x) {
+                const LidLine::Edges rim = eye.lids->rim(x);
+                const int up = SoftRows[std::max(rim.up, 1)], down = SoftRows[std::max(rim.down, 1)];
+                for (int y = 0; y < ScreenSize; ++y) {
+                    if (away(x, y) > full) continue;
+                    if (rim.lower > rim.upper && (y + 1) * Sub >= rim.upper - up * Sub && y * Sub <= rim.lower + down * Sub)
+                        continue;
+                    int& tone = tones[2 * (y & 1) + (x & 1)];
+                    if (tone < 0) tone = picture[y * ScreenSize + x];
+                    need(picture[y * ScreenSize + x] == tone, "the skin has one pattern all over" + at(x, y));
+                }
+            }
+            for (int x = 0; x < ScreenSize; ++x) {
+                for (int y = 0; y < ScreenSize; ++y) {
+                    if (away(x, y) > full) continue;
+                    const int i = y * ScreenSize + x, tone = tones[2 * (y & 1) + (x & 1)];
+                    const int left = (Sub - taken_by(*eye.lids, x, y)) >> 1;
+                    need(picture[i] == sum(plain[i], dimmed(uint16_t(tone), left)), "and at an edge its part of it" + at(x, y));
+                }
+            }
+            mixed += std::count(tones.begin(), tones.end(), tones[0]) < 4;
+        }
+        need(mixed > 0, "a skin on its way has tones between those of the panel");
+    }
+}
+
 // The halo of an eye that glows is light on the skin, and blood on it has no dark edge.
 void over(int which)
 {
@@ -201,6 +275,30 @@ void over(int which)
     eye.draw(pose, plain);
     pose.glow = 1.0f;
     eye.draw(pose, picture);
+    // Where there is nothing but skin, each pixel is the sum of the skin and of the halo in the night.
+    Eye without(which);
+    without.skinless = true;
+    Picture night;
+    without.draw(pose, night);
+    int on_skin = 0;
+    for (int x = 0; x < ScreenSize; ++x) {
+        const LidLine::Edges rim = eye.lids->rim(x);
+        const int up = SoftRows[std::max(rim.up, 1)], down = SoftRows[std::max(rim.down, 1)];
+        for (int y = 0; y < ScreenSize; ++y) {
+            if (rim.lower > rim.upper && (y + 1) * Sub >= rim.upper - up * Sub && y * Sub <= rim.lower + down * Sub) continue;
+            const int i = y * ScreenSize + x;
+            need(picture[i] == sum(night[i], plain[i]), "on the skin the halo is added to it, and to nothing else" + at(x, y));
+            on_skin += night[i] != 0;
+        }
+    }
+    need(on_skin > 3000, "the halo of this eye goes on over its skin");
+    // And at an edge no pixel gets more than it has of the two alone: the skin does not lie there twice.
+    for (int i = 0; i < ScreenSize * ScreenSize; ++i) {
+        const auto both = levels(picture[i]), halo = levels(night[i]), skin = levels(plain[i]);
+        for (int c = 0; c < 3; ++c)
+            need(both[c] <= halo[c] + skin[c], "nowhere is it lighter than the skin and the halo" +
+                                                   at(i % ScreenSize, i / ScreenSize));
+    }
     int lighter = 0;
     for (int x = 0; x < ScreenSize; ++x) {
         const LidLine::Edges rim = eye.lids->rim(x);
@@ -228,6 +326,19 @@ void over(int which)
     need(blood > 1000, "blood runs over the skin");
 }
 
+// The first eye of each style of the pack.
+std::vector<int> one_of_each()
+{
+    std::vector<int> all;
+    std::vector<const Style*> seen;
+    for (int eye = 0; eye < int(designs().size()); ++eye) {
+        const Style* style = &styles::All[styles::Worn_by.of[eye]];
+        if (std::find(seen.begin(), seen.end(), style) != seen.end()) continue;
+        seen.push_back(style), all.push_back(eye);
+    }
+    return all;
+}
+
 // An eye lives, glows, bleeds, is turned into its negative, and becomes another one with another skin or none. The
 // panel shows every picture as it was drawn. And what a strip says of itself is true: with the same number it has the
 // same pixels, also with other tones between the two pictures.
@@ -238,18 +349,16 @@ void living(int first)
     Picture picture;
     uint32_t now = 0;
     std::map<const Style*, std::map<std::pair<int, int>, std::vector<uint16_t>>> said;  // By the strip and its number.
-    int again = 0, tones = 0, quiet = 0, asked = 0;
+    int again = 0, tones = 0, quiet = 0, asked = 0, lit = 0;
     const auto& effects = screen->life().effects();
     const std::array<const char*, 3> powers{"glow", "blood", "negative"};
-    std::vector<int> all;
-    if (styles::Beside > 0)
-        for (const char* name : {"sasuke", "madara", "itachi"}) all.push_back(eye_named(name));
+    const std::vector<int> all = one_of_each();
     for (int i = 0; i < 2600; ++i) {
         const bool finger = i % 500 >= 250 && i % 500 < 254;
         if (i % 400 == 399) {
             // The next kind of eye; in a pack of one style just the next eye.
             const int count = int(designs().size());
-            screen->step(all.empty() ? 1 : (all[asked++ % all.size()] - screen->current() + count) % count);
+            screen->step(all.size() < 2 ? 1 : (all[asked++ % all.size()] - screen->current() + count) % count);
         }
         if (i % 130 == 129) {
             const int effect = effects.named(powers[i / 130 % powers.size()]);
@@ -261,10 +370,31 @@ void living(int first)
         need(panel.wrong(picture).empty(), "the panel shows the picture as it was drawn: picture " + std::to_string(i));
         need(panel.seams == 0, "a strip that is only sent again changes nothing: picture " + std::to_string(i));
         const Style* style = nullptr;
+        const Lids* lids   = nullptr;
+        const Halo* halo   = nullptr;
+        const Skin* skin   = nullptr;
         screen->parts([&](const char*, auto* part) {
-            if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<decltype(part)>>, Lids>)
-                style = &part->style();
+            using Part = std::remove_cv_t<std::remove_pointer_t<decltype(part)>>;
+            if constexpr (std::is_same_v<Part, Lids>) lids = part, style = &part->style();
+            if constexpr (std::is_same_v<Part, Halo>) halo = part;
+            if constexpr (std::is_same_v<Part, Skin>) skin = part;
         });
+        // While it glows, and neither bleeds nor is a negative, its halo is laid on the skin of this very picture.
+        if (skin && skin->step() > 0 && i > 130 && i % 390 > 130 && i % 390 < 250) {
+            for (int top = 0; top < ScreenSize; top += EyeRaster::HalfRows) {
+                const int rows = std::min(EyeRaster::HalfRows, ScreenSize - top);
+                if (!halo->in(top, rows) || !skin->in(top, rows)) continue;
+                std::vector<uint16_t> alone(rows * ScreenSize, 0);
+                skin->lay(*lids, true, top, rows, 0, ScreenSize, alone.data());
+                for (int spot = 0; spot < rows * ScreenSize; ++spot) {
+                    const auto here = levels(picture[top * ScreenSize + spot]), least = levels(alone[spot]);
+                    for (int c = 0; c < 3; ++c)
+                        need(here[c] >= least[c], "the halo of a living eye takes nothing from its skin: picture " +
+                                                      std::to_string(i));
+                }
+                ++lit;
+            }
+        }
         int plain = 0;
         for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
             const int number = int(screen->ground(strip));
@@ -282,6 +412,7 @@ void living(int first)
     }
     need(again > 1000 && tones > 8,
          "strips with nothing but skin are kept, in " + std::to_string(tones) + " tones and places");
+    need(lit > 200, "a halo lies on the skin of a living eye");
     std::printf("%s lives: %d strips at most stand with nothing but skin\n", design_file(first), quiet);
 }
 
@@ -294,14 +425,19 @@ void others()
         const auto skin_of = [](const Eye& eye) {
             Picture picture(ScreenSize * ScreenSize, 0);
             for (int top = 0; top < ScreenSize; top += EyeRaster::HalfRows)
-                eye.skin->draw(*eye.lids, false, top, std::min(EyeRaster::HalfRows, ScreenSize - top), 0, ScreenSize,
-                               &picture[top * ScreenSize]);
+                if (eye.skin->in(top, EyeRaster::HalfRows))
+                    eye.skin->lay(*eye.lids, false, top, std::min(EyeRaster::HalfRows, ScreenSize - top), 0, ScreenSize,
+                                  &picture[top * ScreenSize]);
             return picture;
         };
-        std::vector<int> eyes;
-        for (const char* name : {"itachi", "sasuke", "madara"}) eyes.push_back(eye_named(name));
+        const std::vector<int> eyes = one_of_each();
+        std::vector<int> order;  // Each style after each other one.
+        for (int from = 0; from < int(eyes.size()); ++from)
+            for (int to = 0; to < from; ++to)
+                for (const int next : {from, to, from})
+                    if (order.empty() ? next != 0 : next != order.back()) order.push_back(next);
         Eye eye(eyes[0]);
-        for (const int next : {1, 0, 2, 1, 2, 0}) {
+        for (const int next : order) {
             for (int i = 0; i < 3; ++i) eye.pose(pose);
             const bool had = eye.skin->step() > 0;
             eye.iris->wear(designs()[eyes[next]]);
@@ -362,10 +498,11 @@ int main()
             nothing(which), ++plain;
             continue;
         }
-        around(which), at_once(which), steps(which), over(which);
+        around(which), at_once(which), steps(which), pattern(which), over(which);
         living(which);
         ++skinned;
     }
+    sums();
     if (skinned > 1) others();
     std::printf("%d styles with a skin and %d without one\nok\n", skinned, plain);
 }

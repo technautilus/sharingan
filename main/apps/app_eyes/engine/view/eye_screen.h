@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
 #include "../model/life.h"
 #include "../model/night.h"
+#include "../model/rhythm.h"
 #include "../model/turntable.h"
 #include "eye_figure.h"
 #include "eye_raster.h"
@@ -34,7 +36,7 @@ public:
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
     // The finger, before update(): every report of the panel, and once for a frame without one. A slide turns the eye,
-    // and a tap asks it for its power.
+    // or does what its character says, and a tap asks it for its power.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()
@@ -143,6 +145,13 @@ public:
     bool fastPart() const
     {
         return _fast && _figure->changing();
+    }
+    // The next frame has two refreshes of the panel, because the pack asks for it: EYES_AT_30.
+    bool at30() const
+    {
+        constexpr At30 Which = At30::EYES_AT_30;
+        if constexpr (Which == At30::Heavy) return _life.heavy();
+        return Which == At30::Always;
     }
     // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
     // with a part in one of them may not be ready in time.

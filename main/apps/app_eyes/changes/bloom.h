@@ -9,16 +9,18 @@
 
 namespace eyes::changes {
 
-// To an eye of a higher kind: its colours and its shapes grow out of the pupil, slowly, and going back they draw
-// together into it. The eye does not turn.
+// To an eye of a higher kind: the old pattern sinks into the iris where it stands. Then the colours and the shapes of
+// the new eye grow out of the pupil, slowly. Going back they draw together into it, and the old pattern comes out
+// again. The eye does not turn.
 struct Bloom {
     static constexpr Change How = {
         .turn    = 0.0f,
         .pace    = 3.6f,
         .bounce  = 0.0f,
-        .morph   = {0.10f, 0.95f},
+        .morph   = {0.26f, 0.95f},
         .shutter = feel::Shutter,
-        .spread  = {0.0f, 0.9f},
+        .spread  = {0.10f, 0.95f},
+        .sink    = {0.0f, 0.30f},
     };
     static constexpr Needs Asks = Needs::Nothing;
     // It asks for no word of the pack.
