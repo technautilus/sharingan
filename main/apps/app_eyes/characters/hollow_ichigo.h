@@ -15,7 +15,7 @@ namespace eyes::feel {
 
 // What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
 // other times it rests on you, and blinks. It never does the same twice, apart from resting on you.
-inline constexpr int GlanceOf = 60;
+inline constexpr int GlanceOf = 52;
 inline constexpr int AwayOf   = 0;   // He never loses interest.
 inline constexpr int StareOf  = 24;  // Not sooner than StareEvery after the last one.
 inline constexpr int EmberOf  = 0;   // Not sooner than EmberEvery.
@@ -113,13 +113,23 @@ inline constexpr float PaceVaries   = 0.08f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 18.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
-inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;      // One laugh, and he is there.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of his power: nothing before it, for he has waited for the tap. Of three so many end in a blink.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 1;
+
+// What he does by himself: he laughs with nobody near. He does it too when the shaking is over.
+inline constexpr int GestureOf      = 12;     // Of a hundred times,
+inline constexpr float GestureEvery = 16.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Snicker"}};
+
+// How far his lids go with a face: engine/play/track.h. He grins and laughs, and in a fight he rages.
+inline constexpr float SmileMost = 0.50f;  // Higher, and the lid is over his pupil.
+inline constexpr float LaughMost = 1.00f;
+inline constexpr float WorryMost = 0.00f;
+inline constexpr float AngerMost = 0.70f;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.12f;  // From here on the eye fights,
@@ -137,7 +147,8 @@ inline constexpr float AlertTime = 14.0f;  // So long after a fight the eye stay
 // He likes it, and fights at once.
 inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::Glare;
+inline constexpr After AfterShake  = After::Gesture;
+inline constexpr float FightSlant  = 1.0f;
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
