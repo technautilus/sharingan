@@ -215,6 +215,15 @@ The code is under the [MIT licence](LICENSE), © 2026 Yunho Ding and M5Stack Tec
 
 This is a fan project. It has no connection to M5Stack or to the rights holders of Naruto, Boruto and the other series, and is not endorsed by them. The names and designs belong to their owners.
 
+## Contributors
+
+This list names the people who worked on Irisling. The original firmware and its authors are listed under [Credits](#credits).
+
+| Name | Contribution |
+| --- | --- |
+| <img src="https://github.com/yunho7687.png?size=64" width="32" align="middle" alt=""> [yunho7687](https://github.com/yunho7687) | Author and maintainer |
+| <img src="https://github.com/ArcueidShiki.png?size=64" width="32" align="middle" alt=""> [ArcueidShiki](https://github.com/ArcueidShiki) | The pack [`nova`](main/apps/app_eyes/packs/nova/README.md) and the effect [Twinkle](main/apps/app_eyes/effects/README.md#twinkle) ([#7](https://github.com/yunho7687/irisling/pull/7)) |
+
 ## Credits
 
 - M5Stack: [source of the original firmware](https://github.com/m5stack/M5StopWatch-UserDemo)

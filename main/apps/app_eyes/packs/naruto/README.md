@@ -80,6 +80,7 @@ So its heaviest pictures ask for less drawing than those of the default, and its
 
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
+| The pack | Naruto | 鸣人 | ナルト |
 | `naruto` | Naruto | 鸣人 | うずまきナルト |
 | `kyuubi` | Naruto (Nine-Tails) | 鸣人（九尾） | うずまきナルト（九尾） |
 | `sennin` | Naruto (Sage Mode) | 鸣人（仙人模式） | うずまきナルト（仙人モード） |

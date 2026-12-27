@@ -91,6 +91,7 @@ Most of what is more comes from the large iris. In that run 19,983 bytes of the 
 
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
+| The pack | Byakugan | 白眼 | 白眼 |
 | `byakugan` | Byakugan | 白眼 | 白眼 |
 | `byakugan_active` | Byakugan (activated) | 白眼（发动） | 白眼（発動） |
 | `tenseigan` | Tenseigan | 转生眼 | 転生眼 |

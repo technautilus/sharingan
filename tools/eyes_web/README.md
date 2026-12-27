@@ -35,8 +35,7 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 
 A language is one file of [`page/words/`](page/words/), and no word stands in the code. To add a language, copy `en.js`, name it by the code of the language, such as `ko.js`, and translate it: the build finds it, and the switch and `?lang=ko` have it.
 
-- **The eyes and the series** are called as in the list of the README: the build reads the table *In the list of the README* on the page of each pack, through [`eye_list.py`](../readme_media/eye_list.py). A language without a column there shows the English names.
-- **The packs** are called by their folder. A language may give one another name, under `packs`.
+- **The packs, the eyes and the series** are called as the page of each pack says: the build reads its table *In the list of the README*, through [`eye_list.py`](../readme_media/eye_list.py). A new pack needs nothing in `page/words/`. A name that the table leaves out, and a language without a column there, show the English name; `test/languages.mjs` says in a line which names are missing, and does not fail for them. It fails for a word of the page itself that a language does not have, or has in English.
 - **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
 - **The files for a pull request** are the same in every language.
 
@@ -51,7 +50,7 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 | `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
 | `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. `language.js` puts the words into the page. |
-| `words.py` | Writes the words of all languages and the names of the eyes into one file of the page. |
+| `words.py` | Writes the words of all languages and the names of the packs and the eyes into one file of the page. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
 | `test/old_files.mjs` | Opens an eye that was saved with an older version of the page, and files that are no eye. |

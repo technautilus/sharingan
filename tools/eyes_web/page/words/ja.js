@@ -116,18 +116,6 @@ WORDS.ja = {
 
   rate: "毎秒 {rate} コマ\n最長の間隔 {gap} ミリ秒、{limit} ミリ秒超え {late} 回\n描画は最長 {ready} ミリ秒\n直近の {seconds} 秒",
 
-  packs: {
-    uchiha: "写輪眼",
-    byakugan: "白眼",
-    naruto: "ナルト",
-    orochimaru: "大蛇丸",
-    espada: "十刃",
-    hollow: "虚",
-    chainsaw: "チェンソーマン",
-    kimetsu: "鬼滅の刃",
-    grandline: "ONE PIECE",
-    example: "見本",
-  },
   counts: {
     "strips sent in ten pictures": "10 コマで送る帯の数",
     "lit rows": "光っている行",

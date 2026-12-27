@@ -22,7 +22,7 @@ You make a new pack, or change one, or add a part that a pack can name.
 - **It does not touch** `engine/`, and not `packs/uchiha/`, the watch that everybody gets. [`tests/folders_test.py`](tests/folders_test.py) holds the border: the engine may not name anything of your pack.
 - **What proves it:** the tests with the name of your pack pass. The pack has a page that says what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
 
-- **Then one command:** `python3 tools/readme_media/make_media.py list` puts your eyes into the list of the READMEs in all three languages, with their picture. It takes the eyes from `pack.h`, and their names in English, Chinese and Japanese from the table "In the list of the README" on the page of the pack, as that of [`example`](main/apps/app_eyes/packs/example/README.md#in-the-list-of-the-readme) has one. If you do not know the Chinese or the Japanese name, leave its cell empty: the list has the English one then, and the command says so. The check stops when the list is not what the packs say. The command needs numpy and Pillow, and builds the previews.
+- **Then one command:** `python3 tools/readme_media/make_media.py list` puts your eyes into the list of the READMEs in all three languages, with their picture. It takes the eyes from `pack.h`, and their names in English, Chinese and Japanese from the table "In the list of the README" on the page of the pack, as that of [`example`](main/apps/app_eyes/packs/example/README.md#in-the-list-of-the-readme) has one. The living page takes its names from the same table, and the name of the pack from the line *The pack* in it: you do not change a file of that page. If you do not know the Chinese or the Japanese name, leave its cell empty: the list and the page have the English one then, and the command says so. No check fails for it. The check stops when the list is not what the packs say. The command needs numpy and Pillow, and builds the previews.
 
 *An example: [`grandline`](main/apps/app_eyes/packs/grandline/README.md) (`221c852`), the hawk eyes of Mihawk. It is one drawing, one style, one character, one effect with its test, the page, and the small file `pack.h`. Not one line of the engine changed.*
 
@@ -84,7 +84,7 @@ GitHub runs this for every pull request:
 
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The READMEs list the eyes that the packs have. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The READMEs list the eyes that the packs have, and the same contributors in each language. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
 - **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, its editor writes the eyes that it shows, and it says everything in English, in Chinese and in Japanese. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
@@ -95,6 +95,12 @@ python3 tools/check.py
 ```
 
 It uses all cores. If the computer has other work to do, `CHECK_JOBS=3 python3 tools/check.py` keeps every build and every run of the tests to 3 jobs at a time.
+
+## After the merge
+
+The READMEs list the people who worked on Irisling, under [Contributors](README.md#contributors). The list is kept by hand. When the first pull request of a person is merged, the maintainer adds one line to each of the three READMEs: the name on GitHub, the contribution, and the link to the pull request. A pull request does not have to change the list. The authors of the original firmware are listed under [Credits](README.md#credits).
+
+`python3 tools/check.py readme` stops when the three lists do not have the same names in the same order. It does not ask GitHub.
 
 ## Style
 

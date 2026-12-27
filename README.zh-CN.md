@@ -215,6 +215,15 @@ idf.py -p PORT flash
 
 本项目是粉丝作品，与 M5Stack、《火影忍者》《博人传》及其他作品的权利人没有关系，也未获得他们的认可。名称和设计归各自的权利人所有。
 
+## 贡献者
+
+此处列出参与眼灵开发的人。原版固件及其作者列在[致谢](#致谢)里。
+
+| 名字 | 贡献 |
+| --- | --- |
+| <img src="https://github.com/yunho7687.png?size=64" width="32" align="middle" alt=""> [yunho7687](https://github.com/yunho7687) | 作者和维护者 |
+| <img src="https://github.com/ArcueidShiki.png?size=64" width="32" align="middle" alt=""> [ArcueidShiki](https://github.com/ArcueidShiki) | 包 [`nova`](main/apps/app_eyes/packs/nova/README.md) 和效果 [Twinkle](main/apps/app_eyes/effects/README.md#twinkle)（[#7](https://github.com/yunho7687/irisling/pull/7)） |
+
 ## 致谢
 
 - M5Stack：[原版固件的源码](https://github.com/m5stack/M5StopWatch-UserDemo)

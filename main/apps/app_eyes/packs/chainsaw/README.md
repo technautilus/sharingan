@@ -41,6 +41,7 @@ The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto. This is a 
 
 | Eye | Chainsaw Man | 电锯人 | チェンソーマン |
 | --- | --- | --- | --- |
+| The pack | Chainsaw | 电锯人 | チェンソーマン |
 | `makima` | Makima | 玛奇玛 | マキマ |
 
 ## Made by

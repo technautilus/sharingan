@@ -74,7 +74,7 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
 | `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack | CMake, Ninja, zlib, a C++20 compiler | Minutes: 7 to build and 7 to run on 4 cores |
-| `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
+| `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, and the same contributors, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
 | `python3 tools/check.py page` | The living page draws the pictures that the tests look at, and says everything in each of its languages | Emscripten, Node | Minutes |
 | `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
@@ -160,7 +160,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 | Task | Read | Touch | Then run |
 | --- | --- | --- | --- |
-| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them) and the table "In the list of the README" with the names in English, Chinese and Japanese (the last two may be left out), the table in `packs/README.md`, the list in the READMEs (by the tool) | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `tools/readme_media/make_media.py list`, `check.py folders readme site` |
+| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them) and the table "In the list of the README" with the names of the series, of the pack (its line *The pack*) and of the eyes in English, Chinese and Japanese (the last two may be left out: the English one is shown then, and no check fails). The living page reads this table too, so nothing in `tools/eyes_web/` changes for a pack, the table in `packs/README.md`, the list in the READMEs (by the tool) | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `tools/readme_media/make_media.py list`, `check.py folders readme site` |
 | **An eye** | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), [ART.md](main/apps/app_eyes/ART.md), `tools/eyes/patterns/example.py`, `tools/eyes/drawing.py` | `tools/eyes/patterns/<name>.py`, its entry in `tools/eyes/patterns/README.md`, the table (by the tool), a pack that names it, its names on the page of that pack, the list in the READMEs (by the tool), `CREDITS.md` if a shape is somebody's | `bake_eyes.py --check`, the tests of that pack, `tools/readme_media/make_media.py list` |
 | **An effect** | [Add an effect](main/apps/app_eyes/README.md#add-an-effect), `effects/glow.h`, `engine/play/track.h` | `effects/<name>.h`, one `#include` in `effects/effects.h`, `tests/effects/<name>_test.cpp`, its entry in `effects/README.md` | `effect_<name>_test`, `effect_effects_test_all_effects`, `eye_cost_all_effects` |
 | **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |
@@ -191,7 +191,7 @@ If you cannot do a step without a watch, say in the pull request that it is open
 
 | Page | What for |
 | --- | --- |
-| [README.md](README.md), also [in Chinese](README.zh-CN.md) and [in Japanese](README.ja.md) | What the watch does, how to build and flash it |
+| [README.md](README.md), also [in Chinese](README.zh-CN.md) and [in Japanese](README.ja.md) | What the watch does, how to build and flash it, who contributed. The maintainer keeps the list of contributors by hand, see [CONTRIBUTING.md](CONTRIBUTING.md#after-the-merge) |
 | [docs/FLASH.md](docs/FLASH.md), also [in Chinese](docs/FLASH.zh-CN.md) and [in Japanese](docs/FLASH.ja.md) | Building and flashing in full: the copy, download mode, the ways back |
 | [docs/PREVIEW.md](docs/PREVIEW.md) | The preview commands, and how the pictures of the README are made |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | The kinds of pull request, the check, the formatting |

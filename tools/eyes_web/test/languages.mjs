@@ -30,9 +30,11 @@ for (const language of languages) {
     need(text.trim(), `${language}.js: "${key}" is empty`);
     if (key in WORDS.en) need(places(text) === places(WORDS.en[key]), `${language}.js: "${key}" has other places than in English`);
   }
-  // A pack without a name there is called as its folder, but a name without a pack is a mistake.
-  if (PACKS.length > 9) for (const pack in words.packs) need(PACKS.includes(pack), `${language}.js names a pack ${pack}, and there is none`);
 }
+// The names of a pack and of its eyes are on the page of the pack, and may be left out there. The page shows others then,
+// which is told here and is no fault.
+for (const pack of PACKS) for (const [language, names] of Object.entries(NAMES[pack].missing))
+  if (names.length) console.log(`packs/${pack}/README.md has no name in ${language} for ${names.join(", ")}. The page shows the English name, or for an eye without a line the name of its file.`);
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.
 for (const file of ["own.js", "editor.js", "page.js"])
   for (const [, key] of readFileSync(join(page, file), "utf8").matchAll(/"([a-z]+[A-Z]\w*)"/g))
@@ -111,8 +113,8 @@ const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "
 const latin = (text) => text.match(/[A-Za-z]{2,}\d?/g) ?? [];
 // A name may have Latin letters in any language, as BLEACH has in Japanese. And where the pages of the packs have no name in
 // a language, the page shows the English one.
-const named = (language) => [...Object.values(WORDS[language].packs), ...Object.values(NAMES).flatMap(({ series, eyes }) =>
-  [series, ...Object.values(eyes)].map((names) => names[language] ?? names.en))].flatMap(latin);
+const named = (language) => Object.values(NAMES).flatMap(({ called, series, eyes }) =>
+  [called, series, ...Object.values(eyes)].map((names) => names[language] ?? names.en)).flatMap(latin);
 for (const language of languages) {
   const known = new Set([...Same, ...named(language)]);
   need(visits[language].hash === hash, `the pictures in ${language} are not those in English`);

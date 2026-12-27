@@ -68,7 +68,7 @@ const rewrite = (element) => Object.values(element.words ?? {}).forEach((again) 
 
 const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
 const inLanguage = (names) => names?.[Language.now] ?? names?.en;
-const packName = (name) => WORDS[Language.now].packs[name] ?? spoken(name);
+const packName = (name) => inLanguage(NAMES[name]?.called) ?? spoken(name);
 const seriesName = (name) => inLanguage(NAMES[name]?.series) ?? spoken(name);
 const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye.

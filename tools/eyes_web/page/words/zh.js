@@ -116,18 +116,6 @@ WORDS.zh = {
 
   rate: "每秒 {rate} 帧\n最长间隔 {gap} 毫秒，{late} 次超过 {limit} 毫秒\n最慢 {ready} 毫秒画好\n最近 {seconds} 秒",
 
-  packs: {
-    uchiha: "写轮眼",
-    byakugan: "白眼",
-    naruto: "鸣人",
-    orochimaru: "大蛇丸",
-    espada: "十刃",
-    hollow: "虚",
-    chainsaw: "电锯人",
-    kimetsu: "鬼灭之刃",
-    grandline: "海贼王",
-    example: "示例",
-  },
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
     "lit rows": "亮着的行",

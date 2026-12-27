@@ -69,6 +69,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
+| The pack | Uchiha | 写轮眼 | 写輪眼 |
 | `one_tomoe` | One tomoe | 一勾玉 | 一つ巴 |
 | `two_tomoe` | Two tomoe | 二勾玉 | 二つ巴 |
 | `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |

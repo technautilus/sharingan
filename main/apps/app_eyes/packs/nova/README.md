@@ -51,6 +51,7 @@ The largest increases are in lid shading, fast spin and the halo. The tables nee
 
 | Eye | Original designs | 原创设计 | オリジナル |
 | --- | --- | --- | --- |
+| The pack | Nova | 新星 | ノヴァ |
 | `nova` | Nova | 新星 | ノヴァ |
 
 ## Made by
