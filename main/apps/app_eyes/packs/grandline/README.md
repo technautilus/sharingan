@@ -64,9 +64,9 @@ So it asks for less than the watch as it comes in nearly everything. It asks for
 
 ## In the list of the README
 
-| Eye | One Piece | 海贼王 |
-| --- | --- | --- |
-| `mihawk` | Mihawk | 鹰眼米霍克 |
+| Eye | One Piece | 海贼王 | ONE PIECE |
+| --- | --- | --- | --- |
+| `mihawk` | Mihawk | 鹰眼米霍克 | ジュラキュール・ミホーク |
 
 ## Made by
 

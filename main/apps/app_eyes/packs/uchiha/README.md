@@ -67,35 +67,35 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## In the list of the README
 
-| Eye | Naruto | 火影忍者 |
-| --- | --- | --- |
-| `one_tomoe` | One tomoe | 一勾玉 |
-| `two_tomoe` | Two tomoe | 二勾玉 |
-| `three_tomoe` | Three tomoe | 三勾玉 |
-| `itachi` | Itachi | 鼬 |
-| `sasuke` | Sasuke | 佐助 |
-| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） |
-| `sarada` | Sarada | 佐良娜 |
-| `fugaku` | Fugaku | 富岳 |
-| `shisui` | Shisui | 止水 |
-| `obito_kakashi` | Obito and Kakashi | 带土和卡卡西 |
-| `shin` | Shin | 信 |
-| `naori` | Naori | 治里 |
-| `naka` | Naka | 南贺 |
-| `rai` | Rai | 雷 |
-| `baru` | Baru | 巴鲁 |
-| `nanashi` | Nanashi | 无名 |
-| `indra` | Indra | 因陀罗 |
-| `izuna` | Izuna | 泉奈 |
-| `madara` | Madara | 斑 |
-| `madara_eternal` | Madara (Eternal) | 斑（永恒） |
-| `nagato` | Nagato and Madara | 长门和斑 |
-| `sasuke_rinnegan` | Sasuke (Rinnegan) | 佐助（轮回眼） |
-| `momoshiki` | Momoshiki | 桃式 |
-| `momoshiki_gold` | Momoshiki (gold) | 桃式（金色） |
-| `urashiki` | Urashiki | 浦式 |
-| `urashiki_blue` | Urashiki (blue) | 浦式（蓝色） |
-| `kaguya` | Kaguya | 辉夜 |
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| `one_tomoe` | One tomoe | 一勾玉 | 一つ巴 |
+| `two_tomoe` | Two tomoe | 二勾玉 | 二つ巴 |
+| `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |
+| `itachi` | Itachi | 鼬 | うちはイタチ |
+| `sasuke` | Sasuke | 佐助 | うちはサスケ |
+| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） | うちはサスケ（永遠の万華鏡） |
+| `sarada` | Sarada | 佐良娜 | うちはサラダ |
+| `fugaku` | Fugaku | 富岳 | うちはフガク |
+| `shisui` | Shisui | 止水 | うちはシスイ |
+| `obito_kakashi` | Obito and Kakashi | 带土和卡卡西 | オビトとカカシ |
+| `shin` | Shin | 信 | うちはシン |
+| `naori` | Naori | 治里 | うちはナオリ |
+| `naka` | Naka | 南贺 | うちはナカ |
+| `rai` | Rai | 雷 | うちはライ |
+| `baru` | Baru | 巴鲁 | うちはバル |
+| `nanashi` | Nanashi | 无名 | ナナシ |
+| `indra` | Indra | 因陀罗 | 大筒木インドラ |
+| `izuna` | Izuna | 泉奈 | うちはイズナ |
+| `madara` | Madara | 斑 | うちはマダラ |
+| `madara_eternal` | Madara (Eternal) | 斑（永恒） | うちはマダラ（永遠の万華鏡） |
+| `nagato` | Nagato and Madara | 长门和斑 | 長門とマダラ |
+| `sasuke_rinnegan` | Sasuke (Rinnegan) | 佐助（轮回眼） | うちはサスケ（輪廻眼） |
+| `momoshiki` | Momoshiki | 桃式 | 大筒木モモシキ |
+| `momoshiki_gold` | Momoshiki (gold) | 桃式（金色） | 大筒木モモシキ（金色） |
+| `urashiki` | Urashiki | 浦式 | 大筒木ウラシキ |
+| `urashiki_blue` | Urashiki (blue) | 浦式（蓝色） | 大筒木ウラシキ（青色） |
+| `kaguya` | Kaguya | 辉夜 | 大筒木カグヤ |
 
 ## Made by
 

@@ -42,13 +42,13 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## In the list of the README
 
-The README lists the eyes of every pack but this one. It takes the series and the names of the eyes, in English and in Chinese, from a table like this on the page of the pack:
+The README lists the eyes of every pack but this one. It takes the series and the names of the eyes, in English, in Chinese and in Japanese, from a table like this on the page of the pack. A Chinese or a Japanese name may be left out: the list in that language has the English one then.
 
-| Eye | Example | 示例 |
-| --- | --- | --- |
-| `three_tomoe` | Three tomoe | 三勾玉 |
-| `example` | The blade | 刀刃 |
-| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） |
+| Eye | Example | 示例 | 見本 |
+| --- | --- | --- | --- |
+| `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |
+| `example` | The blade | 刀刃 | 刃 |
+| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） | うちはサスケ（永遠の万華鏡） |
 
 ## Made by
 
