@@ -6,6 +6,8 @@
 
 What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler. All of it takes about ten minutes
 on a computer with twelve cores, and half of that without the firmware.
+
+It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
 
 import os
@@ -17,12 +19,18 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
-THREADS = str(os.cpu_count() or 4)
 TESTS = OUT / "tests"
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
 PACKS = ROOT / "main/apps/app_eyes/packs"
 WATCH = "uchiha"  # The pack of the watch as it comes.
+
+JOBS = os.environ.get("CHECK_JOBS", "")
+if JOBS:
+    if not re.fullmatch(r"[1-9][0-9]*", JOBS):
+        sys.exit(f"CHECK_JOBS is a number of jobs, 1 or more, and not {JOBS!r}.")
+    # What `cmake --build` reads, and what idf.py reads: it starts Ninja itself. Ninja knows no such variable.
+    os.environ.update(CMAKE_BUILD_PARALLEL_LEVEL=JOBS, IDF_PY_BUILD_JOBS=JOBS)
 
 
 def run(*command, **more):
@@ -40,7 +48,7 @@ def build_tests():
 def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
     build_tests()
-    run("ctest", "--test-dir", TESTS, "-j", THREADS, "--output-on-failure")
+    run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
 
 
 def previews():

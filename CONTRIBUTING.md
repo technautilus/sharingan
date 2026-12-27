@@ -52,6 +52,8 @@ One command runs the same on your computer, in about ten minutes on twelve cores
 python3 tools/check.py
 ```
 
+It uses all cores. If the computer has other work to do, `CHECK_JOBS=3 python3 tools/check.py` keeps every build and every run of the tests to 3 jobs at a time.
+
 ## Style
 
 - The formatting is that of `.clang-format`, with version 22. ESP-IDF does not bring it; pip does, into an environment of its own:
