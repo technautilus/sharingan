@@ -107,13 +107,14 @@ for (const language of languages) visits[language] = await visit(language);
 const { pictures, hash } = visits.en;
 need(pictures > 300, "the page has hardly drawn");
 // What stays as it is in every language: the name of the project and of its form of pull requests, the switch, and what is typed.
-const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb", "ONE", "PIECE"];
+const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb"];
 const latin = (text) => text.match(/[A-Za-z]{2,}\d?/g) ?? [];
-// Where the pages of the packs have no names in a language, it shows those in English.
-const english = (language) => Object.values(NAMES).flatMap(({ series, eyes }) => [series, ...Object.values(eyes)])
-  .filter((names) => !names[language]).flatMap((names) => latin(names.en));
+// A name may have Latin letters in any language, as BLEACH has in Japanese. And where the pages of the packs have no name in
+// a language, the page shows the English one.
+const named = (language) => [...Object.values(WORDS[language].packs), ...Object.values(NAMES).flatMap(({ series, eyes }) =>
+  [series, ...Object.values(eyes)].map((names) => names[language] ?? names.en))].flatMap(latin);
 for (const language of languages) {
-  const known = new Set([...Same, ...english(language)]);
+  const known = new Set([...Same, ...named(language)]);
   need(visits[language].hash === hash, `the pictures in ${language} are not those in English`);
   for (const { step, words } of visits[language].seen) for (const text of words) {
     need(!/\{\w+\}|undefined|\[object/.test(text), `${language}, ${step}: "${text}"`);
