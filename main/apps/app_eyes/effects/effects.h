@@ -8,6 +8,7 @@
 #include "blood.h"
 #include "effect.h"
 #include "glow.h"
+#include "heartbeat.h"
 #include "negative.h"
 #include "ring_push.h"
 #include "turn.h"
