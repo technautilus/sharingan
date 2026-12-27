@@ -137,7 +137,7 @@ struct Beats {
     uint8_t from = 1, to = 1;
 };
 
-inline constexpr int MostKeys    = 4;
+inline constexpr int MostKeys    = 8;
 inline constexpr int MostOuts    = 4;
 inline constexpr int MostTracks  = 2;
 inline constexpr int MostPlanned = 8;  // Of the keys of all beats of a track, as the player lays them out for one use.
