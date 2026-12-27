@@ -50,7 +50,7 @@ Each character is one file of numbers in this folder. What acts them out belongs
 
 ## Whose habits
 
-A character of this folder belongs to somebody, or was made as an example. For an eye of a series, do not choose the one that comes near: write one from [the profile](../packs/README.md#the-profile-of-an-eye) of that eye. [What suits whom](../../../../docs/DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters which numbers to begin with.
+A character of this folder belongs to somebody, or was made as an example. For an eye of a series, do not choose the one that comes near: write one from [the profile](../packs/README.md#the-profile-of-an-eye) of that eye. [What suits whom](../../../../docs/DEVELOPMENT.md#what-suits-whom) says for fifteen kinds of people which lines to begin with.
 
 ### Quiet values
 
@@ -122,11 +122,11 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 
 *The first ten after a tap, in the order of the table, about six seconds from left to right.*
 
-[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
+[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files do not say yet:
 
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
-- **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
-- **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
+- **A blink before the power every time.** `BlinkBefore = 4` says it now. Shisui has it in one use of four, and sinks his lids a little as the sign that the tap was taken.
+- **How the lids stand at rest.** `Droop` says it now: [A lid that hangs](../README.md#a-lid-that-hangs). The lids of Kakashi do not stand half down here yet.
 - **Up or down.** Kaguya and Indra look aside to any side, and not up.
 - **The powers of the twelve others.** Amenotejikara, a jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. The change of places of `sasuke_rinnegan` is only in his looks. Sarada has `Turn` in place of `Clench`, which this pack does not build.
 - **An eye that mostly looks past you.** Every eye has to look at you for half of its time (`eye_character_test`), so Indra does that more often than his profile says.

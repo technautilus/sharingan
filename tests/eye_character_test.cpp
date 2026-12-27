@@ -180,7 +180,7 @@ void asked()
         for (int i = 0; i * Refresh < f::QuickEnd + 2.0f * Refresh; ++i) life.update(Refresh, false);
         assert(life.quiet() && !life.awake());
     }
-    std::puts("a tap makes every kind of eye use its power, and a key ends it at once");
+    std::puts("a tap makes every kind of eye answer, with its power if it has an effect, and a key ends it at once");
 }
 
 // Shaking, for a character that answers with something else than a fight and its glare (engine/kinds/answers.h): every
