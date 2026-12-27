@@ -47,7 +47,7 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
         {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
         {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
         {"bored, and looks away",
-         {.look   = {std::min(0.45f, 0.6f * style.look_wide), away},
+         {.look   = {std::min({0.45f, 0.6f * style.look_wide, side}), away},
           .upper  = style.upper_bored,
           .lower  = style.lower_bored,
           .follow = away,
