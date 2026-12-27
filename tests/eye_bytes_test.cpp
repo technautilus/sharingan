@@ -1,0 +1,121 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack.
+#include "apps/app_eyes/engine/pack/reader.h"
+#include "eye_pictures.h"
+#include "tools/eyes_pack/compiled.h"
+#include <memory>
+
+using namespace eyes;
+using namespace eyes::pack;
+
+namespace {
+
+bool same(float a, float b)
+{
+    return std::memcmp(&a, &b, sizeof a) == 0;
+}
+bool same(const Rgb& a, const Rgb& b)
+{
+    return a.r == b.r && a.g == b.g && a.b == b.b;
+}
+
+// By its members, and not by the tables that it was written and read with.
+void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
+{
+    need(std::string_view(a.name) == b.name && a.level == b.level, which + ": its name and its kind");
+    need(same(a.inner, b.inner) && same(a.middle, b.middle) && same(a.outer, b.outer), which + ": its colours");
+    need(same(a.pupil, b.pupil) && same(a.core_in, b.core_in) && same(a.core_out, b.core_out), which + ": its pupil and its core");
+    need(a.upright == b.upright && a.turns == b.turns, which + ": how it stands");
+    need(a.contours.size() == b.contours.size() && a.rings.size() == b.rings.size() && a.stops.size() == b.stops.size(),
+         which + ": as many shapes, rings and stops");
+    for (std::size_t i = 0; i < a.contours.size(); ++i) {
+        const Contour &one = a.contours[i], &other = b.contours[i];
+        need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
+                 one.hole == other.hole && std::equal(one.points, one.points + 2 * PointsEach, other.points),
+             which + ": its contour " + std::to_string(i));
+    }
+    for (std::size_t i = 0; i < a.rings.size(); ++i)
+        need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
+                 same(a.rings[i].strength, b.rings[i].strength), which + ": its ring " + std::to_string(i));
+    for (std::size_t i = 0; i < a.stops.size(); ++i)
+        need(same(a.stops[i].at, b.stops[i].at) && same(a.stops[i].colour, b.stops[i].colour),
+             which + ": its stop " + std::to_string(i));
+}
+
+// The engine finds out by the place of the points whether one eye has the outline of another.
+std::vector<int> shared(const std::vector<const EyeDesign*>& eyes)
+{
+    std::vector<const int16_t*> seen;
+    std::vector<int> found;
+    for (const EyeDesign* eye : eyes)
+        for (const Contour& contour : eye->contours) {
+            const auto at = std::find(seen.begin(), seen.end(), contour.points);
+            found.push_back(int(at - seen.begin()));
+            if (at == seen.end()) seen.push_back(contour.points);
+        }
+    return found;
+}
+
+// A room as an app gives it, and not a byte more: so the address sanitizer sees whoever writes beyond it.
+struct Room {
+    std::unique_ptr<std::byte[]> all;
+    std::size_t size = 0;
+
+    explicit Room(std::size_t size) : all(new std::byte[size]), size(size) {}
+    std::span<std::byte> span()
+    {
+        return {all.get(), size};
+    }
+};
+
+template <typename Kept>
+void there_and_back(const std::vector<uint8_t>& bytes, const Compiled& from)
+{
+    std::size_t needs = 0;
+    const Fault fault = check<Kept>(bytes, &needs);
+    char text[200];
+    tell(fault, text, sizeof text);
+    need(!fault, std::string("the pack is sound: ") + text);
+    Room room(needs), small(needs - 1);
+    Pack<Kept> pack;
+    need(read(bytes, small.span(), pack).what == Wrong::Room, "a room that is too small is refused");
+    need(!read(bytes, room.span(), pack), "the pack is read");
+
+    const auto& eyes = pack.eyes.eyes;
+    need(eyes.size() == from.eyes.size() && pack.eyes.first == FirstEye, "all eyes are there, and the first is the first");
+    std::vector<const EyeDesign*> before, after;
+    for (std::size_t i = 0; i < eyes.size(); ++i) {
+        const std::string which(from.eyes[i].id);
+        if constexpr (std::is_same_v<Kept, Eye>) {
+            need(eyes[i].id == from.eyes[i].id, which + ": what it is known by");
+            need(eyes[i].look == from.eyes[i].look && eyes[i].character == from.eyes[i].character,
+                 which + ": its style and its character");
+            after.push_back(&eyes[i].design);
+        } else {
+            after.push_back(&eyes[i]);
+        }
+        before.push_back(&from.eyes[i].design);
+        same_eye(*before.back(), *after.back(), which);
+    }
+    need(shared(before) == shared(after), "eyes that have an outline together have it together in the bytes too");
+    need(pack.about.title == from.pack.about.title && pack.about.credits == from.pack.about.credits &&
+             pack.about.author.empty(), "the texts about the pack");
+    if constexpr (std::is_same_v<Kept, EyeDesign>)
+        std::printf("%zu eyes, %zu outlines: %zu bytes, and a room of %zu bytes here\n", eyes.size(),
+                    pack.outlines.points.size() / NumbersEach, bytes.size(), needs);
+    else need(write(pack) == bytes, "what was read is written as the same bytes");
+}
+
+}  // namespace
+
+int main()
+{
+    const Compiled from({.title = "写轮眼 · Ōtsutsuki", .author = {}, .licence = {}, .credits = "somebody\nand somebody else"});
+    const std::vector<uint8_t> bytes = write(from.pack);
+    there_and_back<EyeDesign>(bytes, from);
+    there_and_back<Eye>(bytes, from);
+}
