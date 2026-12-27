@@ -46,7 +46,7 @@ struct List {
     static constexpr std::array<const Change*, Count> All = {&Kinds::How...};
 
     // What each of them asks for, in the letters of its file and in the numbers of the pack that is shown.
-    static constexpr std::array<Asked, Count> Words = {Kinds::Words...};
+    static constexpr std::array<AskedWords, Count> Words = {Kinds::Words...};
     static const Numbers& numbers(int which)
     {
         return _numbers[which];

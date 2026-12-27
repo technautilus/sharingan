@@ -28,7 +28,7 @@ struct Tomoe {
     // What it needs on the screen when it begins in the middle of another change.
     static constexpr Needs Asks = Needs::Nothing;
     // The words of the pack that it asks for: a kind, or tags. between() gets their numbers.
-    static constexpr Asked Words = {.kind = "tomoe"};
+    static constexpr AskedWords Words = {.kind = "tomoe"};
     // Whether it is the change between these two eyes, and which way it runs then.
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {

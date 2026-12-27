@@ -25,7 +25,7 @@ struct Ripples {
     };
     static constexpr Needs Asks = Needs::Whole;
     // It asks for no word of the pack.
-    static constexpr Asked Words = {};
+    static constexpr AskedWords Words = {};
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return !from.white || !to.white ? upward(from, to) : Way::None;

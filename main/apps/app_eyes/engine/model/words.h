@@ -81,7 +81,7 @@ constexpr uint16_t tags_in(std::string_view list, std::string_view words)
 }
 
 // What a change asks for: an eye of this kind, or one that carries all of these tags ("glows, sings").
-struct Asked {
+struct AskedWords {
     const char* kind = "";
     const char* tags = "";
 };
@@ -96,7 +96,7 @@ constexpr uint16_t asked_in(std::string_view list, std::string_view tags)
     for (std::string_view one; !(one = cut_word(tags)).empty();) all |= tag_in(list, one);
     return all;
 }
-constexpr Numbers asked_in(const WordLists& lists, const Asked& asked)
+constexpr Numbers asked_in(const WordLists& lists, const AskedWords& asked)
 {
     return {kind_in(lists.kinds, asked.kind), asked_in(lists.tags, asked.tags)};
 }

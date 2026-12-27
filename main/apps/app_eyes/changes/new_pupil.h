@@ -25,7 +25,7 @@ struct NewPupil {
     };
     static constexpr Needs Asks = Needs::Nothing;
     // It asks for no word of the pack.
-    static constexpr Asked Words = {};
+    static constexpr AskedWords Words = {};
     // One black shape that stands once and is not repeated around the middle, and maybe the light in it.
     static bool one_pupil(const EyeDesign& eye)
     {

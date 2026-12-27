@@ -70,9 +70,9 @@ void its_own_words()
         (look(Kinds()), ...);
     }(static_cast<const Effects::Roster*>(nullptr));
     for (int i = 0; i < Roster::Count; ++i) {
-        const Asked& words     = Roster::Words[i];
-        const Numbers& numbers = Roster::numbers(i);
-        const std::string who  = "the change at place " + std::to_string(i + 1) + " of EYES_CHANGES";
+        const AskedWords& words = Roster::Words[i];
+        const Numbers& numbers  = Roster::numbers(i);
+        const std::string who   = "the change at place " + std::to_string(i + 1) + " of EYES_CHANGES";
         listed(who, words.kind[0] == 0 || numbers.kind != NoKind, words.kind, "EYES_KINDS", KindWords);
         listed(who, (numbers.tags & NoTag) == 0, words.tags, "EYES_TAGS", TagWords);
         asked += words.kind[0] != 0 || words.tags[0] != 0;

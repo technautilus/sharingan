@@ -30,7 +30,7 @@ struct Snap {
         .spread  = {0.05f, 0.95f},
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static constexpr Asked Words = {.kind = "mangekyo"};
+    static constexpr AskedWords Words = {.kind = "mangekyo"};
     static bool blades(const EyeDesign& eye, uint8_t kind)
     {
         return is_kind(eye, kind) && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&

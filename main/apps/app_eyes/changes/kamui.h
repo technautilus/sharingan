@@ -32,7 +32,7 @@ struct Kamui {
         .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static constexpr Asked Words = {.tags = "kamui"};
+    static constexpr AskedWords Words = {.tags = "kamui"};
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
         return has_tags(from, asked.tags) || has_tags(to, asked.tags) ? upward(from, to) : Way::None;
