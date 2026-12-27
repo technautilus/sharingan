@@ -311,8 +311,36 @@ ELSEWHERE = {
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
+    "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
+    "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
+    "the stare is taken off a value of which the pose gets a part": ((TRACK, "out.times != 1.0f || ", ""), "effects/played_test", []),
+    "the stare is taken off a value and off its part": ((TRACK, " || out.less != Character::None) return false;", ") return false;"), "effects/played_test", []),
+    "the stare is taken off the value of another number": ((TRACK, "            if (key.to.less != stare_on(out.channel)) return false;\n", ""), "effects/played_test", []),
+    "a track that settles says that it is over sooner": ((TRACK, " || track.after.left != SettleEnd) return false;", ") return false;"), "effects/played_test", []),
+    "a track that settles counts its end in seconds": ((TRACK, "track.after.per != Per::Key || track.after.left", "track.after.left"), "effects/played_test", []),
+    "a place gets the steps of a value": ((TRACK, "if ((out.channel == Channel::Turn) != (out.mix == Mix::Step)) return false;", "if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;"), "effects/played_test", []),
+    "a pattern is drawn together further than the drawing is right": ((TRACK, "return {-0.2f, 0.2f};", "return {-0.2f, 0.3f};"), "effects/reach_test", []),
+    "an effect may go as far as it likes": ((TRACK, "if (far.least < most.least || far.greatest > most.greatest) return false;", "if (far.least < most.least) return false;"), "effects/reach_test", []),
+    "two tracks are held to a limit each for itself": ((TRACK, "all   = {all.least + value.least, all.greatest + value.greatest};", "all   = {all.least < value.least ? all.least : value.least, all.greatest > value.greatest ? all.greatest : value.greatest};"), "effects/reach_test", []),
+    "nobody counts the other side that the dice may take": ((TRACK, "if (to.other_way > 0) {\n                const float far", "if (false) {\n                const float far"), "effects/reach_test", []),
+    "a tremble is a little more than it was": ((TRACK, "Tremble = 0.1f;", "Tremble = 0.12f;"), "effects/reach_test", []),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
+
+
+class Refused(Exception):
+    """The compiler does not take the copy, because something that it holds true is not."""
+
+
+def compiled(command):
+    """A static_assert is a test too. Whatever else the compiler does not take is a fault that is written wrongly."""
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode == 0:
+        return
+    if "static assertion failed" in done.stderr or "static_assert failed" in done.stderr:
+        raise Refused
+    sys.exit(done.stderr)
 
 
 def attempt(name):
@@ -333,7 +361,7 @@ def attempt(name):
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
-        subprocess.run(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program], check=True)
+        compiled(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program])
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
@@ -346,7 +374,7 @@ def attempt(name):
             code = [f"{app}/{source}.cpp"]
             if elsewhere and elsewhere[2] is STANDING and source == "model/eye_designs":
                 code = [f"-I{app}/model", f"{copy}/{STANDING_TABLE}"]
-            subprocess.run(["c++", *flags, "-c", *code, "-o", objects[-1]], check=True)
+            compiled(["c++", *flags, "-c", *code, "-o", objects[-1]])
         for test in [elsewhere[1]] if elsewhere else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
@@ -356,10 +384,10 @@ def attempt(name):
         objects, programs = [], []
         for source in SOURCES:
             objects.append(f"{copy}/{name}_{Path(source).name}.o")
-            subprocess.run(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
+            compiled(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]])
         for test in tests:
             programs.append(f"{copy}/{name}_{test}")
-            subprocess.run(["c++", *flags, *extra, f"{copy}/tests/{test}.cpp", *objects, "-o", programs[-1]], check=True)
+            compiled(["c++", *flags, *extra, f"{copy}/tests/{test}.cpp", *objects, "-o", programs[-1]])
         return programs
 
     # In a pack whose eyes have three of something: by a test of its own, and then by the films of the eyes at the places
@@ -374,12 +402,15 @@ def attempt(name):
             return f"found by {alike}"
         return "NOT FOUND"
 
-    if name in STYLE_FAULTS:
-        result = search_single(STYLES_TEST, THREE_STYLES, BRIGHT_BALL, "eye_styles_alike_bright_ball")
-    elif name in CHARACTER_FAULTS:
-        result = search_single(CHARACTERS_TEST, THREE_CHARACTERS, SHORT_TEMPER, "eye_characters_alike_short_temper")
-    else:
-        result = search()
+    try:
+        if name in STYLE_FAULTS:
+            result = search_single(STYLES_TEST, THREE_STYLES, BRIGHT_BALL, "eye_styles_alike_bright_ball")
+        elif name in CHARACTER_FAULTS:
+            result = search_single(CHARACTERS_TEST, THREE_CHARACTERS, SHORT_TEMPER, "eye_characters_alike_short_temper")
+        else:
+            result = search()
+    except Refused:
+        result = "found by the compiler"
     shutil.rmtree(copy)
     return name, result
 
