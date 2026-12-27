@@ -119,7 +119,6 @@ inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which 
 // much lighter, and its colour so much of the way to white where it is brightest.
 inline constexpr float GlowLight   = 0.30f;
 inline constexpr float GlowHeat    = 0.30f;
-inline constexpr float GlareLight  = 0.30f;  // In the glare after a fight the iris is so much lighter.
 // The eye glows with its power (effects/glow.h), and by itself: how much and how often is a matter of its character.
 // Then the light comes and goes slowly.
 inline constexpr float GlowIn      = 5.0f;   // The light comes at this pace,

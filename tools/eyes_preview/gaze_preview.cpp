@@ -298,6 +298,7 @@ void count(const char* name, float minutes, uint32_t seed)
 // The poses of the lids and the looks of the ball, one picture each.
 void poses(const char* path, const char* name)
 {
+    const float Lights = characters::All[0].glare_light;  // In the glare the iris of this character is so much lighter.
     constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     Film film(path, 1);
     Notes notes(path);
@@ -318,8 +319,8 @@ void poses(const char* path, const char* name)
           .white = 1,
           .near  = feel::StareNear,
           .tight = feel::StareTight}},
-        {"the glare", {.upper = U, .lower = L, .glare = 1, .white = 1}},
-        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .white = 1}},
+        {"the glare", {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1}},
+        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .bright = 0.5f * Lights, .white = 1}},
         {"bored", {.upper = feel::UpperBored, .lower = feel::LowerBored, .white = 1}},
         {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
         {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
@@ -368,7 +369,8 @@ void poses(const char* path, const char* name)
           .near  = feel::StareNear,
           .tight = feel::StareTight,
           .glow  = 1}},
-        {"the glare glows", {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = feel::GlareGlow}},
+        {"the glare glows",
+         {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1, .glow = feel::GlareGlow}},
         {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f}},
         {"the negative of the power", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}}},
         {"the negative, as it bursts out", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}}},

@@ -137,7 +137,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these; an effect should have a good reason to touch them. |
 
-The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye).
+The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
 What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `engine/model/feel.h`.
 

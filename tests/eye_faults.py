@@ -394,6 +394,7 @@ ELSEWHERE = {
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
     "the watch as it comes takes a number from nobody": (("characters/uchiha.h", "inline constexpr float HoldFrom ", "inline constexpr float Holds "), CHARACTERS_TEST, []),
     "nobody stares": ((HABITS, "StareOf, 0, Hundred", "StareOf, 8, Hundred"), CHARACTERS_TEST, []),
+    "the iris lights up when the lids narrow, whoever it is": ((LIFE, "_habits->glare_light * pose.glare", "0.3f * pose.glare"), "eye_characters_test", BARE),
     "nobody has every effect": (("engine/kinds/habits.h", "Effects[] = {{NoEffect}}", "Effects[] = {{EveryEffect}}"), CHARACTERS_TEST, []),
     "a pack without a character has that of the watch as it comes": (("packs/left_out.h", "EYES_CHARACTER plain", "EYES_CHARACTER uchiha"), CHARACTERS_TEST, BARE),
     "a pack without a style has that of the watch as it comes": (("packs/left_out.h", "EYES_STYLE plain", "EYES_STYLE uchiha"), CHARACTERS_TEST, BARE),

@@ -195,7 +195,7 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 
 `eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
 
-**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 404 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 408 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 

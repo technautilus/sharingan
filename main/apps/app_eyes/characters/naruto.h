@@ -128,6 +128,7 @@ inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
 inline constexpr float GlareGlow     = 0.45f;  // In the glare it glows so much.
+inline constexpr float GlareLight    = 0.30f;  // And without a glow too the iris is so much lighter when the lids narrow.
 inline constexpr float EmberEvery    = 28.0f;  // By itself not more often than this,
 inline constexpr float EmberFrom     = 0.35f;  // so much,
 inline constexpr float EmberTo       = 0.60f;

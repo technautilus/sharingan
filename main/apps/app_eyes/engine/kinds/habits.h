@@ -191,7 +191,9 @@
     number(100, float, ember_narrow, EmberNarrow, 0.35f, Part, 0.0f, 1.0f,                                             \
            "While it glows its lids narrow so far on the way to the glare at most")                                    \
     number(101, float, upright_pace, UprightPace, 6.0f, Pace, 1.0f, 20.0f,                                             \
-           "How fast an eye that stands upright swings back to that when the finger has gone")
+           "How fast an eye that stands upright swings back to that when the finger has gone")                         \
+    number(102, float, glare_light, GlareLight, 0.0f, Part, 0.0f, 0.5f,                                                \
+           "The iris is lighter by this part when the lids are narrowed all the way to the glare")
 
 namespace eyes {
 

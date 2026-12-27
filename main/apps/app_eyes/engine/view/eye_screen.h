@@ -67,10 +67,11 @@ public:
     static void light(const Life::Pose& pose, bool lidded, Iris& iris);
     static void place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,
                       Tears& tears, Inversion& inversion);
-    // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
+    // An iris that lights up in the glare is so many times as light. An eye that glows is lighter already: the two do
+    // not add up.
     static float glareLight(const Life::Pose& pose)
     {
-        return 1.0f + feel::GlareLight * pose.glare * (1.0f - pose.glow);
+        return 1.0f + pose.bright * (1.0f - pose.glow);
     }
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
