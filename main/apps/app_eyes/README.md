@@ -575,7 +575,7 @@ A pose has two numbers for them (`engine/model/pose.h`):
 - **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
 - **An effect moves them**, with `Smile` and `Slant` in a track: see [The lids and the look](#the-lids-and-the-look). The life of the eye leaves both numbers at 0 by itself.
 - **How far an eye goes** belongs to its character: `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`, see [How far a face goes](#how-far-a-face-goes). Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
-- In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
+- In a low, narrow eye there is little room for a bow. There the lower lid comes nearer to the upper one, and both corners sink a little: the eye is a narrow crescent in a whole smile. A style that gives the corners of its smile itself keeps them.
 
 If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
 

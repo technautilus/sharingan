@@ -49,6 +49,7 @@ LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "en
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
 UCHIHA_LIDS = ("EYES_STYLE=uchiha", ["eye_style_test"])
+HAWK_LIDS = ("EYES_STYLE=hawk", ["eye_style_test"])
 MIRRORED_LIDS = ("EYES_STYLE=cold_right", ["eye_style_test"])
 OUTLINE, MIRROR = "engine/kinds/outline.h", "engine/kinds/mirror.h"
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
@@ -207,10 +208,13 @@ FAULTS = {
     "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
     "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
     "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
-    "the lower lid does not smile": (LIDS, "lower  = lower.to(o.smile_lower, smile * smile * smile);", "", KIMETSU_LIDS),
+    "the lower lid does not smile": (LIDS, "lower            = lower.to(o.smile_lower, late);", "", KIMETSU_LIDS),
     "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f) {", "if (false) {", KIMETSU_LIDS),
     "a low smile is as flat as a whole one": (LIDS, "CheekRound = 0.45f", "CheekRound = 0.0f", KIMETSU_LIDS),
     "half a worry is half the way": (LIDS, "worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f)", "worry", KIMETSU_LIDS),
+    "a low eye has a flat lid in a smile": (OUTLINE, "Bow = 0.24f", "Bow = 0.0f", UCHIHA_LIDS),
+    "the upper lid of a low eye comes down with the corners of a smile": (LIDS, "upper = upper.lower(-sinks * late / (1.0f + upper.pull));", "", HAWK_LIDS),
+    "the corners of a low eye sink before its lower lid bends": (LIDS, "ahead = sinks * (late - smile)", "ahead = 0.0f", HAWK_LIDS),
     "shut lids hang in a laugh": (LIDS, "o.shut = o.shut.to(o.smile_shut, smile);", "", KIMETSU_LIDS),
     "a worried eye is angry": (LIDS, "upper.to(o.worried_upper, part)", "upper.to(o.angry_upper, part)", KIMETSU_LIDS),
     "the corners of a worried eye stay where they were": (LIDS, "o     = o.moved(o.worried_corners, part);", "", KIMETSU_LIDS),

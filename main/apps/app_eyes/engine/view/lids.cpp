@@ -164,9 +164,14 @@ void Lids::set(const Pose& pose, int from, int to)
             cheek.emplace(below, bow.to(o.shut.to(o.smile_shut, smile), low.closed));
             round = 4.0f * smile * (1.0f - smile) * (CheekSoft * IrisRadius * Sub);
         }
-        lower  = lower.to(o.smile_lower, smile * smile * smile);
+        const float late = smile * smile * smile;
+        lower            = lower.to(o.smile_lower, late);
         o.shut = o.shut.to(o.smile_shut, smile);
-        o      = o.moved(o.smile_corners, smile);
+        // The corners go to one height evenly. Where they sink besides, they do it with the ends of the lower lid, and
+        // the middle of the upper lid stays where it is: else it would come down with them, and shut a low eye.
+        const float sinks = 0.5f * (o.smile_corners.inner + o.smile_corners.outer), ahead = sinks * (late - smile);
+        upper = upper.lower(-sinks * late / (1.0f + upper.pull));
+        o     = o.moved(o.smile_corners, smile).moved({ahead, ahead}, 1.0f);
     }
     upper = upper.lower(_style->lid_follow * pose.down).to(o.shut, up.closed);
     lower = lower.lower(_style->lower_follow * pose.down).to(o.shut, low.closed);
