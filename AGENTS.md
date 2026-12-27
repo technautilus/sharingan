@@ -69,7 +69,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are what `characters/plain.h` has: leave the number out. List each of these as open in the pull request.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. The checks do not run this test yet.
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`, which is `uchiha` today.
 
 **Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. Most changes still turn every pattern ([issue 9](https://github.com/yunho7687/irisling/issues/9)): `NewPupil` does not.
 
@@ -207,9 +207,10 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
 | Which of them one eye has, and how often each comes | The list `Effects` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
+| Heavy scenes at an even 30 pictures a second, for a pack that is late in them | `packs/<name>/pack.h` | `EYES_AT_30` | [Heavy scenes at 30](main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) | A name | `eye_at_30_test_heavy` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`). A single eye can have a smaller iris than its pack, not a larger one. Round irises only, black shapes only, no highlights (all three in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -231,7 +232,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-These parts are being changed at the moment, so ask in an issue before you build on them: the numbers of the skin, one size of the iris for all eyes of a pack, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+These parts are being changed at the moment, so ask in an issue before you build on them: round irises, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
 
 ## Never without a person
 

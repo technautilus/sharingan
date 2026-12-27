@@ -38,11 +38,16 @@ EYE_API void eye_go(int eye, int direction);
 EYE_API int eye_formed();
 // The finger, in pixels of the screen and milliseconds: every time that it moves, and once for a picture in any case.
 EYE_API void eye_touch(int down, int x, int y, uint32_t now);
-// A hand begins to shake the watch, or stops. As on the watch, this does nothing while the eye is in use: while a finger
-// or a key turns it. eye_fights() says whether the eye has begun to fight, or to do what
-// its character does instead.
-EYE_API void eye_shake(int shaking);
+// A hand shakes the watch to and fro with this force from now on, in g, and stops with 0. As on the watch, this does
+// nothing while the eye is in use: while a finger or a key turns it. eye_fights() says whether the eye has begun to
+// fight, or to do what its character does instead.
+EYE_API void eye_shake(float force);
 EYE_API int eye_fights();
+// Or a real sensor feels it, as that of a phone does: its force with the weight, in g, and how it turns, in degrees per
+// second. It holds until the next call. A hand of eye_shake() goes before it.
+EYE_API void eye_feel(float x, float y, float z, float turn_x, float turn_y, float turn_z);
+// How hard the eye finds the last picture was shaken, 0..1: the number that its life gets.
+EYE_API float eye_shaken();
 
 // The next picture, so many seconds after the last one. It stays where it is until the next call.
 EYE_API void eye_draw(float seconds);

@@ -171,6 +171,8 @@ The panel begins a new pass every 16.82 ms: a **refresh**. That is 59 times a se
 
 **A change that is too heavy.** If two pictures in a row take more than 7/6 of a refresh while one eye spins into another, the rest of that spin gets a new picture in every *second* refresh. An even, slower rhythm looks smoother than an uneven one.
 
+**A scene that is too heavy.** A pack can ask for the same pace for all its heavy scenes: `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30). The default does not.
+
 <a name="how-a-pack-plugs-into-this"></a>
 
 ## Building a pack into the firmware
@@ -261,7 +263,7 @@ A pack names one style for all its eyes with `EYES_STYLE`, and others for single
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
-All styles of a pack have one size of the iris today, because the tables have a fixed size. More than one is in work.
+The round pattern of all eyes of a pack has one size, because its tables have a fixed size. A style for single eyes can say a smaller iris: the whole eye is then drawn smaller, from its first blink on ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)).
 
 ## The table of the eyes
 
@@ -281,7 +283,7 @@ A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: 
 
 The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It must be larger than the eye: a smaller one looks like a hole in the dark. It does not move when the lids move, so a strip that contains only skin is the same in the next picture and is not sent again. When the eye wakes, the skin appears in eight steps and not gradually in every picture, because each step sends the whole patch.
 
-Both cost nothing in a watch whose styles have none: the code is not built. The skin works, but it is still too slow for the heaviest pictures. Its repair is in work.
+Both cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 
 ## Fast memory
 
@@ -336,8 +338,8 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** changes that do not turn a pattern, gestures, and its answer to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. Effects for single eyes, by a list in the character. Effects that move the lids and the look. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **In work** | Irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** changes that do not turn a pattern, gestures, and its answer to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

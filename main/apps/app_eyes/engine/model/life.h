@@ -153,6 +153,7 @@ public:
             pose.look  = {pose.look.x * part, pose.look.y * part};
             pose.press *= part, pose.near *= part, pose.tight *= part, pose.split *= part, pose.glow *= part;
             pose.white *= part;
+            end_size(pose, part);
             // A negative comes back from the middle, as it does by itself: Zone::burst().
             pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);
             // Blood runs off, as it does by itself.
@@ -181,6 +182,7 @@ public:
                   .glow   = _glow.value};
         pose.bright = _habits->glare_light * pose.glare;
         tighten(_finger, pose);
+        size_with_white(pose);
         _effects.show(pose);
         return pose;
     }
@@ -223,6 +225,15 @@ public:
     bool casting() const
     {
         return _casting || _effects.busy();
+    }
+    // It does what is the most work to draw: it uses its power, it fights, or it glows by itself. All of that is one
+    // scene, without a gap: from the picture in which it begins until its last light is gone. So the way from a fight
+    // to its glare belongs to it, and what comes before and after a light in the same plan.
+    bool heavy() const
+    {
+        if (casting() || _asked || _fight || _won || _glow.value > 0.0f) return true;
+        return std::any_of(_steps.begin(), _steps.begin() + _count,
+                           [](const Step& step) { return step.act == Act::Glow; });
     }
 
     // A point in one of eight directions, every eighth of a turn from the right, clockwise: so much of the way to
