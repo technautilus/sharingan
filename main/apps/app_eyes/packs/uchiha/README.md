@@ -151,7 +151,7 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | | Shaken | Light shaking does not move it. When it is hard, it fights, and then narrows its lids and glows. | 轻轻摇晃时它不动。用力摇晃时它会战斗，然后眯起眼睛并发光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと目を細めて光ります。 |
 | `nagato` | Signature | It is weary: it hardly moves, and blinks about four times a minute. Its power mostly draws the rings together slowly and pushes them out at once. | 它很疲惫：几乎不动，一分钟大约眨眼四次。它的瞳力多半是把圆环慢慢收拢，再一下子推开。 | 疲れていて、ほとんど動かず、まばたきは一分間に四回ほどです。瞳力を使うと、たいてい輪がゆっくり縮まり、一気に押し広げられます。 |
 | | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| | Shaken | Nothing moves it while you shake. After weak shaking it blinks once, slowly. After hard shaking its rings draw together and are pushed out once. | 摇晃时它一动不动。轻摇之后，它慢慢眨一次眼。用力摇晃之后，圆环收拢，再一下子推开。 | 揺さぶられている間は動きません。弱い揺れのあとは一度ゆっくりまばたきします。強い揺れのあとは、輪が縮まり、一気に押し広げられます。 |
 | `kaguya` | Signature | Its lids go down and come up very slowly, about three times a minute, and its look glides. Its power is a glow. | 眼睑非常慢地落下又抬起，一分钟大约三次，视线缓缓滑动。它的瞳力是发光。 | まぶたはとてもゆっくり閉じて開き、一分間に三回ほどです。視線は滑るように動きます。瞳力は光です。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it looks at you for a long time, blinks slowly and looks away. | 无论摇得多用力，它都不动。停下后，它久久地看着你，慢慢眨眼，再看向别处。 | どれだけ強く揺さぶっても動きません。収まると長くあなたを見つめ、ゆっくりまばたきして目をそらします。 |
@@ -428,7 +428,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | `RingPush`: Almighty Push, nearly always. `Glow`: Planetary Devastation, his greatest [3], very seldom and slowly. |
 | Never | Hurry, quick looks, jumps, a glare. No `Negative`, no `Blood`. |
 | Not known | How he blinks. "Weary" is a conclusion from his body, not a word of a source. |
-| Not possible yet | A pause of the power that is as long as his. An answer to shaking that is a push and not a fight. A look that rests on another place. |
+| Not possible yet | A pause of the power that is as long as his. |
 
 **Sources.** [1] [暁 (NARUTO)](https://ja.wikipedia.org/wiki/%E6%9A%81_(NARUTO)), Japanese Wikipedia, on Nagato. [2] [Nagato Uzumaki](https://en.wikipedia.org/wiki/Nagato_Uzumaki), Wikipedia. [3] Naruto: Shippuden, episodes 164 and 167, as told in the [list of season 8](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_8): "the Deva Path's recovering Almighty Push".
 
