@@ -135,12 +135,13 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 | The default | 28,463 |
 | `example` | 27,847 |
 | `byakugan`, with the figure in the slow memory | 27,839 |
+| `nova` | 22,599 |
 | `gaara` | 22,211 |
 | `hollow` | 18,947 |
 | `grandline` | 16,835 |
 | `naruto` | 15,675 |
 | `chainsaw`, `espada`, `orochimaru` | 15,043 |
-| `kimetsu`, `nova` | 10,435 |
+| `kimetsu` | 10,427 |
 
 **In the engine,** in this order:
 
