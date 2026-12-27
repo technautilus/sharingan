@@ -15,7 +15,7 @@ emcmake cmake -S tools/eyes_web -B build/eyes_web -G Ninja && cmake --build buil
 open build/eyes_web/page/index.html
 ```
 
-`-DEYES_WEB_PACKS="originals;konpeito"` makes a page of these packs only. A link can name a pack and an eye: `index.html#originals/juzu`.
+`-DEYES_WEB_PACKS="originals;konpeito"` makes a page of these packs only. A link can name a pack and an eye: `index.html#originals/juzu`. With `?rate` the page says how evenly its pictures come: `index.html?rate`, or `index.html?rate#originals/juzu`.
 
 ## Make an eye
 
@@ -50,3 +50,12 @@ The check can publish the page of every commit on `main` with GitHub Pages. That
 3. Run the check on `main` again, or push. The job *Publish the page* tells the address.
 
 Without the variable nothing is published. To publish some of the packs only, set the packs that are taken without the option in `CMakeLists.txt`.
+
+Another page can lie in a folder of the same site. A job of [`check.yml`](../../.github/workflows/check.yml) keeps that page as an artifact, and the job *Publish the page* names this job in `needs` and has one more step, beside the one for `eyes-page`:
+
+```yaml
+      - uses: actions/download-artifact@v8
+        with:
+          name: install-page
+          path: site/install
+```

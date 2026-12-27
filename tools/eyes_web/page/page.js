@@ -245,12 +245,32 @@ function frame(now) {
   const at = engine._eye_rgba();
   image.data.set(engine.HEAPU8.subarray(at, at + image.data.length));
   context.putImageData(image, 0, 0);
-  if (finger) return;
-  for (const from = performance.now(); small.length;) {
+  if (!finger) for (const from = performance.now(); small.length;) {
     drawSmall();
     if (performance.now() - from > SmallMs) break;
   }
+  rate?.(now);
 }
+
+// With ?rate in the address the page says how evenly the pictures come: those of the last ten seconds.
+const rate = new URLSearchParams(location.search).has("rate") ? (() => {
+  const Seconds = 10, Late = 25;  // More than one refresh of 60 in a second, in milliseconds.
+  const text = document.body.appendChild(document.createElement("output"));
+  text.id = "rate";
+  let pictures = [], told = 0;
+  document.addEventListener("visibilitychange", () => { pictures = []; });  // A page that is not seen gets no pictures.
+  return (now) => {
+    pictures.push({ now, work: performance.now() - now });
+    while (now - pictures[0].now > Seconds * 1000) pictures.shift();
+    if (now - told < 500 || pictures.length < 2) return;
+    told = now;
+    const time = now - pictures[0].now, gaps = pictures.slice(1).map((one, i) => one.now - pictures[i].now);
+    text.textContent = `${(gaps.length / time * 1000).toFixed(1)} pictures a second\n` +
+        `longest gap ${Math.max(...gaps).toFixed(0)} ms, ${gaps.filter((gap) => gap > Late).length} over ${Late} ms\n` +
+        `ready after ${Math.max(...pictures.map((one) => one.work)).toFixed(1)} ms at most\n` +
+        `in the last ${Math.round(time / 1000)} seconds`;
+  };
+})() : null;
 
 function start() {
   for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));

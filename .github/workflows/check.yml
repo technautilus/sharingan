@@ -56,8 +56,7 @@ jobs:
           path: build/check/web/page
           if-no-files-found: error
 
-  # The same page as a public one, of every commit on main. It is off: README.md in tools/eyes_web says how to switch it
-  # on.
+  # The public site, of every commit on main. It is off: README.md in tools/eyes_web says how to switch it on.
   publish:
     name: Publish the page
     if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGE == 'true'
@@ -71,13 +70,16 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
+      # The folders of the site: a step for each, with the artifact of another job and where it lies in the site. That job
+      # stands in `needs` above.
       - uses: actions/download-artifact@v8
         with:
           name: eyes-page
-          path: page
+          path: site
+      # All folders are there.
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: page
+          path: site
       - id: pages
         uses: actions/deploy-pages@v5
 
