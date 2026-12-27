@@ -196,6 +196,7 @@ Use it to compare two builds, and to find the instructions that cost. It leaves 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
+- A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
 - **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 

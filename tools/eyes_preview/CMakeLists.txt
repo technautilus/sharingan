@@ -374,6 +374,14 @@ target_compile_definitions(eye_bytes_test_standing PRIVATE ${standing_table})
 target_include_directories(eye_bytes_test_standing PRIVATE "${eyes}/packs")
 target_compile_definitions(eye_bytes_test_many_outlines PRIVATE EYES_TABLE="tests/packs/many_outlines/eye_designs.cpp")
 target_include_directories(eye_bytes_test_many_outlines PRIVATE "${eyes}/packs")
+# The build of a firmware writes the file of a pack of the tests by itself (main/apps/app_eyes/choice.cmake): one that
+# takes its eyes from the pack which it includes, one that names them, and one with a table of its own.
+find_program(EYES_PYTHON NAMES python3 python REQUIRED)
+foreach(pack two_skins six_eyes standing)
+    add_test(NAME pack_written_test_${pack}
+             COMMAND "${EYES_PYTHON}" "${repo}/tools/eyes/write_packs.py" "../../../../tests/packs/${pack}"
+                     --to "${CMAKE_CURRENT_BINARY_DIR}/written_${pack}.bin")
+endforeach()
 # What a front end does with a file that it cannot show, and with one whose eyes no drawing gives.
 add_eye_test(pack_shown_test eyes pack_shown_test)
 # What the measuring firmware plays, for a whole pack and for its parts: the parts together are the whole. And which
