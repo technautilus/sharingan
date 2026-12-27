@@ -34,13 +34,13 @@
            "The upper lid in the stare")                                                                               \
     number(14, float, lower_wide, LowerWide, 0.00f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
            "The lower lid in the stare")                                                                               \
-    number(15, float, upper_alert, UpperAlert, 0.14f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+    number(15, float, upper_alert, UpperAlert, 0.19f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
            "The upper lid in a fight, and for a while after it")                                                       \
-    number(16, float, lower_alert, LowerAlert, 0.36f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+    number(16, float, lower_alert, LowerAlert, 0.40f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
            "The lower lid in a fight, and for a while after it")                                                       \
-    number(17, float, upper_bored, UpperBored, 0.31f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+    number(17, float, upper_bored, UpperBored, 0.19f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
            "The upper lid of an eye that has lost interest")                                                           \
-    number(18, float, lower_bored, LowerBored, 0.46f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+    number(18, float, lower_bored, LowerBored, 0.40f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
            "The lower lid of an eye that has lost interest")                                                           \
     number(19, float, lid_follow, LidFollow, 0.60f, EYES_AS_WRITTEN, Part, 0.0f, 1.5f,                                 \
            "The upper lid goes this part of the way up and down with the look")                                        \
@@ -48,9 +48,9 @@
            "The lower lid goes this part of the way up and down with the look")                                        \
     number(21, float, shadow_deep, ShadowDeep, 0.20f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                               \
            "The shadow of the upper lid reaches so far below it where it is deepest")                                  \
-    number(22, float, shadow_out, ShadowOut, 0.20f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+    number(22, float, shadow_out, ShadowOut, 0.00f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                     \
            "The edge of the shadow turns this part of the way further towards the outer corner than the lid")          \
-    number(23, float, shadow_light, ShadowLight, 0.75f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                             \
+    number(23, float, shadow_light, ShadowLight, 0.77f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
            "The shadow leaves this much of the light")                                                                 \
     number(24, float, look_wide, LookWide, 0.85f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                   \
            "As far to a side as the look goes")                                                                        \
@@ -62,11 +62,11 @@
            "As far up as the look goes in a fight")                                                                    \
     number(28, float, fight_down, FightDown, 0.48f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                 \
            "As far down as the look goes in a fight")                                                                  \
-    number(29, Rgb, white, White, (::eyes::Rgb{192, 192, 208}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                 \
+    number(29, Rgb, white, White, (::eyes::Rgb{200, 204, 200}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                     \
            "The white around the iris: one colour of the panel, red and blue in steps of 8, green in steps of 4")     \
     number(30, bool, whole_eye, WholeEye, true, EYES_AS_WRITTEN, None, 0.0f, 1.0f,                                     \
            "Off: no light beside the iris, which is still the round pattern between its lids")                        \
-    number(31, float, rim_line, RimLine, 4.5f, EYES_OF_SCREEN, Screen, 0.0f, 0.05f,                                    \
+    number(31, float, rim_line, RimLine, 0.0f, EYES_OF_SCREEN, Screen, 0.0f, 0.05f,                                        \
            "The clean black line around the iris, where the white is")                                                \
     number(32, float, ball_deep, BallDeep, 1.55f, EYES_AS_WRITTEN, Iris, 1.0f, 4.0f,                                   \
            "From the middle of the ball to the rim of the iris: less turns it more")                                   \
@@ -108,13 +108,13 @@
 namespace eyes {
 
 // The engine's own numbers, as a file of styles/ says them: what a style leaves out is found here. They are those of
-// the watch as it comes. The outline is a long, low, slanted eye; the file of its style says how it was measured.
+// nobody: a level, symmetric eye without a mood and without a line. styles/plain.h says the same, and why.
 namespace styles {
-inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
-                                  {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},
-                                  {-1.576f, -0.615f, 0.70f}, {1.03f, 1.09f, 2.00f},
-                                  {-0.40f, -0.33f, 0.70f}, {1.03f, 0.82f, 2.00f},
-                                  {1.03f, 0.91f, 2.00f}};
+inline constexpr Outline Shape = {-2.25f, 0.10f, 2.25f, 0.10f,
+                                  {0.00f, -3.25f, 1.00f}, {0.00f, 2.90f, 1.00f},
+                                  {0.00f, -1.60f, 1.00f}, {0.00f, 1.86f, 1.00f},
+                                  {0.00f, -0.90f, 1.00f}, {0.00f, 1.50f, 1.00f},
+                                  {0.00f, 1.60f, 1.00f}};
 #define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) inline constexpr type Name = own;
 EYES_STYLE_NUMBERS(EYES_ONE)
 #undef EYES_ONE

@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The character of the eye: what it does, how often, and how fast. This is the one of the watch as it comes, and of
-// every pack that names no other: an eye that rests on you, calm and sure of itself, and now and then does something
-// sudden. To make your own, copy this file, change the numbers and name it in a pack. characters/restless.h shows how.
+// The character of the eye: what it does, how often, and how fast. This is the one of the watch as it comes: an
+// eye that rests on you, calm and sure of itself, and now and then does something sudden. A pack that names no character
+// has plain.h. To make your own, copy this file, change the numbers and name it in a pack. characters/restless.h shows how.
 //
 // Times are in seconds, and lengths in radii of the iris. "One of so many" and "of a hundred" are what the dice are
 // asked. Where the lids stand is a matter of the shape of the eye (styles/), and what shows the power has its numbers
@@ -145,5 +145,8 @@ inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the 
 // Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
 inline constexpr float UprightPace = 6.0f;
+
+// Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

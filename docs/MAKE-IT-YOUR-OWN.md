@@ -14,7 +14,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
 | [All of it together](#a-pack-puts-it-together), also different for single eyes | a **pack** | `packs/<name>/pack.h` | In the editor for one eye, or [by hand](../main/apps/app_eyes/packs/README.md#make-a-pack) | No: names |
 
-None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is as in the default watch.
+None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is nobody's: a plain shape, quiet habits, no effect. It is never taken from another pack.
 
 ## The pattern and the colours
 

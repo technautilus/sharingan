@@ -111,14 +111,14 @@ def load(file, folder=PATTERNS):
 
 
 def listed(line, pack=WATCH):
-    """The names in a line of a pack, such as EYES_ORDER, or in that of the watch as it comes if the pack leaves it out."""
-    for name in (pack, WATCH):
-        lines = (PACKS / name / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
+    """The names in a line of a pack, such as EYES_ORDER. What the pack leaves out is said by packs/left_out.h."""
+    for file in (PACKS / pack / "pack.h", PACKS / "left_out.h"):
+        lines = file.read_text(encoding="utf-8").replace("\\\n", " ")
         found = re.search(rf"^[ \t]*#[ \t]*define[ \t]+{line}\b(.*)$", lines, re.MULTILINE)
         if found:
             names = re.sub(r"//.*|/\*.*?\*/", "", found.group(1))
             return [name.strip() for name in names.split(",") if name.strip()]
-    sys.exit(f"packs/{WATCH}/pack.h must have the line: #define {line} ...")
+    sys.exit(f"packs/{pack}/pack.h must have the line: #define {line} ...")
 
 
 def order(pack=WATCH):

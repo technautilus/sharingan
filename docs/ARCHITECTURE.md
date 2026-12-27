@@ -182,9 +182,9 @@ flowchart TD
     opt["EYES_PACK=kimetsu<br/>(nothing: uchiha)"] --> cmake["choice.cmake<br/>is there such a pack?"]
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
-    def["packs/uchiha/pack.h<br/>for each line that is left out"] --> choice
+    def["packs/left_out.h<br/>nobody's, for each line that is left out"] --> choice
     choice --> lids["styles/kimetsu.h"]
-    choice --> habits["characters/uchiha.h"]
+    choice --> habits["characters/plain.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
     packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>the eyes that are named"]
@@ -350,7 +350,8 @@ State of December 2026. `git log` has the current state.
 | **character** | How an eye behaves, in numbers. In code: `Habits` |
 | **content** | Packs, styles, characters, effects, changes, eyes |
 | **cost** | What a picture takes of its refresh, without the waiting for the reading line |
-| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha` |
+| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha`. It is a pack like any other: no other pack takes anything from it |
+| **nobody's**, or *plain* | What an eye has that its pack does not say: a level shape, quiet habits, no effect, no trait. `packs/left_out.h`, `styles/plain.h`, `characters/plain.h` |
 | **design** | One eye as data: `EyeDesign` |
 | **dice** | The random numbers of the engine. The same seed gives the same life |
 | **effect** | What shows the power of an eye |

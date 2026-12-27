@@ -7,6 +7,7 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 | `uchiha` | **The one that the watch has.** It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
 | `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
 | `still` | The example of one that says only what it changes: it rests on you and hardly moves. | 10 times | 1 time | Yunho Ding, with Claude |
+| `plain` | Nobody's: what an eye has whose pack gives it no character. It rests on you and blinks, now fast and now slow, and has no trait, no mood and no effect. | 12 times | 3 times | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy) | Its lids sink again and again, and it has to be woken. | 4 times, slowly, and 10 times half way | 5 times, slowly | Yunho Ding, with Claude |
 | [`veteran`](#veteran) | It is on you and does not let go. | 7 times, fast | 3 times | Yunho Ding, with Claude |
 | [`curious`](#curious) | It has to look at everything. | 15 times, and 12 times half way | 17 times | Yunho Ding, with Claude |
@@ -42,7 +43,7 @@ The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=`
 
 A [pack](../packs/README.md#a-character-for-single-eyes) has one character for its eyes, and may give single eyes another one: `#define EYES_CHARACTERS (still, sarada), (veteran, madara)`. Any character of this folder can be named there.
 
-A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
+A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is nobody's, as in `plain`. Built alone, as `-DEYES_CHARACTER=still`, it is `plain`, more at rest.
 
 ## sleepy
 

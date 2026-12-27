@@ -121,7 +121,7 @@ The effects of a watch are one line of its [pack](../packs/README.md). This is t
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
 ```
 
-For other effects, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. Write the class of an effect at the end to have it too, or leave one out that you do not like:
+For other effects, make a pack of your own. Copy `packs/uchiha/pack.h` to `packs/mine/pack.h` for the same eyes, and change this line. Write the class of an effect at the end to have it too, or leave one out that you do not like:
 
 ```cpp
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
@@ -129,7 +129,7 @@ For other effects, make a pack of your own. One line is enough, in `packs/mine/p
 
 Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
 
-That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has them all.
+That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has none of them; the list `every` stands for all.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 

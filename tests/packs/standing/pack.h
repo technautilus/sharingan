@@ -8,3 +8,6 @@
 // The third has a character of its own, which swings it back faster: quick.h.
 #define EYES_ORDER slit, bar, wedge
 #define EYES_CHARACTERS (../../../../tests/packs/standing/quick, wedge)
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

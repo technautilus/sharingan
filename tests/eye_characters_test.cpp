@@ -27,6 +27,15 @@
 #include <type_traits>
 #include <vector>
 
+// Where the engine has its own numbers and its own list of effects.
+namespace eyes::characters {
+inline const Written& nobodys()
+{
+    static const Written own = EYES_HABIT_PLACES;
+    return own;
+}
+}  // namespace eyes::characters
+
 using namespace eyes;
 
 namespace {
@@ -78,6 +87,13 @@ std::set<std::string_view> between(const Habits& one, const Habits& other)
     return names;
 }
 
+// Whether something of a character is read where the engine has its own.
+bool of_nobody(const void* place)
+{
+    const characters::Written& own = characters::nobodys();
+    return std::find(own.begin(), own.end(), place) != own.end();
+}
+
 void characters_are_complete()
 {
     need(int(characters::All.size()) == 1 + characters::Beside,
@@ -99,9 +115,30 @@ void characters_are_complete()
     }
     const EyeDesign stranger = designs().front();
     need(&characters::of(stranger) == &characters::All[0], "an eye that is not one of the pack has the character of the pack");
+    // What nobody has said is nobody's: no trait, no mood, and no effect.
+    constexpr Habits Nobody;
+    static_assert(Nobody.away_of == 0 && Nobody.stare_of == 0 && Nobody.ember_of == 0 && Nobody.glare_glow == 0.0f);
+    static_assert(Nobody.stare_near == 0.0f && Nobody.stare_tight == 0.0f && Nobody.open_of == 0 &&
+                  Nobody.still_of == 100);
+    for (const Power& power : Nobody.powers)
+        need(power.open == 0.0f && power.strain == 0.0f && !power.tires && power.pace == Nobody.powers[0].pace,
+             "the power costs nobody more than another");
+    need(sizeof(characters::Effects) == sizeof(Listed) && characters::Effects[0].effect == NoEffect,
+         "nobody has an effect");
+    if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain") {
+        need(between(characters::All[0], Habits{}).empty(), "characters/plain.h is nobody's");
+        need(characters::Share[0].share == Shares{}.share, "and has no effect");
+    }
+    // The file of the watch as it comes says all of its numbers itself: it takes none from nobody.
     if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "uchiha")
-        need(between(characters::All[0], Habits{}).empty(),
-             "the engine's own numbers are those of the watch as it comes: characters/uchiha.h and habits.h say the same");
+        for (const void* place : characters::pack::Places)
+            need(!of_nobody(place), "characters/uchiha.h says every number of a character, and its effects");
+#ifdef EYES_BARE_OF_THE_TEST
+    // The pack tests/packs/bare names its eyes and nothing else.
+    need(std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain" && std::string_view(EYES_TEXT(EYES_STYLE)) == "plain",
+         "a pack that names no character and no style has those of nobody");
+    need(Effects::Count == 0, "a pack that names no effect has none");
+#endif
 #ifdef EYES_CHARACTERS_OF_THE_TEST
     // The three characters of tests/packs/three_characters: the second is a whole one, and the third says seven things.
     need(characters::Beside == 2, "the pack of the test names two characters beside its own");

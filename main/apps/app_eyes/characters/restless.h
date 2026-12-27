@@ -144,4 +144,7 @@ inline constexpr float EmberOutFrom  = 1.0f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 1.6f;
 inline constexpr float EmberNarrow   = 0.20f;  // Its lids narrow so far on the way to the glare, at most.
 
+// Which effects its power shows, each as often as the others.
+inline constexpr Listed Effects[] = {{"Turn"}, {"Glow"}};
+
 }  // namespace eyes::feel
