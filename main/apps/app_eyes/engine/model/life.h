@@ -627,6 +627,14 @@ private:
         if (finger.on && !my.now.on) my.from = finger.at;
         my.now = finger;
     }
+    // The power begins: it takes the look back to you, and the blink for a finger that has gone is not for a tap.
+    static void forget(Turning&)
+    {
+    }
+    static void forget(Touched& my)
+    {
+        my.back = false;
+    }
     // A finger comes, or goes. An answer to shaking has its end first, and so has the power, unless it is a hand.
     void mind(Turning&, float)
     {
@@ -1169,6 +1177,7 @@ private:
     {
         const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
+        forget(_finger);
         _casting     = true;
         _since_stare = 0.0f;
         // How it looks at you for it: mostly its lids hardly move, or they narrow, the more, the more the power costs
