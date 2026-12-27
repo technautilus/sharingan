@@ -4,7 +4,7 @@ Each file in this folder is one eye: its black shapes, the colours of its iris, 
 
 ## Choosing the eyes of your watch
 
-The list in `order.py` decides, and the default list holds all 31 eyes below.
+The list in `order.py` decides. The default list holds the 31 eyes below that have a number. The three [eyes of other worlds](#eyes-of-other-worlds) are not in it.
 
 - **Which eye comes first:** put its line at the top. The watch shows that eye after it is switched on.
 - **Fewer eyes:** delete the lines of the others. The files can stay.
@@ -62,6 +62,48 @@ Six bowed blades stand open like the shutter of a camera, and leave a red hexago
 
 - **File:** [`shibori.py`](shibori.py), number 31 on the watch, the last.
 - **Select it:** it is on the watch. Press the left key once at the eye with one tomoe. To see it first, move `"shibori"` to the top of `order.py`.
+- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+
+## Eyes of other worlds
+
+These three have nothing to do with the Sharingan. Each is drawn in the manner of another kind of anime, and brings a shape of the eye (a style) and a way to behave (a character) of its own. They are not on the watch: you choose one and build with it.
+
+A watch has one style and one character, so with one of these every other eye on it gets the same lids and the same habits. Take the lines of the others out of `ORDER` if you do not want that. The animations show the eye living by itself, at real speed.
+
+### Konpeito, the sugar star
+
+![A large round eye with a violet and pink iris, a black pupil with a white star and two white dots in it, looking about and blinking](../../../docs/images/patterns/konpeito.gif)
+
+A large, soft eye in the manner of a romantic comedy. The iris goes from violet to a rosy pink, and three highlights sparkle in a big black pupil: a star with four points and two dots. The highlights are part of the pattern, so they turn with it when a finger turns the eye.
+
+- **Files:** the pattern [`konpeito.py`](konpeito.py), the style [`styles/konpeito.h`](../../../main/apps/app_eyes/styles/konpeito.h) and the character [`characters/konpeito.h`](../../../main/apps/app_eyes/characters/konpeito.h).
+- **The style:** large and round, all iris. The iris takes 56 % of the screen, against 42 % in the style of the watch, and the white is a little rosy.
+- **The character:** trusting and lively. It looks at you a lot, blinks often and softly, and opens its lids wide when something surprises it.
+- **Select it:** put `"konpeito",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE konpeito` and `#define EYES_CHARACTER konpeito`.
+- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+
+### Tokage, the lizard
+
+![A slanted eye with a dark ball, a gold and green iris with fine black fibres and an upright slit for a pupil, looking about and blinking slowly](../../../docs/images/patterns/tokage.gif)
+
+The eye of a reptile, in the manner of dark fantasy. An upright slit runs from rim to rim through an iris that is gold in the middle and dark green at the edge, with sixteen fine fibres around it. There is no white: the ball is dark, like wet stone.
+
+- **Files:** the pattern [`tokage.py`](tokage.py), the style [`styles/tokage.h`](../../../main/apps/app_eyes/styles/tokage.h) and the character [`characters/tokage.h`](../../../main/apps/app_eyes/characters/tokage.h).
+- **The style:** a long slanted almond with sharp corners. The upper and the lower lid are the same shape, turned upside down.
+- **The character:** cold-blooded. It lies in wait, holds you for a long time without a tremble, and then its look is somewhere else at once. It blinks seldom and slowly.
+- **Select it:** put `"tokage",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE tokage` and `#define EYES_CHARACTER tokage`. To leave out the powers that would spin the slit, write `#define EYES_EFFECTS Afterimage, Glow` in [`effects.h`](../../../main/apps/app_eyes/effects/effects.h).
+- **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
+
+### Renzu, the lens
+
+![A round lens with a lit core, rings of cyan and amber light and a broken black ring, looking about in straight moves and closing to a slit](../../../docs/images/patterns/renzu.gif)
+
+The lens of a machine. A white core shines in the middle, with rings of cyan and amber light around it, and a broken black ring with twelve marks turns at the edge. In the glare two shutters leave only a slit.
+
+- **Files:** the pattern [`renzu.py`](renzu.py), the style [`styles/renzu.h`](../../../main/apps/app_eyes/styles/renzu.h) and the character [`characters/renzu.h`](../../../main/apps/app_eyes/characters/renzu.h).
+- **The style:** a lens that hangs in the dark. It has no white and no corners, and two shutters close it from above and below.
+- **The character:** exact. Every blink is like the last one, it never trembles, and its look goes to a point in one straight move and holds it.
+- **Select it:** put `"renzu",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE renzu` and `#define EYES_CHARACTER renzu`.
 - **Made by:** Claude (an AI model by Anthropic), for this repository. MIT licence.
 
 ## The eyes of the series
