@@ -189,9 +189,9 @@ void AppEyes::onRunning()
 #endif
     _eye = _screen->current();
 
-    // Talk's rules, but here the picture itself is what one looks at: no dimming before a minute on battery either.
+    // The picture itself is what one looks at: no dimming before a minute on battery either.
     const uint32_t idle = now - _last_active;
-    const bool lately   = idle < talk::PanelBrightness::ConnectedDimMs;
+    const bool lately   = idle < app::PanelBrightness::ConnectedDimMs;
     if (lately) {
         _no_power = 0;
     } else if (now - _charging_asked >= ChargingMs) {
@@ -203,7 +203,7 @@ void AppEyes::onRunning()
 #endif
         _no_power = power ? 0 : std::min(_no_power + 1, 2);
     }
-    talk::State state;
+    app::PanelBrightness::State state;
     state.leaving    = _leaving;
     state.connected  = _no_power < 2;
     state.brightness = _brightness;

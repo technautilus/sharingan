@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../state.h"
+#include <cstdint>
 
-namespace talk {
+namespace app {
 
 /**
  * @brief Chooses the panel brightness from the idle time and the power source, and fades to it.
@@ -17,6 +17,13 @@ public:
     static constexpr uint32_t BatteryDimMs   = 20 * 1000;
     static constexpr uint32_t BatteryOffMs   = 120 * 1000;
     static constexpr uint32_t FadeMs         = 3000;  // Every fade down, however far.
+
+    struct State {
+        bool leaving    = false;  // The app is closing.
+        bool connected  = false;  // There is power.
+        int brightness  = 100;    // The owner's brightness setting, 0..100.
+        uint32_t idleMs = 0;      // Time since the last use.
+    };
 
     void update(const State& state, uint32_t dtMs);
 
@@ -36,4 +43,4 @@ private:
     int _shown   = 0;
 };
 
-}  // namespace talk
+}  // namespace app

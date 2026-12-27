@@ -7,15 +7,14 @@
 #include <algorithm>
 #include <cmath>
 
-namespace talk {
+namespace app {
 
 namespace {
 
 constexpr float WakeMs   = 35.0f;   // Time constant. Four of them, about 150 ms, reach the full brightness.
 constexpr float Arrived  = 0.005f;  // About one percent of brightness at the top, far less at the bottom.
 constexpr int ReadableAt = 15;      // Percent at which the text can still be read across a desk.
-constexpr int NoticedAt  = 30;
-constexpr int SavingAt   = 10;  // Percent on battery.
+constexpr int SavingAt   = 10;      // Percent on battery.
 
 float sight(int percent)
 {
@@ -29,8 +28,6 @@ int PanelBrightness::choose(const State& state)
     const int full = std::clamp(state.brightness, 0, 100);
     if (state.connected) {
         if (state.idleMs < ConnectedDimMs) return full;
-        // An open microphone must still be noticed from the side of the desk, so it gives up less.
-        if (state.mode == Mode::HandsFree) return std::max(full * 3 / 5, std::min(full, NoticedAt));
         return std::max(full * 2 / 5, std::min(full, ReadableAt));
     }
     if (state.idleMs < BatteryDimMs) return full;
@@ -67,4 +64,4 @@ void PanelBrightness::update(const State& state, uint32_t dtMs)
     _shown = _sight == goal ? target : int(std::ceil(100.0f * _sight * _sight - 0.01f));
 }
 
-}  // namespace talk
+}  // namespace app

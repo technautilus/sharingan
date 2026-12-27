@@ -11,7 +11,7 @@
 #include "model/shaking.h"
 #include "partner.h"
 #include "view/eye_screen.h"
-#include <apps/app_talk/view/stage/panel_brightness.h>
+#include <apps/common/panel_brightness.h>
 #include <hal/direct_display.h>
 #include <mooncake.h>
 #include <cstdint>
@@ -46,7 +46,7 @@ private:
     std::unique_ptr<eyes::Partner> _partner;
     eyes::EyeInput _input;
     eyes::Shaking _shaking;
-    talk::PanelBrightness _panel;
+    app::PanelBrightness _panel;
     int _eye              = eyes::FirstEye;  // Stays while the watch is on.
     bool _leaving         = false;
     int _brightness       = 0;

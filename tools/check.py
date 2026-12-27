@@ -44,10 +44,9 @@ def tests():
 
 
 def previews():
-    """What needs the component mooncake-ui: the preview that writes PNG files, and three tests of Talk."""
+    """What needs the component mooncake-ui: the preview that writes PNG files."""
     run(sys.executable, "fetch_repos.py", "mooncake-ui")
     build_tests()
-    run("ctest", "--test-dir", TESTS, "-L", "mooncake-ui", "--no-tests=error", "--output-on-failure")
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures")
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures/itachi", "itachi")
     film = OUT / "pictures/poses.rgb"
