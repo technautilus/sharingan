@@ -211,12 +211,12 @@ For example Ulquiorra.
 | The lids take no part in the power | `OpenOf` 0, `StillOf` 100 | `ulquiorra` |
 | Slow blinks, all much alike | `SlowOf` 40 to 60, `QuickOf` 0, `BlinkVaries` 0.05 to 0.1 | `ulquiorra` |
 | Is quite still while it rests | `TinyJump` 0 to 0.008, `TinyFrom` 2 to 3 | `ulquiorra` |
-| Has no face | Leave out `SmileMost`, `LaughMost`, `WorryMost`, `AngerMost` and `Gestures` | `ulquiorra` |
+| Has no face | Leave out `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost` | `ulquiorra` |
 | Shaken: not moved, also when it is hard | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `ulquiorra` |
 | Takes no notice of a finger | `OnFinger` `Finger::Nothing` | `ulquiorra_segunda` |
 | The light goes out of the iris | *Not possible yet:* an effect can add light, and not take it away | |
 
-**Rather not:** trembling, a grin, a glare, gestures.
+**Rather not:** trembling, a grin, a glare, a gesture that shows a feeling.
 
 #### Cold, quick to anger
 
