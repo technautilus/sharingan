@@ -98,7 +98,6 @@ WORDS.ja = {
   isNew: "新規",
   noSheet: "コスト表が見つかりません。",
   notCounted: "この目は計算できませんでした。",
-  eyesHeavier: "次の目は実測済みの標準の腕時計より重く、動きが途切れる可能性があります：{eyes}。",
   eyesCounted: "{verdict}（{all} 個中 {done} 個を計算）",
   eyesNotCounted: "次の目は計算できませんでした：{eyes}。",
   between: "、",
@@ -161,7 +160,7 @@ WORDS.ja = {
   packUnread: "ブラウザーがファイルを読み込めませんでした。",
   packNoIris: "虹彩が画面の {size} の大きさです。このページには、虹彩がこの大きさのパックがありません。",
   packStyle: "目の形のひとつが規則に反しています。{reason}",
-  packWent: "パック「{pack}」に切り替えました。虹彩の大きさがこのファイルと同じだからです。",
+  packWent: "このファイルに合うパック「{pack}」に切り替えました。虹彩の大きさが同じです。",
   packFrom: "ファイルから：目、種類とタグ、目の形、性格。パック「{pack}」から：瞳力と変化。",
   packNoTitle: "タイトルのないパック",
   packAuthor: "作者：{author}",
@@ -181,6 +180,16 @@ WORDS.ja = {
   creditsWritten: "目の図形は次の原画から来ています。その出典をファイルに書き込みます。",
   packNotSaved: "ファイルを保存できません。{reason}",
   packEyeWrong: "目「{eye}」が規則に反しています。{reason}",
+  changeEye: "この目を変更",
+  undoEye: "変更を元に戻す",
+  undoSure: "もう一度押すと元に戻します",
+  closeSure: "保存せずに閉じますか？",
+  packChanged: "変更した目：{eyes}。開いたファイルは元のままです。変更を残すには、新しいファイルに保存してください。",
+  packNewer: "このファイルには、このページが認識できない部分があります。ここで保存したファイルには含まれません。",
+  packUnsaved: "開いているファイルに、保存していない変更があります。先に保存するか、閉じてください。",
+  packOfFile: "ファイルのすべての目（{n} 個）が保存されます。変更した目は、今の表示のとおりです。性格はファイルのものです。",
+  creditsKept: "次の出典をファイルに書き込みます：ファイルにあったものと、図形を使った原画のもの。",
+  eyesHeavier: "次の目の描画には、実測済みの標準の腕時計より多くの処理が必要です：{eyes}。これらの目を含むパックには、pack.h に EYES_AT_30 の行が必要です。その場合、腕時計は瞳力の発動中と戦闘中に毎秒 30 コマ、それ以外は 59 コマで表示します。",
 
   counts: {
     "strips sent in ten pictures": "10 コマで送る帯の数",
@@ -360,7 +369,11 @@ WORDS.ja = {
       "最初の目の形の虹彩がいちばん大きく、その大きさがファイルに書かれている必要があります。",
     "only a look with the whole eye has an iris of another size than the first look":
       "虹彩の大きさを最初の形と変えられるのは、「目全体」がオンの形だけです。",
-    "an iris is at least half as large as that of the first look":
-      "虹彩は、最初の目の形の虹彩の半分以上の大きさが必要です。",
+    "an iris is at least 0.6 of that of the first look":
+      "虹彩は、最初の目の形の虹彩の 0.6 倍以上の大きさが必要です。",
+    "no iris is larger than that of the first look":
+      "虹彩は、最初の目の形の虹彩より大きくできません。",
+    "\"every\" and \"none\" stand alone on a list of effects":
+      "瞳力のリストでは、every と none は単独でしか使えません。",
   },
 };

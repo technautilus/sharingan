@@ -4,22 +4,22 @@
 
 const Counting = (() => {
   // This is the whole worker. It is made of the text of its parts, as a page from the disk may not load one from a file.
-  // It gets { own }, an eye of the editor, or { bytes, places }: a file, and which of its eyes to count in which order.
+  // It gets { own }, an eye of the editor, with the bytes of the file if it is one of a file; or { bytes, places }: a file,
+  // and which of its eyes to count in which order.
   // { next } puts one of these before the others. For every scene it says { place, part, beyond, counts }, and for an eye
   // that cannot be counted { place, failed }.
   function work(make, Own) {
     let left = [];
     async function begin({ own, bytes }) {
       const engine = await make();
-      if (own) {
-        Own.give(engine, own), engine._own_place();
-        Own.give(engine, own);
-        return [engine, engine._own_place()];
+      if (bytes) {
+        engine.HEAPU8.set(bytes, engine._file_room(bytes.length));
+        engine._file_open(bytes.length), engine._file_show();
       }
-      const at = engine._file_room(bytes.length);
-      engine.HEAPU8.set(bytes, at);
-      engine._file_open(bytes.length), engine._file_show();
-      return [engine];
+      if (!own) return [engine];
+      Own.give(engine, own), engine._own_place();
+      Own.give(engine, own);
+      return [engine, engine._own_place()];
     }
     async function count(engine, at, place) {
       const scenes = engine._cost_begin(at);
@@ -109,7 +109,7 @@ const Counting = (() => {
 // That of the eye in the editor.
 const Cost = (() => {
   const counter = Counting.counter(tell);
-  let timer = 0;
+  let timer = 0, heavy = false;
 
   function stop() {
     clearTimeout(timer);
@@ -118,20 +118,22 @@ const Cost = (() => {
   // An eye that is still being changed is not worth a sheet.
   function ask() {
     stop();
+    heavy = false;
     get("cost").classList.add("old");
     write(get("verdict"), "counting");
     timer = setTimeout(async () => {
-      if (!await counter.start(pack, { own: JSON.parse(JSON.stringify(shown.own)) })) write(get("verdict"), "noSheet");
+      if (!await counter.start(pack, { own: JSON.parse(JSON.stringify(shown.own)), bytes: visitor?.bytes })) write(get("verdict"), "noSheet");
     }, 900);
   }
   function tell({ failed, part, beyond, counts }) {
     if (failed) return console.error(failed), write(get("verdict"), "notCounted");
     get("cost").classList.remove("old");
+    if (beyond.length && !heavy) heavy = true, Editor.retell();  // The pack of this eye says so, too.
     const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
     write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
     get("verdict").className = beyond.length ? "heavy" : "";
     get("cost").replaceChildren(...Counting.rows(Counting.most(counts)));
     get("sheet").replaceChildren(...Counting.rows(counts));
   }
-  return { ask, stop };
+  return { ask, stop, heavy: () => heavy };
 })();

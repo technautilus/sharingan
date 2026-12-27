@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title data-word="title">Irisling</title>
+<link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
@@ -20,6 +21,11 @@
     <b id="visitor-title"></b>
     <p id="visitor-wrong" role="alert"></p>
     <p id="visitor-lines" role="status"></p>
+    <div id="visitor-changed" hidden>
+      <p id="visitor-changes" role="status"></p>
+      <p id="visitor-newer" class="quiet" data-word="packNewer"></p>
+      <button id="visitor-save" class="round strong" data-word="savePack"></button>
+    </div>
     <div id="visitor-cost" hidden>
       <h2 data-word="onWatch"></h2>
       <p id="visitor-verdict" role="status"></p>

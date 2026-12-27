@@ -35,7 +35,9 @@ h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
 #visitor p { margin: 0; }
 #visitor-lines span { margin-right: 18px; }
 #visitor button { flex: none; }
-#visitor-cost { margin-top: 10px; }
+#visitor-cost, #visitor-changed { margin-top: 10px; }
+#visitor-save { margin-top: 6px; }
+.editing #visitor-lines, .editing #visitor-cost, .editing #visitor-credits { display: none; }
 #visitor-cost h2 { margin-bottom: 2px; }
 #visitor-sheet { width: min(420px, 100%); }
 #visitor-sheet .count b { background: var(--line); }

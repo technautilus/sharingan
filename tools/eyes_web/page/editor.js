@@ -120,7 +120,7 @@ const Editor = (() => {
 
   function draw() {
     sliders = [];
-    if (document.activeElement !== get("title")) get("title").value = eye.name;
+    if (document.activeElement !== get("title")) get("title").value = visitor ? nameOf(shown) : eye.name;
     drawColours();
     drawShapes();
     get("pupil").replaceChildren();
@@ -574,7 +574,7 @@ const Editor = (() => {
   let sure = 0;
   get("delete").addEventListener("click", (event) => {
     if (Date.now() - sure > 3000) {
-      sure = Date.now(), write(event.target, "deleteSure");
+      sure = Date.now(), write(event.target, visitor ? "undoSure" : "deleteSure");
       setTimeout(() => write(get("delete"), visitor ? "undoEye" : "delete"), 3000);
       return;
     }

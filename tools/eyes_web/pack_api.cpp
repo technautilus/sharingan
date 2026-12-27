@@ -227,7 +227,12 @@ const char* file_write(int first)
     whole.words      = {kinds, tags};
     whole.eyes       = {uint16_t(first), eyes};
     whole.looks      = {looks};
-    whole.characters = {std::span(characters::All).first(1)};
+    const characters::Lists& lists = characters::AllLists[0];
+    std::vector<pack::Character::Word> never;
+    for (const std::string_view word : lists.never)
+        if (!word.empty()) never.push_back({word});
+    const pack::Character character{characters::All[0], lists.effects, never};
+    whole.characters = {{&character, 1}};
     return sent(whole);
 }
 

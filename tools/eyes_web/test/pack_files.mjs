@@ -1,5 +1,5 @@
-// The file of a pack in the page: the ten good ones are read, shown and written, and a broken one is refused in every
-// language.
+// The file of a pack in the page: the good ones are read, shown, changed and written, and a broken one is refused in
+// every language.
 //
 //   node tools/eyes_web/test/pack_files.mjs <folder of the page>
 //
@@ -85,8 +85,8 @@ const reasons = new Set(JSON.parse(engines[PACKS[0]].UTF8ToString(engines[PACKS[
 need(reasons.size > 25, `the engine gives only ${reasons.size} reasons`);
 for (const file of ["check.h", "fields.h"]) {
   const code = readFileSync(join(root, "main/apps/app_eyes/engine/pack", file), "utf8").replace(/^\s*(\/\/|\*).*$/gm, "");
-  for (const [, texts] of code.matchAll(/(?:\brule\s*=|\breturn|\?|Wrong::\w+,)\s*((?:"[^"]*"\s*)+)/g))
-    reasons.add([...texts.matchAll(/"([^"]*)"/g)].map(([, text]) => text).join(""));
+  for (const [, texts] of code.matchAll(/(?:\brule\s*=|\breturn|\?|\bnullptr\s*:|Wrong::\w+,)\s*((?:"(?:[^"\\]|\\.)*"\s*)+)/g))
+    reasons.add([...texts.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, text]) => JSON.parse(`"${text}"`)).join(""));
 }
 need(reasons.size > 30, `the check has only ${reasons.size} reasons`);
 for (const language of languages) {
@@ -190,6 +190,78 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   need(!styles(16) && PackFile.why(styles(17))[0] === "manyStyles", "17 shapes beside that of the pack are not refused as too many");
 }
 
+// -------------------------------------------- An eye of a file that is changed ---------------------------------------
+
+// An eye of a file is taken into the editor, changed and saved. Opened again it lives as it did before it was saved, picture
+// for picture, with its own character; and all else in the file is as it was. A watch that is switched on turns the eye
+// beside it into the first one, and before it is saved a changed eye has others beside it: so the life is compared after that.
+const lives = (engine, place, pictures = 300) => {
+  const all = createHash("sha256");
+  engine._eye_open(place, 7);
+  for (let i = 0; i < pictures; ++i) {
+    if (i === 150 || i === 152) engine._eye_touch(i === 150 ? 1 : 0, 233, 233, i * 17);
+    engine._eye_draw(0.017);
+    if (i > 130 && i % 10 === 0) all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2));
+  }
+  return all.digest("hex");
+};
+for (const pack of PACKS) {
+  const engine = engines[pack], Own = global.Own, file = PackFile.read(engine, good[pack]);
+  engine._file_show(), Own.forget(engine);
+  const taken = (place) => ({ ...Own.from(engine, `file/${file.eyes[place].id}`, file.eyes[place].name, place), place });
+  const save = (changed, texts = {}) => PackFile.change(engine, file, new Map(changed.map((eye) => [eye.place, eye])), texts, CREDITS);
+  const shelf = Own.shelf(engine);
+  need(shelf.length === shelf.filter((name) => !name.startsWith("file/")).length + file.eyes.length, `${pack}: the shelf does not have the eyes of the file`);
+  need(!save([]).file.fault && Buffer.compare(save([], file).bytes.subarray(0, 8), good[pack].subarray(0, 8)) === 0, `${pack}: without a change the file is refused`);
+  const some = file.eyes.length > 6 ? [0, 5, file.eyes.length - 1] : file.eyes.map((_, i) => i);
+  const long = file.characters > 1 ? 600 : 300;  // Two characters may be alike for the first seconds.
+  for (const place of some) {
+    const eye = taken(place), other = (place + 1) % file.eyes.length;
+    need(!Own.wrong(engine, eye), `${pack}: ${file.eyes[place].id} is refused as it is: ${Own.wrong(engine, eye)}`);
+    const before = lives(engine, place, long), next = lives(engine, other, long);
+    eye.pupil = 0.31, eye.colours[0][1] = "#30f0a0", eye.name = `Another \"<b>${place}`;
+    Own.restyle(engine, eye, [["shadow_light", 0.5]]);
+    Own.give(engine, eye);
+    const changed = lives(engine, engine._own_place(), long), { file: said, bytes } = save([eye]);
+    need(changed !== before, `${pack}: ${file.eyes[place].id} is the same after a change`);
+    need(!said.fault, `${pack}: with another ${file.eyes[place].id} the file is refused: ${JSON.stringify(said.fault)}`);
+    if (said.fault) continue;
+    PackFile.read(engine, bytes), engine._file_show();
+    need(lives(engine, place, long) === changed, `${pack}: ${file.eyes[place].id} is saved otherwise than it was seen`);
+    if (other !== place) need(lives(engine, other, long) === next, `${pack}: with another ${file.eyes[place].id} the eye after it is another one, too`);
+    const all = ({ eyes }) => JSON.stringify(eyes.map((one, i) => i === place ? { id: one.id, character: one.character } : one));
+    need(all(said) === all(file) && said.eyes[place].name === eye.name && said.looks === file.looks + 1 && said.eyes[place].look === file.looks &&
+         said.characters === file.characters && said.first === file.first && said.kinds === file.kinds && said.tags === file.tags && said.iris === file.iris,
+         `${pack}: with another ${file.eyes[place].id} something else in the file is another`);
+    need([said.title, said.author, said.licence, said.credits].join() === [file.title, file.author, file.licence, file.credits].join(), `${pack}: the file has lost its texts`);
+    PackFile.read(engine, good[pack]), engine._file_show();
+  }
+  // A shape of somebody's drawing brings its credits along, behind those of the file, and once.
+  const [from, [line]] = Object.entries(CREDITS.drawings)[0], eye = taken(0);
+  eye.shapes = [{ ...Own.from(engine, from, "", -1).shapes[0], times: 1 }];
+  const { file: said, bytes } = save([eye], { title: "T", licence: "X OR Y" });
+  need(said.credits === [file.credits, `${file.eyes[0].id}: ${line}`].filter(Boolean).filter((one, i, all) => !i || !all[0].split("\n").includes(one)).join("\n"), `${pack}: the credits have become "${said.credits}"`);
+  need(said.title === "T" && (said.credits === file.credits || said.licence === `(X OR Y) AND ${CREDITS.licence}`), `${pack}: the licence has become "${said.licence}"`);
+  const again = PackFile.read(engine, bytes);
+  engine._file_show(), Own.forget(engine);
+  need(PackFile.textsOf(again, new Map([[0, eye]]), {}, CREDITS).credits === said.credits, `${pack}: the credits are there twice`);
+  engine._file_hide(), Own.forget(engine);
+  need(!Own.shelf(engine).some((name) => name.startsWith("file/")), `${pack}: the shelf keeps the eyes of a file`);
+}
+// A changed eye keeps the character that the file gives it, and not that of the pack: it has one of its own here.
+{
+  const pack = PACKS[0], engine = engines[pack], Own = global.Own, other = good[pack].slice(), view = new DataView(other.buffer), at = placeOf(other, 7, 21);
+  view.setFloat32(at, view.getFloat32(at, true) * 3, true), seal(other);
+  const life = (bytes) => {
+    const file = PackFile.read(engine, bytes);
+    engine._file_show(), Own.forget(engine);
+    Own.give(engine, { ...Own.from(engine, `file/${file.eyes[0].id}`, "", 0), place: 0 });
+    return lives(engine, engine._own_place());
+  };
+  need(life(good[pack]) !== life(other), "an eye that is changed has the character of the pack, and not that of its file");
+  engine._file_hide(), Own.forget(engine);
+}
+
 // ------------------------------------------------------ The cost sheet -----------------------------------------------
 
 // The eyes of a file cost what they cost in a build. The first eye has the last one before it: a change of a watch goes round.
@@ -253,7 +325,7 @@ for (const language of languages) {
   const words = WORDS[language], panel = get("visitor");
   const open = async (bytes, more = {}) => {
     panel.hidden = true;
-    get("pack-file").files = [{ size: bytes.length, arrayBuffer: async () => bytes.slice().buffer, ...more }];
+    get("pack-file").files = [{ name: "strange.bin", size: bytes.length, arrayBuffer: async () => bytes.slice().buffer, ...more }];
     get("pack-file").send("change");
     await settle(() => !panel.hidden);
     return get("visitor-wrong").textContent;
@@ -276,13 +348,13 @@ for (const language of languages) {
   // A good file of another size, with texts that would be more than text if they were HTML.
   await open(good[other]);
   need(ask("pack") === PackFile.home(NAMES, PACKS[0], PackFile.read(engines[other], good[other])), `${language}: ${other}/pack.bin is shown in ${ask("pack")}`);
-  if (other !== PACKS[0]) need(get("visitor-lines").textContent.includes(words.packs[ask("pack")] ?? "\"" + ask("pack")[0].toUpperCase()), `${language}: the page does not say that it has gone to another pack`);
+  if (other !== PACKS[0]) need(get("visitor-lines").textContent.includes(ask("packName")(ask("pack"))), `${language}: the page does not say that it has gone to another pack`);
   need(get("visitor-title").textContent && !get("visitor-wrong").textContent, `${language}: ${other}/pack.bin has no title`);
   const eye = global.Own.from(engines[other], global.Own.shelf(engines[other])[0], "<i>", -1), evil = "<img src=x onerror=alert(1)>";
   await open(PackFile.write(engines[other], [eye], { title: evil, author: evil }, 0, CREDITS).bytes);
   need(get("visitor-title").textContent === evil && get("visitor-lines").textContent.includes(evil) && !panel.everything.some((one) => one.tag === "img"), `${language}: a title is not shown as text`);
 
-  // The eyes of a file are in the row, and cannot be changed. They have the names that it gives them; but those of this
+  // The eyes of a file are in the row. They have the names that it gives them; but those of this
   // repository, which have the id and the name of a drawing, are called as everywhere on the page.
   await open(good[other]), await settle(() => ask("visitor && shown?.inFile"));
   const { itachi } = NAMES.uchiha?.eyes ?? {}, called = (id, name) => ask("nameInFile")({ id, name });
@@ -292,7 +364,7 @@ for (const language of languages) {
   const names = PackFile.read(engines[other], good[other]).eyes.map(({ id }) => known(id)[language] ?? known(id).en);
   const row = () => get("eyes").children.map(({ title }) => title);
   need(row().join() === names.join(), `${language}: the row has ${row()}, and the file ${names}`);
-  need(names.includes(get("name").textContent) && get("edit").hidden, `${language}: the eye of a file is called ${get("name").textContent}, or can be changed`);
+  need(names.includes(get("name").textContent) && get("edit").textContent === words.changeEye, `${language}: the eye of a file is called ${get("name").textContent}, or cannot be changed`);
   pictures(30);
   if (names.length > 1) get("after").click(), pictures(30), need(names.includes(get("name").textContent), `${language}: the next eye is none of the file`);
 
@@ -322,12 +394,45 @@ for (const language of languages) {
     for (let i = 0; i < all; ++i) if (i !== its.first) i === last ? say(i, { counts: undefined, failed: "it broke off" }) : say(i);
     need(verdict() === words.notHeavier && get("visitor-uncounted").textContent === fill(words.eyesNotCounted, { eyes: names[last] }), `${language}: at the end it says "${verdict()}", "${get("visitor-uncounted").textContent}"`);
   }
+
+  // An eye of it is changed: its place in the row and in the file stays, and the page says what is another now.
+  let saved = null;
+  ask("(use) => { download = use; }")((name, bytes) => { saved = { name, bytes }; });
+  const eyes = row().length, kept = ask("made.length"), rest = () => get("visitor-changed").hidden;
+  const change = (pupil) => { const input = get("pupil").children[0].children[1]; input.value = pupil, input.send("input"), pictures(70); };
+  get("edit").click(), pictures(5);
+  need(!get("editor").hidden && ["save", "load", "request"].every((id) => get(id).hidden) && rest(), `${language}: the editor of an eye of a file offers what it cannot do, or it is changed already`);
+  const which = ask("shown.place"), its_name = names[which];
+  need(get("title").value === its_name, `${language}: the editor calls ${its_name} "${get("title").value}"`);
+  change(0.4);
+  need(!rest() && get("visitor-changes").textContent === fill(words.packChanged, { eyes: its_name }), `${language}: after a change the page says "${get("visitor-changes").textContent}"`);
+  need(row().length === eyes && ask("made.length") === kept, `${language}: a changed eye of a file is one more`);
+  get("title").value = "<b>New", get("title").send("input", { target: get("title") });
+  need(row()[which] === "<b>New" && get("visitor-changes").textContent.includes("<b>New"), `${language}: an eye with another name is called ${row()[which]}`);
+  const running = jobs();
+  get("done").click(), pictures(5), await job(running);
+  const next = browser.workers.at(-1).job, around = [-1, 0, 1].map((way) => (which + way + eyes) % eyes);
+  need(PackFile.read(engines[other], next.bytes).eyes[which].name === "<b>New", `${language}: the sheet is counted from the file as it was`);
+  need(next.places.every((place) => around.includes(place) || place === last) && around.every((place) => next.places.includes(place)), `${language}: after a change of ${which} the sheet is counted for ${next.places}`);
+  // Another file does not take the changes away, and neither does one click on Close.
+  await open(good[other]);
+  need(get("visitor-wrong").textContent === fill(words.packRefused, { reason: words.packUnsaved }), `${language}: another file takes the changes away: "${get("visitor-wrong").textContent}"`);
+  get("visitor-close").click(), need(!panel.hidden && !rest(), `${language}: after a refusal the changes are not said any more`);
+  get("visitor-close").click(), need(!panel.hidden && get("visitor-close").textContent === words.closeSure, `${language}: a file with changes is closed at once`);
+  // It is saved with the texts that it had, under its name.
+  get("visitor-save").click();
+  need(get("saving").open && get("save-all").parentElement.hidden && get("save-title").value === its.title && get("save-author").value === its.author, `${language}: the texts of the file are not offered`);
+  get("save-file").click();
+  const now = saved && PackFile.read(engines[other], saved.bytes);
+  need(saved?.name === "strange.bin" && now.eyes[which].name === "<b>New" && now.eyes[which].id === its.eyes[which].id && now.title === its.title, `${language}: the file is saved as ${saved?.name} with ${now?.eyes?.[which].name}: "${get("save-wrong").textContent}"`);
+  // Undone it is the file that was opened.
+  get("edit").click(), get("delete").click(), get("delete").click(), pictures(70);
+  need(rest() && row().join() === names.join() && !ask("visitor.unsaved") && ask("visitor.now === visitor.bytes") && get("edit").textContent === words.changeEye, `${language}: a change is not undone`);
   get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   need(panel.hidden && !get("visitor-tab"), `${language}: the file does not go`);
 
   // Their own eye is saved, and the page opens the file.
-  let saved = null;
-  ask("(use) => { download = use; }")((name, bytes) => { saved = { name, bytes }; });
+  saved = null;
   pictures(70), get("edit").click(), pictures(70), get("save-pack").click();
   need(get("saving").open && get("save-all").parentElement.hidden, `${language}: one eye is offered as many`);
   get("save-title").value = "Mine", get("save-file").click();
@@ -335,6 +440,11 @@ for (const language of languages) {
   if (saved) {
     await open(saved.bytes);
     need(get("visitor-title").textContent === "Mine" && !get("visitor-wrong").textContent, `${language}: the page refuses its own file: "${get("visitor-wrong").textContent}"`);
+    // Its eye can be changed in its turn: the shelf has this file now, and not the one before.
+    await settle(() => ask("visitor?.title === 'Mine' && shown?.inFile"));
+    try { get("edit").click(), pictures(5); } catch (error) { need(false, `${language}: an eye of the second file cannot be changed: ${error}`); }
+    need(ask("shown.own?.shapes.every(({ from }) => Own.shelf(engine).includes(from))"), `${language}: an eye of the second file has shapes that are not on the shelf`);
+    if (ask("shown.own")) get("delete").click(), get("delete").click(), pictures(70);
   }
   get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   need(location.hash.startsWith(`#${ask("pack")}`), `${language}: the address names another pack`);

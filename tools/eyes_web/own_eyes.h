@@ -27,6 +27,7 @@ struct Visitor {
     std::vector<pack::Eye> room;
     pack::Table table;
     std::vector<std::string> ids;
+    std::vector<Shares> shares;  // The effects of each character, by their places in this build: visit() looks them up.
 };
 // From here on its eyes are the first of designs(), and with nothing those of the build are. No eye may be on a screen
 // while this is called: the one that was there is gone.
@@ -35,10 +36,9 @@ void visit(std::unique_ptr<Visitor> visitor);
 // How many eyes the pack has, or the file: they are the first of designs(). And which one the watch begins with.
 int pack_size();
 int pack_first();
-// The style and the character that the pack gives its eyes, or the file: its first ones, or without any those of the
-// engine. What is said of an eye that is made here is said beside this style.
+// The style that the pack gives its eyes, or the file: its first one, or without any that of the engine. What is said of
+// an eye that is made here is said beside it.
 const Style& pack_style();
-const Habits& pack_character();
 // Whether designs() has only these for now.
 void only_pack(bool only);
 
@@ -79,7 +79,7 @@ struct Made {
     std::vector<Stop> stops;
     EyeDesign design{};
     Style style{};
-    const Habits* character = nullptr;  // That of the pack without one.
+    int behaves_as = -1;  // This eye of the file, or as the pack says.
 };
 Made finished();
 

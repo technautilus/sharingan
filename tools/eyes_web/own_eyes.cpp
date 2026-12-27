@@ -144,14 +144,33 @@ const eyes::Style& eyes::styles::given(const EyeDesign& eye)
     const Style* const its = visitor->table.look(visitor->table.eyes()[at]);
     return its ? *its : pack_style();
 }
+namespace eyes::own {
+namespace {
+// The place of the character of an eye among those of the file: below zero if the file has none, or shows none.
+int character_in_file(const EyeDesign& eye)
+{
+    if (!visitor || visitor->table.characters().empty()) return -1;
+    int at         = place_of(eye);
+    const int made = at - pack_size();
+    if (made >= 0) at = made < int(rooms.size()) ? rooms[made].behaves_as : -1;
+    if (at < 0) return 0;
+    return int(visitor->table.character(visitor->table.eyes()[at]) - visitor->table.characters().data());
+}
+}  // namespace
+}  // namespace eyes::own
 const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 {
-    using namespace own;
-    const int at = place_of(eye), made = at - pack_size();
-    if (made >= 0) return made < int(rooms.size()) && rooms[made].character ? *rooms[made].character : pack_character();
-    if (!visitor || at < 0) return built(eye);
-    const Habits* const its = visitor->table.character(visitor->table.eyes()[at]);
-    return its ? *its : pack_character();
+    static constexpr Habits Engine{};
+    const int its = own::character_in_file(eye);
+    if (its >= 0) return own::visitor->table.characters()[its].habits;
+    return own::visitor ? Engine : built(eye);
+}
+const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
+{
+    static constexpr Shares Every = shares_in({}, EYES_TEXT(EYES_EFFECTS));
+    const int its = own::character_in_file(eye);
+    if (its >= 0) return own::visitor->shares[its];
+    return own::visitor ? Every : built_shares(eye);
 }
 namespace eyes::own {
 #endif
@@ -160,10 +179,13 @@ void visit(std::unique_ptr<Visitor> next_one)
 {
     std::swap(visitor, next_one);
     // The effects and the changes of the build look their words up in those of the file.
-    if (visitor)
+    if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
-    else
+        for (const pack::Character& one : visitor->table.characters())
+            visitor->shares.push_back(shares_in(one.effects, EYES_TEXT(EYES_EFFECTS)));
+    } else {
         take_words(BuildWords);
+    }
     table() = new_table();
     for (Made& made : rooms) made = {};
     making = {};
@@ -182,12 +204,6 @@ const Style& pack_style()
     static constexpr Style Engine{};
     if (!visitor) return styles::All[0];
     return visitor->table.looks().empty() ? Engine : visitor->table.looks()[0];
-}
-const Habits& pack_character()
-{
-    static constexpr Habits Engine{};
-    if (!visitor) return characters::All[0];
-    return visitor->table.characters().empty() ? Engine : visitor->table.characters()[0];
 }
 void only_pack(bool only)
 {
@@ -261,7 +277,7 @@ Style& style()
 }
 void behave_as(int eye)
 {
-    making.character = eye < 0 || eye >= pack_size() ? nullptr : &characters::of(designs()[eye]);
+    making.behaves_as = eye < pack_size() ? eye : -1;
 }
 float shape(int eye, int number, int times, float out, float turn)
 {

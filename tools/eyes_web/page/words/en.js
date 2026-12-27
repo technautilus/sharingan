@@ -102,7 +102,6 @@ WORDS.en = {
   isNew: "new",
   noSheet: "The cost sheet is not there.",
   notCounted: "This eye could not be counted.",
-  eyesHeavier: "Heavier than the watch as it comes, which was measured: {eyes}. On a watch the picture may stutter.",
   eyesCounted: "{verdict} ({done} of {all} eyes counted)",
   eyesNotCounted: "These eyes could not be counted: {eyes}.",
   between: ", ",
@@ -169,7 +168,7 @@ WORDS.en = {
   packUnread: "The browser could not read it.",
   packNoIris: "Its iris takes {size} of the screen. No pack of this page has an iris of this size.",
   packStyle: "A shape of the eye in it breaks a rule. {reason}",
-  packWent: "The page has switched to the pack \"{pack}\", because its iris has the size that this file needs.",
+  packWent: "The page has switched to the pack \"{pack}\", which fits this file: its iris has the same size.",
   packFrom: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
   packNoTitle: "A pack without a title",
   packAuthor: "Author: {author}",
@@ -189,6 +188,16 @@ WORDS.en = {
   creditsWritten: "These credits are written into the file, because shapes of the eyes come from these drawings:",
   packNotSaved: "The file cannot be saved. {reason}",
   packEyeWrong: "The eye \"{eye}\" breaks a rule. {reason}",
+  changeEye: "Change this eye",
+  undoEye: "Undo the changes",
+  undoSure: "Click again to undo",
+  closeSure: "Close without saving?",
+  packChanged: "Changed eyes: {eyes}. The file that you opened stays as it is. Save a new one to keep the changes.",
+  packNewer: "This file has parts that this page does not know. A file that you save here does not have them.",
+  packUnsaved: "The open file has changes that are not saved. Save it or close it first.",
+  packOfFile: "The file has all its eyes ({n}), the changed ones as you see them now. Their characters are those of the file.",
+  creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
+  eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. A pack with them needs the line EYES_AT_30 in its pack.h. A watch then shows its powers and its fights at 30 pictures a second, and all else at 59.",
 
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},
@@ -260,7 +269,11 @@ WORDS.en = {
       "The first shape of the eye must have the largest iris, and the file must state its size.",
     "only a look with the whole eye has an iris of another size than the first look":
       "Only a shape with the whole eye may have an iris of another size than the first one.",
-    "an iris is at least half as large as that of the first look":
-      "An iris must be at least half as large as that of the first shape of the eye.",
+    "an iris is at least 0.6 of that of the first look":
+      "The iris must be at least 0.6 of the size of that of the first shape of the eye.",
+    "no iris is larger than that of the first look":
+      "An iris must not be larger than that of the first shape of the eye.",
+    "\"every\" and \"none\" stand alone on a list of effects":
+      "On a list of effects, \"every\" and \"none\" must stand alone.",
   },
 };

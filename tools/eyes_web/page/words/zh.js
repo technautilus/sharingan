@@ -98,7 +98,6 @@ WORDS.zh = {
   isNew: "新增",
   noSheet: "找不到开销单。",
   notCounted: "无法计算这只眼睛的开销。",
-  eyesHeavier: "以下眼睛的开销大于实测过的默认手表，可能会卡顿：{eyes}。",
   eyesCounted: "{verdict}（已计算 {done}/{all} 只）",
   eyesNotCounted: "无法计算以下眼睛的开销：{eyes}。",
   between: "、",
@@ -161,7 +160,7 @@ WORDS.zh = {
   packUnread: "浏览器无法读取这个文件。",
   packNoIris: "它的虹膜占屏幕的 {size}，本网页没有虹膜是这个大小的包。",
   packStyle: "其中一种眼形违反了规则。{reason}",
-  packWent: "网页已切换到包“{pack}”，因为它的虹膜大小与这个文件相同。",
+  packWent: "网页已切换到适合这个文件的包“{pack}”：两者的虹膜大小相同。",
   packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：瞳力和变化。",
   packNoTitle: "没有标题的包",
   packAuthor: "作者：{author}",
@@ -181,6 +180,16 @@ WORDS.zh = {
   creditsWritten: "这些眼睛的图形来自以下原稿，文件中会写入它们的来源：",
   packNotSaved: "无法保存文件。{reason}",
   packEyeWrong: "眼睛“{eye}”违反了规则。{reason}",
+  changeEye: "修改这只眼睛",
+  undoEye: "撤销修改",
+  undoSure: "再点一次撤销",
+  closeSure: "不保存就关闭？",
+  packChanged: "已修改的眼睛：{eyes}。你打开的文件保持不变。要保留修改，请另存为新文件。",
+  packNewer: "这个文件含有本网页不认识的部分。在这里保存的文件不会包含这些部分。",
+  packUnsaved: "当前打开的文件有未保存的修改。请先保存或关闭它。",
+  packOfFile: "文件包含它的全部眼睛（{n} 只），修改过的与现在显示的相同。性格仍用文件中的。",
+  creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
+  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动瞳力和战斗时每秒显示 30 帧，其余时候 59 帧。",
 
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
@@ -360,7 +369,11 @@ WORDS.zh = {
       "第一种眼形的虹膜必须最大，文件也要写明它的大小。",
     "only a look with the whole eye has an iris of another size than the first look":
       "只有“完整的眼睛”的眼形，虹膜大小才可以与第一种不同。",
-    "an iris is at least half as large as that of the first look":
-      "虹膜至少要有第一种眼形的虹膜的一半大。",
+    "an iris is at least 0.6 of that of the first look":
+      "虹膜至少要有第一种眼形的虹膜的 0.6 倍大。",
+    "no iris is larger than that of the first look":
+      "虹膜不能比第一种眼形的虹膜大。",
+    "\"every\" and \"none\" stand alone on a list of effects":
+      "瞳力列表中的 every 或 none 只能单独出现。",
   },
 };
