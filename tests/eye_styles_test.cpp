@@ -330,7 +330,7 @@ void lids_are_never_of_the_other_eye()
             need(&screen.life().style() == &young, "the life has the style of its eye from the picture of the key on");
             if (!gone) {
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
-                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && pose.near <= last.near + 1e-6f,
+                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && std::fabs(pose.near) <= std::fabs(last.near) + 1e-6f,
                      "after a key the pose of the last eye only fades, with its own numbers, until the lids are gone");
                 need(quiet || &parts.lids->style() == &old, "lids that fade are those of the eye that they belong to");
                 need(quiet || picture < within, "after a key the lids are gone within feel::QuickEnd");
