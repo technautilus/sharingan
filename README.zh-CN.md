@@ -44,7 +44,7 @@
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
     <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="uchiha 包里的眼睛"></td>
-    <td>一勾玉、二勾玉、三勾玉、鼬、佐助、佐助（永恒）、佐良娜、富岳、止水、带土和卡卡西、信、治里、南贺、雷、巴鲁、无名、因陀罗、泉奈、斑、斑（永恒）、长门和斑、佐助（轮回眼）、桃式、桃式（金色）、浦式、浦式（蓝色）、辉夜</td>
+    <td>一勾玉（佐助）、二勾玉（佐助）、三勾玉（佐助）、鼬、佐助、佐助（永恒）、佐良娜、富岳、止水、带土和卡卡西、信、治里、南贺、雷、巴鲁、无名、因陀罗、泉奈、斑、斑（永恒）、长门和斑、佐助（轮回眼）、桃式、桃式（金色）、浦式、浦式（蓝色）、辉夜</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
