@@ -12,6 +12,7 @@
 #pragma once
 #include "apps/app_eyes/choice.h"
 #include "apps/app_eyes/characters/characters.h"
+#include "apps/app_eyes/engine/model/words.h"
 #include "apps/app_eyes/engine/pack/writer.h"
 #include "apps/app_eyes/styles/styles.h"
 #define designs compiled_designs
@@ -25,7 +26,18 @@
 
 namespace eyes::pack {
 
+static_assert(NoWord == NoKind && pack::MostKinds == eyes::MostKinds && pack::MostTags == eyes::MostTags);
+
+// A list of words as the file has it: "tomoe mangekyo" for "tomoe, mangekyo".
+inline std::string with_spaces(std::string_view list)
+{
+    std::string all;
+    for (int i = 0; i < names_in(list); ++i) all += (i > 0 ? " " : "") + std::string(name_in(list, i));
+    return all;
+}
+
 struct Compiled {
+    std::string kinds = with_spaces(KindWords), tags = with_spaces(TagWords);
     std::vector<Eye> eyes;
     std::vector<int16_t> points;
     Pack<Eye> pack;
@@ -43,6 +55,7 @@ struct Compiled {
         }
         points         = outlines_of(eyes);
         pack.about     = about;
+        pack.words     = {kinds, tags};
         pack.outlines  = {points};
         pack.eyes      = {uint16_t(FirstEye), eyes};
         pack.sizes     = sizes_of(pack);

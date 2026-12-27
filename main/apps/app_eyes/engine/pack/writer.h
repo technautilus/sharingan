@@ -6,6 +6,7 @@
 #pragma once
 #include "check.h"
 #include <algorithm>
+#include <string>
 #include <vector>
 
 /**
@@ -47,6 +48,7 @@ inline std::size_t place_of(const int16_t* points, std::span<const int16_t> all)
 struct Bytes {
     std::vector<uint8_t> all;
     std::span<const int16_t> points;
+    const Words* words;
 
     void number(uint32_t value, std::size_t bytes)
     {
@@ -81,7 +83,7 @@ struct Bytes {
         } else if (field.count > 0) {
             for (int i = 0; i < field.count; ++i) {
                 uint32_t bits = 0;
-                std::memcpy(&bits, place + i * each, field.held == Held::Byte ? 1 : each);
+                std::memcpy(&bits, place + i * each, field.held == Held::Word ? 1 : each);
                 number(bits, each);
             }
         } else if (field.held == Held::List) {
@@ -95,7 +97,17 @@ struct Bytes {
             for (const int16_t one : row) number(uint16_t(one), 2);
         } else {
             std::string_view text;
-            if (field.held == Held::Copied) text = *reinterpret_cast<const char* const*>(place);
+            std::string carried;
+            if (field.held == Held::Words) {
+                uint16_t bits;
+                std::memcpy(&bits, place, sizeof bits);
+                std::string_view rest = words->*field.words;
+                for (; !rest.empty(); bits >>= 1) {
+                    const std::string_view word = next_word(rest);
+                    if (bits & 1) carried += (carried.empty() ? "" : " ") + std::string(word);
+                }
+                text = carried;
+            } else if (field.held == Held::Copied) text = *reinterpret_cast<const char* const*>(place);
             else text = *reinterpret_cast<const std::string_view*>(place);
             number(uint32_t(text.size()), 4);
             all.insert(all.end(), text.begin(), text.end());
@@ -164,7 +176,7 @@ inline Sizes sizes_of(const Pack<Eye>& pack)
 
 inline std::vector<uint8_t> write(const Pack<Eye>& pack)
 {
-    writing::Bytes bytes{.all = {}, .points = pack.outlines.points};
+    writing::Bytes bytes{.all = {}, .points = pack.outlines.points, .words = &pack.words};
     bytes.begin();
     for (const Record& record : Records<Eye>) {
         const std::size_t begin = bytes.all.size();

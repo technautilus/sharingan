@@ -33,7 +33,8 @@ std::size_t bytes(const Field& field)
 {
     switch (field.held) {
         case Held::Same: return size_of(field.type) * field.count;
-        case Held::Byte: return 1;
+        case Held::Word: return 1;
+        case Held::Words: return sizeof(uint16_t);
         case Held::Copied:
         case Held::Points: return sizeof(void*);
         case Held::Seen: return field.type == Type::Text ? sizeof(std::string_view) : sizeof(std::span<const int16_t>);
@@ -58,7 +59,8 @@ void sound(const Values& values)
         need((field.count > 0) == numbers, which + ": numbers are counted by the table, and all else in the file");
         if (numbers) need(field.own >= field.least && field.own <= field.greatest, which + ": its default is in its range");
         const bool fits = field.held == Held::Same     ? numbers
-                          : field.held == Held::Byte   ? numbers && field.count == 1 && field.greatest <= 255
+                          : field.held == Held::Word   ? numbers && field.count == 1 && field.greatest <= 255
+                          : field.held == Held::Words  ? field.type == Type::Text
                           : field.held == Held::Copied ? field.type == Type::Text
                           : field.held == Held::Seen   ? field.type == Type::Text || field.type == Type::Row
                           : field.held == Held::Points ? field.type == Type::U16 && field.count == 1
@@ -67,6 +69,8 @@ void sound(const Values& values)
         need((field.of != nullptr) == (field.type == Type::List), which + ": a list says of what it is, and nothing else does");
         need((field.most != nullptr) == (field.type == Type::List || field.type == Type::Row),
              which + ": `sizes` says how many there may be of a list and of a row");
+        need((field.words != nullptr) == (field.held == Held::Word || field.held == Held::Words),
+             which + ": a word says of which list it is, and nothing else does");
         need(!field.most_in_all || field.of->counts, which + ": what is counted in all says for how many it counts");
         need(field.place + bytes(field) <= values.size, which + " lies in its value");
         for (std::size_t i = 0; i < bytes(field); ++i)
@@ -99,9 +103,9 @@ void tables_are_whole()
     // A new member of one of these stops the compiler here. It needs a line in engine/pack/fields.h, with the number that
     // engine/pack/FORMAT.md has for it, and a name in this list.
     const EyeDesign design{};
-    const auto& [name, level, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops, upright, turns] = design;
-    whole(AnEye<Eye>, offsetof(Eye, design), design, name, level, contours, inner, middle, outer, rings, pupil, core_in,
-          core_out, stops, upright, turns);
+    const auto& [name, kind, white, tags, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops, upright, turns] = design;
+    whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings, pupil,
+          core_in, core_out, stops, upright, turns);
     const Contour contour{};
     const auto& [points, radius, angle, repeat, hole] = contour;
     whole(AContour, 0, contour, points, radius, angle, repeat, hole);
@@ -128,7 +132,7 @@ std::string type_in_words(const Field& field)
     return Names.at(field.type) + (field.count > 1 ? " × " + std::to_string(field.count) : "");
 }
 
-// The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, outlines, eyes, an eye, a
+// The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an eye, a
 // stop, a contour and a ring, in this order. Each line is as this engine has it, or its type is *kept*.
 void page_says_the_same(const char* file)
 {
@@ -153,7 +157,7 @@ void page_says_the_same(const char* file)
     }
     const auto& records = Records<Eye>;
     const std::vector<const Values*> all = {&records[0].values, &records[1].values, &records[2].values, &records[3].values,
-                                            &AnEye<Eye>,        &AStop,             &AContour,          &ARing};
+                                            &records[4].values, &AnEye<Eye>,        &AStop,             &AContour, &ARing};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;

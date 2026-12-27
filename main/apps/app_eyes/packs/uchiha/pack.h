@@ -32,6 +32,17 @@
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 #endif
 
+// The kinds of its eyes, from the least to the greatest: `kind` in tools/eyes/patterns/ is one of these words. A greater
+// eye pays more for its power, and the change between two eyes begins at the lesser one.
+#ifndef EYES_KINDS
+#define EYES_KINDS tomoe, mangekyo, eternal, rinnegan
+#endif
+
+// What an eye may carry besides: `tags` in tools/eyes/patterns/. An effect or a change can be for eyes with a tag.
+#ifndef EYES_TAGS
+#define EYES_TAGS bleeds, kamui
+#endif
+
 // The eyes, in the order in which the right key goes through them: files of tools/eyes/patterns/. The watch begins
 // with the first of them, unless a line EYES_FIRST names another one.
 #ifndef EYES_ORDER

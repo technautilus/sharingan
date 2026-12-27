@@ -32,6 +32,17 @@ add_small_test(eye_opening_test)
 add_small_test(eye_rhythm_test)
 add_small_test(eye_shaking_test)
 add_small_test(turntable_test)
+# The words of a pack: those of the watch as it comes, a pack with others, and one that has none.
+add_small_test(eye_words_test)
+foreach(words few none)
+    add_executable(eye_words_test_${words} eye_words_test.cpp)
+    target_compile_features(eye_words_test_${words} PRIVATE cxx_std_20)
+    target_compile_options(eye_words_test_${words} PRIVATE -Wall -Wextra)
+    target_include_directories(eye_words_test_${words} PRIVATE "${repo}/main")
+    add_test(NAME eye_words_test_${words} COMMAND eye_words_test_${words})
+endforeach()
+target_compile_definitions(eye_words_test_few PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=glows" WORDS_FEW)
+target_compile_definitions(eye_words_test_none PRIVATE EYES_KINDS= EYES_TAGS= WORDS_NONE)
 add_small_test(panel_brightness_test "${repo}/main/apps/common/panel_brightness.cpp")
 
 # The file of a pack: main/apps/app_eyes/engine/pack/FORMAT.md.

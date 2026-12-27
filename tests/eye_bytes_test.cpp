@@ -30,7 +30,8 @@ bool same(const Rgb& a, const Rgb& b)
 // By its members, and not by the tables that it was written and read with.
 void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
 {
-    need(std::string_view(a.name) == b.name && a.level == b.level, which + ": its name and its kind");
+    need(std::string_view(a.name) == b.name, which + ": its name");
+    need(a.kind == b.kind && a.white == b.white && a.tags == b.tags, which + ": its kind, its white and its tags");
     need(same(a.inner, b.inner) && same(a.middle, b.middle) && same(a.outer, b.outer), which + ": its colours");
     need(same(a.pupil, b.pupil) && same(a.core_in, b.core_in) && same(a.core_out, b.core_out), which + ": its pupil and its core");
     need(a.upright == b.upright && a.turns == b.turns, which + ": how it stands");

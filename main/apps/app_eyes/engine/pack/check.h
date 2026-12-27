@@ -41,6 +41,7 @@ enum class Wrong : uint8_t {
     Finite,    // A number that is none.
     Text,      // A text is not UTF-8, or has a zero in it.
     Outline,   // A contour names an outline that is not there.
+    Word,      // An eye has a kind or a tag that the pack does not list, or has it twice.
     Rule,      // What Values::rule says.
     Rest,      // What is left up to a multiple of 4 is not zero.
     Room,      // The place for the table is too small, or not where it should be.
@@ -85,6 +86,7 @@ inline void tell(const Fault& fault, char* text, std::size_t size)
         "it is no finite number",
         "it is no UTF-8 text",
         "there is no such outline",
+        "it has a word that the pack does not list, or has one twice",
         "it breaks a rule",
         "there must be zeros up to the next multiple of 4",
         "there is no room for it",
@@ -166,6 +168,7 @@ public:
     {
         static_assert(Largest >= sizeof(Pack<Kept>));
         _sizes  = &pack.sizes;
+        _words  = &pack.words;
         _points = &pack.outlines.points;
         records(Records<Kept>, &pack);
         return _fault;
@@ -188,6 +191,7 @@ private:
     std::size_t _used = 0;
     std::size_t _at   = 0, _end = 0;  // Where it is, and where what it reads ends.
     const Sizes* _sizes                     = nullptr;
+    const Words* _words                     = nullptr;
     const std::span<const int16_t>* _points = nullptr;
     Fault _here;  // Where it is, in names.
     Fault _fault;
@@ -361,8 +365,22 @@ private:
             const uint32_t whole = uint32_t(field.own);
             void* const place    = static_cast<std::byte*>(to) + field.place + i * size_of(field.type);
             if (field.type == Type::F32) std::memcpy(place, &field.own, 4);
-            else std::memcpy(place, &whole, field.held == Held::Byte ? 1 : size_of(field.type));
+            else std::memcpy(place, &whole, field.held == Held::Word ? 1 : size_of(field.type));
         }
+        return true;
+    }
+    // Words that an eye has, as bits: each is in the list of the pack, and is there once.
+    bool words(std::string_view text, const Field& field, void* to)
+    {
+        uint16_t bits = 0;
+        while (!text.empty()) {
+            const std::size_t before = text.size();
+            const std::string_view word = next_word(text);
+            const int place = word.empty() || word.size() + 1 == before ? -1 : place_of(word, _words->*field.words);
+            if (place < 0 || bits >> place & 1) return wrong(Wrong::Word);
+            bits |= uint16_t(1u << place);
+        }
+        std::memcpy(static_cast<std::byte*>(to) + field.place, &bits, sizeof bits);
         return true;
     }
     bool outline(uint32_t which, const Field& field, void* to)
@@ -391,7 +409,9 @@ private:
                 if (field.held == Held::Points) {
                     if (!outline(bits, field, to)) return false;
                 } else {
-                    std::memcpy(place + i * each, &bits, field.held == Held::Byte ? 1 : each);
+                    if (field.held == Held::Word && bits != NoWord && int(bits) >= count_of(_words->*field.words))
+                        return wrong(Wrong::Word);
+                    std::memcpy(place + i * each, &bits, field.held == Held::Word ? 1 : each);
                 }
             }
             return true;
@@ -420,6 +440,8 @@ private:
                 }
                 text = copy;
                 std::memcpy(place, &text, sizeof text);
+            } else if (field.held == Held::Words) {
+                if (!words({text, many}, field, to)) return false;
             } else {
                 ::new (place) std::string_view(text, many);
             }

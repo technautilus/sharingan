@@ -58,7 +58,8 @@ enum class Unit : uint8_t {
 // How a field lies in the value of the engine.
 enum class Held : uint8_t {
     Same,    // As in the file: so many numbers, one after the other.
-    Byte,    // One number, in a byte.
+    Word,    // The place of a word in a list of the pack, in a byte. NoWord is none of them.
+    Words,   // A text with words of a list of the pack, as a bit for each of them that it has.
     Copied,  // A text with an end mark, which the file does not have: so it is copied.
     Seen,    // A text or a row that stays in the file, as its place and its length.
     Points,  // The place of an outline in the file, as a pointer to its points.
@@ -76,6 +77,16 @@ struct Sizes {
     uint16_t stops    = 0;
     uint16_t shapes   = 0;  // Its contours, each as often as it is repeated.
 };
+
+/**
+ * @brief The words of a pack: its record `kinds`. The engine knows none of them. For it a kind is a place in the first
+ * list, and a tag is a bit. Each list is one text, with one space between two words, and stays in the file.
+ */
+struct Words {
+    std::string_view kinds;  // From the least to the greatest.
+    std::string_view tags;
+};
+inline constexpr int NoWord = 0xff;  // As NoKind in engine/model/words.h, which is about the pack of the build.
 
 struct Values;
 
@@ -96,6 +107,8 @@ struct Field {
     uint16_t each                = 1;        // So many numbers of a row belong together.
     uint16_t Sizes::* most       = nullptr;  // What `sizes` says of how many there may be,
     uint16_t Sizes::* most_in_all = nullptr;  // and of how many they may be when each counts as Values::counts says.
+    // Of a word and of words: which list they are of.
+    std::string_view Words::* words = nullptr;
 };
 
 /**
@@ -153,6 +166,7 @@ inline constexpr int MostOutlines = 1000;
 inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room for so many.
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
+inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
 
 /**
@@ -239,14 +253,16 @@ inline constexpr Values AContour = [] {
     return contour;
 }();
 
-// 4 is for its tags, 13 for its inks, 14 for its lights and 15 for the second outline of its pupil: FORMAT.md.
+// 13 is for its inks, 14 for its lights and 15 for the second outline of its pupil: FORMAT.md.
 inline constexpr auto EyeFields = std::to_array<Field>({
     {1, "id", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 31.0f, offsetof(Eye, id),
      "What it is known by: the name of the file of its drawing"},
     {2, "name", Type::Text, 0, Held::Copied, Unit::None, 0.0f, 1.0f, 100.0f, offsetof(Eye, design.name),
      "Its name for people"},
-    {3, "kind", Type::U16, 1, Held::Byte, Unit::None, 0.0f, 0.0f, float(Level::Rinnegan), offsetof(Eye, design.level),
-     "Its place in the kinds of the pack, from the least to the greatest"},
+    {3, "kind", Type::U16, 1, Held::Word, Unit::None, float(NoWord), 0.0f, float(NoWord), offsetof(Eye, design.kind),
+     "Its place in the kinds of the pack, or 255 without a kind", nullptr, 1, nullptr, nullptr, &Words::kinds},
+    {4, "tags", Type::Text, 0, Held::Words, Unit::None, 0.0f, 0.0f, 500.0f, offsetof(Eye, design.tags),
+     "What it carries: words of the tags of the pack, with one space between them", nullptr, 1, nullptr, nullptr, &Words::tags},
     {5, "colours", Type::U8, 9, Held::Same, Unit::Colour, 0.0f, 0.0f, 255.0f, offsetof(Eye, design.inner),
      "The iris at its middle, between, and at its rim"},
     {6, "stops", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostStops), offsetof(Eye, design.stops),
@@ -267,6 +283,8 @@ inline constexpr auto EyeFields = std::to_array<Field>({
      "In how many positions its pattern stands as it should: 0 is in every one"},
     {17, "turns", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(Eye, design.turns),
      "1: its power may turn it"},
+    {18, "white", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(Eye, design.white),
+     "0: it has no white, and two rings or more go on to the corners of the eye"},
 });
 
 // The table takes two rows of members as one field each.
@@ -314,6 +332,13 @@ inline constexpr auto AboutFields = std::to_array<Field>({
      "What wrote the file"},
 });
 
+inline constexpr auto WordsFields = std::to_array<Field>({
+    {1, "kinds", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 0.0f, 8000.0f, offsetof(Words, kinds),
+     "What an eye can be, from the least to the greatest: words with one space between them"},
+    {2, "tags", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 0.0f, 500.0f, offsetof(Words, tags),
+     "What an eye can carry besides, in the same way"},
+});
+
 inline constexpr auto SizesFields = std::to_array<Field>({
     {1, "eyes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes), offsetof(Sizes, eyes), "How many eyes"},
     {2, "outlines", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOutlines), offsetof(Sizes, outlines),
@@ -351,6 +376,7 @@ template <typename Kept>
 struct Pack {
     About about;
     Sizes sizes;
+    Words words;
     Outlines outlines;
     Eyes<Kept> eyes;
 };
@@ -376,11 +402,59 @@ inline constexpr Values TheEyes = [] {
     return eyes;
 }();
 
-// In the order in which they stand in a file. 3 is for the kinds of eyes and their tags.
+// The words of such a text, one after the other: each time what is left of it, without the word.
+constexpr std::string_view next_word(std::string_view& text)
+{
+    const auto end = text.find(' ');
+    const std::string_view word = text.substr(0, end);
+    text = end == text.npos ? std::string_view{} : text.substr(end + 1);
+    return word;
+}
+constexpr int count_of(std::string_view words)
+{
+    int count = 0;
+    for (; !words.empty(); next_word(words)) ++count;
+    return count;
+}
+// The place of a word in a list, or -1.
+constexpr int place_of(std::string_view word, std::string_view words)
+{
+    for (int place = 0; !words.empty(); ++place)
+        if (next_word(words) == word) return place;
+    return -1;
+}
+// Whether a text is such a list: small letters, digits and _, one space between two words, and no word twice.
+constexpr bool is_list(std::string_view words, int most)
+{
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        const char letter = words[i];
+        if (letter == ' ' ? i == 0 || i + 1 == words.size() || words[i - 1] == ' '
+                          : !(letter >= 'a' && letter <= 'z') && !(letter >= '0' && letter <= '9') && letter != '_')
+            return false;
+    }
+    const std::string_view all = words;
+    for (int place = 0; !words.empty(); ++place)
+        if (place_of(next_word(words), all) != place) return false;
+    return count_of(all) <= most;
+}
+
+inline constexpr Values TheWords = [] {
+    Values words = values<Words>("kinds", WordsFields);
+    words.holds  = [](const void* value) {
+        const auto& all = *static_cast<const Words*>(value);
+        return is_list(all.kinds, MostKinds) && is_list(all.tags, MostTags);
+    };
+    words.rule = "words have small letters, digits and _, one space between them, none is there twice, and there are "
+                 "255 kinds and 15 tags at most";
+    return words;
+}();
+
+// In the order in which they stand in a file.
 template <typename Kept>
 inline constexpr auto Records = std::to_array<Record>({
     {1, "about", false, false, offsetof(Pack<Kept>, about), values<About>("about", AboutFields)},
     {2, "sizes", true, true, offsetof(Pack<Kept>, sizes), values<Sizes>("sizes", SizesFields)},
+    {3, "kinds", true, false, offsetof(Pack<Kept>, words), TheWords},
     {4, "outlines", true, false, offsetof(Pack<Kept>, outlines), values<Outlines>("outlines", OutlinesFields)},
     {5, "eyes", true, true, offsetof(Pack<Kept>, eyes), TheEyes<Kept>},
 });

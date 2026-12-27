@@ -27,14 +27,14 @@ const int Eyes = int(designs().size());  // All that the table holds: a new eye 
 int first_of(Level level)
 {
     const auto all = designs();
-    return int(std::find_if(all.begin(), all.end(), [&](const EyeDesign& eye) { return eye.level == level; }) - all.begin());
+    return int(std::find_if(all.begin(), all.end(), [&](const EyeDesign& eye) { return level_of(eye) == level; }) - all.begin());
 }
 
 // The person's own eye before an Eternal Mangekyo: the one whose shapes it begins with. -1 for any other eye.
 int own_eye(int eye)
 {
     const auto contours = designs()[eye].contours;
-    for (int other = 0; other < Eyes && designs()[eye].level == Level::Eternal; ++other) {
+    for (int other = 0; other < Eyes && level_of(designs()[eye]) == Level::Eternal; ++other) {
         const auto theirs = designs()[other].contours;
         if (!theirs.empty() && theirs.size() < contours.size() &&
             std::equal(theirs.begin(), theirs.end(), contours.begin(),
@@ -541,7 +541,7 @@ void kinds()
         rest(screen);
         screen.step(1);
         const Change& change = screen.figure().change();
-        const Level a = designs()[eye].level, b = designs()[next].level;
+        const Level a = level_of(designs()[eye]), b = level_of(designs()[next]);
         const bool ripples = a == Level::Rinnegan || b == Level::Rinnegan;
         const bool tomoe   = a == Level::Tomoe || b == Level::Tomoe;
         assert((change.colours == Colours::Ripples) == ripples);
@@ -742,7 +742,7 @@ void shapes()
     int wrong = 0, places = 0;
     for (const Place& c : cases) {
         if (c.wrong > 0) std::printf("%s: %d places are wrong\n", design_file(c.eye), c.wrong);
-        assert(c.outside > 100 && (c.inside > 100 || designs()[c.eye].level == Level::Rinnegan));
+        assert(c.outside > 100 && (c.inside > 100 || level_of(designs()[c.eye]) == Level::Rinnegan));
         wrong += c.wrong, places += c.inside + c.outside;
     }
     std::printf("%d of %d places in and around the shapes are wrong\n", wrong, places);

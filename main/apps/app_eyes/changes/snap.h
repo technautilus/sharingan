@@ -31,7 +31,7 @@ struct Snap {
     static constexpr Needs Asks = Needs::Nothing;
     static bool blades(const EyeDesign& eye)
     {
-        return eye.level == Level::Mangekyo && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
+        return level_of(eye) == Level::Mangekyo && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
                std::all_of(eye.contours.begin(), eye.contours.end(),
                            [](const Contour& shape) { return shape.repeat == 3 && !shape.hole; });
     }

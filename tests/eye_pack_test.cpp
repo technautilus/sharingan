@@ -11,6 +11,7 @@
 // test on the computer can say: a pack is measured there before its README calls it measured.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/model/eye_order.h"
+#include "../main/apps/app_eyes/engine/model/words.h"
 #include "eye_pictures.h"
 #include <array>
 #include <cassert>
@@ -38,6 +39,16 @@ void named()
                  std::string("EYES_ORDER names the eye ") + design_file(a) + " twice.");
     }
     std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
+}
+
+// If the pack has kinds, every eye is of one of them: the price of its power and its place among the others hang on that.
+// Its tags are looked at by tools/eyes/bake_eyes.py --check, which can still read the words.
+void of_a_kind()
+{
+    if (names_in(KindWords) == 0) return;
+    for (int eye = 0; eye < int(designs().size()); ++eye)
+        need(designs()[eye].kind < names_in(KindWords), std::string("the eye ") + design_file(eye) +
+             " is of no kind that EYES_KINDS lists: " + std::string(KindWords) + ".");
 }
 
 // Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
@@ -153,6 +164,7 @@ void living()
 int main()
 {
     named();
+    of_a_kind();
     used();
     keys();
     living();

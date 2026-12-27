@@ -297,7 +297,7 @@ def check_order():
     names those of the watch, in their order."""
     app = ROOT / "main/apps/app_eyes"
     code = (app / "packs/eye_designs.cpp").read_text(encoding="utf-8")
-    names = dict(re.findall(r'^\[\[maybe_unused\]\] constexpr EyeDesign (\w+) = \{"([^"]+)", Level::', code, re.MULTILINE))
+    names = dict(re.findall(r'^\[\[maybe_unused\]\] constexpr EyeDesign (\w+) = \{"([^"]+)", (?:kind_of|NoKind)', code, re.MULTILINE))
     pack = (app / "packs/uchiha/pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
     order = re.search(r"^#define\s+EYES_ORDER\s+(.*)$", pack, re.MULTILINE).group(1)
     if [names.get(file.strip()) for file in order.split(",")] != [chinese for chinese, _ in EYES]:

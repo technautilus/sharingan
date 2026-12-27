@@ -200,7 +200,7 @@ struct Fits {
 // Whether this eye is one of those.
 constexpr bool fits(const Fits& those, const EyeDesign& eye)
 {
-    return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
+    return level_of(eye) >= those.least && level_of(eye) <= those.greatest && (!those.shapes || !eye.contours.empty());
 }
 
 // How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a

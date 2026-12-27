@@ -62,7 +62,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 |---|---|---|---|---|
 | 1 | about | no | Title, author, licence, credits, the tool that wrote it. | here |
 | 2 | sizes | yes | What the pack asks of the memory of the engine. A reader looks here first and refuses before it takes memory. | here; it grows with each record |
-| 3 | kinds | yes | What an eye can be in this pack, and the words that its eyes can be tagged with. | not yet |
+| 3 | kinds | yes | What an eye can be in this pack, and the words that its eyes can be tagged with. | here |
 | 4 | outlines | yes | The outlines that the eyes share: 64 points each. | here |
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | not yet. The numbers of its fields: [`style.h`](../kinds/style.h) |
@@ -160,6 +160,17 @@ An engine has a greatest value for each, and refuses a pack that asks for more. 
 36 shapes in an eye (and so no more contours), 32 rings and 32 stops. Later records add their own
 fields here (the size of the iris, tracks of an effect).
 
+### kinds (3)
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | kinds | text | What an eye can be, from the least to the greatest: words with one space between them, 255 at most. |
+| 2 | tags | text | What an eye can carry besides: words in the same way, 15 at most. |
+
+A word has small letters, digits and `_`, and is in its list once. The engine knows none of them: for it a kind is its
+place in the list, and a tag is a bit. A pack without this record has no words, and its eyes have no kind and no tags. A
+kind says nothing else of itself: what the power costs an eye of a kind belongs to the characters.
+
 ### outlines (4)
 
 | Field | Name | Type | What |
@@ -181,8 +192,8 @@ An eye:
 |---|---|---|---|---|
 | 1 | id | text | | Its identity: the name of the file of its drawing, in small plain letters, digits and `_`, 31 of them at most. One in a pack. |
 | 2 | name | text | | Its name for people, 100 bytes at most. |
-| 3 | kind | u16 | | Its place in the kinds of the pack. Until there is a record of the kinds: 0 to 3, as the engine numbers them (`Level`). |
-| 4 | tags | *kept* | | Words of the pack's list, with one space between them. |
+| 3 | kind | u16 | | Its place in the kinds of the pack, from 0 on. 255, the default: it has none. |
+| 4 | tags | text | | Words of the tags of the pack, with one space between them, each once. |
 | 5 | colours | u8 × 9 | | Inner, middle and outer colour of the iris. |
 | 6 | stops | list | | Colours along the radius, if it has more than three or has them at other places: see below. |
 | 7 | contours | list | | Its shapes: see below. |
@@ -196,6 +207,7 @@ An eye:
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
 | 17 | turns | u8 | | 1, the default: its power may turn it. |
+| 18 | white | u8 | | 1, the default: it has a white. 0: it has none, and if it has two rings or more they go on to the corners of the eye. |
 
 A stop. The first is at 0 and the last at 1, and each is further out than the one before:
 
@@ -230,9 +242,10 @@ together: the pattern of one may be a part of the other's.
 
 ## What is open
 
-- **kinds (3)**: the fields of a kind (whether it has a white, what its power costs it) and the list of words for tags.
-- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which know their eyes
-  by it until there are tags: `effects/blood.h` and `changes/kamui.h`.
+- **Words of another build.** The effects and the changes are still compiled, and ask for the words of the pack of their
+  build by number. So a file is only for a build with the same lists, until effects and changes are in the file too.
+- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
+  eyes by it: `effects/blood.h` and `changes/kamui.h`.
 - **Two places in the partition.** The file does not know of them. The front end of the watch keeps two places,
   each with a counter before the file, and shows the sound file with the higher counter.
 - **The seed of the life** is not in the file: it belongs to the device.

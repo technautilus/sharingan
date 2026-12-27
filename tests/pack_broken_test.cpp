@@ -102,8 +102,8 @@ void what_is_new_is_skipped()
     const std::string eyes = eyes_of(sound());
     need(File(sound()).bytes() == sound(), "the test puts a pack together as the writer does");
 
-    // A record of a later version, between, at the end, and with bytes that are no value at all.
-    for (const int kind : {3, 9, 40000}) {
+    // A record of a later version.
+    for (const int kind : {6, 9, 40000}) {
         File file(sound());
         tree::Record record{kind, 0, {{{1, tree::U8, 3, {1, 2, 3}, {}}}}};
         auto at = file.records.begin();
@@ -140,6 +140,8 @@ void what_is_new_is_skipped()
             if (contour.at(5).data[0] == 0) contour.drop(5);
         }
         eye.drop(11), eye.drop(12);
+        if (eye.at(4).data.empty()) eye.drop(4);
+        if (eye.at(18).data[0] == 1) eye.drop(18);
         if (eye.at(16).data[0] == 0) eye.drop(16);
         if (eye.at(17).data[0] == 1) eye.drop(17);
         for (const int list : {6, 7, 8})
@@ -149,6 +151,13 @@ void what_is_new_is_skipped()
     file = File(sound());
     file.records.erase(file.records.begin());
     need(eyes_of(file.bytes()) == eyes, "a pack need not say who made it");
+    // Without the words of the pack no eye has a kind, and the default of a kind is none.
+    file = File(sound());
+    file.records.erase(file.records.begin() + 2);
+    for (tree::Value& eye : file.at(5).at(2).values) eye.drop(3), eye.drop(4);
+    const Tried plain(file.bytes());
+    need(!plain.fault, "a pack need not have words: " + said(plain.fault));
+    for (const Eye& eye : plain.pack.eyes.eyes) need(eye.design.kind == NoWord && eye.design.tags == 0, "an eye without words");
     // A place that is larger than the file, as a partition is.
     Bytes more = sound();
     more.resize(more.size() + 400, 0xFF);
@@ -174,8 +183,8 @@ void heads()
     refused("another checksum", with(12, 1, 4), Wrong::Checksum);
     refused("another byte", with(100, 0xEE, 1), Wrong::Checksum);
     refused("words that this engine does not have", with(16, 1, 4), Wrong::Vocabulary);
-    refused("more records than there are", with(20, 5, 4), Wrong::Length);
-    refused("fewer records than there are", with(20, 3, 4), Wrong::Missing, 5);
+    refused("more records than there are", with(20, 6, 4), Wrong::Length);
+    refused("fewer records than there are", with(20, 4, 4), Wrong::Missing, 5);
     // The points of the outlines are read where they lie.
     std::vector<uint32_t> words(sound().size() / 4 + 1);
     auto* const odd = reinterpret_cast<uint8_t*>(words.data()) + 2;
@@ -191,9 +200,9 @@ void parts()
     constexpr float NaN = std::numeric_limits<float>::quiet_NaN(), Inf = std::numeric_limits<float>::infinity();
     refused("a pack without sizes", [](File& f) { f.records.erase(f.records.begin() + 1); }, Wrong::Missing, 2);
     refused("a pack without eyes", [](File& f) { f.records.pop_back(); }, Wrong::Missing, 5);
-    refused("eyes without outlines", [](File& f) { f.records.erase(f.records.begin() + 2); }, Wrong::Outline, 5, "outline");
+    refused("eyes without outlines", [](File& f) { f.records.erase(f.records.begin() + 3); }, Wrong::Outline, 5, "outline");
     refused("records in another order", [](File& f) { std::swap(f.records[0], f.records[1]); }, Wrong::Order, 1);
-    refused("a record that is there twice", [](File& f) { f.records.push_back(f.records[3]); }, Wrong::Order, 5);
+    refused("a record that is there twice", [](File& f) { f.records.push_back(f.records[4]); }, Wrong::Order, 5);
     refused("an empty list of eyes", [](File& f) { f.at(5).at(2).values.clear(); }, Wrong::Range, 5, "eyes");
     refused("no list of eyes", [](File& f) { f.at(5).drop(2); }, Wrong::Missing, 5, "eyes");
     refused("a first eye that is not there", [](File& f) { f.at(5).at(1).data[0] = 100; }, Wrong::Rule, 5);
@@ -216,8 +225,37 @@ void parts()
     refused("a core that is no number", f32(0, 10, NaN, 1), Wrong::Finite, 5, "core");
     refused("a core from the larger to the smaller", f32(0, 10, 200.0f), Wrong::Rule, 5);
     refused("a contour that is repeated no time", [](File& f) { f.eye(0).at(7).values[0].at(4).data[0] = 0; }, Wrong::Range, 5, "repeat");
-    refused("a kind that is none", [](File& f) { f.eye(1).at(3).data[0] = 4; }, Wrong::Range, 5, "kind");
+    refused("a kind that the pack does not list", [](File& f) { f.eye(1).at(3).data[0] = 4; }, Wrong::Word, 5, "kind");
+    refused("eyes with a kind, and no kinds", [](File& f) { f.records.erase(f.records.begin() + 2); }, Wrong::Word, 5, "kind");
     refused("a kind that is one again in one byte", [](File& f) { f.eye(1).at(3).data[1] = 1; }, Wrong::Range, 5, "kind");
+    const auto tags = [](const char* text) {
+        return [=](File& f) { f.eye(1).at(4).data = Bytes(text, text + std::strlen(text)); };
+    };
+    for (const char* text : {"glows", "bleed", "bleeds glows", "bleeds bleeds", " bleeds", "bleeds ", "bleeds  kamui", " ", "bleeds,kamui"})
+        refused(std::string("the tags '") + text + "'", tags(text), Wrong::Word, 5, "tags");
+    for (const char* text : {"", "kamui", "kamui bleeds"}) {
+        File file(sound());
+        tags(text)(file);
+        const Tried tried(file.bytes());
+        need(!tried.fault && tried.pack.eyes.eyes[1].design.tags == (text[0] == 0 ? 0 : std::strlen(text) > 5 ? 3 : 2),
+             std::string("the tags '") + text + "' are read as bits");
+    }
+    for (const int list : {1, 2})
+        for (const std::string text : {"a  b", " a", "a ", "a b a", "a B", "a,b", " "})
+            refused("the words '" + text + "'", [&](File& f) { f.at(3).at(list).data = Bytes(text.begin(), text.end()); }, Wrong::Rule, 3);
+    std::string many = "t0";
+    for (int i = 1; i < 15; ++i) many += " t" + std::to_string(i);
+    const auto more = [&](int list, std::string text) {
+        File file(sound());
+        file.at(3).at(list).data = Bytes(text.begin(), text.end());
+        for (tree::Value& eye : file.at(5).at(2).values) eye.at(4).data.clear();
+        return file.bytes();
+    };
+    need(!Tried(more(2, many)).fault, "a pack may have fifteen tags");
+    refused("sixteen tags", more(2, many + " t15"), Wrong::Rule, 3);
+    for (int i = 15; i < 255; ++i) many += " t" + std::to_string(i);
+    need(!Tried(more(1, many)).fault, "a pack may have 255 kinds");
+    refused("256 kinds", more(1, many + " t255"), Wrong::Rule, 3);
     refused("more positions than twelve", [](File& f) { f.eye(1).at(16).data[0] = 13; }, Wrong::Range, 5, "upright");
     refused("rings that go inward", [](File& f) { std::swap(f.eye(1).at(8).values[0], f.eye(1).at(8).values[1]); }, Wrong::Rule, 5);
     refused("rings on each other", [](File& f) { f.eye(1).at(8).values[1] = f.eye(1).at(8).values[0]; }, Wrong::Rule, 5);
@@ -269,7 +307,7 @@ void lengths()
         }
     };
     std::size_t at = 24;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
         all.push_back({at + 4, 4});
         at += 8;
         value(at);
@@ -327,7 +365,7 @@ void ends()
         }
     };
     std::size_t record = 24;
-    for (int i = 0; i < 3; ++i) record += 8 + tree::number(all, record + 4, 4);
+    for (int i = 0; i < 4; ++i) record += 8 + tree::number(all, record + 4, 4);
     value(record + 8);
     for (std::size_t end = record + 12; end < all.size(); end += 4) {
         Bytes cut(all.begin(), all.begin() + long(end));
@@ -365,7 +403,7 @@ void ends()
     file = File(sound());
     file.records.push_back({9, 0, {}});
     Bytes more = file.bytes();
-    tree::set(more, 20, 4, 4);
+    tree::set(more, 20, 5, 4);
     refused("a record more than there should be", more, Wrong::Length);
 
     // A text by itself: a letter that is not whole at its end.

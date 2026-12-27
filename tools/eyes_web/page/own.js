@@ -1,18 +1,21 @@
 // An eye that somebody makes, as an object: what the page edits, saves and gives to the engine.
 //
-//   { name, level, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
+//   { name, kind, white, tags, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
 //     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns }
 //
 // Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
 // a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
-// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. The last two are
-// `upright` and `turns` of a drawing.
+// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. `kind`, `white`,
+// `tags`, `upright` and `turns` are those of a drawing: a kind and tags are words that the pack lists, and an eye without
+// a kind has "".
 //
-// The file of an eye is this object with two more lines, and is a trial: another version may not read it.
+// The file of an eye is this object with two more lines, and is a trial: another version may not read it. This one also
+// reads version 0, which had a `level` in place of kind, white and tags.
 "use strict";
 
 function makeOwn() {
-  const Format = "irisling-eye-trial", Version = 0;
+  const Format = "irisling-eye-trial", Version = 1;
+  const Levels = ["Tomoe", "Mangekyo", "Eternal", "Rinnegan"];  // Of version 0.
   const Units = 150;  // Of a drawing, from the middle to the rim.
   const MostUpright = 12;  // As the drawing tool allows.
   const Letters = 31;  // Of the name of a file: as FILE_LETTERS in tools/eyes/bake_eyes.py.
@@ -35,7 +38,9 @@ function makeOwn() {
       shelves.set(engine, all(engine._shelf_size(), (i) => engine.UTF8ToString(engine._shelf_name(i))));
     return shelves.get(engine);
   }
-  const levels = (engine) => all(engine._own_levels(), (i) => engine.UTF8ToString(engine._own_level(i)));
+  // The words of the pack.
+  const kinds = (engine) => all(engine._own_kinds(), (i) => engine.UTF8ToString(engine._own_kind(i)));
+  const tags = (engine) => all(engine._own_tags(), (i) => engine.UTF8ToString(engine._own_tag(i)));
 
   // The eye of a drawing, to begin with.
   function from(engine, drawing, name) {
@@ -45,7 +50,8 @@ function makeOwn() {
   // Gives an eye to the engine: own_place() or own_still() ends it. What went further out than the engine allows is
   // set back in the eye, too.
   function give(engine, eye) {
-    engine._own_begin(levels(engine).indexOf(eye.level), eye.pupil, ...eye.core);
+    const bits = tags(engine).reduce((sum, tag, i) => sum | (eye.tags.includes(tag) ? 1 << i : 0), 0);
+    engine._own_begin(kinds(engine).indexOf(eye.kind), eye.white ? 1 : 0, bits, eye.pupil, ...eye.core);
     for (const [at, colour] of eye.colours)
       engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
     for (const shape of eye.shapes) {
@@ -65,8 +71,9 @@ function makeOwn() {
 
   // ------------------------------------------------- Its file -----------------------------------------------------
 
-  const save = ({ name, level, colours, shapes, rings, pupil, core, upright, turns }) =>
-    JSON.stringify({ format: Format, version: Version, name, level, colours, shapes, rings, pupil, core, upright, turns }, null, 1)
+  const save = ({ name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns }) =>
+    JSON.stringify({ format: Format, version: Version, name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns },
+                   null, 1)
       .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
 
   // Reads such a file, and says in plain words what is wrong with it. It may come from anybody: only what is checked here
@@ -76,7 +83,11 @@ function makeOwn() {
     let file;
     try { file = JSON.parse(text); } catch { throw new Error("This is not a saved eye."); }
     need(file && typeof file === "object" && file.format === Format, "This is not a saved eye.");
-    need(file.version === Version, "This eye was saved by another version of the page.");
+    need(file.version === Version || file.version === 0, "This eye was saved by another version of the page.");
+    if (file.version === 0) {
+      need(Levels.includes(file.level), "The level of this eye is not known here.");
+      file = { ...file, kind: file.level.toLowerCase(), white: file.level !== "Rinnegan", tags: [] };
+    }
     const number = (value, least, most, what) => {
       need(typeof value === "number" && value >= least && value <= most, `${what} must be a number from ${least} to ${most}.`);
       return value;
@@ -85,10 +96,14 @@ function makeOwn() {
       need(Array.isArray(value) && value.length >= least && value.length <= most, `The file has no sound list of ${what}.`);
       return value;
     };
-    need(levels(engine).includes(file.level), "The level of this eye is not known here.");
+    need(file.kind === "" || kinds(engine).includes(file.kind), "The kind of this eye is not known here.");
+    need(typeof file.white === "boolean", "Whether the eye has a white must be true or false.");
+    list(file.tags, 0, 15, "tags").forEach((tag) => need(tags(engine).includes(tag), "A tag of this eye is not known here."));
     const eye = {
       name: typeof file.name === "string" ? file.name.slice(0, 60) : "",
-      level: file.level,
+      kind: file.kind,
+      white: file.white,
+      tags: [...new Set(file.tags)],
       colours: list(file.colours, 2, 64, "colours").map((stop) => {
         list(stop, 2, 2, "colours");
         need(/^#[0-9a-f]{6}$/i.test(stop[1]), "A colour must be written as #rrggbb.");
@@ -156,6 +171,8 @@ function makeOwn() {
     });
     const moved = shapes.some((text) => text.includes("affinity")), turns = shapes.some((text) => text.includes("turned"));
     const title = line(eye.name) || file;
+    const what = (eye.kind ? `    kind="${eye.kind}",\n` : "") + (eye.white ? "" : "    white=False,\n") +
+      (eye.tags.length ? `    tags=[${eye.tags.map((tag) => `"${tag}"`).join(", ")}],\n` : "");
     return `"""${title}, made in the editor of tools/eyes_web.` + (used.length ?
 `
 
@@ -176,8 +193,7 @@ ${shapes.join("")}` : `"""\n\nfrom drawing import Eye\n`) + `
 EYE = Eye(
     name="${title}",
     about="Made in the editor",
-    level="${eye.level}",
-    shapes=[${eye.shapes.map((shape, i) => `(${names[i]}, ${shape.times})`).join(", ")}],
+${what}    shapes=[${eye.shapes.map((shape, i) => `(${names[i]}, ${shape.times})`).join(", ")}],
     colours=[${colours}],
 ${eye.rings.length ? `    rings=[${eye.rings.map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
 `    pupil=${units(eye.pupil)},
@@ -210,7 +226,7 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 `;
   }
 
-  return { shelf, levels, from, give, room, outlines, save, read, fileName, goodFile, pattern, powers, pack, round, MostUpright };
+  return { shelf, kinds, tags, from, give, room, outlines, save, read, fileName, goodFile, pattern, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.
 if (typeof module === "object") module.exports = Own;

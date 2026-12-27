@@ -27,8 +27,8 @@ SEAMS = ("engine/view/fast_memory.h", "engine/view/part_times.h")
 KNOWN = {"effects/blood.h": {"itachi", "sasuke", "sasuke_eternal"},
          "changes/kamui.h": {"obito_kakashi"}}
 # How many lines of a file of the engine ask for the kind of an eye (Level), which is one of the four kinds of a series.
-LEVELS = {"engine/kinds/change.h": 1, "engine/model/eye_design.h": 2, "engine/model/life.h": 3,
-          "engine/pack/fields.h": 1, "engine/play/track.h": 3, "engine/view/iris.cpp": 1}
+LEVELS = {"engine/kinds/change.h": 1, "engine/model/eye_design.h": 3,
+          "engine/play/track.h": 3, "engine/view/iris.cpp": 1}
 
 
 def code_of(text):
@@ -95,7 +95,7 @@ def main():
         if not file.startswith("engine/"):
             continue
         wrong += [f"{file}:{number}: {what}" for number, what in includes(file, code)]
-        asking = [number for number, line in enumerate(lines, 1) if re.search(r"\b[Ll]evel\b", line)]
+        asking = [number for number, line in enumerate(lines, 1) if re.search(r"\b(?:[Ll]evel|level_of)\b", line)]
         if len(asking) > LEVELS.get(file, 0):
             wrong.append(f"{file}: {len(asking)} lines ask for the kind of an eye (Level), and {LEVELS.get(file, 0)} are "
                          f"known: {', '.join(map(str, asking))}. The engine is for eyes of every series")

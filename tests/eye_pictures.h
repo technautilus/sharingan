@@ -48,7 +48,7 @@ inline int eye_named(std::string_view name)
 inline const EyeDesign& eye_of(Level level, bool shapes = true)
 {
     for (const EyeDesign& eye : designs())
-        if (eye.level == level && eye.contours.empty() != shapes) return eye;
+        if (level_of(eye) == level && eye.contours.empty() != shapes) return eye;
     std::puts("no such eye");
     std::exit(1);
 }

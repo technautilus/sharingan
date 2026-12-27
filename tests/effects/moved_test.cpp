@@ -83,7 +83,7 @@ void which_eyes()
     const play::PlayedAs<LongBurst> all;
     int shown = 0;
     for (const EyeDesign& eye : designs()) {
-        assert(all.fits(eye) && last.fits(eye) == (eye.level == Level::Rinnegan && !eye.contours.empty()));
+        assert(all.fits(eye) && last.fits(eye) == (level_of(eye) == Level::Rinnegan && !eye.contours.empty()));
         shown += last.fits(eye);
     }
     assert(shown > 0);

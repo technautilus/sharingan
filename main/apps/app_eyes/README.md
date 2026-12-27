@@ -305,7 +305,9 @@ The same tool then writes `pack.bin` for every pack whose eyes have changed: the
 
 The app takes a new eye as it comes, by what it is and not by its number:
 
-- Its level (tomoe, Mangekyo, Eternal Mangekyo or Rinnegan) says what its power costs it (`Powers`, in the character) and which change takes it to its neighbours (`changes/`).
+- Its `kind` is a word that the pack lists in `EYES_KINDS`, from the least kind to the greatest. The engine reads it as a number: the place in that list. It says what the power costs the eye (`Powers`, in the character), and which of two eyes is the lesser one, where a change begins (`changes/`).
+- Its `tags` are words of `EYES_TAGS`. An effect or a change can be for the eyes that carry one.
+- An eye with `white=False` has no white: its rings go on to the corners, if it has two or more.
 - An eye that begins with all the shapes of another one is that person's Eternal Mangekyo (`contains()` in `engine/kinds/change.h`).
 - Every effect says in `fits(eye)` whether this eye can show it. Only the blood names its eyes (`effects/blood.h`).
 
@@ -324,7 +326,7 @@ Read [Drawing an eye that people know](ART.md) first: it says which eye to choos
 
    EYE = Eye(
        name="example",
-       level="Mangekyo",
+       kind="mangekyo",
        shapes=[(BLADE, 3)],
        colours=RED,
        pupil=26,
@@ -396,7 +398,7 @@ A slit that is the same above and below, which may show a whole turn with its po
 ```python
 EYE = Eye(
     name="...",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=[(SLIT, 1)],
     colours=[...],
     upright=2,

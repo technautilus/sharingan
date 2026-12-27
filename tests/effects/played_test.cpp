@@ -293,9 +293,9 @@ void which_eyes()
     const play::PlayedAs<ForBoth> both;
     int seen[4] = {};
     for (const EyeDesign& eye : designs()) {
-        const bool drawn = !eye.contours.empty(), last = eye.level == Level::Rinnegan;
+        const bool drawn = !eye.contours.empty(), last = level_of(eye) == Level::Rinnegan;
         assert(all.fits(eye) && shapes.fits(eye) == drawn && both.fits(eye) == (drawn && last));
-        assert(middle.fits(eye) == (eye.level == Level::Mangekyo || eye.level == Level::Eternal));
+        assert(middle.fits(eye) == (level_of(eye) == Level::Mangekyo || level_of(eye) == Level::Eternal));
         ++seen[2 * last + drawn];
     }
     assert(seen[1] > 0 && seen[2] > 0 && seen[3] > 0);  // The eyes of the watch ask all of it.
