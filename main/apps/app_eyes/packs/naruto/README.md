@@ -1,6 +1,6 @@
 # naruto: the four eyes of Naruto Uzumaki
 
-![A clear blue eye blinks and looks around; after a tap its lower lid comes up in a small grin, then it is wide open, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
+![A clear blue eye blinks and looks around; after a tap its lower lid is pushed up in a grin, then both lids fly open, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
@@ -9,7 +9,7 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 | | What you see |
 | --- | --- |
 | [`naruto`](../../../../../tools/eyes/patterns/naruto.py) | **His own.** Clear blue in two flat tones, a round pupil, and one tall light at its left. A heavy black bow lies over it, whose outer end sinks to a point. |
-| [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. Black rims run all around the eye, heavy above and below, and pointed at both corners. It is the one that its power tires. |
+| [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. His skin is red with the light of its chakra. Black rims run all around the eye, heavy above and below, and pointed at both corners. It is the one that its power tires. |
 | [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. The paint of the toads is all around it, orange to the rim of the screen, his lids are narrower, so that the upper one hides the top fifth of the iris, and his outline is the heaviest of the four. |
 | [`rikudo_sennin`](../../../../../tools/eyes/patterns/rikudo_sennin.py) | **Six Paths Sage Mode.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross whose arms thin to their ends. His lids stand open, clear of the iris. His face has no paint, and is light beside his bright cloak. The outline of the eye is a greyish brown, not black: broad above, and thin below. |
 
@@ -17,7 +17,7 @@ Each eye is Naruto in another state, and each behaves so:
 
 | | Left alone | Tapped | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | He grins: the lower lid comes up for a second. Then he means it: wide open, nearer, and without a blink. Now and then the chakra wells up in three waves instead. | Gets dizzy: his look swims, and then a black spiral turns in the iris. Hard: he is knocked out for a moment, with an X. When it is over the spiral slows down, he blinks it away and is himself again. |
+| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | He grins: the lower lid is pushed up for a second, over half of the pupil. Then he means it: the lids fly open, a little angry, and he is nearer and does not blink. Now and then the chakra wells up in three waves instead. | Gets dizzy: his look swims, and then a black spiral turns in the iris. Hard: he is knocked out for a moment, with an X. When it is over the spiral slows down, he blinks it away and is himself again. |
 | `kyuubi` | His look never leaves you. His iris trembles, and now and then it draws tight for a moment. He seldom blinks, and fast. | The lids narrow, the iris shrinks and trembles, harder and harder. Then it breaks open, the lids are torn apart, and at the height everything stops. Now and then it thumps like a heart instead. Afterwards he is tired. | A little is enough. He fights, and then glares at you for a long time. |
 | `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness and looks about. Then he blinks once, slowly, and is still again. |
 | `rikudo_sennin` | Open lids and even blinks. His look jumps far aside and up, holds the place for a moment, and jumps back. | He has sensed something: the look is up and aside at once, stays there for a second while the lid sinks a little, and is back on you. Then the lids are wider than at rest, and the chakra wells up once, evenly. | Nothing, weakly or hard. When it is over he looks at you, blinks, and looks away to something that he has sensed. |
@@ -47,7 +47,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | | |
 | --- | --- |
 | Who | Naruto Uzumaki himself, without a borrowed power: "boisterous, exuberant, and unorthodox" (chapter 648, page 5 [1]), "carefree, optimistic, and boisterous" [2]. He wants to be noticed (chapter 4, page 6 [1]), and he never goes back on his word (chapter 103, page 3 [1]). |
-| Signature | The grin, then the firm look. The lower lid comes up and stays for a second; then the eye is wide open, looks straight at you and does not blink. It stands for the two things he is known by: he is cheerful, and he does not give up. The order is that of [the issue](https://github.com/yunho7687/irisling/issues/9); that the lower lid comes up is a conclusion. |
+| Signature | The grin, then the firm look. The eye smiles with all of its lower lid for a second; then the lids fly open, angry by 0.4 at most, and it looks straight at you and does not blink. It stands for the two things he is known by: he is cheerful, and he does not give up. The order is that of [the issue](https://github.com/yunho7687/irisling/issues/9); that the lower lid comes up is a choice, because the watch shows only the eye: on the poster he grins with his whole mouth, and his eyes stay wide open. [12] |
 | Turning | By itself: no. With its power: no. At a key: no, the pupil changes where it stands. |
 | Habits | Never still. Fast blinks, the lids wide open, many glances aside, and at once back to you, because he wants to be seen. No look is held for long but the firm one. A conclusion from "hyperactive" [2] and from the pranks he plays to be noticed (chapter 4, page 6 [1]). His lids may smile up to the shut, laughing bow, and look angry or worried by a half. |
 | A tap | He is pleased: the eye flies open, then comes the grin. |
@@ -55,10 +55,11 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Shaking | Weakly: he is dizzy. His look swims, and when it goes on a spiral turns in his eye. Hard: he is knocked out for a moment, with an X, and it can happen again. Then he blinks it away and is there again. That he gets dizzy, the spiral and the X are a choice: no scene that shows them in his eyes was found. That he is soon himself again is a conclusion: he never goes back on his word (chapter 103, page 3 [1]), and has "extreme longevity, stamina, and vitality" (chapter 579, page 12 [1]). |
 | Effects | `Grin`: his signature, three times in four. `ChakraSurge`: the great strength of his own body (chapter 579, page 12 [1]). |
 | Never | A cold or a bored look, a slow and heavy blink, a slit, red, a light in the glare. |
-| Not known | How he blinks. Whether his eyes close when he grins: the picture of the official site has a smirk with open eyes. [3] A scene in which he is dizzy. |
-| Not possible yet | Lids that smile: today only the lower lid comes up, so the grin is a small one; the grin after the shaking. |
+| Not known | How he blinks. Whether his eyes ever close when he grins: on the poster [12] and in the picture of the official site [3] they are open. A scene in which he is dizzy. |
+| Skin and line | The skin has a light and warm tone, as in the still [12]. The line is nearly black: a heavy bow above, and a line a third as wide below. |
+| Not possible yet | The laughing bow one time in five: an effect plays the same moments every time. The grin after the shaking. |
 
-**Sources.** [1] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to the chapters 4, 103, 579 and 648. [2] [Naruto Uzumaki on Wikipedia](https://en.wikipedia.org/wiki/Naruto_Uzumaki), with what critics wrote. [3] [The official site](https://naruto-official.com/en).
+**Sources.** [1] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to the chapters 4, 103, 579 and 648. [2] [Naruto Uzumaki on Wikipedia](https://en.wikipedia.org/wiki/Naruto_Uzumaki), with what critics wrote. [3] [The official site](https://naruto-official.com/en). [12] The poster of the anime, among the pictures of [an article at CBR](https://www.cbr.com/naruto-jinchuriki-forms-appearance/).
 
 ### Naruto with the Kyuubi, `kyuubi`
 
@@ -74,9 +75,10 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Outbreak`: his signature, five times in six. `Heartbeat`: the beast that wakes. The chakra that breaks out can be seen around him (episode 17 [5]), and not in the eye, so he does not have `ChakraSurge`. |
 | Never | A laughing eye: his lower lid rises by a half at most, and that is a sneer. A worried look, a bored look, a calm slow blink before he is spent, the light of a Sharingan in the glare. His chakra is a cloak around him; no source says that the eye itself is a light, so no `Glow`. |
 | Not known | How he blinks. Whether the slit narrows in a scene: no source that was opened says so. |
-| Not possible yet | Angry lids, a slit that narrows, a slit that trembles against a finger: today his look goes with it. At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. One time in four the engine lets every eye look aside before its power: he should not. A number of the character for that is in work. |
+| Skin and line | He is a boy and has no fur. In the still of the fox cloak with one tail the red chakra lies over his face, and his skin is red with it: measured 192 to 206, 121 to 133, 95 to 116, and here 208, 124, 96. [13] In the fight against Sasuke, before the cloak is there, it is still the skin of his face. [13] The first was chosen, because so the eye is known at a glance. The rims go all around the eye in both, and are here the heaviest below of the four. The dark red of the four-tailed form does not fit this eye: there his eyes are white, without a slit. [13] |
+| Not possible yet | Angry lids: the engine has them since this version, and `Outbreak` does not use them yet. A slit that narrows, a slit that trembles against a finger: today his look goes with it. At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. One time in four the engine lets every eye look aside before its power: he should not. A number of the character for that is in work. |
 
-**Sources.** [2] as above. [4] [Jinchūriki Forms](https://naruto.fandom.com/wiki/Jinch%C5%ABriki_Forms). [5] [*Naruto*, episode 17](https://naruto.fandom.com/wiki/White_Past:_Hidden_Ambition), against Haku. [6] [*Naruto*, episode 134](https://naruto.fandom.com/wiki/The_End_of_Tears), against Sasuke.
+**Sources.** [2] as above. [4] [Jinchūriki Forms](https://naruto.fandom.com/wiki/Jinch%C5%ABriki_Forms). [5] [*Naruto*, episode 17](https://naruto.fandom.com/wiki/White_Past:_Hidden_Ambition), against Haku. [6] [*Naruto*, episode 134](https://naruto.fandom.com/wiki/The_End_of_Tears), against Sasuke. [13] Stills in [the article of CBR](https://www.cbr.com/naruto-jinchuriki-forms-appearance/): the cloak with one tail, the fight against Sasuke before it, and the form with four tails.
 
 ### Sage Mode, `sennin`
 
@@ -92,9 +94,10 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Gather`: the bar draws together, and the one opening lets it go. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
-| Not possible yet | Worried lids. Under a finger he still looks at it, as the other three do; `OnFinger` in his character can say that he does not. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. A number of the character for the look aside is in work. When a tap comes while his look is aside, it glides back in 0.8 s, and should be there in 0.2 s. |
+| Skin and line | The orange is the paint around his eyes, "orange pigmentation around his yellow eyes" (chapter 418, page 6 [14]). In the still it is a patch around the outer half of the eye, and at the inner corner there is ordinary skin. [15] The engine has one tone of skin, so here the orange goes to the rim of the screen. The outline is the heaviest above, and grows below towards the outer corner, as in the still. [15] |
+| Not possible yet | The edge of the orange patch: see [What is missing](#what-is-missing). Worried lids: the engine has them since this version, and his answer to shaking does not use them yet. Under a finger he still looks at it, as the other three do; `OnFinger` in his character can say that he does not. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. A number of the character for the look aside is in work. When a tap comes while his look is aside, it glides back in 0.8 s, and should be there in 0.2 s. |
 
-**Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), as a pointer to chapter 409. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420.
+**Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), as a pointer to chapter 409. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420. [14] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to chapter 418. [15] [A still at CBR](https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/09/Naruto-sage-mode-Cropped.jpg).
 
 ### Six Paths Sage Mode, `rikudo_sennin`
 
@@ -110,6 +113,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Sense`: his signature, and the only one. At its end the chakra of the Sage of Six Paths wells up in him (*Jin no Sho*, page 310 [9]), once and evenly, and not in the three waves of the first eye. |
 | Never | Rage, a worried look, a laughing eye, trembling, a heartbeat, a start, a restless look, a tired eye, the long motionless gathering of the sage. The light is that of his cloak and not of the eye, so no `Glow`. |
 | Not known | How he blinks. Which way he looks when he senses a shadow. |
+| Skin and line | No paint: "there is no pigmentation around his eyes" (chapter 672, page 17 [9]). His skin is light beside his cloak, and the outline is a greyish brown, broad above and thin below. Both are measured from the still named below. |
 | Not possible yet | `Sense` as his answer to hard shaking: today he looks aside when it is over. When he is left alone, the look aside goes to both sides one time in three, and the lids do not narrow with it. One time in four the engine lets every eye look aside before its power: then he does it twice. A number of the character for that is in work. |
 
 **He is not the sage of the third eye:** that one has to be still to gather his power and loses it when he is disturbed. This one has it, moves with it, and nothing disturbs him. In later stories the iris is orange; here it is yellow, as directly after he got the power. [9]
@@ -118,11 +122,11 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 
 ### What the lids and the look should do
 
-Each signature has a part in the lids or in the look that none of the others has. What an effect can say today, the effects do: [`Grin`](../../effects/README.md#grin), [`Outbreak`](../../effects/README.md#outbreak), [`Gather`](../../effects/README.md#gather) and [`Sense`](../../effects/README.md#sense). What is left needs a smile and a slant, or belongs to the character. Smile is from 0 to 1, and beyond it the shut, laughing bow. Slant is from worried, -1, to angry, 1.
+Each signature has a part in the lids or in the look that none of the others has. What an effect can say today, the effects do: [`Grin`](../../effects/README.md#grin), [`Outbreak`](../../effects/README.md#outbreak), [`Gather`](../../effects/README.md#gather) and [`Sense`](../../effects/README.md#sense). What is left needs a slant that the effect does not use yet, or belongs to the character. Smile is from 0 to 1, and beyond it the shut, laughing bow. Slant is from worried, -1, to angry, 1.
 
 | | At rest | What the signature still lacks | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Smile 0.15, slant 0. | Smile 1 in the grin, in 0.15 s; one time in five the laughing bow. Then slant 0.4 in the firm look. | Dizzy, which is there. Then a fast double blink, and the grin. |
+| `naruto` | Smile 0.15, slant 0. | One time in five the laughing bow. The smile and the slant of the firm look are there. | Dizzy, which is there. Then a fast double blink, and the grin. |
 | `kyuubi` | Slant 0.5. The iris draws tight for a moment, and the lids do not move. | The slant goes to 1 while the iris shrinks, and stays there through the stop. Lids that are torn all the way open. Now and then the smile is 0.5 before it, as a sneer. | Slant 1, and it stays for the whole glare. |
 | `sennin` | Level, smile 0. | No blink before it or after it. | Weakly: nothing. Hard: the lids fly open, the slant is -0.5, two fast blinks, looks to three places. Then he is level and still. Slant 0 in every fight. |
 | `rikudo_sennin` | The upper lid high. Slant 0.25 at most, smile 0. The lids narrow by a fifth when he looks aside. | Slant 0.5 when he is back on you. | Weakly: nothing. Hard: the signature, once. |
@@ -131,6 +135,7 @@ Each signature has a part in the lids or in the look that none of the others has
 
 The engine cannot draw these yet, so the four eyes are without them:
 
+- **The edge of the orange paint** of Sage Mode. It should be a patch, widest beyond the outer corner, with ordinary skin at the inner one. Now all of the skin is orange.
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him. The screen shows only what lies close around the eye, and they lie further down.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 - **A lid with a corner.** The lids of the anime are nearly straight strokes that meet at an angle. Here a lid is one bow.
@@ -140,7 +145,7 @@ The engine cannot draw these yet, so the four eyes are without them:
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/naruto.h`](../../styles/naruto.h): measured from pictures of the anime. Large, open and nearly level, with an outer corner close to the iris, and an iris that touches both lids. The iris takes 44 % of the screen, against 42 % in the watch as it comes. The line along the lids is nearly black, and the skin that of his face. |
-| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): the line, the skin, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids, the line and the skin. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
+| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): broad black rims, a skin red with the chakra, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids, the line and the skin. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
 | Its characters | One for each eye: [`naruto`](../../characters/naruto.h), [`kyuubi`](../../characters/kyuubi.h), [`sennin`](../../characters/sennin.h) and [`rikudo_sennin`](../../characters/rikudo_sennin.h). [The page of the characters](../../characters/README.md#the-four-of-naruto) has their numbers. |
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil), for every two eyes. It came with this pack. |
@@ -172,15 +177,15 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels filled with colour | 57,127 | 90,755 |
 | Lit pixels | 170,580 | 89,831 |
 | Rows with light in them | 466 | 297 |
-| Strips sent in ten pictures | 242 | 205 |
-| Pixels dimmed by the lids | 5,817 | 9,837 |
+| Strips sent in ten pictures | 243 | 205 |
+| Pixels dimmed by the lids | 7,523 | 9,837 |
 | Pixels of the line along the lids | 27,118 | 0 |
-| Pixels of the skin | 162,269 | 0 |
+| Pixels of the skin | 161,572 | 0 |
 | Pixels of the halo in the night | 12,670 | 14,032 |
 | Outlines drawn | 6 | 30 |
-| Fast memory for the tables | 137,008 bytes | 131,328 bytes |
+| Fast memory for the tables | 137,040 bytes | 131,328 bytes |
 
-The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips and in halo is a tap on the eye of Naruto himself, with `ChakraSurge`, and the longest line is that of the sage in `Gather`: these two and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
+The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is a fight of the Kyuubi, the largest halo is that of a tap on the eye of Naruto himself, with `ChakraSurge`, and the longest line is that of the sage in `Gather`: these three and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
 **If the line is too slow on the watch,** make it narrower, and you need not ask: two thirds of these widths keep the look. Below half of them it is lost. If only one eye can keep its full width, let it be the sage.
 
