@@ -50,6 +50,8 @@ The browser gives the motion sensor only to a page with an `https` address, and 
 
 ![The editor with an iris at 0.6 of the size of its pack: the whole eye is smaller on the watch and on the picture with the points](../../docs/images/editor-iris.png)
 
+![What the page says of an eye with a skin: it takes more work to draw than the default watch, so its pack asks for 30 pictures a second in its power and its fights](../../docs/images/editor-heavy.png)
+
 A shape of your own cannot be drawn here: that is a file of [`tools/eyes/patterns/`](../eyes/patterns/README.md).
 
 ## The words of the page
