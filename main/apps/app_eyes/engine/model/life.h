@@ -38,7 +38,7 @@ namespace eyes {
  *
  * The power: now and then, and at once when it is asked for, the eye uses it. It is on you, and then something
  * shows the power: an effect, or one after another (effects/effects.h). The acting around it is done here. What the
- * power costs is seen in the lids, and depends on what kind of eye it is (feel::Powers). No two times are the same:
+ * power costs is seen in the lids, and depends on what kind of eye it is (Habits::powers). No two times are the same:
  * the dice say what comes before, whether the lids open, stay or narrow and how long they hold, how fast the eye
  * is this time, and how it ends.
  *
@@ -48,6 +48,7 @@ namespace eyes {
  */
 class Life {
     EYES_WEARS_A_STYLE
+    EYES_HAS_A_CHARACTER
 
 public:
     using Look = eyes::Look;
@@ -55,22 +56,23 @@ public:
 
     explicit Life(uint32_t seed = feel::LifeSeed) : _dice(seed) {}
 
-    // Which eye it is: its kind says what its power costs it, the eye itself what can show it, and its style where
-    // its lids stand and how far it looks.
+    // Which eye it is: the eye itself says what can show its power, its style where its lids stand and how far it looks,
+    // and its character what it does, how often and how fast, and what its power costs an eye of its kind.
     void be(const EyeDesign& eye)
     {
         _eye = &eye;
         // What it does, it ends as the eye that did it: the pose that it leaves is taken with the numbers of that
         // eye, before it puts on those of the next.
-        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();
+        if (!(wears(eye) && behaves_as(eye)) && !_ending && feel::Alive && !quiet()) leave();
         wear(eye);
+        behave_as(eye);
     }
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
-    // feel::CastAgain after that, nor in a fight: false then, and nothing happens. The films and the tests may ask
+    // Habits::cast_again after that, nor in a fight: false then, and nothing happens. The films and the tests may ask
     // for one effect by its number in Effects: it is shown alone then, if the eye can show it.
     bool cast(int8_t effect = Effects::None)
     {
-        if (!feel::Alive || _fight || casting() || _since_cast < feel::CastAgain) return false;
+        if (!feel::Alive || _fight || casting() || _since_cast < _habits->cast_again) return false;
         _asked = true;
         _wish  = effect;
         return true;
@@ -99,12 +101,12 @@ public:
             if (_ending) return;
         }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
-        if (!_fight && _shaken >= feel::FightFrom) {
+        if (!_fight && _shaken >= _habits->fight_from) {
             // At once, also in the middle of a blink or of the glare: the lids fly open and the look jumps.
             _fight = true;
             _won   = false;
             plan();
-        } else if (_fight && _shaken < feel::FightUntil) {
+        } else if (_fight && _shaken < _habits->fight_until) {
             _fight = false;
             _won   = true;  // After the jump that is on its way.
         }
@@ -152,7 +154,7 @@ public:
         Pose pose{.look   = {_look.x + _tiny.x, _look.y + _tiny.y},
                   .upper  = open + (1.0f - open) * shut,
                   .lower  = std::max(_lower.value, 0.0f),
-                  .glare  = _glare.value,
+                  .glare  = std::max(_glare.value, 0.0f),
                   .follow = _follow.value,
                   .white  = _white,
                   .press  = _style->press_most * shut * shut,
@@ -193,9 +195,9 @@ public:
         return {_style->look_wide * part * way.x, (way.y > 0.0f ? _style->fight_down : _style->fight_up) * part * way.y};
     }
     // How long a jump of the look takes.
-    static float jumpTime(Look from, Look to)
+    float jumpTime(Look from, Look to) const
     {
-        return feel::JumpLeast + feel::JumpEach * std::hypot(to.x - from.x, to.y - from.y);
+        return _habits->jump_least + _habits->jump_each * std::hypot(to.x - from.x, to.y - from.y);
     }
 
 private:
@@ -225,6 +227,7 @@ private:
         int8_t effect;  // Of Act::Show: its number in Effects.
     };
     static constexpr int MostSteps = 20;
+    static constexpr float LongAgo = 1e6f;  // More seconds than any character waits.
 
     std::array<Step, MostSteps> _steps{};
     int _count  = 0;
@@ -240,8 +243,8 @@ private:
     float _dip     = 0.0f;   // and the small one at the start of a far jump.
     float _dip_time = -1.0f;  // Seconds of that, below zero without one.
     Soft _upper, _lower, _glare, _follow, _near, _tight, _glow;
-    float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = feel::LidPace;
-    float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = feel::LidPace;
+    float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = 1.0f;
+    float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = 1.0f;
     float _glow_to = 0.0f, _glow_pace = feel::GlowOut;
     float _white    = 0.0f;
     bool _awake     = false;
@@ -261,7 +264,7 @@ private:
     float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
     float _narrow    = 0.0f;   // or narrow so far on the way to the glare: also when it glows by itself.
     bool _casting    = false;
-    float _since_cast = feel::CastEvery;
+    float _since_cast = LongAgo;
     int8_t _point   = -1;     // Where the look jumped to last.
     uint8_t _last   = 0;      // What it did last.
     Dice _dice;
@@ -292,6 +295,7 @@ private:
         Life fresh(_dice.state());
         fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
         fresh.wear(*this);
+        fresh.behave_as(*this);
         *this = fresh;
     }
 
@@ -339,13 +343,13 @@ private:
         case Act::Wake:
             // Nobody sees it happen: the lids are shut.
             _awake = true;
-            aim(step.lid, feel::LidPace);
+            aim(step.lid, _habits->lid_pace);
             _upper.set(_upper_to), _lower.set(_lower_to), _glare.set(_glare_to);
             break;
         case Act::See:
             _near_to  = step.to.x;
             _tight_to = step.to.y;
-            _see_pace = step.pace > 0.0f ? step.pace : feel::SettlePace;
+            _see_pace = step.pace > 0.0f ? step.pace : _habits->settle_pace;
             break;
         case Act::Show:
             _effects.begin(step.effect);
@@ -384,7 +388,7 @@ private:
         case Lid::Strain: {
             // Open as far as this eye needs it for its power, from where the lids rest now. While it works the lower
             // lid is tense: it comes back up.
-            const feel::Power& power = feel::Powers[int(_eye->level)];
+            const Power& power = _habits->powers[int(_eye->level)];
             const float left         = 1.0f - power.open * _open;
             const float upper = alert ? _style->upper_alert : _style->upper_rest, lower = alert ? _style->lower_alert : _style->lower_rest;
             _upper_to = _style->upper_wide + (upper - _style->upper_wide) * left;
@@ -420,8 +424,8 @@ private:
         // The small blink of a far jump. A fight cuts it short, too.
         if (_dip_time >= 0.0f && !_fight) {
             _dip_time += seconds;
-            const float part = _dip_time / feel::DipTime;
-            _dip             = part >= 1.0f ? 0.0f : feel::BlinkDip * (part < 0.35f ? part / 0.35f : (1.0f - part) / 0.65f);
+            const float part = _dip_time / _habits->dip_time;
+            _dip = part >= 1.0f ? 0.0f : _habits->blink_dip * (part < 0.35f ? part / 0.35f : (1.0f - part) / 0.65f);
             if (part >= 1.0f) _dip_time = -1.0f;
         } else {
             _dip_time = -1.0f;
@@ -433,15 +437,16 @@ private:
             _tiny_to = {0.0f, 0.0f};
         } else {
             if (_tiny_in <= 0.0f) {
-                _tiny_in = between(feel::TinyFrom, feel::TinyTo);
+                _tiny_in = between(_habits->tiny_from, _habits->tiny_to);
             } else if ((_tiny_in -= seconds) <= 0.0f) {
-                _tiny_to = {between(-feel::TinyJump, feel::TinyJump), between(-0.5f * feel::TinyJump, 0.5f * feel::TinyJump)};
+                _tiny_to = {between(-_habits->tiny_jump, _habits->tiny_jump),
+                            between(-0.5f * _habits->tiny_jump, 0.5f * _habits->tiny_jump)};
             }
         }
         const float dx = _tiny_to.x - _tiny.x, dy = _tiny_to.y - _tiny.y;
-        const float far = std::hypot(dx, dy), step = seconds * (feel::TinyJump / feel::JumpLeast);
+        const float far = std::hypot(dx, dy), step = seconds * (_habits->tiny_jump / _habits->jump_least);
         _tiny = far <= step ? _tiny_to : Look{_tiny.x + dx / far * step, _tiny.y + dy / far * step};
-        _follow.go(_look.y + _tiny.y, feel::FollowPace, seconds);
+        _follow.go(_look.y + _tiny.y, _habits->follow_pace, seconds);
     }
 
     uint32_t next()
@@ -470,20 +475,21 @@ private:
         float time = 1.0f, depth = 1.0f;
         if (kind != Blink::Plain) {
             const uint32_t dice = next() % 100;
-            time = dice < feel::QuickOf                  ? between(feel::QuickFrom, feel::QuickTo)
-                   : dice < feel::QuickOf + feel::SlowOf ? between(feel::SlowFrom, feel::SlowTo)
-                                                         : between(1.0f - feel::BlinkVaries, 1.0f + feel::BlinkVaries);
-            if (kind == Blink::Any && dice >= 100 - feel::HalfOf) depth = between(feel::HalfFrom, feel::HalfTo);
+            time = dice < _habits->quick_of ? between(_habits->quick_from, _habits->quick_to)
+                   : dice < _habits->quick_of + _habits->slow_of
+                       ? between(_habits->slow_from, _habits->slow_to)
+                       : between(1.0f - _habits->blink_varies, 1.0f + _habits->blink_varies);
+            if (kind == Blink::Any && dice >= 100 - _habits->half_of) depth = between(_habits->half_from, _habits->half_to);
         }
-        add(Act::Shut, feel::LidShut * time, {depth, 0.0f});
+        add(Act::Shut, _habits->lid_shut * time, {depth, 0.0f});
         if (depth == 1.0f) add(Act::Wake, 0.0f, {}, behind);
-        add(Act::Held, feel::LidHeld * time, {depth, 0.0f});
-        add(Act::Open, feel::LidOpen * time, {depth, 0.0f});
+        add(Act::Held, _habits->lid_held * time, {depth, 0.0f});
+        add(Act::Open, _habits->lid_open * time, {depth, 0.0f});
     }
     // A jump of the look. A far one may shut the lid for a moment, if the eye is calm.
     Look jump(Look from, Look to, bool calm = true)
     {
-        const bool dip = calm && std::hypot(to.x - from.x, to.y - from.y) >= feel::BlinkJump && (next() & 1);
+        const bool dip = calm && std::hypot(to.x - from.x, to.y - from.y) >= _habits->blink_jump && (next() & 1);
         add(Act::Jump, jumpTime(from, to), to, Lid::Calm, dip ? 1.0f : 0.0f);
         return to;
     }
@@ -511,18 +517,18 @@ private:
         if (_casting) _casting = false, _since_cast = 0.0f;
         _effects.stop();
         // Its own light goes out too, unless what comes now lights it again: fast, if this cuts something short.
-        if (_glow_to != 0.0f || _fight || _asked) _glow_pace = feel::LidPace;
+        if (_glow_to != 0.0f || _fight || _asked) _glow_pace = _habits->lid_pace;
         _glow_to = 0.0f;
         if (_fight) {
             _asked = false;
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
             // for its blink: it is lit at once, and its lids come into sight from wide open.
             _awake = true;
-            lids(Lid::Alert, feel::SnapPace);
+            lids(Lid::Alert, _habits->snap_pace);
             add(Act::See, 0.0f);
-            const float far = feel::FightNear + (1.0f - feel::FightNear) * _shaken;
+            const float far = _habits->fight_near + (1.0f - _habits->fight_near) * _shaken;
             jump(_look, other(far * between(0.85f, 1.0f)), false);
-            add(Act::Lock, (feel::LockTo + (feel::LockFrom - feel::LockTo) * _shaken) * between(0.8f, 1.2f));
+            add(Act::Lock, (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f));
             _seen = true;
             return;
         }
@@ -531,16 +537,16 @@ private:
             _won      = false;
             Look from = _look;
             for (int last = 1 + int(next() & 1); last > 0; --last) {
-                from = jump(from, other(feel::FightNear), false);
-                add(Act::Lock, between(feel::LockFrom, feel::LockTo));
+                from = jump(from, other(_habits->fight_near), false);
+                add(Act::Lock, between(_habits->lock_from, _habits->lock_to));
             }
             jump(from, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.12f);
-            lids(Lid::Glare, feel::GlarePace);
-            add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);
-            add(Act::Lock, 0.6f + between(feel::GlareFrom, feel::GlareTo));
+            lids(Lid::Glare, _habits->glare_pace);
+            add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
+            add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
             add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
-            _alert = feel::AlertTime + 4.0f;
+            _alert = _habits->alert_time + 4.0f;
             blink();
             _last = 0;
             return;
@@ -553,8 +559,8 @@ private:
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
-            const bool tired    = feel::Powers[int(_eye->level)].tires && dice % 3 != 0;
-            lids(tired ? Lid::Bored : Lid::Calm, feel::SettlePace);
+            const bool tired    = _habits->powers[int(_eye->level)].tires && dice % 3 != 0;
+            lids(tired ? Lid::Bored : Lid::Calm, _habits->settle_pace);
             add(Act::See, 0.0f);
             // The look stays locked for as long as something of the power is left in the picture.
             if (const float left = _effects.left(); left > 0.0f) add(Act::Lock, left);
@@ -572,7 +578,7 @@ private:
             _seen = true;
             add(Act::Lock, between(feel::FirstFrom, feel::FirstTo));
             blink(Lid::Calm, Blink::Plain);
-            add(Act::Wait, between(feel::PauseFrom, feel::PauseTo));
+            add(Act::Wait, between(_habits->pause_from, _habits->pause_to));
             glance(true);
             _last = 1;
             return;
@@ -581,13 +587,14 @@ private:
         const bool awake = _alert > 0.0f;
         uint8_t what     = 0;
         const uint32_t dice = next() % 100;
-        const uint32_t glances = feel::GlanceOf, wanders = glances + feel::AwayOf, stares = wanders + feel::StareOf;
-        const uint32_t glows = stares + feel::EmberOf;
+        const uint32_t glances = _habits->glance_of, wanders = glances + _habits->away_of;
+        const uint32_t stares = wanders + _habits->stare_of;
+        const uint32_t glows = stares + _habits->ember_of;
         if (dice < glances) what = 1;                                           // A glance.
         else if (dice < wanders && !awake) what = 2;                            // It loses interest.
         // What cannot be now leaves its share to the next. A share of none gets nothing from that: it never happens.
-        else if (feel::StareOf > 0 && dice < stares && _since_stare >= feel::StareEvery) what = 3;  // The stare.
-        else if (feel::EmberOf > 0 && dice < glows && _since_ember >= feel::EmberEvery) what = 4;   // It glows.
+        else if (_habits->stare_of > 0 && dice < stares && _since_stare >= _habits->stare_every) what = 3;  // The stare.
+        else if (_habits->ember_of > 0 && dice < glows && _since_ember >= _habits->ember_every) what = 4;   // It glows.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {
@@ -598,10 +605,10 @@ private:
         case 2: {
             const int side = next() & 1 ? 1 : -1;
             const Look to  = {side * _style->look_wide * between(0.35f, 0.6f), _style->look_down * between(0.3f, 0.7f)};
-            lids(Lid::Bored, feel::SettlePace);
-            add(Act::Away, between(feel::AwayFrom, feel::AwayTo), to);
-            add(Act::Wait, between(feel::AwayHeldFrom, feel::AwayHeldTo));
-            lids(Lid::Calm, feel::LidPace);
+            lids(Lid::Bored, _habits->settle_pace);
+            add(Act::Away, between(_habits->away_from, _habits->away_to), to);
+            add(Act::Wait, between(_habits->away_held_from, _habits->away_held_to));
+            lids(Lid::Calm, _habits->lid_pace);
             jump(to, {0.0f, 0.0f});
             add(Act::Wait, between(0.5f, 1.2f));
             break;
@@ -609,13 +616,13 @@ private:
         case 3:
             _since_stare = 0.0f;
             // Now and then the stare is the beginning of the power.
-            if (_since_cast >= feel::CastEvery && next() % feel::CastOf == 0) return power(false);
+            if (_since_cast >= _habits->cast_every && next() % _habits->cast_of == 0) return power(false);
             if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.10f);
-            lids(Lid::Wide, feel::SnapPace);
-            add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Wide, feel::SnapPace);
-            add(Act::Lock, between(feel::StareFrom, feel::StareTo));
-            lids(Lid::Calm, feel::SettlePace);
+            lids(Lid::Wide, _habits->snap_pace);
+            add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Wide, _habits->snap_pace);
+            add(Act::Lock, between(_habits->stare_from, _habits->stare_to));
+            lids(Lid::Calm, _habits->settle_pace);
             add(Act::See, 0.0f);
             add(Act::Wait, between(0.6f, 1.0f));
             blink();
@@ -626,25 +633,25 @@ private:
             _since_ember = 0.0f;
             if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f});
             add(Act::Lock, between(0.2f, 0.5f));
-            _narrow = between(0.0f, feel::EmberNarrow);
-            lids(Lid::Narrow, feel::SettlePace);
-            add(Act::Glow, 0.0f, {between(feel::EmberFrom, feel::EmberTo), 0.0f}, Lid::Calm, feel::GlowIn);
-            add(Act::Lock, between(feel::EmberHeldFrom, feel::EmberHeldTo));
+            _narrow = between(0.0f, _habits->ember_narrow);
+            lids(Lid::Narrow, _habits->settle_pace);
+            add(Act::Glow, 0.0f, {between(_habits->ember_from, _habits->ember_to), 0.0f}, Lid::Calm, feel::GlowIn);
+            add(Act::Lock, between(_habits->ember_held_from, _habits->ember_held_to));
             add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
-            lids(Lid::Calm, feel::SettlePace);
-            add(Act::Wait, between(feel::EmberOutFrom, feel::EmberOutTo));
+            lids(Lid::Calm, _habits->settle_pace);
+            add(Act::Wait, between(_habits->ember_out_from, _habits->ember_out_to));
             blink();
             break;
         default: {
             // It rests on you, mostly for a few seconds: now and then only for a moment, or for a long time.
             const uint32_t dice = next() % 100;
-            const bool brief = dice < feel::BriefOf, lasting = !brief && dice < feel::BriefOf + feel::LongOf;
-            const float hold = brief     ? between(feel::BriefFrom, feel::HoldFrom)
-                               : lasting ? between(feel::HoldTo, feel::LongTo)
-                                         : between(feel::HoldFrom, feel::HoldTo);
+            const bool brief = dice < _habits->brief_of, lasting = !brief && dice < _habits->brief_of + _habits->long_of;
+            const float hold = brief     ? between(_habits->brief_from, _habits->hold_from)
+                               : lasting ? between(_habits->hold_to, _habits->long_to)
+                                         : between(_habits->hold_from, _habits->hold_to);
             add(Act::Wait, hold * (awake ? 0.6f : 1.0f));
             blink(Lid::Calm, Blink::Any);
-            if (next() % (lasting ? feel::LongTwiceOf : feel::TwiceOf) == 0) {
+            if (next() % (lasting ? _habits->long_twice_of : _habits->twice_of) == 0) {
                 add(Act::Lock, 0.07f);
                 blink();
             }
@@ -655,18 +662,19 @@ private:
     // The power: the stare, and then what shows it. Asked for, it begins at once.
     void power(bool at_once)
     {
-        const feel::Power& power = feel::Powers[int(_eye->level)];
+        const Power& power = _habits->powers[int(_eye->level)];
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;
         // How it looks at you for it: mostly its lids hardly move, or they narrow, the more, the more the power costs
         // the eye. Only now and then they open, a little or all the way that its kind opens them.
         const uint32_t face = next() % 100;
-        const bool opens = face < feel::OpenOf, still = !opens && face < feel::OpenOf + feel::StillOf;
-        _open   = opens ? between(feel::OpenLeast, 1.0f) : still ? between(0.0f, feel::StillMost) : 0.0f;
+        const bool opens = face < _habits->open_of, still = !opens && face < _habits->open_of + _habits->still_of;
+        _open   = opens ? between(_habits->open_least, 1.0f) : still ? between(0.0f, _habits->still_most) : 0.0f;
         _narrow = opens || still ? 0.0f
-                                 : between(feel::NarrowLeast, 1.0f) *
-                                       (feel::NarrowStrong + (feel::NarrowWeak - feel::NarrowStrong) * power.open);
+                                 : between(_habits->narrow_least, 1.0f) *
+                                       (_habits->narrow_strong +
+                                        (_habits->narrow_weak - _habits->narrow_strong) * power.open);
         // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
         _awake = _seen = true;
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
@@ -684,23 +692,23 @@ private:
             blink(Lid::Stare, Blink::Plain);
         } else {
             if (!at_once || before == 3) add(Act::Lock, before == 3 ? 0.06f : 0.10f);
-            lids(Lid::Stare, feel::SnapPace);
+            lids(Lid::Stare, _habits->snap_pace);
         }
-        add(Act::See, 0.0f, {feel::StareNear, feel::StareTight}, Lid::Stare, feel::SnapPace);
-        add(Act::Lock, between(feel::CastHoldFrom, feel::CastHoldTo) * (still ? feel::StillHold : 1.0f));
+        add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
+        add(Act::Lock, between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f));
         // What shows the power this time: Effects picks it. Each effect throws its own dice now, and begins when
         // those before it are over, or together with the one before it. The lids strain from the first one on, and
         // let go while the last of it runs out.
         const Effects::Program program = _effects.pick(*_eye, _shown, _dice, _wish);
         _wish = Effects::None;
         // The eye is never quite as fast as the last time.
-        const Cue cue{*_eye, power.pace * between(1.0f - feel::PaceVaries, 1.0f + feel::PaceVaries)};
+        const Cue cue{*_eye, power.pace * between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies), *_habits};
         Times group{};  // Of the effects that begin together.
         for (int i = 0; i < program.count; ++i) {
             const Effects::Part part = program.parts[i];
             if (i == 0) {
                 _shown = part.effect;
-                lids(Lid::Strain, feel::LidPace);
+                lids(Lid::Strain, _habits->lid_pace);
             } else if (!part.together) {
                 add(Act::Lock, group.over);
                 group = {};
@@ -717,11 +725,11 @@ private:
     {
         const int side = next() & 1 ? 1 : -1;
         Look from      = _look;
-        from           = jump(from, aside(side, between(feel::SideFrom, feel::SideTo)));
-        add(Act::Wait, between(feel::SideLockFrom, feel::SideLockTo));
+        from           = jump(from, aside(side, between(_habits->side_from, _habits->side_to)));
+        add(Act::Wait, between(_habits->side_lock_from, _habits->side_lock_to));
         if (both) {
-            from = jump(from, aside(-side, between(feel::SideFrom, feel::SideTo)));
-            add(Act::Wait, between(feel::SideLockFrom, feel::SideLockTo));
+            from = jump(from, aside(-side, between(_habits->side_from, _habits->side_to)));
+            add(Act::Wait, between(_habits->side_lock_from, _habits->side_lock_to));
         }
         jump(from, {0.0f, 0.0f});
     }

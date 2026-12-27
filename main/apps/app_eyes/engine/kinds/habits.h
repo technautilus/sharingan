@@ -1,0 +1,313 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+#include "character.h"
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+// What a file of characters/ says, as one value: the life holds a character so, and reads no number from a file. A file
+// is one way to write it; characters.h makes the values of a build from the files that its pack names.
+//
+// One line for each number of a character: its number in the table of fields, which is never used for anything else;
+// its type; its name in the value; its name in a file of characters/, and the engine's own number; its unit, the least
+// and the greatest that it may be, and what it is. The value, its table, the engine's own numbers and the reading of a
+// file are all made from these lines, so they cannot disagree. What the power costs comes before them, and is not in
+// the list: it is four numbers for each of the four kinds of eye (character.h).
+//
+// A new number is a new line, at the end and with the next number of the table: its own number of the engine is the one
+// that means "as before", and no file of characters/ has to change.
+#define EYES_HABITS(number)                                                                                            \
+    number(17, uint32_t, glance_of, GlanceOf, 30, Hundred, 0, 90,                                                      \
+           "Of a hundred times that it decides what comes next, so often it glances aside")                            \
+    number(18, uint32_t, away_of, AwayOf, 15, Hundred, 0, 90,                                                          \
+           "So often it loses interest. Not while it is still awake after a fight")                                    \
+    number(19, uint32_t, stare_of, StareOf, 15, Hundred, 0, 90,                                                        \
+           "So often it stares. Not sooner than stare_every after the last one")                                       \
+    number(20, uint32_t, ember_of, EmberOf, 8, Hundred, 0, 90,                                                         \
+           "So often it glows by itself. Not sooner than ember_every")                                                 \
+    number(21, float, lid_shut, LidShut, 0.085f, Seconds, 0.01f, 3.0f,                                                 \
+           "A blink: the lids shut in this time")                                                                      \
+    number(22, float, lid_held, LidHeld, 0.05f, Seconds, 0.0f, 10.0f,                                                  \
+           "They stay shut so long")                                                                                   \
+    number(23, float, lid_open, LidOpen, 0.20f, Seconds, 0.01f, 5.0f,                                                  \
+           "They open in this time")                                                                                   \
+    number(24, float, hold_from, HoldFrom, 2.2f, Seconds, 0.0f, 120.0f,                                                \
+           "It rests on you so long before it blinks, or longer")                                                      \
+    number(25, float, hold_to, HoldTo, 5.5f, Seconds, 0.0f, 120.0f,                                                    \
+           "It rests on you so long at most, but for a long look")                                                     \
+    number(26, uint32_t, twice_of, TwiceOf, 6, OneOf, 1, 1000,                                                         \
+           "One of so many blinks comes twice")                                                                        \
+    number(27, float, blink_varies, BlinkVaries, 0.14f, Part, 0.0f, 0.9f,                                              \
+           "A blink takes this part more or less time")                                                                \
+    number(28, uint32_t, quick_of, QuickOf, 20, Hundred, 0, 100,                                                       \
+           "Of a hundred blinks so many are quick")                                                                    \
+    number(29, float, quick_from, QuickFrom, 0.60f, Times, 0.1f, 2.0f,                                                 \
+           "A quick blink takes so many times the time of a blink, or more")                                           \
+    number(30, float, quick_to, QuickTo, 0.78f, Times, 0.1f, 2.0f,                                                     \
+           "A quick blink takes so many times that time at most")                                                      \
+    number(31, uint32_t, slow_of, SlowOf, 16, Hundred, 0, 100,                                                         \
+           "Of a hundred blinks so many are slow and heavy")                                                           \
+    number(32, float, slow_from, SlowFrom, 1.45f, Times, 0.1f, 10.0f,                                                  \
+           "A slow blink takes so many times the time of a blink, or more")                                            \
+    number(33, float, slow_to, SlowTo, 2.10f, Times, 0.1f, 10.0f,                                                      \
+           "A slow blink takes so many times that time at most")                                                       \
+    number(34, uint32_t, half_of, HalfOf, 12, Hundred, 0, 100,                                                         \
+           "Of a hundred blinks so many go only a part of the way")                                                    \
+    number(35, float, half_from, HalfFrom, 0.45f, Part, 0.0f, 1.0f,                                                    \
+           "So far the lid comes down in one of those, of the way to shut, or further")                                \
+    number(36, float, half_to, HalfTo, 0.72f, Part, 0.0f, 1.0f,                                                        \
+           "So far it comes down at most")                                                                             \
+    number(37, uint32_t, brief_of, BriefOf, 16, Hundred, 0, 100,                                                       \
+           "Of a hundred times that it rests on you, so often it blinks again after a moment")                         \
+    number(38, float, brief_from, BriefFrom, 0.7f, Seconds, 0.0f, 120.0f,                                              \
+           "That moment is so long or longer, up to hold_from")                                                        \
+    number(39, uint32_t, long_of, LongOf, 14, Hundred, 0, 100,                                                         \
+           "Of a hundred times that it rests on you, so often it looks for a long time")                               \
+    number(40, float, long_to, LongTo, 9.5f, Seconds, 0.0f, 600.0f,                                                    \
+           "A long look takes so long at most, from hold_to on")                                                       \
+    number(41, uint32_t, long_twice_of, LongTwiceOf, 2, OneOf, 1, 1000,                                                \
+           "One of so many blinks after a long look comes twice")                                                      \
+    number(42, float, follow_pace, FollowPace, 45.0f, Pace, 1.0f, 200.0f,                                              \
+           "How fast the lids follow the ball up and down")                                                            \
+    number(43, float, snap_pace, SnapPace, 80.0f, Pace, 1.0f, 200.0f,                                                  \
+           "How fast the lids fly open")                                                                               \
+    number(44, float, lid_pace, LidPace, 20.0f, Pace, 1.0f, 200.0f,                                                    \
+           "How fast the lids change in the ordinary way, and a light goes out that is cut short")                     \
+    number(45, float, settle_pace, SettlePace, 7.0f, Pace, 1.0f, 200.0f,                                               \
+           "How fast lids and ball come back from the stare")                                                          \
+    number(46, float, jump_least, JumpLeast, 0.030f, Seconds, 0.005f, 1.0f,                                            \
+           "The smallest jump of the look takes this time")                                                            \
+    number(47, float, jump_each, JumpEach, 0.040f, Seconds, 0.0f, 2.0f,                                                \
+           "A jump takes so much longer for each radius of the iris that it goes")                                     \
+    number(48, float, blink_jump, BlinkJump, 0.80f, Iris, 0.0f, 100.0f,                                                \
+           "A jump this far or further may have a small blink at its start")                                           \
+    number(49, float, blink_dip, BlinkDip, 0.55f, Part, 0.0f, 1.0f,                                                    \
+           "That blink closes the lid this far")                                                                       \
+    number(50, float, dip_time, DipTime, 0.15f, Seconds, 0.01f, 5.0f,                                                  \
+           "It takes this time, down and up")                                                                          \
+    number(51, float, pause_from, PauseFrom, 0.25f, Seconds, 0.0f, 60.0f,                                              \
+           "Between the first blink and the glance after it, or longer")                                               \
+    number(52, float, pause_to, PauseTo, 0.50f, Seconds, 0.0f, 60.0f,                                                  \
+           "That pause at most")                                                                                       \
+    number(53, float, side_from, SideFrom, 0.50f, Part, 0.0f, 1.0f,                                                    \
+           "A calm glance goes this part of the way to the corner, or further")                                        \
+    number(54, float, side_to, SideTo, 0.90f, Part, 0.0f, 1.0f,                                                        \
+           "It goes this part of that way at most")                                                                    \
+    number(55, float, side_lock_from, SideLockFrom, 0.40f, Seconds, 0.0f, 60.0f,                                       \
+           "It stays there so long or longer")                                                                         \
+    number(56, float, side_lock_to, SideLockTo, 1.10f, Seconds, 0.0f, 60.0f,                                           \
+           "It stays there so long at most")                                                                           \
+    number(57, float, tiny_jump, TinyJump, 0.035f, Iris, 0.0f, 0.1f,                                                   \
+           "While the look holds a point it makes tiny jumps, so far at most")                                         \
+    number(58, float, tiny_from, TinyFrom, 0.45f, Seconds, 0.0f, 60.0f,                                                \
+           "The next tiny jump comes after this time or later")                                                        \
+    number(59, float, tiny_to, TinyTo, 1.40f, Seconds, 0.0f, 60.0f,                                                    \
+           "It comes after this time at most")                                                                         \
+    number(60, float, away_from, AwayFrom, 0.9f, Seconds, 0.0f, 60.0f,                                                 \
+           "An eye that loses interest looks away in this time, or more slowly")                                       \
+    number(61, float, away_to, AwayTo, 1.5f, Seconds, 0.0f, 60.0f,                                                     \
+           "It takes this time for that at most")                                                                      \
+    number(62, float, away_held_from, AwayHeldFrom, 0.6f, Seconds, 0.0f, 60.0f,                                        \
+           "It stays away so long or longer")                                                                          \
+    number(63, float, away_held_to, AwayHeldTo, 1.8f, Seconds, 0.0f, 60.0f,                                            \
+           "It stays away so long at most")                                                                            \
+    number(64, float, stare_from, StareFrom, 0.9f, Seconds, 0.0f, 60.0f,                                               \
+           "A stare lasts so long or longer")                                                                          \
+    number(65, float, stare_to, StareTo, 1.5f, Seconds, 0.0f, 60.0f,                                                   \
+           "A stare lasts so long at most")                                                                            \
+    number(66, float, stare_near, StareNear, 0.025f, Part, 0.0f, 0.1f,                                                 \
+           "In the stare the ball comes this part nearer")                                                             \
+    number(67, float, stare_tight, StareTight, 0.045f, Part, 0.0f, 0.2f,                                               \
+           "In the stare the pattern draws together by this part")                                                     \
+    number(68, float, stare_every, StareEvery, 18.0f, Seconds, 0.0f, 3600.0f,                                          \
+           "It does not stare by itself more often than this")                                                         \
+    number(69, float, cast_hold_from, CastHoldFrom, 0.30f, Seconds, 0.0f, 10.0f,                                       \
+           "The stare before the power takes so long or longer")                                                       \
+    number(70, float, cast_hold_to, CastHoldTo, 0.80f, Seconds, 0.0f, 10.0f,                                           \
+           "That stare takes so long at most")                                                                         \
+    number(71, uint32_t, open_of, OpenOf, 20, Hundred, 0, 100,                                                         \
+           "Of a hundred times that it uses its power, so often its lids open for it")                                 \
+    number(72, uint32_t, still_of, StillOf, 45, Hundred, 0, 100,                                                       \
+           "So often they hardly move. The other times they narrow")                                                   \
+    number(73, float, open_least, OpenLeast, 0.25f, Part, 0.0f, 1.0f,                                                  \
+           "Lids that open do it by this part of what its kind of eye opens them, or more")                            \
+    number(74, float, still_most, StillMost, 0.10f, Part, 0.0f, 1.0f,                                                  \
+           "Lids that hardly move open by this part of it at most")                                                    \
+    number(75, float, still_hold, StillHold, 0.5f, Times, 0.0f, 2.0f,                                                  \
+           "With such lids the stare before the power takes so many times its time")                                   \
+    number(76, float, narrow_weak, NarrowWeak, 0.80f, Part, 0.0f, 1.0f,                                                \
+           "Lids that narrow go so far on the way to the glare at most, for an eye that would open them all the way")  \
+    number(77, float, narrow_strong, NarrowStrong, 0.22f, Part, 0.0f, 1.0f,                                            \
+           "They go so far at most for an eye that would not open them")                                               \
+    number(78, float, narrow_least, NarrowLeast, 0.45f, Part, 0.0f, 1.0f,                                              \
+           "They go by this part of that, or more")                                                                    \
+    number(79, float, pace_varies, PaceVaries, 0.08f, Part, 0.0f, 0.9f,                                                \
+           "Each time it uses its power this part faster or slower")                                                   \
+    number(80, float, cast_every, CastEvery, 45.0f, Seconds, 0.0f, 3600.0f,                                            \
+           "It does not use its power by itself more often than this")                                                 \
+    number(81, uint32_t, cast_of, CastOf, 2, OneOf, 1, 1000,                                                           \
+           "After that time one of so many stares goes on to the power")                                               \
+    number(82, float, cast_again, CastAgain, 0.20f, Seconds, 0.0f, 60.0f,                                              \
+           "A tap counts again so long after the power has been used")                                                 \
+    number(83, float, fight_from, FightFrom, 0.15f, Part, 0.01f, 1.0f,                                                 \
+           "It fights when the watch is shaken so hard: 0 not at all, 1 as hard as can be")                            \
+    number(84, float, fight_until, FightUntil, 0.08f, Part, 0.001f, 1.0f,                                              \
+           "It fights until the shaking is weaker than this")                                                          \
+    number(85, float, lock_from, LockFrom, 0.10f, Seconds, 0.0f, 10.0f,                                                \
+           "In a fight the look stays on a point so long when the shaking is hardest")                                 \
+    number(86, float, lock_to, LockTo, 0.35f, Seconds, 0.0f, 10.0f,                                                    \
+           "It stays there so long when the shaking is weakest")                                                       \
+    number(87, float, fight_near, FightNear, 0.55f, Part, 0.0f, 1.0f,                                                  \
+           "With the weakest shaking its jumps go this part of the way to the corners")                                \
+    number(88, float, glare_pace, GlarePace, 8.0f, Pace, 1.0f, 200.0f,                                                 \
+           "How fast the lids narrow to the glare after a fight")                                                      \
+    number(89, float, glare_from, GlareFrom, 1.4f, Seconds, 0.0f, 60.0f,                                               \
+           "They hold the glare so long or longer")                                                                    \
+    number(90, float, glare_to, GlareTo, 2.4f, Seconds, 0.0f, 60.0f,                                                   \
+           "They hold it so long at most")                                                                             \
+    number(91, float, alert_time, AlertTime, 9.0f, Seconds, 0.0f, 600.0f,                                              \
+           "So long after a fight it stays more awake: wider, and less patient")                                       \
+    number(92, float, glare_glow, GlareGlow, 0.60f, Part, 0.0f, 1.0f,                                                  \
+           "In the glare it glows so much")                                                                            \
+    number(93, float, ember_every, EmberEvery, 60.0f, Seconds, 0.0f, 3600.0f,                                          \
+           "It does not glow by itself more often than this")                                                          \
+    number(94, float, ember_from, EmberFrom, 0.45f, Part, 0.0f, 1.0f,                                                  \
+           "By itself it glows so much or more")                                                                       \
+    number(95, float, ember_to, EmberTo, 0.75f, Part, 0.0f, 1.0f,                                                      \
+           "By itself it glows so much at most")                                                                       \
+    number(96, float, ember_held_from, EmberHeldFrom, 1.4f, Seconds, 0.0f, 60.0f,                                      \
+           "It holds that light so long or longer, with the time in which it comes")                                   \
+    number(97, float, ember_held_to, EmberHeldTo, 2.6f, Seconds, 0.0f, 60.0f,                                          \
+           "It holds that light so long at most")                                                                      \
+    number(98, float, ember_out_from, EmberOutFrom, 1.5f, Seconds, 0.0f, 60.0f,                                        \
+           "The blink that ends it comes so long after that or later")                                                 \
+    number(99, float, ember_out_to, EmberOutTo, 2.3f, Seconds, 0.0f, 60.0f,                                            \
+           "That blink comes so long after it at most")                                                                \
+    number(100, float, ember_narrow, EmberNarrow, 0.35f, Part, 0.0f, 1.0f,                                             \
+           "While it glows its lids narrow so far on the way to the glare at most")                                    \
+    number(101, float, upright_pace, UprightPace, 6.0f, Pace, 1.0f, 20.0f,                                             \
+           "How fast an eye that stands upright swings back to that when the finger has gone")
+
+namespace eyes {
+
+// The engine's own numbers, as a file of characters/ says them: what a character leaves out is found here. They are
+// those of the watch as it comes; characters/uchiha.h says what they do together.
+namespace characters {
+inline constexpr int Kinds      = 4;  // Of eyes: one for each Level.
+inline constexpr Power Powers[] = {
+    {1.00f, 0.55f, 5.6f, true},
+    {0.62f, 0.35f, 4.6f, true},
+    {0.37f, 0.00f, 3.8f, false},
+    {0.16f, 0.00f, 3.2f, false},
+};
+#define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) inline constexpr type Name = own;
+EYES_HABITS(EYES_ONE)
+#undef EYES_ONE
+
+template <std::size_t count>
+constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])
+{
+    static_assert(count == Kinds, "Powers of a character has one line for each of the four kinds of eye");
+    return {powers[0], powers[1], powers[2], powers[3]};
+}
+}  // namespace characters
+
+/**
+ * @brief What an eye does by itself, how often and how fast, and how it takes a tap and the shaking: its character.
+ * Plain numbers, and nothing else. Times are in seconds, and lengths in radii of the iris. A value without anything
+ * written in it is the character of the engine.
+ */
+struct Habits {
+    std::array<Power, characters::Kinds> powers = characters::each_kind(characters::Powers);  // By Level.
+#define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) type name = own;
+    EYES_HABITS(EYES_ONE)
+#undef EYES_ONE
+};
+
+// The character that the numbers of a file give: written in a namespace, it takes each of them from there, or from the
+// nearest one around it that has it.
+#define EYES_HABIT_READ(number, type, name, Name, own, unit, least, greatest, text) Name,
+#define EYES_HABITS_HERE                                                                                               \
+    ::eyes::Habits                                                                                                     \
+    {                                                                                                                  \
+        ::eyes::characters::each_kind(Powers), EYES_HABITS(EYES_HABIT_READ)                                            \
+    }
+
+/**
+ * @brief The table of the fields of a character: for each its number, name, type, unit, the least and the greatest
+ * that it may be, where it lies in the value, and a line of text. What reads a character from bytes or writes it,
+ * checks its ranges, or shows it to somebody who adjusts it, is a loop over this table. The default of a field is what
+ * a Habits{} has at its place.
+ */
+struct HabitField {
+    enum class Type : uint8_t {
+        Number,  // One float.
+        Count,   // One whole number, four bytes.
+        Flag,    // One byte: 0 or 1.
+    };
+    enum class Unit : uint8_t {
+        None,
+        Seconds,
+        Pace,     // Per second: at a pace of 47 something arrives in a tenth of a second.
+        Hundred,  // Of a hundred times, so many.
+        OneOf,    // One time in so many.
+        Part,     // Parts of one.
+        Times,    // So many times something else.
+        Iris,     // Parts of the radius of the iris.
+    };
+    uint16_t number;
+    const char* name;
+    Type type;
+    Unit unit;
+    float least, greatest;
+    uint16_t place;  // In the value, in bytes.
+    const char* text;
+
+    // How many bytes of the value it is.
+    constexpr int size() const
+    {
+        return type == Type::Flag ? 1 : 4;
+    }
+};
+
+namespace characters {
+constexpr HabitField::Type type_of(float)
+{
+    return HabitField::Type::Number;
+}
+constexpr HabitField::Type type_of(uint32_t)
+{
+    return HabitField::Type::Count;
+}
+}  // namespace characters
+
+inline constexpr auto HabitFields = std::to_array<HabitField>({
+#define EYES_POWER(number, kind, name, type, unit, least, greatest, text)                                              \
+    {number, "power_" #kind "_" #name, HabitField::Type::type, HabitField::Unit::unit, least, greatest,                \
+     uint16_t(offsetof(Habits, powers) + (kind - 1) * sizeof(Power) + offsetof(Power, name)), text},
+#define EYES_KIND(kind)                                                                                                \
+    EYES_POWER(4 * kind - 3, kind, open, Number, Part, 0.0f, 1.0f,                                                     \
+               "For its power this kind of eye opens its lids this part of the way from their rest to wide open")      \
+    EYES_POWER(4 * kind - 2, kind, strain, Number, Part, 0.0f, 1.0f,                                                   \
+               "While the power shows the lower lid comes this part of that way back")                                 \
+    EYES_POWER(4 * kind - 1, kind, pace, Number, Pace, 0.5f, 20.0f,                                                    \
+               "How fast it does things then: an effect takes about so many times 1 / pace")                           \
+    EYES_POWER(4 * kind, kind, tires, Flag, None, 0.0f, 1.0f, "Afterwards its lids sink for a while")
+    EYES_KIND(1)
+    EYES_KIND(2)
+    EYES_KIND(3)
+    EYES_KIND(4)
+#undef EYES_KIND
+#undef EYES_POWER
+#define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text)                                           \
+    {number, #name, characters::type_of(type{}), HabitField::Unit::unit, least, greatest,                              \
+     uint16_t(offsetof(Habits, name)), text},
+    EYES_HABITS(EYES_ONE)
+#undef EYES_ONE
+});
+
+}  // namespace eyes

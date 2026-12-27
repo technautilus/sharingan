@@ -267,7 +267,7 @@ const char* shelf_eye(int drawing)
            }) +
            ", \"pupil\": " + number(eye.pupil / Radius) + ", \"core\": [" + number(eye.core_in / Radius) + ", " +
            number(eye.core_out / Radius) + "], \"upright\": " + std::to_string(eye.upright) + ", \"turns\": " +
-           (eye.turns ? "true" : "false") + ", \"pace\": " + number(eye.upright_pace) + "}";
+           (eye.turns ? "true" : "false") + "}";
     return text.c_str();
 }
 
@@ -306,9 +306,9 @@ void own_ring(float radius, float width, float strength)
 {
     own::ring(radius, width, strength);
 }
-void own_stand(int upright, int turns, float pace)
+void own_stand(int upright, int turns)
 {
-    own::stand(upright, turns != 0, pace);
+    own::stand(upright, turns != 0);
 }
 int own_place()
 {
@@ -333,9 +333,9 @@ const float* own_outlines(int eye)
 
 const float* own_stands(int eye)
 {
-    static float all[3];
+    static float all[2];
     const EyeDesign& its = designs()[eye];
-    all[0] = its.upright, all[1] = its.turns, all[2] = its.upright_pace;
+    all[0] = its.upright, all[1] = its.turns;
     return all;
 }
 

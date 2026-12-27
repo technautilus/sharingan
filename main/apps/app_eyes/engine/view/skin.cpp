@@ -20,7 +20,7 @@ constexpr int Sub          = Lids::Sub;
 constexpr int Piece        = LidLine::Piece;
 
 // A place on the screen from its middle, in halves of a pixel: so the middle of each pixel is a whole number.
-constexpr int beside(int place)
+constexpr int doubled(int place)
 {
     return 2 * place + 1 - ScreenSize;
 }
@@ -61,7 +61,7 @@ void Skin::shape()
     int high = 0;
     while (high < Half && _end[high] > 0) ++high;
     _first = Half - high, _last = Half + high;
-    // In halves of a pixel, as beside() counts.
+    // In halves of a pixel, as doubled() counts.
     _from           = int(4.0f * full * full);
     const float way = 4.0f * _style->skin_end * _style->skin_end * IrisRadius * IrisRadius - _from;
     _scale          = uint32_t(float(Fades << 20) / std::max(way, 1.0f * Fades));
@@ -102,7 +102,7 @@ FAST_CODE void Skin::draw(const Lids& lids, bool halo, int top, int rows, int le
             const uint16_t* const tones[2] = {_tones[2 * (y & 1)].data(), _tones[2 * (y & 1) + 1].data()};
             uint16_t* const line           = pixels + (y - top) * width - left;
             const auto fade                = [&](int x, int to) {
-                int across = beside(x), square = across * across + beside(y) * beside(y);
+                int across = doubled(x), square = across * across + doubled(y) * doubled(y);
                 for (; x < to; ++x) {
                     const uint16_t tone = tones[x & 1][index(square)];
                     line[x]             = halo ? sum(line[x], tone) : tone;
@@ -146,7 +146,7 @@ FAST_CODE void Skin::draw(const Lids& lids, bool halo, int top, int rows, int le
                 if (taken >= Sub) continue;
                 uint16_t* const pixel = pixels + (y - top) * width + (x - left);
                 const uint16_t tone =
-                    _tones[2 * (y & 1) + (x & 1)][index(beside(x) * beside(x) + beside(y) * beside(y))];
+                    _tones[2 * (y & 1) + (x & 1)][index(doubled(x) * doubled(x) + doubled(y) * doubled(y))];
                 *pixel = sum(*pixel, taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone);
             }
         }

@@ -55,11 +55,11 @@ STYLES = "styles/styles.h"
 STYLES_TEST = "eye_styles_test"
 THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
 BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_cold_bright_ball"]
-BRIGHT_EYES = ["films", "2", "3"]
+THIRD_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
-    "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
-    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
+    "the life keeps the style of the last eye": (LIFE, "        if (!(wears(eye) && behaves_as(eye)) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
+    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!(wears(eye) && behaves_as(eye)) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
     "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
     "the drawing never puts on the style of the next eye": (SCREEN, "    if (styles::Beside > 0 && !_lidded) _iris->wear(_life);\n", ""),
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if (styles::Beside > 0 && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
@@ -161,8 +161,8 @@ FAULTS = {
     "a flank of the halo ends in the column where it began": (HALO, "(in[1].to > 0 ? in[1] : in[0]).to = int16_t(x);", ""),
     "the second flank of the halo begins anew after every gap": (HALO, "            if (run.to == 0) run.from = int16_t(x);\n", "            run.from = int16_t(x);\n"),
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
-    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
-    "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= feel::EmberEvery", "dice < glows"),
+    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
+    "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
     "the iris of an eye that glows is no lighter": (IRIS, "const float shining   = _light * _shine;", "const float shining   = _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
@@ -312,16 +312,56 @@ FAULTS = {
     "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
+# and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
+CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
+CHARACTERS_TEST = "eye_characters_test"
+THREE_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/three_characters", "-DEYES_CHARACTERS_OF_THE_TEST"]
+SHORT_TEMPER = ["-DEYES_CHARACTER=../../../../tests/eye_curious_short_temper"]
+CHARACTER_FAULTS = {
+    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
+    "the life keeps the character of the last eye": (LIFE, "        behave_as(eye);\n", ""),
+    "the life does not see that the next eye has another character": (LIFE, "!(wears(eye) && behaves_as(eye))", "!wears(eye)"),
+    "a life that begins anew has the character of the pack": (LIFE, "        fresh.behave_as(*this);\n", ""),
+    "the life glances about with the numbers of the pack": (LIFE, "glances = _habits->glance_of", "glances = characters::All[0].glance_of"),
+    "the power costs every eye the same": (LIFE, "        const Power& power = _habits->powers[int(_eye->level)];\n        const bool whole", "        const Power& power = characters::All[0].powers[int(_eye->level)];\n        const bool whole"),
+    "an effect is told the character of the pack": (LIFE, "1.0f + _habits->pace_varies), *_habits};", "1.0f + _habits->pace_varies), characters::All[0]};"),
+    "the player does not look at the character of the cue": (PLAYED, "            behave_as(cue.habits);\n", ""),
+    "the player takes the nearness of the stare from the pack": (PLAYED, "return _habits->stare_near;", "return characters::All[0].stare_near;"),
+    "the player takes the tightness of the stare from the pack": (PLAYED, "return _habits->stare_tight;", "return characters::All[0].stare_tight;"),
+    "the player takes the pace back from the pack": (PLAYED, "return _habits->settle_pace;", "return characters::All[0].settle_pace;"),
+    "two fields of a character have one number": (HABITS, "number(18, uint32_t, away_of", "number(17, uint32_t, away_of"),
+    "the table of a character looks for a power at another place": (HABITS, "(kind - 1) * sizeof(Power)", "(kind / 2) * sizeof(Power)"),
+    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.2f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
+}
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
-    "an eye that never glows by itself glows in place of a stare": ((LIFE, "feel::EmberOf > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
-    "an eye that never stares does so while it is awake after a fight": ((LIFE, "feel::StareOf > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
+    "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
+    "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
+    "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
+    "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
+    "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
+    "the stare is taken off a value of which the pose gets a part": ((TRACK, "out.times != 1.0f || ", ""), "effects/played_test", []),
+    "the stare is taken off a value and off its part": ((TRACK, " || out.less != Character::None) return false;", ") return false;"), "effects/played_test", []),
+    "the stare is taken off the value of another number": ((TRACK, "            if (key.to.less != stare_on(out.channel)) return false;\n", ""), "effects/played_test", []),
+    "a track that settles says that it is over sooner": ((TRACK, " || track.after.left != SettleEnd) return false;", ") return false;"), "effects/played_test", []),
+    "a track that settles counts its end in seconds": ((TRACK, "track.after.per != Per::Key || track.after.left", "track.after.left"), "effects/played_test", []),
+    "a place gets the steps of a value": ((TRACK, "if ((out.channel == Channel::Turn) != (out.mix == Mix::Step)) return false;", "if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;"), "effects/played_test", []),
+    "a pattern is drawn together further than the drawing is right": ((TRACK, "return {-0.2f, 0.2f};", "return {-0.2f, 0.3f};"), "effects/reach_test", []),
+    "an effect may go as far as it likes": ((TRACK, "if (far.least < most.least || far.greatest > most.greatest) return false;", "if (far.least < most.least) return false;"), "effects/reach_test", []),
+    "two tracks are held to a limit each for itself": ((TRACK, "all   = {all.least + value.least, all.greatest + value.greatest};", "all   = {all.least < value.least ? all.least : value.least, all.greatest > value.greatest ? all.greatest : value.greatest};"), "effects/reach_test", []),
+    "two lights of which the larger counts are added up": ((TRACK, "most            = far > most ? far : most;", "most += far;"), "effects/reach_test", []),
+    "what lies below the larger of the two counts": ((TRACK, "out.channel == channel && out.mix != Mix::Most", "out.channel == channel"), "effects/reach_test", []),
+    "nobody counts the other side that the dice may take": ((TRACK, "if (to.other_way > 0) {\n                const float far", "if (false) {\n                const float far"), "effects/reach_test", []),
+    "a tremble is a little more than it was": ((TRACK, "Tremble = 0.1f;", "Tremble = 0.12f;"), "effects/reach_test", []),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
@@ -341,9 +381,23 @@ ELSEWHERE.update({
 })
 
 
+class Refused(Exception):
+    """The compiler does not take the copy, because something that it holds true is not."""
+
+
+def compiled(command):
+    """A static_assert is a test too. Whatever else the compiler does not take is a fault that is written wrongly."""
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode == 0:
+        return
+    if "static assertion failed" in done.stderr or "static_assert failed" in done.stderr:
+        raise Refused
+    sys.exit(done.stderr)
+
+
 def attempt(name):
     elsewhere = ELSEWHERE.get(name)
-    file, old, new, *build = elsewhere[0] if elsewhere else FAULTS.get(name) or STYLE_FAULTS[name]
+    file, old, new, *build = elsewhere[0] if elsewhere else {**FAULTS, **STYLE_FAULTS, **CHARACTER_FAULTS}[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -359,7 +413,7 @@ def attempt(name):
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
-        subprocess.run(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program], check=True)
+        compiled(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program])
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
@@ -375,37 +429,48 @@ def attempt(name):
             code = [f"{app}/{source}.cpp"]
             if elsewhere and elsewhere[2] is STANDING and source == "packs/eye_designs":
                 code = [f"-I{app}/packs", f"{copy}/{STANDING_TABLE}"]
-            subprocess.run(["c++", *flags, "-c", *code, "-o", objects[-1]], check=True)
+            compiled(["c++", *flags, "-c", *code, "-o", objects[-1]])
         for test in [elsewhere[1]] if elsewhere else build[0][1] if build else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
         return "NOT FOUND"
 
-    def built(extra, name):
-        objects = []
+    def built(extra, name, *tests):
+        objects, programs = [], []
         for source in SOURCES:
             objects.append(f"{copy}/{name}_{Path(source).name}.o")
-            subprocess.run(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        program = f"{copy}/{name}"
-        subprocess.run(["c++", *flags, *extra, f"{copy}/tests/{STYLES_TEST}.cpp", *objects, "-o", program], check=True)
-        return program
+            compiled(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]])
+        for test in tests:
+            programs.append(f"{copy}/{name}_{test}")
+            compiled(["c++", *flags, *extra, f"{copy}/tests/{test}.cpp", *objects, "-o", programs[-1]])
+        return programs
 
-    def search_styles():
-        pack = built(THREE_STYLES, "three_styles")
-        if subprocess.run([pack], capture_output=True).returncode != 0:
-            return f"found by {STYLES_TEST}"
-        alone = built(BRIGHT_BALL, "bright_ball")
-        films = [subprocess.run([program, *BRIGHT_EYES], capture_output=True) for program in (pack, alone)]
+    # In a pack whose eyes have three of something: by a test of its own, and then by the films of the eyes at the places
+    # 2, 5, 8 and so on, beside a build that has only what these have.
+    def search_single(test, three, only, alike):
+        own, *more = built(three, "three", *dict.fromkeys([test, STYLES_TEST]))
+        if subprocess.run([own], capture_output=True).returncode != 0:
+            return f"found by {test}"
+        programs = [[own, *more][-1], *built(only, "only", STYLES_TEST)]
+        films = [subprocess.run([program, *THIRD_EYES], capture_output=True) for program in programs]
         if any(film.returncode != 0 or not film.stdout for film in films) or films[0].stdout != films[1].stdout:
-            return "found by eye_styles_alike_bright_ball"
+            return f"found by {alike}"
         return "NOT FOUND"
 
-    result = search_styles() if name in STYLE_FAULTS else search()
+    try:
+        if name in STYLE_FAULTS:
+            result = search_single(STYLES_TEST, THREE_STYLES, BRIGHT_BALL, "eye_styles_alike_bright_ball")
+        elif name in CHARACTER_FAULTS:
+            result = search_single(CHARACTERS_TEST, THREE_CHARACTERS, SHORT_TEMPER, "eye_characters_alike_short_temper")
+        else:
+            result = search()
+    except Refused:
+        result = "found by the compiler"
     shutil.rmtree(copy)
     return name, result
 
 
-names = sys.argv[1:] or [*FAULTS, *ELSEWHERE, *STYLE_FAULTS]
+names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS, *CHARACTER_FAULTS, *ELSEWHERE]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):

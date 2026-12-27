@@ -251,7 +251,7 @@ void light(int which)
 
 // What lies in the night beyond the eye lies beyond the line: the halo begins at its outer edge, and the blood hangs
 // under it.
-void beside(int which)
+void beside_the_lids(int which)
 {
     Eye eye(which);
     const Style& style = eye.lids->style();
@@ -418,7 +418,7 @@ int main()
             nothing(which), ++plain;
             continue;
         }
-        around(which), widths(which), tips(which), shut(which), light(which), beside(which), night(which),
+        around(which), widths(which), tips(which), shut(which), light(which), beside_the_lids(which), night(which),
             leaving(which);
         std::printf("%s: the line lies around the eye, as wide as its style says, and shut it is one line\n",
                     design_file(which)),

@@ -136,13 +136,12 @@ EYE = Eye(name="one", level="Tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RE
             (folder / "one.py").write_text(text.format(more), encoding="utf-8")
             return next(line for line in bake(["one"], folder)[0].splitlines() if "EyeDesign one" in line)
 
-        assert line("") == line("upright=0, upright_pace=6, turns=True") and line("").endswith("0.000f, 0.000f};")
-        assert line("upright=2").endswith("0.000f, {}, 2, true, 6.00f};")
-        assert line("upright=1, upright_pace=7.5, turns=False").endswith(", {}, 1, false, 7.50f};")
-        assert line("turns=False").endswith(", {}, 0, false, 6.00f};")
+        assert line("") == line("upright=0, turns=True") and line("").endswith("0.000f, 0.000f};")
+        assert line("upright=2").endswith("0.000f, {}, 2, true};")
+        assert line("upright=1, turns=False").endswith(", {}, 1, false};")
+        assert line("turns=False").endswith(", {}, 0, false};")
         for more, word in [("upright=13", "upright"), ("upright=-1", "upright"), ("upright=1.5", "upright"),
-                           ("upright=True", "upright"), ("upright_pace=0", "upright_pace"),
-                           ("upright_pace=21", "upright_pace"), ("turns=2", "turns")]:
+                           ("upright=True", "upright"), ("turns=2", "turns")]:
             (folder / "one.py").write_text(text.format(more), encoding="utf-8")
             try:
                 load("one", folder)

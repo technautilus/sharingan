@@ -156,19 +156,19 @@ void two_tracks()
 
 // A number of the character by its name is that number: an effect that comes on top of the stare, and goes back as the
 // stare does, once with the names and once with the numbers of the character that is built.
-constexpr play::Effect on_top(play::Amount to, play::Pace back)
+constexpr play::Effect on_top(Channel channel, play::Amount to, play::Pace back)
 {
     return {.name   = "on top of the stare",
             .tracks = {{.keys     = {{.to = to, .pace = 40.0f, .held = 0.15f, .back = back}},
-                        .outs     = {{play::Channel::Near}},
+                        .outs     = {{channel}},
                         .cut_pace = back,
                         .gone     = 0.0005f,
                         .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
 }
-constexpr play::Effect NearNamed    = on_top({.times = 0.12f, .less = Character::StareNear}, Character::SettlePace);
-constexpr play::Effect NearWritten  = on_top({.times = 0.12f - feel::StareNear}, feel::SettlePace);
-constexpr play::Effect TightNamed   = on_top({.times = 0.16f, .less = Character::StareTight}, Character::SettlePace);
-constexpr play::Effect TightWritten = on_top({.times = 0.16f - feel::StareTight}, feel::SettlePace);
+constexpr play::Effect NearNamed    = on_top(Channel::Near, {.times = 0.12f, .less = Character::StareNear}, Character::SettlePace);
+constexpr play::Effect NearWritten  = on_top(Channel::Near, {.times = 0.12f - feel::StareNear}, feel::SettlePace);
+constexpr play::Effect TightNamed   = on_top(Channel::Tight, {.times = 0.16f, .less = Character::StareTight}, Character::SettlePace);
+constexpr play::Effect TightWritten = on_top(Channel::Tight, {.times = 0.16f - feel::StareTight}, feel::SettlePace);
 // Two numbers of the pose that get the same value, each less what the stare has done to it.
 constexpr play::Effect both_less(play::Out near, play::Out tight)
 {
@@ -312,7 +312,7 @@ constexpr play::Track with(play::Track track, void (*change)(play::Track&))
 // thrown once more for that, after the target. It comes back from there as softly, also when it is cut short.
 constexpr play::Effect OneSide  = {.name   = "one side",
                                    .tracks = {with(effects::afterimage.tracks[0], [](play::Track& track) {
-                                      track.outs = {{Channel::Near, Mix::Add, 1.0f}};
+                                      track.outs = {{Channel::Near, Mix::Add, 0.75f}};
                                   })}};
 constexpr play::Effect TwoSides = {
     .name   = "two sides",
@@ -504,17 +504,37 @@ static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; })));
 static_assert(!play::sound(with(Good,
                                 [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].to.less = Character::StareNear; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs.items[0].less = Character::SettlePace; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) {
-    track.keys.items[0].to.less = Character::StareNear, track.keys.items[0].to.other_way = 2;
+constexpr const play::Track& Near = NearNamed.tracks[0];
+static_assert(play::sound(Near) && play::sound(TightNamed) && play::sound(OutsNamed));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.keys.items[0].to.other_way = 2; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) {
+    track.keys = {track.keys[0], {.at = {1.0f}, .to = {.of = {0.0f, 0.0f}, .less = Character::StareNear}}};
 })));
+// What the stare has done is taken off a target that is not what the pose gets: a part of it, the larger of two, one
+// that two numbers get, one that the out takes it off again, or another number than the stare has moved by this name.
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].times = 0.5f; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Near}, {Channel::Glow}}; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].less = Character::StareNear; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Tight}}; })));
+static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Glow}}; })));
+// The same for an out that takes it off: one that does not add, and another number of the pose.
+constexpr const play::Track& Outs = OutsNamed.tracks[0];
+static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; })));
+static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[0].less = Character::StareTight; })));
+static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[1].channel = Channel::Split; })));
 // A time in paces of a key, before any key has a pace; dice that pick from the larger to the smaller.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; })));
 // A turn that is the value itself, and not its steps: it would turn on and on.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Add, 1.0f}}; })));
 static_assert(play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Step, 1.0f}}; })));
+// The steps of a place: it would flicker.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Split, Mix::Step, 1.0f}}; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Near, Mix::Step, 0.1f}}; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Tight, Mix::Step, 0.1f}}; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Step, 0.1f}}; })));
 // What settles is one key from the beginning on: not a second one, no later moment, no way back. It has its own end,
 // which nothing cuts short. And it is seen by its steps, because where it ends is no rest.
 constexpr const play::Track& Once = Settling.tracks[0];
@@ -529,6 +549,9 @@ static_assert(!play::sound(with(Once, [](play::Track& track) {
 static_assert(!play::sound(with(Once, [](play::Track& track) { track.cut = Cut::Rest, track.cut_pace = 20.0f; })));
 static_assert(!play::sound(with(Once, [](play::Track& track) { track.gone = 0.1f; })));
 static_assert(!play::sound(with(Once, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Most, 1.0f}}; })));
+// Its end is that of the curve: a description cannot say that nothing is left sooner, or count that in seconds.
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.left = 6.0f; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.per = Per::Second; })));
 // It goes with no other track: neither follows the other.
 constexpr play::Track After = with(Good, [](play::Track& track) { track.follows = true; });
 constexpr play::Track Later = with(Once, [](play::Track& track) { track.follows = true; });

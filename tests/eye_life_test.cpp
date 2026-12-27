@@ -156,7 +156,7 @@ void calm()
         if (step > 0.025f) {
             ++moving, jumped += step;
         } else {
-            if (moving > 0) assert(moving * Refresh <= Life::jumpTime({0.0f, 0.0f}, {jumped, 0.0f}) + 2.0f * Refresh);
+            if (moving > 0) assert(moving * Refresh <= Life().jumpTime({0.0f, 0.0f}, {jumped, 0.0f}) + 2.0f * Refresh);
             if (step > 0.0f && step < feel::TinyJump * 1.2f && far(now) < 0.1f) ++tiny;
             longest = std::max(longest, moving), moving = 0, jumped = 0.0f;
         }
@@ -199,7 +199,7 @@ void calm()
     std::printf("    the lid of a blink is down for %.2f..%.2f s, and %d blinks are only half; %.1f..%.1f s from one to the "
                 "next\n", quickest, slowest, halves, soonest, latest);
     assert(quickest < 0.12f && slowest > 0.26f && halves >= 3 && halves < blinks / 4 && soonest < 1.6f && latest > 6.0f);
-    assert(longest <= int(Life::jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
+    assert(longest <= int(Life().jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
     assert(blinks >= 60 && blinks <= 220 && glances >= 30 && stares >= 4 && tiny >= 200 && dips >= 1);
     assert(embers >= 2 && embers <= 8);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.

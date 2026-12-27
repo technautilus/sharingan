@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
+#include EYES_FILE(../../characters, characters)
 #include "../model/dice.h"
 #include "../model/eye_design.h"
 #include "../model/pose.h"
@@ -14,6 +16,8 @@ namespace eyes {
 struct Cue {
     const EyeDesign& eye;
     float pace;  // How fast this eye does things this time, per second: the stronger the eye, the more slowly.
+    // The character of the eye: how it stares before the power, and how fast it goes back to rest after it.
+    const Habits& habits = characters::of(eye);
 };
 
 // How long an effect takes, in seconds from its beginning.

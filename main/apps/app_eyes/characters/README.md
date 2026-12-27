@@ -1,11 +1,12 @@
 # The characters of the eye
 
-A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and how it fights. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware.
+A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and how it fights. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
 | `uchiha` | **The one that the watch has.** It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
 | `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
+| `still` | The example of one that says only what it changes: it rests on you and hardly moves. | 10 times | 1 time | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy) | Its lids sink again and again, and it has to be woken. | 4 times, slowly, and 10 times half way | 5 times, slowly | Yunho Ding, with Claude |
 | [`veteran`](#veteran) | It is on you and does not let go. | 7 times, fast | 3 times | Yunho Ding, with Claude |
 | [`curious`](#curious) | It has to look at everything. | 15 times, and 12 times half way | 17 times | Yunho Ding, with Claude |
@@ -36,6 +37,12 @@ idf.py -B build/sleepy -p PORT flash
 The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=` with nothing behind it takes it back. A [pack](../packs/README.md) can name a character too, with a style, the eyes and all else that a watch has.
 
 [Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
+
+## For single eyes
+
+A [pack](../packs/README.md#a-character-for-single-eyes) has one character for its eyes, and may give single eyes another one: `#define EYES_CHARACTERS (still, sarada), (veteran, madara)`. Any character of this folder can be named there.
+
+A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps. Its blinks, its power and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
 
 ## sleepy
 

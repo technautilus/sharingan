@@ -100,7 +100,9 @@ struct Time {
 };
 
 // A number of the character of the eye (characters/), by its name: each character has its own. The power begins with
-// the stare, so these are what an effect finds when it begins, and how fast the life takes that back.
+// the stare, so these are what an effect finds when it begins, and how fast the life takes that back. The three names
+// mean just that, wherever a character keeps the numbers: a list of the player's own, and no index of the fields of a
+// character (engine/kinds/habits.h). Their numbers are those of the eye that shows the effect.
 enum class Character : uint8_t {
     None,
     StareNear,   // The ball is this part nearer already,
@@ -122,7 +124,9 @@ struct Pace {
 };
 
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
-// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named.
+// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named: then
+// `times` and the dice give the whole of the way, with the stare. That is for a track with one out, which adds the value
+// itself. In a new description the out names the stare (Out::less).
 struct Amount {
     float times       = 1.0f;
     Range of          = {};
@@ -146,7 +150,9 @@ struct Out {
     Channel channel = Channel::Glow;
     Mix mix         = Mix::Add;
     float times     = 1.0f;
-    Character less  = Character::None;  // Taken off `times`: with the stare, the value 1 comes to `times`.
+    // Taken off `times`: with the stare, the value 1 comes to `times`. So the dice give a part of the way from where the
+    // stare is to there. Only for the number of the pose that the stare has moved by this name, and an out that adds.
+    Character less = Character::None;
 };
 
 // What a track says about its time, counted from its last key: from when that one is there, if it is held, and else
@@ -197,32 +203,76 @@ constexpr bool fits(const Fits& those, const EyeDesign& eye)
     return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
 }
 
-// The furthest that a description turns the pattern away from where it lay, in radians: the furthest that any key of a
-// track can go, and all tracks together.
-constexpr float turned_by(const List<Track, MostTracks>& tracks)
+// How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a
+// track can go, and all tracks together. Where a description names what the stare has done, that is a part of it. An out
+// that is the larger of the two (Mix::Most) takes nothing below what is there, and adds nothing to another such out.
+struct Reach {
+    float least = 0.0f, greatest = 0.0f;
+};
+constexpr Reach reach(const List<Track, MostTracks>& tracks, Channel channel)
 {
-    const auto size = [](float value) { return value < 0.0f ? -value : value; };
-    float sum       = 0.0f;
+    const auto scaled = [](Reach of, float times) {
+        return times < 0.0f ? Reach{times * of.greatest, times * of.least} : Reach{times * of.least, times * of.greatest};
+    };
+    Reach all;
+    float most = 0.0f;
     for (const Track& track : tracks) {
-        float times = 0.0f, furthest = 0.0f;
+        float times = 0.0f;
         for (const Out& out : track.outs)
-            if (out.channel == Channel::Turn) times += size(out.times);
-        std::array<float, MostKeys> keys{};
+            if (out.channel == channel && out.mix != Mix::Most) times += out.times;
+        Reach value;
+        std::array<Reach, MostKeys> keys{};
         for (int at = 0; at < track.keys.count; ++at) {
             const Amount& to = track.keys[at].to;
-            const float of   = to.like >= 0                        ? keys[to.like]
-                               : size(to.of.from) > size(to.of.to) ? size(to.of.from)
-                                                                   : size(to.of.to);
-            keys[at]         = size(to.times) * of;
-            furthest         = furthest > keys[at] ? furthest : keys[at];
+            Reach& key       = keys[at];
+            key              = scaled(to.like >= 0 ? keys[to.like] : Reach{to.of.from, to.of.to}, to.times);
+            if (to.other_way > 0) {
+                const float far = -key.least > key.greatest ? -key.least : key.greatest;
+                key             = {-far, far};
+            }
+            value = {key.least < value.least ? key.least : value.least,
+                     key.greatest > value.greatest ? key.greatest : value.greatest};
         }
-        sum += times * furthest;
+        for (const Out& out : track.outs) {
+            if (out.channel != channel || out.mix != Mix::Most) continue;
+            const float far = scaled(value, out.times).greatest;
+            most            = far > most ? far : most;
+        }
+        value = scaled(value, times);
+        all   = {all.least + value.least, all.greatest + value.greatest};
     }
-    return sum;
+    return {all.least, all.greatest + most};
+}
+// The furthest that a description turns the pattern away from where it lay, in radians.
+constexpr float turned_by(const List<Track, MostTracks>& tracks)
+{
+    const Reach turn = reach(tracks, Channel::Turn);
+    return -turn.least > turn.greatest ? -turn.least : turn.greatest;
+}
+
+// Between these a description may take a number of the pose, with what it names of the stare: further than that the
+// drawing is not made for. As with every number of a pack, a limit may become wider one day, and never narrower.
+constexpr Reach limits(Channel channel)
+{
+    switch (channel) {
+        case Channel::Split:
+            return {0.0f, 1.0f};  // Radians.
+        case Channel::Glow:
+            return {0.0f, 1.0f};
+        case Channel::Near:
+            return {-0.5f, 0.3f};  // Half as large, and by three tenths larger.
+        case Channel::Tight:
+            return {-0.2f, 0.2f};  // Up to here the drawing is right to a fifth of a pixel.
+        case Channel::Turn:
+            break;
+    }
+    return {-12.6f, 12.6f};  // Radians: twice around.
 }
 
 // So far a pattern only trembles, in radians. An effect that turns it further is not for an eye that its power may not
-// turn (EyeDesign::turns): nobody has to say so of an effect.
+// turn (EyeDesign::turns): nobody has to say so of an effect. This number, and the way in which turned_by() counts,
+// decide which effects an eye shows: a pack is made with them in mind, so they are a part of what a description means,
+// and neither ever changes.
 inline constexpr float Tremble = 0.1f;
 
 // A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
@@ -274,6 +324,12 @@ constexpr bool settles(const Track& track)
     return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
 }
 
+// What the stare does to a number of the pose, by its name.
+constexpr Character stare_on(Channel channel)
+{
+    return channel == Channel::Near ? Character::StareNear : channel == Channel::Tight ? Character::StareTight : Character::None;
+}
+
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
@@ -296,9 +352,15 @@ constexpr bool sound(const Track& track)
         if (!length(key.at) || !range(key.to.of) || key.to.like >= at || key.to.like < -1) return false;
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
         if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
-        if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
-        // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
-        if (key.to.less != Character::None && key.to.other_way > 0) return false;
+        if (key.to.less != Character::None) {
+            // It is taken off the value itself: so that must be what one number of the pose gets, and the number that
+            // the stare has moved by this name.
+            const Out& out = track.outs[0];
+            if (track.outs.count != 1 || out.mix != Mix::Add || out.times != 1.0f || out.less != Character::None) return false;
+            if (key.to.less != stare_on(out.channel)) return false;
+            // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
+            if (key.to.other_way > 0) return false;
+        }
     }
     // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
     // under way, any key may be the last.
@@ -308,9 +370,13 @@ constexpr bool sound(const Track& track)
             to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
         if (!rests && track.keys[at].held <= 0.0f && !settles(track)) return false;
     }
-    // A turn is a step: the value itself, added in every picture, would turn on and on.
-    for (const Out& out : track.outs)
-        if ((out.channel == Channel::Turn && out.mix != Mix::Step) || out.less == Character::SettlePace) return false;
+    for (const Out& out : track.outs) {
+        // A turn is a step: the value itself, added in every picture, would turn on and on. All others are places, and
+        // the steps of a place are a flicker.
+        if ((out.channel == Channel::Turn) != (out.mix == Mix::Step)) return false;
+        // The stare lies under what is added, and only by its own name: the larger of two has it already.
+        if (out.less != Character::None && (out.mix != Mix::Add || out.less != stare_on(out.channel))) return false;
+    }
     // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
     // is then is no rest, so only its steps may be seen.
     if (settles(track)) {
@@ -319,6 +385,8 @@ constexpr bool sound(const Track& track)
             if (out.mix != Mix::Step) return false;
         if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
         if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+        // It is there after SettleEnd, whatever a description would like: so it says that nothing of it is left then.
+        if (track.after.per != Per::Key || track.after.left != SettleEnd) return false;
     }
     for (const Key& key : track.keys)
         if (key.curve == Curve::Settle && !settles(track)) return false;
@@ -352,6 +420,10 @@ constexpr bool sound(const Effect& effect)
     // What settles has its own end, and shares it with no other track.
     for (int i = 1; i < effect.tracks.count; ++i)
         if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
+    for (const Channel channel : {Channel::Split, Channel::Glow, Channel::Near, Channel::Tight, Channel::Turn}) {
+        const Reach far = reach(effect.tracks, channel), most = limits(channel);
+        if (far.least < most.least || far.greatest > most.greatest) return false;
+    }
     return true;
 }
 

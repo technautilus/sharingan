@@ -13,6 +13,7 @@ The example of a pack, with every line that a pack can have. It is a small watch
 | `EYES_STYLE` | `round` | The example of a shape of the eye: [`styles/round.h`](../../styles/round.h). |
 | `EYES_STYLES` | `(dark, sasuke_eternal)` | One eye with a shape of its own: [`styles/dark.h`](../../styles/dark.h) says that the ball is dark around the iris, and all else is `round`. |
 | `EYES_CHARACTER` | `restless` | The example of a character: [`characters/restless.h`](../../characters/restless.h). |
+| `EYES_CHARACTERS` | `(still, sasuke_eternal)` | One eye with a character of its own: [`characters/still.h`](../../characters/still.h) says that it hardly moves, and all else is `restless`. |
 | `EYES_EFFECTS` | `Turn, Glow` | The pattern turns once around, or the eye glows. |
 | `EYES_CHANGES` | `Awakening, Rings` | `Awakening` between the Sharingan and each of the two others, `Rings` between those two. |
 | `EYES_ORDER` | `three_tomoe, example, sasuke_eternal` | The eyes, in the order of the right key. |
