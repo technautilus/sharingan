@@ -286,21 +286,29 @@ void lids_are_never_of_the_other_eye()
     }
     if (styles::Beside == 0 && keys.empty()) return;  // Nothing to mix up.
     need(!keys.empty(), "the pack of this test has two eyes with two styles next to each other");
+    // The stare comes a trace below 0 when it ends. Such a number fades if it comes back towards 0 from its own side.
+    const auto fades = [](float now, float last) {
+        return now >= std::fmin(last, 0.0f) - 1e-6f && now <= std::fmax(last, 0.0f) + 1e-6f;
+    };
     // What the eye does, picture by picture: it opens, fights, wins with a glare and a blink, and stares.
     const auto live = [&](Shown& shown, int picture) {
         if (picture == KeysFight) shown.screen.shake(1.0f);
         if (picture == KeysWon) shown.screen.shake(0.0f);
         shown.next(picture >= KeysTap && picture < KeysTap + Tap);
     };
-    // In which pictures an eye blinks, if no key comes.
+    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight: that is a trait.
     std::vector<std::vector<bool>> blinking(count);
+    int eyes = 0, fighters = 0;
     for (const Key& key : keys) {
         if (!blinking[key.from].empty()) continue;
         Shown shown(key.from);
+        bool fought = false;
         for (int picture = 0; picture < KeysLong; ++picture) {
             blinking[key.from].push_back(shown.screen.life().pose().press > 0.0f);
             live(shown, picture);
+            fought |= shown.screen.life().fighting();
         }
+        ++eyes, fighters += fought;
     }
     int with_lids = 0, blinks = 0, glares = 0, stares = 0, fights = 0, pressed = 0, runs = 0;
     // The pairs of eyes take turns.
@@ -338,7 +346,7 @@ void lids_are_never_of_the_other_eye()
             need(&screen.life().style() == &young, "the life has the style of its eye from the picture of the key on");
             if (!gone) {
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
-                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && pose.near <= last.near + 1e-6f,
+                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && fades(pose.near, last.near),
                      "after a key the pose of the last eye only fades, with its own numbers, until the lids are gone");
                 need(quiet || &parts.lids->style() == &old, "lids that fade are those of the eye that they belong to");
                 need(quiet || picture < within, "after a key the lids are gone within feel::QuickEnd");
@@ -356,7 +364,8 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 && fights >= 5,
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 &&
+             fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST

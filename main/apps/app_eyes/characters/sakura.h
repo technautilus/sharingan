@@ -7,7 +7,7 @@
 // The character of Sakura: open, warm, and worried about others. She looks aside often and briefly, to one side and to
 // the other, as if to see how somebody is, and is back with you. Her blinks are light and soft, one at a time. A tap
 // startles her: the lids go up, and the lower one comes back firmly while her power shows. The least shaking worries
-// her, and she looks quickly to all sides; then she looks at you, firmly and not for long.
+// her, and she looks quickly to all sides; then she blinks, and looks at you.
 // Who she is, with the sources: packs/orochimaru/README.md, "Profiles".
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "../engine/kinds/character.h"
@@ -110,7 +110,7 @@ inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long afte
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 // Shaking worries her, also a little of it: quick looks to all sides, near ones, and further when it is harder. That
-// she gets dizzy is not possible yet.
+// she gets dizzy when it is hard is not possible yet: her answer to that is Shake::Dizzy, when the engine has it.
 inline constexpr float FightFrom  = 0.08f;  // From here on the eye fights,
 inline constexpr float FightUntil = 0.04f;  // until the shaking is weaker than this.
 inline constexpr float LockFrom   = 0.08f;  // The look stays locked on a point this long when the shaking is hardest,
@@ -123,8 +123,9 @@ inline constexpr float GlareTo   = 1.3f;
 inline constexpr float AlertTime = 12.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake  = After::Blink;
 
 // No light, neither in the glare after a fight nor by itself: her power lies in her hands.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
