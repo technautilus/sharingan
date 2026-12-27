@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 
 // What the description of an effect is made of. A description is a constant: numbers and names, and no code.
 // played.h carries it out, and effects/glow.h is one.
@@ -140,11 +141,31 @@ struct Track {
     After after              = {};
 };
 
-// An effect of the power, as its description. It fits every eye: none says yet which eyes it is for.
+// A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
+// the panel. The engine knows its way, and which number of the pose it writes. moved.h carries it out.
+enum class Motion : uint8_t {
+    None,
+    Burst,  // Out and back: the ring of the negative bursts out to the rim of the screen, and then the picture comes
+            // back the same way, from the middle. See Zone::burst().
+};
+
+// A motion and its numbers, all in seconds. It comes, stays for a while, and leaves.
+struct Moves {
+    Motion motion = Motion::None;
+    // Until it has come. An edge that bursts sends the whole screen in one picture only if it comes to the rim right
+    // before a picture: a few refreshes of the panel, less a little. This is for both ways of it.
+    float out  = 0.0f;
+    Range held = {0.0f, 0.0f};  // It stays for so long: the dice pick.
+    float back = 0.0f;          // Until it has left, also when something cuts it short.
+};
+
+// An effect of the power, as its description: tracks, or a motion of the engine. It fits every eye: none says yet
+// which eyes it is for.
 struct Effect {
     const char* name               = nullptr;  // For films and tests: no two effects share it.
     List<Track, MostTracks> tracks = {};
     uint8_t closes_of              = 0;  // One time in so many it closes a use of the power: see Effect::closes().
+    Moves moves                    = {};
 };
 
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
@@ -179,9 +200,20 @@ constexpr bool sound(const Track& track)
            after.left_gone >= 0.0f;
 }
 
+// The same for a motion: it comes, and it leaves, in a time that ends.
+constexpr bool sound(const Moves& moves)
+{
+    const auto ends = [](float seconds) { return seconds > 0.0f && seconds < std::numeric_limits<float>::infinity(); };
+    return ends(moves.out) && moves.held.from >= 0.0f && moves.held.from <= moves.held.to && ends(moves.held.to) &&
+           ends(moves.back);
+}
+
 constexpr bool sound(const Effect& effect)
 {
-    if (effect.name == nullptr || effect.name[0] == 0 || effect.tracks.count == 0) return false;
+    if (effect.name == nullptr || effect.name[0] == 0) return false;
+    // It has tracks or a motion, and not both: one player carries it out.
+    if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
+    if (effect.tracks.count == 0) return false;
     for (const Track& track : effect.tracks)
         if (!sound(track)) return false;
     return true;

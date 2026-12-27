@@ -6,10 +6,12 @@
 #pragma once
 #include "../../effects/effect.h"
 #include "../../model/soft.h"
+#include "moved.h"
 #include "track.h"
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <type_traits>
 
 namespace eyes::play {
 
@@ -231,17 +233,21 @@ private:
     std::array<Playing, MostTracks> _tracks{};
 };
 
+// Who carries this description out: a motion needs none of the room that tracks do.
+template <const play::Effect& Described>
+using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Played, Moved>;
+
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
  * play::PlayedAs<effects::glow>;`. A description that the player cannot carry out does not compile.
  */
 template <const play::Effect& Described>
-class PlayedAs final : public Played {
+class PlayedAs final : public PlayerOf<Described> {
     static_assert(sound(Described),
                   "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
 
 public:
-    PlayedAs() : Played(Described)
+    PlayedAs() : PlayerOf<Described>(Described)
     {
     }
 };
