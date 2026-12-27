@@ -1,4 +1,4 @@
-# Sharingan
+# Irisling
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -92,8 +92,8 @@ It is built on macOS, and on Linux by the [check of every change](CONTRIBUTING.m
 ## Build
 
 ```bash
-git clone https://github.com/yunho7687/sharingan.git
-cd sharingan
+git clone https://github.com/yunho7687/irisling.git
+cd irisling
 python3 fetch_repos.py                 # fetches the components into components/, in a few minutes
 idf.py -DIDF_TARGET=esp32s3 build      # in a shell where ESP-IDF is active
 ```
@@ -120,7 +120,7 @@ Then flash:
 idf.py -p PORT flash
 ```
 
-The watch starts in its launcher. Open **Sharingan** there.
+The watch starts in its launcher. Open **Sharingan** there: for now the app has the name and the icon of the default pack, whichever pack you build.
 
 Your settings stay. Do not use `erase-flash`: it deletes them.
 
@@ -141,7 +141,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | Folder | What it holds |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | The eye, which the launcher calls Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
 | `main/apps/app_talk/`, `app_monitor/` | Talk and Monitor, each with its own README. |
 | `main/apps/app_launcher/`, `app_setup/`, `common/` | The launcher, Settings, and what the apps share. |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |

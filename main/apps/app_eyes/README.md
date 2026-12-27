@@ -1,6 +1,6 @@
-# Sharingan
+# The eye of Irisling
 
-The app that turns the round screen into an eye. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
+The app that turns the round screen into an eye. The launcher and the build still call it Sharingan, after the default pack: a name and an icon that come from the pack are planned. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
 
 Nothing of the eye is a stored picture or a film. For every refresh of the panel, 59 times a second, the app works out a **pose**: where the eye looks, how its lids stand, what its power shows. Then it draws the eye in that pose. A picture has to be ready within one refresh, 16.8 ms, on both cores of an ESP32-S3.
 

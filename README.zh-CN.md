@@ -1,4 +1,4 @@
-# Sharingan 写轮眼
+# 眼灵 Irisling
 
 [English](README.md) | **简体中文**
 
@@ -94,8 +94,8 @@
 ## 编译
 
 ```bash
-git clone https://github.com/yunho7687/sharingan.git
-cd sharingan
+git clone https://github.com/yunho7687/irisling.git
+cd irisling
 python3 fetch_repos.py                 # 把依赖组件下载到 components/，需要几分钟
 idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
 ```
@@ -122,7 +122,7 @@ esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 idf.py -p PORT flash
 ```
 
-手表开机后先进入启动器，在那里打开 **Sharingan**。
+手表开机后先进入启动器，在那里打开 **Sharingan**（写轮眼）：无论编译的是哪个组合包，应用目前都用默认组合包的名字和图标。
 
 原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
 
@@ -143,7 +143,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Sharingan。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
 | `main/apps/app_talk/`、`app_monitor/` | Talk 和 Monitor，各有自己的 README。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |

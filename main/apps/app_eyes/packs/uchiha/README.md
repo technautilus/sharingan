@@ -1,4 +1,4 @@
-# uchiha: the watch as it comes
+# uchiha: Sharingan, the watch as it comes
 
 <p align="center"><img src="../../../../../docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
 

@@ -1,6 +1,6 @@
 # Contributing
 
-This is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
+Irisling is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
 
 - **Something is broken:** open an issue. Say what you did, what you saw and what you expected. A short film of the watch often says more than a description.
 - **An idea:** open an issue first, before you spend much time on it.
@@ -10,7 +10,7 @@ By opening a pull request you agree that your work is published under the [MIT l
 
 ## Something of your own for the eye
 
-Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the Sharingan app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
+Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
 - Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
