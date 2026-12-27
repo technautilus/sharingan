@@ -2,7 +2,7 @@
 
 **English** | [简体中文](FLASH.zh-CN.md)
 
-The short way is in the [README](../README.md#put-it-on-your-watch). Here is the same with everything that can get in the way, and the two ways back.
+The short way is in the [README](../README.md#build-and-flash). Here is the same with everything that can get in the way, and the two ways back.
 
 ## What you need
 
