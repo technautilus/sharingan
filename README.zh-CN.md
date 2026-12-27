@@ -147,7 +147,6 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 | `tests/` | 在电脑上运行的测试。 |
 | `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具、活眼睛的网页（`eyes_web/`），以及生成字体和图标的脚本。 |
 | `web/` | 从浏览器直接安装现成固件的网页，由 `tools/make_site.py` 生成。目前还没有公开。 |
-| [`simu/`](simu/README.md) | M5Stack 的模拟器，可运行启动器和设置。 |
 
 没有手表也能看到活的眼睛，也可以修改它。[`tools/eyes_web`](tools/eyes_web/README.md) 是一个网页，在任何浏览器里都能打开手表上的这只眼睛：点它、拖它、摇它。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
 
