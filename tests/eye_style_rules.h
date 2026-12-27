@@ -12,6 +12,7 @@
 #include "../main/apps/app_eyes/engine/model/feel.h"
 #include "../main/apps/app_eyes/engine/view/eyeball.h"
 #include "../main/apps/app_eyes/engine/view/lids.h"
+#include "../main/apps/app_eyes/engine/view/paint.h"
 #include "eye_style_ranges.h"
 #include <algorithm>
 #include <cassert>
@@ -104,6 +105,17 @@ void style_well_shaped(const Style& style, Need need)
          "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
     need(style.skin.r % 8 == 0 && style.skin.g % 4 == 0 && style.skin.b % 8 == 0,
          "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(style.lid_shade.r % 8 == 0 && style.lid_shade.g % 4 == 0 && style.lid_shade.b % 8 == 0,
+         "LidShade is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    // The shade and the fold are painted on the skin, and paint takes light away. A style for single eyes may leave the
+    // skin to its pack: alone it has none, and neither of the two is drawn.
+    const auto darker = [&](const Rgb& paint) {
+        return paint.r <= style.skin.r && paint.g <= style.skin.g && paint.b <= style.skin.b;
+    };
+    need(!styles::has_shade(style) || darker(style.lid_shade),
+         "LidShade has no more of red, green or blue than the Skin has.");
+    need(!styles::has_fold(style) || darker(style.lid_line),
+         "the fold has the colour LidLine, which has no more of red, green or blue than the Skin has.");
     need(style.skin_full <= style.skin_end, "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.");
     // The iris stays on the screen wherever the eye looks. A row whose rim crosses the edge of the screen is drawn
     // flat, and beside the others that is a band across the picture.

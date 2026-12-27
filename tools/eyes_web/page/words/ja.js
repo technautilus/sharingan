@@ -85,6 +85,7 @@ WORDS.ja = {
   groupWhite: "白目",
   groupShadow: "影",
   groupSkin: "肌",
+  groupPaint: "アイシャドウと二重の線",
   groupLids: "アイライン",
   groupMore: "その他",
   skinToRim: "画面の端まで肌",
@@ -213,6 +214,7 @@ WORDS.ja = {
     "pixels dimmed by the lids": "まぶたで暗くなる画素",
     "pixels of the line along the lids": "アイラインの画素",
     "pixels of the skin around the eye": "目のまわりの肌の画素",
+    "pixels painted on the skin": "肌の上に塗られた画素",
     "changes of its tone in ten pictures": "10 コマで肌の明るさが変わる回数",
     "pixels of the halo in the night": "闇の中の光の輪の画素",
     "pixels of blood": "血の画素",
@@ -272,6 +274,19 @@ WORDS.ja = {
     skin_full: ["肌の範囲", "画面の中心から、本来の肌の色が続くところまで"],
     skin_end: ["肌の終わり", "肌はそこから暗くなり、ここで闇になる。0 なら肌はない"],
     iris_tall: ["虹彩の高さ", "目全体が見えるとき、虹彩の高さは幅の何倍か。1 より大きいと縦長の楕円になる"],
+    lid_shade: ["アイシャドウの色", "肌の上で、アイラインを囲む色。画面が出せる色で、肌より明るくはできない"],
+    upper_shade_in: ["上のシャドウ、内", "目頭で、上のアイラインからどれだけ上まで塗るか"],
+    upper_shade: ["上のシャドウ、中", "目頭と目尻の真ん中で、上のアイラインからどれだけ上まで塗るか"],
+    upper_shade_out: ["上のシャドウ、外", "目尻で、上のアイラインからどれだけ上まで塗るか"],
+    lower_shade_in: ["下のシャドウ、内", "目頭で、下のアイラインからどれだけ下まで塗るか"],
+    lower_shade: ["下のシャドウ、中", "目頭と目尻の真ん中で、下のアイラインからどれだけ下まで塗るか"],
+    lower_shade_out: ["下のシャドウ、外", "目尻で、下のアイラインからどれだけ下まで塗るか"],
+    shade_in: ["シャドウの内端", "目頭からどれだけ先まで続くか。端は丸い"],
+    shade_out: ["シャドウの外端", "目尻からどれだけ先まで続くか。端は丸い"],
+    fold: ["二重の線の太さ", "上まぶたの上にある細い線の太さ。色はアイラインと同じ。0 なら線はない"],
+    fold_away: ["二重の線の距離", "上のアイラインからどれだけ上にあるか。上まぶたと一緒に動く"],
+    fold_in: ["二重の線の内端", "目頭からどれだけ手前で終わるか"],
+    fold_out: ["二重の線の外端", "目尻からどれだけ手前で終わるか"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
@@ -286,6 +301,12 @@ WORDS.ja = {
       "アイラインは画面が出せる色にしてください。赤と青は 8 の倍数、緑は 4 の倍数です。",
     "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
       "肌は画面が出せる色にしてください。赤と青は 8 の倍数、緑は 4 の倍数です。",
+    "LidShade is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "アイシャドウの色は、画面が出せる色にします。赤と青は 8 の倍数、緑は 4 の倍数です。",
+    "LidShade has no more of red, green or blue than the Skin has.":
+      "アイシャドウは肌の上に塗るものです。赤、緑、青のどれも、肌の色より多くはできません。",
+    "the fold has the colour LidLine, which has no more of red, green or blue than the Skin has.":
+      "二重の線の色はアイラインと同じです。赤、緑、青のどれも、肌の色より多くはできません。",
     "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.":
       "「肌の終わり」は「肌の範囲」より内側にできません。",
     "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":

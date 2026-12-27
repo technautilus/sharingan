@@ -8,8 +8,9 @@
 //
 // Nothing here knows a style, an effect or an eye by its name. The numbers come from the parts of the screen after
 // they have made the picture: from what they say of themselves, and by letting the lids, their line, the skin, the
-// halo, the blood and the negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new
-// number here: until it has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
+// halo, the blood and the negative draw once more, each alone, into an empty picture, and the paint into a white one. A
+// new kind of drawing gets a new number here: until it has one, its light in the night is found as light that nobody
+// has asked for (Cost::unknown).
 #pragma once
 #include "../main/apps/app_eyes/engine/model/night.h"
 #include "../main/apps/app_eyes/engine/view/eye_screen.h"
@@ -41,6 +42,7 @@ enum class Asked : int {
     Lined,       // Pixels of the line along the lids.
     Around,      // Pixels of the skin around the eye,
     Tones,       // and how often its tone changed in this picture and the nine before it: then all its strips are sent.
+    Painted,     // Pixels of the shade and of the fold, which are painted on the skin.
     Beyond,      // Pixels of the halo in the night beyond the lids.
     Blood,       // Pixels of blood.
     Turned,      // Pixels of the negative.
@@ -65,6 +67,7 @@ inline constexpr std::array<const char*, AskedCount> AskedNames = {
     "pixels of the line along the lids",
     "pixels of the skin around the eye",
     "changes of its tone in ten pictures",
+    "pixels painted on the skin",
     "pixels of the halo in the night",
     "pixels of blood",
     "pixels of the negative",
@@ -182,6 +185,14 @@ public:
             for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
             _toned[_drawn % Pictures] = std::exchange(_tone, skin.step()) != skin.step();
             cost[Asked::Tones]        = int(std::count(_toned.begin(), _toned.end(), true));
+        }
+        if constexpr (styles::Painted) {
+            // It takes light away: so it is seen on a white screen.
+            _over.assign(_over.size(), 0xFFFF);
+            strips([&](int top, int rows,
+                       uint16_t* pixels) { screen.paint()->draw(lids, top, rows, 0, ScreenSize, pixels); },
+                   _over);
+            cost[Asked::Painted] = int(_over.size() - std::count(_over.begin(), _over.end(), uint16_t(0xFFFF)));
         }
         _over.assign(_over.size(), 0);
         _inversion.set(lidded ? pose.negative : Zone{});

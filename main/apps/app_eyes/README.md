@@ -59,6 +59,7 @@ In `engine/view/`:
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
 | `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
+| `paint` | What is painted on that skin and moves with the lids, for a style that has it: a shade around the line, and the fold above the upper lid. |
 | `halo` | The halo of an eye that glows, where it lies beyond the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
@@ -510,7 +511,7 @@ A style must keep these things, because the drawing relies on them, or because t
 
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
-- The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
+- The white, the line along the lids, the skin and the shade are each one colour of the panel: red and blue in steps of 8, green in steps of 4. The shade, and the line in a style with a fold, have no more of red, green or blue than the skin.
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1. A tall iris, below, also at its furthest looks up and down.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
@@ -559,6 +560,35 @@ inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. **One tone to the rim is the cheap one**, though it is the larger: it is laid two pixels at a time. Where a patch fades, each pixel is looked up by its distance from the middle, and there is no way around it. A build with a skin takes about another 6 KB of the fast memory: 3 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
+**A shade and a fold on the skin.** Around an eye with a skin a style can paint two things more. The *shade* is a wider band outside the line, in a colour of its own: make-up, dark rims, the orange of a sage. The *fold* is the thin line that a face has above the upper lid. Both move with the lids.
+
+![Four eyes open and shut: with a fold close above the lid, with a fold high above it, with a dark violet shade around both lids and a fold, and with an orange patch around the outer half](../../../docs/images/shade-and-fold.png)
+
+```cpp
+inline constexpr Rgb LidShade        = {128, 88, 104};  // One colour of the panel, no lighter than Skin.
+inline constexpr float UpperShadeIn  = 0.16f;  // So far above the line of the upper lid it reaches, in radii of the iris: at the inner corner,
+inline constexpr float UpperShade    = 0.26f;  // half way between the corners,
+inline constexpr float UpperShadeOut = 0.20f;  // and at the outer corner.
+inline constexpr float LowerShadeIn  = 0.20f;  // The same below the line of the lower lid.
+inline constexpr float LowerShade    = 0.36f;
+inline constexpr float LowerShadeOut = 0.26f;
+inline constexpr float ShadeIn       = 0.44f;  // It goes on so far beyond the inner corner, and is round there: 0 ends it at the corner.
+inline constexpr float ShadeOut      = 0.44f;  // The same beyond the outer one.
+
+inline constexpr float Fold     = 0.03f;  // How wide the fold is. It has the colour LidLine. 0: no fold.
+inline constexpr float FoldAway = 0.56f;  // It lies so far above the line of the upper lid,
+inline constexpr float FoldIn   = 0.20f;  // ends so far before the inner corner,
+inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It thins out at both ends.
+```
+
+- What you leave out is 0, and there is none of it. Without a skin neither is drawn.
+- The widths and the distance count straight up and down, not across the lid. So the shade is a little thinner beside a steep lid: give the corners more there.
+- A patch at one side only: leave the widths at the other corner at 0. `styles/sennin.h` does so.
+- The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
+- They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
+- In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
+- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories. No watch has measured it yet.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 

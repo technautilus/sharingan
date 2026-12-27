@@ -169,11 +169,13 @@ struct PosedEye {
     std::unique_ptr<Halo> halo        = std::make_unique<Halo>();
     Tears tears;
     Inversion inversion;
-    decltype(skin_of_the_build()) skin = skin_of_the_build();
+    decltype(skin_of_the_build()) skin   = skin_of_the_build();
+    decltype(paint_of_the_build()) paint = paint_of_the_build();
     // The lids only leave their opening to the ball, and draw nothing: for a look at the colours next to them.
-    bool bare = false;
-    bool unlined  = false;  // The line along the lids is left out,
-    bool skinless = false;  // and so is the skin around the eye.
+    bool bare      = false;
+    bool unlined   = false;  // The line along the lids is left out,
+    bool skinless  = false;  // and so is the skin around the eye,
+    bool unpainted = false;  // or only the fold and the shade on it.
     // A pose that is written by hand says nothing of a size: an eye with one of its own gets what the life gives an
     // eye with this white (engine/model/sized.h). Unless the pose says it itself.
     bool sized_as_posed = false;
@@ -194,6 +196,8 @@ struct PosedEye {
     Ground ground(int strip, bool lidded = true) const
     {
         const Ground night = EyeScreen::ground(strip, lidded, *lids, *raster, *halo, tears, inversion);
+        if constexpr (styles::Painted)
+            if (paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;
         if constexpr (styles::Skinned) return skin->ground(night, strip * EyeRaster::StripRows, EyeRaster::StripRows);
         return night;
     }
@@ -210,6 +214,7 @@ struct PosedEye {
             }
         }
         if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f), skin->over(*halo);
+        if constexpr (styles::Painted) paint->set(*lids, skin->step());
     }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
@@ -238,6 +243,8 @@ struct PosedEye {
                 } else if (lidded && !bare) {
                     halo->draw(top, rows, left, width, first);
                 }
+                if constexpr (styles::Painted)
+                    if (lidded && !bare && !skinless && !unpainted) paint->draw(*lids, top, rows, left, width, first);
                 if (lidded && !bare) tears.draw(top, rows, left, width, first);
                 if (lidded && !bare) inversion.draw(top, rows, left, width, first);
             }

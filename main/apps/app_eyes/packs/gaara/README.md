@@ -67,6 +67,8 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 
 - **The red sign on his forehead.** The skin has a colour now, but a mark on it cannot be drawn yet.
 
+A shade beside the ring is not missing. A style can have one ([A shade and a fold on the skin](../../README.md#make-a-style)), but in [a still of the series](https://criticalhits.com.br/anime/naruto-por-que-gaara-tem-contornos-pretos-ao-redor-dos-olhos/), from *Shippuden*, his skin is one flat tone right beside the ring, and there is no fold. No still of the first part was at hand for this.
+
 ## Measured on the watch
 
 **No.** It is not measured on a watch. This is what its cost sheet, `build/eyes_preview/eye_cost_pack_gaara`, says against the watch as it comes:

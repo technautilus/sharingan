@@ -88,6 +88,7 @@ WORDS.en = {
   groupWhite: "White",
   groupShadow: "Shadow",
   groupSkin: "Skin",
+  groupPaint: "Shade and fold",
   groupLids: "A line along the lids",
   groupMore: "More",
   skinToRim: "Skin up to the rim",

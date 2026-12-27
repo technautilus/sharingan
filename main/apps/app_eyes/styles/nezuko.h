@@ -24,4 +24,11 @@ inline constexpr float TipOutDrop   = -0.38f;
 
 inline constexpr Rgb Skin = {248, 224, 200};  // Paler than his, in the same still.
 
+// Her fold lies closer to the line than his and is as fine. It begins above the outer corner and ends before the inner
+// one.
+inline constexpr float Fold     = 0.026f;
+inline constexpr float FoldAway = 0.28f;
+inline constexpr float FoldIn   = 0.50f;
+inline constexpr float FoldOut  = 0.12f;
+
 }  // namespace eyes::feel

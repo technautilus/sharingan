@@ -94,7 +94,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_beyond eyes_shaken
     eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
     eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare
-    eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded
+    eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_painted_one
+    eyes_painted
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -138,7 +139,7 @@ endforeach()
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
-        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall)
+        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall eyes_painted_one)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -158,6 +159,10 @@ target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/pac
 target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
 target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
+# Nor a shade and a fold on that skin as large as those of tests/eye_painted.h. In the pack painted one eye has them at
+# a smaller size, and one has a skin without them.
+target_compile_definitions(eyes_painted_one PUBLIC EYES_STYLE=../../../../tests/eye_painted)
+target_compile_definitions(eyes_painted PUBLIC EYES_PACK=../../../../tests/packs/painted)
 # And the pack drawn has them as a maker draws them: a run on the watch says what they cost.
 target_compile_definitions(eyes_drawn PUBLIC EYES_PACK=../../../../tests/packs/drawn)
 # Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
@@ -265,7 +270,8 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall many_characters)
+    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
+    many_characters painted)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -560,6 +566,13 @@ add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
 add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
 add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
 add_eye_test(eye_skin_test_drawn eyes_drawn eye_skin_test)
+# What is painted on the skin, in the same way, and for the packs of the app that have it.
+add_eye_test(eye_paint_test eyes eye_paint_test)
+add_eye_test(eye_paint_test_one eyes_painted_one eye_paint_test)
+add_eye_test(eye_paint_test_painted eyes_painted eye_paint_test)
+foreach(pack chainsaw kimetsu naruto)
+    add_eye_test(eye_paint_test_${pack} eyes_pack_${pack} eye_paint_test)
+endforeach()
 # The styles of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})

@@ -176,7 +176,7 @@ The sheet sets your pack beside the default. Look for the sentence *than the hea
 | edges of the outlines, pixels that the outlines run through | `edges`, `lay` |
 | pixels filled with colour | `fill` |
 | pixels dimmed by the lids, of the line | `lids` |
-| pixels of the skin | `skin` |
+| pixels of the skin, pixels painted on it | `skin` |
 | pixels of the halo | `halo` |
 | bytes of the fast memory | `fast memory left`. For the number itself build the firmware: `tools/fast_memory.py` |
 
