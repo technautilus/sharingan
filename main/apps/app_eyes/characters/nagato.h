@@ -10,6 +10,8 @@
 
 namespace eyes::feel {
 
+// Nothing is said of the finger: his rings are the same all around, so nobody could see them turn.
+
 // Seldom a look to a place where nothing is, and then for long. It never stares: a stare tears the lids open. So its
 // power comes at a tap, and by itself it only glows.
 inline constexpr int GlanceOf = 10;
