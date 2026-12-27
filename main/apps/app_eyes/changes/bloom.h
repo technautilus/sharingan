@@ -19,8 +19,8 @@ struct Bloom {
         .bounce  = 0.0f,
         .morph   = {0.26f, 0.95f},
         .shutter = feel::Shutter,
-        .sink    = {0.0f, 0.30f},
         .spread  = {0.10f, 0.95f},
+        .sink    = {0.0f, 0.30f},
     };
     static constexpr Needs Asks = Needs::Nothing;
     // It asks for no word of the pack.
