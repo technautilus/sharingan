@@ -40,10 +40,10 @@ Irisling is an engine with packs. The engine draws an eye and keeps it alive, bu
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/images/key.gif" width="180" alt="Three tomoe turn into Itachi's Mangekyo, and that into Sasuke's"><br><b>Press a key</b><br>and it turns into the next eye</td>
-    <td align="center"><img src="docs/images/finger.gif" width="180" alt="The pattern of an eye turns, faster and faster, and slows down by itself"><br><b>Slide a finger</b><br>and it spins, and runs on</td>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="180" alt="The rings of the Rinnegan draw together and are pushed out"><br><b>Tap</b><br>and it uses its power</td>
-    <td align="center"><img src="docs/images/fight.gif" width="180" alt="Madara's eye jumps from point to point, then glares and glows"><br><b>Shake</b><br>and it fights</td>
+    <td align="center"><img src="docs/images/key.gif" width="170" alt="Three tomoe turn into Itachi's Mangekyo, and that into Sasuke's"><br><b>Press a key</b><br>for the next eye</td>
+    <td align="center"><img src="docs/images/finger.gif" width="170" alt="The pattern of an eye turns, faster and faster, and slows down by itself"><br><b>Slide a finger</b><br>and it spins</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="170" alt="The rings of the Rinnegan draw together and are pushed out"><br><b>Tap</b><br>and it uses its power</td>
+    <td align="center"><img src="docs/images/fight.gif" width="170" alt="Madara's eye jumps from point to point, then glares and glows"><br><b>Shake</b><br>and it fights</td>
   </tr>
 </table>
 
@@ -59,15 +59,9 @@ The eye around the pattern can be yours too. Here is one pattern in four eyes. O
 
 <p align="center"><img src="docs/images/shapes.png" width="640" alt="Itachi's pattern four times: in a long slanted eye, in a round one, in a large one, and in one with a green ball"></p>
 
-| You want to change | You need |
-| --- | --- |
-| the pattern and its colours | the editor, or a short drawing in Python |
-| the shape of the eye: lids, white, shadow, a line along the lids, skin | one file of numbers |
-| its character: sleepy, curious, restless | one file of numbers |
-| its power, or how one eye turns into the next | a file of mostly numbers, with a little C++ |
-| which eyes live together on a watch | a pack: one short list of names |
+By hand you can go further, and most of it is numbers and names in small files: a new pattern, the lids and the white, how sleepy or restless it is, what a tap does, how one eye turns into the next. A pack then says which eyes live together on a watch. You can look at all of it on your computer first.
 
-You can see all of it on your computer before it goes on a watch. **[Make it your own](docs/MAKE-IT-YOUR-OWN.md)** takes you through each of these, and says what does not work yet.
+**[What you can make your own](docs/MAKE-IT-YOUR-OWN.md)** goes through it one by one, and says what does not work yet.
 
 ## Take part
 
@@ -129,7 +123,7 @@ The watch is not found, the build stops, or you want your old watch back? [Build
 ## Look inside
 
 - [How it works](docs/ARCHITECTURE.md): from a tap on the glass to the light on the screen, with diagrams.
-- [Around the code](docs/CODE.md): where things are, and how to draw the eyes on your computer.
+- [See the eyes on your computer](docs/PREVIEW.md): as pictures and as films, without a watch.
 - [For AI agents](AGENTS.md): the page to give to yours.
 
 ## Licence and thanks

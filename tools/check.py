@@ -72,14 +72,14 @@ def commands(page):
 
 
 def readme():
-    """The pages give the same commands in both languages, and those of docs/CODE.md draw the eyes in a copy of the
+    """The pages give the same commands in both languages, and those of docs/PREVIEW.md draw the eyes in a copy of the
     repository without a component."""
     for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
         if commands(page) != commands(other):
             sys.exit(f"{page} and {other} do not give the same commands.")
-    found = [block for block in commands("docs/CODE.md") if any("eyes_preview" in line for line in block)]
+    found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
     if len(found) != 1:
-        sys.exit(f"docs/CODE.md has {len(found)} blocks of commands with eyes_preview, and not one.")
+        sys.exit(f"docs/PREVIEW.md has {len(found)} blocks of commands with eyes_preview, and not one.")
     copy = OUT / "readme"
     shutil.rmtree(copy, ignore_errors=True)
     files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
@@ -92,7 +92,7 @@ def readme():
         print("+", line, flush=True)
         subprocess.run(line, shell=True, cwd=copy, check=True)
     if not list((copy / "build").glob("*/out/eye-*.png")):
-        sys.exit("The commands of docs/CODE.md draw no eye.")
+        sys.exit("The commands of docs/PREVIEW.md draw no eye.")
 
 
 def folders():

@@ -73,7 +73,7 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
 | `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack | CMake, Ninja, zlib, a C++20 compiler | Minutes: 7 to build and 7 to run on 4 cores |
-| `python3 tools/check.py readme` | The preview commands of the README work in a fresh copy | The same | Minutes |
+| `python3 tools/check.py readme` | The preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in both languages | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
 | `python3 tools/check.py page` | The living page draws the pictures that the tests look at | Emscripten, Node | Minutes |
 | `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
@@ -191,6 +191,8 @@ If you cannot do a step without a watch, say in the pull request that it is open
 | Page | What for |
 | --- | --- |
 | [README.md](README.md) | What the watch does, how to build and flash it |
+| [docs/FLASH.md](docs/FLASH.md) | Building and flashing in full: the copy, download mode, the ways back |
+| [docs/PREVIEW.md](docs/PREVIEW.md) | The preview commands, and how the pictures of the README are made |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | The kinds of pull request, the check, the formatting |
 | [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-YOUR-OWN.md) | Every thing that a person can change, where it lives, and what is not possible yet |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), also [in Chinese](docs/ARCHITECTURE.zh-CN.md) | How a picture is made, with diagrams; how the engine works and why; what was dropped; the roadmap; the glossary |

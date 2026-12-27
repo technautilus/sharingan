@@ -40,10 +40,10 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/images/key.gif" width="180" alt="三勾玉变成鼬的万花筒，再变成佐助的"><br><b>按键</b><br>变成下一只眼睛</td>
-    <td align="center"><img src="docs/images/finger.gif" width="180" alt="花纹越转越快，然后自己慢慢停下"><br><b>用手指转</b><br>松手还会接着转</td>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="180" alt="轮回眼的圆环先收拢，再向外推开"><br><b>点一下</b><br>发动瞳力</td>
-    <td align="center"><img src="docs/images/fight.gif" width="180" alt="斑的眼睛四处跳动，然后怒视前方并发光"><br><b>摇一摇</b><br>开打</td>
+    <td align="center"><img src="docs/images/key.gif" width="170" alt="三勾玉变成鼬的万花筒，再变成佐助的"><br><b>按键</b><br>变成下一只眼睛</td>
+    <td align="center"><img src="docs/images/finger.gif" width="170" alt="花纹越转越快，然后自己慢慢停下"><br><b>用手指转</b><br>松手还会接着转</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="170" alt="轮回眼的圆环先收拢，再向外推开"><br><b>点一下</b><br>发动瞳力</td>
+    <td align="center"><img src="docs/images/fight.gif" width="170" alt="斑的眼睛四处跳动，然后怒视前方并发光"><br><b>摇一摇</b><br>开打</td>
   </tr>
 </table>
 
@@ -59,15 +59,9 @@
 
 <p align="center"><img src="docs/images/shapes.png" width="640" alt="鼬的花纹放在四种眼形里：细长上挑的、圆的、大的、眼白是绿色的"></p>
 
-| 想改什么 | 要写什么 |
-| --- | --- |
-| 花纹和颜色 | 用编辑器，或者写一小段 Python 来画 |
-| 眼形：眼皮、眼白、阴影、眼线、肤色 | 一个全是数字的文件 |
-| 性格：爱犯困、好奇、坐不住…… | 一个全是数字的文件 |
-| 瞳力，或者一只眼睛怎么变成下一只 | 一个大半是数字的文件，加一点 C++ |
-| 一块手表里放哪几只眼睛 | 一个包：写几个名字就行 |
+想改得更多，就自己动手写，大多只是在小文件里填数字和名字：画新的花纹，改眼皮和眼白，让它爱犯困或者坐不住，换一种瞳力，换一种变成下一只眼睛的方式。最后用一个包说清楚，这块手表里放哪几只眼睛。这些都能先在电脑上看到效果。
 
-每一样都能先在电脑上看到效果，再装进手表。具体怎么做、哪些现在还做不到，都写在 **[Make it your own](docs/MAKE-IT-YOUR-OWN.md)**（英文）里。
+每一样怎么做、哪些现在还做不到，都写在 **[What you can make your own](docs/MAKE-IT-YOUR-OWN.md)**（英文）里。
 
 ## 一起来做
 
@@ -129,7 +123,7 @@ idf.py -p PORT flash
 ## 想看里面
 
 - [它是怎么工作的](docs/ARCHITECTURE.zh-CN.md)：从手指点下去，到屏幕亮起来，有图。
-- [代码在哪里](docs/CODE.md)（英文）：各个目录放什么，怎么在电脑上把眼睛画出来。
+- [在电脑上看眼睛](docs/PREVIEW.md)（英文）：不用手表，也能画成图片、录成动画。
 - [给 AI 助手看的](AGENTS.md)（英文）：让你的 AI 先读这一页。
 
 ## 许可和感谢
