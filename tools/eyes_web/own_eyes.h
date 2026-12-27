@@ -33,6 +33,8 @@ std::span<const Contour> piece(int eye, int number);
 void begin(Level level, float pupil, float core_in, float core_out);
 void colour(float at, Rgb colour);
 void ring(float radius, float width, float strength);
+// How the pattern stands: the three last lines of EyeDesign. Without this it is free, and its power may turn it.
+void stand(int upright, bool turns, float pace);
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
 float shape(int eye, int number, int times, float out, float turn);

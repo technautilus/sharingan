@@ -78,6 +78,8 @@ EYE_API void own_begin(int level, float pupil, float core_in, float core_out);
 EYE_API void own_colour(float at, int red, int green, int blue);
 EYE_API float own_shape(int drawing, int piece, int times, float out, float turn);
 EYE_API void own_ring(float radius, float width, float strength);
+// In how many positions it stands upright (0: free), whether its power may turn it (0 or 1), and how fast it swings back.
+EYE_API void own_stand(int upright, int turns, float pace);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
 // A small picture of it, as eye_still().
@@ -85,6 +87,8 @@ EYE_API const uint8_t* own_still();
 // The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes around,
 // whether it is a hole, and its points.
 EYE_API const float* own_outlines(int eye);
+// The three numbers of own_stand(), as an eye has them.
+EYE_API const float* own_stands(int eye);
 
 // What this pack names, for a pack with one eye: its style, its character, those of its effects that the eye can show,
 // and the change that takes every pair.

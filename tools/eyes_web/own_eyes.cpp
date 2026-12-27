@@ -191,6 +191,10 @@ void ring(float radius, float width, float strength)
 {
     making.rings.push_back({radius * Radius, width * Radius, strength});
 }
+void stand(int upright, bool turns, float pace)
+{
+    making.design.upright = uint8_t(upright), making.design.turns = turns, making.design.upright_pace = pace;
+}
 float shape(int eye, int number, int times, float out, float turn)
 {
     const auto contours = piece(eye, number);

@@ -38,23 +38,25 @@ try {
     const same = Own.from(engine, drawing, `Same "${drawing}"\n\\ 眼`), moved = Own.from(engine, drawing, `Moved ${drawing}`);
     moved.shapes.forEach((shape, i) => { shape.out = i % 2 ? 0.07 : -0.12, shape.turn = 25 + 10 * i; });
     moved.rings.push([0.61, 0.03, 0.5]);
+    Object.assign(moved, { upright: (same.upright + 3) % (Own.MostUpright + 1), turns: !same.turns, pace: 7.5 });
     if (moved.colours.every(([at]) => at !== 0.2)) moved.colours.push([0.2, "#123456"]), moved.colours.sort((a, b) => a[0] - b[0]);
     for (const [file, eye] of [[`a_${drawing}`.slice(0, 31), same], [`b_${drawing}`.slice(0, 31), moved]]) {
       Own.give(engine, eye);
-      const at = engine._own_outlines(engine._own_place()) >> 2, outlines = [];
+      const place = engine._own_place(), at = engine._own_outlines(place) >> 2, outlines = [];
       for (let i = 0, from = at + 1; i < engine.HEAPF32[at]; ++i, from += 132)
         outlines.push(Array.from(engine.HEAPF32.subarray(from, from + 132)));
+      const stands = [...engine.HEAPF32.subarray(engine._own_stands(place) >> 2).subarray(0, 3)];
       // What was saved is read again as the same eye.
       if (Own.save(Own.read(engine, Own.save(eye))) !== Own.save(eye)) wrong(file, "another eye after saving and opening it");
       if (!Own.goodFile(engine, file)) wrong(file, "not taken as the name of a file");
       writeFileSync(join(folder, "patterns", `${file}.py`), Own.pattern(engine, eye, file));
-      eyes[file] = { eye, outlines };
+      eyes[file] = { eye, outlines, stands };
     }
   }
   const read = JSON.parse(execFileSync(python, [join(here, "read_patterns.py"), folder, ...Object.keys(eyes)],
                                        { maxBuffer: 1 << 28 }));
   let most = 0;
-  for (const [file, { eye, outlines }] of Object.entries(eyes)) {
+  for (const [file, { eye, outlines, stands }] of Object.entries(eyes)) {
     const baked = read[file];
     if (baked.outlines.length !== outlines.length) { wrong(file, "another number of outlines"); continue; }
     outlines.forEach(([radius, angle, times, hole, ...points], i) => {
@@ -74,6 +76,7 @@ try {
     const rgb = (colour) => [1, 3, 5].map((k) => parseInt(colour.slice(k, k + 2), 16));
     const near = (a, b, by) => a.length === b.length && a.every((value, k) => Math.abs(value - b[k]) <= by);
     if (!near(eye.colours.flatMap(([at, colour]) => [at, ...rgb(colour)]), baked.colours.flat(2), 1e-4)) wrong(file, "other colours");
+    if (!near(stands, baked.stands, 0)) wrong(file, `it stands as ${baked.stands}, and not as ${stands}`);
     if (!near(eye.rings.flat(), baked.rings.flat(), 0.006)) wrong(file, "other rings");
     if (!near([eye.pupil, ...eye.core].map((value) => value * Pixels), baked.round, 0.05)) wrong(file, "another pupil or core");
   }

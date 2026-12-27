@@ -266,7 +266,8 @@ const char* shelf_eye(int drawing)
                       number(ring.strength) + "]";
            }) +
            ", \"pupil\": " + number(eye.pupil / Radius) + ", \"core\": [" + number(eye.core_in / Radius) + ", " +
-           number(eye.core_out / Radius) + "]}";
+           number(eye.core_out / Radius) + "], \"upright\": " + std::to_string(eye.upright) + ", \"turns\": " +
+           (eye.turns ? "true" : "false") + ", \"pace\": " + number(eye.upright_pace) + "}";
     return text.c_str();
 }
 
@@ -305,6 +306,10 @@ void own_ring(float radius, float width, float strength)
 {
     own::ring(radius, width, strength);
 }
+void own_stand(int upright, int turns, float pace)
+{
+    own::stand(upright, turns != 0, pace);
+}
 int own_place()
 {
     return own::place();
@@ -324,6 +329,14 @@ const float* own_outlines(int eye)
         all.insert(all.end(), contour.points, contour.points + 2 * PointsEach);
     }
     return all.data();
+}
+
+const float* own_stands(int eye)
+{
+    static float all[3];
+    const EyeDesign& its = designs()[eye];
+    all[0] = its.upright, all[1] = its.turns, all[2] = its.upright_pace;
+    return all;
 }
 
 const char* pack_style()

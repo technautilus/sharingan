@@ -96,6 +96,8 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 
 .slider { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; min-height: 30px; }
 .slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.tick { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
 input[type=range] { width: 100%; accent-color: var(--text); }
 
 #verdict { margin: 0 0 8px; }

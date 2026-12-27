@@ -40,7 +40,9 @@ const Editor = (() => {
   // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
   // seen all the way, and not only at its end.
   function frame() {
-    if (!changed || !eye || !engine._eye_formed()) return;
+    if (changed && eye && engine._eye_formed()) tell();
+  }
+  function tell() {
     changed = false;
     engine._eye_go(place(shown), 1);
     sync();
@@ -94,7 +96,8 @@ const Editor = (() => {
     canvas.width = canvas.height = 88;
     parent.append(canvas);
     picturize(owner, canvas, () => {
-      Own.give(engine, { level: "Mangekyo", colours: [[0, "#dcdce4"], [1, "#dcdce4"]], shapes: [{ ...alone }], rings: [], pupil: 0, core: [0, 0] });
+      Own.give(engine, { level: "Mangekyo", colours: [[0, "#dcdce4"], [1, "#dcdce4"]], shapes: [{ ...alone }], rings: [], pupil: 0, core: [0, 0],
+        upright: 0, turns: true, pace: 6 });
       return engine._own_still();
     });
   }
@@ -107,6 +110,11 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "Size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    get("upright").replaceChildren();
+    slider(get("upright"), "Upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
+           (value) => value === 0 ? "free" : value === 1 ? "1 way" : `${value} ways`);
+    get("turns").checked = eye.turns;
+    get("turns").onchange = (event) => { eye.turns = event.target.checked; change(); };
   }
 
   function drawColours() {
@@ -263,6 +271,8 @@ const Editor = (() => {
       "Small letters and digits, in words joined by one _, and no word of a programming language.";
     texts.replaceChildren();
     if (!good) return;
+    if (Own.powers(engine, engine._eye_current()).length < 2)
+      get("file-wrong").textContent = "A watch wants two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its power turn it.";
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
                                 [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current())]]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -300,6 +310,7 @@ const Editor = (() => {
     } catch (error) { complain(error.message); }
   });
   get("request").addEventListener("click", () => {
+    if (changed) tell();  // The files name the powers of the eye that the engine has.
     get("file-name").value = Own.fileName(eye.name);
     drawTexts();
     get("files").showModal();

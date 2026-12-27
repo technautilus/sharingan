@@ -2,8 +2,8 @@
 // computer compiles it, gives the same pictures.
 //
 // Nearly: a sine or a root of the library of one system can differ from that of another in its last bit, and then a few
-// pixels at an edge get the next colour now and then. On a Mac that is so in 19 of 1599 pictures of one pack, in no more
-// than 5 pixels of 217,156, and never in the others. If one side works out a multiplication and an addition in one step
+// pixels at an edge get the next colour now and then. On a Mac it was so in 2 to 19 of 1599 pictures of some packs, in no
+// more than 5 pixels of 217,156, and never in most of them. If one side works out a multiplication and an addition in one step
 // (see eyes_engine_options), it is so in 172 pictures of 1599 or more: that is too much.
 //
 //   node tools/eyes_web/test/same_pictures.mjs <folder of the page> <folder of the build without Emscripten>

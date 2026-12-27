@@ -24,6 +24,7 @@ def read(file):
                      for points, radius, angle, repeat, hole in bake_eyes.contours_of(shape, times)],
         "colours": [[at, *colour] for at, colour in line],
         "rings": [[radius / RIM, width / RIM, strength] for radius, width, strength in eye.rings],
+        "stands": [int(eye.upright), int(eye.turns), float(eye.upright_pace)],
         "round": [value * bake_eyes.SCALE for value in (eye.pupil, *eye.core)],
     }
 

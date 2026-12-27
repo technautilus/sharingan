@@ -67,6 +67,15 @@ foreach(pack ${packs})
     set_property(TARGET cost_${pack} APPEND PROPERTY LINK_DEPENDS "${tests}/cost_measured.txt")
 endforeach()
 
+# A pack that is gone leaves the page: an older build may have made its modules.
+file(GLOB modules RELATIVE "${page}" "${page}/pack_*.js" "${page}/cost_*.js")
+foreach(module ${modules})
+    string(REGEX REPLACE "^(pack|cost)_(.*)\\.js$" "\\2" pack "${module}")
+    if(NOT pack IN_LIST packs)
+        file(REMOVE "${page}/${module}")
+    endif()
+endforeach()
+
 file(GLOB files CONFIGURE_DEPENDS "page/*")
 foreach(file ${files})
     get_filename_component(name "${file}" NAME)

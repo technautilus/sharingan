@@ -19,7 +19,7 @@ open build/eyes_web/page/index.html
 
 ## Make an eye
 
-- **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle.
+- **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings, and how the eye stands. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle. *Upright* says in how many positions the pattern stands as it should: turned by a finger, it swings back to the nearest one. A slit wants it, and [an eye that stands upright](../../main/apps/app_eyes/README.md#an-eye-that-stands-upright) says more.
 - **What you see:** every change is shown as the watch goes from one eye to another. The lids, the white, the character and the power are those of the pack that is chosen above the eye: choose another pack, and your eye looks out of that one.
 - **On a watch:** the cost sheet of [`tests/eye_cost_test.cpp`](../../tests/eye_cost_test.cpp), counted beside the page. It plays the scenes of the test with your eye, as on a watch that has it alone, and sets the largest counts beside those of the watch as it comes, which has been measured. The first words come soon, and the whole sheet takes half a minute or more.
 - **Save** writes a small JSON file, and **Open** reads it. This form is a **trial**: a later version of the page may not read it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
@@ -37,9 +37,10 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
 | `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
+| `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
 
-`python3 tools/check.py page` builds all of it and runs both tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
+`python3 tools/check.py page` builds all of it and runs the three tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
 
 ## Publish it
 

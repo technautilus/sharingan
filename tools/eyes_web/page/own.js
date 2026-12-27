@@ -1,11 +1,12 @@
 // An eye that somebody makes, as an object: what the page edits, saves and gives to the engine.
 //
 //   { name, level, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
-//     rings: [[radius, width, strength], ...], pupil, core: [from, to] }
+//     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns, pace }
 //
 // Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
 // a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
-// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle.
+// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. The last three are
+// `upright`, `turns` and `upright_pace` of a drawing. The page has no control for the pace: it goes with a copied eye.
 //
 // The file of an eye is this object with two more lines, and is a trial: another version may not read it.
 "use strict";
@@ -13,6 +14,7 @@
 function makeOwn() {
   const Format = "irisling-eye-trial", Version = 0;
   const Units = 150;  // Of a drawing, from the middle to the rim.
+  const MostUpright = 12;  // As the drawing tool allows.
   const Letters = 31;  // Of the name of a file: as FILE_LETTERS in tools/eyes/bake_eyes.py.
   const Words = new Set(("alignas alignof and and_eq asm auto bitand bitor bool break case catch char class compl concept " +
     "const consteval constexpr constinit continue decltype default delete do double else enum explicit export extern " +
@@ -51,6 +53,7 @@ function makeOwn() {
       if (Math.abs(out - shape.out) > 1e-4) shape.out = round(out, 3);
     }
     for (const ring of eye.rings) engine._own_ring(...ring);
+    engine._own_stand(eye.upright, eye.turns ? 1 : 0, eye.pace);
   }
 
   // How many outlines an eye has, but for one of its shapes.
@@ -62,8 +65,8 @@ function makeOwn() {
 
   // ------------------------------------------------- Its file -----------------------------------------------------
 
-  const save = ({ name, level, colours, shapes, rings, pupil, core }) =>
-    JSON.stringify({ format: Format, version: Version, name, level, colours, shapes, rings, pupil, core }, null, 1)
+  const save = ({ name, level, colours, shapes, rings, pupil, core, upright, turns, pace }) =>
+    JSON.stringify({ format: Format, version: Version, name, level, colours, shapes, rings, pupil, core, upright, turns, pace }, null, 1)
       .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
 
   // Reads such a file, and says in plain words what is wrong with it. It may come from anybody: only what is checked here
@@ -107,7 +110,13 @@ function makeOwn() {
       }),
       pupil: number(file.pupil, 0, 1, "The pupil"),
       core: list(file.core, 2, 2, "distances of the core").map((value) => number(value, 0, 1, "The core")),
+      // A file from before these three has none of them.
+      upright: number(file.upright ?? 0, 0, MostUpright, "In how many positions it stands upright"),
+      turns: file.turns ?? true,
+      pace: number(file.pace ?? 6, 1, 20, "How fast it swings back"),
     };
+    need(Number.isInteger(eye.upright), "An eye stands upright in a whole number of positions.");
+    need(typeof eye.turns === "boolean", "Whether its power may turn it must be true or false.");
     const places = eye.colours.map(([at]) => at);
     need(places[0] === 0 && places.at(-1) === 1 && places.every((at, i) => !i || at > places[i - 1]),
          "The colours must go from 0 to 1, each further out than the last.");
@@ -173,9 +182,14 @@ EYE = Eye(
     colours=[${colours}],
 ${eye.rings.length ? `    rings=[${eye.rings.map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
 `    pupil=${units(eye.pupil)},
-${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""})
+${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""}` +
+`${eye.upright ? `    upright=${eye.upright},\n` : ""}${eye.pace !== 6 ? `    upright_pace=${eye.pace},\n` : ""}` +
+`${eye.turns ? "" : "    turns=False,\n"})
 `;
   }
+
+  // The powers of the pack that the eye at a place can show. eye_pack_test wants two for every eye.
+  const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
 
   // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with all else as in the pack in which it was made. `place`
   // is where the engine has the eye.
@@ -188,7 +202,7 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 #define EYES_CHARACTER ${text(engine._pack_character())}
 
 // The powers that this eye can show.
-#define EYES_EFFECTS ${text(engine._pack_effects(place))}
+#define EYES_EFFECTS ${powers(engine, place).join(", ")}
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
 #define EYES_CHANGES ${text(engine._pack_change())}
@@ -197,7 +211,7 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 `;
   }
 
-  return { shelf, levels, from, give, room, outlines, save, read, fileName, goodFile, pattern, pack, round };
+  return { shelf, levels, from, give, room, outlines, save, read, fileName, goodFile, pattern, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.
 if (typeof module === "object") module.exports = Own;
