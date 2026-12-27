@@ -446,14 +446,13 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out.
+Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. One line of a drawing says how it stands, and it may be left out.
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `turns` | `True`, `False` | `True` | `False`: its power never turns this pattern, whatever its character says. An effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
-A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
+A slit that is the same above and below, as in `kyuubi.py`:
 
 ```python
 EYE = Eye(
@@ -467,13 +466,13 @@ EYE = Eye(
 
 | The pattern | For example | Its lines |
 | --- | --- | --- |
-| A lying bar | `sennin.py` | `upright=2, turns=False` |
-| A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
-| A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
+| A lying bar | `sennin.py` | `upright=2` |
+| A slit that is wider at one end | `ulquiorra.py` | `upright=1` |
+| A dark upper part | `tanjiro.py` | `upright=1` |
 
 If its character lets it turn, such an eye is as heavy under the finger as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
 
-Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
+Until the end of 2026 a drawing had a second line, `turns=False`, for a pattern that its power must not turn. It is gone: an effect that turns the pattern further than a tremble is only for an eye whose character says `Turns = true`, and without a word no eye turns. The drawing tool refuses the line and says so. A pack file that still has it opens, and what its character says counts.
 
 How fast it swings back is a matter of its [character](characters/README.md): `UprightPace`, from 1 to 20 and 6 without a word. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that. All else of the way back is the same for all eyes: the numbers are in `engine/model/feel.h`, `UprightCatch` and those below it.
 
