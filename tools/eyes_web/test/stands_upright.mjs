@@ -67,6 +67,8 @@ for (const pack of packs) {
     run(1.2, round);
     const held = lies();
     run(2.5);
+    // An eye that looks far aside just then has its bar in the shade of its lid: wait until it is seen again.
+    for (let waited = 0; Number.isNaN(lies()) && waited < 15; ++waited) run(1);
     return [before, held, lies()].map((angle) => Math.round(angle));
   };
   // The angles before, under the finger and after it.
