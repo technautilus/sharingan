@@ -22,7 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
-from drawing import LEVELS, Eye, Wrong  # noqa: E402
+from drawing import LEVELS, Eye, Wrong, stops, three  # noqa: E402
 from order import ORDER  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -50,9 +50,15 @@ def load(file):
         raise Wrong("its name must be a line of text without quotes")
     if eye.level not in LEVELS:
         raise Wrong(f"its level is {eye.level!r}, and must be one of {', '.join(LEVELS)}")
-    if len(eye.colours) != 3 or any(len(colour) != 3 for colour in eye.colours) or any(
-            value not in range(256) for colour in eye.colours for value in colour):
-        raise Wrong("its colours must be three of (red, green, blue), each a whole number up to 255")
+    line = stops(eye.colours)
+    if line and (len(line) < 2 or line[0][0] != 0 or line[-1][0] != 1 or any(
+            b[0] <= a[0] for a, b in zip(line, line[1:]))):
+        raise Wrong("its colours with distances must go from (0, colour) to (1, colour), each further out than the last")
+    given = [colour for _, colour in line] or eye.colours
+    if (not line and len(given) != 3) or any(len(colour) != 3 for colour in given) or any(
+            value not in range(256) for colour in given for value in colour):
+        raise Wrong("its colours must be three of (red, green, blue), each a whole number up to 255, or a list of "
+                    "(distance, colour)")
     for shape, repeat in eye.shapes:
         if getattr(shape, "geom_type", None) not in ("Polygon", "MultiPolygon") or shape.is_empty:
             raise Wrong("a shape must have an area: a line gets one from .buffer(half its width)")
@@ -181,10 +187,17 @@ def bake(files):
         if eye.rings:
             values = ", ".join(f"{{{r * SCALE:.3f}f, {w * SCALE:.3f}f, {s:.2f}f}}" for r, w, s in eye.rings)
             lines.append(f"constexpr Ring {file}_rings[] = {{{values}}};")
-        rgb = ", ".join("{" + ", ".join(str(v) for v in colour) + "}" for colour in eye.colours)
+        def braces(colour):
+            return "{" + ", ".join(str(v) for v in colour) + "}"
+
+        if line := stops(eye.colours):
+            values = ", ".join(f"{{{at:.4f}f, {braces(colour)}}}" for at, colour in line)
+            lines.append(f"constexpr Stop {file}_stops[] = {{{values}}};")
+        rgb = ", ".join(braces(colour) for colour in three(eye.colours))
         entries.append(f'    {{"{eye.name}", Level::{eye.level}, {f"{file}_shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '
-                       f"{eye.core[0] * SCALE:.3f}f, {eye.core[1] * SCALE:.3f}f}},")
+                       f"{eye.core[0] * SCALE:.3f}f, {eye.core[1] * SCALE:.3f}f"
+                       f'{f", {file}_stops" if line else ""}}},')
     # The names of the files are letters in a table of their own, and no texts beside those of the eyes: so a
     # firmware that never asks for them is linked without them.
     lines += ["", "constexpr EyeDesign Designs[] = {", *entries, "};", "",

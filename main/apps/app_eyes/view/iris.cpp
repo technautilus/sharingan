@@ -175,13 +175,28 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
     _inward  = inward;
     set(0.0f, _light, _phase, _hurry);
 
+    // Between two stops the colour goes evenly from the one to the other. The watch is slow at dividing: once for
+    // each stop, and not for each step.
+    std::size_t stop  = 0;
+    float each        = 0.0f;
+    const auto stepped = [&](float place) {
+        const auto& stops = design.stops;
+        while (stop < stops.size() && stops[stop].at <= place) {
+            ++stop;
+            if (stop < stops.size()) each = 1.0f / std::max(stops[stop].at - stops[stop - 1].at, 1e-4f);
+        }
+        const Stop& from = stops[stop == 0 ? 0 : stop - 1];
+        return stop == 0 || stop == stops.size() ? mix(from.colour, from.colour, 0.0f)
+                                                 : mix(from.colour, stops[stop].colour, (place - from.at) * each);
+    };
     for (int s = 0; s < Steps; ++s) {
         const float d     = distance(s);
         const float place = d / Radius;
         const Light plain = mix(design.outer, design.middle, 0.5f);
         const float core  = design.core_out > 0.0f ? inside(d, design.core_out) - inside(d, design.core_in) : 0.0f;
-        Light light       = place < MiddleAt ? mix(design.inner, design.middle, smooth(place / MiddleAt))
-                                             : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
+        Light light       = !design.stops.empty() ? stepped(place)
+                            : place < MiddleAt    ? mix(design.inner, design.middle, smooth(place / MiddleAt))
+                                                  : mix(design.middle, design.outer, (place - MiddleAt) / (1.0f - MiddleAt));
         // The ring that stays red has its colour here too. Where two black shapes meet in it, no line can be seen.
         light = mix(light, plain, core);
         _to.base[s] = round(light, ringed(design, d));
