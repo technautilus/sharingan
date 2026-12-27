@@ -6,7 +6,9 @@ It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the pac
 
 ## Open it
 
-**Without building anything:** every pull request has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
+**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/).
+
+**Those of a pull request,** without building anything: each one has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
 
 **From the source** you need [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), CMake and Ninja:
 
@@ -45,7 +47,7 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 
 ## Publish it
 
-The check can publish a site with GitHub Pages: this page, of every commit on `main`, and in the folder `install/` the page that puts a ready firmware on a watch, of the newest release. That is off. To switch it on:
+The check can publish a site with GitHub Pages: this page, of every commit on `main`, and in the folder `install/` the page that puts a ready firmware on a watch, of the newest release. That is on, at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), and still without `install/`. A copy of the repository has it off. To switch it on there:
 
 1. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
 2. *Settings → Secrets and variables → Actions → Variables*: a new repository variable `PUBLISH_PAGE` with the value `true`.

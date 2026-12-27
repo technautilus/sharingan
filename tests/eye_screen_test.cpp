@@ -533,7 +533,7 @@ void joins()
 
 // Any other change between two people goes through the rings, with tomoe through the pattern that they make, and with a
 // Rinnegan through ripples.
-void kinds()
+void changes_by_kind()
 {
     for (int eye = 0; eye < Eyes; ++eye) {
         const int next = (eye + 1) % Eyes;
@@ -964,6 +964,6 @@ int main()
     pupil();
     ways();
     joins();
-    kinds();
+    changes_by_kind();
     std::puts("ok");
 }
