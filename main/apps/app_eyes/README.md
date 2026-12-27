@@ -551,6 +551,10 @@ A character must keep this, and the test says which of it yours does not:
 
 #### The effects of a character
 
+<img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
+
+*Two eyes of the pack `example`, tapped again and again. The left one has the character `restless`, which shows whatever the pack has: a glow, or a turn and a glow. The right one has `still`, whose list has one name: it glows and does nothing else.*
+
 What an eye shows of its power belongs to whom the eye belongs to. `EYES_EFFECTS` of a pack says which effects are built. The list `Effects` in the file of a character says which of them are its own, and how often each comes:
 
 ```cpp
