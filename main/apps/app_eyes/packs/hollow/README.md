@@ -97,24 +97,24 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## Measured on the watch
 
-**No.** Its tests pass, but nobody has measured it on a watch. This is what its cost sheet, `build/eyes_preview/eye_cost_pack_hollow`, says against the watch as it comes:
+**Measured** on 28 December 2026, at commit f0b9404f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its six scenes, all at 59 pictures a second. The heaviest took 16.16 ms, in the laugh of the Hollow. Every picture could have borne 4 ms more work. 18,947 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
+
+This is what its cost sheet, `build/eyes_preview/eye_cost_pack_hollow`, says against the watch as it comes:
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 170,580 | 89,831 | **90 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
+| Lit pixels | 170,580 | 89,072 | **92 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
 | Strips sent in ten pictures | 195 | 205 | 5 % less |
-| Pixels of the halo in the night | 0 | 14,032 | none |
-| Pixels dimmed by the lids | 5,479 | 9,837 | 44 % less |
-| Pixels filled with colour | 48,271 | 90,755 | 47 % less |
+| Pixels of the halo in the night | 0 | 13,664 | none |
+| Pixels dimmed by the lids | 5,479 | 9,831 | 44 % less |
+| Pixels filled with colour | 48,271 | 92,290 | 48 % less |
 | Outlines | 0 | 30 | none |
-| Fast memory of its tables | 132,336 bytes | 131,328 bytes | 1 % more |
+| Fast memory of its tables | 132,336 bytes | 131,372 bytes | 1 % more |
 | Pixels of the skin | 169,452 | 0 | new |
 | Pixels of the line along the lids | 1,975 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The code for the skin and the line comes on top of the tables.
-
-[Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+The skin fills the round screen, so all of its rows are lit. The watch as it comes has no skin and no line along the lids. This pack has both and still needs no `EYES_AT_30`: it draws no outline and little colour. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

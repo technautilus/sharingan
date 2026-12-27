@@ -100,13 +100,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 237 | 205 | **16 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
-| Lit pixels | 170,579 | 89,831 | **90 % more** |
-| Pixels dimmed by the lids | 15,141 | 9,837 | **54 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
+| Lit pixels | 170,579 | 89,072 | **92 % more** |
+| Pixels dimmed by the lids | 15,141 | 9,831 | **54 % more** |
 | Pixels of the line along the lids | 8,781 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
-| Tables in the fast memory | 137,850 bytes | 131,328 bytes | **6,522 bytes more** |
+| Tables in the fast memory | 137,850 bytes | 131,372 bytes | **6,478 bytes more** |
 
 The skin lights the whole screen, all the time. The heaviest pictures are those of Sakura, whose eye is the taller one: look at her blow first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 

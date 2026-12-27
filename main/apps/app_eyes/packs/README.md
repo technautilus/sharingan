@@ -5,11 +5,11 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | Not yet |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30; without its fold and shade |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
-| [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | No |
-| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | No |
-| [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
+| [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | Yes, in time |
+| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | Yes, in time |
+| [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | In time, with heavy scenes at 30 |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and that of Six Paths Sage Mode. | 4 | No |
 | [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
 | [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
@@ -86,7 +86,7 @@ An eye is a character. Before a pack gets its numbers, its page says for each ey
 - An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
 - `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `byakugan`, `espada`, `gaara`, `grandline`, `hollow`, `orochimaru` and `uchiha` are there.
 
-An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
+An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) has the whole profile and her character. The grip is not made yet.
 
 | | |
 | --- | --- |
@@ -100,7 +100,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
 | Effects | One of her own, for the grip. |
 | Never | Surprise, wide lids, fast blinks, a glare. No glow, heartbeat, negative or afterimage: no source shows her eyes shining, and a heartbeat shows a feeling. |
 | Not known | How she blinks. A scene in which she is surprised. |
-| Not possible yet | Rings that close one after the other, an answer of her own to a finger. The test asks for two effects, and she has one. |
+| Not possible yet | Rings that close one after the other. |
 
 **Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
 
@@ -159,7 +159,7 @@ EYE = Eye(name="...", kind="wild", tags=["glows"], ...)
 
 The engine knows none of these words. A kind is its place in the list: a greater one has a later line of `Powers` in the character, and a change between two eyes runs from the lesser one to the greater one. An eye beyond the fourth kind pays as the last line says. A tag is a yes or no that an effect or a change may ask for.
 
-An effect or a change says the word that it asks for in its file: `blood` the tag `bleeds`, `Tomoe` and `Awakening` the kind `tomoe`, `Snap` the kind `mangekyo`, `Kamui` the tag `kamui`. If your pack names one of them in `EYES_EFFECTS` or `EYES_CHANGES`, it must list the word. `eye_pack_test_<name>` fails if it does not, and says who asks for which word: it may be misspelt, or nobody in your pack needs who asks. A pack that leaves one of these two lines out has the effects or the changes of the watch as it comes, and they ask for `bleeds` and `tomoe`. So with words of your own, write both lines.
+An effect or a change says the word that it asks for in its file: `blood` the tag `bleeds`, `Tomoe` and `Awakening` the kind `tomoe`, `Snap` the kind `mangekyo`, `Kamui` the tag `kamui`. If your pack names one of them in `EYES_EFFECTS` or `EYES_CHANGES`, it must list the word. `eye_pack_test_<name>` fails if it does not, and says who asks for which word: it may be misspelt, or nobody in your pack needs who asks. A pack that leaves these two lines out has no effect, and the change `Dilate`, which asks for no word.
 
 No eye is of a kind that the pack does not have, and none carries such a tag: neither an eye without a kind, nor one with every tag that there is. So nothing breaks if a pack that is read from a file lacks a word: the effect is never shown, and the change never taken. The words of a file are looked up once, when the file is taken: `take_words()` in [`take_words.h`](../take_words.h). Its kinds and tags may stand in another order than in the build. The order of the kinds still means something: from the least to the greatest.
 
@@ -286,7 +286,7 @@ inline constexpr Listed Effects[] = {{"Glow"}};
 }  // namespace eyes::feel
 ```
 
-Every number of a character can be written so, under the name that it has in [`characters/uchiha.h`](../characters/uchiha.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. `StareTight` is 0.1 at most: the stare draws the pattern together by that much, and an effect of the power has the rest of the 0.2 that can be drawn. What neither the file nor the character of the pack says is the number of the watch as it comes. The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
+Every number of a character can be written so, under the name that it has in [`engine/kinds/habits.h`](../engine/kinds/habits.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. `StareTight` is 0.1 at most: the stare draws the pattern together by that much, and an effect of the power has the rest of the 0.2 that can be drawn. What neither the file nor the character of the pack says is nobody's, as in [`characters/plain.h`](../characters/plain.h). The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
 
 A key that brings the next eye ends what the last one does, and the next one begins anew with its own numbers. An effect of the power goes on from the stare of its eye, and goes back at the pace of that eye.
 
@@ -327,6 +327,8 @@ After the sheets it says what it has found, one line each:
 | `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first name on the list `Effects`. If one of them is somebody else, it needs its own. |
 
 The tests ask every pack for `OnShake`: `eye_sheet_pack_<name> shaken` says which character does not name it. Without that line an eye does not fight, whatever else its file says of a fight.
+
+A character without a pack has a sheet too: build `eye_sheet` with `-DEYES_CHARACTER=<name>`, as [Make a character](../README.md#make-a-character) says, and name one eye.
 
 `python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is a part of the check of every pull request.
 

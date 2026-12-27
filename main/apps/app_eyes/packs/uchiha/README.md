@@ -82,9 +82,9 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Not since 22 of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 3 % more now than in that run.
+**Measured** on 27 December 2026, at commit 6b5ffe76, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played 15 scenes in four of its eyes: Sasuke's eternal eye, Indra, and both of Urashiki. No picture was late or torn. The heaviest took 18.05 ms, in Urashiki's push of the rings. The least room was left in his glow: every picture could have borne 2.75 ms more work. 28,463 bytes of the fast memory were left, the largest piece 16,384 bytes.
 
-In that run no picture of this pack was late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
+A picture may cost more than a refresh of 16.8 ms without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
 ## In the list of the README
 
