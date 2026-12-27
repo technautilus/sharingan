@@ -47,7 +47,7 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 | The shape of the eye | [`styles/makima.h`](../../styles/makima.h): long and low, with an upper lid that covers the top of the iris. The iris takes 46 % of the screen. |
 | Its character | [`makima`](../../characters/makima.h), as the [profile](#profiles) says. |
 | What its power shows | `Glow, Heartbeat, Negative`. The eye is colours alone, so it has no shape that could turn or be seen twice. |
-| How one eye turns into another | `Rings`, for a key that shows the same eye again. |
+| How one eye turns into another | `Bloom`, for a key that shows the same eye again: the lids open wide and the rings stand still. `Dilate` would open her pupil as in surprise, and `Kindle` take the light from her eye. Neither is hers. |
 | The eyes | [`makima`](../../../../../tools/eyes/patterns/makima.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
 
 ## What is not certain

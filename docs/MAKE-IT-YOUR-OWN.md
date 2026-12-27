@@ -96,7 +96,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 **What it is.** How the old eye becomes the new one after a key is pressed.
 
-**How.** By hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`.
+**How.** By hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`. A single eye can have its own, by a line in its character: [Its own change into the next eye](../main/apps/app_eyes/README.md#its-own-change-into-the-next-eye).
 
 <a name="a-pack-puts-it-together"></a>
 

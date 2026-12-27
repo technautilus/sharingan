@@ -14,7 +14,7 @@
 //
 //     refused: ...    the pack is not finished. The program ends with 1: python3 tools/check.py sheets asks for this.
 //     left out: ...   a number or a list that no file of the pack says, with the line that would say it. The eye has
-//                     that of the engine.
+//                     that of the engine. Or eyes for which the pack names no change that they may have.
 //     shared: ...     eyes that behave alike. Whether they are the same person is for the maker to say.
 //
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
@@ -46,6 +46,7 @@
 #define EYES_SHEET_KINDS false
 #endif
 #include "eye_habit_ranges.h"
+#include "eye_unfit.h"
 #include "../main/apps/app_eyes/changes/changes.h"
 #include "../main/apps/app_eyes/characters/characters.h"
 #include "../main/apps/app_eyes/effects/effects.h"
@@ -103,7 +104,7 @@ struct Said {
     std::string text;   // What it is.
     std::string name;
     bool nothing                     = false;  // It is 0, or black.
-    std::vector<std::string> effects = {};     // Of the list of effects: their names.
+    std::vector<std::string> names   = {};     // Of a list, of effects or of changes: the names on it.
 };
 using All = std::vector<Said>;
 
@@ -137,6 +138,25 @@ Said said(const Listed (&list)[count])
             names};
 }
 
+// The changes that it names for itself, in their order: that is the one in which they are asked.
+template <std::size_t count>
+Said said(const Named (&list)[count])
+{
+    std::vector<std::string> names;
+    std::string line;
+    for (const Named& one : list) {
+        line += (line.empty() ? "{\"" : ", {\"") + std::string(one.change) + "\"}";
+        names.emplace_back(one.change);
+    }
+    return {&list,
+            "inline constexpr Named Changes[] = {" + line + "};",
+            "Its own change into the next eye, by the names of EYES_CHANGES: \"none\" is what the pack says of two "
+            "such eyes",
+            "Changes",
+            count == 1 && list[0].change == NoChange,
+            names};
+}
+
 // The two that are no plain number are copied from the file of another part, and not from a line.
 #define EYES_HABIT_SAID(number, type, name, Name, own, unit, least, greatest, text) \
     ::sheet::said<type>(Name, #type, #Name, text),
@@ -147,7 +167,7 @@ Said said(const Listed (&list)[count])
     {                                                                                                        \
         {&Powers, "inline constexpr Power Powers[] = {...};",                                                \
          "What the power costs the lids, a line for each kind of eye: as in characters/uchiha.h", "Powers"}, \
-            ::sheet::said(Effects), EYES_HABITS(EYES_HABIT_SAID)                                             \
+            ::sheet::said(Effects), ::sheet::said(Changes), EYES_HABITS(EYES_HABIT_SAID)                     \
     }
 #define EYES_STYLES_SAID()                                                                       \
     ::sheet::All                                                                                 \
@@ -443,10 +463,11 @@ std::string times(int count, const char* what)
 
 std::string change(int from, int to)
 {
-    const changes::Pick pick = changes::Roster::pick(designs()[from], designs()[to]);
-    for (int i = 0; i < changes::Roster::Count; ++i)
-        if (changes::Roster::All[i] == &pick.change) return std::string(name_in(EYES_TEXT(EYES_CHANGES), i));
-    return "?";
+    const changes::Pick pick = changes::between(designs()[from], designs()[to]);
+    const int place          = changes::Roster::place(pick.change);
+    const std::string name(place < 0 ? "Dilate" : name_in(EYES_TEXT(EYES_CHANGES), place));
+    return name + (characters::both_turn(designs()[from], designs()[to]) ? "" : " without a turn") +
+           (place < 0 ? ", as the pack names none for them" : "");
 }
 
 // Where the numbers of an eye come from.
@@ -498,11 +519,14 @@ void show(int number)
                           (habits.ember_of == 0 ? "never"
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
-    line("finger",
-         "turns its pattern" + (eye.upright == 0 ? std::string(", which stays as it is left")
-                                                 : ", which swings back upright, in " + std::to_string(eye.upright) +
-                                                       (eye.upright == 1 ? " position" : " positions")));
-    line("turning", eye.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
+    line("finger", !habits.turns
+                       ? "does not turn its pattern"
+                       : "turns its pattern" + (eye.upright == 0
+                                                    ? std::string(", which stays as it is left")
+                                                    : ", which swings back upright, in " + std::to_string(eye.upright) +
+                                                          (eye.upright == 1 ? " position" : " positions")));
+    line("turning",
+         eye.turns && habits.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
     if (count > 1)
         line("next eye", change(number, (number + 1) % count) + ", into " + design_file((number + 1) % count));
     line("iris", part(style.iris_size) + " of the screen; lids rest at " + part(style.upper_rest) + " and " +
@@ -661,25 +685,24 @@ void words_are_its_own()
             ". Write in its pack.h, from the least to the greatest: #define EYES_KINDS <word>, <word>");
 }
 
-// Its list of effects, as it says it or has it.
-Said effects_at(int place)
+// One of its two lists, Effects or Changes, as it says it or has it.
+Said list_at(int place, std::string_view list)
 {
     for (const Said& one : Characters.seen_by(place))
-        if (one.name == "Effects") return one;
+        if (one.name == list) return one;
     return {};
 }
-void effects_are_built()
+void lists_are_built(std::string_view list, const char* what, const char* whole, std::string_view built)
 {
     for (int place = 0; place < Characters.count; ++place) {
         std::vector<std::string> strangers;
-        for (const std::string& name : effects_at(place).effects)
-            if (name != EveryEffect && name != NoEffect && place_in(EYES_TEXT(EYES_EFFECTS), name) < 0)
-                strangers.push_back(name);
+        for (const std::string& name : list_at(place, list).names)
+            if (name != EveryEffect && name != NoEffect && place_in(built, name) < 0) strangers.push_back(name);
         // What it has from the character of the pack is told there.
-        if (strangers.empty() || (place > 0 && effects_at(place).place == effects_at(0).place)) continue;
-        refused.push_back(
-            Characters.path(place) + " names effects that the pack does not build, and the eye never shows them: " +
-            joined(strangers) + ". Write them in the line EYES_EFFECTS of its pack.h, or take them off the list.");
+        if (strangers.empty() || (place > 0 && list_at(place, list).place == list_at(0, list).place)) continue;
+        refused.push_back(Characters.path(place) + " names " + what +
+                          " that the pack does not build, and the eye never shows them: " + joined(strangers) +
+                          ". Write them in the line " + whole + " of its pack.h, or take them off the list.");
     }
 }
 
@@ -688,7 +711,8 @@ bool alike(int one, int other)
 {
     for (const HabitField& field : HabitFields)
         if (number_in(characters::All[one], field) != number_in(characters::All[other], field)) return false;
-    return effects_at(one).line == effects_at(other).line;
+    return list_at(one, "Effects").line == list_at(other, "Effects").line &&
+           list_at(one, "Changes").line == list_at(other, "Changes").line;
 }
 
 void characters_differ()
@@ -723,7 +747,7 @@ int main(int count, char** words)
             std::printf("%s", Characters.path(place).c_str());
             for (const HabitField& field : HabitFields)
                 std::printf(" %.9g", double(number_in(characters::All[place], field)));
-            std::printf(" %s\n", effects_at(place).line.c_str());
+            std::printf(" %s %s\n", list_at(place, "Effects").line.c_str(), list_at(place, "Changes").line.c_str());
         }
         return 0;
     }
@@ -741,9 +765,11 @@ int main(int count, char** words)
     std::printf("\n");
     look_through(Characters, characters::Worn_by);
     look_through(Styles, styles::Worn_by);
-    effects_are_built();
+    lists_are_built("Effects", "effects", "EYES_EFFECTS", EYES_TEXT(EYES_EFFECTS));
+    lists_are_built("Changes", "changes", "EYES_CHANGES", EYES_TEXT(EYES_CHANGES));
     characters_differ();
     words_are_its_own();
+    if (const std::string says = without_a_change(); !says.empty()) left_out.push_back(says);
     for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());
     for (const std::string& says : left_out) std::printf("left out: %s\n", says.c_str());
     for (const std::string& says : shared) std::printf("shared: %s\n", says.c_str());

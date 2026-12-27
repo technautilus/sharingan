@@ -299,9 +299,10 @@ A change is four things (`changes/tomoe.h` is the smallest one, and says so):
 | `How` | The numbers of the change, a `Change` (`engine/kinds/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
 | `Words` | The words of the pack that it asks for: `{.kind = "wild"}` for eyes of this kind, `{.tags = "glows"}` for those with this tag, or `{}` for none. The kind is one of `EYES_KINDS`, and the tags are of `EYES_TAGS`: the test of a pack that names the change fails for a word that it does not list. |
 | `between(from, to, asked)` | Whether it is the change between these two eyes, and which way it runs then. `asked` has the numbers of `Words` in the pack that is shown: ask `is_kind(from, asked.kind)` or `has_tags(from, asked.tags)`. A change without words leaves out the name of the third one. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
+| `can(from, to)` | Only for a change that needs something of the shapes of both eyes, as `Snap` needs three blades: whether they have it. An [eye that names the change for itself](#its-own-change-into-the-next-eye) is not asked for its kind or its tags, but for this. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
-`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes. If the character of one of the two eyes does not say `Turns = true`, a change with a `smear` or a `swing` is passed over, and any other runs with `turn` and `bounce` at 0. So look at a new change without its turn too.
 
 A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
@@ -677,7 +678,7 @@ A character that says nothing is `Disturbed` and blinks once: a fight is a trait
 
 *The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
 
-`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
 An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
 
@@ -720,6 +721,22 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
+
+#### Its own change into the next eye
+
+How two eyes turn into each other is said by the pack, in the list `EYES_CHANGES`. A character may name another change for its eye:
+
+```cpp
+inline constexpr Named Changes[] = {{"Kindle"}};
+```
+
+- The names are those of `EYES_CHANGES`, so the change is built. With more than one the first that the two eyes can have is taken.
+- Of two eyes the lesser one is asked first and then the other: the one of the lesser kind, or that stands first in the list of the eyes. So the way back is what was seen, in a mirror. If neither names one that they can have, the list of the pack decides as before.
+- A change that an eye names is taken whether it is meant for such eyes or not. `Kindle` is for an eye without a white, and an eye with a white can name it. Only what a change cannot be drawn without is still asked for: three blades for `Snap`, one shape in each eye for `NewPupil`, the shapes of the one in the other for `Eternal`.
+- If one of the two eyes does not turn, a change that lives by its turn is passed over also if it is named, and any other runs without it: [Changes for an eye that does not turn](changes/README.md#changes-for-an-eye-that-does-not-turn).
+- `{{"none"}}` is no change of its own, for an eye that would else have that of the character of its pack.
+
+A name that the pack does not build is left out, and `eye_pack_test_<name>` and the sheet of the eye say which. The list costs a picture nothing: it is read once for a key.
 
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 

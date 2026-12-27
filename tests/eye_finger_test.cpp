@@ -5,7 +5,7 @@
  */
 // What an eye does under a finger if its pattern does not turn: Turns and OnFinger of its character
 // (engine/kinds/answers.h). Built with the pack tests/packs/fingers. The wheel under the finger of an eye that turns
-// has its test in turntable_test.
+// has its test in turntable_test. And that no change turns such an eye.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <cassert>
@@ -214,6 +214,43 @@ void turns()
     need(eye.life().awake() || eye.life().quiet(), "it lives on");
 }
 
+// A key from an eye that turns to one that does not, and on. Whatever still spins stands still at once, and no change
+// turns: also not one that begins in the middle of another one.
+void keys()
+{
+    const auto still = [](Watched& eye, int pictures, const char* what) {
+        for (int i = 0; i < pictures; ++i) {
+            eye.step();
+            const EyeFigure& figure = eye.screen->figure();
+            need(figure.turned() == 0.0f && figure.speed() == 0.0f && figure.moved() == 0.0f, what);
+        }
+    };
+    // A finger sets the wheel running.
+    Watched flung("three_tomoe");
+    for (int i = 0; i < 12; ++i) flung.step(true, 120 + 20 * i, 80);
+    flung.run(6);
+    need(std::fabs(flung.screen->figure().speed()) > 1.0f, "the eye that turns still spins when the finger has gone");
+    flung.screen->step(1);
+    still(flung, 150, "from a wheel that runs to an eye that does not turn");
+    need(flung.screen->figure().resting(), "and that change ends");
+    // The same eye again, which turns. In the middle of that the next key.
+    Watched quick("three_tomoe");
+    quick.screen->step(int(designs().size()));
+    quick.run(12);
+    need(std::fabs(quick.screen->figure().speed()) > 1.0f, "an eye that turns has a change that turns");
+    quick.screen->step(1);
+    still(quick, 8, "from the middle of a change that turns to an eye that does not");
+    for (const int direction : {1, 1, 1, -1, 1, 1}) {
+        quick.screen->step(direction);
+        still(quick, 8, "from one eye that does not turn to the next, with a key in the middle of each change");
+    }
+    still(quick, 150, "until the last of them is there");
+    need(quick.screen->figure().resting() && quick.screen->current() == eye_named("nagato"), "which is the right one");
+    // Back to the one that turns: it is the other of the two that does not.
+    quick.screen->step(1);
+    still(quick, 100, "nothing turns on the way back to an eye that does");
+}
+
 }  // namespace
 
 int main()
@@ -225,5 +262,6 @@ int main()
     nothing();
     taps();
     turns();
+    keys();
     std::puts("ok");
 }

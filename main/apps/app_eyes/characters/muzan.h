@@ -103,4 +103,7 @@ inline constexpr float UprightPace = 20.0f;
 // A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
 inline constexpr Listed Effects[] = {{"every"}};
 
+// "What I hate is 'change'": on the way to another eye and back his light goes out, and nobody sees it happen.
+inline constexpr Named Changes[] = {{"Kindle"}};
+
 }  // namespace eyes::feel
