@@ -229,14 +229,6 @@ function(add_profile_test name library)
     target_compile_definitions(${name} PRIVATE ${ARGN})
     add_test(NAME ${name} COMMAND ${name} "${CMAKE_CURRENT_BINARY_DIR}/${name}.log")
 endfunction()
-foreach(part "1 2" "3 4" "4 4")
-    string(REPLACE " " ";" part "${part}")
-    list(GET part 0 from)
-    list(GET part 1 to)
-    add_profile_test(eye_profile_test_byakugan_${from}_${to} eyes_pack_byakugan STOPWATCH_EYES_PROFILE_FROM=${from}
-                     STOPWATCH_EYES_PROFILE_TO=${to})
-endforeach()
-add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan)
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
@@ -277,6 +269,13 @@ add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:
 add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
 add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
+# A pack of four eyes, which have a style each: every one of them is measured.
+set(wake "byakugan*:byakugan byakugan_active:byakugan_active")
+set(others "tenseigan:tenseigan jogan:jogan")
+add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan "PICKED=\"${wake} ${others}\"")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 1 2 "${wake}")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 3 4 "${others}")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 4 4 "jogan:jogan")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes ${test})
     add_eye_test(${test}_still eyes_still ${test})
