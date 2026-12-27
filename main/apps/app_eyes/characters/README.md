@@ -1,0 +1,53 @@
+# The characters of the eye
+
+A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and how it fights. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware.
+
+| Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
+| --- | --- | --- | --- | --- |
+| `uchiha` | **The one that the watch has.** It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
+| `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
+| [`sleepy`](#sleepy) | Its lids sink again and again, and it has to be woken. | 4 times, slowly, and 10 times half way | 5 times, slowly | Yunho Ding, with Claude Code |
+| [`veteran`](#veteran) | It is on you and does not let go. | 7 times, fast | 3 times | Yunho Ding, with Claude Code |
+| [`curious`](#curious) | It has to look at everything. | 15 times, and 12 times half way | 17 times | Yunho Ding, with Claude Code |
+
+The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same.
+
+## Choose one
+
+Write its name in [`choice.h`](../choice.h), and build and flash the firmware as always:
+
+```c
+#define EYES_CHARACTER sleepy
+```
+
+Or leave the file as it is, and name the character in the command, with a folder of its own for this build. Give the whole line again each time you build there:
+
+```bash
+EXTRA_CXXFLAGS=-DEYES_CHARACTER=sleepy idf.py -B build/sleepy -DIDF_TARGET=esp32s3 build
+```
+
+`idf.py -DEYES_CHARACTER=sleepy build` does not do it: that names a variable of CMake, and the compiler never hears of it.
+
+[Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
+
+## sleepy
+
+<img src="../../../../docs/images/character-sleepy.gif" width="220" alt="The upper lid sinks half over the pupil, hangs there and comes up slowly, while the look drifts aside">
+
+The upper lid sinks over half of the eye, hangs there for a moment and comes up slowly; now and then the eye shuts, as if it had dropped off, and stays shut for a second. The look drifts away and takes its time to come back. Tap it, and it uses its power like every eye, but it may need a long blink first, is slower about it, and is tired afterwards.
+
+## veteran
+
+<img src="../../../../docs/images/character-veteran.gif" width="220" alt="The eye looks straight out and hardly moves, checks a corner in an instant, and narrows its lids to a glare with a faint light">
+
+It looks at you and hardly moves, often for ten seconds at a time, and its blinks are so fast that you may miss them. Now and then it checks a corner, all the way and back at once, or narrows at you, sometimes with a light in the eye. It never tears its lids open, not for its power either; and when you stop shaking the watch, it glares at you for longer than the others, and brighter.
+
+## curious
+
+<img src="../../../../docs/images/character-curious.gif" width="220" alt="The eye glances to one side and the other, near and far, and blinks now fast, now only half way">
+
+It peeks to the left and to the right, near or as far as the corner, for an instant or for longer, and it is not still while it looks at you either. Its blinks are fast, slow, half or double. A tap surprises it: nearly every second time its lids fly up, the widest in the eyes with tomoe.
+
+---
+
+The pictures show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures: see [CREDITS.md](../CREDITS.md).
