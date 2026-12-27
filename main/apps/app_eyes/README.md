@@ -876,7 +876,25 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 `Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
 
-- When the eye has answered a tap, with an effect or without one, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- At a tap, with its power and in a fight the lid goes up, also if the power shows no effect. After the power and after a glare it stays up for `AlertTime` seconds, where `UpperAlert` of the style says, and then sinks again, in about two seconds.
+- How far it goes up are three numbers of the character, from 0 to 1. 1 is all the way, and what an eye has that leaves them out. 0 leaves the lid where it hangs:
+
+| Number | When |
+| --- | --- |
+| `LiftAtTap` | From a tap until the first effect of the power begins |
+| `LiftAtPower` | While effects show the power, and for `AlertTime` after it. A power that comes by itself has this number from its beginning |
+| `LiftInFight` | In a fight, and in the glare after it |
+
+```cpp
+// kakashi: half asleep, whatever happens.
+inline constexpr float Droop       = 0.4f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+```
+
+- They say how much of `Droop` goes away. What the power itself does to the lids comes on top: `OpenOf` opens them from there, and the lids narrow from there.
+- A lid that is up already does not sink at a tap.
+- A lid that swims because the eye is dizzy, and one that springs open (`SpringOpen`), do that as before.
 - A stare opens the eye as before. When it loses interest, the lid never goes up for that.
 - With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 

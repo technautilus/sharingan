@@ -131,7 +131,7 @@ For example Tanjiro and Sakura.
 | Soft, ordinary blinks | `LidOpen` 0.2 to 0.3, `QuickOf` 0 to 20, `HalfOf` 0 | `sakura` |
 | Short looks aside, and always back to you | `AwayOf` 0, `SideTo` 0.4 to 0.6, `SideLockTo` 0.5 to 0.8 | `tanjiro` |
 | A clear change at a tap: the lids open | `OpenOf` 100, `StillOf` 0, `OpenLeast` 0.7 to 0.9 | `tanjiro`, `sakura` |
-| Or they narrow a little, and the eye is focused | `OpenOf` 0, `StillOf` 0, `NarrowWeak` 0.2 to 0.4, `NarrowStrong` 0.2 to 0.4 | `shisui` |
+| Or they narrow a little, and the eye is focused | `OpenOf` 0, `StillOf` 0, `NarrowWeak` 0.2 to 0.4, `NarrowStrong` 0.2 to 0.4 | `boruto`, a little further |
 | Worries about somebody, and is relieved | `WorryMost` 0.5 to 1, `SmileMost` 0.3 to 0.6, `Gestures` with `Concern` | `sakura` |
 | Shaken: fights with worried lids, and gets dizzy when it is hard | `OnShake` `Shake::Fight`, `FightSlant` -1 to -0.4, `OnShakeHard` `Shake::Dizzy` | `sakura` |
 | Afterwards no menace: a short look without a light | `GlareGlow` 0, `GlareLight` 0, `GlareTo` 1 to 1.8 | `tanjiro` |

@@ -66,7 +66,7 @@ struct Watched {
         int still = 0;
         for (int i = 0; still < 20; ++i) {
             const float upper = step();
-            still = life.awake() && !life.casting() && std::fabs(upper - hangs) < 0.001f ? still + 1 : 0;
+            still             = life.awake() && !life.casting() && std::fabs(upper - hangs) < 0.001f ? still + 1 : 0;
             need(i < 6000, "the lid comes to hang");
         }
     }

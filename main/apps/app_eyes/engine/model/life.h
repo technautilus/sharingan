@@ -309,8 +309,8 @@ private:
         Show,  // An effect of the power begins. No time.
         Glow,  // The eye glows by itself, so much, or stops. No time.
     };
-    // The poses that the lids go to. Apart is Wide after a blow, where a lid that hangs may stay lower. Narrow is a part
-    // of the way to the glare. The last two are those of the power, and depend on the eye.
+    // The poses that the lids go to. Apart is Wide after a blow, where a lid that hangs may stay lower. Narrow is a
+    // part of the way to the glare. The last two are those of the power, and depend on the eye.
     enum class Lid : uint8_t { Calm, Wide, Apart, Alert, Bored, Glare, Narrow, Stare, Strain };
     struct Step {
         float time;
@@ -347,7 +347,7 @@ private:
     bool _won       = false;  // The fight is over, and its end has not been shown.
     bool _seen      = false;  // The first blink of this rest is planned.
     float _alert    = 0.0f;   // Seconds that it stays more awake.
-    float _lifted   = 1.0f;   // Of a lid that hangs so much is taken up by what it does now, or did last.
+    float _lifted      = 1.0f;   // Of a lid that hangs so much is taken up by what it does now, or did last.
     float _since_stare = 0.0f;
     float _since_ember = 0.0f;
     // The power.
