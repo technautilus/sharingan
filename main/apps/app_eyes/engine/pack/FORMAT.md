@@ -6,7 +6,7 @@ This page keeps the list of all numbers, also of those that are only kept for so
 it here first.
 
 A pack file holds what a watch shows, as data: an engine that reads it needs no compiler. Today the eyes can be in it,
-with their outlines, their looks and their characters. The other records wait until what they hold is a value and no code. The tables of this page are in
+with their outlines, their looks, their characters and the effects of their power. The other records wait until what they hold is a value and no code. The tables of this page are in
 [`fields.h`](fields.h) for the engine, and [a test](../../../../../tests/pack_fields_test.cpp) holds the two together.
 
 ## The promises
@@ -44,7 +44,7 @@ platform); that a pack is in time on a device; new vocabulary without a new engi
 | 6 | u16 | Minor version: 0. A reader accepts a higher one and skips what it does not know. |
 | 8 | u32 | Length of the whole file in bytes, the head included. A multiple of 4. |
 | 12 | u32 | CRC-32 (the one of zlib) of all bytes from 24 to the end. |
-| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack that holds no descriptions. A reader refuses more than it has. |
+| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, and 1 for one with it: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
 | 20 | u32 | The number of records. |
 
 ## A record
@@ -67,7 +67,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
-| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick. | not yet |
+| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
 | 9 | changes | yes | How one eye turns into another, and the rule which change two eyes get. | not yet |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
@@ -160,10 +160,14 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 9 | iris | f32 | The `iris_size` of the first look, which is the largest, in parts of the radius of the screen, 0 without looks. The tables of the drawing are made for it. |
 | 10 | listed | u16 | The most names on one list of a character: of `effects`, of `gestures` or of `changes`. |
 | 11 | never | u16 | The most words of one character for what it never does. |
+| 12 | effects | u16 | How many effects. |
+| 13 | tracks | u16 | The most tracks of one effect. |
+| 14 | keys | u16 | The most keys of one track. |
+| 15 | outs | u16 | The most outs of one track. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, and an iris of 0.76. Later
-records add their own fields here (tracks of an effect).
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, an iris of 0.76, 32 effects, 4
+tracks in an effect, and 8 keys and 4 outs in a track. Later records add their own fields here.
 
 ### kinds (3)
 
@@ -329,6 +333,92 @@ counts, and of a change the first.
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
 
+### effects (8)
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | at_30 | u8 | Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones (the power, a fight, light of its own), 2 all. 1 is the default: nothing in a file says what an effect costs, so one that is too much for a refresh of the panel is not torn. |
+| 2 | effects | list | The effects, in the order in which the dice pick. |
+
+An effect is a description as [`track.h`](../play/track.h) has it, with the same members: there it says what each of them
+does, and [the guide](../../README.md#add-an-effect) how one is made. A word of a description (a channel, a curve, a motion)
+is the number that it has there. A field that is left out is what a description leaves out.
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | name | text | | By this the lists of a character name it, 40 bytes at most: that in `EYES_EFFECTS` for an effect of this repository. |
+| 2 | shapes | u8 | | 1: only eyes with shapes in their pattern show it. |
+| 3 | white | u8 | | 1: only eyes with a white. 0: only those without one. 255, the default: all. |
+| 4 | tags | text | | Only eyes that carry all of these: words of the tags of the pack. |
+| 5 | closes_of | u8 | one time in so many | It closes a use of the power, and never begins one. 0: it is none of those. |
+| 6 | joins | text | | The name of the effect that it goes with. |
+| 7 | tracks | list | | Its tracks, 4 at most. |
+| 8 | motion | u8 | | In place of tracks a motion of the engine: 0 none, 1 a burst, 2 a flow. |
+| 9 | out | f32 | seconds | Until the motion has come. |
+| 10 | held | f32 × 2 | seconds | It stays so long: from, and to. |
+| 11 | back | f32 | seconds | Until it has left. |
+
+A track:
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | keys | list | | Its keys, 1 to 8. |
+| 2 | outs | list | | Which numbers of the pose get its value, 1 to 4. |
+| 3 | follows | u8 | | 1: it goes on where the track before it ends. |
+| 4 | beats | u8 × 2 | | Its keys come so many times: from, and to. |
+| 5 | every | f32 | see 7 | From one beat to the next: so many times what the dice give. |
+| 6 | every_varies | f32 × 2 | times | What the dice give for that: from, and to. |
+| 7 | every_per | u8 | | What it is counted in: 0 seconds, 1 the pace of the eye. |
+| 8 | cut | u8 | | When something cuts the power short: 0 it goes to rest, 1 it finishes. |
+| 9 | cut_pace | f32 | per second | How fast it goes to rest then. |
+| 10 | cut_pace_of | u8 | | A pace of the character in place of that: 0 none, 3 its settle pace. |
+| 11 | gone | f32 | | At rest again it is over when less than this is left of its value. |
+| 12 | after | f32 × 4 | see 13 | `held`, `over`, `left` and `left_gone` of [`track.h`](../play/track.h), after its last key. |
+| 13 | after_per | u8 | | What these are counted in: 0 seconds, 2 the pace of that key. |
+
+A key:
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | at | f32 | see 3 | So long after the beginning of its beat: so many times what the dice give. |
+| 2 | at_varies | f32 × 2 | times | What the dice give for that: from, and to. |
+| 3 | at_per | u8 | | What it is counted in: 0 seconds, 1 the pace of the eye. |
+| 4 | to | f32 | times | Where the value goes: so many times what the dice give. |
+| 5 | to_varies | f32 × 2 | | What the dice give for that: from, and to. |
+| 6 | like | u8 | | The place of an earlier key, whose target it takes in place of the dice. 255, the default: none. |
+| 7 | other_way | u8 | one time in so many | It goes to the other side of rest. 0: never. |
+| 8 | less | u8 | | What the stare has done already and is taken off: 0 nothing, 1 how near, 2 how tight. |
+| 9 | pace | f32 | see 10 | How fast it goes there. |
+| 10 | pace_per | u8 | | 0 per second, 1 in paces of the eye. |
+| 11 | held | f32 | seconds | Above 0: so long after its moment the value goes back to rest. |
+| 12 | back | f32 | per second | How fast it goes back. |
+| 13 | back_of | u8 | | A pace of the character in place of that: 0 none, 3 its settle pace. |
+| 14 | curve | u8 | | 0 on a spring, 1 it settles. |
+
+An out:
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | channel | u8 | | The number of the pose that gets the value. |
+| 2 | mix | u8 | | 0 on top, 1 the larger of the two, 2 by its steps. |
+| 3 | times | f32 | times | So many times the value. |
+| 4 | less | u8 | | As `less` of a key, taken off `times`. |
+
+A time is 30 at most, a pace 200, and all else that says so many times is between -30 and 30. A pack is refused, with the
+effect and the reason, if
+
+- an effect breaks a rule of its description: `broken()` in [`track.h`](../play/track.h) is the list. The compiler asks the
+  same of an effect that is compiled;
+- an effect can last longer than 30 seconds until nothing of it is left: `longest()` in [`longest.h`](../play/longest.h). The
+  eye waits for its power that long;
+- two effects have one name, or one is called `every` or `none`;
+- an effect goes with one that the pack does not have, that goes with another itself, or that closes the power.
+
+It is not refused for what it costs the watch: a reader cannot know that. That is what `at_30` is for, and
+`tools/eyes/write_packs.py` writes there what the pack says in its line `EYES_AT_30`. Nor for an effect that no eye can show.
+
+A pack without this record has the effects of the engine that shows it.
+
 ## Two places on the watch
 
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
@@ -363,6 +453,8 @@ was built with.
   file, and makes its tables for the size of the iris that the file says. One run on a
   watch, with the default pack and three of its eyes (28 December 2026, 428ed5fb), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
+- **Effects are read, and not yet played.** Every engine checks the effects of a file, and shows those that it was built with.
+  The same holds for `at_30`: the word of the build counts.
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
   a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their

@@ -357,8 +357,10 @@ inline std::optional<std::vector<uint8_t>> from_json(std::string_view text, std:
     in.add(Major, 2), in.add(Minor, 2);
     in.bytes.resize(HeadBytes);
     uint32_t count = 0;
-    for (const auto& record : made) {
+    for (std::size_t i = 0; i < made.size(); ++i) {
+        const auto& record = made[i];
         count += !record.empty();
+        if (known[i].kind == EffectsKind && !record.empty()) in.set(16, play::Vocabulary, 4);
         in.bytes.insert(in.bytes.end(), record.begin(), record.end());
     }
     in.set(8, uint32_t(in.bytes.size()), 4), in.set(20, count, 4);

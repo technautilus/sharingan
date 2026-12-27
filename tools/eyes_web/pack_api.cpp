@@ -12,6 +12,7 @@
 #include "own_style.h"
 #include "engine/pack/reader.h"
 #include "engine/pack/writer.h"
+#include "../eyes_pack/effects.h"
 #include <algorithm>
 #include <cstdio>
 #include <deque>
@@ -140,7 +141,7 @@ const char* file_open(int size)
     }
     if (fault) return opened = {}, (answer = told(fault)).c_str();
 
-    const auto& [about, sizes, words, outlines, eyes, looks, characters] = opened;
+    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects] = opened;
     // Without a look the eyes have that of the engine.
     static constexpr Style Own{};
     const std::span<const Style> all = looks.looks.empty() ? std::span(&Own, 1) : looks.looks;
@@ -246,6 +247,8 @@ const char* file_write(int first)
     whole.eyes       = {uint16_t(first), eyes};
     whole.looks      = {looks};
     whole.characters = {behave};
+    const pack::EffectsOfBuild effects;
+    whole.effects = effects.record();
     return sent(whole);
 }
 

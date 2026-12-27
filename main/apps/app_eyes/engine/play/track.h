@@ -16,14 +16,19 @@
 // played.h carries it out, and effects/glow.h is one.
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
-// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say which
-// numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
-// first.
+// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say
+// which numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows
+// the first.
 //
-// The words of a description (the seven lists of names below, from Channel to Motion) have numbers, and a pack file will
-// say them by these. So a number is never given to another word, and a word never changes what it means. A new one goes to
-// the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
+// The words of a description (the seven lists of names below, from Channel to Motion) have numbers, and a pack file
+// says them by these. So a number is never given to another word, and a word never changes what it means. A new one
+// goes to the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
 namespace eyes::play {
+
+// Which of these words an engine knows, as one number: a pack file says in its head the lowest that it needs. 1 is all
+// that there are today. Whoever adds a word makes it 2, and the writer (engine/pack/writer.h) then has to say 2 for a
+// pack that uses the new word, and 1 for any other.
+inline constexpr uint32_t Vocabulary = 1;
 
 // A number of the pose that a track can write.
 enum class Channel : uint8_t {

@@ -11,12 +11,14 @@ namespace eyes {
 
 /**
  * @brief Which scenes of a pack have a picture in every second refresh, 30 in a second, whatever they cost. A pack says
- * it in its line EYES_AT_30. An even slower rhythm looks better than the full one with gaps in it.
+ * it in its line EYES_AT_30. An even slower rhythm looks better than the full one with gaps in it. The file of a pack
+ * says these by their numbers, so they stay.
  */
 enum class At30 : uint8_t {
-    Never,   // A picture in every refresh.
-    Heavy,   // The heavy scenes, each as a whole: the power, a fight up to the end of its glare, the eye's own light.
-    Always,  // All that the eye does. For a pack whose calm eye is too much work for one refresh already.
+    Never = 0,  // A picture in every refresh.
+    Heavy =
+        1,  // The heavy scenes, each as a whole: the power, a fight up to the end of its glare, the eye's own light.
+    Always = 2,  // All that the eye does. For a pack whose calm eye is too much work for one refresh already.
 };
 
 /**

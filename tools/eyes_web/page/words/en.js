@@ -214,7 +214,8 @@ WORDS.en = {
   // refuses a style, by the sentences in tests/eye_style_rules.h. These are English already, too.
   fields: {},
   refusals: {},
-  // Why a pack file is refused, by the sentences of main/apps/app_eyes/engine/pack/: those are for whoever reads its code.
+  // Why a pack file is refused, by the sentences of engine/pack/ and engine/play/track.h in main/apps/app_eyes/: those
+  // are for whoever reads its code.
   reasons: {
     "the file does not lie at a multiple of 4":
       "The page has put the file in a wrong place of its memory.",
@@ -288,5 +289,99 @@ WORDS.en = {
       "On a list of gestures, \"none\" must stand alone, and \"every\" is not allowed.",
     "\"none\" stands alone on a list of changes":
       "On a list of changes, \"none\" must stand alone.",
+    "a pack with the record effects says in its head which words it needs":
+      "It has effects, but does not say which version of their format it needs.",
+    "no two effects have one name":
+      "Two effects have the same name.",
+    "an effect goes with one that the pack has":
+      "An effect belongs with another one that is not in the file.",
+    "an effect goes with one that goes with no other and does not close the power":
+      "An effect belongs with one that belongs with another itself, or that only ends a use of the power.",
+    "no effect is called \"every\" or \"none\"":
+      "An effect must not be called \"every\" or \"none\".",
+    "an effect is over after 30 seconds at most":
+      "An effect lasts longer than 30 seconds.",
+    "a track has a key":
+      "A movement of an effect has no step.",
+    "a track has an out":
+      "A movement of an effect changes nothing in the eye.",
+    "beats go from 1 or more up":
+      "A movement must come at least once, and its smaller number of times must be first.",
+    "all beats of a track have 8 keys together at most":
+      "With all its repeats a movement has more than 8 steps.",
+    "the time between two beats is 0 or more, and not in the pace of a key":
+      "The time between two repeats of a movement is below 0, or in a unit that is not allowed there.",
+    "there is time between two beats":
+      "There must be time between two repeats of a movement.",
+    "a key comes at 0 or later, and not in the pace of a key":
+      "The time of a step is below 0, or in a unit that is not allowed there.",
+    "what the dice give goes from the smaller to the larger":
+      "Of a random number the smaller limit must be first.",
+    "a key is like an earlier one of its track":
+      "A step may repeat the target only of an earlier step of the same movement.",
+    "a key has a pace above 0, and not in that of a key":
+      "A step needs a speed above 0, in a unit that is allowed there.",
+    "a key is held for 0 seconds or more":
+      "A step is held for less than 0 seconds.",
+    "a key that is held has a pace for its way back":
+      "A step that is held needs a speed for its way back.",
+    "a key takes the stare off only in a track with one out that adds the value as it is":
+      "A step subtracts what the stare does, but its movement changes more than one thing, or does not add its value unchanged.",
+    "a key takes off what the stare does to its own number":
+      "A step subtracts what the stare does to something else than its movement changes.",
+    "a key that takes the stare off goes to one side only":
+      "A step that subtracts what the stare does must not change its direction at random.",
+    "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish":
+      "A movement never ends: its last step must go back to 0. If the movement is finished when something interrupts it, every step must.",
+    "a turn goes by steps, and nothing else does":
+      "A turn of the pattern must be added step by step, and nothing else may be.",
+    "an out takes off what the stare does to its own number, and only if it adds":
+      "A movement may subtract only what the stare does to the same thing, and only if it adds its value.",
+    "what settles is seen by its steps":
+      "A movement that settles must be added step by step.",
+    "what settles is one key, at once, and not held":
+      "A movement that settles has one step, which begins at once and is not held.",
+    "what settles has its own end, and no cut":
+      "A movement that settles ends by itself: it must not state another end.",
+    "of what settles nothing is left after 8, in the pace of its key":
+      "For a movement that settles, the time at its end must be 8, counted in the speed of its step.",
+    "only the first key of a track can settle":
+      "Only the first step of a movement can settle.",
+    "a track has a size above 0 at which it counts as gone":
+      "A movement must state a value above 0 below which it counts as over.",
+    "a track that a cut sends to rest has a pace for it":
+      "A movement that stops when something interrupts it needs a speed for that.",
+    "what comes after the last key is in seconds or in the pace of that key":
+      "The times after the last step are in a unit that is not allowed there.",
+    "after its last key a track is held for 0 or more, and is over then or later":
+      "The times after the last step must be 0 or more, and a movement must not be over before it is no longer held.",
+    "a motion comes and leaves, each in a time that ends":
+      "The negative or the blood needs a time above 0 to come and to leave.",
+    "a flow leaves faster than it comes":
+      "The blood must leave faster than it comes.",
+    "a motion stays for a time that ends":
+      "The time for which the negative or the blood stays must be above 0, with the smaller limit first.",
+    "an effect has a name":
+      "An effect has no name.",
+    "what an effect goes with has a name":
+      "An effect belongs with one that has no name.",
+    "what closes the power goes with no other effect":
+      "An effect that ends a use of the power must not belong with another one.",
+    "an effect does not go with itself":
+      "An effect belongs with itself.",
+    "an effect is for eyes with a white, without, or both":
+      "An effect does not state correctly whether it is for eyes with a white.",
+    "the tags that an effect asks for are words, each there once":
+      "The tags that an effect asks for are not written correctly, or one is there twice.",
+    "an effect has tracks or a motion, and not both":
+      "An effect has both movements and a negative or blood. Only one of them is allowed.",
+    "an effect has a track or a motion":
+      "An effect does nothing.",
+    "the first track follows none":
+      "The first movement of an effect cannot follow another one.",
+    "what settles follows no track, and none follows it":
+      "A movement that settles must not follow another one, and none may follow it.",
+    "all tracks together take a number of the pose no further than the drawing is made for":
+      "The movements of an effect go further than the eye can be drawn.",
   },
 };

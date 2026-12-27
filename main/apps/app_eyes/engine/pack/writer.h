@@ -115,9 +115,10 @@ struct Bytes {
         rest();
     }
     // The head of a file in front of records that are there already.
-    void head(uint32_t records)
+    void head(uint32_t records, bool effects)
     {
         set(8, uint32_t(all.size()), 4);
+        set(16, effects ? play::Vocabulary : 0, 4);
         set(20, records, 4);
         set(12, checksum(std::span<const uint8_t>(all).subspan(HeadBytes)), 4);
     }
@@ -183,7 +184,11 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
 {
     writing::Bytes bytes{.all = {}, .points = pack.outlines.points, .words = &pack.words};
     bytes.begin();
+    // A pack that says nothing of effects is written without that record: then it has those of the engine that shows
+    // it.
+    const bool effects = pack.effects.at_30 != NoWordAt30;
     for (const Record& record : Records<Eye>) {
+        if (record.kind == EffectsKind && !effects) continue;
         const std::size_t begin = bytes.all.size();
         bytes.number(record.kind, 2);
         bytes.number(record.needed ? Needed : 0, 2);
@@ -192,7 +197,7 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
         bytes.set(begin + 4, uint32_t(bytes.all.size() - begin - RecordBytes), 4);
         bytes.rest();
     }
-    bytes.head(uint32_t(Records<Eye>.size()));
+    bytes.head(uint32_t(Records<Eye>.size() - !effects), effects);
     return std::move(bytes.all);
 }
 

@@ -150,6 +150,9 @@ void other_words()
         for (tree::Value& eye : file.at(5).at(2).values)
             for (tree::Field& field : eye.fields)
                 if (field.number == 4 && field.data == text(from)) field.data = text(to), ++found;
+        // Its effects ask for words of the same list.
+        for (tree::Value& effect : file.at(8).at(2).values)
+            if (effect.at(4).data == text(from)) effect.at(4).data = text(to);
         return found;
     };
     file.at(3).at(2).data = text("sings kamui");

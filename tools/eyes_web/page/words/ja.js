@@ -411,5 +411,99 @@ WORDS.ja = {
       "しぐさのリストでは、none は単独でしか使えず、every は使えません。",
     "\"none\" stands alone on a list of changes":
       "変化のリストでは、none は単独でしか使えません。",
+    "a pack with the record effects says in its head which words it needs":
+      "力の効果が入っていますが、必要な形式のバージョンが書かれていません。",
+    "no two effects have one name":
+      "同じ名前の力の効果が 2 つあります。",
+    "an effect goes with one that the pack has":
+      "いっしょに出るはずの力の効果が、ファイルにありません。",
+    "an effect goes with one that goes with no other and does not close the power":
+      "いっしょに出る相手は、ほかの効果に付くものや、最後にだけ出るものにはできません。",
+    "no effect is called \"every\" or \"none\"":
+      "力の効果の名前に every と none は使えません。",
+    "an effect is over after 30 seconds at most":
+      "30 秒より長く続く力の効果があります。",
+    "a track has a key":
+      "効果の動きに段階がありません。",
+    "a track has an out":
+      "効果の動きが目の何も変えません。",
+    "beats go from 1 or more up":
+      "動きは 1 回以上で、回数は小さいほうを先に書きます。",
+    "all beats of a track have 8 keys together at most":
+      "動きの段階が、くり返しを含めて 8 個を超えています。",
+    "the time between two beats is 0 or more, and not in the pace of a key":
+      "動きのくり返しの間隔が 0 より小さいか、ここで使えない単位です。",
+    "there is time between two beats":
+      "動きのくり返しのあいだには間隔が必要です。",
+    "a key comes at 0 or later, and not in the pace of a key":
+      "段階の時刻が 0 より小さいか、ここで使えない単位です。",
+    "what the dice give goes from the smaller to the larger":
+      "乱数の範囲は小さいほうを先に書きます。",
+    "a key is like an earlier one of its track":
+      "段階が目標を引き継げるのは、同じ動きのより前の段階だけです。",
+    "a key has a pace above 0, and not in that of a key":
+      "段階の速さは 0 より大きく、ここで使える単位でなければなりません。",
+    "a key is held for 0 seconds or more":
+      "段階の保持時間が 0 秒より短くなっています。",
+    "a key that is held has a pace for its way back":
+      "保持する段階には、戻る速さが必要です。",
+    "a key takes the stare off only in a track with one out that adds the value as it is":
+      "段階が見つめる動きの分を引きますが、その動きは複数の値を変えるか、値をそのまま足していません。",
+    "a key takes off what the stare does to its own number":
+      "段階が引く見つめる動きの分は、その動きが変える値のものではありません。",
+    "a key that takes the stare off goes to one side only":
+      "見つめる動きの分を引く段階は、向きを乱数で変えられません。",
+    "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish":
+      "動きが終わりません。最後の段階は 0 に戻る必要があります。中断されても最後まで続く動きでは、すべての段階が戻る必要があります。",
+    "a turn goes by steps, and nothing else does":
+      "模様の回転は少しずつ足す必要があり、ほかの値ではそれを使えません。",
+    "an out takes off what the stare does to its own number, and only if it adds":
+      "動きが引けるのは、見つめる動きが同じ値に加えた分だけで、値を足す場合に限ります。",
+    "what settles is seen by its steps":
+      "落ち着いて止まる動きは、少しずつ足す必要があります。",
+    "what settles is one key, at once, and not held":
+      "落ち着いて止まる動きの段階は 1 つで、すぐに始まり、保持しません。",
+    "what settles has its own end, and no cut":
+      "落ち着いて止まる動きは自分で終わるため、別の終わり方を書けません。",
+    "of what settles nothing is left after 8, in the pace of its key":
+      "落ち着いて止まる動きの終わりの時間は、段階の速さを単位として 8 でなければなりません。",
+    "only the first key of a track can settle":
+      "落ち着いて止まれるのは、動きの最初の段階だけです。",
+    "a track has a size above 0 at which it counts as gone":
+      "動きには、それを下回ると終わりとみなす 0 より大きい値が必要です。",
+    "a track that a cut sends to rest has a pace for it":
+      "中断されると止まる動きには、その速さが必要です。",
+    "what comes after the last key is in seconds or in the pace of that key":
+      "最後の段階のあとの時間が、ここで使えない単位です。",
+    "after its last key a track is held for 0 or more, and is over then or later":
+      "最後の段階のあとの時間は 0 以上で、保持が終わる前に動きが終わってはいけません。",
+    "a motion comes and leaves, each in a time that ends":
+      "ネガや血には、現れる時間と消える時間が必要で、どちらも 0 より長くします。",
+    "a flow leaves faster than it comes":
+      "血は、現れるときより速く消える必要があります。",
+    "a motion stays for a time that ends":
+      "ネガや血がとどまる時間は 0 より長くし、範囲は小さいほうを先に書きます。",
+    "an effect has a name":
+      "名前のない力の効果があります。",
+    "what an effect goes with has a name":
+      "名前のない効果といっしょに出る力の効果があります。",
+    "what closes the power goes with no other effect":
+      "力の終わりに出る効果は、ほかの効果といっしょに出せません。",
+    "an effect does not go with itself":
+      "自分自身といっしょに出る力の効果があります。",
+    "an effect is for eyes with a white, without, or both":
+      "白目のある目のための効果かどうかが、正しく書かれていません。",
+    "the tags that an effect asks for are words, each there once":
+      "力の効果が求めるタグの書き方が誤っているか、同じタグが 2 つあります。",
+    "an effect has tracks or a motion, and not both":
+      "1 つの力の効果に、動きと、ネガまたは血の両方があります。使えるのは片方だけです。",
+    "an effect has a track or a motion":
+      "何もしない力の効果があります。",
+    "the first track follows none":
+      "効果の最初の動きは、ほかの動きに続けられません。",
+    "what settles follows no track, and none follows it":
+      "落ち着いて止まる動きは、ほかの動きに続けられず、ほかの動きも続けられません。",
+    "all tracks together take a number of the pose no further than the drawing is made for":
+      "効果の動きが、目を描ける範囲を超えています。",
   },
 };

@@ -18,6 +18,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using namespace eyes;
@@ -104,6 +105,24 @@ void whole(const Values& values, std::size_t inside, const Value& value, const M
     (known(members), ...);
 }
 
+// The default of each number is what the value begins with.
+template <typename Value>
+void begins_alike(const Values& values, const Value& begins)
+{
+    for (const Field& field : values.fields)
+        for (int i = 0; i < field.count; ++i) {
+            const char* const at =
+                reinterpret_cast<const char*>(&begins) + field.place + std::size_t(i) * size_of(field.type);
+            float number;
+            if (field.type == Type::F32)
+                std::memcpy(&number, at, 4);
+            else
+                number = float(uint8_t(*at));
+            need(number == field.own,
+                 std::string(values.name) + "." + field.name + ": left out it is as in a description");
+        }
+}
+
 void tables_are_whole()
 {
     // A new member of one of these stops the compiler here. It needs a line in engine/pack/fields.h, with the number that
@@ -122,6 +141,40 @@ void tables_are_whole()
     const Stop stop{};
     const auto& [at, colour] = stop;
     whole(AStop, 0, stop, at, colour);
+
+    // Of an effect. Its tags are bits, and not the letters of its description, which the file never has.
+    const play::Key key{};
+    const auto& [when, to, pace, pace_per, held, back, curve] = key;
+    const auto& [when_times, when_varies, when_per]           = when;
+    const auto& [to_times, to_of, like, other_way, to_less]   = to;
+    const auto& [back_number, back_named]                     = back;
+    whole(AKey, 0, key, when_times, when_varies, when_per, to_times, to_of, like, other_way, to_less, pace, pace_per,
+          held, back_number, back_named, curve);
+    const play::Out out{};
+    const auto& [channel, mix, out_times, out_less] = out;
+    whole(AnOut, 0, out, channel, mix, out_times, out_less);
+    const TrackSaid track{};
+    const auto& [keys, outs, follows, beats, every, cut, cut_pace, gone, after] = track;
+    const auto& [every_times, every_varies, every_per]                          = every;
+    const auto& [cut_number, cut_named]                                         = cut_pace;
+    const auto& [after_held, after_over, after_left, after_gone, after_per]     = after;
+    whole(ATrack, 0, track, keys, outs, follows, beats, every_times, every_varies, every_per, cut, cut_number,
+          cut_named, gone, after_held, after_over, after_left, after_gone, after_per);
+    const EffectSaid effect{};
+    const auto& [effect_name, fits, effect_tags, closes_of, joins, tracks, moves] = effect;
+    const auto& [shapes, white_or_not, letters]                                   = fits;
+    const auto& [motion, comes, stays, leaves]                                    = moves;
+    need(letters[0] == 0, "nobody writes the letters of the tags");
+    whole(AnEffect<Eye>, 0, effect, effect_name, shapes, white_or_not, effect_tags, closes_of, joins, tracks, motion,
+          comes, stays, leaves);
+    // The player has these two in the same place, with one member for each member of a file.
+    const play::Track played{};
+    const auto& [p1, p2, p3, p4, p5, p6, p7, p8, p9] = played;
+    const play::Effect described{};
+    const auto& [q1, q2, q3, q4, q5, q6] = described;
+    static_cast<void>(std::tie(p1, p2, p3, p4, p5, p6, p7, p8, p9, q1, q2, q3, q4, q5, q6));
+    // What a file leaves out is what a description leaves out.
+    begins_alike(AKey, key), begins_alike(AnOut, out), begins_alike(ATrack, track), begins_alike(AnEffect<Eye>, effect);
 
     // A default is what the engine takes for a value that says nothing, where it has one.
     for (const Field& field : EyeFields) {
@@ -173,9 +226,9 @@ std::string type_in_words(const Field& field)
 }
 
 // The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an
-// eye, a stop, a contour, a ring, looks and characters, in this order. Each line is as this engine has it, or its type
-// is *kept* or *gone*: no field of this engine may have the number of such a line. The page has no table of a look and
-// of a character: it names the files that have them.
+// eye, a stop, a contour, a ring, looks, characters and effects with all that is in them, in this order. Each line is
+// as this engine has it, or its type is *kept* or *gone*: no field of this engine may have the number of such a line.
+// The page has no table of a look and of a character: it names the files that have them.
 void page_says_the_same(const char* file)
 {
     std::ifstream page(file);
@@ -221,7 +274,12 @@ void page_says_the_same(const char* file)
                                             &AListed,
                                             &ANever,
                                             &AGesture,
-                                            &ANamed};
+                                            &ANamed,
+                                            &records[7].values,
+                                            &AnEffect<Eye>,
+                                            &ATrack,
+                                            &AKey,
+                                            &AnOut};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
@@ -256,6 +314,6 @@ int main()
     page_says_the_same(PACK_PAGE);
     fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
                   CharacterFields.size() + ListedFields.size() + NeverFields.size() + GestureFields.size() +
-                  NamedFields.size());
+                  NamedFields.size() + EffectFields.size() + TrackFields.size() + KeyFields.size() + OutFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);
 }

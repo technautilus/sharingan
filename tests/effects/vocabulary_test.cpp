@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
+#include "../../main/apps/app_eyes/engine/model/rhythm.h"
 #include "../../main/apps/app_eyes/engine/play/track.h"
 #include <cstdio>
 #include <cstdlib>
@@ -12,7 +13,7 @@
 
 using namespace eyes::play;
 
-// The words of a description (engine/play/track.h) in the order of their numbers, from 0 on. A pack file will say a
+// The words of a description (engine/play/track.h) in the order of their numbers, from 0 on. A pack file says a
 // word by its number, so what stands here never changes: a new word goes to the end of its list, there and here.
 namespace {
 
@@ -62,5 +63,10 @@ int main()
     keeps<Curve>("Curve", "0:Spring 1:Settle");
     keeps<Character>("Character", "0:None 1:StareNear 2:StareTight 3:SettlePace");
     keeps<Motion>("Motion", "0:None 1:Burst 2:Flow");
+    // A new word of the lists above makes this a 2, there and here: the head of a file says it, and so an engine
+    // without that word refuses the file.
+    static_assert(Vocabulary == 1);
+    // The file says this word too, but it is none of a description.
+    keeps<eyes::At30>("At30", "0:Never 1:Heavy 2:Always");
     std::puts("ok");
 }
