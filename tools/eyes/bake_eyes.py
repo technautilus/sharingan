@@ -234,7 +234,10 @@ def bake(files):
               "// Every eye that is drawn, under the name of its file. The pack of a build names those of its watch, in "
               "their order:", "// only they and their outlines are built into it, and the others are not used.",
               "namespace drawn {", *entries,
-              "", "constexpr EyeDesign Designs[] = {EYES_ORDER};", "}  // namespace drawn", "",
+              "",
+              "// The compiler stops at the next line if a pack names an eye that is not drawn above: a file of "
+              "tools/eyes/patterns/", "// that is not there, or one that bake_eyes.py has not put into this table yet.",
+              "constexpr EyeDesign Designs[] = {EYES_ORDER};", "}  // namespace drawn", "",
               "// The names of the files are letters in a table of their own, and no texts beside those of the eyes: "
               "so a firmware", "// that never asks for them is linked without them.",
               "constexpr auto Files = [] {",
@@ -263,6 +266,10 @@ def main():
     others = [file for file in files if file not in watch]
     if others:
         print("drawn, and in the watch of a pack that names them:", ", ".join(others))
+    for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h")):
+        missing = [file for file in order(pack) if file not in files]
+        if missing:
+            sys.exit(f"packs/{pack}/pack.h names an eye that has no file in patterns/: {', '.join(missing)}")
 
     table = TABLE.relative_to(ROOT)
     if not check:

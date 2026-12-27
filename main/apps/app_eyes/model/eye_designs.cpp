@@ -153,6 +153,8 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign shibori = {"絞り", Level::Mangekyo, shibori_Shapes, {92, 0, 0}, {216, 12, 8}, {154, 4, 2}, {}, 35.727f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign tokage = {"蜥蜴", Level::Mangekyo, tokage_Shapes, {255, 214, 72}, {162, 174, 30}, {10, 40, 24}, {}, 0.000f, 0.000f, 0.000f, tokage_Stops};
 
+// The compiler stops at the next line if a pack names an eye that is not drawn above: a file of tools/eyes/patterns/
+// that is not there, or one that bake_eyes.py has not put into this table yet.
 constexpr EyeDesign Designs[] = {EYES_ORDER};
 }  // namespace drawn
 

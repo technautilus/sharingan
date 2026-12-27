@@ -1,0 +1,101 @@
+# The packs
+
+A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already.
+
+| Pack | What it is | Eyes | Measured on the watch |
+| --- | --- | --- | --- |
+| [`uchiha`](uchiha/README.md) | **The watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes |
+| [`originals`](originals/README.md) | The four eyes that were designed for this app, between the lids of the series. | 4 | No |
+| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | No |
+| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | No |
+| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | No |
+| [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
+
+## Build a pack
+
+Name it when you build, and give it a build folder of its own. Here it is `konpeito`:
+
+```bash
+idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build
+idf.py -B build/konpeito -p PORT flash
+```
+
+The build says in one line what it builds: `Sharingan: the pack konpeito`. A name that is no pack stops it, with the list of the packs that there are.
+
+A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/konpeito build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
+
+Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). They work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
+
+```bash
+idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build
+```
+
+## See a pack without a watch
+
+The build on the computer makes a preview, a test and a cost sheet for every pack in this folder:
+
+```bash
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+build/eyes_preview/gaze_preview_pack_konpeito film build/out.rgb konpeito 20     # the eye konpeito, alive for 20 seconds
+magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
+build/eyes_preview/eye_pack_test_eyes_pack_konpeito                              # what every pack must keep
+build/eyes_preview/eye_cost_pack_konpeito                                        # what it asks of the watch
+```
+
+The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, shaking, one effect alone.
+
+The three options of the watch work here too. With one of them the whole build is that choice, and it leaves out the tests that are written for the watch as it comes:
+
+```bash
+cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sleepy
+```
+
+## Make a pack
+
+1. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
+2. In `pack.h`, keep the lines in which your watch differs from the watch as it comes, and delete the others:
+
+   | Line | What it names | Without the line |
+   | --- | --- | --- |
+   | `EYES_STYLE` | The shape of the eye: one file of [`styles/`](../styles/README.md). | `uchiha` |
+   | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `uchiha` |
+   | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
+   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
+   | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_FIRST` | The eye that the watch shows when it is switched on. | The first of `EYES_ORDER` |
+
+3. Build it on the computer, as above, and run its test, `eye_pack_test_eyes_pack_<name>`. No line has to be written anywhere for that: a new folder is found by itself.
+4. Look at it: film every eye of it, and read its cost sheet.
+5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, and whether it was measured on the watch. Give the pack a line in the table above.
+
+Every eye that is drawn is in the table of the firmware already, and a watch is built with those that its pack names: the others take no room in it. So a pack of eyes that exist needs no tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
+
+A pack cannot bring code. A new effect is a file in `effects/`, a new change one in `changes/`, a new shape one in `styles/` and a new character one in `characters/`: [the guide of the app](../README.md#what-you-can-add) says how to make each. The pack then names it.
+
+## What the test asks
+
+`tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
+
+- It names no eye, or one eye twice.
+- An eye has no power to show: no effect of `EYES_EFFECTS` is one that this eye can show first.
+- A key does not lead to the next eye, or a change does not come to rest.
+- An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
+
+It also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
+
+Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `model/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## Measured, or not
+
+The test cannot say whether the pictures of a pack are ready in time. A picture has 16.8 ms, and the heaviest one of the watch as it comes is ready 0.6 ms before that. A larger iris, more outlines or more light can be too much, and then the eye stutters.
+
+- The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
+- Only a watch can say for certain: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late and what the line of the fast memory says.
+
+The measuring firmware was written for the watch as it comes: its scenes of the power ask two eyes of the series by name. A pack that does not have them plays those scenes with its first eye, and the log still calls it by the name of the other. Where a scene asks for an effect that this eye cannot show, the eye shows one that it picks itself.
+
+The README of a pack says which of the two it has: **measured**, with the result, or **not measured**, with what its cost sheet tells.
+
+## In a pull request
+
+A pack is yours: its folder, and its line in the table above. Leave [`uchiha/`](uchiha) as it is. That pack is the watch that everybody gets, and every other pack takes from it what it leaves out, so a line that changes there changes them all.
