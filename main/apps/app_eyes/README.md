@@ -26,7 +26,7 @@ The app has three places, as a game has an engine and its maps:
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
-| | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
+| | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
 In `engine/model/`:
 
@@ -602,7 +602,7 @@ A function or a constant that only got another name is told as "renamed only", a
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port. A run may take 300 seconds. A pack that needs more is measured in two runs, with `-DSTOPWATCH_EYES_PROFILE_FROM` and `-DSTOPWATCH_EYES_PROFILE_TO`: see [A pack that is too large for one run](packs/README.md#a-pack-that-is-too-large-for-one-run).
 
 At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A `SCENES` line names the eyes. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
 
