@@ -189,6 +189,8 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
 ```
 
+For `fight` take an eye that fights at once when the watch is shaken, such as `indra`. One whose character is not moved by that (`OnShake`) only shows its pattern.
+
 Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
 
 ### 5. A run on the watch
