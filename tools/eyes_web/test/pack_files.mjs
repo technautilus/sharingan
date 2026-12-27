@@ -194,7 +194,7 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
 
 // An eye of a file is taken into the editor, changed and saved. Opened again it lives as it did before it was saved, picture
 // for picture, with its own character; and all else in the file is as it was. A watch that is switched on turns the eye
-// beside it into the first one, and before it is saved a changed eye has others beside it: so the life is compared after that.
+// beside it into the first one, so an eye is compared with the same eyes beside it, and after that.
 const lives = (engine, place, pictures = 300) => {
   const all = createHash("sha256");
   engine._eye_open(place, 7);
@@ -208,7 +208,7 @@ const lives = (engine, place, pictures = 300) => {
 for (const pack of PACKS) {
   const engine = engines[pack], Own = global.Own, file = PackFile.read(engine, good[pack]);
   engine._file_show(), Own.forget(engine);
-  const taken = (place) => ({ ...Own.from(engine, `file/${file.eyes[place].id}`, file.eyes[place].name, place), place });
+  const taken = (place, { eyes } = file) => ({ ...Own.from(engine, `file/${eyes[place].id}`, eyes[place].name, place), place });
   const save = (changed, texts = {}) => PackFile.change(engine, file, new Map(changed.map((eye) => [eye.place, eye])), texts, CREDITS);
   const shelf = Own.shelf(engine);
   need(shelf.length === shelf.filter((name) => !name.startsWith("file/")).length + file.eyes.length, `${pack}: the shelf does not have the eyes of the file`);
@@ -227,14 +227,16 @@ for (const pack of PACKS) {
     need(!said.fault, `${pack}: with another ${file.eyes[place].id} the file is refused: ${JSON.stringify(said.fault)}`);
     if (said.fault) continue;
     PackFile.read(engine, bytes), engine._file_show();
-    need(lives(engine, place, long) === changed, `${pack}: ${file.eyes[place].id} is saved otherwise than it was seen`);
     if (other !== place) need(lives(engine, other, long) === next, `${pack}: with another ${file.eyes[place].id} the eye after it is another one, too`);
     const all = ({ eyes }) => JSON.stringify(eyes.map((one, i) => i === place ? { id: one.id, character: one.character } : one));
     need(all(said) === all(file) && said.eyes[place].name === eye.name && said.looks === file.looks + 1 && said.eyes[place].look === file.looks &&
          said.characters === file.characters && said.first === file.first && said.kinds === file.kinds && said.tags === file.tags && said.iris === file.iris,
          `${pack}: with another ${file.eyes[place].id} something else in the file is another`);
     need([said.title, said.author, said.licence, said.credits].join() === [file.title, file.author, file.licence, file.credits].join(), `${pack}: the file has lost its texts`);
-    PackFile.read(engine, good[pack]), engine._file_show();
+    // Taken into the editor again it has the same eyes beside it as before.
+    Own.forget(engine), Own.give(engine, taken(place, said));
+    need(lives(engine, engine._own_place(), long) === changed, `${pack}: ${file.eyes[place].id} is saved otherwise than it was seen`);
+    PackFile.read(engine, good[pack]), engine._file_show(), Own.forget(engine);
   }
   // A shape of somebody's drawing brings its credits along, behind those of the file, and once.
   const [from, [line]] = Object.entries(CREDITS.drawings)[0], eye = taken(0);
@@ -248,6 +250,8 @@ for (const pack of PACKS) {
   engine._file_hide(), Own.forget(engine);
   need(!Own.shelf(engine).some((name) => name.startsWith("file/")), `${pack}: the shelf keeps the eyes of a file`);
 }
+// The first eye of a file with the first character: that is the one that placeOf() finds.
+const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({ character }) => character === 0);
 // A changed eye keeps the character that the file gives it, and not that of the pack: it has one of its own here.
 {
   const pack = PACKS[0], engine = engines[pack], Own = global.Own, other = good[pack].slice(), view = new DataView(other.buffer), at = placeOf(other, 7, 21);
@@ -255,7 +259,7 @@ for (const pack of PACKS) {
   const life = (bytes) => {
     const file = PackFile.read(engine, bytes);
     engine._file_show(), Own.forget(engine);
-    Own.give(engine, { ...Own.from(engine, `file/${file.eyes[0].id}`, "", 0), place: 0 });
+    Own.give(engine, { ...Own.from(engine, `file/${file.eyes[first].id}`, "", first), place: first });
     return lives(engine, engine._own_place());
   };
   need(life(good[pack]) !== life(other), "an eye that is changed has the character of the pack, and not that of its file");
@@ -264,7 +268,8 @@ for (const pack of PACKS) {
 
 // ------------------------------------------------------ The cost sheet -----------------------------------------------
 
-// The eyes of a file cost what they cost in a build. The first eye has the last one before it: a change of a watch goes round.
+// The eyes of a file cost what they cost in a build. An eye has the one of the table before it, and the first one the last: a
+// change of a watch goes round.
 {
   const sheet = async (bytes, eye) => {
     const engine = await require(join(page, `cost_${PACKS[0]}.js`))();
@@ -272,22 +277,20 @@ for (const pack of PACKS) {
     engine._cost_begin(eye), engine._cost_play(0), engine._cost_play(1);  // The two changes: to the eye before it, and to it.
     return engine.UTF8ToString(engine._cost_sheet());
   };
-  const [built, its, another] = await Promise.all([sheet(null, 0), sheet(good[PACKS[0]], 0), sheet(good[PACKS[0]], 1)]);
-  need(built === its, `the first eye of ${PACKS[0]}/pack.bin costs other than in the build:\n${built}\n${its}`);
+  const [built, its, another] = await Promise.all([sheet(null, first), sheet(good[PACKS[0]], first), sheet(good[PACKS[0]], first + 1)]);
+  need(built === its, `eye ${first} of ${PACKS[0]}/pack.bin costs other than in the build:\n${built}\n${its}`);
   need(its !== another, "two eyes of a file cost the same");
 
-  // An eye that never fights: the scene of the fight ends there, and the sheet goes on.
+  // An eye that never fights is shaken, too, and the sheet goes on.
   const calm = good[PACKS[0]].slice();
   new DataView(calm.buffer).setFloat32(placeOf(calm, 7, 83), 1, true), seal(calm);
   const engine = await require(join(page, `cost_${PACKS[0]}.js`))();
-  let ended = "";
   need(!PackFile.read(engine, calm).fault, "an eye that never fights is refused"), engine._file_show();
-  engine._cost_begin(0);
-  try { engine._cost_play(2); } catch (error) { ended = error.name; }
-  need(ended === "ExitStatus", `the fight of an eye that never fights ends with "${ended}"`);
+  engine._cost_begin(first);
+  try { engine._cost_play(2); } catch (error) { need(false, `the shaking of an eye that never fights ends with ${error.name}`); }
   engine._cost_play(0), engine._cost_play(1);
   const counts = (sheet) => JSON.parse(sheet).counts, most = counts(engine.UTF8ToString(engine._cost_sheet()));
-  need(counts(its).every(({ value }, i) => value <= most[i].value) && most.some(({ value }) => value > 0), "after a scene that ended the sheet is another one");
+  need(counts(its).every(({ value }, i) => value <= most[i].value) && most.some(({ value }) => value > 0), "after the shaking of an eye that never fights the sheet is another one");
 }
 
 // The worker: one eye after the other, another one first if the page says so, and a new engine after an eye that broke off.
