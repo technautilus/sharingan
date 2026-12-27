@@ -111,6 +111,21 @@ inline constexpr float GlareFrom  = 2.0f;  // He finds you, and the light stays 
 inline constexpr float GlareTo    = 3.0f;
 inline constexpr float AlertTime  = 6.0f;  // And he stays awake.
 
+// What he does when it is shaken.
+inline constexpr Shake OnShake     = Shake::Fight;   // Weakly too: that is danger already.
+inline constexpr Shake OnShakeHard = Shake::AsWeak;  // Said here, or he would take it from Hinata, whose pack it is.
+inline constexpr After AfterShake  = After::Glare;   // He finds you, and the light stays on.
+
+// His look follows a finger exactly, and does not let it go.
+inline constexpr int Turns         = 0;
+inline constexpr Finger OnFinger   = Finger::Look;
+inline constexpr float FingerPace  = 30.0f;
+inline constexpr float FingerBack  = 10.0f;
+inline constexpr float FingerFar   = 1.0f;
+inline constexpr float FingerTight = 0.0f;
+inline constexpr int FingerBlinks  = 0;
+inline constexpr int FingerCasts   = 0;
+
 // Its light.
 inline constexpr float GlareGlow     = 0.85f;  // Bright.
 inline constexpr float GlareLight    = 0.30f;  // It is the eye that lights up: also whenever its lids narrow.
@@ -126,5 +141,8 @@ inline constexpr float UprightPace   = 6.0f;
 
 // What his power shows: mostly the light and the look at something that you do not see, and else the light alone.
 inline constexpr Listed Effects[] = {{"Omen", 2}, {"Glow"}};
+
+// The light goes out, and his eye lights up in the dark: it wakes all at once.
+inline constexpr Named Changes[] = {{"Kindle"}};
 
 }  // namespace eyes::feel

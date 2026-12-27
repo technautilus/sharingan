@@ -32,12 +32,15 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 
 **From one eye to the next:** nothing turns. When the Byakugan is activated, the outline of its pupil and the wreath come out of the pale iris where they stand, and going back they sink into it. The blue and the petals of the Tenseigan grow out of the pupil. To and from the Jōgan the light goes out, and the next eye lights up in the dark.
 
+**Under a finger** nothing turns either. It pushes the look of Hinata away a little, and she comes back softly. Neji does nothing: he has seen it coming. The iris of Toneri is pushed away and comes back slowly. The look of Boruto goes with the finger, exactly.
+
+**When you shake the watch:** weak shaking does not move Neji and Toneri. The look of Hinata flits, and her lids sink. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+
 **What is missing**, because the engine cannot draw it yet:
 
 - **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
-- **A finger that does not turn the eye.** The finger still turns all four. The pupil of Neji and the flower swing back when it lets go.
-- **A wreath that sinks before the petals grow.** From the activated Byakugan to the Tenseigan the hairs of the wreath turn into the petals, and for a quarter of a second they are black lumps. [`Bloom`](../../changes/bloom.h) turns the shapes of two eyes into each other when both have some.
-- **An answer to shaking of one's own.** How far the lids go and the look jumps is said for each eye. More than that a character cannot say about it yet.
+- **Dizziness.** When Hinata is shaken hard she should get dizzy. Until the engine has that, her look flits and her lids sink.
+- **Another end for weak than for hard shaking.** Neji should glare at you only when it was hard. So he ends both with one quick blink.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## Profiles
@@ -60,7 +63,7 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `SoftBeats`, two soft beats, and only while she holds your look: her fear in [2], and her love for Naruto, for whom she steps before Pain although she knows that she cannot win. [4] |
 | Never | A glare, a cold long stare, a light in the eye, the negative, a second picture. Not the far sight: that belongs to the Byakugan in use. No X when shaken: it would make fun of her. |
 | Not known | How she blinks. Whether she looks down or only aside. |
-| Not possible yet | A look that slips away from a finger. |
+| Not possible yet | Dizziness when shaken hard. |
 
 **Sources.** [1] [Hinata Hyūga](https://naruto.fandom.com/wiki/Hinata_Hy%C5%ABga), "Personality", Narutopedia. [2] Naruto, episode 46 (chapters 78 and 79), as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html); in short on [the official site](https://naruto-official.com/en/anime/naruto1/list/01_270). [3] Naruto, [episode 47](https://naruto.fandom.com/wiki/A_Failure_Stands_Tall!) and [chapter 80](https://naruto.fandom.com/wiki/Crossing_the_Limit%E2%80%A6). [4] Naruto, [chapter 437](https://naruto.fandom.com/wiki/Confession); Shippūden, episode 166.
 
@@ -78,7 +81,7 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `Farsight`: a Byakugan can look at anything within its range and pick out one place. His reaches 50 metres at first and later at least 800. [4] |
 | Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. Nor the negative, although the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4]: that is the world that he sees, and not how his eye looks. |
 | Not known | How he blinks. Whether his eye was drawn just so in the Chūnin Exams too: no still of episode 46 was at hand to compare. |
-| Not possible yet | The veins that swell beside the eye when it is used. An eye that does not answer a finger. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
+| Not possible yet | The veins that swell beside the eye when it is used. A glare after hard shaking alone. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
 
 **Sources.** [1] [Neji Hyūga](https://naruto.fandom.com/wiki/Neji_Hy%C5%ABga), "Personality", Narutopedia. [2] Shippūden, episode 376: [the still](https://naruto.fandom.com/wiki/File:Byakugan.png). [3] Naruto, episode 46, as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html). [4] [Byakugan](https://naruto.fandom.com/wiki/Byakugan), "Abilities" and "Trivia", Narutopedia, after chapters 195, 196 and 263. [5] Naruto, [episode 61](https://naruto.fandom.com/wiki/Ultimate_Defence:_Zero_Blind_Spot!) (chapters 100 to 102). [6] Naruto, chapter 540, page 4, as named in [4].
 
@@ -96,7 +99,7 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `Tide`, a pulse of his own, slow, with light and growing with each beat: the "increasingly painful pulsations in his eyes" while they change. [2] `Glow`: his Tenseigan Chakra Mode, a shroud of cyan flames. [3] |
 | Never | Quick blinks, small nervous jumps, curiosity, the far sight, the negative, a second picture. |
 | Not known | How he blinks once he sees. Whether the flower moves in the film. |
-| Not possible yet | A light in cyan. A flower that fades. An iris that a finger pushes away. |
+| Not possible yet | A light in cyan. A flower that fades. |
 
 **Sources.** [1] [Toneri Ōtsutsuki](https://naruto.fandom.com/wiki/Toneri_%C5%8Ctsutsuki), "Personality", "Appearance" and "Abilities", Narutopedia. [2] [Tenseigan](https://naruto.fandom.com/wiki/Tenseigan), Narutopedia, after *The Last: Naruto the Movie* and its novel. [3] [Tenseigan Chakra Mode](https://naruto.fandom.com/wiki/Tenseigan_Chakra_Mode), Narutopedia.
 
@@ -114,13 +117,13 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `Omen`: the light, and a look at danger that nobody else can notice. [3] `Glow`: the waking of the eye alone. |
 | Never | A heartbeat, a grin, sleepy lids, the negative, a second picture. Not the push of the rings, though the engine would let this eye have it: that is the trait of the Rinnegan, and only the drawing is of that level. |
 | Not known | How he blinks. What the eye can do in the end: an animator of the series wrote that its author had not thought all of it through. [3] In the manga it is nearly without features; the dark ball and the ring are those of the anime. |
-| Not possible yet | An iris of its true size without the way around that is told below. |
+| Not possible yet | An iris that is still smaller: 0.35 of the screen is the least in a pack whose largest is 0.58. |
 
 **Sources.** [1] Boruto, [chapter 1](https://naruto.fandom.com/wiki/Boruto_Uzumaki!!) and episode 1. [2] [Boruto Uzumaki](https://naruto.fandom.com/wiki/Boruto_Uzumaki), "Personality", Narutopedia. That the scene shows him after those years is a conclusion. [3] [Jōgan](https://naruto.fandom.com/wiki/J%C5%8Dgan), Narutopedia, after episodes 1, 14, 15, 65 and 125. [4] Boruto, [episode 8](https://naruto.fandom.com/wiki/The_Dream%27s_Revelation) and [episode 9](https://naruto.fandom.com/wiki/Proof_of_Oneself).
 
 ### From one eye to the next
 
-Nothing turns, in no change. This is what should be seen, and the pack now names the three changes of the engine that were made after this table: `Surface`, `Bloom` and `Kindle`. Two things are not as in the table: between two eyes with a pattern the shapes turn into each other, and going back the petals draw together into the pupil, for a shape is black and cannot fade.
+Nothing turns, in no change. This is what should be seen, and the pack now names the three changes of the engine that were made after this table: `Surface`, `Bloom` and `Kindle`. One thing is not as in the table: going back the petals draw together into the pupil, for a shape is black and cannot fade.
 
 | Change | What should be seen | Why |
 | --- | --- | --- |
@@ -137,10 +140,10 @@ Nothing turns, in no change. This is what should be seen, and the pack now names
 | `EYES_CHARACTER` | `hinata` | [`characters/hinata.h`](../../characters/hinata.h), for the first eye. |
 | `EYES_CHARACTERS` | `neji`, `toneri`, `boruto`, each for the eye of its owner | [`neji.h`](../../characters/neji.h), [`toneri.h`](../../characters/toneri.h), [`boruto.h`](../../characters/boruto.h). [How often each does what](../../characters/README.md#hinata-neji-toneri-and-boruto). |
 | `EYES_EFFECTS` | `SoftBeats, Farsight, Tide, Omen, Glow` | What the four have together. Which eye shows which is on the list `Effects` of its character: `SoftBeats` alone for Hinata, `Farsight` alone for Neji, `Tide` and at times `Glow` for Toneri, `Omen` and at times `Glow` for Boruto. |
-| `EYES_CHANGES` | `Kindle, Surface, Bloom` | `Kindle` to and from the Jōgan, `Surface` between the two Byakugan, `Bloom` to and from the Tenseigan otherwise. |
+| `EYES_CHANGES` | `Kindle, Surface, Bloom` | `Kindle` to and from the Jōgan, whose character names it, `Surface` between the two Byakugan, `Bloom` to and from the Tenseigan otherwise. |
 | `EYES_ORDER` | `byakugan, byakugan_active, tenseigan, jogan` | The eyes, in the order of the right key. The watch begins with the first. |
 
-**How the Jōgan gets its dark ball.** Not from the `White` of its style, as a [style for a single eye](../README.md#a-style-for-single-eyes) could give it. All styles of a pack have one size of the iris, and that of the Jōgan is little more than half as large as the others. So its drawing holds a part of the ball too, and between that part, which is lit as an iris is, and a white of the same colour the rim of the large iris would be seen, most of all when the eye glows. An eye that is drawn with `white=False` and two `rings` or more has no white: its colour half way out goes on to the corners. The whole Jōgan is drawn within that half, what lies around it is a warm grey, and its two rings have no strength. With a size of the iris for single eyes, which the engine does not have, the style could do it.
+**How the Jōgan gets its dark ball.** By the `White` of its style, a warm dark grey, and by its own size: its `IrisSize` is 0.35, where the others have 0.58. All lengths in its style are in radii of its own iris, so its lids meet where those of the others meet. The black ring is a part of the drawing, and his style has no `RimLine`. Because it has a white, `Kindle` would pass it over, which is for eyes without one. So the character of Boruto [names that change](../../characters/boruto.h) itself.
 
 ## Build it
 
@@ -179,16 +182,16 @@ The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Pixels of the skin around the eye | 163,597 | none | new |
-| Pixels of the line along the lids | 14,283 | none | new |
+| Pixels of the line along the lids | 15,184 | none | new |
 | Pixels of the halo, when the Tenseigan glows | 22,236 | 14,032 | 58 % more |
-| Pixels dimmed by the lids | 12,588 | 9,837 | 28 % more |
+| Pixels dimmed by the lids | 15,293 | 9,837 | 55 % more |
 | Lit pixels, as the skin fills the screen | 170,580 | 89,831 | 90 % more |
-| Strips sent in ten pictures, in the power of the Tenseigan | 258 | 205 | 26 % more |
-| Pixels filled with colour | 98,796 | 90,755 | 9 % more |
+| Strips sent in ten pictures, when the Jōgan is shaken hard | 261 | 205 | 27 % more |
+| Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 90,755 | 86 % more |
 | Pixels from the table of the fast spin, as nothing turns | none | 30,100 | none |
-| Outlines, when the Byakugan is activated | 6 | 30 | 80 % less |
-| Edges of the outlines in the strips, in the power of the activated Byakugan | 642 | 2,612 | 75 % less |
-| Bytes of the fast memory, for all tables | 141,944 | 131,328 | 10,616 more |
+| Outlines, when the Tenseigan becomes another eye | 12 | 30 | 60 % less |
+| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,612 | 70 % less |
+| Bytes of the fast memory, for all tables | 143,712 | 131,328 | 12,384 more |
 
 Without the line and the skin most of what is more comes from the large iris: that pack left 19,983 bytes of the fast memory, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 

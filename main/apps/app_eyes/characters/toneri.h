@@ -104,15 +104,31 @@ inline constexpr int CastOf         = 2;
 inline constexpr float CastAgain    = 0.4f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
-inline constexpr float FightFrom  = 0.45f;  // Below this he is unmoved.
-inline constexpr float FightUntil = 0.2f;
+inline constexpr float FightFrom  = 0.15f;
+inline constexpr float FightUntil = 0.08f;
 inline constexpr float LockFrom   = 0.3f;
 inline constexpr float LockTo     = 0.6f;
 inline constexpr float FightNear  = 0.6f;
+inline constexpr float FightReach = 0.6f;  // His look only shakes in the slit.
 inline constexpr float GlarePace  = 6.0f;
 inline constexpr float GlareFrom  = 1.4f;  // With 0.6 seconds more the lids are down at the slit for two, and dark.
 inline constexpr float GlareTo    = 1.4f;
 inline constexpr float AlertTime  = 0.0f;
+
+// What he does when it is shaken.
+inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
+inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: one blow breaks it. The lids fall to the slit,
+inline constexpr After AfterShake  = After::Glare;    // and stay there without a light.
+
+// A finger pushes the iris away, and it comes back slowly: he controls attraction and repulsion.
+inline constexpr int Turns         = 0;
+inline constexpr Finger OnFinger   = Finger::Push;
+inline constexpr float FingerPace  = 9.0f;
+inline constexpr float FingerBack  = 1.6f;
+inline constexpr float FingerFar   = 1.0f;
+inline constexpr float FingerTight = 0.0f;
+inline constexpr int FingerBlinks  = 0;
+inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;  // One blow has put the light out.

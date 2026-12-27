@@ -113,6 +113,23 @@ inline constexpr float GlareTo    = 4.2f;
 inline constexpr float AlertTime =
     0.0f;  // Her lids are down in a fight (UpperAlert), and up again before this look ends.
 
+// What she does when it is shaken. Meant is Shake::Dizzy, without an X, and that waits for the pull request of the
+// dizzy eyes (#50). Until then her look flits and her lids sink, which is the first half of it.
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake =
+    After::Glare;  // She looks at you again and holds that, without a glare: her style has none.
+
+// A finger does not turn her pattern. It pushes her look away a little, and she comes back softly to see who it is.
+inline constexpr int Turns         = 0;
+inline constexpr Finger OnFinger   = Finger::Push;
+inline constexpr float FingerPace  = 12.0f;
+inline constexpr float FingerBack  = 4.0f;
+inline constexpr float FingerFar   = 0.55f;
+inline constexpr float FingerTight = 0.0f;
+inline constexpr int FingerBlinks  = 0;
+inline constexpr int FingerCasts   = 0;
+
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
 inline constexpr float GlareLight    = 0.0f;     // Not in the look after the shaking either.

@@ -142,6 +142,8 @@ Four people, each with a character and a style of their own. The [page of their 
 | After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
 | Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
 | Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps | falls to the slit, without a light | the same |
+| Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
 
 They are made for the styles of that pack. How far a lid sinks and a look goes is said there.
 

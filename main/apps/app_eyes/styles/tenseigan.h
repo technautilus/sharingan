@@ -53,10 +53,10 @@ inline constexpr float LowerFollow = 0.10f;
 inline constexpr float ShadowDeep  = 0.08f;  // In a slit the shadow would take all.
 inline constexpr float ShadowOut   = 0.00f;
 
-// He hardly looks anywhere.
-inline constexpr float LookWide  = 0.25f;
-inline constexpr float LookUp    = 0.05f;
-inline constexpr float LookDown  = 0.05f;
+// He hardly looks anywhere by himself: this is how far a finger pushes his iris. In a fight he goes less far.
+inline constexpr float LookWide  = 0.45f;
+inline constexpr float LookUp    = 0.12f;
+inline constexpr float LookDown  = 0.12f;
 inline constexpr float FightUp   = 0.10f;
 inline constexpr float FightDown = 0.10f;
 

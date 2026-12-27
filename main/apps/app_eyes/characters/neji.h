@@ -102,8 +102,8 @@ inline constexpr int CastOf         = 3;
 inline constexpr float CastAgain    = 0.2f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
-inline constexpr float FightFrom  = 0.4f;  // Below this he is unmoved.
-inline constexpr float FightUntil = 0.25f;
+inline constexpr float FightFrom  = 0.15f;
+inline constexpr float FightUntil = 0.08f;
 inline constexpr float LockFrom   = 0.1f;  // Then short, exact jumps, one for each blow.
 inline constexpr float LockTo     = 0.24f;
 inline constexpr float FightNear  = 0.7f;
@@ -111,6 +111,21 @@ inline constexpr float GlarePace  = 14.0f;
 inline constexpr float GlareFrom  = 1.2f;  // He has you again at once.
 inline constexpr float GlareTo    = 1.8f;
 inline constexpr float AlertTime  = 0.0f;
+
+// What he does when it is shaken.
+inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
+inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: short, exact jumps, one for each blow.
+inline constexpr After AfterShake  = After::Blink;    // One quick blink. A glare would come after weak shaking as well.
+
+// A finger does nothing. He has seen it coming.
+inline constexpr int Turns         = 0;
+inline constexpr Finger OnFinger   = Finger::Nothing;
+inline constexpr float FingerPace  = 14.0f;  // With Nothing these say nothing.
+inline constexpr float FingerBack  = 8.0f;
+inline constexpr float FingerFar   = 0.0f;
+inline constexpr float FingerTight = 0.0f;
+inline constexpr int FingerBlinks  = 0;
+inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
