@@ -40,7 +40,8 @@ inline constexpr float SideTo       = 0.8f;
 inline constexpr float SideLockFrom = 0.22f;
 inline constexpr float SideLockTo   = 0.6f;
 
-// A tap: a short look at you, and then the answer.
+// A tap: a short, sharp look to the place that was touched, one at you, and then the answer.
+inline constexpr float TapLook      = 0.8f;
 inline constexpr float CastHoldFrom = 0.2f;
 inline constexpr float CastHoldTo   = 0.45f;
 // He does not blink while he watches.
