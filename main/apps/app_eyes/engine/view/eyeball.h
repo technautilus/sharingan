@@ -6,6 +6,7 @@
 #pragma once
 #include "../model/feel.h"
 #include "fast_math.h"
+#include "sized.h"
 #include <algorithm>
 #include <cmath>
 
@@ -22,7 +23,8 @@ namespace eyes {
  *
  * At rest the ball is exactly the flat round pattern: every point is seen where it is drawn.
  *
- * How deep the ball is, and how far it turns, is a matter of the style that it wears.
+ * How deep the ball is, and how far it turns, is a matter of the style that it wears. How large it is beside the
+ * pattern of the pack is told with the pose: a ball knows no size of its own.
  *
  * Lengths are in radii of the iris. On the screen they count from its middle, with down and right positive. Nothing
  * here divides or takes a root for a point, except the quick ones of fast_math.h.
@@ -36,6 +38,9 @@ public:
         float near  = 0.0f;        // The ball comes this part nearer: all of it is larger.
         float tight = 0.0f;        // The pattern draws together around the pupil by this part. Below zero it widens.
         float press = 0.0f;        // A lid presses the ball: it is this part flatter from above, and that much lower.
+        // The whole eye is this part larger than the pattern of the pack, around the middle of the screen: smaller, as
+        // it is below zero. Only an eye with a size of its own, and only while its white is there (sized.h).
+        EYES_MAY_BE_LARGER
 
         bool operator==(const Pose&) const = default;
         // The flat round pattern in the middle, as it is drawn.
@@ -61,8 +66,11 @@ public:
         _uncosine = 1.0f / _cosine;
         _size     = 1.0f + pose.near;
         _flat     = 1.0f - pose.press;
+        if constexpr (styles::Sized) _size *= 1.0f + pose.larger;
         _unsize = 1.0f / _size, _unflat = 1.0f / _flat;
         _drop   = pose.press * _style->press_drop;
+        // All that is seen of it is that much larger: also the way that a pressing lid pushes it down.
+        if constexpr (styles::Sized) _drop *= 1.0f + pose.larger;
         _middle = _style->ball_deep * _sine;
         _lag    = _style->ball_bowl * _sine;
         _bowl   = _lag * _uncosine;
