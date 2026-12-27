@@ -8,3 +8,6 @@
 // of one size: here that of the first.
 #define EYES_STYLE round
 #define EYES_STYLES (../../../../tests/eye_skinned, itachi), (../../../../tests/eye_all_skin, sasuke)
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

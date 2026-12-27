@@ -101,8 +101,12 @@ inline constexpr int FightHome     = 0;
 inline constexpr float LockFrom    = 0.09f;
 inline constexpr float LockTo      = 0.20f;
 inline constexpr float FightNear   = 0.70f;
+inline constexpr float GlareLight  = 0.30f;  // Her iris is so much lighter when the lids narrow: her fire.
 
 // Her eye has an above and a below, and she comes back to it slowly.
 inline constexpr float UprightPace = 3.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

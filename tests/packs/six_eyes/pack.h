@@ -10,3 +10,6 @@
 #define EYES_STYLE cold
 #define EYES_STYLES (../../../../tests/eye_heavy_lids, itachi, shin), (../../../../tests/eye_bright_ball, izuna)
 #define EYES_ORDER  one_tomoe, itachi, three_tomoe, izuna, shin, two_tomoe
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

@@ -81,7 +81,11 @@ inline constexpr float CastAgain    = 0.60f;
 // comes when it is over.
 inline constexpr Shake OnShake    = Shake::Unmoved;
 inline constexpr After AfterShake = After::SlowBlink;
+inline constexpr float GlareLight = 0.0f;  // No light: her iris is no lighter either when the lids narrow.
 
 // Her eye is rings: nothing in it has an above and a below, so how fast it would stand upright again is not said here.
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

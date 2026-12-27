@@ -24,7 +24,7 @@
 namespace eyes::characters {
 namespace pack::EYES_SLOT_SPACE {
 inline constexpr Habits Whole = EYES_HABITS_HERE;
-inline constexpr Shares Share = shares_in(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Share = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 // A file that the build has read before is not read again, and would be the character of the pack without a word.

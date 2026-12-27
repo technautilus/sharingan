@@ -107,8 +107,12 @@ inline constexpr float GlareFrom   = 1.0f;
 inline constexpr float GlareTo     = 1.6f;
 inline constexpr float AlertTime   = 8.0f;
 inline constexpr float GlareGlow   = 0.0f;  // No light: no page that was opened for him has his eyes shine.
+inline constexpr float GlareLight  = 0.0f;  // The iris is no lighter either when the lids narrow.
 
 // His eye has an above and a below, and he stands straight again soon.
 inline constexpr float UprightPace = 9.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

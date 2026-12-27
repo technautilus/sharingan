@@ -104,6 +104,7 @@ inline constexpr float AlertTime  = 14.0f;
 
 // The light. Bright after a fight; by itself a low ember, seldom, and his lids do not narrow for it.
 inline constexpr float GlareGlow     = 0.85f;
+inline constexpr float GlareLight    = 0.30f;  // The iris is so much lighter when the lids narrow.
 inline constexpr float EmberEvery    = 45.0f;
 inline constexpr float EmberFrom     = 0.20f;
 inline constexpr float EmberTo       = 0.40f;
@@ -114,5 +115,8 @@ inline constexpr float EmberOutTo    = 1.6f;
 inline constexpr float EmberNarrow   = 0.0f;
 
 // Nothing in his eye has an above and a below, so how fast it would stand upright again is not said here.
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

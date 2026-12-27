@@ -89,8 +89,12 @@ inline constexpr float FightUntil  = 0.08f;
 inline constexpr float HardFrom    = 0.60f;
 inline constexpr float AfterFrom   = 4.0f;
 inline constexpr float AfterTo     = 6.0f;
+inline constexpr float GlareLight  = 0.0f;  // No light: his iris is no lighter either when the lids narrow.
 
-// His slit stands, and it is back at once when a finger has turned it: nobody turns him.
+// His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

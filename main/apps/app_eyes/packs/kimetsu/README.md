@@ -24,7 +24,7 @@ The keys go through the four, and the last is followed by the first. Each has ha
 
 Who the four eyes are, and how each should behave, in the form of [the page of the packs](../README.md). The sources were opened on 27 December 2026; they retell the series, and no episode was watched for this. A sentence that says *mine* is a conclusion of the maker and stands in no source.
 
-**The pack does only a part of this yet.** Each eye has its habits: how it blinks, where it looks, how it takes a tap, and how it answers when the watch is shaken. The signatures are not built, a finger still turns every eye, and the four still share the effects of the pack, which the profiles call wrong for them. [What is still missing](#what-is-still-missing) lists it.
+**The pack does only a part of this yet.** Each eye has its habits: how it blinks, where it looks, how it takes a tap, and how it answers when the watch is shaken. The signatures are not built, under a finger all four do the same, and the four still share the effects of the pack, which the profiles call wrong for them. [What is still missing](#what-is-still-missing) lists it.
 
 ### Tanjiro Kamado, `tanjiro`
 
@@ -40,7 +40,7 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Effects | The thread. The breath alone, without the stroke. |
 | Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`: no source has his eyes shine or double. A lid that hangs, a stare that presses on you, a long look away, an X, a spiral. |
 | Not known | How he blinks and where he looks. Whether he finds the thread by smell. A scene in which he is dizzy. |
-| Not possible yet | The thread as a line in the eye. A look that follows a finger. A lid that slants with worry, or in anger while he fights. |
+| Not possible yet | The thread as a line in the eye. A lid that slants with worry, or in anger while he fights. |
 
 **Sources.** [1] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 竈門炭治郎. [2] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episodes 1, 3 and 22. [3] The official story of [episode 12](https://demonslayer-anime.com/risshihen/story/12.html). [4] Official cards of episodes 7, 10 and 17, found by the developer of the shaking: [7](https://www.suruga-ya.jp/product/detail/892028750), [10](https://kimetunoyaiba.blog.jp/archives/5723549.html), [17](https://www.suruga-ya.jp/kaitori/kaitori_detail/892033738).
 
@@ -94,7 +94,7 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Effects | Kneel, and nothing else. |
 | Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`. A quick or double blink, a wide lid, a grin, dizziness, an X. |
 | Not known | His pupils in words: the slit is from the stills. A sign of anger in his face. The chapter of his sentence about change. |
-| Not possible yet | A look that comes down to you inside an effect. An eye that takes no notice of a finger. One twitch of the lower lid. |
+| Not possible yet | A look that comes down to you inside an effect. One twitch of the lower lid. |
 
 **Sources.** [1] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 鬼舞辻無惨. [2] [Otakukart](https://otakukart.com/15-muzan-quotes-from-demon-slayer-that-you-should-know/). [3] [Muzan Kibutsuji](https://en.wikipedia.org/wiki/Muzan_Kibutsuji), Wikipedia. [4] [Anime News Network on episode 26](https://www.animenewsnetwork.com/review/demon-slayer-kimetsu-no-yaiba/episode-26/.151673). [5] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episodes 7 and 8.
 
@@ -104,7 +104,7 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | --- | --- | --- |
 | The signatures | Not built. A tap shows one of the four effects of the pack, in every eye. | An effect for each, and a list of effects for single eyes. |
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
-| A finger | Turns every eye; Tanjiro's and Nezuko's swing back, Muzan's snaps back. | An answer of its own in a character. |
+| A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | `OnFinger` in the characters of Nezuko, Rengoku and Muzan. |
 | After the shaking | Rengoku's lids narrow, as after any fight. | A grin of the lower lid after a fight. |
 | From one eye to the next | `Rings`, which spins the old pattern. These are four people, not one eye that awakens. | A choice after a look at the films of `NewPupil`. |
 
