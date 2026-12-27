@@ -195,7 +195,7 @@ inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room fo
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
-inline constexpr int MostLooks = 17, MostCharacters = 17;  // That of the pack, and 16 for single eyes.
+inline constexpr int MostLooks = 17, MostCharacters = 33;   // That of the pack, and 16 or 32 for single eyes.
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
 
 /**

@@ -42,9 +42,35 @@
 #define EYES_PICK_14(a, b, c, d, e, f, g, h, i, j, k, l, m, n, ...) n
 #define EYES_PICK_15(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, ...) o
 #define EYES_PICK_16(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, ...) p
+#define EYES_PICK_17(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, ...)                                        q
 #define EYES_PICK_18(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, ...) r
-// How many brackets the line has: up to 16, and 17 for more than that.
-#define EYES_COUNT(...) EYES_PICK_18(__VA_ARGS__, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define EYES_PICK_19(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, ...)                                  s
+#define EYES_PICK_20(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, ...)                               t
+#define EYES_PICK_21(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, ...)                            u
+#define EYES_PICK_22(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, ...)                         v
+#define EYES_PICK_23(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, ...)                      w
+#define EYES_PICK_24(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, ...)                   x
+#define EYES_PICK_25(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, ...)                y
+#define EYES_PICK_26(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, ...)             z
+#define EYES_PICK_27(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ...)         aa
+#define EYES_PICK_28(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ...)     ab
+#define EYES_PICK_29(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ...) ac
+#define EYES_PICK_30(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, \
+                     ...)                                                                                          \
+    ad
+#define EYES_PICK_31(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, \
+                     ...)                                                                                              \
+    ae
+#define EYES_PICK_32(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, \
+                     af, ...)                                                                                          \
+    af
+#define EYES_PICK_34(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, \
+                     af, ag, ah, ...)                                                                                  \
+    ah
+// How many brackets the line has: up to 32, and 33 for more than that. Each line has a limit of its own beside that.
+#define EYES_COUNT(...)                                                                                               \
+    EYES_PICK_34(__VA_ARGS__, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, \
+                 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
 
 namespace eyes::beside {
 
