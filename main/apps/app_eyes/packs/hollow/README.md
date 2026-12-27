@@ -2,7 +2,7 @@
 
 ![A narrow black eye with a yellow iris darts about; at a key the round pupil becomes a slit; light gathers in it and bursts out over the black](preview.gif)
 
-Two eyes in Bleach that have black where others have white:
+Two eyes in Bleach that have black where others have white.
 
 - **The Hollow in Ichigo Kurosaki:** a flat yellow iris with a small black pupil, in a narrow black eye that is drawn up to its outer corner.
 - **Ulquiorra in his second release:** a clear yellow iris with his slit, and a heavy black line around it.

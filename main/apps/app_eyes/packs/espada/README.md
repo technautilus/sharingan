@@ -2,7 +2,7 @@
 
 ![A white eye with a flat, heavy upper lid and a green iris with a slit rests on you; at a key its pupil opens and Grimmjow's blue iris with a heavy black ring lies around it; light gathers in it and bursts out](preview.gif)
 
-The eyes of two enemies in Bleach, as the anime paints them:
+The eyes of two enemies in Bleach, as the anime paints them.
 
 - **Ulquiorra Cifer:** a flat emerald iris in a thin dark line, with a slit that is wider above than below. The upper lid is one flat line just above it, and a little white is seen below the iris. He looks as if nothing could matter.
 - **Grimmjow Jaegerjaquez:** a light blue iris, a darker shade of the same blue around a small pupil, with a heavy black ring around it all.
