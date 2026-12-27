@@ -34,7 +34,7 @@ jobs:
       - name: Install Ninja, zlib and ccache
         run: sudo apt-get update -q && sudo apt-get install -qy ninja-build zlib1g-dev ccache
       # As with the firmware: every run saves what it compiled under a new name, and begins with the newest one.
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         with:
           path: .ccache
           key: ccache-tests-${{ matrix.share }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -48,7 +48,14 @@ jobs:
         run: python3 tools/check.py sheets
       - if: matrix.share == 1
         run: python3 tools/check.py previews
-      - run: ccache --show-stats
+      # Also after a test that failed: the run that has the repair then compiles only what the repair touches.
+      - if: ${{ !cancelled() }}
+        run: ccache --show-stats
+      - if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: .ccache
+          key: ccache-tests-${{ matrix.share }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v7
         with:
           name: tests-${{ matrix.share }}
