@@ -153,7 +153,7 @@ flowchart TD
 2. **Lids.** They are not painted. They take away the light where they stand, in the colour of the night, black. Under the upper lid lies a shadow with a clean edge.
 3. **Lid line.** Some styles have a drawn line along the lids. The watch as it comes has none.
 4. **Halo.** If the eye glows, the light of the iris lies around it, and, much weaker, also beyond the lids.
-5. **Skin.** Some styles have a colour around the eye that fades into the night. It lies outside the opening of the lids and their line, where else there is only black.
+5. **Skin.** Some styles have a colour around the eye, to the rim of the screen or fading into the night. It lies outside the opening of the lids and their line, where else there is only black.
 6. **Blood.** It hangs from the lower lid and runs over everything below.
 7. **Negative.** It comes last, because it turns the finished pixels over, whatever they are.
 
@@ -275,7 +275,7 @@ A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: 
 
 `Lids` knows for each column at which row the upper lid ends, where the lower one begins, and where the shadow ends, in steps of 1/64 pixel. The arcs are only worked out anew if one of these answers has changed.
 
-The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It stands still while the lids move over it, for a reason: a strip that has nothing but skin is the same in the next picture and is not sent again. When the eye wakes it comes in eight steps, and not a little in every picture, because each step sends the whole patch.
+The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It has to be larger than the eye: a smaller one looks like a hole in the dark. It stands still while the lids move over it, for a reason: a strip that has nothing but skin is the same in the next picture and is not sent again. When the eye wakes it comes in eight steps, and not a little in every picture, because each step sends the whole patch.
 
 Both cost nothing in a watch whose styles have none: the code is not even built. The skin works but is still too slow for the heaviest pictures: its repair is in work.
 
@@ -297,10 +297,11 @@ Only a watch can say how long something takes. There are two instruments.
 
 **The cost sheet** runs on a computer (`tests/eye_cost_test.cpp`). It counts what the drawing is asked for: pixels, edges, strips, bytes. It sets that beside `tests/cost_measured.txt`, the largest counts that a watch has drawn in time. It says what to look at, and cannot tell time.
 
-**The measuring firmware** (`-DSTOPWATCH_EYES_PROFILE=ON`, `profile.h`) presses its own keys and plays **scenes**: one eye, one effect or one fight, about eleven seconds each. It prints over the serial port:
+**The measuring firmware** (`-DSTOPWATCH_EYES_PROFILE=ON`, `profile.h`) presses its own keys and plays **scenes**: one eye, one effect or one fight, about eleven seconds each. The default is measured in two of its eyes. A pack with up to four eyes is measured in all of them, a larger one in two, or in one eye of each style if it has several styles. It prints over the serial port:
 
 | Line | What it says |
 | --- | --- |
+| `SCENES` | Which eyes were measured |
 | `POWER` | For each scene: how many pictures were late or torn, and how much work they were |
 | `PARTS` | Where the time went: iris, outlines, lids, halo, waiting |
 | `ROOM` | How near the scene came to a late picture. `bears` is the important number |
@@ -311,7 +312,7 @@ Only a watch can say how long something takes. There are two instruments.
 
 **The rule.** What is added to the default must leave 0.5 ms in every scene. Late or torn pictures: none.
 
-**Mind the dice.** Two runs of the same firmware throw different dice, so the numbers of a scene move from run to run. `bears` of one scene can change a lot if, for example, the eye happens to glow by itself just then. Compare the glow and the fight of the first eye, which are played three times, before you believe in a difference.
+**Mind the dice.** Two runs of the same firmware throw different dice, so the numbers of a scene move from run to run. `bears` of one scene can change if, for example, the eye happens to glow by itself just then. Compare the glow and the fight of the first eye, which are played three times, before you believe in a difference.
 
 ## Tried and dropped
 

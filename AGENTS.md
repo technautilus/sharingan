@@ -93,7 +93,7 @@ build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 5       
 python3 tools/eyes_preview/sheet.py build/out.png --every 0.25 build/out.rgb     # pictures of the film on one PNG: look at it
 ```
 
-Every part and every pack has targets with its own name; [the guide has the table](main/apps/app_eyes/README.md#tests-and-previews). `ctest --test-dir build/eyes_preview -R _<name>` runs the tests that you have built. Without `--target` everything is built, which takes minutes.
+Every part and every pack has targets with its own name; [the guide has the table](main/apps/app_eyes/README.md#tests-and-previews). `ctest --test-dir build/eyes_preview -R _<name>` runs all tests with that name, and calls each one that you have not built *Not Run*, which counts as failed: name them behind `--target` first. Without `--target` everything is built, which takes minutes.
 
 **The drawing tools** need an environment of their own:
 
@@ -125,9 +125,9 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 5. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. *A pack file, which is in work, will name the fields by these numbers.*
 6. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 7. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
-8. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. A computer shows neither.*
+8. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
 9. **Fast memory is nearly used up:** about 20 KB were left with the default when it was measured, the largest piece 13 KB. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
-10. **A test for each new thing, and a fault that it finds.** Add the fault to `tests/eye_faults.py`. *A test that cannot fail proves nothing.*
+10. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 11. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 12. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.
 13. **The page says what the code does.** Change the guide in the same commit. Say "not measured" when no watch has measured it.
@@ -151,7 +151,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor changes pattern and colours, not the shape of the eye (in work). A skin is slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor changes pattern and colours, not the shape of the eye (in work). A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -159,7 +159,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 | Task | Read | Touch | Then run |
 | --- | --- | --- | --- |
-| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md`, the table in `packs/README.md` | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `check.py folders site` |
+| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them), the table in `packs/README.md` | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `check.py folders site` |
 | **An eye** | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), [ART.md](main/apps/app_eyes/ART.md), `tools/eyes/patterns/example.py`, `tools/eyes/drawing.py` | `tools/eyes/patterns/<name>.py`, its entry in `tools/eyes/patterns/README.md`, the table (by the tool), a pack that names it, `CREDITS.md` if a shape is somebody's | `bake_eyes.py --check`, the tests of that pack |
 | **An effect** | [Add an effect](main/apps/app_eyes/README.md#add-an-effect), `effects/glow.h`, `engine/play/track.h` | `effects/<name>.h`, one `#include` in `effects/effects.h`, `tests/effects/<name>_test.cpp`, its entry in `effects/README.md` | `effect_<name>_test`, `effect_effects_test_all_effects`, `eye_cost_all_effects` |
 | **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |

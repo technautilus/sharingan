@@ -74,13 +74,13 @@ You have no watch? Say so in the pull request. "Not measured" is an honest state
 
 ## Lessons
 
-Each of these cost somebody a day. The commits have the whole story: `git show <id>`.
+The commits have the whole story of each: `git show <id>`.
 
 **Two throws of the dice in one expression** (`672fddd`, `a6080bf`). The side and the distance of a glance were two throws in one list of arguments. C++ does not say which comes first: Clang threw the side first, GCC on Linux the distance, and the eye lived another life there. *One throw for each statement.*
 
 **An empty base class** (`6aeb9c2`, `fb82055`). The parts that wear a style inherited from a class that was empty in a build with one style. It cost nothing, one would think. But the compiler of the watch then chose other registers and other places on the stack in three functions. The pictures were the same, the measured code was not. *Now the members stand in the class itself, by one line, and the objects are byte for byte the old ones. Compare the objects, do not argue.*
 
-**A call for every two pixels** (`c86ce68`). The white of the eye was filled with `std::memcpy`, two pixels at a time. On a computer that is one instruction. The SDK of the chip builds with `-fno-builtin-memcpy`, so there it was a call each time: about 30 cycles for a pixel, more than a pixel of the whole iris. No count and no test on a computer could show it. *Use `__builtin_memcpy` in the drawing.*
+**A call for every two pixels** (`c86ce68`). The white of the eye was filled with `std::memcpy`, two pixels at a time. On a computer that is one instruction. The SDK of the chip builds with `-fno-builtin-memcpy`, so there it was a call each time: about 30 cycles for a pixel, more than a pixel of the whole iris. No count and no test on a computer could show it. The skin had the same calls again later (`c10ccdc`). *Use `__builtin_memcpy` in the drawing. The check of the firmware looks for such calls now (`63d5223`).*
 
 **A division in a table** (`f22ecc3`). The chip divides floats in software. A table with two divisions for each of 800 steps made one single picture take 18 ms: the one in which the lids of an eye with rings come for the first time. *Divide before the loop. And count the first picture of a scene too: the meter had left it out.*
 
@@ -88,7 +88,7 @@ Each of these cost somebody a day. The commits have the whole story: `git show <
 
 **The black that cost most** (`986a9a7`). Pictures were late, and all looked for the reason in the drawing. It was the bus: a black strip is drawn in 60 µs and needs up to 370 µs to be sent, and there are 17 of them. *Measure where the time goes before you make something faster.*
 
-**A scene that changes with the dice.** In two runs of the same code, one scene had 4 ms of room and then 1.5. The code was innocent: the eye had begun to glow by itself in the middle of the scene. *One scene in one run is no result. Look into its `MOST` lines, at what was on the screen.*
+**A scene that changes with the dice.** Each run of the measuring firmware throws other dice, so the same scene of the same code costs more in one run and less in the next, for example when the eye begins to glow by itself in the middle of it. *One scene in one run is no result. Look into its `MOST` lines, at what was on the screen.*
 
 **A good idea that did not help** (`a6082be`, taken back in `a120fe5`). The other core was kept awake between the strips, to save the time of waking it. The run showed that it was awake without work for 0.85 ms of a picture, and that the heavy pictures cost as much as before. *What was to be reached was written down before the run, so it was easy to take back.*
 

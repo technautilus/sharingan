@@ -45,10 +45,10 @@ You do not need all of them. A pack of two lines, which chooses other eyes and a
 - **the white**, in any one colour, also a dark one, and **the shadow** under the upper lid
 - **the line around the iris**, and how large the iris is
 - **a line along the lids**, in one colour, as wide as you like from corner to corner
-- **a skin around the eye**: a round patch in one colour that fades into the night
+- **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
 
-**How.** By hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). To choose one that is there, name it in your pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
+**How.** By hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye change the arcs in `Shape`, above all the two of rest: a lid that rests always lies on its arc of rest. To choose one that is there, name it in your pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
 
 **For single eyes.** A pack has one style, and may give single eyes another: `#define EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. Such a style may be two lines long. [A style for single eyes](../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) has more.
 
