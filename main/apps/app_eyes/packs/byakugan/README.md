@@ -34,6 +34,96 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 - **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
+## Profiles
+
+Who these eyes are: what they should do, with the source of each answer. **The pack does not behave so yet.** Today all four eyes share one character and one list of effects, and three of its changes turn the eye. The sources were opened on 27 December 2026. Most are articles of Narutopedia, which name the chapter or the episode; the episodes themselves were not watched for this.
+
+They are four people, so each eye is to have a character of its own. Hinata and Neji have the same power, and no two people in the pack are further apart: in their match his eyes read hers, and hers cannot hold his.
+
+### The Byakugan at rest: Hinata, `byakugan`
+
+| | |
+| --- | --- |
+| Who | Hinata Hyūga, from the Chūnin Exams to her fight with Pain: soft-spoken, kind and shy, with little faith in herself. She learns not to run away. [1] |
+| Signature | Her look cannot hold yours. It slips aside, comes back and slips away again, and then, when it matters, it meets you and stays. When Neji reads her, her eyes wander back and forth. After Naruto has called to her she meets Neji's eyes, "tired of running away". [2] |
+| Turning | By itself: no. With its power: no. At a key: no. A Byakugan does not turn, and at rest it has no pattern. |
+| Habits | Looks at you for a short time, then aside and a little down, and is soon back. Soft, whole blinks. That she looks down, and how she blinks, are conclusions from her shyness. |
+| A tap | A small start: the look slips away. Then it is back, the lids a little wider, and holds yours for two seconds. The two halves of the scene in [2]; a conclusion. |
+| A finger | The look gives way a little, then comes back to see who it is. A conclusion, without a source. |
+| Shaking | Weakly: the look flits back and forth, as before Neji. [2] Hard: she cannot keep up and the lids sink. Then she looks at you again and holds it: Neji strikes her down, and she stands up each time. [3] |
+| Effects | `Heartbeat`, soft: her fear in [2], and her love for Naruto, for whom she steps before Pain although she knows that she cannot win. [4] |
+| Never | A glare, a cold long stare, a light in the eye, the negative, a second picture. Not the far sight: that belongs to the Byakugan in use. No X when shaken: it would make fun of her. |
+| Not known | How she blinks. Whether she looks down or only aside. |
+| Not possible yet | A look that slips away at a tap or from a finger, a heartbeat for this eye alone, lids that sink when shaken. |
+
+**Sources.** [1] [Hinata Hyūga](https://naruto.fandom.com/wiki/Hinata_Hy%C5%ABga), "Personality", Narutopedia. [2] Naruto, episode 46 (chapters 78 and 79), as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html); in short on [the official site](https://naruto-official.com/en/anime/naruto1/list/01_270). [3] Naruto, [episode 47](https://naruto.fandom.com/wiki/A_Failure_Stands_Tall!) and [chapter 80](https://naruto.fandom.com/wiki/Crossing_the_Limit%E2%80%A6). [4] Naruto, [chapter 437](https://naruto.fandom.com/wiki/Confession); Shippūden, episode 166.
+
+### The Byakugan in use: Neji, `byakugan_active`
+
+| | |
+| --- | --- |
+| Who | Neji Hyūga: a rare talent, serious and cold, who holds that everybody's fate is fixed. So he is in the Chūnin Exams. Later he is warmer and protects his friends, and is as exact as before. [1] The drawing follows a still of the later Neji. [2] |
+| Signature | He reads you. The look lies on you and does not move, then it comes nearer in two short pulls, to one point, and has seen what you hide: in the match he reads from Hinata that she sees herself losing. [3] |
+| Turning | By itself: no. With its power: no. At a key: no. In his Revolving Heaven it is he who turns, and not his eye. |
+| Habits | Does not look aside at all: he sees nearly all around himself, but for one small blind spot behind him. [4] Rests on you for a long time. Few, short, whole blinks: a conclusion from "serious and cold". |
+| A tap | Nothing startles him. The lids hardly move, and the far sight comes. Cool, and judging. |
+| A finger | Nothing moves. He has seen it coming: a conclusion from [4]. |
+| Shaking | Weakly: unmoved. Hard: the look follows every blow with short, exact jumps and has you again at once. His art is to strike single points of the body, 64 of them in a row, and to turn away what comes from any side. [5] No light in the glare. |
+| Effects | `Farsight`: a Byakugan can look at anything within its range and pick out one place. His reaches 50 metres at first and later at least 800. [4] |
+| Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. |
+| Not known | How he blinks. Whether his eye may show the negative: the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4], but that is the world that he sees, and not how his eye looks. It is left out until the owner of the project says otherwise. |
+| Not possible yet | The veins that swell beside the eye when it is used. An eye that does not answer a finger. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
+
+**Sources.** [1] [Neji Hyūga](https://naruto.fandom.com/wiki/Neji_Hy%C5%ABga), "Personality", Narutopedia. [2] Shippūden, episode 376: [the still](https://naruto.fandom.com/wiki/File:Byakugan.png). [3] Naruto, episode 46, as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html). [4] [Byakugan](https://naruto.fandom.com/wiki/Byakugan), "Abilities" and "Trivia", Narutopedia, after chapters 195, 196 and 263. [5] Naruto, [episode 61](https://naruto.fandom.com/wiki/Ultimate_Defence:_Zero_Blind_Spot!) (chapters 100 to 102). [6] Naruto, chapter 540, page 4, as named in [4].
+
+### The Tenseigan: Toneri, `tenseigan`
+
+| | |
+| --- | --- |
+| Who | Toneri Ōtsutsuki in *The Last*: the last of his clan on the Moon, who grew up with puppets as his only company. Calm and cool, and sure that he is right. [1] |
+| Signature | An eye that rests shut and opens slowly. His own eyes were taken from him at birth, and his lids are usually closed. [1] The stolen ones take several days to become the Tenseigan, and he has to rest again and again until then. [2] |
+| Turning | By itself: no. With its power: no. At a key: no. No source tells that the flower turns. |
+| Habits | A long look without haste, slow whole blinks, and now and then the lids stay down for some seconds. Hardly looks aside: he has learned to sense and not to look. [1] The speed is a conclusion. |
+| A tap | Does not startle him. The lids open slowly to their full height, the iris beats, and the light comes. Solemn. |
+| A finger | The iris is pushed away from it and comes back slowly: with these eyes he controls attraction and repulsion. [1] A conclusion. |
+| Shaking | Weakly: unmoved. He is confident that he would live through the Moon striking the Earth. [1] Hard: one blow breaks it. A single punch ends his power, and the Tenseigan turns back into a Byakugan. [2] So the light goes out and the flower fades for a moment. |
+| Effects | `Heartbeat`: the "increasingly painful pulsations in his eyes" while they change. [2] `Glow`: his Tenseigan Chakra Mode, a shroud of cyan flames. [3] |
+| Never | Quick blinks, small nervous jumps, curiosity, the far sight, the negative, a second picture. |
+| Not known | How he blinks once he sees. Whether the flower moves in the film. |
+| Not possible yet | Lids that stay shut for a while, a light in cyan, a flower that fades, an iris that a finger pushes away. |
+
+**Sources.** [1] [Toneri Ōtsutsuki](https://naruto.fandom.com/wiki/Toneri_%C5%8Ctsutsuki), "Personality", "Appearance" and "Abilities", Narutopedia. [2] [Tenseigan](https://naruto.fandom.com/wiki/Tenseigan), Narutopedia, after *The Last: Naruto the Movie* and its novel. [3] [Tenseigan Chakra Mode](https://naruto.fandom.com/wiki/Tenseigan_Chakra_Mode), Narutopedia.
+
+### The Jōgan: Boruto, `jogan`
+
+| | |
+| --- | --- |
+| Who | Boruto Uzumaki, grown, in the scene with which the manga and the anime begin: he stands before Kawaki in the ruins of his village, wakes his eye and says that he is still a shinobi. [1] In his years away he became "calm, nonchalant, focused and decisive", and rarely smiles. [2] |
+| Signature | It lights up by itself, unasked, when danger is near, also danger that nobody else can notice. [3] No other eye of the pack shines without being asked. |
+| Turning | By itself: no. With its power: no. At a key: no. It is made of rings, so a turn could not be seen in it. |
+| Habits | A steady look at you. Now and then it goes to a place where you see nothing, stays there while the ring grows bright, and comes back: as a boy he saw a spectre that only he could see. [4] Few, short blinks: a conclusion from "calm" and "focused". |
+| A tap | He wakes it at will. [3] The lids narrow a little, and the ring is bright at once. Resolute, without anger. |
+| A finger | The look follows it exactly, and does not let it go. A conclusion: the eye understands the next move of an opponent. [3] |
+| Shaking | Weakly: alert, and the light comes on: that is the danger it answers. Hard: he fights, follows each blow, finds you, and the light stays on in the glare. Not dizzy. |
+| Effects | `Glow`: the waking of the eye. |
+| Never | A heartbeat, a grin, sleepy lids, the negative, a second picture. Not the push of the rings, though the engine would let this eye have it: that is the trait of the Rinnegan, and only the drawing is of that level. |
+| Not known | How he blinks. What the eye can do in the end: an animator of the series wrote that its author had not thought all of it through. [3] In the manga it is nearly without features; the dark ball and the ring are those of the anime. |
+| Not possible yet | A look past you with a light that belongs to it. An iris of its true size without the way around that is told below. |
+
+**Sources.** [1] Boruto, [chapter 1](https://naruto.fandom.com/wiki/Boruto_Uzumaki!!) and episode 1. [2] [Boruto Uzumaki](https://naruto.fandom.com/wiki/Boruto_Uzumaki), "Personality", Narutopedia. That the scene shows him after those years is a conclusion. [3] [Jōgan](https://naruto.fandom.com/wiki/J%C5%8Dgan), Narutopedia, after episodes 1, 14, 15, 65 and 125. [4] Boruto, [episode 8](https://naruto.fandom.com/wiki/The_Dream%27s_Revelation) and [episode 9](https://naruto.fandom.com/wiki/Proof_of_Oneself).
+
+### From one eye to the next
+
+Nothing turns, in no change.
+
+| Change | What should be seen | Why |
+| --- | --- | --- |
+| `byakugan` and `byakugan_active` | The pupil and the wreath come out of the pale iris where they stand, quickly, and sink back into it. | When a Byakugan is used its pupil becomes distinct ([Byakugan](https://naruto.fandom.com/wiki/Byakugan), after *Rin no Sho*, page 218). |
+| To and from `tenseigan` | The blue and the petals grow out from the pupil, slowly. Going back they fade to a pale eye. | The Tenseigan grows out of a Byakugan and turns back into one. [Its profile](#the-tenseigan-toneri-tenseigan) has the source. |
+| To and from `jogan` | The eye goes dark, and the ring lights up in it. | It wakes all at once. No ripples: they are the trait of the Rinnegan. |
+
+Today all three changes of the pack turn the eye: `Ripples` by 60 degrees, `Tomoe` by 120 and `Rings` by 300. All three are to go. The engine has nothing yet that shows the three of the table. `NewPupil` does not turn, but it is made for eyes with one black pupil, and none of these has one. `Dilate` turns by 60 degrees.
+
 ## What it names
 
 | Line of [`pack.h`](pack.h) | | |
