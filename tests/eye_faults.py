@@ -327,7 +327,7 @@ FAULTS.update({
     "a single eye may be larger than the pattern": (STYLES, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
     "a single eye may be as small as it likes": (STYLES, "if (one.iris_size < 0.5f * pack.iris_size) return SizeOf::Small;", "", THREE_SIZES),
     "an eye without a white may have a size of its own": (STYLES, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
-    "a build with sizes is taken for one without": (SIZED, "feel::Alive && std::any_of(", "false && std::any_of(", THREE_SIZES),
+    "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
     "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
     "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
     "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),

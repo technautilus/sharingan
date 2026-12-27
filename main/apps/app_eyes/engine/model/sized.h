@@ -22,10 +22,15 @@ namespace eyes {
 
 namespace styles {
 
-// Whether an eye of the build has a size of its own. A watch whose eyes are all of one size has nothing of what
-// follows from it: no number in a pose, and no line of code.
-inline constexpr bool Sized =
-    feel::Alive && std::any_of(All.begin(), All.end(), [](const Style& one) { return one.iris_size != All[0].iris_size; });
+// Whether a style has a size of its own: another one than the pattern of the pack. Where the iris fills the screen
+// (feel::Alive is off) there is no size at all.
+constexpr bool has_size(const Style& style)
+{
+    return feel::Alive && style.iris_size != All[0].iris_size;
+}
+// Whether an eye of the build has one. A watch whose eyes are all of one size has nothing of what follows from it: no
+// number in a pose, and no line of code. A switch of the build like Lined and Skinned (engine/view/lid_line.h, skin.h).
+inline constexpr bool Sized = std::any_of(All.begin(), All.end(), has_size);
 
 // By which part the whole eye of a style is larger than the pattern. It is smaller: the part is below zero.
 constexpr float larger(const Style& style)
