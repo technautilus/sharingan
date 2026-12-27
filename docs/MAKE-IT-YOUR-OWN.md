@@ -70,7 +70,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
-It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod.
+It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs).
 
 **Not yet:** other new kinds of behaviour. A character sets how often and how fast the existing ones happen. An answer of its own to a tap is in work.
 

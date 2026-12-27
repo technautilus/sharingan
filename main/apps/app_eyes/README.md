@@ -280,7 +280,7 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. If the character says `FollowOf`, one time in so many a second one follows when the first is over: with 4, as the character of the watch has it, one time in four. A character that does not say it shows one at a time. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
 
 An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the eyes with the tag `bleeds`: those that have Amaterasu, the black flames that cost an eye its blood, Itachi's and the two of Sasuke.
 
@@ -668,6 +668,18 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
+
+#### A lid that hangs
+
+<img src="../../../docs/images/character-droop.gif" width="466" alt="The same eye twice. The upper lid of the right one hangs over the pupil. At a tap both light up and the right lid goes up. Some seconds later it sinks again">
+
+*The same eye twice, tapped once at the same time. The right one has `Droop` 0.45.*
+
+`Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
+
+- When the eye has used its power, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- A stare opens the eye as before. When it loses interest, the lid never goes up for that.
+- With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 
 #### Gestures
 

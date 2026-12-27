@@ -1,6 +1,6 @@
 # The effects of the power
 
-When you tap the eye, and now and then by itself, it looks straight at you and shows its power. What it shows is one **effect**, picked by chance: it never shows the same one first twice in a row if it can show another, and one time in four a second one follows when the first is over.
+When you tap the eye, and now and then by itself, it looks straight at you and shows its power. What it shows is one **effect**, picked by chance: it never shows the same one first twice in a row if it can show another, and if its character says `FollowOf`, now and then a second one follows when the first is over: one time in four with the character of the watch.
 
 Each effect is one file in this folder, and [`effects.h`](effects.h) lists them. What an effect is made of, and what plays it, belongs to the engine: [`engine/kinds/effect.h`](../engine/kinds/effect.h) and [`engine/play/`](../engine/play). [The guide of the app](../README.md#effects-of-the-power) explains how they work and how to add one.
 
