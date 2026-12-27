@@ -4,7 +4,7 @@
 
 Two eyes in Bleach that have black where others have white:
 
-- **The Hollow in Ichigo Kurosaki:** a dark yellow iris with a small black pupil, in a narrow black eye that is drawn up to its outer corner.
+- **The Hollow in Ichigo Kurosaki:** a flat yellow iris with a small black pupil, in a narrow black eye that is drawn up to its outer corner.
 - **Ulquiorra in his second release:** a clear yellow iris with his slit, and a heavy black line around it.
 
 ![Both eyes in five states](states.png)
@@ -54,14 +54,14 @@ In the anime the ball of Ulquiorra's eye is a deep green then, and not black. A 
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit rows | 314 | 297 | 6 % more |
-| Strips sent in ten pictures | 215 | 205 | 5 % more |
-| Pixels of the halo in the night | 12,450 | 14,032 | 11 % less |
-| Pixels filled with colour | 80,233 | 90,755 | 12 % less |
-| Lit pixels | 77,068 | 89,831 | 14 % less |
-| Pixels dimmed by the lids | 4,332 | 9,837 | 56 % less |
+| Pixels of the halo in the night | 12,600 | 14,032 | 10 % less |
+| Lit rows | 227 | 297 | 24 % less |
+| Strips sent in ten pictures | 155 | 205 | 24 % less |
+| Lit pixels | 54,707 | 89,831 | 39 % less |
+| Pixels filled with colour | 52,775 | 90,755 | 42 % less |
+| Pixels dimmed by the lids | 4,188 | 9,837 | 57 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 128,240 bytes | 131,328 bytes | 2 % less |
+| Fast memory of its tables | 128,248 bytes | 131,328 bytes | 2 % less |
 
 One kind of picture the watch as it comes never has: a glow and a negative at once. Nobody has measured what that takes.
 

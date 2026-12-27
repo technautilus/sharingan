@@ -4,8 +4,8 @@
 
 The eyes of two enemies in Bleach, as the anime paints them:
 
-- **Ulquiorra Cifer:** a green iris, darker in the middle, with a slit that is wider above than below. The upper lid is one flat line just above it, and a little white is seen below the iris. He looks as if nothing could matter.
-- **Grimmjow Jaegerjaquez:** a light blue iris that is indigo around a small pupil, with a heavy black ring around it all.
+- **Ulquiorra Cifer:** a flat emerald iris in a thin dark line, with a slit that is wider above than below. The upper lid is one flat line just above it, and a little white is seen below the iris. He looks as if nothing could matter.
+- **Grimmjow Jaegerjaquez:** a light blue iris, a darker shade of the same blue around a small pupil, with a heavy black ring around it all.
 
 Ulquiorra's tear line and Grimmjow's green mark at the corner are missing: the watch cannot draw on the skin yet.
 
@@ -58,14 +58,14 @@ A pack has one shape of the eye, so here Grimmjow looks out of Ulquiorra's lids.
 | --- | --- | --- | --- |
 | Pixels dimmed by the lids | 14,375 | 9,837 | **46 % more** |
 | Pixels of the halo in the night | 16,539 | 14,032 | **18 % more** |
-| Lit rows | 330 | 297 | 11 % more |
-| Pixels filled with colour | 83,220 | 90,755 | 8 % less |
-| Lit pixels | 80,126 | 89,831 | 11 % less |
-| Strips sent in ten pictures | 182 | 205 | 11 % less |
+| Lit rows | 257 | 297 | 13 % less |
+| Strips sent in ten pictures | 165 | 205 | 20 % less |
+| Pixels filled with colour | 66,489 | 90,755 | 27 % less |
+| Lit pixels | 62,718 | 89,831 | 30 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 133,174 bytes | 131,328 bytes | 1 % more |
+| Fast memory of its tables | 133,182 bytes | 131,328 bytes | 1 % more |
 
-The outlines, which take most of the time in the watch as it comes, are nearly nothing here. The lids and the halo ask for more than any measured picture of it. The watch as it comes leaves 19,875 bytes of the fast memory free, and this pack takes 1,846 of them.
+The outlines, which take most of the time in the watch as it comes, are nearly nothing here. The lids and the halo ask for more than any measured picture of it. The watch as it comes leaves 19,875 bytes of the fast memory free, and this pack takes 1,854 of them.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
