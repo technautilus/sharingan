@@ -143,6 +143,8 @@ void made_of(const Values& values, std::span<const One> lines)
         need(field.number == lines[i].number && std::string_view(field.name) == lines[i].name && field.place == lines[i].place &&
                  int(bytes(field)) == lines[i].size() && field.begins, which + " is the line of the engine");
         need(field.least == lines[i].least && field.greatest == lines[i].greatest, which + " has its range");
+        if constexpr (std::is_same_v<One, HabitField>)
+            need((field.type == Type::F32) == (lines[i].type == HabitField::Type::Number), which + ": what is counted is whole in the file");
         for (int k = 0; k < field.count; ++k) {
             const char* const at = reinterpret_cast<const char*>(&own) + field.place + std::size_t(k) * size_of(field.type);
             float number;

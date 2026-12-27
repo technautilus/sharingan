@@ -11,7 +11,8 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
-| [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
+| [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
+| [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
 | [`nova`](nova/README.md) | A compass rose in a violet iris. A tap brings two glints of light. | 1 | Yes, in time |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
@@ -107,21 +108,21 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
 
 ## Make a pack
 
-1. Write [the profile](#the-profile-of-an-eye) of each eye first. The lines of the pack follow from it. A pack has one list of effects for all its eyes today. So eyes with different effects belong in different packs, unless the effect that differs [asks for a tag](#the-words-of-a-pack).
+1. Write [the profile](#the-profile-of-an-eye) of each eye first. The lines of the pack, and the character of each eye, follow from it.
 2. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
-3. In `pack.h`, write the lines `EYES_STYLE`, `EYES_CHARACTER`, `EYES_EFFECTS`, `EYES_CHANGES` and `EYES_ORDER`, each with what the profiles say. Replace what the example has. A line that you leave out is that of the Uchiha: their lids, their habits, a pattern that turns, a negative. That is right only for a pack of their eyes. A pack that takes nothing from them by default is [in work](https://github.com/yunho7687/irisling/issues/9). `EYES_KINDS` and `EYES_TAGS` name the words that your drawings say. The other lines may be left out:
+3. In `pack.h`, keep the lines that say something about your eyes, and delete the others. What a line would have said is then nobody's: nothing is taken from another pack, so say at least the style and the character. A build of a pack without one of the two says so:
 
    | Line | What it names | Without the line |
    | --- | --- | --- |
-   | `EYES_STYLE` | The shape of the eye: one file of [`styles/`](../styles/README.md). | `uchiha` |
+   | `EYES_STYLE` | The shape of the eye: one file of [`styles/`](../styles/README.md). | `plain`: level and symmetric |
    | `EYES_STYLES` | Shapes for single eyes, beside that of the pack: `(style, eye, eye), (style, eye)`. See [A style for single eyes](#a-style-for-single-eyes). | Every eye has the style of the pack |
-   | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `uchiha` |
+   | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `plain`: it blinks and rests on you, and has no trait and no effect |
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
-   | `EYES_EFFECTS` | What the power of its eyes can show: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. Which of them an eye has, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
-   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
-   | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
-   | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
-   | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_EFFECTS` | What the power of its eyes can show: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. Which of them an eye has, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). | None: a tap only makes the eye look at you |
+   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Dilate`, which suits every eye |
+   | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `low, middle, high, highest` |
+   | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | None |
+   | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The build stops: a pack has to name its eyes |
    | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
@@ -189,7 +190,7 @@ inline constexpr float RimLine = 0.0f;
 }  // namespace eyes::feel
 ```
 
-Every number of a style can be written so, under the name that it has in [`styles/uchiha.h`](../styles/uchiha.h). What neither the file nor the style of the pack says is the number of the watch as it comes.
+Every number of a style can be written so, under the name that it has in [`styles/uchiha.h`](../styles/uchiha.h). What neither the file nor the style of the pack says is nobody's, that of [`styles/plain.h`](../styles/plain.h).
 
 A key that brings the next eye ends what the last one does within a twentieth of a second, with its own lids and its own numbers. The lids of the next eye come in its style. No picture has the lids of one eye with the numbers of another.
 
@@ -268,9 +269,9 @@ A key that brings the next eye ends what the last one does, and the next one beg
 
 A file is named once, with all the eyes that have it, and there is room for 16 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
 
-`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
+`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are. Only in the watch as it comes all eyes get it.
 
-**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 404 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code: nothing is paid. A pack with characters for single eyes, as the watch as it comes, reads them from memory: 480 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than in the last measuring run of the watch as it comes. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 
@@ -314,7 +315,7 @@ The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack as
 | The word | What has 30 pictures in a second | For which pack |
 | --- | --- | --- |
 | `Never`, or no line | Nothing | One that is in time |
-| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye keeps 59, also under a finger | One that is late only there, as most with a skin are |
 | `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
 
 - The movement is as fast as before: each picture goes on by two refreshes.
@@ -368,4 +369,4 @@ A scene is measured in a part as in a whole run. Before each one the eye rests, 
 
 ## In a pull request
 
-A pack is yours: its folder, and its line in the table above. Leave [`uchiha/`](uchiha) as it is. That pack is the watch that everybody gets, and every other pack takes from it what it leaves out, so a line that changes there changes them all.
+A pack is yours: its folder, and its line in the table above. Leave [`uchiha/`](uchiha) as it is. That pack is the watch that everybody gets. No other pack takes anything from it: what a pack leaves out is in [`left_out.h`](left_out.h).

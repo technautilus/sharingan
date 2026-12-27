@@ -344,9 +344,10 @@ void lists()
              its.never.size() == 1 && its.never[0].word == "looks away",
          "and has what they say, and what an effect leaves out is 1 and 0");
     // What the engine makes of it. An effect that it does not have is not shown, and none at all is every one that it has.
-    const Shares shares = shares_in(its.effects, "Turn, Glow");
+    const auto shares = shares_in<SharesOf<2>>(its.effects, "Turn, Glow");
     need(shares.share[0] == 0 && shares.share[1] == 3 && !shares.every, "an effect has its place in the build");
-    need(shares_in({}, "Turn, Glow").every, "without a list a character has every effect");
+    const auto none = shares_in<SharesOf<2>>({}, "Turn, Glow");
+    need(!none.every && none.share[0] == 0 && none.share[1] == 0, "without a list a character has no effect");
     for (const tree::Value& alone : {every, none}) {
         with({alone})(file = File(sound()));
         need(!Tried(file.bytes()).fault, "every and none are lists");

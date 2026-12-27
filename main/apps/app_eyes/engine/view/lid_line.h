@@ -42,6 +42,7 @@ inline constexpr std::array<uint8_t, 65> SoftRows = [] {
 // the pattern of the pack: the widths of the line count in radii of its iris, as the lids do (sized.h).
 struct LidSlopes {
     float upper_in, upper_out, lower_in, lower_out;
+    float inner, outer;  // And the rows of the corners: a face moves them.
     EYES_MAY_BE_LARGER
 };
 

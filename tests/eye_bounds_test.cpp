@@ -58,6 +58,19 @@ void numbers_are_held()
     }
 }
 
+// The faces of the lids: a face ends at its whole.
+void faces_are_held()
+{
+    const auto drawn = [](float smile, float slant) {
+        const Pose all = held({.smile = smile, .slant = slant});
+        return std::pair{all.smile, all.slant};
+    };
+    need(drawn(0.4f, -0.7f) == std::pair{0.4f, -0.7f}, "a face is drawn as it is within its bounds");
+    need(drawn(1.5f, 1.5f) == std::pair{1.0f, 1.0f}, "a face ends at its whole");
+    need(drawn(-0.5f, -1.5f) == std::pair{0.0f, -1.0f},
+         "there is no smile below none, and no more worry than the whole");
+}
+
 // The drawing divides by the size of the ball. Two effects that each take it to its least together would make that
 // nothing: what comes out of held() never does.
 void the_ball_has_a_size()
@@ -160,6 +173,7 @@ int the_size_is_held()
 int main()
 {
     numbers_are_held();
+    faces_are_held();
     the_ball_has_a_size();
     int pictures = the_size_is_held<Pose>();
     for (const Case& one : Cases) {

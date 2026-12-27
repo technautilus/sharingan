@@ -90,6 +90,15 @@ function(eyes_choice definitions built)
         endif()
         list(APPEND given "EYES_PACK=${EYES_PACK}")
         set(says "Irisling: the pack ${EYES_PACK}")
+        # An eye without a character or a shape of its own is nobody's (packs/left_out.h). That may be meant, while a pack
+        # is being made, and is never left unsaid.
+        foreach(part STYLE CHARACTER)
+            eyes_named(named "EYES_${part}" "${EYES_PACK}")
+            if(NOT named AND NOT EYES_${part})
+                string(TOLOWER "${part}" folder)
+                message(NOTICE "The pack ${EYES_PACK} has no line EYES_${part}: its eyes have ${folder}s/plain.h, which is nobody's.")
+            endif()
+        endforeach()
     endif()
     # What the pack gives to single eyes: the first name in each pair of brackets of its lines EYES_STYLES and
     # EYES_CHARACTERS is a file.

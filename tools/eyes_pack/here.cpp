@@ -65,7 +65,7 @@ const Shares& characters::given_shares(const EyeDesign& eye)
 {
     static const std::vector<Shares> all = [] {
         std::vector<Shares> made;
-        for (const auto& one : here().characters()) made.push_back(shares_in(one.effects, EYES_TEXT(EYES_EFFECTS)));
+        for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
         return made;
     }();
     const auto* const its = here().character(eye);

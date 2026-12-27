@@ -90,6 +90,7 @@ class Note:
         self.near = value("near")
         self.tight = value("tight")
         self.glow = value("glow")
+        self.negative = value("negative", 2)
         self.power = "power" in words
 
 
@@ -131,12 +132,11 @@ def blinks(notes):
 
 
 def power_points(notes, tap):
-    """The lids fly wide open, the pattern is seen twice and turns, and all of it is over before the end."""
+    """The pattern turns, the picture becomes its negative, and all of it is over before the end."""
     used = [note for note in notes if note.power and note.time > tap]
     if not used or used[-1].time > notes[-1].time - 1.0:
         return 0.0
-    opened = 1.0 - min(note.upper for note in used) / 0.2
-    return 2.0 * opened + (max(note.speed for note in used) > 3.0) + (max(note.split for note in used) > 0.2)
+    return (max(note.speed for note in used) > 1.5) + 2.0 * (max(note.negative for note in used) > 0.5)
 
 
 # ---------------------------------------------------- Drawing ----------------------------------------------------
@@ -280,7 +280,7 @@ def glow(folder):
 
 
 def negative(folder):
-    one_effect(folder, "shisui", "negative", False)
+    one_effect(folder, "itachi", "negative", False)
 
 
 def blood(folder):
