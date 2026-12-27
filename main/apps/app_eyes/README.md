@@ -585,6 +585,8 @@ inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
                                   {}};                     // and when the eye is worried.
 ```
 
+The editor of the living page does not show the faces yet. They follow the lids that you drag there.
+
 Give an arc of a face a pull that is not much more than twice that of the same lid at rest, or the lid swings back on its way.
 
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
