@@ -249,7 +249,13 @@ const Editor = (() => {
     const row = get("rings"), controls = get("ring");
     ring = Math.max(Math.min(ring, eye.rings.length - 1), 0);
     chips(row, eye.rings.length, ring, (i) => { ring = i; }, (chip, i) => { chip.textContent = i + 1; });
-    plus(row, "anotherRing", eye.rings.length < 12, () => { ring = eye.rings.push([0.6, 0.03, 0.6]) - 1; draw(); change(); });
+    plus(row, "anotherRing", eye.rings.length < 12, () => {
+      // Where no other one is, as near as can be to where the first one comes.
+      const places = Array.from({ length: 20 }, (_, i) => (i + 1) / 20).sort((a, b) => Math.abs(a - 0.6) - Math.abs(b - 0.6));
+      const at = places.find((place) => eye.rings.every(([other]) => Math.abs(other - place) > 0.02));
+      ring = eye.rings.push([at, 0.03, 0.6]) - 1;
+      draw(), change();
+    });
     controls.replaceChildren();
     const now = eye.rings[ring];
     if (!now) return;
