@@ -6,6 +6,7 @@
 #pragma once
 #include "afterimage.h"
 #include "blood.h"
+#include "clench.h"
 #include "effect.h"
 #include "glow.h"
 #include "heartbeat.h"
