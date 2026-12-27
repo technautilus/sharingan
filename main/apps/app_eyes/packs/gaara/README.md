@@ -33,7 +33,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Who | Gaara of the first part of Naruto, up to his fight with Naruto, and not the later Kazekage: outwardly calm, "deeply unbalanced", and without sleep, because the beast in him threatens to take his body when he falls asleep [1]. |
 | Signature | The sand coffin: the edge of the iris closes in from all sides in one movement, without steps and without a stop, for two seconds or longer. All that time the lids stand flat and calm, as they do while the sand holds Shigure [7]. Then it presses once, hard and short, both lids come in with it, and all of it lets go slowly. In the last still before the sand crushes him, his lids are drawn in as he reaches out his hand [7]; that they come in at one stroke is a conclusion, as from the fist. There is no blink before it or after it, and the eye never comes nearer. By that it differs from the three presses of Makima and from the long press of Muzan, and by the lids from the iris of Ulquiorra that draws back. It stands for his sand, which encloses somebody and contracts from all directions when he clenches his fist [2]. |
 | Turning | By itself: no. With its power: no. At a key: no. His iris is one plain disc, so a turn could not be seen in it. |
-| Habits | Always awake: he does not blink, and the lids never sink. His look rests on you and does not wander. Seldom it is somewhere else at once, and stays there as long. He is "withdrawn and silent" [1], and stands still in a fight while the sand moves [1]. At night he sits awake and looks at the moon; who came to kill him in his sleep finds him so [3]. |
+| Habits | Always awake: he does not blink, and the lids never sink. His look rests on you and does not wander. Seldom it is somewhere else at once, and stays there as long. He is "withdrawn and silent" [1], and stands still in a fight while the sand moves [1]. At night he sits awake and looks at the moon; who came to kill him in his sleep finds him so [3]. To which side he looks up, and for how long, is a choice. |
 | A tap | Nothing at first: no blink, no lid that moves. Then the sand closes, without haste. He is "completely unmoved by others' pleas for mercy" [1]. |
 | A finger | Does not turn the eye, and he does not look at it. The sand answers for him: the edge of the iris draws in a little for as long as the finger stays. It shields him also from what he does not notice [4]. That the eye shows it so is a conclusion. |
 | Shaking | Weakly: unmoved. The sand holds it off [4]. Hard: what reaches him tears him open: the lids fly wide, and the iris stands small in the white [5]: his own iris in its own colour, with the black ring around the eye as it is, and it trembles. It is terror and no joke, so it is never a bare white with a dot. His first wound frightens him, he screams, and he loses control of himself [1]. He needs long until he is calm again. Never dizzy. |
@@ -73,17 +73,17 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Strips sent in ten pictures | 219 | 205 | **7 % more** |
+| Strips sent in ten pictures | 243 | 205 | **19 % more** |
 | Lit rows | 466 | 297 | **57 % more** |
-| Lit pixels | 170,572 | 89,831 | **90 % more** |
+| Lit pixels | 170,227 | 89,831 | **89 % more** |
 | Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
-| Pixels of the line along the lids | 26,390 | none | new |
-| Pixels of the skin | 145,179 | none | new |
-| Pixels filled with colour | 49,023 | 90,755 | 46 % less |
+| Pixels of the line along the lids | 29,080 | none | new |
+| Pixels of the skin | 127,608 | none | new |
+| Pixels filled with colour | 57,176 | 90,755 | 37 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
-| Tables in the fast memory | 130,712 bytes | 131,328 bytes | 616 bytes less |
+| Tables in the fast memory | 130,744 bytes | 131,328 bytes | 584 bytes less |
 
-The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at its power and at a fight first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at it shaken hard first: his trembling look sends the most strips. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 **If the watch is late with it,** take the ring in two thirds of its width. These six lines go into [`styles/gaara.h`](../../styles/gaara.h) in place of those with the same names, and nothing else changes. The eye, its long points and its skin stay as they are:
 
