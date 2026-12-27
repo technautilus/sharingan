@@ -11,6 +11,9 @@ The engine is main/apps/app_eyes/engine/, and it has three rules:
 3. It is for eyes of every series. It names no eye, no kind of eye and nobody who has one, not even in a comment: WORDS.
    Nor does the app around it: APP_FILES. An effect and a change name no eye either, as they are for every pack.
 
+Nor do the three look a word up in the lists of the build, with kind_of() or tags_of(): that number is wrong as soon as a
+pack is taken from a file. An effect and a change say the word in their description.
+
 What an eye is, the engine learns from the pack, as numbers: engine/model/words.h.
 It needs nothing but Python, and compiles nothing.
 """
@@ -107,6 +110,9 @@ def main():
         named = {eye: number for number, line in enumerate(lines, 1) if not line.lstrip().startswith("#include")
                  for eye, names in drawn.items() if names.search(line)}
         wrong += [f"{file}:{named[eye]}: it names the eye {eye}: only a pack does that" for eye in sorted(named)]
+        if file != "engine/model/words.h":
+            wrong += [f"{file}:{number}: {match[0]}() is the number in the pack of the build: an effect and a change say the word"
+                      for number, line in enumerate(lines, 1) if (match := re.search(r"\b(kind_of|tags_of)\b", line))]
         if file.startswith("engine/") or file in APP_FILES:
             wrong += [f"{file}:{number}: {what}" for number, what in said(text)]
         if not file.startswith("engine/"):
