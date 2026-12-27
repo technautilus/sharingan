@@ -74,6 +74,8 @@ If you have no watch, say so in the pull request. Packs that have not been measu
 
 ## Lessons
 
+If pictures are late or torn, begin with [When a picture takes too long](PERFORMANCE.md): it is ordered by what you see.
+
 `git show <id>` shows the commit with the details of each.
 
 **Two throws of the dice in one expression** (`672fddd`, `a6080bf`). The side and the distance of a glance were two throws in one list of arguments. C++ does not say which comes first: Clang threw the side first, GCC on Linux the distance, and the eye behaved differently there. *One throw for each statement.*
