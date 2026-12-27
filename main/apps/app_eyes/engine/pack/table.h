@@ -45,6 +45,40 @@ public:
     {
         return _pack.words;
     }
+    // What the file says of itself.
+    const About& about() const
+    {
+        return _pack.about;
+    }
+
+    // Its looks and its characters, that of the pack first. A file may have none of them.
+    std::span<const Style> looks() const
+    {
+        return _pack.looks.looks;
+    }
+    std::span<const Habits> characters() const
+    {
+        return _pack.characters.characters;
+    }
+    // That of one of its eyes, always at the same place: who wears it knows it by that. Nothing for an eye that is not of
+    // this table, and nothing if the file has none.
+    const Style* look(const EyeDesign& eye) const
+    {
+        const Worn* const worn = worn_by(eye);
+        return worn && !looks().empty() ? &looks()[worn->look] : nullptr;
+    }
+    const Habits* character(const EyeDesign& eye) const
+    {
+        const Worn* const worn = worn_by(eye);
+        return worn && !characters().empty() ? &characters()[worn->character] : nullptr;
+    }
+    // The size of the iris of its first look, for which the engine makes its tables, in parts of the radius of the screen.
+    // 0 if the file has no looks.
+    float iris() const
+    {
+        return _pack.sizes.iris;
+    }
+
     // How large its room is, in bytes.
     std::size_t size() const
     {
@@ -52,6 +86,13 @@ public:
     }
 
 private:
+    const Worn* worn_by(const EyeDesign& eye) const
+    {
+        const auto at = reinterpret_cast<std::uintptr_t>(&eye), first = reinterpret_cast<std::uintptr_t>(eyes().data());
+        const std::size_t place = (at - first) / sizeof(EyeDesign);
+        return at >= first && place < eyes().size() ? &_pack.eyes.worn[place] : nullptr;
+    }
+
     Pack<EyeDesign> _pack{};
     std::size_t _size = 0;
 };

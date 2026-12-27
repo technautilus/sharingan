@@ -482,6 +482,7 @@ private:
     {
         const Values& of       = *field.of;
         std::byte* const first = static_cast<std::byte*>(take(many * of.kept_size, of.kept_align));
+        std::byte* const beside = of.beside_size > 0 ? static_cast<std::byte*>(take(many * of.beside_size, 1)) : nullptr;
         Place<size> places[2];
         int total            = 0;
         const Fault outside  = _here;
@@ -494,11 +495,13 @@ private:
             if (const char* rule = of.against ? of.against(now, i, *_sizes) : nullptr) return wrong(Wrong::Rule, rule);
             if (field.most_in_all && (total += of.counts(now)) > int(_sizes->*field.most_in_all)) return wrong(Wrong::Sizes);
             if (first) of.keep(first + i * of.kept_size, now);
+            if (beside) of.keep_beside(beside + i * of.beside_size, now);
         }
         if (of.follows && many > 0 && !of.follows(places[(many - 1) % 2].bytes, nullptr))
             return wrong(Wrong::Rule, of.rule);
         _here = outside;
         of.put(place, first, many);
+        if (of.beside_size > 0) of.put_beside(static_cast<std::byte*>(place) - field.place + field.beside, beside, many);
         return true;
     }
 };
