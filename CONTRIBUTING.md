@@ -20,11 +20,24 @@ You make a new pack, or change one, or add a part that a pack can name.
 
 - **It may touch** content only: the folder of the pack, your drawings in `tools/eyes/patterns/`, your files in `styles/`, `characters/`, `effects/` and `changes/` with their tests and their entries on the pages, one `#include` each in `effects/effects.h` and `changes/changes.h`, the table `packs/eye_designs.cpp`, which the tool writes, and the list of eyes in the READMEs with its pictures in `docs/images/eyes/`, which another tool writes.
 - **It does not touch** `engine/`, and not `packs/uchiha/`, the watch that everybody gets. [`tests/folders_test.py`](tests/folders_test.py) holds the border: the engine may not name anything of your pack.
-- **What proves it:** the tests with the name of your pack pass. The pack has a page that says what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
+- **What proves it:** the tests with the name of your pack pass. The pack has a page that says [who each eye is](#what-an-eye-is-reviewed-by), what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
 
 - **Then one command:** `python3 tools/readme_media/make_media.py list` puts your eyes into the list of the READMEs in all three languages, with their picture. It takes the eyes from `pack.h`, and their names in English, Chinese and Japanese from the table "In the list of the README" on the page of the pack, as that of [`example`](main/apps/app_eyes/packs/example/README.md#in-the-list-of-the-readme) has one. The living page takes its names from the same table, and the name of the pack from the line *The pack* in it: you do not change a file of that page. If you do not know the Chinese or the Japanese name, leave its cell empty: the list and the page have the English one then, and the command says so. No check fails for it. The check stops when the list is not what the packs say. The command needs numpy and Pillow, and builds the previews.
 
 *An example: [`grandline`](main/apps/app_eyes/packs/grandline/README.md) (`221c852`), the hawk eyes of Mihawk. It is one drawing, one style, one character, one effect with its test, the page, and the small file `pack.h`. Not one line of the engine changed.*
+
+### What an eye is reviewed by
+
+An eye is a character, and its traits are its own. A pull request with an eye, or with a character, is reviewed by these points:
+
+- **The profile.** The page of the pack says for each eye who it is, what its signature is, how it behaves when nobody touches it, what it does at a tap and when it is shaken, whether its pattern turns, and what it never does. Each answer names its source: the episode, the chapter or the page. What you did not find says *not known*. For an eye of your own invention you are the source.
+- **The pattern covered.** Could one tell who it is without the pattern, by the blinking, the look and the answer to a tap alone? [The character of an eye](docs/DEVELOPMENT.md#the-character-of-an-eye) has the commands for a comparison.
+- **The effects.** Each effect of the pack stands for something in the story, and the profile says for what. An effect that is there because another pack has it is taken out. If fewer than two are left, the page says so: the test asks for two that each eye can show.
+- **The turning.** The pattern turns by itself only if it does so in the story. A Byakugan does not turn.
+- **The numbers.** A value that is the same as that of another eye has a reason.
+- **Open questions.** The pull request lists what is not known, and what the engine cannot do yet.
+
+Write the profile before you draw, and ask in an issue if you are not sure about the character. This also applies to an AI assistant: it shows the profile to you before it writes a file, and [AGENTS.md](AGENTS.md#understand-the-character-first) tells it so. That page also says what still comes from the Uchiha in the engine of today, and what to write in a pack until that is changed.
 
 ### An improvement of the engine
 
