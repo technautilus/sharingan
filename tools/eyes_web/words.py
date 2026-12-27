@@ -4,7 +4,7 @@
     python3 tools/eyes_web/words.py <words.js> <pack> ...
 
 It has every language of page/words/ and, from the page of each pack, what the pack's series and its eyes are called in
-English and in Chinese. The list in the README is made from the same table, so an eye has one name in both.
+the languages that its table has. The list in the README is made from the same table, so an eye has one name in both.
 """
 
 import json
@@ -17,7 +17,9 @@ sys.dont_write_bytecode = True
 
 from eye_list import read_pack  # noqa: E402
 
-LANGUAGES = ("en", "zh")  # Of the table on the page of a pack. A visitor who reads another gets the first.
+# Of the table on the page of a pack, in the order of its columns and of the switch. Where it has no column for one of
+# them the visitor gets the first.
+LANGUAGES = ("en", "zh", "ja")
 
 
 def main():
@@ -26,8 +28,8 @@ def main():
     named = {name: {"series": dict(zip(LANGUAGES, pack.series)),
                     "eyes": {eye.file: dict(zip(LANGUAGES, eye.names)) for eye in pack.eyes}}
              for name, pack in packs.items()}
-    # English is the first: it is the one for whoever reads none of them.
-    files = sorted((HERE / "page/words").glob("*.js"), key=lambda file: (file.stem != "en", file.stem))
+    # A language that the tables do not know comes after those.
+    files = sorted((HERE / "page/words").glob("*.js"), key=lambda file: ((*LANGUAGES, file.stem).index(file.stem), file.stem))
     target.write_text("// Written by tools/eyes_web/words.py.\n"
                       f"const NAMES = {json.dumps(named, ensure_ascii=False, indent=1)};\nconst WORDS = {{}};\n\n" +
                       "\n".join(file.read_text(encoding="utf-8") for file in files), encoding="utf-8")
