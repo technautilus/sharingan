@@ -65,6 +65,39 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 **Yes.** In the measuring run of the firmware no picture of this pack is late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Uchiha | 写轮眼 | 写輪眼 |
+| `one_tomoe` | One tomoe | 一勾玉 | 一つ巴 |
+| `two_tomoe` | Two tomoe | 二勾玉 | 二つ巴 |
+| `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |
+| `itachi` | Itachi | 鼬 | うちはイタチ |
+| `sasuke` | Sasuke | 佐助 | うちはサスケ |
+| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） | うちはサスケ（永遠の万華鏡） |
+| `sarada` | Sarada | 佐良娜 | うちはサラダ |
+| `fugaku` | Fugaku | 富岳 | うちはフガク |
+| `shisui` | Shisui | 止水 | うちはシスイ |
+| `obito_kakashi` | Obito and Kakashi | 带土和卡卡西 | オビトとカカシ |
+| `shin` | Shin | 信 | うちはシン |
+| `naori` | Naori | 治里 | うちはナオリ |
+| `naka` | Naka | 南贺 | うちはナカ |
+| `rai` | Rai | 雷 | うちはライ |
+| `baru` | Baru | 巴鲁 | うちはバル |
+| `nanashi` | Nanashi | 无名 | ナナシ |
+| `indra` | Indra | 因陀罗 | 大筒木インドラ |
+| `izuna` | Izuna | 泉奈 | うちはイズナ |
+| `madara` | Madara | 斑 | うちはマダラ |
+| `madara_eternal` | Madara (Eternal) | 斑（永恒） | うちはマダラ（永遠の万華鏡） |
+| `nagato` | Nagato and Madara | 长门和斑 | 長門とマダラ |
+| `sasuke_rinnegan` | Sasuke (Rinnegan) | 佐助（轮回眼） | うちはサスケ（輪廻眼） |
+| `momoshiki` | Momoshiki | 桃式 | 大筒木モモシキ |
+| `momoshiki_gold` | Momoshiki (gold) | 桃式（金色） | 大筒木モモシキ（金色） |
+| `urashiki` | Urashiki | 浦式 | 大筒木ウラシキ |
+| `urashiki_blue` | Urashiki (blue) | 浦式（蓝色） | 大筒木ウラシキ（青色） |
+| `kaguya` | Kaguya | 辉夜 | 大筒木カグヤ |
+
 ## Made by
 
 Yunho Ding. MIT licence. The shapes of some eyes come from drawings on Wikimedia Commons under CC BY-SA 3.0: [CREDITS.md](../../CREDITS.md) names them and their authors.

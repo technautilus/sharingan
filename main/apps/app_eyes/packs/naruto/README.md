@@ -76,6 +76,16 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 So its heaviest pictures ask for less drawing than those of the default, and its calm ones have light in more rows, because the eye is taller and more open. The halo of a glow is the one thing that is larger than all that has been measured: a tap on the cross is the picture to look at. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Naruto | 鸣人 | ナルト |
+| `naruto` | Naruto | 鸣人 | うずまきナルト |
+| `kyuubi` | Naruto (Nine-Tails) | 鸣人（九尾） | うずまきナルト（九尾） |
+| `sennin` | Naruto (Sage Mode) | 鸣人（仙人模式） | うずまきナルト（仙人モード） |
+| `bijuu_sennin` | Naruto (Nine-Tails and Sage Mode) | 鸣人（九尾加仙人模式） | うずまきナルト（九尾と仙人モード） |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence. The drawings are own work after the look of the anime; Naruto Uzumaki is a character by Masashi Kishimoto.

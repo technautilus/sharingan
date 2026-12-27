@@ -39,6 +39,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 
 **No.** Its tests pass, and nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_orochimaru`, says what to look at there: when the eye glows, its halo has 10 % more pixels than in the heaviest measured picture of the watch as it comes. In a fight the lids dim 9 % more, and its tables take 1,846 bytes more of the fast memory. At rest it fills 28 % more pixels with colour than a picture of the watch as it comes that is alike. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Orochimaru | 大蛇丸 | 大蛇丸 |
+| `orochimaru` | Orochimaru | 大蛇丸 | 大蛇丸 |
+
 ## Made by
 
 Yunho Ding, with Claude. The files are under the MIT licence. Orochimaru belongs to Masashi Kishimoto's Naruto and its publishers: this is a fan's drawing of the eye, made by looking at the series, and no picture of the series is in the repository.

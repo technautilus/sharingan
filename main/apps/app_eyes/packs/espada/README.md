@@ -69,6 +69,14 @@ The outlines, which take most of the time in the watch as it comes, are nearly n
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
+## In the list of the README
+
+| Eye | Bleach | 死神 | BLEACH |
+| --- | --- | --- | --- |
+| The pack | Espada | 十刃 | 十刃 |
+| `ulquiorra` | Ulquiorra | 乌尔奇奥拉 | ウルキオラ・シファー |
+| `grimmjow` | Grimmjow | 葛力姆乔 | グリムジョー・ジャガージャック |
+
 ## Made by
 
 Yunho Ding, with Claude. The shapes were drawn for this pack after what the anime shows, and no picture was copied. MIT licence for the code and the drawings. The characters belong to Bleach by Tite Kubo: this is a fan project, neither affiliated with nor endorsed by the rights holders.

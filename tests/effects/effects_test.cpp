@@ -58,7 +58,7 @@ int main()
     const int8_t turn = effects.named("turn"), rings = effects.named("ring_push");
     // What glows and what joins another, by name: the test does not ask the engine for that. Whoever adds an effect of one of
     // these two adds it here.
-    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge"};
+    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge", "twinkle"};
     for (int i = 0; i < Effects::Count; ++i) {
         const std::string name = effects[i].name();
         need(effects[i].glows() == (glowing.count(name) != 0), "glows() of " + name + " is not what this test says.");

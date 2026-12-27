@@ -17,7 +17,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | | A pack | The engine |
 | --- | --- | --- |
 | What it is | A new pack, or a change to one: drawings, a `pack.h`, styles, characters, effects and changes, the page of the pack | Something new that a pack may say: a field of an eye, a number of a style or a character, a part of the drawing, a block of the player of effects |
-| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and `packs/eye_designs.cpp`, which a tool writes | `main/apps/app_eyes/engine/`, its tests, the guide |
+| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
 | It never touches | `main/apps/app_eyes/engine/`, and `packs/uchiha/`, which is the watch that everybody gets | `packs/uchiha/`, and any name of an eye or a series in `engine/` |
 | What proves it | Its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, the objects of its firmware are compared, deliberate faults are found, and a maintainer makes a measuring run on a watch |
 | The rule | It uses what the engine has | A pack that does not use the new thing pays nothing and stays the same |
@@ -35,9 +35,9 @@ First decide which one yours is. One that mixes both should be split: the engine
 | `tests/` | The tests, which run on the computer. `tests/effects/` and `tests/changes/` have one for each part, `tests/packs/` has packs that are only for tests | Anything that needs a watch |
 | `tools/eyes/` | The drawings (`tools/eyes/patterns/`), and the tool that bakes them into C++ | |
 | `tools/eyes_preview/` | Previews and films, built from the engine and the content as they are | A second copy of any drawing code |
-| `tools/eyes_web/` | The living page: the engine as WebAssembly, and the editor for eyes | |
+| `tools/eyes_web/` | The living page: the engine as WebAssembly, and the editor for eyes. Its words, in English, Chinese and Japanese, are in `tools/eyes_web/page/words/` | Words in its code |
 | `tools/check.py` | All checks, the same that GitHub runs. Other tools lie beside it | |
-| `tools/asset_baker/`, `tools/icons/`, `tools/readme_media/` | Scripts that make fonts, icons and the GIFs of the README | |
+| `tools/asset_baker/`, `tools/icons/`, `tools/readme_media/` | Scripts that make fonts, icons, the GIFs of the README and its list of eyes | |
 | `web/` | A page that is to install a ready firmware from the browser. Not public yet | |
 | `patches/`, `repos.json` | Which components `fetch_repos.py` fetches into `components/`, and small repairs to them | `components/` is not in git: never commit it |
 | `docs/` | These pages. `docs/images/` has the pictures of all guides | Stills of a series: they are never committed |
@@ -53,11 +53,12 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `engine/view/` | The drawing: iris, shapes, lids, lid line, skin, halo, blood, negative | Names of eyes. The chip, but for the two seams `engine/view/fast_memory.h` and `engine/view/part_times.h` |
 | | `engine/play/` | Plays effects that are descriptions | Code for one single effect |
 | | `engine/kinds/` | The types of the parts: what a style, a character, an effect and a change consist of | The parts themselves |
+| | `engine/pack/` | The file of a pack: its format, its check, its reader and its writer | The eyes themselves |
 | **Content** | `styles/` | Shapes of the eye: lids, white, shadow. Numbers only | Code |
 | | `characters/` | How an eye behaves. Numbers only | Code |
 | | `effects/` | What shows the power of an eye | Names of eyes |
 | | `changes/` | How one eye turns into the next | Names of eyes |
-| | `packs/` | One folder for each pack, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table |
+| | `packs/` | One folder for each pack, with its eyes as bytes in `pack.bin`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table or in a `pack.bin` |
 | **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
 | | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
@@ -73,9 +74,9 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
 | `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack | CMake, Ninja, zlib, a C++20 compiler | Minutes: 7 to build and 7 to run on 4 cores |
-| `python3 tools/check.py readme` | The preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in both languages | The same | Minutes |
+| `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, and the same contributors, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
-| `python3 tools/check.py page` | The living page draws the pictures that the tests look at | Emscripten, Node | Minutes |
+| `python3 tools/check.py page` | The living page draws the pictures that the tests look at, and says everything in each of its languages | Emscripten, Node | Minutes |
 | `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py soak` | The six long tests of the watch compile | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py` | All of it. Names what it left out for want of a tool | | About ten minutes on 12 cores |
@@ -100,7 +101,7 @@ Every part and every pack has targets with its own name; [the guide has the tabl
 ```bash
 python3.12 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
 build/eyes_tool/bin/python tools/eyes/sketch.py example build/example.svg    # one drawing on its sheet
-build/eyes_tool/bin/python tools/eyes/bake_eyes.py                           # writes packs/eye_designs.cpp from all drawings
+build/eyes_tool/bin/python tools/eyes/bake_eyes.py                           # writes packs/eye_designs.cpp from all drawings, and pack.bin of the packs
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py --check                   # or only says whether it is up to date
 ```
 
@@ -121,7 +122,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 1. **The default stays as it is**, unless the pull request says that it changes it. The same pictures, and for a change that should cost nothing the same machine code. *Everybody gets the default, and it is the only one that was measured with nothing late.* Do not touch `main/apps/app_eyes/packs/uchiha/pack.h`.
 2. **What a pack does not use costs it nothing.** A new number has a default that means "as before". *Else every new idea makes every watch slower.*
 3. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
-4. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
+4. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h` run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
 5. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file, which is in work, will name the fields and the words by these numbers.*
 6. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 7. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
@@ -159,15 +160,15 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 | Task | Read | Touch | Then run |
 | --- | --- | --- | --- |
-| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them), the table in `packs/README.md` | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `check.py folders site` |
-| **An eye** | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), [ART.md](main/apps/app_eyes/ART.md), `tools/eyes/patterns/example.py`, `tools/eyes/drawing.py` | `tools/eyes/patterns/<name>.py`, its entry in `tools/eyes/patterns/README.md`, the table (by the tool), a pack that names it, `CREDITS.md` if a shape is somebody's | `bake_eyes.py --check`, the tests of that pack |
+| **A pack** of what is there | [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them) and the table "In the list of the README" with the names of the series, of the pack (its line *The pack*) and of the eyes in English, Chinese and Japanese (the last two may be left out: the English one is shown then, and no check fails). The living page reads this table too, so nothing in `tools/eyes_web/` changes for a pack, the table in `packs/README.md`, the list in the READMEs (by the tool) | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `tools/readme_media/make_media.py list`, `check.py folders readme site` |
+| **An eye** | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), [ART.md](main/apps/app_eyes/ART.md), `tools/eyes/patterns/example.py`, `tools/eyes/drawing.py` | `tools/eyes/patterns/<name>.py`, its entry in `tools/eyes/patterns/README.md`, the table (by the tool), a pack that names it, its names on the page of that pack, the list in the READMEs (by the tool), `CREDITS.md` if a shape is somebody's | `bake_eyes.py --check`, the tests of that pack, `tools/readme_media/make_media.py list` |
 | **An effect** | [Add an effect](main/apps/app_eyes/README.md#add-an-effect), `effects/glow.h`, `engine/play/track.h` | `effects/<name>.h`, one `#include` in `effects/effects.h`, `tests/effects/<name>_test.cpp`, its entry in `effects/README.md` | `effect_<name>_test`, `effect_effects_test_all_effects`, `eye_cost_all_effects` |
 | **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |
 | **A style** (shape of the eye) | [Make a style](main/apps/app_eyes/README.md#make-a-style), `styles/uchiha.h`, `styles/dark.h` for a short one | `styles/<name>.h`, its entry in `styles/README.md` | `eye_style_test_<name>`, `eye_cost_style_<name>` |
 | **A character** | [Make a character](main/apps/app_eyes/README.md#make-a-character), `characters/uchiha.h`, `characters/still.h` for a short one | `characters/<name>.h`, its entry in `characters/README.md` | `eye_character_test_<name>`, `eye_cost_character_<name>` |
 | **A number of a style or a character** (engine) | `engine/kinds/style.h` or `engine/kinds/habits.h`, and who reads it: `engine/view/lids.cpp`, `engine/view/eyeball.h`, `engine/model/life.h` | One new line at the end of the list, the code that reads it, the guide | `eye_styles_test`, `eye_characters_test`, all tests, the proof below |
 | **A field of an eye** (engine) | `engine/model/eye_design.h`, `tools/eyes/drawing.py`, `tools/eyes/bake_eyes.py` | These three, the code that reads the field, `tools/eyes/drawing_test.py`, and the editor in `tools/eyes_web/` if it is to say it | `check.py drawings page tests` |
-| **A part of the drawing** (engine) | [How one picture is made](docs/ARCHITECTURE.md#how-one-picture-is-made), `engine/view/eye_screen.cpp`, and `engine/view/skin.h` or `engine/view/lid_line.h` as the latest examples | A pair of files in `engine/view/`, `engine/view/eye_screen.cpp`, the list `SOURCES` in `tests/eye_faults.py` (the builds find the file by themselves), a count in `tests/eye_cost.h`, a test of its own | All tests, the proof below, a run on a watch by a maintainer |
+| **A part of the drawing** (engine) | [How one picture is made](docs/ARCHITECTURE.md#how-one-picture-is-made), `engine/view/eye_screen.cpp`, and `engine/view/skin.h` or `engine/view/lid_line.h` as the latest examples | A pair of files in `engine/view/`, `engine/view/eye_screen.cpp`, the list `SOURCES` in `tests/eye_faults.py` (the builds find the file by themselves), a count in `tests/eye_cost.h` and its word in the other languages in `tools/eyes_web/page/words/`, a test of its own | All tests, the proof below, a run on a watch by a maintainer |
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
@@ -190,12 +191,12 @@ If you cannot do a step without a watch, say in the pull request that it is open
 
 | Page | What for |
 | --- | --- |
-| [README.md](README.md) | What the watch does, how to build and flash it |
-| [docs/FLASH.md](docs/FLASH.md) | Building and flashing in full: the copy, download mode, the ways back |
+| [README.md](README.md), also [in Chinese](README.zh-CN.md) and [in Japanese](README.ja.md) | What the watch does, how to build and flash it, who contributed. The maintainer keeps the list of contributors by hand, see [CONTRIBUTING.md](CONTRIBUTING.md#after-the-merge) |
+| [docs/FLASH.md](docs/FLASH.md), also [in Chinese](docs/FLASH.zh-CN.md) and [in Japanese](docs/FLASH.ja.md) | Building and flashing in full: the copy, download mode, the ways back |
 | [docs/PREVIEW.md](docs/PREVIEW.md) | The preview commands, and how the pictures of the README are made |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | The kinds of pull request, the check, the formatting |
 | [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-YOUR-OWN.md) | Every thing that a person can change, where it lives, and what is not possible yet |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), also [in Chinese](docs/ARCHITECTURE.zh-CN.md) | How a picture is made, with diagrams; how the engine works and why; what was dropped; the roadmap; the glossary |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), also [in Chinese](docs/ARCHITECTURE.zh-CN.md) and [in Japanese](docs/ARCHITECTURE.ja.md) | How a picture is made, with diagrams; how the engine works and why; what was dropped; the roadmap; the glossary |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | How a change is proven, what we learnt, how several people work at once |
 | [main/apps/app_eyes/README.md](main/apps/app_eyes/README.md) | The guide: every kind of part, step by step; what a part costs; how the watch is measured |
 | [main/apps/app_eyes/packs/README.md](main/apps/app_eyes/packs/README.md) | The packs, how to build, make and measure one |

@@ -140,4 +140,6 @@ They came with the app, and were made by Yunho Ding. For those with a star the s
 | 26 | [`urashiki_blue.py`](urashiki_blue.py) | Urashiki: rings on blue. |
 | 27 | [`kaguya.py`](kaguya.py) * | Kaguya's Rinne Sharingan: nine tomoe on three rings. |
 
+[`nova.py`](nova.py) draws the compass rose of [the Nova pack](../../../main/apps/app_eyes/packs/nova/README.md). Four curved strokes frame four long points and four short ones.
+
 [`example.py`](example.py) is not on the watch. It is the smallest eye there can be, one blade three times around a pupil, and a good file to copy.

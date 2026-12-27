@@ -87,6 +87,16 @@ So the lines were made lighter. The flower of the Tenseigan is 6 outlines now an
 
 Most of what is more comes from the large iris. In that run 19,983 bytes of the fast memory were left, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Byakugan | 白眼 | 白眼 |
+| `byakugan` | Byakugan | 白眼 | 白眼 |
+| `byakugan_active` | Byakugan (activated) | 白眼（发动） | 白眼（発動） |
+| `tenseigan` | Tenseigan | 转生眼 | 転生眼 |
+| `jogan` | Jōgan | 净眼 | 浄眼 |
+
 ## Made by
 
 Yunho Ding, with Claude. The code and the drawings are under the MIT licence. They were drawn for this app after stills from the anime: see [CREDITS.md](../../CREDITS.md). The designs of the eyes and the names belong to Naruto and Boruto by Masashi Kishimoto. This is a fan project, and it is not affiliated with their rights holders.

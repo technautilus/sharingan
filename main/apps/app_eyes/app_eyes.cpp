@@ -8,6 +8,7 @@
 #include "engine/model/opening.h"
 #include "profile.h"
 #include "soak.h"
+#include "watch_pack.h"
 #include <esp_timer.h>
 #include <hal/hal.h>
 #include <icon_eyes.h>
@@ -43,7 +44,7 @@ eyes::Soak profile;
 eyes::Profile profile;
 #endif
 
-// The log keeps the name that the app had first: the tools that read what a watch has measured look for it.
+// The tools that read what a watch has measured look for this name in the log.
 constexpr const char* LogTag = "Irisling";
 
 }  // namespace
@@ -70,6 +71,12 @@ void AppEyes::onOpen()
     _panel            = {};
     _shaking          = {};
 
+    // Without its eyes there is nothing to show: back to the launcher, as often as the app is opened.
+    if (!eyes::open_pack()) {
+        close();
+        return;
+    }
+    if (_eye < 0) _eye = eyes::first_eye();
 #ifdef STOPWATCH_EYES_PROFILE_FROM
     eyes::ProfilePart::tell();
     _eye = eyes::ProfilePart::First;

@@ -71,12 +71,26 @@ def commands(page):
     return [[line.split(" #")[0].rstrip() for line in block.splitlines()] for block in blocks]
 
 
+def contributors(page):
+    """The people that a README lists, by their names on GitHub. A row whose picture and link name two is none of them."""
+    return re.findall(r'^\| <img src="https://github\.com/([\w-]+)\.png[^|]*> \[\1\]\(https://github\.com/\1\) \|',
+                      (ROOT / page).read_text(encoding="utf-8"), re.M)
+
+
 def readme():
-    """The pages give the same commands in both languages, and those of docs/PREVIEW.md draw the eyes in a copy of the
-    repository without a component."""
-    for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
-        if commands(page) != commands(other):
-            sys.exit(f"{page} and {other} do not give the same commands.")
+    """The READMEs list the eyes that the packs have, and the same contributors in the same order. The pages give the
+    same commands in each language, and those of docs/PREVIEW.md draw the eyes in a copy of the repository without a
+    component."""
+    for page in ("README", "docs/FLASH"):
+        for other in (f"{page}.zh-CN.md", f"{page}.ja.md"):
+            if commands(f"{page}.md") != commands(other):
+                sys.exit(f"{page}.md and {other} do not give the same commands.")
+    people = contributors("README.md")
+    for other in ("README.zh-CN.md", "README.ja.md"):
+        if not people or contributors(other) != people:
+            sys.exit(f"README.md lists the contributors {', '.join(people) or '(none)'}, and {other} lists "
+                     f"{', '.join(contributors(other)) or '(none)'}.")
+    run(sys.executable, "tools/readme_media/eye_list.py", "--check")
     found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
     if len(found) != 1:
         sys.exit(f"docs/PREVIEW.md has {len(found)} blocks of commands with eyes_preview, and not one.")
@@ -140,6 +154,7 @@ def page():
     run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
+    run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")
 
 
 def idf_is_active():

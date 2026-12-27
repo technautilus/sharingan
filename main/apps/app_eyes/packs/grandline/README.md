@@ -62,6 +62,13 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
 
+## In the list of the README
+
+| Eye | One Piece | 海贼王 | ONE PIECE |
+| --- | --- | --- | --- |
+| The pack | Grandline | 海贼王 | ONE PIECE |
+| `mihawk` | Mihawk | 鹰眼米霍克 | ジュラキュール・ミホーク |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence for the drawings and the numbers, which are own work: no picture was copied. The characters belong to Eiichiro Oda, Shueisha and Toei Animation. This is a work of fans, and has nothing to do with them.

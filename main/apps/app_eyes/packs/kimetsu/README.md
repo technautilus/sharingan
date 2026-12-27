@@ -51,6 +51,16 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge. This is a fan project. It is not affiliated with, or endorsed by, the rights holders. The eyes were drawn for this app after character stills of the anime: proportions, counts and colours were measured from them, and no picture of the series is in the repository.
 
+## In the list of the README
+
+| Eye | Demon Slayer | 鬼灭之刃 | 鬼滅の刃 |
+| --- | --- | --- | --- |
+| The pack | Kimetsu | 鬼灭之刃 | 鬼滅の刃 |
+| `tanjiro` | Tanjiro | 炭治郎 | 竈門炭治郎 |
+| `nezuko` | Nezuko | 祢豆子 | 竈門禰豆子 |
+| `rengoku` | Rengoku | 炼狱 | 煉獄杏寿郎 |
+| `muzan` | Muzan | 无惨 | 鬼舞辻無惨 |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence.

@@ -32,6 +32,9 @@ add_small_test(eye_opening_test)
 add_small_test(eye_rhythm_test)
 add_small_test(eye_shaking_test)
 add_small_test(turntable_test)
+# The file of the pack on the watch.
+add_small_test(watch_pack_test "${repo}/main/apps/app_eyes/watch_pack.cpp")
+target_include_directories(watch_pack_test PRIVATE chip "${repo}")
 # The words of a pack: those of the watch as it comes, a pack with others, and one that has none.
 add_small_test(eye_words_test)
 foreach(words few none)
@@ -65,3 +68,11 @@ endforeach()
 target_compile_definitions(eye_taken_test_scrambled PRIVATE "EYES_KINDS=rinnegan, tomoe, eternal, mangekyo"
                            "EYES_TAGS=kamui, bleeds")
 add_small_test(panel_brightness_test "${repo}/main/apps/common/panel_brightness.cpp")
+
+# The file of a pack: main/apps/app_eyes/engine/pack/FORMAT.md.
+add_small_test(pack_fields_test)
+target_compile_definitions(pack_fields_test PRIVATE PACK_PAGE="${repo}/main/apps/app_eyes/engine/pack/FORMAT.md")
+# Eyes with all that an eye can have, as a pack that is then broken in every way.
+add_small_test(pack_broken_test "${repo}/main/apps/app_eyes/packs/eye_designs.cpp")
+target_include_directories(pack_broken_test PRIVATE "${repo}")
+target_compile_definitions(pack_broken_test PRIVATE EYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal)

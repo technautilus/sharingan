@@ -26,7 +26,6 @@ elseif("uchiha" IN_LIST packs)
 endif()
 
 # own_eyes.cpp brings the table of the eyes. The shelf of the editor is every drawing of the repository.
-list(FILTER eyes_engine EXCLUDE REGEX "/eye_designs\\.cpp$")
 file(GLOB shelf CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../eyes/patterns/*.py")
 list(TRANSFORM shelf REPLACE "^.*/(.*)\\.py$" "\\1")
 list(REMOVE_ITEM shelf __init__)
@@ -76,10 +75,20 @@ foreach(module ${modules})
     endif()
 endforeach()
 
-file(GLOB files CONFIGURE_DEPENDS "page/*")
+file(GLOB files CONFIGURE_DEPENDS "page/*.*")
 foreach(file ${files})
     get_filename_component(name "${file}" NAME)
     configure_file("${file}" "${page}/${name}" COPYONLY)
 endforeach()
 list(JOIN packs "\", \"" names)
 file(CONFIGURE OUTPUT "${page}/packs.js" CONTENT "// Written by CMake.\nconst PACKS = [\"${names}\"];\n")
+
+# What the page says, in every language, with the names of the eyes from the pages of the packs.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+file(GLOB words CONFIGURE_DEPENDS "page/words/*.js")
+file(GLOB of_packs CONFIGURE_DEPENDS "${eyes}/packs/*/README.md" "${eyes}/packs/*/pack.h")
+add_custom_command(OUTPUT "${page}/words.js"
+    COMMAND Python3::Interpreter "${CMAKE_CURRENT_LIST_DIR}/words.py" "${page}/words.js" ${packs}
+    DEPENDS words.py ../readme_media/eye_list.py ${words} ${of_packs}
+    VERBATIM)
+add_custom_target(words ALL DEPENDS "${page}/words.js")
