@@ -60,11 +60,21 @@ public:
         int upper, lower;  // The outer edges in the middle of a column, in steps from the top of the screen,
         int up, down;      // and how much of a step along the column is a step across each of them, 0..64.
     };
+    // One of the outer edges in the columns of one piece, where it goes straight.
+    struct Slant {
+        int start, rise;       // Where it begins, and how far it goes to the next piece, in steps.
+        int across;            // How much of a step along a column is a step across it, 0..64.
+        int gap;               // The edge of the lid lies so many steps further in, at least.
+    };
 
     // So much of the light, 0..1, in the colour of the style.
     void light(const Style& style, float light);
-    // For lids that stand in another way: what their arcs say, from the first column of the screen on.
-    void make(const Style& style, const LidPlace* lids, const LidSlopes& slopes);
+    // How much of its width the line of the lower lid has, for an upper lid that is so far on its way from its rest to
+    // shut, 0..1: all of it up to the half of that way, and from there it falls to what the style leaves.
+    static float share(const Style& style, float closed);
+    // For lids that stand in another way: what their arcs say, from the first column of the screen on. The line of the
+    // lower one has such a share of its width.
+    void make(const Style& style, const LidPlace* lids, const LidSlopes& slopes, float share);
     // The lids have another style: what was made is of the old one.
     void forget()
     {
@@ -81,6 +91,16 @@ public:
         return {here.upper + (next.upper - here.upper) * part / (2 * Piece),
                 here.lower + (next.lower - here.lower) * part / (2 * Piece), here.up, here.down};
     }
+    // The one above the opening or the one below it, in the piece of a column, where a lid goes from one place to
+    // another. Without a line it is the edge of the lid.
+    Slant slant(int column, bool below, int from, int to, int across) const
+    {
+        const Place &here = _places[column / Piece], &next = _places[column / Piece + 1];
+        if (here.lower <= here.upper) return {from, to - from, across, 0};
+        if (below)
+            return {here.lower, next.lower - here.lower, here.down, std::min(here.lower - from, next.lower - to)};
+        return {here.upper, next.upper - here.upper, here.up, std::min(from - here.upper, to - next.upper)};
+    }
     // Whether any of it lies in these rows.
     bool in(int top, int rows) const
     {
@@ -96,7 +116,9 @@ private:
     struct Place {
         int16_t upper, lower;
         uint8_t up, down;  // Of the piece that begins here.
+        int16_t between;   // And there: a row between its two lines, all of the eye. Or Together, if there is none.
     };
+    static constexpr int16_t Together = -1;
     // The columns with something of the line in a piece of rows: left of the middle of the eye, and right of it.
     struct Band {
         struct Run {
@@ -112,6 +134,9 @@ private:
     int _last   = 0;
     int _light  = 0;  // Of 256 parts.
     bool _stale = true;
+
+    void add(uint16_t* pixel, int line) const;
+    void side(const Lids& lids, bool below, int from, int to, int top, int end, int width, uint16_t* pixels) const;
 };
 
 /**
@@ -122,7 +147,11 @@ struct NoLidLine {
     void light(const Style&, float)
     {
     }
-    void make(const Style&, const LidPlace*, const LidSlopes&)
+    static float share(const Style&, float)
+    {
+        return 1.0f;
+    }
+    void make(const Style&, const LidPlace*, const LidSlopes&, float)
     {
     }
     void forget()
@@ -135,6 +164,10 @@ struct NoLidLine {
     LidLine::Edges at(int) const
     {
         return {};
+    }
+    LidLine::Slant slant(int, bool, int from, int to, int across) const
+    {
+        return {from, to - from, across, 0};
     }
     bool in(int, int) const
     {

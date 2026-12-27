@@ -252,7 +252,8 @@ void Lids::set(const Pose& pose, int from, int to)
             _line.forget();
         else
             _line.make(*_style, _asked.data(),
-                       {upper_line.before, upper_line.after, lower_line.before, lower_line.after});
+                       {upper_line.before, upper_line.after, lower_line.before, lower_line.after},
+                       LidLine::share(*_style, up.closed));
     }
 }
 
