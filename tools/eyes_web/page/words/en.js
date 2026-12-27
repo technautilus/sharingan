@@ -77,7 +77,7 @@ WORDS.en = {
   groupLids: "A line along the lids",
   groupMore: "More",
   skinToRim: "Skin up to the rim",
-  slowSkin: "A skin is still slow on the watch: the eye stutters there until that is repaired.",
+  slowSkin: "Drawing a skin still takes the watch too long: some pictures come late, and the movement is uneven. This is being repaired.",
   asInPack: "All as in the pack",
 
   save: "Save",
@@ -90,7 +90,7 @@ WORDS.en = {
   wholeSheet: "The whole sheet",
   counting: "Counting\u2026",
   counted: "{verdict} ({part} counted)",
-  heavier: "Heavier than the watch as it comes, which was measured. It may stutter.",
+  heavier: "This eye takes more work to draw than the default watch, which was measured. On a watch some pictures may come late, and the movement is uneven then.",
   notHeavierYet: "No heavier than the measured watch up to now.",
   notHeavier: "No heavier than the watch as it comes, which was measured in time.",
   isNew: "new",

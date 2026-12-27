@@ -74,7 +74,7 @@ WORDS.zh = {
   groupLids: "眼线",
   groupMore: "更多",
   skinToRim: "皮肤铺到屏幕边",
-  slowSkin: "手表绘制肤色的速度还不够快，修复之前这只眼睛会卡顿。",
+  slowSkin: "手表绘制肤色的速度还不够快：部分画面来不及显示，动作会不连贯。正在修复。",
   asInPack: "恢复为包的设置",
 
   save: "保存",
@@ -86,7 +86,7 @@ WORDS.zh = {
   wholeSheet: "完整的开销单",
   counting: "正在计算\u2026",
   counted: "{verdict}（已计算 {part}）",
-  heavier: "开销大于实测过的默认手表，可能会卡顿。",
+  heavier: "绘制这只眼睛的开销大于实测过的默认手表。在手表上，部分画面可能来不及显示，动作会不连贯。",
   notHeavierYet: "到目前为止，开销不大于实测过的默认手表。",
   notHeavier: "开销不大于默认手表。默认手表已经实测，没有一帧迟到。",
   isNew: "新增",
