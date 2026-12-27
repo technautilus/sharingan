@@ -49,6 +49,7 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
 // He fights with hard, short jerks, and glares after it.
+inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr float LockFrom    = 0.03f;
 inline constexpr float LockTo      = 0.09f;
 inline constexpr float FightNear   = 0.4f;
