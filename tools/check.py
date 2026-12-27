@@ -89,6 +89,12 @@ def readme():
         sys.exit("The commands of the README draw no eye.")
 
 
+def folders():
+    """The engine of the eye knows nothing of its content, and every link of the pages leads somewhere."""
+    run(sys.executable, "tests/folders_test.py")
+    run(sys.executable, "tests/links_test.py")
+
+
 def site():
     """The page that installs a ready firmware: every pack has what it needs for it, and no watch would be erased."""
     run(sys.executable, "tools/make_site_test.py")
@@ -173,7 +179,7 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, page, firmware, soak)}
+PARTS = {part.__name__: part for part in (folders, tests, previews, readme, site, drawings, page, firmware, soak)}
 NEEDS = {"page": (emscripten_is_there, "Emscripten"),
          "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
          "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}
