@@ -102,9 +102,11 @@ private:
         if constexpr (styles::Sized) return styles::iris_radius(_lids->style());
         return IrisRadius;
     }
-    const std::array<Span, Streaks>& streaks() const
+    // A style that comes while the eye runs is none of those of the build: its streaks are counted when they are asked for.
+    decltype(auto) streaks() const
     {
-        return SpansOf[&_lids->style() - styles::All.data()];
+        if constexpr (styles::Live) return Around(irisRadius());
+        else return (SpansOf[&_lids->style() - styles::All.data()]);
     }
     static constexpr int Beside =
         int(std::max(Inner.along, Outer.along) * IrisRadius) + 1;  // Columns of a bow at most.

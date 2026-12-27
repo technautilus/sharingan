@@ -45,9 +45,12 @@ const Language = (() => {
   return { start, get now() { return now; }, get tag() { return WORDS[now].tag; } };
 })();
 
-// What is no key is a sentence of the build, as "the skin ends at 3 of the way". `refusals` of a language has these with
-// places for what changes in them, and {name} there is the name of a number of a style.
+// What is no key is a sentence of the build. `reasons` of a language has those that say why a pack file is refused. The
+// others are about a style, as "the skin ends at 3 of the way": `refusals` has them with places for what changes in them,
+// and {name} there is the name of a number of a style.
 function sentence(text) {
+  const reason = WORDS[Language.now].reasons[text];
+  if (reason) return reason;
   for (const [its, ours] of Object.entries(WORDS[Language.now].refusals)) {
     const shape = its.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, "(?<$1>.+?)");
     const found = text.match(new RegExp(`^${shape}$`));
@@ -88,3 +91,8 @@ const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye.
 const eyeName = (file) =>
   inLanguage(Object.values(NAMES).find((pack) => pack.eyes[file])?.eyes[file]) ?? spoken(file);
+// An eye in the file of a pack has the name that the file gives it, in every language. Only where the id and the name are
+// both those of a drawing of this repository it is that eye, and has its name in the language of the page.
+const nameInFile = ({ id, name }) => CALLED[id] === name ? eyeName(id) : name;
+// A drawing of the shelf. Those of an open file are "file/" and the id of an eye there.
+const drawingName = (from) => from.startsWith("file/") ? nameInFile(visitor.eyes.find(({ id }) => `file/${id}` === from)) : eyeName(from);

@@ -41,6 +41,10 @@ if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
+option(STOPWATCH_EYES_FROM_FILE "The eyes have the styles and the characters of the file of their pack, not those that were compiled" OFF)
+if(STOPWATCH_EYES_FROM_FILE)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+endif()
 
 # What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/choice.cmake")

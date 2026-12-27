@@ -53,24 +53,28 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 ### Bleach
 
-![Ulquiorra and Grimmjow, at rest, half covered, looking at a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+![Ulquiorra, and Ulquiorra in his second release, at rest, half covered, under a finger, and two moments of the power of each](../../../main/apps/app_eyes/packs/espada/states.png)
 
-![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
+![The Hollow in Ichigo, and Grimmjow, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
 - **[`ulquiorra.py`](ulquiorra.py):** one flat emerald with a slit.
 - **[`grimmjow.py`](grimmjow.py):** light blue, a darker shade of it around a small pupil, in a heavy black ring.
 - **[`hollow_ichigo.py`](hollow_ichigo.py):** flat yellow with a small round pupil.
 - **[`ulquiorra_segunda.py`](ulquiorra_segunda.py):** yellow with the slit of `ulquiorra.py` and a heavy line around it.
 
-The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
+`ulquiorra.py` and `ulquiorra_segunda.py` are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the other two the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
 
 ### One Piece
 
-![The hawk eye of Mihawk four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
+![Mihawk, the shadow of Imu, and Imu, one in each row: at rest, half covered by the lid, under a finger, and in a cast](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
-**[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
+**[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it.
 
-It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime. The character belongs to One Piece by Eiichiro Oda.
+**[`imu_shadow.py`](imu_shadow.py):** Imu as a shadow on the throne, a flat red with a thin pale ring and a small upright mark.
+
+**[`imu.py`](imu.py):** Imu as on the cover of volume 116, a black pupil in red, and amber around it with one bold line between them. The yellow of this eye is no part of the drawing. It is the ball of the eye, in [`styles/imu.h`](../../../main/apps/app_eyes/styles/imu.h), so it reaches from corner to corner.
+
+They are the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime and the cover. The characters belong to One Piece by Eiichiro Oda.
 
 ## The Byakugan and its family
 
@@ -78,7 +82,7 @@ It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.
 
 Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
 
-- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
+- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character for each of them.
 - **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
 - **Made by:** Yunho Ding, with Claude, after pictures of the anime. [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) says to whom the designs belong.
 
@@ -86,22 +90,31 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, looking at a finger, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
-`naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
+`naruto`, `kyuubi`, `sennin` and `rikudo_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the yellow one of Six Paths Sage Mode, whose cross is the slit and the bar in one. Each pattern is one black shape in the middle. They have one pack for the four together, and in it each has a character of its own.
 
-- **Files:** the patterns [`naruto.py`](naruto.py), [`kyuubi.py`](kyuubi.py), [`sennin.py`](sennin.py) and [`bijuu_sennin.py`](bijuu_sennin.py), the style [`styles/naruto.h`](../../../main/apps/app_eyes/styles/naruto.h) and the character [`characters/naruto.h`](../../../main/apps/app_eyes/characters/naruto.h).
+- **Files:** the patterns [`naruto.py`](naruto.py), [`kyuubi.py`](kyuubi.py), [`sennin.py`](sennin.py) and [`rikudo_sennin.py`](rikudo_sennin.py), with the styles and the characters of the same names in [`styles/`](../../../main/apps/app_eyes/styles/README.md) and [`characters/`](../../../main/apps/app_eyes/characters/README.md#the-four-of-naruto).
 - **Select it:** build with the pack [`naruto`](../../../main/apps/app_eyes/packs/naruto/README.md): `idf.py -B build/naruto -DIDF_TARGET=esp32s3 -DEYES_PACK=naruto build`.
 - **Made by:** Yunho Ding, with Claude. Own drawings after the look of the anime. MIT licence.
 
-## Orochimaru, the snake
+## Orochimaru and Sakura
 
-![A slanted eye with a brown and gold iris and an upright slit: it draws back, strikes at you, and sinks back slowly](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
+![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides, opens wide, looks aside once more and back; its lids narrow, its pupil draws together, and the iris thumps once](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
 
-Orochimaru is of the series too, and has no power of the eye. A narrow slit stands upright in brown, with a band of gold around it, a ragged fringe of level dark strokes on both sides, and a heavy black rim.
+These two are of the series too, and have no power of the eye. The pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md) has both, each with lids, a skin and habits of its own.
 
-- **Files:** the pattern [`orochimaru.py`](orochimaru.py), the style [`styles/orochimaru.h`](../../../main/apps/app_eyes/styles/orochimaru.h) and the character [`characters/orochimaru.h`](../../../main/apps/app_eyes/characters/orochimaru.h).
-- **The style:** a slanted almond with a low, pointed inner corner, and a grey white.
-- **The character:** a snake that waits. It hardly blinks, its look glides, and its lids sink with pleasure.
-- **Select it:** build with the pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md): `idf.py -B build/orochimaru -DIDF_TARGET=esp32s3 -DEYES_PACK=orochimaru build`.
+- **Orochimaru,** [`orochimaru.py`](orochimaru.py): a narrow slit stands upright in brown, with a band of gold around it, a ragged fringe of level dark strokes on both sides, and a heavy black rim. His style is [`styles/orochimaru.h`](../../../main/apps/app_eyes/styles/orochimaru.h), a slanted almond with a low, pointed inner corner. His character is [`characters/orochimaru.h`](../../../main/apps/app_eyes/characters/orochimaru.h), a snake that waits: it hardly blinks, and its look glides.
+- **Sakura Haruno,** [`sakura.py`](sakura.py): clear green, with a darker disc of the same green around a small pupil. Her style is [`styles/sakura.h`](../../../main/apps/app_eyes/styles/sakura.h), tall and round under one bold bow. Her character is [`characters/sakura.h`](../../../main/apps/app_eyes/characters/sakura.h): open, warm, and worried about others.
+- **Select it:** `idf.py -B build/orochimaru -DIDF_TARGET=esp32s3 -DEYES_PACK=orochimaru build`.
+- **Made by:** Yunho Ding, with Claude. MIT licence.
+
+## Gaara of the sand
+
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once while both lids come in, and opens again slowly](../../../main/apps/app_eyes/packs/gaara/preview.gif)
+
+Gaara has no power of the eye either, and does not sleep. One flat, pale blue-green tone without a pupil, with a thin line around it: the smallest iris of them all, alone in a large white. What makes it his eye is the broad black ring around it, and that is in his style.
+
+- **Files:** the pattern [`gaara.py`](gaara.py), the style [`styles/gaara.h`](../../../main/apps/app_eyes/styles/gaara.h) and the character [`characters/gaara.h`](../../../main/apps/app_eyes/characters/gaara.h).
+- **Select it:** build with the pack [`gaara`](../../../main/apps/app_eyes/packs/gaara/README.md): `idf.py -B build/gaara -DIDF_TARGET=esp32s3 -DEYES_PACK=gaara build`.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series

@@ -72,18 +72,23 @@ void numbers()
             "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one");
         has(c.flare >= 0.0f && c.smear >= 0.0f && c.dissolve >= 0.0f && c.swell >= 0.0f && std::isfinite(c.swing),
             "flare, smear, dissolve and swell are never below 0");
-        has(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread),
+        has(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread) &&
+                piece(c.darkened) && piece(c.sink),
             "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1");
+        has(c.dark >= 0.0f && c.dark <= 1.0f, "dark must be a part from 0 to 1");
         // It begins with the old eye and ends with the new one: nothing changes after the end of the way.
         has(c.begun() >= 0.0f && c.formed() <= 1.0f,
             "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or "
-            "less");
+            "less, and in the dark darkened.to + dissolve");
         // The way back is the way there, seen in a mirror: its pieces lie as far from the end as these from the
         // beginning.
         const Change back = c.reversed();
         assert(mirrored(back.morph, c.morph) && mirrored(back.rings, c.rings) && mirrored(back.swollen, c.swollen));
         assert(mirrored(back.guests, c.guests) && mirrored(back.spread, c.spread) && piece(back.morph) && piece(back.spread));
     }
+    Change uneven{};  // The dark of those that there are lies in the middle of their way.
+    uneven.darkened = uneven.sink = {0.1f, 0.3f};
+    assert(mirrored(uneven.reversed().darkened, uneven.darkened) && mirrored(uneven.reversed().sink, uneven.sink));
     std::printf("%d changes have numbers that can be drawn\n", Roster::Count);
 }
 
@@ -127,6 +132,35 @@ std::array<int, Roster::Count> pairs()
     }
     std::printf("each pair of the %zu eyes has one change, the same there and back\n", all.size());
     return used;
+}
+
+// Between eyes that do not turn: nothing turns, nothing spins into rings and nothing swings, there and back alike.
+void unturned()
+{
+    int own = 0, plain = 0;
+    for (const EyeDesign& from : designs()) {
+        for (const EyeDesign& to : designs()) {
+            if (&from == &to) continue;
+            const changes::Pick there = Roster::pick(from, to, false), back = Roster::pick(to, from, false);
+            const changes::Pick spun = Roster::pick(from, to);
+            const Change& c          = there.change;
+            assert(c.turn == 0.0f && c.bounce == 0.0f && c.smear == 0.0f && c.swing == 0.0f);
+            assert(&c == &back.change && there.backward != back.backward && there.needs == back.needs);
+            // A change that can do without its turn stays the one of these two eyes.
+            if (spun.change.lives_by_its_turn()) {
+                ++plain;
+            } else {
+                assert(c.pace == spun.change.pace && c.morph.from == spun.change.morph.from &&
+                       there.needs == spun.needs);
+                ++own;
+            }
+        }
+    }
+    const Change& last = Roster::plain(false);
+    assert(last.turn == 0.0f && !last.lives_by_its_turn());
+    if (Roster::plain().lives_by_its_turn()) assert(last.swell == changes::Dilate::How.swell);
+    std::printf("eyes that do not turn: %d pairs keep their change without its turn, and %d get another one\n", own,
+                plain);
 }
 
 // A pair of eyes for each change: it is played there and back, and once more with a key in the middle of it. Every
@@ -187,6 +221,7 @@ void played(const std::array<int, Roster::Count>& used)
 int main()
 {
     numbers();
+    unturned();
     played(pairs());
     std::puts("ok");
 }

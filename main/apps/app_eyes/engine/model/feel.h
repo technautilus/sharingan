@@ -62,6 +62,7 @@ inline constexpr float SmearLeft = 0.3f;
 // At full speed the shapes draw together and the iris lights up. Both follow the speed this fast.
 inline constexpr float FullSpeed  = 16.0f;
 inline constexpr float StrainTime = 0.05f;
+inline constexpr float DarkTime   = 0.08f;  // Seconds in which the light comes back at the soonest after a dark change.
 
 // The ripples of an eye without a white. The front runs from the pupil to the rim, where it dies away with its waves.
 inline constexpr float Reach      = 236.0f;  // Just beyond the rim: what is pushed out is gone there.
@@ -144,6 +145,18 @@ inline constexpr float SlowHeld = 0.18f;
 inline constexpr float SlowOpen = 0.55f;
 inline constexpr float SleepIn  = 1.10f;  // and the sleep: the lids sink,
 inline constexpr float SleepOut = 0.90f;  // and open again.
+// Dizzy, and knocked out. How much of the shaking has got to the eye decides, as for what is hard: HardFrom.
+inline constexpr float DazeFrom   = 0.38f;  // From here on the sign of the dizziness stands in the eye,
+inline constexpr float DazeOut    = 0.15f;  // until so little is left. Then the eye is itself again.
+inline constexpr float SwimTurns  = 1.1f;   // The look goes round so often in a second,
+inline constexpr float SwimWide   = 0.65f;  // so far of its way to a side,
+inline constexpr float SwimHigh   = 0.60f;  // and up and down.
+inline constexpr float SwimPace   = 9.0f;
+inline constexpr float SwimLids   = 0.50f;  // The upper lid goes this part of its rest up and down.
+inline constexpr float SignLids   = 0.35f;  // Behind a sign the lids are open: so much is left of their rest.
+inline constexpr float KnockLeast = 0.7f;   // What it did before being knocked out has been seen for so long,
+inline constexpr float KnockAgain = 3.0f;   // and so long passes before it is knocked out again.
+inline constexpr float Tremble    = 0.02f;  // Knocked out it trembles so far, and less and less.
 
 // An eye that glows, after the halo in the middle of the Settings icon of the launcher: a bright core, and one soft
 // light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: it is so

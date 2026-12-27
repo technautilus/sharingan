@@ -26,7 +26,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Make it yours*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
-**Not yet:** every shape is black. A colour for the shapes, highlights that lie over the iris, and an iris that is taller than wide are in work.
+**Not yet:** every shape is black. A colour for the shapes and highlights that lie over the iris are in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
 ## Which way the pattern stands
 
@@ -45,22 +45,28 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **the outline**: the two corners, and the arcs of the upper and the lower lid when they rest, stand wide open, glare and are shut
 - **where the lids stand** when the eye is calm, awake after a fight, or bored
 - **the white**, in any one colour, also a dark one, and **the shadow** under the upper lid
-- **the line around the iris**, and how large the iris is
+- **the line around the iris**, how large the iris is, and whether it is round or a tall oval
 - **a line along the lids**, in one colour, with a width that can vary from corner to corner
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
+- **the faces of the lids**: a smile, a laugh with shut eyes, worry and anger. Every style has them, and may give one of them an arc of its own
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/), under *The eye around it*: drag the corners and the lids and choose the colours. *For a pull request* writes a style that says only what you changed. Or by hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
+
+![Six eyes: a third of a smile, a whole smile, a laugh with shut eyes, worry, anger](images/faces.gif)
+
+A smile brings the lower lid up in a bow, worry and anger turn the upper lid, and a smile with shut lids is a laugh. The laugh needs a line along the lids: without one a shut eye is black. [The faces of the lids](../main/apps/app_eyes/README.md#make-a-style) says more.
 
 **For single eyes.** A pack has one style, and may give single eyes another: `#define EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. Such a style may be two lines long. [A style for single eyes](../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) has more.
 
 **Not yet:**
 
-- The editor cannot change the size of the iris, and its skin goes to the rim in one tone. By hand both can be changed.
+- In the editor a skin goes to the rim in one tone. By hand it can fade before that.
 - A lid is one arc. A lid with a corner is not possible yet.
 - A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing can be drawn on the skin, such as marks or veins.
+- The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
 
 ## How it behaves
 
@@ -72,7 +78,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod.
 
-**Not yet:** other new kinds of behaviour. A character sets how often and how fast the existing ones happen. An answer of its own to a tap is in work.
+**Not yet:** other new kinds of behaviour. A character sets how often and how fast the existing ones happen. An answer of its own to a tap is in work. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
@@ -92,7 +98,7 @@ It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own
 
 **What it is.** How the old eye becomes the new one after a key is pressed.
 
-**How.** By hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`.
+**How.** By hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`. A single eye can have its own, by a line in its character: [Its own change into the next eye](../main/apps/app_eyes/README.md#its-own-change-into-the-next-eye).
 
 <a name="a-pack-puts-it-together"></a>
 

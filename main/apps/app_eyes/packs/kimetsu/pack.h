@@ -8,11 +8,17 @@
 
 #define EYES_STYLE kimetsu
 
+// Four people, so four characters. That of the pack is Tanjiro's, as its style is; each of the others has a file of
+// its own, which says every number that the eye uses. README.md has the profile of each.
+#define EYES_CHARACTER  tanjiro
+#define EYES_CHARACTERS (nezuko, nezuko), (rengoku, rengoku), (muzan, muzan)
+
 // Without the turn: these eyes have an above and a below, and would stand on their heads. The heartbeat is for the
 // eye that is colours alone, which can show neither a turn nor an afterimage.
 #define EYES_EFFECTS Afterimage, Glow, Heartbeat, Negative
 
-// The four are of one rank, so the change that takes every pair is the only one that they get.
-#define EYES_CHANGES Rings
+// None of them turns. Between the first three the pupil opens and closes on the next one. Kindle is Muzan's: only his
+// character names it, and by itself it is for eyes without a white.
+#define EYES_CHANGES Kindle, Dilate
 
 #define EYES_ORDER tanjiro, nezuko, rengoku, muzan

@@ -5,15 +5,17 @@
  */
 #pragma once
 #include "engine/model/eye_order.h"
-#include "engine/model/words.h"
 #include "engine/pack/table.h"
+#include "take_words.h"
 #include <cstdio>
 
-// The file of the pack of a build, packs/<name>/pack.bin: how a front end takes its eyes. The watch does it when the app
-// is opened, and the programs on the computer when they first ask for an eye (tools/eyes_pack/here.cpp).
+// The file of the pack of a build, packs/<name>/pack.bin: how a front end takes its eyes. The watch does it when the
+// app is opened, and the programs on the computer when they first ask for an eye (tools/eyes_pack/here.cpp).
 //
-// The style, the character, the effects and the changes of a pack are still compiled, and know its eyes by their places
-// and its words by their numbers. So the file must be that of the pack of the build.
+// The style and the character of a pack are still compiled there, and know its eyes by their places: so the file must
+// have as many eyes as the pack of the build. What the effects and the changes of the build ask for is looked up in the
+// words of the file, whatever they are. The page with the living eye has its styles and its characters from the file,
+// and takes any.
 
 namespace eyes {
 
@@ -22,31 +24,31 @@ std::span<const uint8_t> pack_bytes();
 
 namespace pack {
 
-// Whether a list of the file, "tomoe mangekyo", has the words of one of the build, "tomoe, mangekyo".
-constexpr bool same_words(std::string_view file, std::string_view build)
-{
-    if (count_of(file) != names_in(build)) return false;
-    for (int i = 0; !file.empty(); ++i)
-        if (next_word(file) != name_in(build, i)) return false;
-    return true;
-}
-
-// Puts the eyes of a file into a table: see Table::fill(). If it cannot, the table is as it was, and `why` says why.
+// Puts the eyes of a file into a table (Table::fill()), and gives its words to the effects and the changes
+// (take_words()). Any sound file, with any number of eyes: for whoever has all that these eyes wear from the file too.
+// If it cannot, the table and the words are as they were, and `why` says why.
 template <typename Room>
-bool take(std::span<const uint8_t> bytes, const Room& room, Table& table, char* why, std::size_t size)
+bool take_any(std::span<const uint8_t> bytes, const Room& room, Table& table, char* why, std::size_t size, int eyes = 0)
 {
     Table made;
     if (const Fault fault = made.fill(bytes, room)) {
         tell(fault, why, size);
         return false;
     }
-    if (!same_words(made.words().kinds, KindWords) || !same_words(made.words().tags, TagWords) ||
-        int(made.eyes().size()) != names_in(Order)) {
-        std::snprintf(why, size, "it is the file of another pack, or of this one as it was before");
+    if (eyes > 0 && int(made.eyes().size()) != eyes) {
+        std::snprintf(why, size, "it is the file of another pack: it has %d eyes, and not %d", int(made.eyes().size()),
+                      eyes);
         return false;
     }
     table = made;
+    take_words({made.words().kinds, made.words().tags});
     return true;
+}
+// The same for the file of the pack of the build: it must have as many eyes.
+template <typename Room>
+bool take(std::span<const uint8_t> bytes, const Room& room, Table& table, char* why, std::size_t size)
+{
+    return take_any(bytes, room, table, why, size, names_in(Order));
 }
 
 }  // namespace pack

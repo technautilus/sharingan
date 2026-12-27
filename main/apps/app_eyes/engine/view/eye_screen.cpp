@@ -52,6 +52,14 @@ bool whole_eye(const Life::Pose& pose, bool lidded, const Whose& whose)
 
 EyeScreen::EyeScreen(int first, uint32_t seed) : _index(first), _life(seed) {}
 
+// A key takes a sign along: it turns into the next eye.
+template <typename Its>
+void EyeScreen::uncover(Its& shown)
+{
+    if (shown.sign != Sign::None) _iris->bare(false);
+    shown.sign = Sign::None;
+}
+
 void EyeScreen::show(int direction)
 {
     const auto all        = designs();
@@ -61,15 +69,49 @@ void EyeScreen::show(int direction)
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
     // out, and shapes that join a pattern need that pattern to be there: without it it goes through the rings.
-    const changes::Pick kind = changes::Roster::pick(from, to);
+    // Between two eyes of which one does not turn nothing turns, whatever the pack names, and a spin ends at once.
+    const bool turns         = characters::both_turn(from, to);
+    const changes::Pick kind = changes::between(from, to);
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain();
+    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
     const bool backward      = possible && kind.backward;
-    if constexpr (!characters::AllTurn) _wheel.turns(characters::of(to).turns);
+    uncover(_shown);
+    if constexpr (!characters::AllTurn) {
+        _wheel.turns(characters::of(to).turns);
+        if (!turns) _figure->halt();
+    }
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
+}
+
+// The life has put a sign in the place of the pattern, or taken it away. Behind the shut lids nobody sees that. A
+// finger or the end of the app takes it away before open lids: then its shapes turn into those of the eye, and quickly.
+template <typename Its>
+void EyeScreen::sign(Its& shown, bool rest)
+{
+    const Sign now = _life.sign();
+    if (now == shown.sign) return;
+    const EyeDesign& eye = designs()[_index];
+    if (shown.sign == Sign::None) shown.hand = _figure->turnedByHand();
+    shown.sign = now;
+    if (now != Sign::None) shown.eye.make(eye, now, _iris->outside());
+    const EyeDesign& next = now == Sign::None ? eye : shown.eye.design;
+    _iris->bare(now == Sign::Pinpoint);
+    if (rest) {
+        _figure->put(next, now == Sign::None ? shown.hand : 0.0f, own_contours(eye));
+        _iris->show(next);
+        return;
+    }
+    constexpr Change Quick{.turn    = 0.0f,
+                           .pace    = 16.0f,
+                           .bounce  = 0.0f,
+                           .morph   = {0.0f, 0.9f},
+                           .shutter = feel::Shutter,
+                           .spread  = {0.0f, 0.9f}};
+    _figure->show(next, 1, Quick, false, own_contours(eye));
+    _iris->show(next, Quick.colours);
 }
 
 void EyeScreen::step(int eyes)
@@ -106,8 +148,9 @@ void EyeScreen::move(float seconds)
     const EyeDesign& eye = designs()[_index];
     // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
     // that brings it back itself. How fast is a matter of its character.
-    const float turned = _wheel.advance(seconds, {_life.casting() || _life.gesturing() ? 0 : eye.upright,
-                                                  _life.habits().upright_pace, _figure->turnedByHand()});
+    const float turned =
+        _wheel.advance(seconds, {_life.casting() || _life.gesturing() || covered(_shown) ? 0 : eye.upright,
+                                 _life.habits().upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
@@ -116,7 +159,9 @@ void EyeScreen::move(float seconds)
         const auto [x, y] = _wheel.place();
         _life.touch({_wheel.touched(), _wheel.held(), {x, y}});
     }
-    _life.update(seconds, idle(), _shaken);
+    const bool rest = idle();
+    _life.update(seconds, rest, _shaken);
+    sign(_shown, rest);
     _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
     // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without
@@ -153,7 +198,15 @@ void EyeScreen::move(float seconds)
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? change.pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _flare) * glareLight(_pose), _breath, hurry);
+    float light = _light * (1.0f + _flare) * glareLight(_pose);
+    // Only in a build with such a change. A key in the middle of the dark begins another change: the light then comes
+    // back softly, not from one picture to the next.
+    if constexpr (changes::Roster::Darkens) {
+        const float dark = changing ? change.dark * change.around(change.darkened, _figure->way()) : 0.0f;
+        _dark            = std::max(dark, _dark - seconds / feel::DarkTime);
+        light *= 1.0f - _dark;
+    }
+    _iris->set(spread, light, _breath, hurry);
     clock.to(_times[0].pose);
 }
 
@@ -189,9 +242,16 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     if constexpr (styles::Sized) {
         if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
     }
+    // And the iris of a style with a tall one is higher than wide by as much of its height as the life says it has,
+    // which comes as the size does. The pose of the life says that beside its press, and the ball got the press
+    // alone: here its style says by which part it is taller, for a whole eye. The pattern alone is round. Only the
+    // ball is told, and the lids stand where their style puts them.
+    if constexpr (styles::Tall) {
+        if (whole) heighten(look, styles::taller(lids.style()) * taller_of(pose));
+    }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
-        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow};
+        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant};
         enlarge(stand, look.larger);
         lids.set(stand, from, to);
     }
