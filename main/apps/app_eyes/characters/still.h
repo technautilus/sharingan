@@ -17,4 +17,6 @@ inline constexpr float HoldFrom = 4.0f;    // It rests on you for so many second
 inline constexpr float HoldTo   = 9.0f;
 inline constexpr float TinyJump = 0.012f;  // The tiny jumps of its look are a third of those of others.
 
+inline constexpr Listed Effects[] = {{"Glow"}};  // Of all that its pack has, its power shows this and nothing else.
+
 }  // namespace eyes::feel

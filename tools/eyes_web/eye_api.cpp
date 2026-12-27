@@ -366,7 +366,7 @@ const char* pack_effects(int eye)
     constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
     const Effects effects;
     for (int i = 0; i < Effects::Count; ++i)
-        if (effects[i].fits(designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
+        if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
     return text.c_str();
 }
 const char* pack_change()

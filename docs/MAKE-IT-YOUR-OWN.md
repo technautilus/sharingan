@@ -76,6 +76,8 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **What it is.** What the eye shows after a tap: it glows, thumps, turns once around, is seen twice, or becomes its negative.
 
+**Whose they are.** The character of an eye has a list of its own effects, with a share for each: `Effects[] = {{"HawkStrike", 6}, {"Clench"}}`. The eye shows these and no others, and mostly the first. Two eyes of one pack can so have quite different powers: [The effects of a character](../main/apps/app_eyes/README.md#the-effects-of-a-character).
+
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`.
 
 **Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen.
