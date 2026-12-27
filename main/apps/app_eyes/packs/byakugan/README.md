@@ -34,12 +34,15 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 
 **Under a finger** nothing turns either. It pushes the look of Hinata away a little, and she comes back softly. Neji does nothing: he has seen it coming. The iris of Toneri is pushed away and comes back slowly. The look of Boruto goes with the finger, exactly.
 
-**When you shake the watch:** weak shaking does not move Neji and Toneri. The look of Hinata flits, and her lids sink. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+**When you shake the watch:** weak shaking does not move Neji and Toneri. Hinata gets dizzy: her look swims, and then a spiral turns in her eye until she blinks it away. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump, and when it is over he glares at you, without a light. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+
+*From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 
 **What is missing**, because the engine cannot draw it yet:
 
 - **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
-- **Dizziness.** When Hinata is shaken hard she should get dizzy. Until the engine has that, her look flits and her lids sink.
 - **Another end for weak than for hard shaking.** Neji should glare at you only when it was hard. So he ends both with one quick blink.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
@@ -59,11 +62,11 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Habits | Looks at you for two or three seconds, then down and a little aside, for a second or two. The upper lid comes down with each slip: the iris fills the eye, so a look that only goes aside is hardly seen, and she never has one by herself. Soft, whole blinks, 12 in a minute: her unrest is in the look and not in the lids. That she looks down, and how she blinks, are conclusions from her shyness. |
 | A tap | A small start: the look slips away. Then it is on you, the lids a little wider and quite still, and holds yours for seven seconds or more: twice as long as she ever does otherwise. The two halves of the scene in [2]; a conclusion. |
 | A finger | The look gives way a little, then comes back to see who it is. A conclusion, without a source. |
-| Shaking | Weakly: the look flits back and forth, as before Neji. [2] Hard: she cannot keep up and the lids sink. Then she looks at you again and holds it: Neji strikes her down, and she stands up each time. [3] |
+| Shaking | Weakly: the look swims to and fro, as it flits before Neji. [2] Hard: she cannot keep up and is dizzy, with a spiral and never with an X, which would make fun of her. The spiral is a choice. Then she looks at you again and holds it: Neji strikes her down, and she stands up each time. [3] |
 | Effects | `SoftBeats`, two soft beats, and only while she holds your look: her fear in [2], and her love for Naruto, for whom she steps before Pain although she knows that she cannot win. [4] |
 | Never | A glare, a cold long stare, a light in the eye, the negative, a second picture. Not the far sight: that belongs to the Byakugan in use. No X when shaken: it would make fun of her. |
 | Not known | How she blinks. Whether she looks down or only aside. |
-| Not possible yet | Dizziness when shaken hard. |
+| Not possible yet | Lids that sink while she is dizzy. A long look at you after it: she blinks once and rests on you as at any other time. |
 
 **Sources.** [1] [Hinata Hyūga](https://naruto.fandom.com/wiki/Hinata_Hy%C5%ABga), "Personality", Narutopedia. [2] Naruto, episode 46 (chapters 78 and 79), as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html); in short on [the official site](https://naruto-official.com/en/anime/naruto1/list/01_270). [3] Naruto, [episode 47](https://naruto.fandom.com/wiki/A_Failure_Stands_Tall!) and [chapter 80](https://naruto.fandom.com/wiki/Crossing_the_Limit%E2%80%A6). [4] Naruto, [chapter 437](https://naruto.fandom.com/wiki/Confession); Shippūden, episode 166.
 
@@ -81,7 +84,7 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `Farsight`: a Byakugan can look at anything within its range and pick out one place. His reaches 50 metres at first and later at least 800. [4] |
 | Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. Nor the negative, although the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4]: that is the world that he sees, and not how his eye looks. |
 | Not known | How he blinks. Whether his eye was drawn just so in the Chūnin Exams too: no still of episode 46 was at hand to compare. |
-| Not possible yet | The veins that swell beside the eye when it is used. A glare after hard shaking alone. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
+| Not possible yet | The veins that swell beside the eye when it is used. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
 
 **Sources.** [1] [Neji Hyūga](https://naruto.fandom.com/wiki/Neji_Hy%C5%ABga), "Personality", Narutopedia. [2] Shippūden, episode 376: [the still](https://naruto.fandom.com/wiki/File:Byakugan.png). [3] Naruto, episode 46, as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html). [4] [Byakugan](https://naruto.fandom.com/wiki/Byakugan), "Abilities" and "Trivia", Narutopedia, after chapters 195, 196 and 263. [5] Naruto, [episode 61](https://naruto.fandom.com/wiki/Ultimate_Defence:_Zero_Blind_Spot!) (chapters 100 to 102). [6] Naruto, chapter 540, page 4, as named in [4].
 
