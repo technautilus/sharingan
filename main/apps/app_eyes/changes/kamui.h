@@ -20,12 +20,13 @@ struct Kamui {
         .turn   = 200.0f * feel::Degree,
         .pace   = 12.5f,  // Faster than the others: the pattern is away for a moment only.
         .bounce = feel::Bounce,
-        .pull   = 0.95f,  // The whole pattern is as small as the pupil then.
-        .flare  = 0.10f,
-        .morph  = {0.04f, 0.96f},  // Nobody sees most of it. Shapes that wait do not draw together: so it begins early.
+        // The whole pattern is as small as the pupil then. With more, its last step to rest would be too large.
+        .pull  = 0.80f,
+        .flare = 0.10f,
+        .morph = {0.04f, 0.96f},  // Nobody sees most of it. Shapes that wait do not draw together: so it begins early.
         .shutter  = feel::Shutter,
         .dissolve = 0.32f,
-        .swell    = 2.0f,  // Some of these eyes have no pupil: there it opens for as long as something goes into it.
+        .swell    = 10.0f,  // Some of these eyes have no pupil: there it opens for as long as something goes into it.
         .swollen  = {0.38f, 0.62f},
         .spread   = {0.28f, 0.72f},
     };
