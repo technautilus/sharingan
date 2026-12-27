@@ -11,43 +11,12 @@
 #include <memory>
 #include <cstdint>
 #include <string>
-#include <functional>
 #include <i2c_bus.h>
 #include <string_view>
 #include <array>
 #include <atomic>
 #include <freertos/FreeRTOS.h>
 #include <M5GFX.h>
-#include <mooncake_ui/render/owned_surface.h>
-
-/**
- * @brief
- *
- */
-struct AlarmStorageEntry {
-    uint8_t hour     = 0;
-    uint8_t minute   = 0;
-    uint8_t enabled  = 0;
-    uint8_t reserved = 0;
-
-    bool isValid() const
-    {
-        return hour < 24 && minute < 60 && enabled <= 1;
-    }
-};
-
-/**
- * @brief
- *
- */
-struct AlarmStorageSnapshot {
-    static constexpr std::size_t maxAlarmCount = 16;
-
-    uint8_t version                                     = 1;
-    uint8_t count                                       = 0;
-    uint16_t reserved                                   = 0;
-    std::array<AlarmStorageEntry, maxAlarmCount> alarms = {};
-};
 
 /**
  * @brief
@@ -102,6 +71,7 @@ struct DateYmd {
  *
  */
 namespace mcui::render {
+class Compositor;
 class IDisplayBackend;
 }
 
@@ -115,6 +85,9 @@ public:
     void delay(std::uint32_t ms);
     std::uint32_t millis();
     void feedTheDog();
+    // For an app that draws to the rhythm of the panel, when its next picture is due before a tick is over: the main
+    // loop then comes back to it without its sleep, this once. Called from the task of the main loop.
+    void skipLoopRest();
     std::array<uint8_t, 6> getFactoryMac();
     std::string getFactoryMacString(std::string divider = "");
     void reboot();
@@ -143,8 +116,6 @@ public:
     }
     // The foreground owner uses a consumed invalidation to cancel any pending touch.
     bool refreshMooncakeFrameIfNeeded(mcui::render::Compositor& compositor);
-    // Tells once whether something else has drawn on the screen.
-    bool takeMooncakeFrameOverwritten();
     void runDisplayProbe();
 
     /* ---------------------------------- Touch --------------------------------- */
@@ -174,26 +145,6 @@ public:
     void audioRecord(std::vector<int16_t>& data, uint16_t durationMs, float gain = 30.0f);
     void audioPlay(std::vector<int16_t>& data, bool async = true);
 
-    struct AudioSpectrumFrame {
-        static constexpr std::size_t bandCount = 20;
-        std::array<float, bandCount> bands     = {};
-        float peakFrequencyHz                  = 0.0f;
-    };
-    void updateAudioSpectrum();
-    const AudioSpectrumFrame& getAudioSpectrum() const
-    {
-        return _audio_spectrum;
-    }
-
-    // Reads the microphone continuously at another sample rate. Until stopMicStream(), only one task may call
-    // readMicStream(), and audioRecord() and updateAudioSpectrum() must not be used.
-    bool startMicStream(int sampleRate);
-    bool readMicStream(int16_t* samples, std::size_t count);
-    // Plays at the rate of the microphone stream, for the same task. Once begun, keep writing, silence too: the driver
-    // repeats its last 30 ms when it gets nothing. False, and nothing is written, while audioPlay() is sounding.
-    bool writeSpeakerStream(const int16_t* samples, std::size_t count);
-    void stopMicStream();
-
     void playBootSfx();
 
     /* ----------------------------- Vibrator Motor ----------------------------- */
@@ -221,10 +172,6 @@ public:
     bool setTimeHms(const TimeHms& time);
     void setTimezone(std::string_view tz);
     std::string getTimezone();
-    bool loadAlarmStorage(AlarmStorageSnapshot& snapshot);
-    bool saveAlarmStorage(const AlarmStorageSnapshot& snapshot);
-    void startAlarm();
-    void stopAlarm();
 
     /* --------------------------------- Button --------------------------------- */
     m5::Button_Class btnA;
@@ -250,10 +197,6 @@ public:
     bool isWifiEnabled(bool loadFromSettings = false);
     WifiStatus getWifiStatus();
 
-    /* ---------------------------------- Badge --------------------------------- */
-    bool loadBadgeImage(mcui::render::OwnedSurface& image, mcui::render::PixelFormat format, int direction);
-    void startBadgeEditModeViaAp(std::function<void(std::string_view)> onLog);
-
     /* ---------------------------------- Guide --------------------------------- */
     bool shouldShowGuide();
 
@@ -277,9 +220,10 @@ private:
     std::atomic_bool _imu_requested{false};
     std::atomic_bool _input_fallback{false};
     ButtonConfig _btn_config;
-    AudioSpectrumFrame _audio_spectrum;
     int _bl_brightness = 80;
     int _spk_volume    = 80;
+    bool _skip_rest    = false;  // The main loop was asked to go on without its sleep,
+    int _rests_skipped = 0;      // and has done so this many times in a row.
 
     void i2c_init();
     void i2c_detect();
@@ -302,11 +246,8 @@ private:
     void sample_imu();
     void rtc_init();
     void button_init();
-    void fs_init();
     void wifi_init();
     void wifi_tick();
-    void wifi_enter_badge_ap();
-    void wifi_exit_badge_ap();
 };
 
 Hal& GetHAL();

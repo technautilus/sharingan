@@ -5,11 +5,15 @@
  */
 #pragma once
 #include "../../effects/effect.h"
+#include "../../model/feel.h"
 #include "../../model/soft.h"
+#include "moved.h"
 #include "track.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace eyes::play {
 
@@ -18,7 +22,8 @@ namespace eyes::play {
  *
  * An effect that is a description has no code of its own: it is played here. From the same dice it is the same
  * again, because the plan throws them in the order of the description: for each track the number of its beats, then
- * for each key of each beat its moment and its target, and after each beat the time to the next.
+ * for each key of each beat its moment, its target and whether that lies on the other side, and after each beat the
+ * time to the next.
  *
  * It runs once for a picture and asks nothing of the drawing: what a description costs is what its channels cost
  * there, as with an effect that is a class.
@@ -33,16 +38,21 @@ public:
     {
         return _described->name;
     }
-    bool fits(const EyeDesign&) const override
+    bool fits(const EyeDesign& eye) const override
     {
-        return true;
+        return play::fits(*_described, eye);
+    }
+    int closes() const override
+    {
+        return _described->closes_of;
     }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override
     {
         Times times{0.0f, 0.0f};
         for (int i = 0; i < tracks().count; ++i) {
-            const Times track = _tracks[i].plan(tracks()[i], cue, dice);
+            const float from  = tracks()[i].follows ? _tracks[i - 1].last() : 0.0f;
+            const Times track = _tracks[i].plan(tracks()[i], cue, dice, from);
             times             = {std::max(times.held, track.held), std::max(times.over, track.over)};
         }
         return times;
@@ -54,10 +64,13 @@ public:
     void stop() override
     {
         for (int i = 0; i < tracks().count; ++i) _tracks[i].stop(tracks()[i]);
+        // Cut short before anything of it was seen: there is nothing to end.
+        end([](const Playing& playing, const Track& track) { return track.cut == Cut::Rest && playing.still(); });
     }
     void update(float seconds) override
     {
         for (int i = 0; i < tracks().count; ++i) _tracks[i].update(tracks()[i], seconds);
+        end([](const Playing& playing, const Track& track) { return playing.gone(track); });
     }
     bool over() const override
     {
@@ -83,12 +96,14 @@ private:
     // One track of the description, in this use of the power.
     class Playing {
     public:
-        // Lays out the keys of all beats, and says when the lids let go and when another effect may follow.
-        Times plan(const Track& track, const Cue& cue, Dice& dice)
+        // Lays out the keys of all beats from this moment on, and says when the lids let go and when another effect may
+        // follow.
+        Times plan(const Track& track, const Cue& cue, Dice& dice, float from)
         {
-            // So many times what the dice give.
-            const auto pick = [&](float times, const Range& of) {
-                return of.from == of.to ? times * of.from : times * dice.between(of.from, of.to);
+            // So many times what the dice give, less what is there already. In one expression: a compiler may do both
+            // at once, and then an effect written by hand gives the same bits.
+            const auto pick = [&](float times, const Range& of, float less = 0.0f) {
+                return of.from == of.to ? times * of.from - less : times * dice.between(of.from, of.to) - less;
             };
             const auto seconds = [&](const Time& time) {
                 const float length = pick(time.times, time.varies);
@@ -100,14 +115,16 @@ private:
                                      : beats.from + int(dice.next() % uint32_t(beats.to - beats.from + 1));
             _eye_pace          = cue.pace;
             _count             = 0;
-            float base         = 0.0f;  // When the beat begins.
+            float base         = from;  // When the beat begins.
             for (int beat = 0; beat < times; ++beat) {
                 const int first = _count;
                 for (const Key& key : track.keys) {
                     Thrown now;
-                    now.at = key.at.times == 0.0f ? base : base + seconds(key.at);
-                    now.to =
-                        key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times : pick(key.to.times, key.to.of);
+                    const float less = number(key.to.less);
+                    now.at           = key.at.times == 0.0f ? base : base + seconds(key.at);
+                    now.to           = key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times - less
+                                                        : pick(key.to.times, key.to.of, less);
+                    if (key.to.other_way > 0 && dice.next() % key.to.other_way == 0) now.to = -now.to;
                     _keys[_count++] = now;
                 }
                 if (track.every.times != 0.0f) base += seconds(track.every);
@@ -120,28 +137,57 @@ private:
         }
         void begin()
         {
-            _time  = 0.0f;
-            _next  = 0;
-            _to    = 0.0f;
-            _until = Never;
-            _on    = true;
+            _time   = 0.0f;
+            _next   = 0;
+            _to     = 0.0f;
+            _until  = Never;
+            _on     = true;
+            _last   = false;
+            _before = _value.value;
         }
         void stop(const Track& track)
         {
+            if (settles(track)) return;  // Also before its first picture: it goes all the way.
             _next = _count;
             if (track.cut == Cut::Finish) return;
-            if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;
-            // Cut short before anything of it was seen: there is nothing to end.
-            if (_value.value == 0.0f) _on = false;
+            if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;
+            // What is counted from its last key begins now.
+            _time = std::max(_time, _end);
         }
         void update(const Track& track, float seconds)
         {
             if (!_on) return;
+            if (_last) return end(track);
+            _before = _value.value;
             _time += seconds;
             if (_next < _count && _time > _keys[_next].at) take(track);
-            if (_to != 0.0f && _time > _until) _to = 0.0f, _pace = _back;
+            if (_time > _until) _to = 0.0f, _pace = _back, _until = Never;
+            if (settles(track)) return settle(track);
             _value.go(_to, _pace, seconds);
-            if (_to == 0.0f && _next == _count && _value.value < track.gone) _value.set(0.0f), _on = false;
+        }
+        // The moment of its last key.
+        float last() const
+        {
+            return _keys[_count - 1].at;
+        }
+        // Nothing of it is in the picture now,
+        bool still() const
+        {
+            return _value.value == 0.0f;
+        }
+        // or nothing that is seen, and nothing more comes. A value that came fast and goes on slowly swings a little
+        // past its rest: it may be below zero.
+        bool gone(const Track& track) const
+        {
+            return _to == 0.0f && _until == Never && _next == _count && std::fabs(_value.value) < track.gone;
+        }
+        // It is at rest. If the pose gets the steps of the value, the last one is still to be seen: then it is over
+        // with the next picture.
+        void end(const Track& track)
+        {
+            _on = _last = _on && !_last && steps(track) && _before != 0.0f;
+            _value.set(0.0f);
+            if (!_on) _before = 0.0f;
         }
         bool over() const
         {
@@ -151,18 +197,25 @@ private:
         {
             if (!_on) return 0.0f;
             const After& after = track.after;
+            if (settles(track)) return _last ? 0.0f : std::max(after.left / _unit - _time, 0.0f);
             if (after.per == Per::Key) {
                 return _next < _count ? std::max(_end - _time, 0.0f) + after.left / _unit : after.left_gone / _pace;
             }
-            const float last = _next < _count ? _end : _to != 0.0f ? _until : _time;
+            if (track.cut == Cut::Rest) return std::max(_end + after.left - _time, 0.0f);
+            const float last = _next < _count ? _end : _until != Never ? _until : _time;
             return std::max(last - _time, 0.0f) + after.left;
         }
         void show(const Track& track, Pose& pose) const
         {
             for (const Out& out : track.outs) {
-                float& number = pose.*place(out.channel);
-                number        = out.mix == Mix::Most ? std::max(number, out.times * _value.value)
-                                                     : number + out.times * _value.value;
+                float& number     = pose.*place(out.channel);
+                const float times = out.times - Playing::number(out.less);
+                if (out.mix == Mix::Step) {
+                    const float step = times * (_value.value - _before);
+                    number += step;
+                    continue;
+                }
+                number = out.mix == Mix::Most ? std::max(number, times * _value.value) : number + times * _value.value;
             }
         }
 
@@ -178,9 +231,30 @@ private:
                 case Channel::Near:
                     return &Pose::near;
                 case Channel::Tight:
+                    return &Pose::tight;
+                case Channel::Turn:
                     break;
             }
-            return &Pose::tight;
+            return &Pose::turn;
+        }
+        // What the character of this build has under a name.
+        static constexpr float number(Character named)
+        {
+            switch (named) {
+                case Character::StareNear:
+                    return feel::StareNear;
+                case Character::StareTight:
+                    return feel::StareTight;
+                case Character::SettlePace:
+                    return feel::SettlePace;
+                case Character::None:
+                    break;
+            }
+            return 0.0f;
+        }
+        static constexpr float pace(const Pace& pace)
+        {
+            return pace.named == Character::None ? pace.number : number(pace.named);
         }
         // What the dice gave a key this time: its moment, and where the value goes. All else of it is in the
         // description.
@@ -200,13 +274,25 @@ private:
         {
             const Key& key    = track.keys[_next % track.keys.count];
             const Thrown& now = _keys[_next++];
-            _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = key.back;
+            _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = pace(key.back);
+        }
+
+        // The way of a spring from rest, in closed form: from its time alone, so that it is there exactly at its end.
+        void settle(const Track& track)
+        {
+            constexpr float Whole = 0.99698084f;  // Of the way of a spring, at SettleEnd.
+            const float x         = _time * _pace;
+            _last                 = x >= SettleEnd;
+            _value.set(_to * (_last ? 1.0f : (1.0f - (1.0f + x) * std::exp(-x)) * (1.0f / Whole)));
+            // The last thousandth of a pixel may have been too small to be a step.
+            if (_last && _value.value == _before) end(track);
         }
 
         std::array<Thrown, MostPlanned> _keys{};
         uint8_t _count  = 0;      // Of the keys that are laid out,
         uint8_t _next   = 0;      // and the next of them to come.
         bool _on        = false;  // Something of it is in the picture, or will be.
+        bool _last      = false;  // This picture shows its last step, and with the next one it is over.
         float _eye_pace = 1.0f;   // The pace of the eye in this use.
         float _end      = 0.0f;   // When the last key has come, and is there if it is held.
         float _unit     = 1.0f;   // What the track counts its time after that in.
@@ -215,9 +301,23 @@ private:
         float _pace     = 1.0f;   // how fast,
         float _until    = Never;  // until when,
         float _back     = 0.0f;   // and how fast back to rest then.
+        float _before   = 0.0f;   // Where the value was in the picture before this one.
         Soft _value;
     };
 
+    // Ends what is over: a track by itself, or together with those that follow it.
+    template <typename Over>
+    void end(Over over)
+    {
+        for (int i = 0; i < tracks().count;) {
+            int next = i + 1;
+            bool all = over(_tracks[i], tracks()[i]);
+            for (; next < tracks().count && tracks()[next].follows; ++next)
+                all = all && over(_tracks[next], tracks()[next]);
+            for (; i < next; ++i)
+                if (all) _tracks[i].end(tracks()[i]);
+        }
+    }
     const List<Track, MostTracks>& tracks() const
     {
         return _described->tracks;
@@ -227,17 +327,23 @@ private:
     std::array<Playing, MostTracks> _tracks{};
 };
 
+// Who carries this description out: a motion needs none of the room that tracks do.
+template <const play::Effect& Described>
+using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Played, Moved>;
+
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
  * play::PlayedAs<effects::glow>;`. A description that the player cannot carry out does not compile.
+ * An effect that is for some eyes by their names says so in a class of its own on top of this one, as effects/blood.h
+ * does.
  */
 template <const play::Effect& Described>
-class PlayedAs final : public Played {
+class PlayedAs : public PlayerOf<Described> {
     static_assert(sound(Described),
                   "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
 
 public:
-    PlayedAs() : Played(Described)
+    PlayedAs() : PlayerOf<Described>(Described)
     {
     }
 };

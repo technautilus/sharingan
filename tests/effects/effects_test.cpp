@@ -52,12 +52,10 @@ int main()
         std::array<int, Effects::Count> first{}, closed{};
         int followed = 0, plain = 0, uses = 0, can = 0;
         for (int8_t i = 0; i < Effects::Count; ++i) can += alone(i);
-        // An eye never shows its power the same way twice, and so needs two ways. A list that leaves it less is told by
-        // eye_pack_test.cpp: here there is nothing to count then.
-        if (can < 2) {
-            std::printf("%s has only %d of these effects to begin with\n", eye.name, can);
-            continue;
-        }
+        // A list that leaves an eye less than two is told by eye_pack_test.cpp. With one it shows that one every time, and
+        // with none there is nothing to count.
+        if (can < 2) std::printf("%s has only %d of these effects to begin with\n", eye.name, can);
+        if (can == 0) continue;
         int8_t last = Effects::None;
         for (; uses < 400; ++uses) {
             const Effects::Program program = effects.pick(eye, last, dice);
@@ -88,14 +86,15 @@ int main()
                 ++ways;
             }
             assert(ways >= 1 && ways <= 2);
-            // Not the same as the last time.
-            assert(program.parts[0].effect != last);
+            // Not the same as the last time, if there is another.
+            assert(can == 1 || program.parts[0].effect != last);
             followed += ways == 2;
             plain += !glows;
             last = program.parts[0].effect;
             ++first[last];
         }
-        assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
+        if (can == 1) assert(followed == 0);
+        else assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
         // Each thing that closes the power does so as often as it says, of the times that are left to it by those
         // before it; and never in an eye that cannot show it. It is only counted where it should come often enough.
         constexpr float Enough = 15.0f;
@@ -107,7 +106,12 @@ int main()
                 continue;
             }
             const float share = left / of * plain;
-            if (share >= Enough) assert(closed[i] > 0.5f * share && closed[i] < 2.0f * share);
+            if (share >= Enough)
+                need(closed[i] > 0.5f * share && closed[i] < 2.0f * share,
+                     std::string(eye.name) + " closes its power with " + effects[i].name() + " " +
+                         std::to_string(closed[i]) + " times in " + std::to_string(uses) + " uses, and should about " +
+                         std::to_string(int(share)) + " times: its closes() says one time in " + std::to_string(of) +
+                         ", and it is left out after a glow.");
             left -= left / of;
         }
         // All that it can show come up, about as often as each other.

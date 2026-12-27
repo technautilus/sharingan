@@ -1,0 +1,284 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The table of the repository is read here as text, and gets other names for its two functions. So nothing of the
+// engine is changed, and the drawings that no pack names can be reached as well.
+#define designs baked_designs
+#define design_file baked_design_file
+#include "model/eye_designs.cpp"
+#undef designs
+#undef design_file
+
+namespace eyes {
+
+std::span<const EyeDesign> designs();
+const char* design_file(int index);
+
+// EYES_SHELF is the list of the drawings: CMakeLists.txt writes it from the files of tools/eyes/patterns/.
+namespace {
+namespace drawn {
+constexpr EyeDesign Shelf[] = {EYES_SHELF};
+}
+}  // namespace
+
+}  // namespace eyes
+
+#include "own_eyes.h"
+#include <array>
+#include <cmath>
+#include <numbers>
+#include <vector>
+
+namespace eyes::own {
+
+namespace {
+
+constexpr float Degree = std::numbers::pi_v<float> / 180.0f;
+constexpr float Rim    = Radius * 152.0f / 150.0f;  // As FAST in tools/eyes/bake_eyes.py: no fast turn draws more.
+constexpr int Rooms    = 64;                        // For the eyes that are made, one after the other.
+
+using Points = std::array<int16_t, 2 * PointsEach>;
+
+// All that an eye points to.
+struct Made {
+    std::vector<Points> points;
+    std::vector<Contour> contours;
+    std::vector<Ring> rings;
+    std::vector<Stop> stops;
+    EyeDesign design{};
+};
+
+const EyeDesign& last_of_pack()
+{
+    return baked_designs().back();
+}
+
+// The table: the pack, the rooms, and the place for small pictures.
+std::vector<EyeDesign>& table()
+{
+    static std::vector<EyeDesign> all = [] {
+        std::vector<EyeDesign> eyes(baked_designs().begin(), baked_designs().end());
+        eyes.resize(eyes.size() + Rooms + 1, last_of_pack());
+        return eyes;
+    }();
+    return all;
+}
+std::array<Made, Rooms + 1> rooms;
+Made making;
+int next       = 0;
+bool pack_only = false;
+
+int put(int room)
+{
+    Made& made    = rooms[room];
+    made          = std::move(making);
+    making        = {};
+    EyeDesign& to = table()[pack_size() + room];
+    to            = made.design;
+    to.name       = "own";
+    to.contours   = made.contours;
+    to.rings      = made.rings;
+    to.stops      = made.stops;
+    return pack_size() + room;
+}
+
+float farthest(const std::vector<std::array<float, 2>>& points, float x, float y)
+{
+    float most = 0.0f;
+    for (const auto& point : points) most = std::max(most, std::hypot(point[0] + x, point[1] + y));
+    return most;
+}
+
+// The points of a contour around the middle of the eye, in pixels.
+std::vector<std::array<float, 2>> spread(const Contour& contour)
+{
+    std::vector<std::array<float, 2>> points;
+    const float c = std::cos(contour.angle), s = std::sin(contour.angle);
+    for (int k = 0; k < PointsEach; ++k) {
+        const float x = contour.radius + contour.points[2 * k] * PointUnit, y = contour.points[2 * k + 1] * PointUnit;
+        points.push_back({x * c - y * s, x * s + y * c});
+    }
+    return points;
+}
+
+// A contour through these points, as contours_of() in tools/eyes/bake_eyes.py makes it.
+Contour gather(const std::vector<std::array<float, 2>>& points, Points& to)
+{
+    double area = 0.0, x = 0.0, y = 0.0;
+    for (int k = 0; k < PointsEach; ++k) {
+        const auto &a = points[k], &b = points[(k + 1) % PointsEach];
+        const double cross = double(a[0]) * b[1] - double(b[0]) * a[1];
+        area += cross / 2.0, x += (a[0] + b[0]) * cross, y += (a[1] + b[1]) * cross;
+    }
+    Contour contour{};
+    if (area != 0.0) x /= 6.0 * area, y /= 6.0 * area;
+    if (std::hypot(x, y) >= 8.0) contour.radius = float(std::hypot(x, y)), contour.angle = float(std::atan2(y, x));
+    const float c = std::cos(contour.angle), s = std::sin(contour.angle);
+    for (int k = 0; k < PointsEach; ++k) {
+        const auto& p = points[k];
+        to[2 * k]     = int16_t(std::lround((p[0] * c + p[1] * s - contour.radius) / PointUnit));
+        to[2 * k + 1] = int16_t(std::lround((p[1] * c - p[0] * s) / PointUnit));
+    }
+    return contour;
+}
+
+Rgb mixed(const Stop& a, const Stop& b, float at)
+{
+    const float part = (at - a.at) / std::max(b.at - a.at, 1e-4f);
+    const auto way   = [&](int from, int to) { return uint8_t(std::lround(from + (to - from) * part)); };
+    return {way(a.colour.r, b.colour.r), way(a.colour.g, b.colour.g), way(a.colour.b, b.colour.b)};
+}
+
+}  // namespace
+
+int pack_size()
+{
+    return int(baked_designs().size());
+}
+void only_pack(bool only)
+{
+    pack_only = only;
+}
+
+std::span<const EyeDesign> shelf()
+{
+    return drawn::Shelf;
+}
+const char* shelf_file(int eye)
+{
+    static constexpr auto Names = [] {
+        std::array<FileName, names_in(EYES_TEXT(EYES_SHELF))> names{};
+        for (int i = 0; i < int(names.size()); ++i) {
+            const std::string_view name = name_in(EYES_TEXT(EYES_SHELF), i);
+            std::copy(name.begin(), name.end(), names[i].begin());
+        }
+        return names;
+    }();
+    return Names[eye].data();
+}
+int pieces(int eye)
+{
+    int count = 0;
+    for (const Contour& contour : shelf()[eye].contours) count += !contour.hole;
+    return count;
+}
+std::span<const Contour> piece(int eye, int number)
+{
+    const auto all = shelf()[eye].contours;
+    std::size_t from = 0;
+    for (; from < all.size(); ++from)
+        if (!all[from].hole && number-- == 0) break;
+    std::size_t to = from + 1;
+    while (to < all.size() && all[to].hole) ++to;
+    return from < all.size() ? all.subspan(from, to - from) : all.first(0);
+}
+
+void begin(Level level, float pupil, float core_in, float core_out)
+{
+    making = {};
+    making.points.reserve(MostOutlines);  // The contours point into it.
+    making.design.level   = level;
+    making.design.pupil   = pupil * Radius;
+    making.design.core_in = core_in * Radius, making.design.core_out = core_out * Radius;
+}
+void colour(float at, Rgb colour)
+{
+    making.stops.push_back({at, colour});
+}
+void ring(float radius, float width, float strength)
+{
+    making.rings.push_back({radius * Radius, width * Radius, strength});
+}
+void stand(int upright, bool turns, float pace)
+{
+    making.design.upright = uint8_t(upright), making.design.turns = turns, making.design.upright_pace = pace;
+}
+float shape(int eye, int number, int times, float out, float turn)
+{
+    const auto contours = piece(eye, number);
+    int used            = 0;
+    for (const Contour& contour : making.contours) used += contour.repeat;
+    times = contours.empty() ? 0 : std::min(times, (MostOutlines - used) / int(contours.size()));
+    if (times < 1) return 0.0f;
+    if (out == 0.0f && turn == 0.0f) {
+        // The same outline as that of the eye it comes from: by that the engine knows eyes that belong together.
+        for (Contour contour : contours) contour.repeat = uint8_t(times), making.contours.push_back(contour);
+        return 0.0f;
+    }
+    std::vector<std::vector<std::array<float, 2>>> outlines;
+    for (const Contour& contour : contours) outlines.push_back(spread(contour));
+    // Outward is where the middle of the piece lies.
+    const float x = std::cos(contours[0].angle) * Radius, y = std::sin(contours[0].angle) * Radius;
+    const float most = std::max(Rim, farthest(outlines[0], 0.0f, 0.0f));
+    if (farthest(outlines[0], out * x, out * y) > most) {
+        float in = 0.0f;
+        for (int i = 0; i < 20; ++i) {
+            const float middle = (in + out) / 2.0f;
+            (farthest(outlines[0], middle * x, middle * y) > most ? out : in) = middle;
+        }
+        out = std::trunc(in * 1000.0f) / 1000.0f;  // As fine as the page and the files write it.
+    }
+    const float c = std::cos(turn * Degree), s = std::sin(turn * Degree);
+    for (std::size_t i = 0; i < outlines.size(); ++i) {
+        for (auto& point : outlines[i]) {
+            const float px = point[0] + out * x, py = point[1] + out * y;
+            point = {px * c - py * s, px * s + py * c};
+        }
+        Contour contour = gather(outlines[i], making.points.emplace_back());
+        contour.points  = making.points.back().data();
+        contour.repeat  = uint8_t(times);
+        contour.hole    = contours[i].hole;
+        making.contours.push_back(contour);
+    }
+    return out;
+}
+
+namespace {
+// The three colours that an eye has at the distances where the engine wants them. With just these it has no stops.
+void finish()
+{
+    auto& stops = making.stops;
+    std::stable_sort(stops.begin(), stops.end(), [](const Stop& a, const Stop& b) { return a.at < b.at; });
+    if (stops.empty()) stops.push_back({0.0f, {}});
+    const auto at = [&](float place) {
+        for (std::size_t i = 1; i < stops.size(); ++i)
+            if (place <= stops[i].at) return mixed(stops[i - 1], stops[i], std::max(place, stops[i - 1].at));
+        return stops.back().colour;
+    };
+    constexpr float Middle = 0.55f;  // MIDDLE_AT in tools/eyes/drawing.py.
+    making.design.inner = at(0.0f), making.design.middle = at(Middle), making.design.outer = at(1.0f);
+    if (stops.size() == 3 && stops[0].at == 0.0f && stops[1].at == Middle && stops[2].at == 1.0f) stops.clear();
+}
+}  // namespace
+
+int place()
+{
+    finish();
+    const int room = next;
+    next           = (next + 1) % Rooms;
+    // What was shown long ago is no eye of this table any more.
+    table()[pack_size() + (room + Rooms - 2) % Rooms] = last_of_pack();
+    return put(room);
+}
+int place_still()
+{
+    finish();
+    return put(Rooms);
+}
+
+}  // namespace eyes::own
+
+namespace eyes {
+
+std::span<const EyeDesign> designs()
+{
+    return std::span<const EyeDesign>(own::table()).first(own::pack_only ? own::pack_size() : own::table().size());
+}
+const char* design_file(int index)
+{
+    return index < own::pack_size() ? baked_design_file(index) : "own";
+}
+
+}  // namespace eyes

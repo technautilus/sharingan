@@ -1,4 +1,4 @@
-# Sharingan
+# Irisling
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -51,9 +51,9 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 
 ## More to choose from
 
-<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="A large round eye with a violet and pink iris and a white star in its black pupil, looking about and blinking"></p>
+<p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="A large eye with a crimson iris that is nearly black in its upper part, with a jagged edge and a white pupil, looking about and blinking"></p>
 
-More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Three of the eyes are no Sharingan at all: a sugar star, which you see here, a lizard, and the lens of a machine.
+More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Some of the eyes are no Sharingan at all: they are famous eyes of other series, drawn after stills of the anime. The one you see here is Tanjiro's, of Demon Slayer.
 
 None of them is on the watch as it comes. Each page shows what there is, and says how to choose it.
 
@@ -76,24 +76,23 @@ The whole drawing of the smallest eye is [`example.py`](tools/eyes/patterns/exam
 
 ## The other apps
 
-The firmware is based on M5Stack's own, with the launcher and **Settings** from there. The other official apps are not in it. Two more are:
+The firmware is based on M5Stack's own, with the launcher and **Settings** from there. The other official apps are not in it.
 
-- **[Talk](main/apps/app_talk/README.md)** makes the watch a push-to-talk USB microphone. The computer needs no driver.
-- **[Monitor](main/apps/app_monitor/README.md)** shows the load, temperature, memory and power of a Mac with Apple silicon. It has not been tried on the watch yet.
+Two more apps were here before and live in [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons) now: Talk, which makes the watch a push-to-talk USB microphone, and Monitor, which shows the load of a Mac.
 
 ## What you need
 
 - An M5Stack StopWatch Dev Kit (C152 or C152-V11): ESP32-S3, 16 MB flash, 8 MB PSRAM, round AMOLED screen with 466 x 466 pixels.
 - A USB-C cable that carries data.
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git.
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git. Drawing an eye of your own takes Python 3.12.
 
-It has been built on macOS only. On another system the build leaves out the small program that Monitor needs on the Mac.
+It is built on macOS, and on Linux by the [check of every change](CONTRIBUTING.md#the-check-of-a-pull-request). Windows has not been tried.
 
 ## Build
 
 ```bash
-git clone https://github.com/yunho7687/sharingan.git
-cd sharingan
+git clone https://github.com/yunho7687/irisling.git
+cd irisling
 python3 fetch_repos.py                 # fetches the components into components/, in a few minutes
 idf.py -DIDF_TARGET=esp32s3 build      # in a shell where ESP-IDF is active
 ```
@@ -120,11 +119,17 @@ Then flash:
 idf.py -p PORT flash
 ```
 
+The watch starts in its launcher. Open **Irisling** there. For now the app has the icon of the default pack, whichever pack you build.
+
 Your settings stay. Do not use `erase-flash`: it deletes them.
 
-If the watch is not found, hold the power button for about 2 seconds until the green LED lights, and let go. It is then in download mode. While Talk or Monitor is open, the USB port belongs to the app: leave the app first.
+**A badge from the WorkOS conference init() is another case.** It is the same watch, but its flash is laid out differently. We have not tried whether its profile survives: make the copy from above first.
 
-To go back to your copy:
+If the watch is not found, hold the power button for about 2 seconds until the green LED lights, and let go. It is then in download mode. On a watch that still has an older firmware, leave the apps Talk and Monitor first: they use the USB port themselves.
+
+The easy way back is M5Stack's own firmware: [their guide](https://docs.m5stack.com/en/guide/restore_factory/stopwatch) puts it on again with their program M5Burner, at any time and without a copy. The watch then begins anew, without your settings.
+
+To go back to your copy instead:
 
 ```bash
 esptool.py --chip esp32s3 -p PORT write_flash \
@@ -135,25 +140,26 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | Folder | What it holds |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
-| `main/apps/app_talk/`, `app_monitor/` | Talk and Monitor, each with its own README. |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | The eye: the app that the launcher calls Irisling. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
 | `main/apps/app_launcher/`, `app_setup/`, `common/` | The launcher, Settings, and what the apps share. |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |
 | [`main/assets/`](main/assets/README.md) | Fonts, icons and the startup sound. |
 | `tests/` | Tests that run on the computer. |
-| `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, and scripts that make the fonts and icons. |
-| [`simu/`](simu/README.md) | M5Stack's simulator of the launcher and Settings (its README is in Chinese). |
+| `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, the page with the living eye (`eyes_web/`), and scripts that make the fonts and icons. |
+| `web/` | A page that installs a ready firmware from the browser. `tools/make_site.py` makes it. It is not public yet. |
 
-You do not need a watch to work on the eyes. This draws all of them, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
+You do not need a watch to see the eye alive, or to work on it. [`tools/eyes_web`](tools/eyes_web/README.md) is a page with the eye of the watch, for any browser: tap it, drag it, shake it. The command below draws all the eyes, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
 
 ```bash
-cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+python3 fetch_repos.py mooncake-ui      # once
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target eyes_preview gaze_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
 
-`python tools/readme_media/make_media.py` makes the animations of this page again. It needs numpy and Pillow.
+It needs CMake, Ninja, zlib and a C++20 compiler, and no ESP-IDF. Without `--target` the tests of the eyes are built too, which takes much longer.
 
-`platformio.ini` comes from M5Stack's source and has not been tried with this version.
+`python3 tools/readme_media/make_media.py` makes the animations of this page again. It needs numpy and Pillow, and takes some minutes.
 
 ## Contributing
 

@@ -271,11 +271,19 @@ void Iris::set(float progress, float light, float phase, bool hurry)
     _softness = int(256.0f * std::clamp((narrow - feel::SoftFrom) / (feel::SoftFully - feel::SoftFrom), 0.0f, 1.0f));
 }
 
-// One half writes the two tables of the even rows, the other half those of the odd rows.
-void Iris::update(int half)
+// One half writes the two tables of the even rows, the other half those of the odd rows: each its inner part in
+// one job and its outer part in another.
+void Iris::make(int job)
 {
     constexpr int FarCount  = Count - FarOffset;
     constexpr int FarBegin  = (NearRadius * NearRadius) >> FarShift;  // Nearer to the middle the fine table is used.
+    const int half          = job % Halves;
+    const bool second       = job >= Halves;
+    // In a hurry a half writes one part only, in turns, and that is all the work of its first job.
+    if (_hurry && second) {
+        _wrote[job] = 0;
+        return;
+    }
     const int first         = half * 2;
     const uint32_t low = Thresholds[first], high = Thresholds[first + 1];
 
@@ -294,9 +302,9 @@ void Iris::update(int half)
     Pair core{_core[first].data(), _core[first + 1].data(), 0};
 
     // The inner part is all that the finer tables near the middle hold, and the outer part is the rest.
-    const bool inner = !_hurry || _inner[half];
-    const bool outer = !_hurry || !_inner[half];
-    _inner[half]     = !_inner[half];
+    const bool inner = _hurry ? _inner[half] : !second;
+    const bool outer = _hurry ? !_inner[half] : second;
+    if (!second) _inner[half] = !_inner[half];
     if (!inner) near.at = NearCount, core.at = CoreCount;
     // A part that was written from what the colours come from now needs only the pieces whose light has changed.
     const Source source{_shown, _progress, _swell, _swell_part, _whole, _heat};
@@ -305,10 +313,11 @@ void Iris::update(int half)
     if (outer) _made[half][1] = source;
     // Where the inner part ends and the outer one begins, they share some places of the coarse table. An outer part
     // that is written alone takes them all with its first piece, which so never stands; and the inner part must write
-    // them again after that.
-    const bool taken = _taken[half];
-    _taken[half]     = !inner;
-    bool taking      = !inner;
+    // them again after that. The first job of a half keeps count of this: the second one, which writes the outer
+    // part of a picture that has both, leaves those places to the inner part.
+    const bool taken = !second && _taken[half];
+    if (!second) _taken[half] = !inner;
+    bool taking      = !second && !inner;
     auto& lit        = _lit[half];
     auto& reached    = _reached[half];
     int wrote        = 0;
@@ -323,7 +332,7 @@ void Iris::update(int half)
     };
     uint32_t light   = 0;  // Of this piece of the iris,
     uint32_t gain    = 0;  // and with the dark rim.
-    int reach        = inner ? 0 : _core_reach[half];
+    int reach        = 0;  // Of the red part: the inner part finds it.
     bool even        = false;  // An even tone: no thresholds.
     const auto write = [&](Pair& pair, int end, const Rgb& colour) {
         if (end <= pair.at) return false;
@@ -358,6 +367,8 @@ void Iris::update(int half)
         const int square = (s + 1) * (s + 1) * SquareFactor >> Finer, middle = 8 << shift;
         return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
     };
+    // The outer part of a picture that has both begins where the inner part ends, wherever that job is by now.
+    if (second) far.at = std::max(FarBegin, end(NearSteps - 1, FarShift, FarCount));
     const int swell = _swell;
     // The glow is hottest where the iris is brightest, and leaves the pupil and the rim as they are.
     constexpr int HotStep = int(MiddleAt * Steps), HotSteps = Steps - HotStep;
@@ -414,8 +425,9 @@ void Iris::update(int half)
     // its tint would change from one tone to the next, so then all of it has the pattern of thresholds, too.
     const int halo     = _ringed ? 0 : _halo;
     const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of, halo} : Beyond{};
-    const bool same    = !_ringed && now == _written[half];
-    if (!outer && whole == 0 && !same) {
+    // All of this is the outer part's. An inner part looks at it only when it is written alone.
+    const bool same    = (outer || _hurry) && !_ringed && now == _written[half];
+    if (_hurry && !outer && whole == 0 && !same) {
         // The night comes back at once, also in a hurry: the round pattern alone is drawn with these tables, and
         // would show what is left in them beyond its rim.
         constexpr int RimSquare = Steps * Steps * SquareFactor >> Finer;
@@ -454,9 +466,11 @@ void Iris::update(int half)
         write(far, FarCount, _outside);
     }
     if (outer && !same) far.fill(FarCount, 0, 0);
-    if (inner) core.fill(CoreCount, 0, 0);
-    _core_reach[half] = reach;
-    _wrote[half]      = uint16_t(wrote);
+    if (inner) {
+        core.fill(CoreCount, 0, 0);
+        _core_reach[half] = reach;
+    }
+    _wrote[job] = uint16_t(wrote);
 }
 
 }  // namespace eyes

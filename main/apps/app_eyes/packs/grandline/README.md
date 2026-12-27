@@ -8,12 +8,12 @@ Hawk Eyes: Dracule Mihawk, the best swordsman of the world. The eye is a long sl
 
 *From left to right: at rest, half covered, under a finger, and in a cast.*
 
-There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py). The eyes of Imu, from the same series, are in the pack [`throne`](../throne/README.md), as they need other lids.
+There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py).
 
 ## What it does
 
 - **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
-- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring **clenches**, or it **glows**, each about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment.
+- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment.
 - **Turn it with a finger:** the inner ring is drawn as if with a brush, thicker on one side. So you see it turn, which a perfect ring would not show.
 - **Shake it:** its look jumps from point to point. Then it has found you, and glares.
 
@@ -27,7 +27,7 @@ The heavy black line of his lids and the tanned skin around them, and the slit o
 | --- | --- |
 | The shape of the eye | [`styles/hawk.h`](../../styles/hawk.h). The iris takes 40 % of the screen, against 42 % in the watch as it comes. |
 | Its character | [`characters/hawk.h`](../../characters/hawk.h) |
-| What its power shows | `HawkStrike, Clench, Glow, Negative`. [`HawkStrike`](../../effects/hawk_strike.h) was made for this eye. |
+| What its power shows | `HawkStrike, RingWave, Clench, Glow, Negative`. [`HawkStrike`](../../effects/hawk_strike.h) was made for this eye, and [`RingWave`](../../effects/README.md#ring_wave) for an eye with rings and a white, as this one is. |
 
 ## Build it
 
@@ -57,10 +57,10 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Pixels filled with colour | 62,680 | 90,755 | 69 % |
 | Outlines drawn | 4 | 30 | 13 % |
 | Pixels dimmed by the lids | 6,874 | 9,837 | 70 % |
-| Pixels of the halo in the night | 14,910 | 14,032 | 106 % |
+| Pixels of the halo in the night | 14,709 | 14,032 | 105 % |
 | Tables in the fast memory | 130,570 bytes | 131,328 bytes | 99 % |
 
-So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 6 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
+So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
 
 ## Made by
 

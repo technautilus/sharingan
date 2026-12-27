@@ -1,19 +1,19 @@
 # The eyes
 
-Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. A [pack](../../../main/apps/app_eyes/packs/README.md) names the eyes that are on its watch, in the order of the right key. The last one is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own.
+Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. A [pack](../../../main/apps/app_eyes/packs/README.md) names the eyes that are on its watch, in the order of the right key. The last one is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own. A slit, or any other pattern that must not lie aslant, says so in its file: [An eye that stands upright](../../../main/apps/app_eyes/README.md#an-eye-that-stands-upright).
 
 ## Choosing the eyes of your watch
 
-The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The four [new designs](#new-designs) are the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), and each of the three [eyes of other worlds](#eyes-of-other-worlds) has a pack of its own.
+The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The [eyes of other series](#eyes-of-other-series) have a pack for each series.
 
 For a watch with the eyes that you choose, make a pack. One file with one line is enough, `main/apps/app_eyes/packs/mine/pack.h`:
 
 ```c
-#define EYES_ORDER itachi, mikazuki, kaguya
+#define EYES_ORDER itachi, shisui, kaguya
 ```
 
 - **Which eyes:** every file of this folder can be named, without `.py`.
-- **Which eye comes first:** the first of the line. The watch shows that eye after it is switched on. A second line, `#define EYES_FIRST kaguya`, makes it another one and leaves the order of the keys.
+- **Which eye comes first:** the first of the line. The app shows that eye when it is opened after the watch was switched on. A second line, `#define EYES_FIRST kaguya`, makes it another one and leaves the order of the keys.
 
 Then build with your pack, in a folder of its own:
 
@@ -24,90 +24,84 @@ idf.py -B build/mine -p PORT flash
 
 No tool has to run for that. The table of the firmware holds every eye of this folder, and a watch is built with those that its pack names. [The page of the packs](../../../main/apps/app_eyes/packs/README.md) says what else a pack can name, and how to look at it without a watch.
 
-## New designs
+## Eyes of other series
 
-These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md) is a watch of these four, and a pack of your own can name any of them. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
+These are famous eyes of other anime. Each was drawn after stills of its series, so that somebody who has seen the series knows whose eye it is. They are not on the watch as it comes: each series is a pack, and you build with that. [Drawing an eye that people know](../../../main/apps/app_eyes/ART.md) says how such an eye is made. The animations show the eye living by itself, at real speed: first the pattern alone, then, after the first blink, the whole eye between its lids.
 
-### Mikazuki, the crescent moons
+### Demon Slayer: Kimetsu no Yaiba
 
-![Four black crescent moons around a pupil on a red iris, first between the lids, then turning](../../../docs/images/patterns/mikazuki.gif)
+The pack [`kimetsu`](../../../main/apps/app_eyes/packs/kimetsu/README.md) has these four, between the lids of the style [`styles/kimetsu.h`](../../../main/apps/app_eyes/styles/kimetsu.h): the large, tall eye of the young characters of the series, whose lids touch the iris above and below. Build it with `idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build`.
 
-Four crescent moons stand back to back around the pupil and hold a small red square between them. The horns all point the same way, so the eye seems to roll even when it rests. In a fast turn the moons run together into a whirl.
+| | | |
+| --- | --- | --- |
+| <img src="../../../docs/images/patterns/tanjiro.gif" width="170" alt="A crimson iris, nearly black in its upper part with a jagged lower edge, and a white pupil, looking about and blinking"> | **Tanjiro Kamado**, [`tanjiro.py`](tanjiro.py) | The upper part of the iris is nearly black and ends in a jagged edge. Below it lies a bright crimson crescent, and the pupil is a white oval. The dark part is one black shape, and the pupil is a hole in it over a white middle. A ring of the iris stays free around the dark part: without it the lid would bite a piece out of the eye. |
+| <img src="../../../docs/images/patterns/nezuko.gif" width="170" alt="A pink iris, dark plum above a jagged edge and nearly white below, with a white diamond for a pupil"> | **Nezuko Kamado**, [`nezuko.py`](nezuko.py) | The same build in pink: dark plum above, nearly white at the lower rim, and a white diamond for a pupil. The dark part is drawn by the function of `tanjiro.py`, with other numbers. |
+| <img src="../../../docs/images/patterns/rengoku.gif" width="170" alt="A white dot in a red disc in a gold iris with a dark outline"> | **Kyojuro Rengoku**, [`rengoku.py`](rengoku.py) | A white dot in a red disc that takes half of the iris, gold around it, a fine line near the rim and a dark outline. It has no shape at all: the eye is thirteen colours on the way from the middle to the rim. |
+| <img src="../../../docs/images/patterns/muzan.gif" width="170" alt="An upright slit in an iris that glows from salmon in the middle to red at the rim, with fine dark strokes"> | **Muzan Kibutsuji**, [`muzan.py`](muzan.py) | An upright slit, pointed at both ends, in an iris that glows from salmon in the middle to red at the rim. Seven fine strokes of uneven length come in from the rim, and stand twice around. |
 
-- **File:** [`mikazuki.py`](mikazuki.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `mikazuki` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+Made by Yunho Ding, with Claude. MIT licence. The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge.
 
-### Kakera, the splinters
+### Chainsaw Man
 
-![Five black splinters with straight edges around a pupil on a red iris, first between the lids, then turning](../../../docs/images/patterns/kakera.gif)
+The pack [`chainsaw`](../../../main/apps/app_eyes/packs/chainsaw/README.md) is a watch of one eye, between the long, calm lids of the style [`styles/makima.h`](../../../main/apps/app_eyes/styles/makima.h). Build it with `idf.py -B build/chainsaw -DIDF_TARGET=esp32s3 -DEYES_PACK=chainsaw build`.
 
-Five splinters of flint point outward from the pupil, with straight edges and hard corners and no curve anywhere. No splinter is even on both sides, so you can tell at rest which way round the eye is.
+| | | |
+| --- | --- | --- |
+| <img src="../../../docs/images/patterns/makima.gif" width="170" alt="A gold iris with two rings of red around a small dark pupil, between calm lids"> | **Makima**, [`makima.py`](makima.py) | A small dark pupil, two rings of red in a gold iris, and a dark outline. Colours alone, like Rengoku's. The number of rings is not counted from a close still: [the page of the pack](../../../main/apps/app_eyes/packs/chainsaw/README.md#what-is-not-certain) says so. |
 
-- **File:** [`kakera.py`](kakera.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `kakera` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto.
 
-### Juzu, the prayer beads
+### Bleach
 
-![Four large black beads in the gaps of a wide ring and four small ones on a thin ring, on a red iris, first between the lids, then turning](../../../docs/images/patterns/juzu.gif)
+![Ulquiorra and Grimmjow, at rest, half covered, turned by a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
 
-Four large beads sit in the gaps of a wide black ring, each with a red gap around it. Four small ones sit on a thin ring closer to the pupil, between the large ones. In a fast turn the beads melt into their rings, and they come apart again as the eye slows down.
+![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
-- **File:** [`juzu.py`](juzu.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `juzu` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+- **[`ulquiorra.py`](ulquiorra.py):** one flat emerald with a slit.
+- **[`grimmjow.py`](grimmjow.py):** light blue, a darker shade of it around a small pupil, in a heavy black ring.
+- **[`hollow_ichigo.py`](hollow_ichigo.py):** flat yellow with a small round pupil.
+- **[`ulquiorra_segunda.py`](ulquiorra_segunda.py):** yellow with the slit of `ulquiorra.py` and a heavy line around it.
 
-### Shibori, the shutter
+The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
 
-![Six bowed black blades around a red hexagon with a free pupil, first between the lids, then turning](../../../docs/images/patterns/shibori.gif)
+### One Piece
 
-Six bowed blades stand open like the shutter of a camera, and leave a red hexagon in the middle with the pupil free in it. Between the blades run red slits, as thin as a hair at the hexagon and wide at the rim. It is the darkest of the four, with the calmest middle.
+![The hawk eye of Mihawk four times: at rest, half covered by the lid, under a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
-- **File:** [`shibori.py`](shibori.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `shibori` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+**[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
 
-## Eyes of other worlds
+It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime. The character belongs to One Piece by Eiichiro Oda.
 
-These three have nothing to do with the Sharingan. Each is drawn in the manner of another kind of anime, and brings a shape of the eye (a style) and a way to behave (a character) of its own. Each has a pack of its own, and you build with that.
+## The Byakugan and its family
 
-A watch has one style and one character, so each of these packs is a watch of one eye. A pack of your own can put one of them beside other eyes: then they all get the same lids and the same habits. The animations show the eye living by itself, at real speed.
+![The Byakugan at rest and activated, the Tenseigan and the Jōgan side by side, each using its power](../../../main/apps/app_eyes/packs/byakugan/casts.gif)
 
-### Konpeito, the sugar star
+Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
 
-![A large round eye with a violet and pink iris, a black pupil with a white star and two white dots in it, looking about and blinking](../../../docs/images/patterns/konpeito.gif)
+- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
+- **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
+- **Made by:** Yunho Ding, with Claude, after pictures of the anime. [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) says to whom the designs belong.
 
-A large, soft eye in the manner of a romantic comedy. The iris goes from violet to a rosy pink, and three highlights sparkle in a big black pupil: a star with four points and two dots. The highlights are part of the pattern, so they turn with it when a finger turns the eye.
+## The eyes of Naruto Uzumaki
 
-- **Files:** the pattern [`konpeito.py`](konpeito.py), the style [`styles/konpeito.h`](../../../main/apps/app_eyes/styles/konpeito.h) and the character [`characters/konpeito.h`](../../../main/apps/app_eyes/characters/konpeito.h).
-- **The style:** large and round, all iris. The iris takes 56 % of the screen, against 42 % in the style of the watch, and the white is a little rosy.
-- **The character:** trusting and lively. It looks at you a lot, blinks often and softly, and opens its lids wide when something surprises it.
-- **Select it:** build with the pack [`konpeito`](../../../main/apps/app_eyes/packs/konpeito/README.md): `idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build`.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, turning, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
-### Tokage, the lizard
+`naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
 
-![A slanted eye with a dark ball, a gold and green iris with fine black fibres and an upright slit for a pupil, looking about and blinking slowly](../../../docs/images/patterns/tokage.gif)
+- **Files:** the patterns [`naruto.py`](naruto.py), [`kyuubi.py`](kyuubi.py), [`sennin.py`](sennin.py) and [`bijuu_sennin.py`](bijuu_sennin.py), the style [`styles/naruto.h`](../../../main/apps/app_eyes/styles/naruto.h) and the character [`characters/naruto.h`](../../../main/apps/app_eyes/characters/naruto.h).
+- **Select it:** build with the pack [`naruto`](../../../main/apps/app_eyes/packs/naruto/README.md): `idf.py -B build/naruto -DIDF_TARGET=esp32s3 -DEYES_PACK=naruto build`.
+- **Made by:** Yunho Ding, with Claude. Own drawings after the look of the anime. MIT licence.
 
-The eye of a reptile, in the manner of dark fantasy. An upright slit runs from rim to rim through an iris that is gold in the middle and dark green at the edge, with sixteen fine fibres around it. There is no white: the ball is dark, like wet stone.
+## Orochimaru, the snake
 
-- **Files:** the pattern [`tokage.py`](tokage.py), the style [`styles/tokage.h`](../../../main/apps/app_eyes/styles/tokage.h) and the character [`characters/tokage.h`](../../../main/apps/app_eyes/characters/tokage.h).
-- **The style:** a long slanted almond with sharp corners. The upper and the lower lid are the same shape, turned upside down.
-- **The character:** cold-blooded. It lies in wait, holds you for a long time without a tremble, and then its look is somewhere else at once. It blinks seldom and slowly.
-- **Select it:** build with the pack [`tokage`](../../../main/apps/app_eyes/packs/tokage/README.md): `idf.py -B build/tokage -DIDF_TARGET=esp32s3 -DEYES_PACK=tokage build`. The pack leaves out the powers that would spin the slit.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
+![A slanted eye with a brown and gold iris and an upright slit: it draws back, strikes at you, and sinks back slowly](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
 
-### Renzu, the lens
+Orochimaru is of the series too, and has no power of the eye. A narrow slit stands upright in brown, with a band of gold around it, a ragged fringe of level dark strokes on both sides, and a heavy black rim.
 
-![A round lens with a lit core, rings of cyan and amber light and a broken black ring, looking about in straight moves and closing to a slit](../../../docs/images/patterns/renzu.gif)
-
-The lens of a machine. A white core shines in the middle, with rings of cyan and amber light around it, and a broken black ring with twelve marks turns at the edge. In the glare two shutters leave only a slit.
-
-- **Files:** the pattern [`renzu.py`](renzu.py), the style [`styles/renzu.h`](../../../main/apps/app_eyes/styles/renzu.h) and the character [`characters/renzu.h`](../../../main/apps/app_eyes/characters/renzu.h).
-- **The style:** a lens that hangs in the dark. It has no white and no corners, and two shutters close it from above and below.
-- **The character:** exact. Every blink is like the last one, it never trembles, and its look goes to a point in one straight move and holds it.
-- **Select it:** build with the pack [`renzu`](../../../main/apps/app_eyes/packs/renzu/README.md): `idf.py -B build/renzu -DIDF_TARGET=esp32s3 -DEYES_PACK=renzu build`.
+- **Files:** the pattern [`orochimaru.py`](orochimaru.py), the style [`styles/orochimaru.h`](../../../main/apps/app_eyes/styles/orochimaru.h) and the character [`characters/orochimaru.h`](../../../main/apps/app_eyes/characters/orochimaru.h).
+- **The style:** a slanted almond with a low, pointed inner corner, and a grey white.
+- **The character:** a snake that waits. It hardly blinks, its look glides, and its lids sink with pleasure.
+- **Select it:** build with the pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md): `idf.py -B build/orochimaru -DIDF_TARGET=esp32s3 -DEYES_PACK=orochimaru build`.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series

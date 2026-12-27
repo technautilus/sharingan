@@ -4,27 +4,29 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
-| [`uchiha`](uchiha/README.md) | **The watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`originals`](originals/README.md) | The four eyes that were designed for this app, between the lids of the series. | 4 | Yes, in time |
-| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | Yes, in time |
-| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | Yes, in time |
-| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | Yes: a few pictures are late when it glows |
+| [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | Not yet |
+| [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
+| [`espada`](espada/README.md) | Bleach: Ulquiorra and Grimmjow, two of the Espada. | 2 | No |
+| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
+| [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | No |
+| [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
+| [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
-| [`throne`](throne/README.md) | Imu of One Piece, as a red shadow and with the face in the light: nearly all iris. | 2 | No |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
 
-Name it when you build, and give it a build folder of its own. Here it is `konpeito`:
+Name it when you build, and give it a build folder of its own. Here it is `kimetsu`:
 
 ```bash
-idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build
-idf.py -B build/konpeito -p PORT flash
+idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
+idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Sharingan: the pack konpeito`. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Irisling: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
-A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/konpeito build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
+A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
 Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). They work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
@@ -38,10 +40,10 @@ The build on the computer makes a preview, a test and a cost sheet for every pac
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/gaze_preview_pack_konpeito film build/out.rgb konpeito 20     # the eye konpeito, alive for 20 seconds
+build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 20       # the eye tanjiro, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
-build/eyes_preview/eye_pack_test_konpeito                                        # what every pack must keep
-build/eyes_preview/eye_cost_pack_konpeito                                        # what it asks of the watch
+build/eyes_preview/eye_pack_test_kimetsu                                         # what every pack must keep
+build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
 The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.
@@ -64,7 +66,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
-   | `EYES_FIRST` | The eye that the watch shows when it is switched on. | The first of `EYES_ORDER` |
+   | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
 3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 4. Look at it: film every eye of it, and read its cost sheet.
@@ -79,7 +81,7 @@ A pack cannot bring code. A new effect is a file in `effects/`, a new change one
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
 
 - It names no eye, or one eye twice.
-- An eye has fewer than two powers to show. An effect is never shown twice in a row, so an eye that can show only one of `EYES_EFFECTS` would show it once, and then nothing at every other tap. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
+- An eye has fewer than two powers to show. An eye that can show only one of `EYES_EFFECTS` shows that one at every tap, and one that can show none shows nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
@@ -91,16 +93,16 @@ Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYE
 
 ## Measured, or not
 
-The test cannot say whether the pictures of a pack are ready in time. A picture has 16.8 ms, and the heaviest one of the watch as it comes is ready 0.6 ms before that. A larger iris, more outlines or more light can be too much, and then the eye stutters.
+The test cannot say whether the pictures of a pack are ready in time. A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it comes cost about that much. A larger iris, more outlines or more light can be too much, and then the eye stutters.
 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
-- Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late and what the line of the fast memory says.
+- Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.
 
-The measuring firmware was written for the watch as it comes: its scenes of the power ask two eyes of the series by name. A pack that does not have them plays those scenes with its first eye, and the log still calls it by the name of the other. Where a scene asks for an effect that this eye cannot show, the eye shows one that it picks itself.
+The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure another eye of such a pack, build it once with a shorter `EYES_ORDER`.
 
 The README of a pack says which of the two it has: **measured**, with the result, the day and the commit, or **not measured**, with what its cost sheet tells.
 
-Measured means one run of the measuring firmware on one watch. It lets the eyes rest and turn, presses the keys through all of them, and plays each power and a fight, with the two eyes named above or with the first eye of the pack. For each scene it counts the pictures that were late or torn, and says how long the heaviest one took. **Least room** is what was left between the end of such a picture and its refresh. Another run throws other dice, and its times differ by a few tenths of a millisecond: so a pack with half a millisecond of room is in time, and has nothing to give away.
+Measured means one run of the measuring firmware on one watch. It lets the eyes rest and turn, presses the keys through all of them, and plays each power and a fight. For each scene it counts the pictures that were late or torn, and says what the heaviest ones cost. **Cost of the heaviest picture** is what that picture took of its refresh of 16.8 ms. A picture may cost a little more than a refresh and not be late: the next one begins that much later, and only a row of such pictures makes one late. [On the watch](../README.md#on-the-watch) says how to read that, and how a run tells the room that a scene has left. Another run throws other dice, and its times differ by a few tenths of a millisecond: so a pack whose heaviest pictures cost a refresh is in time, and has nothing to give away.
 
 ## In a pull request
 

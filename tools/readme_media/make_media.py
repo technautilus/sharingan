@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the animations and the picture of the README anew, with the drawing code of the firmware. One command:
 
-    python tools/readme_media/make_media.py
+    python3 tools/readme_media/make_media.py
 
 It builds tools/eyes_preview, lets it play the scenes below, and writes the files to docs/images/. Needs numpy, Pillow,
 CMake and Ninja, and the components of `python3 fetch_repos.py`.

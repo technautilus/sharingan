@@ -23,21 +23,12 @@ SUPPORT = (
     "If you call a support person, give them this info:",
     "Stop code: I_DONT_REALLY_KNOW",
 )
-# Every character in the texts of main/apps/app_talk/view/status/status.cpp.
-TALK_HEADING = " LMNSTacdefgiklnorstu"
-TALK_DETAIL = " ,HLMNPSTabcdeghiklmnoprstuvy"
-# Every character in the headings of main/apps/app_monitor/view/monitor_ui.cpp.
-MONITOR_HEADING = " %BCMNSU\u00b0acdefgilnopsty"
-MONITOR_VALUE = " %-0123456789W"
-MONITOR_NUMBER = "-0123456789"
 # These heights and baselines are the existing screen layout metrics.
 SIZES = (
     ("UiMontserrat16", 16, 18, 15, " %-.0123456789:XYZ"),
     ("UiMontserrat24", 24, 27, 22, UI),
     ("UiMontserrat28", 28, 30, 25, UI),
     ("SettingsDateFont", 22, 24, 20, " 0123456789:-Savefild"),
-    ("TalkDetailFont", 22, 26, 21, TALK_DETAIL),
-    ("MonitorTextFont", 21, 25, 20, UI + ","),
 )
 
 
@@ -117,14 +108,6 @@ def main():
     launcher = bitmap_font("LauncherTitleFont", load_font(26, "SemiBold"), 27, 22,
                            "".join(chr(cp) for cp in range(32, 127)), coverage_levels=4)
     write(FONTS / "LauncherTitleFont.h", launcher)
-    heading = bitmap_font("TalkHeadingFont", load_font(38, "SemiBold"), 42, 34, TALK_HEADING)
-    write(FONTS / "TalkHeadingFont.h", heading)
-    for name, size, line_height, baseline, chars in (
-        ("MonitorHeadingFont", 32, 36, 29, MONITOR_HEADING),
-        ("MonitorValueFont", 25, 29, 23, MONITOR_VALUE),
-        ("MonitorNumberFont", 100, 74, 72, MONITOR_NUMBER),
-    ):
-        write(FONTS / f"{name}.h", bitmap_font(name, load_font(size, "SemiBold"), line_height, baseline, chars))
 
     support, _ = fixed_text("AboutFont10Text", 10, 11, 9, SUPPORT)
     message, _ = fixed_text("AboutFont14Text", 14, 16, 13, MESSAGE)

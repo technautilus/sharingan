@@ -47,6 +47,9 @@ public:
     static constexpr int CoreShift  = 3;
     static constexpr int CoreCount  = (NearRadius * NearRadius) >> CoreShift;
     static constexpr int Halves     = 2;  // Of the work of a frame: one for each core.
+    // Each half of it is two jobs, so that a core which is free can take what is left: first the Halves first
+    // jobs, then the second ones.
+    static constexpr int Jobs       = 2 * Halves;
 
     Iris();
 
@@ -74,7 +77,15 @@ public:
         _shine = 1.0f + feel::GlowLight * part;
         _halo  = int(256.0f * feel::HaloLight * part);
     }
-    void update(int half);
+    void update(int half)
+    {
+        make(half), make(half + Halves);
+    }
+    // The same in smaller pieces: update(half) is make(half) and make(half + Halves), in any order. The first job
+    // of a half writes the inner part of its tables and the second one the outer part. In a hurry the first writes
+    // the one part that is due, and the second has nothing to do. All the jobs may run at the same time: no two of
+    // them write the same place.
+    void make(int job);
     // With a white: beyond the rim all is of one tone from some distance on, and needs no look into a table.
     bool even() const
     {
@@ -119,7 +130,9 @@ public:
     // rest most of them are left as they are.
     int written() const
     {
-        return _wrote[0] + _wrote[1];
+        int all = 0;
+        for (const uint16_t wrote : _wrote) all += wrote;
+        return all;
     }
     static constexpr int allPieces()
     {
@@ -197,7 +210,7 @@ private:
     std::array<std::array<Source, 2>, Halves> _made{};
     std::array<std::array<uint16_t, Pieces + BeyondPieces>, Halves> _lit{};
     std::array<std::array<uint8_t, CorePieces>, Halves> _reached{};  // Up to where a piece has its red part, 0 without.
-    std::array<uint16_t, Halves> _wrote{};
+    std::array<uint16_t, Jobs> _wrote{};  // Each job counts for itself.
     std::array<bool, Halves> _taken{};  // The outer part was written alone, over places of the inner one.
 
     // The eye beyond the rim. It belongs to the eye that was shown when its light came up.

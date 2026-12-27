@@ -50,6 +50,13 @@ public:
         return _shown + _refreshes * Refresh - _lead;
     }
 
+    // Whether the next picture must begin within so long from now. Whoever would sleep that long before it asks this
+    // first: a picture that begins late has less time for its first strip.
+    bool due(uint32_t now, uint32_t within) const
+    {
+        return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);
+    }
+
     // The waiting is over: from here on the time counts as work.
     void woke(uint32_t now)
     {

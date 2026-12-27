@@ -325,7 +325,9 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     const bool plain   = flat && !_next_opening;
     _turning           = length >= TurnArc && !resting && flat && (!_next_opening || _next_opening->wide());
     const bool moved   = !(_pose == _next_pose);
-    _fresh             = _turning || !resting || !_kept || moved;
+    // The outlines of a resting eye are kept while they are drawn the same way. Flat on the screen is one way, and on
+    // the ball another, with what belongs to it: lids may come before a ball that does not move.
+    _fresh             = _turning || !resting || !_kept || moved || plain != _plain;
     _kept              = !_turning && resting;
     _pose    = _next_pose;
     _opening = _next_opening;

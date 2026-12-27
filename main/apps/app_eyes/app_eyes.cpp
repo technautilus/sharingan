@@ -43,22 +43,25 @@ eyes::Soak profile;
 eyes::Profile profile;
 #endif
 
+// The log keeps the name that the app had first: the tools that read what a watch has measured look for it.
+constexpr const char* LogTag = "Sharingan";
+
 }  // namespace
 
 AppEyes::AppEyes()
 {
-    setAppInfo().name = "Sharingan";
+    setAppInfo().name = "Irisling";
     setAppInfo().icon = const_cast<mcui::render::SurfaceView*>(&stopwatch_assets::icon_eyes);
 }
 
 void AppEyes::onCreate()
 {
-    mclog::tagInfo(getAppInfo().name, "on create");
+    mclog::tagInfo(LogTag, "on create");
 }
 
 void AppEyes::onOpen()
 {
-    mclog::tagInfo(getAppInfo().name, "on open");
+    mclog::tagInfo(LogTag, "on open");
 
     _brightness       = GetHAL().getBackLightBrightness();
     _shown_brightness = _brightness;
@@ -74,7 +77,7 @@ void AppEyes::onOpen()
     // emptiest. After the picture there may be no piece of that size, and then the chip gives the stack the slow
     // memory of its clock, and says nothing.
     _partner = std::make_unique<eyes::Partner>();
-    if (!_partner->start()) mclog::tagWarn(getAppInfo().name, "no task on the other core: one core draws alone");
+    if (!_partner->start()) mclog::tagWarn(LogTag, "no task on the other core: one core draws alone");
     // The screen itself lies in the other memory, and only its tables in the fast one. The watch has measured both:
     // from there a picture took less than 0.1 ms longer, and 15 KB more of the fast memory stay free.
     const bool opened = eyes::openBoth(
@@ -91,7 +94,7 @@ void AppEyes::onOpen()
     const auto note = [&](const char* name, const void* part) { eyes::note_outside(outside, name, part); };
     if (_partner->stack()) note("stack", _partner->stack());
     _screen->parts(note);
-    mclog::tagInfo(getAppInfo().name, "fast memory left: {}, largest piece {}, parts outside: {}",
+    mclog::tagInfo(LogTag, "fast memory left: {}, largest piece {}, parts outside: {}",
                    eyes::fast_memory_left(), eyes::fast_memory_piece(), outside.empty() ? "none" : outside.c_str());
 #ifdef STOPWATCH_EYES_PROFILE
     // Where each of them lies: the line above only says which of them are in the wrong place.
@@ -104,7 +107,7 @@ void AppEyes::onOpen()
     place("stack", _partner->stack());
     place("screen", _screen.get());
     _screen->parts(place);
-    mclog::tagInfo(getAppInfo().name, "places:{}", places);
+    mclog::tagInfo(LogTag, "places:{}", places);
 #endif
     _rhythm         = {};
     _night.forget();
@@ -132,6 +135,9 @@ bool AppEyes::soakOpens()
 
 void AppEyes::onRunning()
 {
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.entered();
+#endif
     keepRhythm();
 
     // The usual click and vibration, and the state for the launcher.
@@ -189,9 +195,9 @@ void AppEyes::onRunning()
 #endif
     _eye = _screen->current();
 
-    // Talk's rules, but here the picture itself is what one looks at: no dimming before a minute on battery either.
+    // The picture itself is what one looks at: no dimming before a minute on battery either.
     const uint32_t idle = now - _last_active;
-    const bool lately   = idle < talk::PanelBrightness::ConnectedDimMs;
+    const bool lately   = idle < app::PanelBrightness::ConnectedDimMs;
     if (lately) {
         _no_power = 0;
     } else if (now - _charging_asked >= ChargingMs) {
@@ -203,7 +209,7 @@ void AppEyes::onRunning()
 #endif
         _no_power = power ? 0 : std::min(_no_power + 1, 2);
     }
-    talk::State state;
+    app::PanelBrightness::State state;
     state.leaving    = _leaving;
     state.connected  = _no_power < 2;
     state.brightness = _brightness;
@@ -214,6 +220,9 @@ void AppEyes::onRunning()
 
     if (_panel.value() > 0) {
         draw();
+        // The main loop sleeps until its next tick before it comes back here. A picture that must begin sooner than
+        // that would begin late by the rest of the tick, and it is the pictures without time that have none to lose.
+        if (_rhythm.due(clock_us(), portTICK_PERIOD_MS * 1000)) GetHAL().skipLoopRest();
     } else {
         _rhythm.stop();
         _night.forget();
@@ -255,8 +264,14 @@ void AppEyes::draw()
     profile.frame(_display->refreshStart());
 #endif
     const int steps = _rhythm.begin(begin, _display->refreshStart());
-    _screen->update(steps * (Rhythm::Refresh / 1e6f));
-    _partner->both([this](int half) { _screen->prepare(half); });
+    _screen->move(steps * (Rhythm::Refresh / 1e6f));
+    // The tables of the colours are the most work before the first strip, and need nothing of what this core works
+    // out next. So the other core begins with them at once, and this one takes what is left of them when it comes.
+    const auto tint = [this](int job) { _screen->tint(job); };
+    _partner->start(EyeScreen::TintJobs, tint);
+    _screen->pose();
+    _partner->join();
+    _partner->both([this](int half) { _screen->outline(half); });
     _screen->finish();
     _work_us += clock_us() - begin;
 #ifdef STOPWATCH_EYES_PROFILE
@@ -313,8 +328,8 @@ void AppEyes::draw()
         const uint32_t pushed = clock_us();
         dma += (from - ready_from) + (pushed - push);
         profile.drawn(drawn - from);
-        profile.waited(line);
-        if (change) profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
+        profile.waited(line, push);
+        profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40, change);
 #endif
     }
     _display->EndFrame();
@@ -351,7 +366,7 @@ void AppEyes::draw()
 void AppEyes::onClose()
 {
     const int frames = std::max(_frames, 1);
-    mclog::tagInfo(getAppInfo().name, "on close: {:.1f} frames per second, {:.1f} ms each to draw, stack left: {}",
+    mclog::tagInfo(LogTag, "on close: {:.1f} frames per second, {:.1f} ms each to draw, stack left: {}",
                    frames * 1e6f / std::max<int64_t>(esp_timer_get_time() - _opened, 1), _work_us / 1000.0f / frames,
                    _partner ? _partner->stackLeft() : 0);
 

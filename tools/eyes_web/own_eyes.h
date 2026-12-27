@@ -1,0 +1,50 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// Eyes that are made while the engine runs. The engine asks for its eyes through designs() alone, so the page brings a
+// table of its own: first the eyes of the pack as they are, then room for eyes that somebody makes.
+//
+// Lengths are in radii of the iris and angles in degrees here, as in the file of an eye (page/own.js), and not in the
+// pixels of one screen.
+#pragma once
+#include "engine.h"
+#include <cstdint>
+#include <span>
+#include <string>
+
+namespace eyes::own {
+
+// How many eyes the pack has: they are the first of designs().
+int pack_size();
+// Whether designs() has only these for now.
+void only_pack(bool only);
+
+// The shelf: every eye that is drawn in the repository, whatever the pack names, and its black pieces. A piece is one
+// outline with the holes in it. Shapes of an eye that consist of several outlines are several pieces.
+std::span<const EyeDesign> shelf();
+const char* shelf_file(int eye);
+int pieces(int eye);
+// The contours of a piece.
+std::span<const Contour> piece(int eye, int number);
+
+// Makes one eye: begin(), then its parts, then place().
+void begin(Level level, float pupil, float core_in, float core_out);
+void colour(float at, Rgb colour);
+void ring(float radius, float width, float strength);
+// How the pattern stands: the three last lines of EyeDesign. Without this it is free, and its power may turn it.
+void stand(int upright, bool turns, float pace);
+// A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
+// middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
+float shape(int eye, int number, int times, float out, float turn);
+// All shapes of an eye together have room for so many outlines, each counted as often as it goes around.
+inline constexpr int MostOutlines = EyeFigure::MaxShapes;
+
+// Puts the eye that was made into the table and returns its place there. Each gets another place, so that the engine
+// sees that it is another eye. The two last ones stay as they are.
+int place();
+// The same in one place that is only for small pictures: nothing on the screen may show it.
+int place_still();
+
+}  // namespace eyes::own

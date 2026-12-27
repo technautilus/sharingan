@@ -1,6 +1,6 @@
 # Contributing
 
-This is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
+Irisling is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
 
 - **Something is broken:** open an issue. Say what you did, what you saw and what you expected. A short film of the watch often says more than a description.
 - **An idea:** open an issue first, before you spend much time on it.
@@ -10,8 +10,9 @@ By opening a pull request you agree that your work is published under the [MIT l
 
 ## Something of your own for the eye
 
-Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the Sharingan app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
+Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
+- An eye is a famous one, drawn after stills of its series, and so is the shape of the eye that goes with it. [Drawing an eye that people know](main/apps/app_eyes/ART.md) says how that is done, and how an eye becomes deformed when it is made up.
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
 - Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
 - The previews and the tests on the computer find your file by themselves, and test it from then on.
@@ -25,32 +26,35 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 
 ## Tests
 
-They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes a minute or two.
+They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes about four minutes on four cores, and a minute or two on twelve.
 
 ```bash
 cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
 ctest --test-dir build/tests -j 8 --output-on-failure    # as many at a time as your computer has cores
 ```
 
-Three tests of Talk, and the previews that write PNG files, also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
+The previews that write PNG files also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
 
-The slowest ones compare thousands of pictures. All of them together take a minute and a half on twelve cores, and longer on fewer; a single one can take as long as that while the others run beside it. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
+The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R pack` runs only those with `pack` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
-To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
+To look at the eye instead of testing it, use the previews of `tools/eyes_preview`. The commands are at the top of its `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
 
 ## The check of a pull request
 
 GitHub runs this for every pull request:
 
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
-One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell. The first run fetches the components of the firmware, which takes some minutes more:
+One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware if ESP-IDF is not active in your shell, and the page if Emscripten is not there, and says so. The first run fetches the components of the firmware, which takes some minutes more:
 
 ```bash
 python3 tools/check.py
 ```
+
+It uses all cores. If the computer has other work to do, `CHECK_JOBS=3 python3 tools/check.py` keeps every build and every run of the tests to 3 jobs at a time.
 
 ## Style
 
@@ -63,4 +67,4 @@ python3 tools/check.py
 
   That changes only the lines that are new since the last commit. Leave the others: some older files, also ones that you may copy, are laid out by hand here and there.
 - A comment says why, or what cannot be seen from the code.
-- Please leave M5Stack's files as they are where you can. That keeps it easy to take over their next version.
+- Change M5Stack's files only where you need to, and do not tidy them on the way. Parts that no app here uses have been removed, so their next version is taken over by hand, and small differences make that easier.

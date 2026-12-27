@@ -40,7 +40,7 @@ void named()
     std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
 }
 
-// Every eye has a power: two effects of the list that it can show first, as it never shows the same one twice in a row.
+// Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
 // And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
 // them get.
 void used()
@@ -57,8 +57,8 @@ void used()
             first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !(ringed && i == turn);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
-                             " can show first. It never shows the same one twice in a row, so it needs " +
-                             "two: with less, a tap shows nothing.");
+                             " can show first. It needs two: with " +
+                             (first == 0 ? "none, a tap shows nothing." : "one, every tap shows the same."));
     }
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;

@@ -14,6 +14,9 @@ namespace {
 
 constexpr float Middle = ScreenSize / 2.0f;
 
+// The numbers of its description.
+constexpr const play::Moves& Moves = effects::negative.moves;
+
 // The three colours of a pixel, as the panel gets them: 0..31, 0..63 and 0..31.
 struct Colour {
     int r, g, b;
@@ -56,7 +59,7 @@ void way()
         assert(shown.poses[5].negative.to == 1.0f && shown.poses[4].negative.to < 0.52f);
         assert(last.from > 0.5f && last.from < 0.52f);
         // Whole for as long as it says, or for one picture more.
-        assert(whole * Refresh > Negative::HeldFrom - Refresh && whole * Refresh < Negative::HeldTo + 2.0f * Refresh);
+        assert(whole * Refresh > Moves.held.from - Refresh && whole * Refresh < Moves.held.to + 2.0f * Refresh);
         // It is over when it says, or up to two pictures sooner: the way back begins with a picture.
         assert(shown.took() > shown.times.over - 2.5f * Refresh && shown.took() <= shown.times.over);
         longest = std::max(longest, shown.took()), shortest = std::min(shortest, shown.took());
@@ -74,7 +77,7 @@ void way()
             if (before.from > 0.0f) assert(now.from > 2.0f * before.from && now.from < 2.1f * before.from);
         }
         // Whole, it goes as it does by itself, only sooner. Still small, it is gone with the next picture.
-        if (after > Negative::OutTime) assert(cut.poses.back().negative.from > 0.5f);
+        if (after > Moves.out) assert(cut.poses.back().negative.from > 0.5f);
         else assert(cut.poses.back().negative.to * Middle < 20.0f);
     }
 }
@@ -110,7 +113,7 @@ void in_time()
         const float back = shown.times.held;
         for (size_t i = 0; i < zones.size(); ++i) {
             const float time = (i + 1) * Refresh;
-            zones[i] = {std::clamp((time - back) / Negative::BackTime, 0.0f, 1.0f), std::min(time / Negative::OutTime, 1.0f)};
+            zones[i] = {std::clamp((time - back) / Moves.back, 0.0f, 1.0f), std::min(time / Moves.out, 1.0f)};
         }
         while (!zones.empty() && zones.back().from >= zones.back().to) zones.pop_back();
         return zones;

@@ -1,4 +1,4 @@
-# Sharingan 写轮眼
+# 眼灵 Irisling
 
 [English](README.md) | **简体中文**
 
@@ -51,9 +51,9 @@
 
 ## 更多选择
 
-<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="一只又大又圆的眼睛：虹膜由紫渐变到粉，黑色瞳孔里有一颗白色的星星，它看来看去，不时眨眼"></p>
+<p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="一只大眼睛：深红色的虹膜，上半部分近乎黑色，下缘呈锯齿状，瞳孔是白色的，它看来看去，不时眨眼"></p>
 
-后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中三只眼睛与写轮眼无关：金平糖（就是上面这只）、蜥蜴和机器镜头。
+后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中有些眼睛与写轮眼无关：它们是其他作品里的名眼，照着动画的画面画成。上面这只是《鬼灭之刃》里灶门炭治郎的眼睛。
 
 默认的手表上没有这些。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
 
@@ -76,26 +76,23 @@
 
 ## 其他应用
 
-固件以 M5Stack 的官方固件为基础，启动器和**设置**来自那里，其他官方应用没有保留。另外有两个应用：
+固件以 M5Stack 的官方固件为基础，启动器和**设置**来自那里，其他官方应用没有保留。
 
-- **[Talk](main/apps/app_talk/README.md)**：把手表变成按住说话的 USB 麦克风，电脑不用装驱动。
-- **[Monitor](main/apps/app_monitor/README.md)**：显示 Apple 芯片 Mac 的负载、温度、内存和功耗。还没有在手表上试过。
-
-两个应用的说明目前只有英文。
+以前这里还有两个应用，现在搬到了 [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons)：Talk 把手表变成按住说话的 USB 麦克风，Monitor 显示 Mac 的负载。
 
 ## 需要什么
 
 - M5Stack StopWatch Dev Kit（C152 或 C152-V11）：ESP32-S3、16 MB 闪存、8 MB PSRAM、466 x 466 像素的圆形 AMOLED 屏。
 - 一根能传数据的 USB-C 线。
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。要自己画眼睛，需要 Python 3.12。
 
-目前只在 macOS 上编译过。在其他系统上编译时，固件里不会包含 Monitor 在 Mac 上需要的小程序。
+在 macOS 上编译，每次改动也会在 Linux 上[自动检查](CONTRIBUTING.md#the-check-of-a-pull-request)。Windows 还没有试过。
 
 ## 编译
 
 ```bash
-git clone https://github.com/yunho7687/sharingan.git
-cd sharingan
+git clone https://github.com/yunho7687/irisling.git
+cd irisling
 python3 fetch_repos.py                 # 把依赖组件下载到 components/，需要几分钟
 idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
 ```
@@ -122,11 +119,17 @@ esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 idf.py -p PORT flash
 ```
 
+手表开机后先进入启动器，在那里打开 **Irisling**（眼灵）。无论编译的是哪个组合包，应用目前都用默认组合包的图标。
+
 原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
 
-如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。打开 Talk 或 Monitor 时，USB 口由应用占用，请先退出应用。
+**WorkOS init() 大会发的胸牌是例外。** 它是同一款手表，但闪存的分区不同。我们没有试过胸牌里的个人资料能不能保留下来：请先按上面的方法做好备份。
 
-恢复备份：
+如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。如果手表里还是旧版固件，请先退出 Talk 和 Monitor：它们自己占用 USB 口。
+
+最简单的退路是 M5Stack 的官方固件：[他们的教程](https://docs.m5stack.com/zh_CN/guide/restore_factory/stopwatch)用 M5Burner 把它重新写进手表，随时都可以，也不需要备份。之后手表就像新的一样，原来的设置不会保留。
+
+如果要恢复自己的备份：
 
 ```bash
 esptool.py --chip esp32s3 -p PORT write_flash \
@@ -137,25 +140,26 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
-| `main/apps/app_talk/`、`app_monitor/` | Talk 和 Monitor，各有自己的 README。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Irisling。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |
 | `tests/` | 在电脑上运行的测试。 |
-| `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具，以及生成字体和图标的脚本。 |
-| [`simu/`](simu/README.md) | M5Stack 的模拟器，可运行启动器和设置。 |
+| `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具、活眼睛的网页（`eyes_web/`），以及生成字体和图标的脚本。 |
+| `web/` | 从浏览器直接安装现成固件的网页，由 `tools/make_site.py` 生成。目前还没有公开。 |
 
-没有手表也可以修改眼睛。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
+没有手表也能看到活的眼睛，也可以修改它。[`tools/eyes_web`](tools/eyes_web/README.md) 是一个网页，在任何浏览器里都能打开手表上的这只眼睛：点它、拖它、摇它。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
 
 ```bash
-cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+python3 fetch_repos.py mooncake-ui      # 只需一次
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target eyes_preview gaze_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
 
-`python tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow。
+需要 CMake、Ninja、zlib 和支持 C++20 的编译器，不需要 ESP-IDF。去掉 `--target` 会把眼睛的测试也一起编译，时间长得多。
 
-`platformio.ini` 来自 M5Stack 的源码，这个版本没有用它试过。
+`python3 tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow，要运行几分钟。
 
 ## 参与
 

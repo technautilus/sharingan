@@ -1,4 +1,10 @@
-"""Capture Launcher performance logs and compare runs on the same device."""
+"""Capture Launcher performance logs and compare runs on the same device.
+
+The firmware writes such a log when it is built with "STOPWATCH_LAUNCHER_PROFILE" (idf.py menuconfig):
+
+    python3 tools/launcher_perf.py capture --port PORT build/launcher.log
+    python3 tools/launcher_perf.py compare build/launcher.log [more logs of the same watch]
+"""
 
 import argparse
 import os
