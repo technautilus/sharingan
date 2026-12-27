@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The list of all eyes in README.md and README.zh-CN.md. It is made from the packs, and nobody writes it by hand:
+"""The list of all eyes in the README of each language. It is made from the packs, and nobody writes it by hand:
 
-    python3 tools/readme_media/make_media.py list      makes the pictures of the list, and writes it into both pages
+    python3 tools/readme_media/make_media.py list      makes the pictures of the list, and writes it into them all
     python3 tools/readme_media/eye_list.py --check     writes nothing, and says whether the list is what the packs say
 
 Which eyes a pack has, and in which order, is its line EYES_ORDER. What they are called stands on the page of the pack,
-in the table under "In the list of the README": the first line has the series in English and in Chinese, and each other
-line an eye. An eye without a line there is listed all the same, by the name of its file and the name in its drawing.
+in the table under "In the list of the README": the first line has the series in English, in Chinese and in Japanese, and
+each other line an eye. The Chinese and the Japanese name may be left out: the English one stands for it. An eye without
+a line there is listed all the same, by the name of its file and the name in its drawing.
 
 The check needs nothing but Python. The pictures need what make_media.py needs, which calls this.
 """
@@ -23,6 +24,12 @@ PATTERNS = ROOT / "tools/eyes/patterns"
 PICTURES = "docs/images/eyes"
 COMMAND = "python3 tools/readme_media/make_media.py list"
 WATCH = "uchiha"  # The pack of the watch as it comes: what a pack leaves out is as there. It is the first of the list.
+LANGUAGES = ("English", "Chinese", "Japanese")  # The columns of the table, after the eye.
+PAGES = {  # Each page with the list: the column of its language, what is between two names, and the words of a picture.
+    "README.md": (0, ", ", "The eyes of the pack {}"),
+    "README.zh-CN.md": (1, "、", "{} 包里的眼睛"),
+    "README.ja.md": (2, "、", "パック {} の目"),
+}
 NOT_LISTED = {"example"}  # It is there to be copied, and its eye is nobody's.
 HEADING = "In the list of the README"
 BEGIN = f"<!-- The list of the eyes, made by `{COMMAND}`: do not change it here. -->"
@@ -37,7 +44,7 @@ SIDE, SMALL_SIDE, GAP = 116, 72, 12
 @dataclass
 class Eye:
     file: str
-    names: tuple  # In English, and in Chinese.
+    names: tuple  # In each of LANGUAGES.
 
 
 @dataclass
@@ -46,6 +53,7 @@ class Pack:
     series: tuple
     eyes: list
     nameless: list  # The files of the eyes for which the page of the pack has no line.
+    english: dict  # For a language: what the page of the pack says only in English. The series is the first line's.
 
     @property
     def is_large(self):
@@ -72,62 +80,69 @@ def order(pack):
     sys.exit(f"packs/{WATCH}/pack.h has no line EYES_ORDER")
 
 
+def in_all(names):
+    """The names in each language, and the English one where there is none."""
+    return tuple(name or names[0] for name in names)
+
+
 def read_pack(name):
     page = PACKS / name / "README.md"
     text = page.read_text(encoding="utf-8") if page.is_file() else ""
     part = re.search(rf"^## {HEADING}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
     rows = [[cell.strip() for cell in row.strip().strip("|").split("|")]
             for row in (part[1].splitlines() if part else ()) if row.startswith("|")]
-    if wrong := [row for row in rows if len(row) != 3 or not all(row)]:
-        sys.exit(f"packs/{name}/README.md, {HEADING}: each line has the eye, its English and its Chinese name, "
-                 f"and not {wrong[0]}")
+    if wrong := [row for row in rows if not 2 <= len(row) <= 1 + len(LANGUAGES) or not all(row[:2])]:
+        sys.exit(f"packs/{name}/README.md, {HEADING}: each line has the eye, its English name, and its Chinese and its "
+                 f"Japanese one if there are any, and not {wrong[0]}")
+    rows = [row + [""] * (1 + len(LANGUAGES) - len(row)) for row in rows]
+    english = {language: [row[0].strip("`") if at else "the series" for at, row in enumerate(rows)
+                          if at != 1 and not row[column]] for column, language in enumerate(LANGUAGES, 1)}
     heading = re.match(rf"# {re.escape(name)}: ([^,\n]+)", text)
-    series = tuple(rows[0][1:]) if rows else (heading[1] if heading else name,) * 2
-    names = {row[0].strip("`"): tuple(row[1:]) for row in rows[2:]}
+    series = in_all(rows[0][1:]) if rows else (heading[1] if heading else name,) * len(LANGUAGES)
+    names = {row[0].strip("`"): in_all(row[1:]) for row in rows[2:]}
     eyes, nameless = [], []
     for file in order(name):
         if file not in names:
             drawing = (PATTERNS / f"{file}.py").read_text(encoding="utf-8")
             called = re.search(r'\bname="([^"]+)"', drawing)
-            names[file] = file.replace("_", " ").title(), called[1] if called else file
+            names[file] = in_all([file.replace("_", " ").title(), called[1] if called else "", ""])
             nameless.append(file)
         eyes.append(Eye(file, names[file]))
     if gone := names.keys() - {eye.file for eye in eyes}:
         sys.exit(f"packs/{name}/README.md, {HEADING}: the pack has no eye {', '.join(sorted(gone))}")
-    return Pack(name, series, eyes, nameless)
+    return Pack(name, series, eyes, nameless, english)
 
 
 def read_packs():
     """All packs of the list: the watch as it comes, the others of its series, and then series by series."""
     names = {file.parent.name for file in PACKS.glob("*/pack.h")} - NOT_LISTED
     packs = [read_pack(name) for name in names]
-    first = next(pack for pack in packs if pack.name == WATCH).series
-    return sorted(packs, key=lambda pack: (pack.name != WATCH, pack.series != first, pack.series, pack.name))
+    first = next(pack for pack in packs if pack.name == WATCH).series[0]
+    return sorted(packs, key=lambda pack: (pack.name != WATCH, pack.series[0] != first, pack.series[0], pack.name))
 
 
-def row(pack, wide, chinese):
+def row(pack, wide, language, between, words):
     """A pack in the list: the series with a link to the pack, its picture, and the names of its eyes."""
-    names = ("、" if chinese else ", ").join(eye.names[chinese] for eye in pack.eyes)
+    names = between.join(eye.names[language] for eye in pack.eyes)
     page = f"main/apps/app_eyes/packs/{pack.name}/README.md"
-    shows = f"{pack.name} 包里的眼睛" if chinese else f"The eyes of the pack {pack.name}"
     return f"""  <tr>
-    <td><b>{html.escape(pack.series[chinese], False)}</b><br><a href="{page}">{pack.name}</a></td>
-    <td width="{wide}"><img src="{pack.picture}" width="{pack.size[0] // 2}" alt="{shows}"></td>
+    <td><b>{html.escape(pack.series[language], False)}</b><br><a href="{page}">{pack.name}</a></td>
+    <td width="{wide}"><img src="{pack.picture}" width="{pack.size[0] // 2}" alt="{words.format(pack.name)}"></td>
     <td>{html.escape(names, False)}</td>
   </tr>
 """
 
 
 def pages(packs):
-    """Both pages with the list: (the file, as it is, as it should be)."""
-    for name in ("README.md", "README.zh-CN.md"):
+    """All pages with the list: (the file, as it is, as it should be)."""
+    for name, page in PAGES.items():
         file = ROOT / name
         text = file.read_text(encoding="utf-8")
         if text.count(BEGIN) != 1 or text.count(END) != 1 or text.index(BEGIN) > text.index(END):
             sys.exit(f"{name} needs these two lines, with the list between them:\n{BEGIN}\n{END}")
         # The names would squeeze the pictures, if this column did not say how wide it is.
         wide = max(pack.size[0] for pack in packs) // 2 + 28
-        table = "".join(row(pack, wide, "zh" in name) for pack in packs)
+        table = "".join(row(pack, wide, *page) for pack in packs)
         yield file, text, (text[: text.index(BEGIN)] + f"{BEGIN}\n<table>\n{table}</table>\n" + text[text.index(END) :])
 
 
@@ -141,6 +156,10 @@ def write(packs):
             print(f"packs/{pack.name}/README.md does not say what to call {', '.join(pack.nameless)}. The list has now: "
                   f"{called}, of {'/'.join(pack.series)}. To change that, give them a line under '{HEADING}', as the "
                   "page of the pack example has it, and run this again.")
+        for language, lines in pack.english.items():
+            if lines:
+                print(f"packs/{pack.name}/README.md has no {language} name for {', '.join(lines)}: the English one stands "
+                      "for it.")
 
 
 def label(pack):

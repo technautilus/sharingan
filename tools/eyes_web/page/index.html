@@ -4,92 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Irisling</title>
+<title data-word="title">Irisling</title>
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <header>
-  <h1>Irisling</h1>
-  <nav id="packs" aria-label="Packs"></nav>
+  <h1 data-word="title">Irisling</h1>
+  <nav id="packs" data-label="packList"></nav>
+  <div id="languages" role="group" data-label="languages"></div>
 </header>
 <main>
   <section id="stage">
-    <div id="watch"><canvas id="eye" tabindex="0" aria-label="A living eye"></canvas></div>
+    <div id="watch"><canvas id="eye" tabindex="0" data-label="livingEye"></canvas></div>
     <div id="controls">
-      <button id="before" aria-label="The eye before">&#8249;</button>
+      <button id="before" data-label="eyeBefore">&#8249;</button>
       <output id="name"></output>
-      <button id="after" aria-label="The next eye">&#8250;</button>
+      <button id="after" data-label="nextEye">&#8250;</button>
     </div>
     <ul id="hints">
-      <li><b>Tap</b> its power</li>
-      <li><b>Drag</b> turn it</li>
-      <li id="keys"><b>&larr; &rarr;</b> next eye</li>
-      <li><button id="shake" class="round">Shake it</button></li>
-      <li><button id="edit" class="round strong">Make it yours</button></li>
+      <li><b data-word="tap"></b> <span data-word="tapDoes"></span></li>
+      <li><b data-word="drag"></b> <span data-word="dragDoes"></span></li>
+      <li id="keys"><b>&larr; &rarr;</b> <span data-word="keysDo"></span></li>
+      <li><button id="shake" class="round" data-word="shake"></button></li>
+      <li><button id="edit" class="round strong"></button></li>
     </ul>
-    <div id="eyes" role="group" aria-label="Eyes"></div>
+    <div id="eyes" role="group" data-label="eyeList"></div>
   </section>
 
-  <aside id="editor" aria-label="Editor" hidden>
+  <aside id="editor" data-label="editor" hidden>
     <div class="line">
-      <input id="title" maxlength="60" aria-label="Name" placeholder="Name" spellcheck="false" autocomplete="off">
-      <button id="done" class="round">Done</button>
+      <input id="title" maxlength="60" data-label="name" data-placeholder="name" spellcheck="false" autocomplete="off">
+      <button id="done" class="round" data-word="done"></button>
     </div>
     <section>
-      <h2>Colours</h2>
+      <h2 data-word="colours"></h2>
       <div id="bar"></div>
-      <div class="line"><input type="color" id="colour" aria-label="Colour"><span id="where" class="quiet"></span>
-        <button id="colour-off" class="small">Remove</button></div>
+      <div class="line"><input type="color" id="colour" data-label="colour"><span id="where" class="quiet"></span>
+        <button id="colour-off" class="small" data-word="remove"></button></div>
     </section>
     <section>
-      <h2>Shapes</h2>
+      <h2 data-word="shapes"></h2>
       <div id="shapes" class="chips"></div>
       <div id="shape"></div>
       <div id="shelf" class="chips" hidden></div>
     </section>
-    <section><h2>Pupil</h2><div id="pupil"></div></section>
+    <section><h2 data-word="pupil"></h2><div id="pupil"></div></section>
     <section>
-      <h2>Rings</h2>
+      <h2 data-word="rings"></h2>
       <div id="rings" class="chips"></div>
       <div id="ring"></div>
     </section>
     <section>
-      <h2>How it stands</h2>
+      <h2 data-word="stands"></h2>
       <div id="upright"></div>
-      <label class="tick"><input type="checkbox" id="turns"> Its power may turn it</label>
+      <label class="tick"><input type="checkbox" id="turns"> <span data-word="mayTurn"></span></label>
     </section>
     <section>
-      <h2>On a watch</h2>
+      <h2 data-word="onWatch"></h2>
       <p id="verdict"></p>
       <div id="cost"></div>
-      <details><summary>The whole sheet</summary><div id="sheet"></div></details>
+      <details><summary data-word="wholeSheet"></summary><div id="sheet"></div></details>
     </section>
     <div class="line wrap">
-      <button id="save" class="round">Save</button>
-      <button id="load" class="round">Open</button>
-      <button id="request" class="round">For a pull request</button>
-      <button id="delete" class="small">Delete</button>
+      <button id="save" class="round" data-word="save"></button>
+      <button id="load" class="round" data-word="open"></button>
+      <button id="request" class="round" data-word="request"></button>
+      <button id="delete" class="small" data-word="delete"></button>
       <input type="file" id="file" accept=".json,application/json" hidden>
     </div>
     <p id="wrong" role="alert"></p>
   </aside>
 </main>
 <footer>
-  The code of the watch itself, in your browser.
-  <a href="https://github.com/yunho7687/irisling">Source</a>
-  <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/CREDITS.md">Credits</a>
+  <span data-word="sameCode"></span>
+  <a href="https://github.com/yunho7687/irisling" data-word="source"></a>
+  <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/CREDITS.md" data-word="credits"></a>
 </footer>
 
 <dialog id="files" aria-labelledby="files-title">
-  <div class="line"><h2 id="files-title">For a pull request</h2><button id="files-done" class="round">Close</button></div>
-  <label class="line">Name of the file <input id="file-name" maxlength="31" spellcheck="false" autocomplete="off"></label>
+  <div class="line"><h2 id="files-title" data-word="request"></h2><button id="files-done" class="round" data-word="close"></button></div>
+  <label class="line"><span data-word="fileName"></span> <input id="file-name" maxlength="31" spellcheck="false" autocomplete="off"></label>
   <p id="file-wrong" role="alert"></p>
   <div id="texts"></div>
-  <p class="quiet">Put both files into your copy of the repository and run <code>tools/eyes/bake_eyes.py</code>.
-    <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/README.md#add-an-eye">The guide</a> has the rest.</p>
+  <p class="quiet" data-word="putBoth"><code>tools/eyes/bake_eyes.py</code>
+    <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/README.md#add-an-eye" data-word="guide"></a></p>
 </dialog>
 
 <script src="packs.js"></script>
+<script src="words.js"></script>
+<script src="language.js"></script>
 <script src="own.js"></script>
 <script src="page.js"></script>
 <script src="editor.js"></script>

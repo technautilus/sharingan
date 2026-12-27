@@ -39,9 +39,9 @@ The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto. This is a 
 
 ## In the list of the README
 
-| Eye | Chainsaw Man | 电锯人 |
-| --- | --- | --- |
-| `makima` | Makima | 玛奇玛 |
+| Eye | Chainsaw Man | 电锯人 | チェンソーマン |
+| --- | --- | --- | --- |
+| `makima` | Makima | 玛奇玛 | マキマ |
 
 ## Made by
 

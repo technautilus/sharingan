@@ -78,12 +78,12 @@ So its heaviest pictures ask for less drawing than those of the default, and its
 
 ## In the list of the README
 
-| Eye | Naruto | 火影忍者 |
-| --- | --- | --- |
-| `naruto` | Naruto | 鸣人 |
-| `kyuubi` | Naruto (Nine-Tails) | 鸣人（九尾） |
-| `sennin` | Naruto (Sage Mode) | 鸣人（仙人模式） |
-| `bijuu_sennin` | Naruto (Nine-Tails and Sage Mode) | 鸣人（九尾加仙人模式） |
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| `naruto` | Naruto | 鸣人 | うずまきナルト |
+| `kyuubi` | Naruto (Nine-Tails) | 鸣人（九尾） | うずまきナルト（九尾） |
+| `sennin` | Naruto (Sage Mode) | 鸣人（仙人模式） | うずまきナルト（仙人モード） |
+| `bijuu_sennin` | Naruto (Nine-Tails and Sage Mode) | 鸣人（九尾加仙人模式） | うずまきナルト（九尾と仙人モード） |
 
 ## Made by
 

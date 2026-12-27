@@ -53,12 +53,12 @@ The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Got
 
 ## In the list of the README
 
-| Eye | Demon Slayer | 鬼灭之刃 |
-| --- | --- | --- |
-| `tanjiro` | Tanjiro | 炭治郎 |
-| `nezuko` | Nezuko | 祢豆子 |
-| `rengoku` | Rengoku | 炼狱 |
-| `muzan` | Muzan | 无惨 |
+| Eye | Demon Slayer | 鬼灭之刃 | 鬼滅の刃 |
+| --- | --- | --- | --- |
+| `tanjiro` | Tanjiro | 炭治郎 | 竈門炭治郎 |
+| `nezuko` | Nezuko | 祢豆子 | 竈門禰豆子 |
+| `rengoku` | Rengoku | 炼狱 | 煉獄杏寿郎 |
+| `muzan` | Muzan | 无惨 | 鬼舞辻無惨 |
 
 ## Made by
 

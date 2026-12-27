@@ -8,7 +8,7 @@ Irisling is a personal project, maintained by its owner. Everyone is welcome to 
 
 By opening a pull request you agree that your work is published under the [MIT licence](LICENSE). Do not add pictures, fonts or sounds that may not be passed on, and name the source and licence of those that you add in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-New here? [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) lists every thing that you can change. [How Irisling works](docs/ARCHITECTURE.md) follows a picture from the tap to the panel. [Changing Irisling, and proving it](docs/DEVELOPMENT.md) is for changes to the code, and [AGENTS.md](AGENTS.md) is the page for AI agents.
+[What you can make your own](docs/MAKE-IT-YOUR-OWN.md) lists everything that can be changed. [How Irisling works](docs/ARCHITECTURE.md) follows a picture from the tap to the panel. [Development](docs/DEVELOPMENT.md) is for changes to the code, and [AGENTS.md](AGENTS.md) is the page for AI agents.
 
 ## Two kinds of pull request
 
@@ -22,7 +22,7 @@ You make a new pack, or change one, or add a part that a pack can name.
 - **It does not touch** `engine/`, and not `packs/uchiha/`, the watch that everybody gets. [`tests/folders_test.py`](tests/folders_test.py) holds the border: the engine may not name anything of your pack.
 - **What proves it:** the tests with the name of your pack pass. The pack has a page that says what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
 
-- **Then one command:** `python3 tools/readme_media/make_media.py list` puts your eyes into the list of both READMEs, with their picture. It takes the eyes from `pack.h`, and their names in English and in Chinese from the table "In the list of the README" on the page of the pack, as that of [`example`](main/apps/app_eyes/packs/example/README.md#in-the-list-of-the-readme) has one. If you do not know the Chinese name, write the English one. The check stops when the list is not what the packs say. The command needs numpy and Pillow, and builds the previews.
+- **Then one command:** `python3 tools/readme_media/make_media.py list` puts your eyes into the list of the READMEs in all three languages, with their picture. It takes the eyes from `pack.h`, and their names in English, Chinese and Japanese from the table "In the list of the README" on the page of the pack, as that of [`example`](main/apps/app_eyes/packs/example/README.md#in-the-list-of-the-readme) has one. If you do not know the Chinese or the Japanese name, leave its cell empty: the list has the English one then, and the command says so. The check stops when the list is not what the packs say. The command needs numpy and Pillow, and builds the previews.
 
 *An example: [`grandline`](main/apps/app_eyes/packs/grandline/README.md) (`221c852`), the hawk eyes of Mihawk. It is one drawing, one style, one character, one effect with its test, the page, and the small file `pack.h`. Not one line of the engine changed.*
 
@@ -85,7 +85,7 @@ GitHub runs this for every pull request:
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
 - **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The READMEs list the eyes that the packs have. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
-- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried. That of `main` is published.
+- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, its editor writes the eyes that it shows, and it says everything in English, in Chinese and in Japanese. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
 One command runs the same on your computer. The tests take most of its time. It leaves out the firmware if ESP-IDF is not active in your shell, and the page if Emscripten is not there, and says so. The first run fetches the components of the firmware, which takes some minutes more:

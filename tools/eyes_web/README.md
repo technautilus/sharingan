@@ -6,7 +6,7 @@ It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the pac
 
 ## Open it
 
-**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/).
+**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), also [in Chinese](https://yunho7687.github.io/irisling/?lang=zh) and [in Japanese](https://yunho7687.github.io/irisling/?lang=ja).
 
 **Those of a pull request,** without building anything: each one has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
 
@@ -19,6 +19,8 @@ open build/eyes_web/page/index.html
 
 `-DEYES_WEB_PACKS="kimetsu;chainsaw"` makes a page of these packs only. A link can name a pack and an eye: `index.html#kimetsu/nezuko`. With `?rate` the page says how evenly its pictures come: `index.html?rate`, or `index.html?rate#kimetsu/nezuko`.
 
+**The language.** `?lang=zh` in a link gives the page in Chinese, `?lang=ja` in Japanese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
+
 ## Make an eye
 
 - **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings, and how the eye stands. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle. *Upright* says in how many positions the pattern stands as it should: turned by a finger, it swings back to the nearest one. A slit wants it, and [an eye that stands upright](../../main/apps/app_eyes/README.md#an-eye-that-stands-upright) says more.
@@ -29,6 +31,17 @@ open build/eyes_web/page/index.html
 
 A shape of your own cannot be drawn here: that is a file of [`tools/eyes/patterns/`](../eyes/patterns/README.md).
 
+## The words of the page
+
+A language is one file of [`page/words/`](page/words/), and no word stands in the code. To add a language, copy `en.js`, name it by the code of the language, such as `ko.js`, and translate it: the build finds it, and the switch and `?lang=ko` have it.
+
+- **The eyes and the series** are called as in the list of the README: the build reads the table *In the list of the README* on the page of each pack, through [`eye_list.py`](../readme_media/eye_list.py). A language without a column there shows the English names.
+- **The packs** are called by their folder. A language may give one another name, under `packs`.
+- **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
+- **The files for a pull request** are the same in every language.
+
+`test/languages.mjs` finds a word that is missing in one language, and one that the page does not change with the language.
+
 ## How it is made
 
 | File | What it is |
@@ -37,13 +50,15 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 | `engine.h` | The files of the engine that these functions need. [`../eyes_preview/engine.cmake`](../eyes_preview/engine.cmake) says where the engine lies and which files it has. |
 | `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
-| `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. |
+| `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. `language.js` puts the words into the page. |
+| `words.py` | Writes the words of all languages and the names of the eyes into one file of the page. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
 | `test/old_files.mjs` | Opens an eye that was saved with an older version of the page, and files that are no eye. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
+| `test/languages.mjs` | Visits the page in every language, in a browser that is only as large as the test needs (`test/small_browser.mjs`): every picture has to be the same, and every word another. |
 
-`python3 tools/check.py page` builds all of it and runs the three tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
+`python3 tools/check.py page` builds all of it and runs the four tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
 
 ## Publish it
 

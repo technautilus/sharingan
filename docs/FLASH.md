@@ -1,20 +1,20 @@
-# Build and flash, the long way
+# Build and flash in detail
 
-**English** | [简体中文](FLASH.zh-CN.md)
+**English** | [简体中文](FLASH.zh-CN.md) | [日本語](FLASH.ja.md)
 
-The short way is in the [README](../README.md#put-it-on-your-watch). Here is the same with everything that can get in the way, and the two ways back.
+The short steps are in the [README](../README.md#build-and-flash). This page adds the problems that can occur, and the two ways to restore the watch.
 
-## What you need
+## Requirements
 
-- An M5Stack StopWatch Dev Kit, C152 or C152-V11.
-- A USB-C cable that carries data. Some only charge.
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git. To draw an eye of your own you need Python 3.12.
+- M5Stack StopWatch Dev Kit, C152 or C152-V11
+- USB-C cable that carries data. A cable that only charges does not work.
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git. Drawing an eye requires Python 3.12.
 
-It is built on macOS, and on Linux by the check of every change. Nobody has tried Windows yet. If you do, an issue that says how it went helps the next one.
+The firmware is built on macOS, and on Linux by the check of every change. Windows has not been tested. If you build on Windows, report the result in an issue.
 
 ## Build
 
-In a shell where ESP-IDF is active:
+Run these commands in a shell in which ESP-IDF is active:
 
 ```bash
 git clone https://github.com/yunho7687/irisling.git
@@ -23,44 +23,44 @@ python3 fetch_repos.py                 # fetches the components into components/
 idf.py -DIDF_TARGET=esp32s3 build
 ```
 
-That is the Sharingan. For another pack, name it and give it a build folder of its own:
+This builds the default pack, the Sharingan. To build another pack, add its name and a build folder of its own:
 
 ```bash
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 ```
 
-[The packs](../main/apps/app_eyes/packs/README.md#build-a-pack) has the names, and says how to build one with another shape of the eye or another character.
+[The page of the packs](../main/apps/app_eyes/packs/README.md#build-a-pack) lists the names, and describes how to build a pack with another shape of the eye or another character.
 
-**It does not build?**
+**If the build fails:**
 
-- The path of the folder must not contain a space. M5GFX does not build there.
-- The component manager cannot find a component, and the variable `IDF_COMPONENT_LOCAL_STORAGE_URL` is set: unset it and build again. The installer of ESP-IDF may set it to a local mirror that does not hold all of them.
+- The path of the folder must not contain a space. M5GFX does not build in such a folder.
+- If the component manager cannot find a component and the variable `IDF_COMPONENT_LOCAL_STORAGE_URL` is set, unset it and build again. The installer of ESP-IDF may set it to a local mirror that does not contain all components.
 
-## Find the watch
+## Find the serial port
 
-Connect it and look for its serial port. Below, write that in place of `PORT`.
+Connect the watch and find the name of its serial port. Replace `PORT` in the commands below with that name.
 
 | | |
 | --- | --- |
 | macOS | `ls /dev/cu.usbmodem*` |
 | Linux | `ls /dev/ttyACM*` |
-| Windows | the Device Manager |
+| Windows | Device Manager |
 
-**It is not there?** Hold the power button for about 2 seconds until the green LED lights, and let go. Now the watch is in download mode.
+**If no port appears:** hold the power button for about 2 seconds until the green LED lights, then release it. The watch is then in download mode.
 
-A watch that still has an older version of this firmware may hold the port itself: leave its apps Talk and Monitor first.
+On a watch with an older version of this firmware, the apps Talk and Monitor may occupy the port. Leave these apps first.
 
-## Make a copy first
+## Back up
 
-It is the only way back to exactly the state that your watch is in now. This reads the whole flash:
+The current state of the watch can only be restored exactly from this backup. The command reads the whole flash:
 
 ```bash
 esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 ```
 
-The file holds everything the watch has saved, the passwords of its Wi-Fi networks too. Do not share it.
+The file contains all data saved on the watch, including Wi-Fi passwords. Do not share it.
 
-**A badge from the WorkOS conference init()** is the same watch, but its flash is laid out differently. We have not tried whether its profile survives. Do not flash one without a copy.
+**The badge of the WorkOS conference init()** is the same watch with a different flash layout. Whether its profile survives flashing has not been tested. Do not flash it without a backup.
 
 ## Flash
 
@@ -68,25 +68,25 @@ The file holds everything the watch has saved, the passwords of its Wi-Fi networ
 idf.py -p PORT flash
 ```
 
-With a build folder of its own, say so here too: `idf.py -B build/kimetsu -p PORT flash`.
+If the pack has its own build folder, name it here too: `idf.py -B build/kimetsu -p PORT flash`.
 
-The watch starts in its launcher. Open **Irisling** there. The icon is that of the Sharingan for now, whichever pack you build.
+The watch starts in the launcher. Open **Irisling** there. The icon currently shows the Sharingan for every pack.
 
-Your settings stay. Do not use `erase-flash`: it deletes them.
+The settings of the watch are kept. Do not use `erase-flash`: it deletes them.
 
-## The way back
+## Restore
 
-**The easy one: M5Stack's own firmware.** [Their guide](https://docs.m5stack.com/en/guide/restore_factory/stopwatch) puts it on again with their program M5Burner, at any time and without a copy. The watch then begins anew, without your settings.
+**M5Stack's firmware.** Follow [M5Stack's guide](https://docs.m5stack.com/en/guide/restore_factory/stopwatch) and flash it with M5Burner. No backup is needed. The watch returns to its initial state, and the previous settings are lost.
 
-**The exact one: your copy.** It brings back everything as it was:
+**The backup.** This restores the exact state at the time of the backup:
 
 ```bash
 esptool.py --chip esp32s3 -p PORT write_flash \
   --flash_mode keep --flash_freq keep --flash_size keep 0 factory-backup.bin
 ```
 
-## What else is on the watch then
+## Other apps on the watch
 
-The launcher and **Settings** are M5Stack's. Their other apps are not in this firmware.
+The launcher and **Settings** come from M5Stack. M5Stack's other apps are not in this firmware.
 
-Two apps that were here before now live in [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons): Talk, which makes the watch a push-to-talk USB microphone, and Monitor, which shows the load of a Mac.
+Two apps that were part of it have moved to [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons). Talk turns the watch into a push-to-talk USB microphone. Monitor shows the load of a Mac.

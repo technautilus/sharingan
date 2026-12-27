@@ -1,4 +1,5 @@
-// An eye that somebody saved with an older page can still be opened, and what cannot be an eye is refused in plain words.
+// An eye that somebody saved with an older page can still be opened, and what cannot be an eye is refused with its reason:
+// the words that the page has for it in each language, by their key.
 //
 //   node tools/eyes_web/test/old_files.mjs <folder of the page>
 //
@@ -44,12 +45,12 @@ const Saved = `{
 
 let faults = 0;
 const need = (kept, what) => { if (!kept) { console.log(what); ++faults; } };
-const refused = (change, words) => {
+const refused = (change, key, what) => {
   try {
     Own.read(engine, JSON.stringify({ ...JSON.parse(change.level === undefined ? Own.save(eye) : Saved), ...change }));
     need(false, `taken: ${JSON.stringify(change)}`);
   } catch (error) {
-    need(error.message.includes(words), `${JSON.stringify(change)} gives: ${error.message}`);
+    need(error.words?.[0] === key && error.words[1]?.what?.[0] === what, `${JSON.stringify(change)} gives: ${error.message}`);
   }
 };
 
@@ -72,11 +73,11 @@ need(itachi.kind === "mangekyo" && itachi.white === true && itachi.tags.join() =
 need(Own.pattern(engine, itachi, "a").includes(`    kind="mangekyo",\n    tags=["bleeds"],\n    shapes`), "the pattern has other words");
 need(Own.pattern(engine, eye, "a").includes(`    kind="rinnegan",\n    white=False,\n    shapes`), "the pattern has other words");
 
-refused({ level: "Highest" }, "level");
-refused({ version: 2 }, "another version");
-refused({ kind: "highest" }, "kind");
-refused({ white: 1 }, "white");
-refused({ tags: ["sings"] }, "tag");
-refused({ tags: "bleeds" }, "tags");
+refused({ level: "Highest" }, "noLevel");
+refused({ version: 2 }, "otherVersion");
+refused({ kind: "highest" }, "noKind");
+refused({ white: 1 }, "whiteForm");
+refused({ tags: ["sings"] }, "noTag");
+refused({ tags: "bleeds" }, "noList", "listTags");
 console.log(faults ? `${faults} faults` : "an eye of version 0 is read as the eye that it was");
 process.exit(faults ? 1 : 0);

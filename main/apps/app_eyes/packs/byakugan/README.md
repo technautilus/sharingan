@@ -89,12 +89,12 @@ Most of what is more comes from the large iris. In that run 19,983 bytes of the 
 
 ## In the list of the README
 
-| Eye | Naruto | 火影忍者 |
-| --- | --- | --- |
-| `byakugan` | Byakugan | 白眼 |
-| `byakugan_active` | Byakugan (activated) | 白眼（发动） |
-| `tenseigan` | Tenseigan | 转生眼 |
-| `jogan` | Jōgan | 净眼 |
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| `byakugan` | Byakugan | 白眼 | 白眼 |
+| `byakugan_active` | Byakugan (activated) | 白眼（发动） | 白眼（発動） |
+| `tenseigan` | Tenseigan | 转生眼 | 転生眼 |
+| `jogan` | Jōgan | 净眼 | 浄眼 |
 
 ## Made by
 
