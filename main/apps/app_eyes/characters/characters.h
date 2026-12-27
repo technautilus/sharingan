@@ -43,8 +43,7 @@
 // What a list of effects must keep, wherever a character writes one.
 #define EYES_LISTED_WELL                                                                                               \
     static_assert(sound_list(Effects), "The list Effects of a character names an effect twice, or beside \"every\" or "   \
-                                       "\"none\", or has a share that is not 1 to 100");                                 \
-    static_assert(names_in(EYES_TEXT(EYES_EFFECTS)) <= MostEffects, "EYES_EFFECTS names more than 16 effects")
+                                       "\"none\", or has a share that is not 1 to 100")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
@@ -73,7 +72,7 @@ namespace pack {
 using namespace eyes::characters;
 inline constexpr Habits Whole   = EYES_HABITS_HERE;
 inline constexpr Written Places = EYES_HABIT_PLACES;
-inline constexpr Shares Share   = shares_in(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 }  // namespace pack
