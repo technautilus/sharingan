@@ -13,6 +13,7 @@
 #include "effect.h"
 #include "farsight.h"
 #include "glow.h"
+#include "hawk_strike.h"
 #include "heartbeat.h"
 #include "negative.h"
 #include "ring_push.h"

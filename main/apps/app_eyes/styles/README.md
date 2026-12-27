@@ -18,6 +18,8 @@ One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) o
 
 `orochimaru`, a slanted almond with a low, pointed inner corner and a grey white, comes with [the pack of its name](../packs/orochimaru/README.md).
 
+`hawk`, a very long slit under a nearly straight lid, comes with the pack [`grandline`](../packs/grandline/README.md).
+
 ## Choose one
 
 Name it when you build, here `cold`. Give that build a folder of its own, so that your usual build stays what it is:
