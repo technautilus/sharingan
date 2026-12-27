@@ -170,15 +170,17 @@ Four people, each with a character and a style of their own. The [page of their 
 
 | | `hinata` | `neji` | `toneri` | `boruto` |
 | --- | --- | --- | --- | --- |
-| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Shuts | 11 times, softly | 8 times, fast and always alike | 8 to 9 times, slowly | 8 times, heavily |
 | Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
-| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
-| Lights up by itself | never | never | 4 times | 2 times |
-| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
-| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Comes nearer by itself | never | 2 times | 3 to 4 times, with lids that open slowly | only a little, with its gesture |
+| Lights up by itself | never | never | 3 to 4 times | 2 times |
+| Its gesture | `ShySmile`, once: looks down with worry, then smiles a little | `Verdict`, once: the lids go cold | `Pang`, every second minute: the lids press twice | `Discern`, once or twice: narrows and studies you |
+| Is on you without a blink, at most | 5.6 s, when it smiles | 16 s | 11 s | 12 s |
+| After a tap | flits aside, slips down, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Around its power | aside before it, a blink after it | nothing | nothing | a blink after it |
 | Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
-| Shaken weakly | gets dizzy | nothing | nothing | is wide awake |
-| Shaken hard | the same | short, exact jumps, then a glare | falls to the slit, without a light | the same |
+| Shaken weakly | gets dizzy, then looks at you for four seconds | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps under cold lids, then a glare | falls to the slit, without a light | the same |
 | Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
 
 They are made for the styles of that pack. How far a lid sinks and a look goes is said there.

@@ -16,7 +16,7 @@ namespace eyes::feel {
 // What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
 // other times it rests on you, and blinks.
 inline constexpr int GlanceOf = 0;   // Never only aside:
-inline constexpr int AwayOf   = 90;  // always down, with a sinking lid.
+inline constexpr int AwayOf   = 78;  // always down, with a sinking lid.
 inline constexpr int StareOf  = 0;   // Never.
 inline constexpr int EmberOf  = 0;   // Never.
 
@@ -100,24 +100,41 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 3600.0f;  // Never by herself: only when you ask.
 inline constexpr int CastOf         = 1000;
 inline constexpr float CastAgain    = 0.3f;
-inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;  // One effect is all that she has.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of her power. First her look flits aside, every time: it cannot meet yours. Then it slips down
+// with the effect, and holds yours at last. When that is over she shuts her eyes softly, every time.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 4;
+inline constexpr int BlinkAfterPower = 3;
+
+// What she does by herself now and then: she looks down, worries, and smiles a little.
+inline constexpr int GestureOf      = 12;     // Of a hundred next things so many are this one,
+inline constexpr float GestureEvery = 25.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"ShySmile"}};
+
+// How far her lids go with it. The smile is small, the worry is half of what a lid can do, and she never gets angry.
+inline constexpr float SmileMost = 0.50f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.5f;
+inline constexpr float AngerMost = 0.0f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.12f;  // Weakly shaken, her look swims already.
 inline constexpr float FightUntil = 0.07f;
 inline constexpr float AlertTime  = 0.0f;  // It does not make her more awake.
 
-// What she does when it is shaken: she gets dizzy, and blinks it away. She is never knocked out: an X would make fun of
-// her.
+// What she does when it is shaken: she gets dizzy. She is never knocked out: an X would make fun of her.
 inline constexpr Shake OnShake     = Shake::Dizzy;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::Blink;
+inline constexpr After AfterShake  = After::Gaze;  // Then she looks at you again and holds it: she stands up each time.
+inline constexpr float AfterFrom   = 3.4f;
+inline constexpr float AfterTo     = 4.2f;
+
+// Her lids worry while she is dizzy.
+inline constexpr float ShakenSlant = -0.6f;
+inline constexpr float FightSlant  = 0.0f;
+inline constexpr float RestSlant   = 0.0f;
 
 // A finger does not turn her pattern. It pushes her look away a little, and she comes back softly to see who it is.
 inline constexpr int Turns         = 0;
@@ -144,5 +161,9 @@ inline constexpr float UprightPace   = 6.0f;
 
 // What her power shows: the two soft beats, and nothing else.
 inline constexpr Listed Effects[] = {{"SoftBeats"}};
+
+// What she never does: the profile says why.
+inline constexpr std::string_view Never[] = {"Farsight", "Glow",  "Negative",        "light",
+                                             "stares",   "tires", "power by itself", "turns"};
 
 }  // namespace eyes::feel

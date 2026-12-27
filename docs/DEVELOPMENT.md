@@ -358,6 +358,10 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | A gesture: looks up for some seconds without a move | `MoonGaze` | Somebody who sits awake at night: Gaara | Lively eyes |
 | A gesture: a small smile with narrowed lids, slowly | `Relish` | Somebody who enjoys it: Orochimaru | Kind characters |
 | A gesture: a worried look aside, then a small smile | `Concern` | Somebody who worries about others: Sakura | Cold characters |
+| A gesture: looks down with worried lids, then a small smile | `ShySmile` | Somebody shy who cares for others: Hinata | Proud and cold characters |
+| A gesture: the lids go cold at once and stay so | `Verdict` | Somebody who judges: Neji | Kind characters |
+| A gesture: the lids press twice, the second time harder | `Pang` | An eye that hurts: Toneri | An eye at peace |
+| A gesture: the lids narrow, and the iris draws together slowly | `Discern` | Somebody who looks for what you hide: the grown Boruto | Dreamy eyes |
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Shakes with laughter, then is there | `Laugh` | The Hollow in Ichigo | Cold and gentle characters |
