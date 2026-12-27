@@ -592,8 +592,18 @@ private:
                 return plan();
             }
         }
-        const bool waits = my.now == Shake::Unmoved || (my.now == Shake::Dizzy && my.over);
-        if (my.due && _count > 0 && !blinks && !moves && !(waits && casting())) plan();
+        const bool waits = my.now == Shake::Unmoved || my.now == Shake::Gesture || (my.now == Shake::Dizzy && my.over);
+        if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
+    }
+    // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
+    // with one nor because nobody shakes it any more.
+    bool acts(const Calm&, const Answering&) const
+    {
+        return false;
+    }
+    bool acts(const Gesturing& my, const Answering& answer) const
+    {
+        return answer.now == Shake::Gesture && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
     }
     static bool begun(const Fights&)
     {
@@ -775,6 +785,17 @@ private:
                 if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
                 if (first) add(Act::Wake, 0.0f, {}, Lid::Calm);
                 add(Act::Held, 0.1f, {1.0f, 0.0f});
+                break;
+            case Shake::Gesture:
+                if (!_awake) {
+                    blink(Lid::Calm, Blink::Plain);
+                    break;
+                }
+                lids(Lid::Calm, _habits->lid_pace);
+                add(Act::See, 0.0f);
+                if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+                add(Act::Lock, std::max(first ? 0.0f : between(feel::AgainFrom, feel::AgainTo), _effects.left()));
+                gesture(_gesture);  // If it can show none, it goes on looking at you.
                 break;
             case Shake::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);

@@ -300,14 +300,18 @@ constexpr bool one_feels()
 }
 inline constexpr bool Feels = Live || one_feels();
 
-// Whether some eye of the build makes a gesture, by itself or after shaking. If not, the build has nothing of it.
+// Whether this one makes gestures while the watch is shaken, or when that is over.
+constexpr bool shaken_gestures(const Habits& habits)
+{
+    return habits.on_shake == Shake::Gesture || habits.on_shake_hard == Shake::Gesture ||
+           habits.after_shake == After::Gesture || habits.after_shake_hard == After::Gesture;
+}
+// Whether some eye of the build makes a gesture, by itself or for shaking. If not, the build has nothing of it.
 constexpr bool one_moves()
 {
     for (std::size_t place = 0; place < All.size(); ++place)
         for (const uint8_t share : Moves[place].share)
-            if (share > 0 && (All[place].gesture_of > 0 || All[place].after_shake == After::Gesture ||
-                              All[place].after_shake_hard == After::Gesture))
-                return true;
+            if (share > 0 && (All[place].gesture_of > 0 || shaken_gestures(All[place]))) return true;
     return false;
 }
 inline constexpr bool Gesture = Live || one_moves();
