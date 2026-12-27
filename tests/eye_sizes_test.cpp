@@ -1,0 +1,557 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The sizes of single eyes (engine/view/sized.h, styles/styles.h). Built for the watch as it comes and for every pack,
+// whose eyes are all of one size, and for the pack of the tests whose eyes have three (tests/packs/three_sizes,
+// tools/eyes_preview/CMakeLists.txt). What must hold:
+//
+//   - What a pack may ask: a single eye is as large as the pattern of its pack or smaller, down to half of it, and
+//     only a whole eye has a size of its own.
+//   - A build whose eyes are all of one size holds nothing for a size: no pose has a number for it.
+//   - All that is seen of a ball with a size is what is seen of the same ball without one, that many times as large
+//     around the middle of the screen.
+//   - The pattern alone is that of the pack: without its white, an eye with a size of its own is drawn pixel for pixel
+//     as with the style of the pack.
+//   - With its white the eye has its size, and so has all that counts in radii of the iris: the ball, the lids, the
+//     line along them, the skin around them and the blood below them. The black line around the iris is as wide on
+//     the screen as its style says, whatever the size.
+//   - The eye draws to its size with the first part of its white, feel::SizeIn, and is never larger than the pattern.
+//   - What the panel shows is the picture, in every strip, while such an eye comes, fights, rests and goes.
+//
+//     eye_sizes_test pictures <file> <first> <each>
+//     eye_sizes_test alike    <file> <first> <each>
+//
+// The first writes posed pictures of the eye at a place, and of every <each>th from there, into a file. The second
+// draws the same pictures and says how near they are to those of the file. An eye of the pack with three sizes is the
+// eye of a pack whose only style is its own, as near as a pattern that is drawn smaller on its ball is to one that
+// was made for that size: the tests eye_sizes_alike_* compare the two builds (tests/alike_pictures.cmake).
+//
+// With EYES_SAY in the environment the test prints what it measured of each eye.
+#include "eye_pictures.h"
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <type_traits>
+
+using namespace eyes;
+
+namespace {
+
+constexpr float Middle = ScreenSize * 0.5f;
+constexpr int Sub      = Lids::Sub;
+
+const Style& style_of(int eye)
+{
+    return styles::of(designs()[eye]);
+}
+
+// The first eye of the build with this style that has a white around its iris: below zero if there is none. An eye
+// whose rings go on to the corners has no white.
+int eye_with(const Style& style)
+{
+    for (int eye = 0; eye < int(designs().size()); ++eye)
+        if (&style_of(eye) == &style && style.whole_eye && designs()[eye].level != Level::Rinnegan) return eye;
+    return -1;
+}
+
+// A pixel of the panel as the three numbers of a colour that the panel has.
+Rgb colour(uint16_t swapped)
+{
+    const int c = __builtin_bswap16(swapped);
+    return {uint8_t((c >> 11) << 3), uint8_t((c >> 5 & 63) << 2), uint8_t((c & 31) << 3)};
+}
+
+void a_pack_may_ask()
+{
+    using styles::size_of;
+    using styles::SizeOf;
+    const Style pack{};
+    const auto sized = [&](float times, bool whole = true) {
+        Style one     = pack;
+        one.iris_size = times * pack.iris_size;
+        one.whole_eye = whole;
+        return one;
+    };
+    need(size_of(pack, pack) == SizeOf::Fine && size_of(pack, sized(1.0f, false)) == SizeOf::Fine,
+         "a style with the size of the pack's is drawn, with a white or without");
+    need(size_of(pack, sized(0.99f)) == SizeOf::Fine && size_of(pack, sized(0.75f)) == SizeOf::Fine &&
+             size_of(pack, sized(0.5f)) == SizeOf::Fine,
+         "a single eye may be smaller than the pattern of its pack, down to half of it");
+    need(size_of(pack, sized(1.01f)) == SizeOf::Larger, "a single eye that is larger than the pattern of its pack is refused");
+    need(size_of(pack, sized(0.49f)) == SizeOf::Small, "a single eye of less than half of the pattern is refused");
+    need(size_of(pack, sized(0.75f, false)) == SizeOf::NoWhite && size_of(pack, sized(1.2f, false)) == SizeOf::NoWhite,
+         "a style without the whole eye is refused a size of its own");
+    for (const SizeOf what : {SizeOf::Larger, SizeOf::Small, SizeOf::NoWhite})
+        need(!styles::sizes_are(what), "the build has no style whose size the engine cannot draw");
+}
+
+void a_build_holds_what_it_needs()
+{
+    bool sized = false;
+    for (const Style& style : styles::All) sized = sized || style.iris_size != styles::All[0].iris_size;
+    need(styles::Sized == (sized && feel::Alive), "styles::Sized says whether an eye of the build has a size of its own");
+    need(styles::larger(styles::All[0]) == 0.0f && styles::iris_radius(styles::All[0]) == Radius * feel::Size,
+         "the style of the pack has the size of the pattern");
+    constexpr std::size_t Number = sizeof(float);
+    if (!styles::Sized) {
+        need(sizeof(Eyeball::Pose) == 5 * Number && sizeof(Lids::Pose) == 4 * Number && sizeof(LidSlopes) == 4 * Number,
+             "with one size in the build no pose holds a number for a size");
+        need(std::is_empty_v<Larger>, "with one size in the build the part by which an eye is larger is nothing at all");
+        for (const Style& style : styles::All)
+            need(styles::larger(style) == 0.0f && styles::iris_radius(style) == Radius * feel::Size,
+                 "with one size in the build every eye has the radius of the pattern, as a constant");
+    } else {
+        need(sizeof(Eyeball::Pose) == 6 * Number && sizeof(Lids::Pose) == 5 * Number && sizeof(LidSlopes) == 5 * Number,
+             "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as one number");
+        for (const Style& style : styles::All) {
+            need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
+                 "the iris of a style has the radius that it has in a build whose only style it is");
+            need(styles::larger(style) <= 0.0f && styles::larger(style) >= -0.5f, "no eye is larger than the pattern, or less than half of it");
+        }
+    }
+    // With one style in the build the number belongs to no value: the code of the watch as it comes is what it was.
+    if (styles::Beside == 0)
+        need(!std::is_member_object_pointer_v<decltype(&Eyeball::Pose::larger)> &&
+                 !std::is_member_object_pointer_v<decltype(&Lids::Pose::larger)> &&
+                 !std::is_member_object_pointer_v<decltype(&LidSlopes::larger)>,
+             "with one style in the build the size is no member of a pose");
+}
+
+// The styles of the build with a size of their own, each with an eye that has it.
+struct Sized {
+    const Style* style;
+    int eye;
+};
+std::vector<Sized> sized_styles()
+{
+    std::vector<Sized> all;
+    for (const Style& style : styles::All)
+        if (styles::larger(style) != 0.0f && eye_with(style) >= 0) all.push_back({&style, eye_with(style)});
+    return all;
+}
+
+void the_ball_has_its_size()
+{
+    const Eyeball::Pose stands[] = {{}, {0.6f, 0.0f}, {-0.4f, 0.3f, 0.2f}, {0.2f, -0.45f, -0.3f, 0.15f},
+                                    {0.0f, 0.3f, 0.0f, 0.0f, 0.12f}, {0.7f, 0.2f, 0.4f, -0.1f, 0.05f}};
+    for (const Sized& one : sized_styles()) {
+        const float times = 1.0f + styles::larger(*one.style);
+        for (Eyeball::Pose pose : stands) {
+            Eyeball plain, ball;
+            plain.wear(designs()[one.eye]), ball.wear(designs()[one.eye]);
+            plain.set(pose);
+            enlarge(pose, styles::larger(*one.style));
+            ball.set(pose);
+            need(!pose.plain(), "a ball with a size is not the flat round pattern");
+            const auto same = [](float a, float b) { return std::fabs(a - b) < 2e-4f * (1.0f + std::fabs(b)); };
+            need(same(ball.middleX(), times * plain.middleX()) && same(ball.middleY(), times * plain.middleY()) &&
+                     same(ball.wide(), times * plain.wide()),
+                 "the rim of a ball with a size lies that many times as far from the middle of the screen, and is as "
+                 "many times as wide: Eyeball::set() gives the size to all that is seen, also to the way a pressing lid "
+                 "pushes the ball down");
+            for (float u = -1.2f; u <= 1.2f; u += 0.3f) {
+                for (float v = -1.2f; v <= 1.2f; v += 0.3f) {
+                    const Eyeball::Place was = plain.project(u, v), is = ball.project(u, v);
+                    need(same(is.x, times * was.x) && same(is.y, times * was.y),
+                         "a point of the iris is seen that many times as far from the middle of the screen");
+                    need(std::fabs(ball.seen(is.x, is.y) - plain.seen(was.x, was.y)) < 2e-3f,
+                         "and what is seen at that place is what was seen at the place of the ball without a size");
+                }
+            }
+        }
+    }
+}
+
+void the_pattern_alone_is_the_packs()
+{
+    const int packs = eye_with(styles::All[0]);
+    need(packs >= 0, "an eye of the build has the style of the pack");
+    Picture own, other;
+    for (const Sized& one : sized_styles()) {
+        // The same eye twice: in its style, and in that of the pack.
+        PosedEye mine(one.eye), theirs(one.eye);
+        theirs.iris->wear(designs()[packs]);
+        const std::string name = design_file(one.eye);
+        mine.draw({}, own, false), theirs.draw({}, other, false);
+        need(own == other, "the pattern of " + name + " alone has the size of the pack: it has no size of its own without its white");
+        // Without lids there is the pattern alone, whatever its pose says of a white: so it is drawn while it turns.
+        mine.draw({.white = 1.0f}, own, false), theirs.draw({.white = 1.0f}, other, false);
+        need(own == other, "the pattern of " + name + " without lids has the size of the pack, whatever white its pose has");
+        // Under the lids of the first blink, which close over the pattern before any white is there. The two styles of
+        // the test differ in nothing but the size.
+        for (const Pose& blink : {Pose{.upper = 0.6f, .lower = 0.4f, .press = 0.01f},
+                                  Pose{.look = {0.4f, 0.1f}, .upper = 0.3f, .lower = 0.4f, .follow = 0.1f}}) {
+            mine.draw(blink, own), theirs.draw(blink, other);
+            if (std::memcmp(&one.style->shape, &styles::All[0].shape, sizeof(Outline)) == 0)
+                need(own == other, "the lids of the first blink of " + name + " close over a pattern of the size of the pack, and are lids of that size: " "EyeScreen::place() gives a size to a whole eye only");
+        }
+    }
+}
+
+// What can be measured of a whole eye that looks at you with its lids at rest.
+struct Measured {
+    float seen;             // How far from the middle of the iris a pixel lies that is 60 pixels beside the middle of the screen.
+    float inner, outer;     // The corners of the lids: the first and the last column with light, from the middle.
+    float upper, lower;     // The lids in the middle column, in pixels from the middle of the screen.
+    int line     = 0;       // Pixels of the line along the lids,
+    float line_from = 0.0f, line_to = 0.0f;  // and its first and its last column, from the middle: the ends of its tips.
+    int shade    = 0;       // Pixels of the shadow of the upper lid on the white, in a column beside the iris.
+    float skin   = 0.0f;    // Pixels from the middle of the screen to where the skin ends above it.
+    int rim      = 0;       // Pixels of the black line around the iris, beside it.
+    float streak[2][2]{};   // The columns of the two streaks of blood, from the middle: from one, and to another.
+};
+
+bool of_the_line(const Style& style, const Rgb& pixel)
+{
+    const auto near = [](int a, int b) { return std::abs(a - b) <= 8; };
+    return near(pixel.r, style.lid_line.r) && near(pixel.g, style.lid_line.g) && near(pixel.b, style.lid_line.b);
+}
+
+Measured measure(int eye)
+{
+    const Style& style = style_of(eye);
+    Measured is;
+    PosedEye posed(eye);
+    Picture picture;
+    Pose rest{.upper = style.upper_rest, .lower = style.lower_rest, .white = 1.0f};
+    // The skin comes in steps, and not in the picture in which another style is put on.
+    for (int i = 0; i < 2 * Skin::Steps; ++i) posed.pose(rest);
+    posed.draw(rest, picture);
+    is.seen = std::sqrt(posed.raster->seenAt(int(Middle) + 60, int(Middle)));
+    int first = ScreenSize, last = 0;
+    for (int x = 0; x < ScreenSize; ++x) {
+        if (posed.lids->at(x).lower <= posed.lids->at(x).upper) continue;
+        first = std::min(first, x), last = std::max(last, x);
+    }
+    is.inner = first - Middle, is.outer = last + 1 - Middle;
+    is.upper = posed.lids->at(int(Middle)).upper / float(Sub) - Middle;
+    is.lower = posed.lids->at(int(Middle)).lower / float(Sub) - Middle;
+    const float radius = styles::iris_radius(style);
+    if (styles::has_line(style)) {
+        int from = ScreenSize, to = 0;
+        for (int y = 0; y < ScreenSize; ++y) {
+            for (int x = 0; x < ScreenSize; ++x) {
+                if (!of_the_line(style, colour(picture[y * ScreenSize + x]))) continue;
+                ++is.line;
+                from = std::min(from, x), to = std::max(to, x + 1);
+            }
+        }
+        is.line_from = from - Middle, is.line_to = to - Middle;
+    }
+    // The shadow of the upper lid, where the white lies beside the iris: what is darker than the white there, and has
+    // its colour.
+    {
+        const int column = int(Middle + 1.06f * radius);
+        const int top = posed.lids->at(column).upper / Sub, bottom = posed.lids->at(column).lower / Sub;
+        int white = 0;
+        for (int y = top; y < bottom; ++y) white = std::max<int>(white, colour(picture[y * ScreenSize + column]).b);
+        for (int y = top; y < bottom; ++y) {
+            const int blue = colour(picture[y * ScreenSize + column]).b;
+            is.shade += blue * 10 > white * 4 && blue * 10 < white * 9;
+        }
+    }
+    if constexpr (styles::Skinned) {
+        if (styles::has_skin(style)) {
+            int y = 0;
+            while (y < int(Middle) && brightness(picture[y * ScreenSize + int(Middle)]) == 0) ++y;
+            is.skin = Middle - y;
+        }
+    }
+    // The blood: its streaks alone, some way below the lid, where nothing else of it is.
+    Pose bleeds  = rest;
+    bleeds.blood = {0.3f, 0.75f};
+    posed.draw(bleeds, picture);
+    for (auto& side : is.streak) side[0] = float(ScreenSize), side[1] = -float(ScreenSize);
+    for (int x = 0; x < ScreenSize; ++x) {
+        const int below = posed.lids->outer(x).lower / Sub + int(0.5f * radius);
+        for (int y = std::max(below, 0); y < ScreenSize; ++y) {
+            const Rgb pixel = colour(picture[y * ScreenSize + x]);
+            if (pixel.r < 100 || pixel.r > 140 || pixel.g > 24 || pixel.b > 24) continue;
+            auto& side = is.streak[x >= int(Middle)];
+            side[0] = std::min(side[0], x - Middle), side[1] = std::max(side[1], x + 1 - Middle);
+            break;
+        }
+    }
+    // The black line around the iris, in the row through the middle, without the lids: from the white inwards.
+    posed.bare = true;
+    posed.draw(rest, picture);
+    const uint16_t* const row = &picture[int(Middle) * ScreenSize];
+    int x = int(Middle + radius + 12.0f);
+    need(colour(row[x]).b > 150, std::string("beside the iris of ") + design_file(eye) + " lies its white");
+    while (x > int(Middle) && colour(row[x]).b > 40) --x;  // The white, and the pixel that its edge runs through.
+    for (; x > int(Middle) && colour(row[x]).r < 64; --x) ++is.rim;
+    return is;
+}
+
+void the_whole_eye_has_its_size()
+{
+    const int packs = eye_with(styles::All[0]);
+    if (packs < 0) return;
+    const Style& pack   = styles::All[0];
+    const Measured whole = measure(packs);
+    const float pattern = Radius * feel::Size;
+    // What the test measures holds for the eye of the pack's style, whose size is that of the pattern.
+    need(std::fabs(whole.seen - 60.5f) < 0.6f, "a whole eye of the size of the pattern is seen as the pattern is drawn");
+    if (std::getenv("EYES_SAY") != nullptr)
+        std::printf("pattern: line %d from %.1f to %.1f, shade %d, rim %d, skin %.1f\n", whole.line, whole.line_from, whole.line_to, whole.shade, whole.rim, whole.skin);
+    need(std::fabs(whole.rim - pack.rim_line * Radius) <= 1.0f || pack.rim_line == 0.0f,
+         "the black line around the iris is as wide as the style of the pack says: " + std::to_string(whole.rim) + " pixels");
+    for (const Sized& one : sized_styles()) {
+        const Style& style   = *one.style;
+        const std::string of = std::string(" of ") + design_file(one.eye);
+        const float times    = 1.0f + styles::larger(style), radius = styles::iris_radius(style);
+        const Measured is    = measure(one.eye);
+        if (std::getenv("EYES_SAY") != nullptr)
+            std::printf("%s, %.3f times: line %d from %.1f to %.1f, shade %d, rim %d, skin %.1f\n", design_file(one.eye), times, is.line, is.line_from, is.line_to, is.shade, is.rim, is.skin);
+        need(std::fabs(is.seen * times - 60.5f) < 0.6f,
+             "the ball" + of + " is drawn at the size of its style: EyeScreen::place() tells its pose by which part it is "
+             "larger than the pattern, and Eyeball::set() draws it so");
+        // The lids of the two styles are the same outline: then they are the same lids, that many times as large.
+        if (std::memcmp(&style.shape, &pack.shape, sizeof(Outline)) == 0 && style.upper_rest == pack.upper_rest &&
+            style.lower_rest == pack.lower_rest) {
+            need(std::fabs(is.inner - times * whole.inner) < 1.6f && std::fabs(is.outer - times * whole.outer) < 1.6f &&
+                     std::fabs(is.upper - times * whole.upper) < 0.6f && std::fabs(is.lower - times * whole.lower) < 0.6f,
+                 "the lids" + of + " count in radii of its own iris: Lids::set() makes them as many times as large as the ball is");
+            if (styles::has_line(style) && whole.line > 0) {
+                need(std::fabs(is.line / (times * times) / whole.line - 1.0f) < 0.08f,
+                     "the line along the lids" + of + " is as many times as wide and as long as its eye is large: " +
+                         std::to_string(is.line) + " pixels of it, and " + std::to_string(whole.line) + " at the size of the pattern");
+                need(std::fabs(is.line_from - times * whole.line_from) < 2.5f && std::fabs(is.line_to - times * whole.line_to) < 2.5f,
+                     "the tips of the line" + of + " end as many times as far from the middle as its eye is large: at " +
+                         std::to_string(is.line_from) + " and " + std::to_string(is.line_to) + " pixels, and at " +
+                         std::to_string(whole.line_from) + " and " + std::to_string(whole.line_to) + " at the size of the pattern");
+            }
+            if (style.shadow_deep == pack.shadow_deep && style.shadow_out == pack.shadow_out && whole.shade >= 4)
+                need(std::fabs(is.shade - times * whole.shade) < 2.0f,
+                     "the shadow of the upper lid" + of + " is as many times as deep as its eye is large: " +
+                         std::to_string(is.shade) + " pixels of it beside the iris, and " + std::to_string(whole.shade) +
+                         " at the size of the pattern");
+        }
+        if (is.skin > 0.0f) {
+            const float end = std::min(style.skin_end * radius, Radius);
+            need(is.skin < end + 1.5f && is.skin > end - 14.0f,
+                 "the skin" + of + " ends so many radii of its own iris from the middle as its style says: at " +
+                     std::to_string(is.skin) + " pixels, and it should be " + std::to_string(end));
+        }
+        if (style.rim_line > 0.0f)
+            need(std::fabs(is.rim - style.rim_line * Radius) <= 1.0f,
+                 "the black line around the iris" + of + " is as wide on the screen as its style says, " +
+                     std::to_string(style.rim_line * Radius) + " pixels: it is " + std::to_string(is.rim));
+        // The streaks of blood run where a build of this size has them.
+        const std::pair<float, float> streaks[] = {{-1.12f - 0.13f, -1.12f + 0.13f}, {1.42f - 0.17f, 1.42f + 0.17f}};
+        for (int side = 0; side < 2; ++side)
+            need(std::fabs(is.streak[side][0] - streaks[side].first * radius) < 1.6f &&
+                     std::fabs(is.streak[side][1] - streaks[side].second * radius) < 1.6f,
+                 "the blood" + of + " runs down in columns that count in radii of its own iris: from " +
+                     std::to_string(is.streak[side][0]) + " to " + std::to_string(is.streak[side][1]) + " pixels beside the middle");
+        need(pattern * times < pattern, "an eye with a size of its own is smaller than the pattern");
+    }
+}
+
+void the_size_comes_with_the_first_white()
+{
+    for (const Sized& one : sized_styles()) {
+        const Style& style = *one.style;
+        PosedEye posed(one.eye);
+        const float pattern = (style.shape.outer_x - style.shape.inner_x) * Radius * feel::Size;
+        float before = pattern + 2.0f;
+        for (const float white : {0.01f, 0.25f * feel::SizeIn, 0.5f * feel::SizeIn, 0.75f * feel::SizeIn, feel::SizeIn,
+                                  0.5f * (1.0f + feel::SizeIn), 1.0f}) {
+            posed.pose({.upper = style.upper_rest, .lower = style.lower_rest, .white = white});
+            int first = ScreenSize, last = 0;
+            for (int x = 0; x < ScreenSize; ++x) {
+                if (posed.lids->at(x).lower <= posed.lids->at(x).upper) continue;
+                first = std::min(first, x), last = std::max(last, x);
+            }
+            const float wide = float(last + 1 - first);
+            const float part = std::min(white / feel::SizeIn, 1.0f);
+            need(std::fabs(wide - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
+                 std::string("the eye of ") + design_file(one.eye) + " has drawn to its size when feel::SizeIn of its white is "
+                 "there, and evenly until then: with " + std::to_string(white) + " of the white it is " + std::to_string(wide) +
+                 " pixels from corner to corner");
+            need(wide <= before + 1.0f && wide <= pattern + 2.0f, "the eye only shrinks while its white comes, and is never larger than the pattern");
+            before = wide;
+        }
+    }
+}
+
+// A screen as the app runs it, on a panel that gets a strip only when the night says that it needs one.
+void the_panel_shows_the_picture()
+{
+    for (const Sized& one : sized_styles()) {
+        EyeScreen screen(one.eye);
+        Panel panel;
+        Picture whole;
+        uint32_t now = 0;
+        bool sized   = false;
+        for (int i = 0; i < 520; ++i) {
+            // A fight lights the eye at once, a rest follows, and a key brings the next eye.
+            screen.shake(i >= 90 && i < 120 ? 1.0f : 0.0f);
+            if (i == 420) screen.step(1);
+            screen.touch(false, 233, 233, now += 17);
+            panel.show(screen, whole);
+            need(panel.wrong(whole).empty(), std::string("the panel shows the picture of ") + design_file(one.eye) +
+                                                 " in every strip: picture " + std::to_string(i));
+            sized = sized || (screen.life().pose().white >= 1.0f && i < 420);
+        }
+        need(sized, "the eye was a whole eye in the test of the panel");
+        need(panel.seams == 0, "no strip of the panel changes without being sent anew");
+    }
+}
+
+// The poses of the pictures that two builds draw alike: all with the white, as only a whole eye has a size.
+std::vector<Pose> poses_of(const Style& style)
+{
+    const float U = style.upper_rest, L = style.lower_rest;
+    return {
+        {.upper = U, .lower = L, .white = 1},
+        {.look = {0.6f, -0.1f}, .upper = U, .lower = L, .follow = -0.1f, .white = 1},
+        {.look = {-0.5f, 0.2f}, .upper = U, .lower = L, .follow = 0.2f, .white = 1, .near = 0.15f, .tight = 0.1f},
+        {.upper = 0.0f, .lower = 0.0f, .white = 1},
+        {.upper = U, .lower = L, .glare = 1, .white = 1},
+        {.upper = 0.6f, .lower = L, .white = 1, .press = 0.02f},
+        {.look = {0.3f, 0.0f}, .upper = U, .lower = L, .white = 1, .glow = 1},
+        {.upper = U, .lower = L, .white = 1, .blood = {0.1f, 0.6f}},
+        {.upper = U, .lower = L, .white = 1, .blood = {0.85f, 1.0f}},
+    };
+}
+
+// The pictures of the eye at a place and of every `each`th from there: at most three of them.
+template <typename Use>
+void pictures(int first, int each, Use use)
+{
+    Picture picture;
+    int eyes = 0;
+    for (int eye = first; eye < int(designs().size()) && eyes < 3; eye += each) {
+        const Style& style = style_of(eye);
+        if (!style.whole_eye || designs()[eye].level == Level::Rinnegan) continue;
+        ++eyes;
+        PosedEye posed(eye);
+        const std::vector<Pose> poses = poses_of(style);
+        for (int i = 0; i < 2 * Skin::Steps; ++i) posed.pose(poses[0]);
+        for (std::size_t pose = 0; pose < poses.size(); ++pose) {
+            posed.draw(poses[pose], picture);
+            use(eye, int(pose), picture);
+        }
+    }
+    need(eyes > 0, "an eye at these places has a white");
+}
+
+// How far two colours of the panel are apart, in steps of its red and blue: green has two for one of them.
+struct Steps {
+    int r, g, b;
+};
+Steps levels(uint16_t swapped)
+{
+    const int c = __builtin_bswap16(swapped);
+    return {c >> 11, c >> 5 & 63, c & 31};
+}
+int apart(uint16_t one, uint16_t other)
+{
+    const Steps a = levels(one), b = levels(other);
+    return std::max({std::abs(a.r - b.r), (std::abs(a.g - b.g) + 1) / 2, std::abs(a.b - b.b)});
+}
+// How far a pixel is from what lies within a pixel of its place in another picture: 0 if each of its red, green and
+// blue is between the least and the most of them there. An edge that lies a part of a pixel elsewhere is that near.
+int from_around(const Picture& picture, int x, int y, uint16_t pixel)
+{
+    Steps least{63, 63, 63}, most{0, 0, 0};
+    for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+            const int px = std::clamp(x + dx, 0, ScreenSize - 1), py = std::clamp(y + dy, 0, ScreenSize - 1);
+            const Steps here = levels(picture[py * ScreenSize + px]);
+            least = {std::min(least.r, here.r), std::min(least.g, here.g), std::min(least.b, here.b)};
+            most  = {std::max(most.r, here.r), std::max(most.g, here.g), std::max(most.b, here.b)};
+        }
+    }
+    const Steps is   = levels(pixel);
+    const auto beyond = [](int value, int from, int to) { return std::max({from - value, value - to, 0}); };
+    return std::max({beyond(is.r, least.r, most.r), (beyond(is.g, least.g, most.g) + 1) / 2, beyond(is.b, least.b, most.b)});
+}
+
+// So near are the pictures of an eye that is drawn smaller on its ball to those of an eye whose pattern was made for
+// its size. No pixel is further than this from what lies within a pixel of its place, in steps of the 31 that the red
+// of the panel has. The furthest are single pixels where the line of a lid crosses the edge of the white: the tables of
+// the iris have steps of the square of the distance, which are half a pixel wide at the rim of the smallest eye that is
+// made for its size and a fifth of one where a larger pattern is drawn that small, so the white of the first begins up
+// to half a pixel further out. Measured: 13 for the smallest eye, 3 for one of three quarters of the pack's size.
+// And no more than this part of the lit pixels of a picture is more than two steps from the pixel at its own place:
+// the edges, which lie a part of a pixel elsewhere. Measured: 0.013 at most.
+constexpr int Furthest   = 15;
+constexpr float OffMost  = 0.02f;
+
+int write(const char* path, int first, int each)
+{
+    std::FILE* const file = std::fopen(path, "wb");
+    need(file != nullptr, std::string("the file can be written: ") + path);
+    int count = 0;
+    pictures(first, each, [&](int, int, const Picture& picture) {
+        need(std::fwrite(picture.data(), sizeof(picture[0]), picture.size(), file) == picture.size(), "a picture is written");
+        ++count;
+    });
+    std::fclose(file);
+    std::printf("eye_sizes_test: %d pictures in %s\n", count, path);
+    return 0;
+}
+
+int alike(const char* path, int first, int each)
+{
+    std::FILE* const file = std::fopen(path, "rb");
+    need(file != nullptr, std::string("the file can be read: ") + path);
+    Picture other(ScreenSize * ScreenSize);
+    int count = 0, furthest = 0;
+    float off_most = 0.0f;
+    pictures(first, each, [&](int eye, int pose, const Picture& picture) {
+        need(std::fread(other.data(), sizeof(other[0]), other.size(), file) == other.size(), "the file has a picture for each of these");
+        int lit = 0, off = 0, far = 0;
+        for (int y = 0; y < ScreenSize; ++y) {
+            for (int x = 0; x < ScreenSize; ++x) {
+                const uint16_t mine = picture[y * ScreenSize + x], theirs = other[y * ScreenSize + x];
+                if (mine == theirs) {
+                    lit += mine != 0;
+                    continue;
+                }
+                ++lit;
+                off += apart(mine, theirs) > 2;
+                far = std::max({far, from_around(other, x, y, mine), from_around(picture, x, y, theirs)});
+            }
+        }
+        const float part = lit > 0 ? float(off) / lit : 0.0f;
+        need(far <= Furthest, std::string("picture ") + std::to_string(pose) + " of " + design_file(eye) + " is the picture of a build "
+                                  "whose only style is its own: a pixel of it is " + std::to_string(far) +
+                                  " steps of a colour from what lies within a pixel of its place there, and " +
+                                  std::to_string(Furthest) + " are allowed");
+        need(part <= OffMost, std::string("picture ") + std::to_string(pose) + " of " + design_file(eye) + " is the picture of a build "
+                                  "whose only style is its own: " + std::to_string(part) + " of its lit pixels are more than two "
+                                  "steps of a colour from the pixel at their place there, and " + std::to_string(OffMost) + " are allowed");
+        furthest = std::max(furthest, far), off_most = std::max(off_most, part);
+        ++count;
+    });
+    std::fclose(file);
+    std::printf("eye_sizes_test: %d pictures alike: at most %d steps of a colour from what lies within a pixel, and %.4f of "
+                "the lit pixels more than two steps from their own place\n", count, furthest, off_most);
+    return 0;
+}
+
+}  // namespace
+
+int main(int count, char** arguments)
+{
+    if (count == 5 && std::string_view(arguments[1]) == "pictures")
+        return write(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
+    if (count == 5 && std::string_view(arguments[1]) == "alike")
+        return alike(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
+    a_pack_may_ask();
+    a_build_holds_what_it_needs();
+    if (styles::Sized) {
+        the_ball_has_its_size();
+        the_pattern_alone_is_the_packs();
+        the_whole_eye_has_its_size();
+        the_size_comes_with_the_first_white();
+        the_panel_shows_the_picture();
+    }
+    std::printf("eye_sizes_test: %d of %d styles have a size of their own\n", int(sized_styles().size()), int(styles::All.size()));
+    return 0;
+}
