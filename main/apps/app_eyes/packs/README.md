@@ -5,24 +5,22 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`originals`](originals/README.md) | The four eyes that were designed for this app, between the lids of the series. | 4 | Yes, in time |
-| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | Yes, in time |
-| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | Yes, in time |
-| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | Yes: a few pictures are late when it glows |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | Not yet |
+| [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
 
-Name it when you build, and give it a build folder of its own. Here it is `konpeito`:
+Name it when you build, and give it a build folder of its own. Here it is `kimetsu`:
 
 ```bash
-idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build
-idf.py -B build/konpeito -p PORT flash
+idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
+idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Sharingan: the pack konpeito`. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Sharingan: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
-A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/konpeito build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
+A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
 Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). They work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
@@ -36,10 +34,10 @@ The build on the computer makes a preview, a test and a cost sheet for every pac
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/gaze_preview_pack_konpeito film build/out.rgb konpeito 20     # the eye konpeito, alive for 20 seconds
+build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 20       # the eye tanjiro, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
-build/eyes_preview/eye_pack_test_konpeito                                        # what every pack must keep
-build/eyes_preview/eye_cost_pack_konpeito                                        # what it asks of the watch
+build/eyes_preview/eye_pack_test_kimetsu                                         # what every pack must keep
+build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
 The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.
@@ -94,7 +92,7 @@ The test cannot say whether the pictures of a pack are ready in time. A refresh 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
 - Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.
 
-The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure another eye of such a pack, build it once with a shorter `EYES_ORDER`. The runs in the READMEs of the packs here are older than this. They played every scene with the first eye of the pack, under the names of those two eyes.
+The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure another eye of such a pack, build it once with a shorter `EYES_ORDER`.
 
 The README of a pack says which of the two it has: **measured**, with the result, the day and the commit, or **not measured**, with what its cost sheet tells.
 

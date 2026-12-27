@@ -12,6 +12,7 @@ By opening a pull request you agree that your work is published under the [MIT l
 
 Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
+- An eye is a famous one, drawn after stills of its series, and so is the shape of the eye that goes with it. [Drawing an eye that people know](main/apps/app_eyes/ART.md) says how that is done, and how an eye becomes deformed when it is made up.
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
 - Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
 - The previews and the tests on the computer find your file by themselves, and test it from then on.

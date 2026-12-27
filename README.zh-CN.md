@@ -51,9 +51,9 @@
 
 ## 更多选择
 
-<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="一只又大又圆的眼睛：虹膜由紫渐变到粉，黑色瞳孔里有一颗白色的星星，它看来看去，不时眨眼"></p>
+<p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="一只大眼睛：深红色的虹膜，上半部分近乎黑色，下缘呈锯齿状，瞳孔是白色的，它看来看去，不时眨眼"></p>
 
-后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中三只眼睛与写轮眼无关：金平糖（就是上面这只）、蜥蜴和机器镜头。
+后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中有些眼睛与写轮眼无关：它们是其他作品里的名眼，照着动画的画面画成。上面这只是《鬼灭之刃》里灶门炭治郎的眼睛。
 
 默认的手表上没有这些。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
 

@@ -3,7 +3,7 @@
 is active, after `python3 fetch_repos.py`:
 
     python3 tools/make_site.py <folder> <version>                  every pack
-    python3 tools/make_site.py <folder> <version> uchiha konpeito  only these
+    python3 tools/make_site.py <folder> <version> uchiha kimetsu   only these
 
 It builds the firmware of each pack as tools/check.py does, and writes to the folder, which must not exist yet:
 
