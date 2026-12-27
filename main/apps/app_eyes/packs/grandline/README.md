@@ -23,7 +23,7 @@ The rings are drawn as if with a brush, thicker on one side. So you see them tur
 ## What it does
 
 - **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
-- **Tap it:** its lids hardly move, as nothing startles it. Mostly it **strikes**: the rings draw together, and then it is there with one thrust and a flash. Or the rings **clench**, or it **glows**. Sometimes the picture turns into its **negative** at the end, for a blink of time.
+- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the rings draw together, and then it is there with one thrust and a flash. Or the rings **clench**, or it **glows**, each about as often as the others. Sometimes the picture turns into its **negative** at the end, for a blink of time.
 - **Press a key:** the rings of one eye spin, and the rings of the next one come out of them.
 - **Shake it:** its look jumps from point to point. Then it has found you, and glares.
 
