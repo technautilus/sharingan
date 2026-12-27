@@ -132,7 +132,7 @@ endforeach()
 # Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_beyond eyes_two_lines eyes_two_skins)
+        eyes_six_effects eyes_beyond eyes_leaning eyes_two_lines eyes_two_skins)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -406,10 +406,10 @@ foreach(test eye_rest_test eye_screen_test eye_style_test eye_character_test)
     add_eye_test(${test}_all_effects eyes_all_effects ${test})
 endforeach()
 # Which scenes run at 30 pictures in a second, for each word that a pack may say. Only what the test itself includes
-# knows the word, so the library is that of the watch.
+# knows the word, so the library is that of the tests of the engine.
 foreach(word Never Heavy Always)
     string(TOLOWER "eye_at_30_test_${word}" name)
-    add_eye_test(${name} eyes eye_at_30_test)
+    add_eye_test(${name} eyes_one_character eye_at_30_test)
     target_compile_definitions(${name} PRIVATE EYES_AT_30=${word})
 endforeach()
 # What every shape of the eye must keep: for the one of the watch, and for every other one that there is.
