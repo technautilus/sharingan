@@ -15,7 +15,7 @@ Two eyes of Naruto that have no power of the eye, each close by, as the anime dr
 
 **A tap** makes the eye use its power. Orochimaru narrows, lets you wait for a second or two, and strikes: the eye draws back, slowly, and the lids close in on it. Then it is before you at once, with wide open lids. One time in four he does not strike and only fixes you: the lids close in on the slit so slowly that you see it only after a moment, for about three seconds, until a narrow gap looks at you. It stands, and lets go. Sakura is startled: her lids go up. She looks aside with wide eyes, as if to somebody, and back. Then she has decided: both lids close to a firm line, her pupil draws together and stands, and the iris thumps once, hard. One time in four her heart beats instead.
 
-**Shaken,** Orochimaru looks at you and does not move. When it gets hard, his lids spring open once and come back. When it is over, he shuts once, slowly. Sakura is worried by the least of it: her lids go up and she looks quickly to all sides, and when it gets hard she is dizzy: a spiral turns in her eye. When it is over, she blinks it away and looks at you.
+**Shaken,** Orochimaru looks at you and does not move. When it gets hard, his lids spring open once and come back. When it is over, he shuts once, slowly. Sakura is worried by the least of it: she looks quickly to all sides, and with each look her lids twitch and fly open wide, and when it gets hard she is dizzy: a spiral turns in her eye. When it is over, she blinks it away and looks at you.
 
 ![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
 
@@ -97,11 +97,11 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Strips sent in ten pictures | 237 | 205 | **16 % more** |
+| Strips sent in ten pictures | 242 | 205 | **18 % more** |
 | Lit rows | 466 | 297 | **57 % more** |
 | Lit pixels | 170,579 | 89,831 | **90 % more** |
 | Pixels dimmed by the lids | 15,206 | 9,837 | **55 % more** |
-| Pixels of the line along the lids | 8,806 | none | new |
+| Pixels of the line along the lids | 9,092 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
 | Tables in the fast memory | 137,810 bytes | 131,328 bytes | **6,482 bytes more** |

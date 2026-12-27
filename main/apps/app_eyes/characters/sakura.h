@@ -123,8 +123,11 @@ inline constexpr float FightUntil = 0.04f;  // until the shaking is weaker than 
 inline constexpr float LockFrom   = 0.08f;  // The look stays locked on a point this long when the shaking is hardest,
 inline constexpr float LockTo     = 0.3f;   // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
-inline constexpr float FightNear = 0.35f;
-inline constexpr float GlarePace = 9.0f;  // After the fight the eye has found you: the lids narrow slowly,
+inline constexpr float FightNear  = 0.35f;
+inline constexpr float FightReach = 1.5f;   // The corners of the calm look are near: a fright goes further than that.
+inline constexpr float FightLids  = 0.25f;  // With each jump the lids come together by this part and fly open, wide,
+inline constexpr float FightBall  = 0.03f;  // and the ball comes nearer by this part.
+inline constexpr float GlarePace  = 9.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 0.8f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 1.3f;
 inline constexpr float AlertTime = 12.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
