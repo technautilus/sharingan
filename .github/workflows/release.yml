@@ -1,10 +1,10 @@
 # Makes a release from a tag such as v0.1.0: the firmware of every pack, its files on the page of the releases, and the
-# page that installs them from the browser. tools/make_site.py does the work.
+# page that installs them from the browser, as install-page.tar.gz beside them. tools/make_site.py does the work.
 #
 # Started by hand it is only a trial: it builds all of it and keeps it with the run, and publishes nothing.
 #
-# Before the first tag, in the settings of the repository: Pages has "GitHub Actions" for its source, and the
-# environment github-pages lets the tags v* deploy.
+# The public site is published by check.yml alone, with the page of the newest release in install/. If it is switched on
+# (tools/eyes_web/README.md says how), a release starts that workflow.
 name: Release
 
 on:
@@ -63,30 +63,26 @@ jobs:
         with:
           name: files
           path: files
-      - run: gh release create "$GITHUB_REF_NAME" files/* --verify-tag --generate-notes
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - run: tar -czf install-page.tar.gz -C site .
+      - run: gh release create "$GITHUB_REF_NAME" files/* install-page.tar.gz --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
 
   page:
     name: Page
-    needs: [build, release]
-    if: github.ref_type == 'tag'
+    needs: release
+    if: github.ref_type == 'tag' && vars.PUBLISH_PAGE == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      actions: write
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: site
-          path: site
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
+      - run: gh workflow run check.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

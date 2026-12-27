@@ -37,7 +37,7 @@ Three tests of Talk, and the previews that write PNG files, also need a componen
 
 The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
-To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
+To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
 
 ## The check of a pull request
 
@@ -45,9 +45,10 @@ GitHub runs this for every pull request:
 
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
 - **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
-One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell. The first run fetches the components of the firmware, which takes some minutes more:
+One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware if ESP-IDF is not active in your shell, and the page if Emscripten is not there, and says so. The first run fetches the components of the firmware, which takes some minutes more:
 
 ```bash
 python3 tools/check.py

@@ -5,6 +5,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:  # By hand, and from release.yml: the site gets the page that installs the new release.
 
 permissions:
   contents: read
@@ -41,6 +42,60 @@ jobs:
           cache-dependency-path: tools/eyes/requirements.txt
       - run: python3 tools/check.py drawings
       - run: python3 tools/check.py readme site
+
+  page:
+    name: Page
+    runs-on: ubuntu-24.04
+    container: emscripten/emsdk:7.0.5
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Ninja and venv
+        run: apt-get update -q && apt-get install -qy ninja-build python3-venv
+      - run: python3 tools/check.py page
+      # Download it from the page of the run, unpack it and open index.html: it needs no server.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eyes-page
+          path: build/check/web/page
+          if-no-files-found: error
+
+  # The public site: the living eye of the newest commit on main, and in install/ the page of the newest release, which
+  # puts a ready firmware on a watch. It is off: README.md in tools/eyes_web says how to switch it on.
+  publish:
+    name: Publish the page
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGE == 'true'
+    needs: [tests, page]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      # Every deployment is the whole site: a step for each of its folders.
+      - uses: actions/download-artifact@v8
+        with:
+          name: eyes-page
+          path: site
+      - name: The page that installs the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          release=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[].tagName')
+          if [ -z "$release" ]; then echo "There is no release yet: the site is without install/."; exit; fi
+          gh release download "$release" --pattern install-page.tar.gz
+          mkdir site/install
+          tar -xzf install-page.tar.gz -C site/install
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
 
   firmware:
     name: Firmware

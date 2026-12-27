@@ -482,6 +482,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 
 `python3 tools/eyes_preview/sheet.py out.png <films>` puts pictures of one or more films on one sheet, and needs nothing but Python. All of them take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
 
+[`tools/eyes_web`](../../../tools/eyes_web/README.md) is the living eye in a browser, from the same code: tap it, drag it, press the arrow keys, shake it.
+
 The tools and tests without a name behind theirs are the watch as it comes. For every part that waits, and every pack, there are more of them, with its name:
 
 | | Preview | Tests | Cost sheet |

@@ -147,11 +147,11 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |
 | [`main/assets/`](main/assets/README.md) | Fonts, icons and the startup sound. |
 | `tests/` | Tests that run on the computer. |
-| `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, and scripts that make the fonts and icons. |
+| `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, the page with the living eye (`eyes_web/`), and scripts that make the fonts and icons. |
 | `web/` | A page that installs a ready firmware from the browser. `tools/make_site.py` makes it. It is not public yet. |
 | [`simu/`](simu/README.md) | M5Stack's simulator of the launcher and Settings (its README is in Chinese). |
 
-You do not need a watch to work on the eyes. This draws all of them, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
+You do not need a watch to see the eye alive, or to work on it. [`tools/eyes_web`](tools/eyes_web/README.md) is a page with the eye of the watch, for any browser: tap it, drag it, shake it. The command below draws all the eyes, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
 
 ```bash
 python3 fetch_repos.py mooncake-ui      # once

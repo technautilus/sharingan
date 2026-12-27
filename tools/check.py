@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Runs on this computer what GitHub runs for every pull request (.github/workflows/check.yml).
 
-    python3 tools/check.py                    everything; the firmware only in a shell where ESP-IDF is active
+    python3 tools/check.py                    everything; what needs a tool that is not there is left out, and named
     python3 tools/check.py tests drawings     only these parts
 
-What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler. All of it takes about ten minutes
-on a computer with twelve cores, and half of that without the firmware.
+What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler, and the page with the living eye
+needs Emscripten. All of it takes about ten minutes on a computer with twelve cores, and half of that without the
+firmware.
 
 It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
@@ -94,14 +95,36 @@ def site():
     run(sys.executable, "tools/make_site_test.py")
 
 
-def drawings():
-    """The table of the eyes is what the drawings give, and the drawing tools work."""
+def drawing_python():
+    """A Python with what the drawing tools need."""
     folder = OUT / "drawings"
     run(sys.executable, "-m", "venv", folder)
     python = folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run(python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", "tools/eyes/requirements.txt")
+    return python
+
+
+def drawings():
+    """The table of the eyes is what the drawings give, and the drawing tools work."""
+    python = drawing_python()
     run(python, "tools/eyes/bake_eyes.py", "--check")
     run(python, "tools/eyes/drawing_test.py")
+
+
+def emscripten_is_there():
+    return shutil.which("emcc") is not None
+
+
+def page():
+    """The page with the living eye: it shows the pictures that the tests look at, and writes the eyes that it shows."""
+    if not emscripten_is_there():
+        sys.exit("The page needs Emscripten (emcc): see tools/eyes_web/README.md.")
+    run("emcmake", "cmake", "-S", "tools/eyes_web", "-B", OUT / "web", "-G", "Ninja")
+    run("cmake", "--build", OUT / "web")
+    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja")
+    run("cmake", "--build", OUT / "web_here")
+    run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
+    run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
 
 
 def idf_is_active():
@@ -150,8 +173,10 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, firmware, soak)}
-NEED_IDF = ("firmware", "soak")
+PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, page, firmware, soak)}
+NEEDS = {"page": (emscripten_is_there, "Emscripten"),
+         "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
+         "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}
 
 
 def main():
@@ -159,7 +184,7 @@ def main():
     if unknown := [name for name in names if name not in PARTS]:
         sys.exit(f"{__doc__}\nThere is no part {', '.join(unknown)}. The parts are:\n"
                  + "\n".join(f"    {name:10}{part.__doc__}" for name, part in PARTS.items()))
-    left_out = [] if names or idf_is_active() else NEED_IDF
+    left_out = [] if names else [name for name, (is_there, _) in NEEDS.items() if not is_there()]
     for name in names or [name for name in PARTS if name not in left_out]:
         print(f"\n== {name}: {PARTS[name].__doc__}", flush=True)
         try:
@@ -167,8 +192,8 @@ def main():
         except subprocess.CalledProcessError as error:
             sys.exit(f"{name} failed: {error}")
     print("\nAll of it passed.")
-    if left_out:
-        print(f"Not checked: {' and '.join(left_out)}. They need a shell where ESP-IDF v5.5.5 is active.")
+    for name in left_out:
+        print(f"Not checked: {name}. It needs {NEEDS[name][1]}.")
 
 
 if __name__ == "__main__":
