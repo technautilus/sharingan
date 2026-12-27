@@ -6,7 +6,8 @@ from patterns.momoshiki_gold import RINGS
 EYE = Eye(
     name="浦式 · 蓝色",
     about="四级 轮回眼 · 回到过去 (动画)",
-    level="Rinnegan",
+    kind="rinnegan",
+    white=False,
     colours=BLUE,
     rings=RINGS,
     pupil=7.1,

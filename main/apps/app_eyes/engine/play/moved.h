@@ -36,6 +36,10 @@ public:
     {
         return _described->closes_of;
     }
+    const char* joins() const override
+    {
+        return _described->joins;
+    }
     Times plan(const Cue&, Dice& dice) override
     {
         const Range& held = moves().held;

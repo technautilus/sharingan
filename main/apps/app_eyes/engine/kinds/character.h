@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// What every file of a character is written with. characters/uchiha.h is the character of the watch, and habits.h lists
-// all the numbers that a character has.
+// What every file of a character is written with. README.md of that folder says how to make one, and habits.h
+// lists all the numbers that a character has.
 
 namespace eyes {
 

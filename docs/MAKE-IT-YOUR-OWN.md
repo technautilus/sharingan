@@ -80,7 +80,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`. Choose those that stand for something in the story of the eye: [Whose trait it is](DEVELOPMENT.md#whose-trait-it-is).
 
-**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen. All eyes of a pack have the same list of effects. A list for single eyes is in work.
+**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen. All eyes of a pack have the same list of effects; only an effect that asks for a [tag](../main/apps/app_eyes/packs/README.md#the-words-of-a-pack) is for some of them. A list for single eyes is in work.
 
 ## From one eye to the next
 

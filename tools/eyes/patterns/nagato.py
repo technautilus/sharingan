@@ -7,7 +7,8 @@ from drawing import PURPLE, Eye, lines
 EYE = Eye(
     name="长门 · 斑",
     about="四级 轮回眼 · 六道之术",
-    level="Rinnegan",
+    kind="rinnegan",
+    white=False,
     colours=PURPLE,
     rings=lines(4.4, 23.6, 44.2, 65.2, 85.1, 105.8, 126.8),
     pupil=5.3,

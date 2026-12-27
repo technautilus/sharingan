@@ -19,9 +19,8 @@ namespace {
 constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
-constexpr float Pupil      = 38.833f;  // Of the eyes with tomoe.
 
-// The contours of an eye that are its own: the rest of an Eternal Mangekyo is the brother's.
+// The contours of an eye that are its own: the rest is what it has gained over an eye that it grew out of.
 int own_contours(const EyeDesign& design)
 {
     for (const EyeDesign& other : designs())
@@ -61,7 +60,7 @@ void EyeScreen::show(int direction)
     _index                = ((_index + direction) % count + count) % count;
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
-    // out, and a brother's part needs the own pattern to join: without that it goes through the rings.
+    // out, and shapes that join a pattern need that pattern to be there: without it it goes through the rings.
     const changes::Pick kind = changes::Roster::pick(from, to);
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
@@ -148,7 +147,7 @@ void EyeScreen::move(float seconds)
     // too: they move so far in a frame that every ring would be seen twice.
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
-    _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
+    _iris->swell(change.swell > 0.0f ? change.pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
     _iris->set(spread, _light * (1.0f + _flare) * glareLight(_pose), _breath, hurry);
     clock.to(_times[0].pose);
 }

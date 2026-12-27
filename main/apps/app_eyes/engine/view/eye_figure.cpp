@@ -333,7 +333,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
             shape.to.angle     = shape.from.angle + wrap(place.angle - shape.from.angle);
             const bool same = std::equal(shape.from.points.begin(), shape.from.points.end(), place.contour->points);
             if (shape.ends && same) {
-                // Two tomoe melt into one: this one is hidden in the other when it is gone.
+                // Two shapes melt into one: this one is hidden in the other when it is gone.
                 for (int k = 0; k < 2 * PointsEach; ++k) shape.to.points[k] = int16_t(shape.from.points[k] * Inside);
             } else if (shape.ends) {
                 shape.to.points.fill(0);
@@ -393,7 +393,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
             const Pose& old   = _shapes[o].from;
             shape.from.radius = old.radius;
             shape.from.angle  = place.angle - wrap(place.angle - old.angle);
-            // A tomoe splits in two of its size. Any other shape has to grow, as it would cover what is around the
+            // A shape that stays the same splits in two of its size. Any other has to grow, as it would cover what is around the
             // old one from the first picture on.
             if (std::equal(old.points.begin(), old.points.end(), place.contour->points)) {
                 for (int k = 0; k < 2 * PointsEach; ++k) shape.from.points[k] = int16_t(old.points[k] * Inside);

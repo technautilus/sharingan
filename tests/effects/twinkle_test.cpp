@@ -8,9 +8,9 @@ using namespace eyes;
 int main()
 {
     Twinkle twinkle;
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Rinnegan}) check(twinkle, eye_of(level));
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Rinnegan}) check(twinkle, eye_of(kind));
 
-    const EyeDesign& eye = eye_of(Level::Mangekyo);
+    const EyeDesign& eye = eye_of(kinds::Mangekyo);
     for (uint32_t seed = 1; seed <= 100; ++seed) {
         const Shown shown = show(twinkle, eye, seed, 4.6f);
         float first = 0.0f, second = 0.0f;
