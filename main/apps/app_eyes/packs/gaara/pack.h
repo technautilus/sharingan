@@ -5,6 +5,6 @@
  */
 #define EYES_STYLE     gaara
 #define EYES_CHARACTER gaara
-#define EYES_EFFECTS   SandCoffin, Clench
+#define EYES_EFFECTS   SandCoffin, Clench, MoonGaze
 #define EYES_CHANGES   NewPupil
 #define EYES_ORDER     gaara

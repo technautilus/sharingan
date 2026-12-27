@@ -1,12 +1,18 @@
 # gaara: Gaara of the sand
 
-![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once while both lids come in, and opens again slowly](preview.gif)
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to the side, stands still, looks up for some seconds and comes back; then the iris closes in slowly, is pressed small at once while both lids come in, and opens again slowly](preview.gif)
 
 The eye of Gaara, who does not sleep. A small, pale blue-green iris without a pupil stands alone in a large white, under a lid that is a taut, nearly straight line. Around it runs what you see first: the broad black ring around his eyes, in charcoal, running out in a long point at both corners, on his pale skin.
 
-He rests on you, and nothing moves. His lids never sink. Three times in a minute he blinks, so fast that you may miss it: he should not blink at all, but the engine has no such eye yet. Seldom his look is somewhere else at once, and stays there for some seconds. Weak shaking does not reach him. Hard shaking does, after about a second: his lids open wider and he stares at one point and at another. When it ends, his lids narrow for a moment, and then he is awake for half a minute.
+He rests on you, and nothing moves. His lids never sink, and he never blinks: once they are open, they stay open. Seldom his look is somewhere else at once, and stays there for some seconds. About once in a minute or two he looks up at the moon, for four or five seconds, and is back.
 
-Tap it, and nothing happens at first. Then the sand closes: the edge of the iris draws in from all sides, slowly, for about three seconds, and stands. The lids do not move. Then it presses once, hard, both lids come in with it, and all of it lets go slowly. One time in six the iris clenches instead: it trembles, and springs open.
+![Gaara shaken hard: after less than a second his lids fly wide open, the iris stands small in the white and trembles; when the shaking is over it stands still, and the lids stay wide](../../../../../docs/images/gaara_shaken.gif)
+
+*Shaken as hard as can be, for three seconds.*
+
+**Shaken,** he does not feel it while it is weak. Hard shaking reaches him after less than a second: the lids fly wide, the iris stands small in the white, and his look trembles on the spot. When it ends, he looks at you, and his lids stay wide for half a minute. A finger does not turn the eye, and he takes no notice of it.
+
+Tap it, and nothing happens at first: his look stays where it is. After a moment it is on you, and then the sand closes: the edge of the iris draws in from all sides, slowly, for about three seconds, and stands. The lids do not move. Then it presses once, hard, both lids come in with it, and all of it lets go slowly. One time in six the iris clenches instead: it trembles, and springs open.
 
 ![The eye at rest, half shut, shut, looking to its outer corner, wide open, and pressed by the sand](eyes.png)
 
@@ -16,7 +22,7 @@ A watch has one eye with this pack. A key shows the same eye again: its colour r
 
 ## Profile
 
-Who he is, and how the eye should behave because of that. The character follows it as far as the engine goes today: the habits, the lids at a tap, and how much shaking it takes to reach him. **Not so yet:** he blinks three times in a minute, and sometimes before his power or after it. When he is shaken hard, his lids open only a little wider, and he does not tremble. Afterwards his iris is lighter for a moment while the lids are narrow: the engine does that to every eye, and only with this answer he stays awake for long.
+Who he is, and how the eye should behave because of that. The character follows it as far as the engine goes today: the habits, the eye that never blinks, the wait after a tap, and the terror at hard shaking. **Not so yet:** the sand at a finger cannot be seen. The iris does not get smaller in his terror. It trembles from side to side, as a look does.
 
 The sources were opened on 27 December 2026. They are articles about the chapters and episodes, and stills: no chapter was read and no episode watched. A time behind an episode is that of a still. The stills lie five to eight seconds apart, so they show how the eye looks, and not how it moves.
 
@@ -34,7 +40,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Effects | One of his own for the signature, the sand. `Clench`: the beast in him, held back, with the tiny iris of [5]. It comes seldom. |
 | Never | Sleep: no lids that sink, no half-shut lids, no nod. No slow or double blinks, no smile, no curious looks, no dizziness. No `Heartbeat`: he feels for nobody but himself in this time. No `Negative`. No light by itself. |
 | Not known | How he blinks: no source says it. Lids that open wide while he kills: looked for in episode 34 and not found. Wide lids around a tiny iris are his when he is torn open himself [5]. That he never does is a sign for "does not sleep", and not something that was seen. What the red light over his eyes is in one still, as a child who has just lost Yashamaru [6]: something in the story, or a means of the picture. He has no `Glow`: so it was decided. |
-| Not possible yet | An eye that never blinks. It waits for the field `BlinkOf`, which is 0 for him: then there is no blink before his power or after it either. Today the dice may let him blink at the beginning or at the end, and the test asks for twenty blinks in ten minutes. The terror at hard shaking as it should be: lids that fly wide, and an iris that trembles. The engine's fight opens the lids a little and moves the look. [A fight that is seen in a round eye](https://github.com/yunho7687/irisling/pull/37) is in work. An answer of his own to a finger. He needs neither the smile nor the slant of the lids. |
+| Not possible yet | The sand at a finger, as an edge that draws in: the engine draws together what lies inside the rim, and his plain iris has nothing there that could be seen (`FingerTight` is at its most). An iris that gets smaller while he is shaken. The sand that is seen to close at weak shaking. He needs neither the smile nor the slant of the lids. |
 
 **Sources.** [1] [Gaara](https://naruto.fandom.com/wiki/Gaara), Narutopedia. [2] [Sand Waterfall Funeral](https://naruto.fandom.com/wiki/Sand_Waterfall_Funeral), Narutopedia, first in chapter 59 and episode 34. [3] Episode 54, [The Summoning Technique: Wisdom of the Toad Sage!](https://naruto.fandom.com/wiki/The_Summoning_Technique:_Wisdom_of_the_Toad_Sage!). [4] [Shield of Sand](https://naruto.fandom.com/wiki/Shield_of_Sand), Narutopedia. [5] Episode 77, [Light vs. Dark: The Two Faces of Gaara](https://naruto.fandom.com/wiki/Light_vs._Dark:_The_Two_Faces_of_Gaara), 03:39, when Sakura reminds him of Yashamaru, and 08:04, as a child. At rest: episode 48, 06:21 and 08:33. [6] Episode 77, 10:06. [7] Episode 34, [Akamaru Trembles: Gaara's Cruel Strength!](https://naruto.fandom.com/wiki/Akamaru_Trembles:_Gaara%27s_Cruel_Strength!): the sand holds Shigure at 13:15, Gaara at 13:46 and 14:02.
 
@@ -43,7 +49,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/gaara.h`](../../styles/gaara.h): a wide eye with an iris of 27.5 % of the screen, against 42 % in the style of the watch, under a flat lid, with a broad line around it and a skin. |
-| Its character | [`characters/gaara.h`](../../characters/gaara.h): sleepless. |
+| Its character | [`characters/gaara.h`](../../characters/gaara.h): sleepless. His gesture is [`MoonGaze`](../../effects/moon_gaze.h): he looks up at the moon. |
 | What its power shows | [`SandCoffin`](../../effects/sand_coffin.h), five times in six, and [`Clench`](../../effects/clench.h). How often each comes is on the list of his character. |
 | How one eye turns into another | `NewPupil`, for a key that shows the same eye again. |
 | The eye | [`gaara`](../../../../../tools/eyes/patterns/gaara.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#gaara-of-the-sand) describes. |
