@@ -22,7 +22,7 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
     <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="The rings of Sasuke's Rinnegan draw together and are pushed out, while its tomoe turn"><br>A tap: the power of the Rinnegan</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a halo around its lids"><br>A tap: the eye glows</td>
+    <td align="center"><img src="docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a soft red light around its iris"><br>A tap: the eye glows</td>
     <td align="center"><img src="docs/images/negative.gif" width="240" alt="Shisui's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
     <td align="center"><img src="docs/images/blood.gif" width="240" alt="Blood runs in two streaks from the lower lid of Sasuke's Eternal Mangekyo to the edge of the screen"><br>Sometimes in three of the eyes: blood</td>
   </tr>
@@ -48,6 +48,14 @@ No part of an eye is a stored picture or a film. The watch draws the eye anew fo
 When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood. No two times are quite the same.
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
+
+## More to choose from
+
+<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="A large round eye with a violet and pink iris and a white star in its black pupil, looking about and blinking"></p>
+
+More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Three of the eyes are no Sharingan at all: a sugar star, which you see here, a lizard, and the lens of a machine.
+
+None of them is on the watch as it comes. Each page shows what there is, and says how to choose it.
 
 ## Make it your own
 

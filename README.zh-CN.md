@@ -22,7 +22,7 @@
     <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="佐助的轮回眼发动瞳力：圆环先收拢，再向外推开，勾玉同时转动"><br>点一下：轮回眼发动瞳力</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/glow.gif" width="240" alt="斑的眼睛睁大并发光，眼皮周围有一圈光晕"><br>点一下：眼睛发光</td>
+    <td align="center"><img src="docs/images/glow.gif" width="240" alt="斑的眼睛睁大并发光，虹膜周围有一圈柔和的红光"><br>点一下：眼睛发光</td>
     <td align="center"><img src="docs/images/negative.gif" width="240" alt="止水的眼睛从瞳孔向外变成负片，然后恢复"><br>瞳力之后，有时出现负片</td>
     <td align="center"><img src="docs/images/blood.gif" width="240" alt="佐助的永恒万花筒流血，两道血从下眼皮流到屏幕边缘"><br>其中三只眼睛有时会流血</td>
   </tr>
@@ -48,6 +48,14 @@
 结束后，整个画面有时会从瞳孔向外变成负片，片刻后恢复。鼬的万花筒和佐助的两只万花筒有时还会流血，因为它们拥有天照，而天照的代价就是眼睛流血。每次都不完全一样。
 
 一分钟不用，屏幕变暗；用电池时，两分钟后关屏。关屏后的第一次按键只负责唤醒。
+
+## 更多选择
+
+<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="一只又大又圆的眼睛：虹膜由紫渐变到粉，黑色瞳孔里有一颗白色的星星，它看来看去，不时眨眼"></p>
+
+后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中三只眼睛与写轮眼无关：金平糖（就是上面这只）、蜥蜴和机器镜头。
+
+默认的手表上没有这些。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
 
 ## 做一只自己的眼睛
 
