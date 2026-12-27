@@ -129,10 +129,11 @@ inline constexpr int BlinkOf       = 100;   // Of a hundred rests,
 inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
 inline constexpr float BlinkEvery  = 0.0f;  // Above 0: once in this time, and at none of those,
 inline constexpr float BlinkSpread = 0.0f;  // so much sooner or later at most.
-// After a tap it does not let you wait, and its look jumps to you.
+// After a tap it does not let you wait, and its look jumps to you, and not to the place of the tap first.
 inline constexpr float TapWaitFrom = 0.0f;
 inline constexpr float TapWaitTo   = 0.0f;
 inline constexpr float TapComes    = 0.0f;
+inline constexpr float TapLook     = 0.0f;
 // Between all that it does, its look rests on you.
 inline constexpr float HomeX = 0.0f;
 inline constexpr float HomeY = 0.0f;
@@ -214,6 +215,10 @@ inline constexpr float UprightPace = 6.0f;
 
 // Its upper lid stands where the style says, and hangs no lower.
 inline constexpr float Droop = 0.0f;
+// Of a lid that hangs so much goes away: 1 takes it all the way up, 0 leaves it where it hangs.
+inline constexpr float LiftAtTap   = 1.0f;  // At a tap, until the power shows,
+inline constexpr float LiftAtPower = 1.0f;  // while it shows its power, and for AlertTime after it,
+inline constexpr float LiftInFight = 1.0f;  // and in a fight and its glare.
 
 // Small things that it does by itself, now and then: it has none.
 inline constexpr int GestureOf      = 0;      // Of a hundred times,

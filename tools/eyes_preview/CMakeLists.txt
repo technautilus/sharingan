@@ -263,7 +263,7 @@ foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_gi
 endforeach()
 # The build that is given the file of gestures has its eyes and its effects, and no character that makes a gesture.
 target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
-                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato)
+                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato,sasuke,madara)
 target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
@@ -762,6 +762,8 @@ add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 add_eye_test(eye_character_test_drooping eyes_drooping eye_character_test)
 add_eye_test(eye_droop_test eyes_drooping eye_droop_test)
+# What takes that lid up, and how far.
+add_eye_test(eye_lift_test eyes_three_characters eye_lift_test)
 add_eye_test(effect_effects_test_drooping eyes_drooping effects/effects_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes_one_character eye_character_test)

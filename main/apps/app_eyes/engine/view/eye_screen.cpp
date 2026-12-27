@@ -125,7 +125,9 @@ void EyeScreen::touch(bool down, int x, int y, uint32_t now)
 {
     if (_leaving) return;
     // A tap asks the eye for its power. It does not take every one: Life::cast().
-    if (_wheel.touch(down, x, y, now)) _life.cast();
+    if (!_wheel.touch(down, x, y, now)) return;
+    const auto [right, below] = _wheel.place();
+    _life.cast(Effects::None, {right, below});
 }
 
 void EyeScreen::leave()
@@ -215,7 +217,7 @@ void EyeScreen::pose()
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
     if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
-    if constexpr (styles::Painted) _paint->set(*_lids, _skin->step());
+    if constexpr (styles::Painted) _paint->set(*_lids, *_skin.get());
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -332,7 +334,7 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
         clock.to(_times[half].halo);
     }
     if constexpr (styles::Painted) {
-        _paint->draw(*_lids, top, rows, left, width, first);
+        _paint->draw(*_lids, *_skin.get(), _halo->in(top, rows), top, rows, left, width, first);
         clock.to(_times[half].skin);
     }
     _tears->draw(top, rows, left, width, first);

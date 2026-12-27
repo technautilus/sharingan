@@ -13,16 +13,16 @@ namespace eyes::feel {
 // It is a Sharingan: the pattern turns under a finger and at a key, and with the power where an effect says so.
 inline constexpr bool Turns = true;
 
-// He looks past you again and again, and for long. No eye may do that for more than half of its time. It never stares:
-// a stare tears the lids open. So its power comes at a tap, and by itself it only glows.
-inline constexpr int GlanceOf       = 50;
+// His look rests past you, up and in the distance. Now and then it comes to you, short, and leaves you again. It never
+// stares: a stare tears the lids open. So its power comes at a tap, and by itself it only glows.
+inline constexpr float HomeX        = 0.45f;
+inline constexpr float HomeY        = -0.7f;
+inline constexpr int GlanceOf       = 30;
 inline constexpr int AwayOf         = 0;
 inline constexpr int StareOf        = 0;
 inline constexpr int EmberOf        = 3;
-inline constexpr float SideFrom     = 0.6f;
-inline constexpr float SideTo       = 1.0f;
-inline constexpr float SideLockFrom = 3.0f;
-inline constexpr float SideLockTo   = 5.5f;
+inline constexpr float SideLockFrom = 0.7f;
+inline constexpr float SideLockTo   = 1.4f;
 
 // His look goes in one straight movement, without hurry, and stops exactly.
 inline constexpr float JumpLeast = 0.05f;
@@ -32,8 +32,8 @@ inline constexpr float TinyJump  = 0.008f;
 
 // Few blinks, and all of one kind. Only the pauses between them differ.
 inline constexpr float BlinkVaries = 0.03f;
-inline constexpr float HoldFrom    = 2.5f;
-inline constexpr float HoldTo      = 6.0f;
+inline constexpr float HoldFrom    = 5.0f;
+inline constexpr float HoldTo      = 10.0f;
 inline constexpr int TwiceOf       = 1000;
 inline constexpr int QuickOf       = 0;
 inline constexpr int SlowOf        = 0;
@@ -51,6 +51,11 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// His look comes to you without hurry, with no blink and no detour, and when it is done he looks away: nothing follows.
+inline constexpr float TapComes  = 0.4f;
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+inline constexpr int FollowOf    = 0;
 
 // Weak shaking is nothing to him. In a hard one he fights with few movements, no more than are needed, and when it is
 // over he looks at you for a moment and away again.

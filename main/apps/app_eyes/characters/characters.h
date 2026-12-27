@@ -302,17 +302,30 @@ constexpr bool one_feels()
 }
 inline constexpr bool Feels = Live || one_feels();
 
-// Whether some eye of the build makes a gesture, by itself or after shaking. If not, the build has nothing of it.
+// Whether this one makes gestures while the watch is shaken, or when that is over.
+constexpr bool shaken_gestures(const Habits& habits)
+{
+    return habits.on_shake == Shake::Gesture || habits.on_shake_hard == Shake::Gesture ||
+           habits.after_shake == After::Gesture || habits.after_shake_hard == After::Gesture;
+}
+// Whether some eye of the build makes a gesture, by itself or for shaking. If not, the build has nothing of it.
 constexpr bool one_moves()
 {
     for (std::size_t place = 0; place < All.size(); ++place)
         for (const uint8_t share : Moves[place].share)
-            if (share > 0 && (All[place].gesture_of > 0 || All[place].after_shake == After::Gesture ||
-                              All[place].after_shake_hard == After::Gesture))
-                return true;
+            if (share > 0 && (All[place].gesture_of > 0 || shaken_gestures(All[place]))) return true;
     return false;
 }
 inline constexpr bool Gesture = Live || one_moves();
+
+// Whether some eye of the build uses its power when the shaking is over. If not, the build has nothing of it.
+constexpr bool one_strikes()
+{
+    for (const Habits& habits : All)
+        if (habits.after_shake == After::Power || habits.after_shake_hard == After::Power) return true;
+    return false;
+}
+inline constexpr bool Strikes = Live || one_strikes();
 
 // Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
 constexpr bool one_slants()
@@ -331,6 +344,15 @@ constexpr bool one_beats()
     return false;
 }
 inline constexpr bool Beats = Live || one_beats();
+
+// Whether some eye of the build looks to the place of a tap. If not, the build does not even keep where that was.
+constexpr bool one_looks_there()
+{
+    for (const Habits& habits : All)
+        if (habits.tap_look > 0.0f) return true;
+    return false;
+}
+inline constexpr bool LooksThere = Live || one_looks_there();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
@@ -372,6 +394,21 @@ inline const Shares& shares_of(const EyeDesign& eye)
     return given_shares(eye);
 #else
     return built_shares(eye);
+#endif
+}
+// The signature of an eye by its place in EYES_EFFECTS, or -1 (engine/kinds/listed.h). Only asked if Strikes.
+inline int8_t signature_of(const EyeDesign& eye)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    return shares_of(eye).first;
+#else
+    static constexpr auto First = [] {
+        std::array<int8_t, AllLists.size()> first{};
+        for (std::size_t i = 0; i < first.size(); ++i)
+            first[i] = signature_in(AllLists[i].effects, EYES_TEXT(EYES_EFFECTS));
+        return first;
+    }();
+    return First[Beside > 0 ? place_of(eye) : 0];
 #endif
 }
 // The changes that the character of an eye names for itself.

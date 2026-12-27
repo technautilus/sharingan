@@ -38,18 +38,18 @@ inline constexpr float SideTo       = 1.0f;
 inline constexpr float SideLockFrom = 0.04f;
 inline constexpr float SideLockTo   = 0.1f;
 
-// Kotoamatsukami: no stare, and a turn so slow that you notice it when it is over. The lids sink a little and softly,
-// as the sign that the tap was taken. An ordinary blink would be the better sign, and no number says that one comes
-// first.
-inline constexpr Power Powers[] = {
+// Kotoamatsukami: no stare, and a turn so slow that you notice it when it is over. One soft blink comes first every
+// time, as the sign that the tap was taken, and the turn begins behind it.
+inline constexpr int BlinkBefore = 4;
+inline constexpr int AsideBefore = 0;
+inline constexpr Power Powers[]  = {
     {0.00f, 0.00f, 0.9f, false}, {0.00f, 0.00f, 0.9f, false}, {0.00f, 0.00f, 0.9f, false}, {0.00f, 0.00f, 0.9f, false}};
 inline constexpr float CastHoldFrom = 0.0f;
 inline constexpr float CastHoldTo   = 0.05f;
 inline constexpr int OpenOf         = 0;
-inline constexpr int StillOf        = 0;
-inline constexpr float NarrowWeak   = 0.25f;
-inline constexpr float NarrowStrong = 0.25f;
-inline constexpr float NarrowLeast  = 0.8f;
+inline constexpr int StillOf        = 100;
+inline constexpr float StillMost    = 0.0f;
+inline constexpr float StillHold    = 1.0f;
 
 // He follows every blow, and is back on you when it ends. No glare.
 inline constexpr Shake OnShake    = Shake::Fight;

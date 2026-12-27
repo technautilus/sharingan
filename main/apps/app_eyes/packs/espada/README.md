@@ -105,11 +105,11 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says aga
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 154,627 | 89,072 | **74 % more** |
+| Lit pixels | 154,627 | 89,071 | **74 % more** |
 | Lit rows | 466 | 299 | **56 % more** |
 | Strips sent in ten pictures | 238 | 205 | **16 % more** |
 | Pixels of the halo in the night | 14,219 | 13,664 | 4 % more |
-| Pixels dimmed by the lids | 8,109 | 9,831 | 18 % less |
+| Pixels dimmed by the lids | 8,109 | 9,819 | 17 % less |
 | Pixels filled with colour | 67,061 | 92,290 | 27 % less |
 | Outlines | 2 | 30 | 93 % less |
 | Fast memory of its tables | 137,842 bytes | 131,372 bytes | 5 % more |

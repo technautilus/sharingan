@@ -120,9 +120,10 @@ public:
     Ground ground(int strip) const
     {
         const Ground night = ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
-        // What is painted on the skin goes with the lids.
+        // What is painted on the skin goes with the lids, and stays where it is while they do.
         if constexpr (styles::Painted)
-            if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;
+            if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows))
+                return _paint->ground(night, *_skin.get());
         if constexpr (styles::Skinned) return _skin->ground(night, strip * EyeRaster::StripRows, EyeRaster::StripRows);
         return night;
     }

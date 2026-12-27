@@ -45,6 +45,7 @@ inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr Shake OnShakeHard = Shake::Fight;
 inline constexpr float HardFrom    = 0.40f;  // A hand of 1.5 g gets there in under two seconds, one of 1 g does not.
 inline constexpr After AfterShake  = After::Glare;
+inline constexpr After AfterShakeHard = After::AsWeak;
 inline constexpr float FightFrom   = 0.15f;
 inline constexpr float FightUntil  = 0.08f;
 inline constexpr float FightNear   = 0.0f;

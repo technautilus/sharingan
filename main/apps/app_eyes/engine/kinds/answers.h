@@ -23,6 +23,8 @@ enum class Shake : uint32_t {
                      // stands in the place of the pattern and turns (Daze), and slows down when the shaking is over.
     KnockedOut = 7,  // Only for hard shaking: for a moment the eye goes out and shows another sign (KnockOut). Then it
                      // goes on as in weak shaking, and that does not happen again for some seconds.
+    Gesture = 8,     // It looks at you and makes its gestures (the list Gestures), one after another: a laugh, for one.
+                     // Without any that it can show it only looks at you.
 };
 
 // When it is over.
@@ -34,6 +36,8 @@ enum class After : uint32_t {
     Sleep     = 4,  // The lids sink shut, stay so for some seconds, and open slowly.
     AsWeak    = 5,  // Only after hard shaking: the same as after weak.
     Gesture   = 6,  // It makes one of its gestures (the list Gestures): a grin, for one. Without any it blinks.
+    Power = 7,  // It uses its power, as after a tap: its signature, the first name of its list Effects, and only that.
+                // It blinks if that names none, if its drawing cannot show it, or if it has only just used its power.
 };
 
 // What may stand in the place of the pattern for a while, in the colours of the eye itself: engine/view/signs.h. It

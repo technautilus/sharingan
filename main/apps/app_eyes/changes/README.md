@@ -10,6 +10,7 @@ A **change** is what you see when a key takes the eye to the next one. Each file
 | `Awakening` | [`awakening.h`](awakening.h) | From three tomoe to a Mangekyo: the tomoe draw together and are flung out into the pattern. |
 | `Eternal` | [`eternal.h`](eternal.h) | From a Mangekyo to the Eternal one of the same person: the pattern stays, and the brother's turns in from the rim and joins it. |
 | `Ripples` | [`ripples.h`](ripples.h) | To and between the Rinnegan: ripples run out from the pupil and push the old eye over the rim. |
+| `Waves` | [`waves.h`](waves.h) | The same waves if one of the two eyes does not turn: nothing turns, and no shape swings on its way. |
 | `Rings` | [`rings.h`](rings.h) | From one Mangekyo to another: the old pattern spins until it is only rings, and the new one comes out of them. |
 
 They were made by Yunho Ding.
@@ -98,7 +99,7 @@ The turning of the pattern is a trait of the Sharingan. Whether an eye turns is 
 
 | Change | Between two eyes of which one does not turn |
 | --- | --- |
-| `NewPupil`, `Surface`, `Bloom`, `Kindle` | As always: they have no turn |
+| `NewPupil`, `Surface`, `Bloom`, `Kindle`, `Waves` | As always: they have no turn |
 | `Dilate`, `Tomoe`, `Kamui`, `Snap` | The same without the turn |
 | `Rings`, `Awakening`, `Ripples`, `Eternal` | Never. They live by their turn: they spin into rings, or their shapes swing on their way. The next name in the list is asked |
 
@@ -117,13 +118,13 @@ A character may name the change for its eye: `inline constexpr Named Changes[] =
 The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
 
 ```cpp
-#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
+#define EYES_CHANGES Ripples, Waves, Tomoe, Awakening, Eternal, Rings
 ```
 
 For other changes, make a pack of your own. Copy `packs/uchiha/pack.h` to `packs/mine/pack.h` for the same eyes, and change this line. With the first three it is this. Leave out the names that you do not want:
 
 ```cpp
-#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
+#define EYES_CHANGES Ripples, Waves, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
 ```
 
 The last name in the list is also the change between any two eyes that no other one takes. So this shows the pupil between all eyes:

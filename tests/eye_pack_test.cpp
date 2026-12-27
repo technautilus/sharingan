@@ -102,15 +102,20 @@ void used()
         const Shares& given    = characters::moves_of(all[eye]);
         const Habits& his      = characters::of(all[eye]);
         const bool often       = his.gesture_of > 0;
-        const bool after       = his.after_shake == After::Gesture || his.after_shake_hard == After::Gesture;
+        const bool shaken      = characters::shaken_gestures(his);
         const std::string whom = std::string("the character of the eye ") + design_file(eye);
         int listed = 0, shows = 0;
         for (int i = 0; i < Effects::Count; ++i)
             listed += given.share[i] > 0, shows += given.share[i] > 0 && effects.fits(i, all[eye]);
         need(listed > 0 || !often, whom + " says GestureOf and has no list Gestures.");
-        need(listed > 0 || !after, whom + " ends a shaking with a gesture and has no list Gestures.");
-        need(listed == 0 || often || after, whom + " has a list Gestures, and GestureOf is 0: none of them comes.");
+        need(listed > 0 || !shaken, whom + " answers to shaking with a gesture and has no list Gestures.");
+        need(listed == 0 || often || shaken, whom + " has a list Gestures, and GestureOf is 0: none of them comes.");
         need(listed == 0 || shows > 0, whom + " has only gestures that this eye cannot show.");
+        // What makes an answer with the power: a first name on the list Effects, and an eye that can show it.
+        if (his.after_shake != After::Power && his.after_shake_hard != After::Power) continue;
+        const int8_t first = characters::signature_of(all[eye]);
+        need(first != Effects::None, whom + " ends a shaking with its power, and its list Effects names no signature.");
+        need(effects.fits(first, all[eye]), whom + " ends a shaking with a signature that this eye cannot show.");
     }
     for (std::size_t place = 0; place < characters::WaysNotBuilt.size(); ++place)
         need(characters::WaysNotBuilt[place].empty(),

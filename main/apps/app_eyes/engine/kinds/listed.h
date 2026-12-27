@@ -52,6 +52,11 @@ struct SharesOf {
     std::array<uint8_t, Room> share{};                  // 0: the character does not have it.
     std::array<uint8_t, Room> closes_of{};              // 0: as the effect says itself.
     bool every = false;                                 // The character says no list of its own.
+#ifdef EYES_CHARACTERS_LIVE
+    // Its signature: see signature_by(). Any other build knows it from the list itself, and only if one of its eyes
+    // asks for it (characters::signature_of).
+    int8_t first = -1;
+#endif
 };
 // A file may bring so many effects of its own. In a build that is given a file while it runs they have the numbers
 // behind those of EYES_EFFECTS: engine/play/own.h.
@@ -62,11 +67,27 @@ using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS)) + MostOwnEffects>;
 using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
 #endif
 
+// The place of the signature in EYES_EFFECTS: the first name of a list. -1: the list is "every" or "none", or the pack
+// does not build that effect.
+template <typename Place>
+constexpr int8_t signature_by(std::span<const Listed> list, const Place& place)
+{
+    if (list.empty() || list[0].effect == EveryEffect || list[0].effect == NoEffect) return -1;
+    return int8_t(place(list[0].effect));
+}
+constexpr int8_t signature_in(std::span<const Listed> list, std::string_view built)
+{
+    return signature_by(list, [&](std::string_view name) { return place_in(built, name); });
+}
+
 // `place` gives the number of a name, or -1, and "every" is each of `count` numbers from `first` on.
 template <typename Numbers, typename Place>
 constexpr Numbers shares_by(std::span<const Listed> list, int first, int count, const Place& place)
 {
     Numbers all;
+#ifdef EYES_CHARACTERS_LIVE
+    all.first = signature_by(list, place);
+#endif
     if (list.size() == 1 && list[0].effect == EveryEffect) {
         all.every = true;
         for (int i = first; i < first + count && i < Numbers::Room; ++i) all.share[i] = 1;

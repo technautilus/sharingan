@@ -14,7 +14,7 @@ using namespace eyes;
 
 namespace {
 
-static_assert(characters::Gesture, "three eyes of this pack make gestures");
+static_assert(characters::Gesture, "some eyes of this pack make gestures");
 
 // In a build that is given its file, the effects are those of the file: they are there with its eyes.
 const Effects Built = (designs(), Effects());
@@ -64,6 +64,14 @@ struct Watched {
         while (!life.gesturing()) step(), need(time < 3600.0f, "it makes a gesture within an hour");
         for (float gone = 0.0f; gone < into; gone += Refresh) step();
         need(life.gesturing(), "the gesture is still going on");
+    }
+    // The same while the watch is shaken so hard.
+    void to_a_gesture_while(float shaken, float into)
+    {
+        while (life.gesturing()) step(true, shaken);
+        for (int i = 0; !life.gesturing(); ++i)
+            step(true, shaken), need(i < 200, "the next one comes within three seconds");
+        for (float gone = 0.0f; gone < into; gone += Refresh) step(true, shaken);
     }
 };
 
@@ -160,6 +168,71 @@ void all_else_ends_it()
     }
 }
 
+// Its answer to shaking is its gesture, again and again until it is over.
+void it_answers_with_one()
+{
+    constexpr float Weak = 0.3f;
+    const auto seconds   = [](Watched& eye, float time, float shaken) {
+        for (float gone = 0.0f; gone < time; gone += Refresh) eye.step(true, shaken);
+    };
+    for (uint32_t seed = 1; seed <= 20; ++seed) {
+        Watched eye(eye_of("sasuke"), seed * 2654435761u);
+        seconds(eye, 40.0f, 0.0f);
+        need(eye.lasted.empty(), "it makes none by itself");
+        while (eye.life.casting()) eye.step();  // Its power would end first.
+        for (int i = 0; i < 40; ++i) eye.step(true, Weak);
+        need(eye.life.answering() && eye.life.gesturing(), "it begins soon after the shaking does");
+        float sunk = 0.0f, off = 0.0f;
+        for (float gone = 0.0f; gone < 20.0f; gone += Refresh) {
+            eye.step(true, Weak);
+            need(!eye.life.fighting() && !eye.life.casting(), "it does nothing else");
+            sunk = std::max(sunk, eye.life.pose().upper);
+            if (!eye.life.gesturing()) off = std::max(off, std::fabs(eye.life.pose().look.x));
+        }
+        need(eye.made[Nod] >= 5 && sunk > 0.7f, "one after another: " + std::to_string(eye.made[Nod]));
+        need(off < 0.001f, "and looks at you between two");
+        // Nobody shakes it any more, somewhere in one: it makes that to its end, and then comes what AfterShake says.
+        eye.to_a_gesture_while(Weak, 0.1f * float(seed));
+        const int made = eye.made[Nod], whole = eye.lasted.front();
+        while (eye.life.gesturing()) eye.step();
+        need(eye.lasted.back() == whole, "the last one is not cut short: " + std::to_string(eye.lasted.back()) +
+                                             " pictures of " + std::to_string(whole));
+        bool blinked = false;
+        for (float gone = 0.0f; gone < 3.0f; gone += Refresh) eye.step(), blinked |= eye.life.pose().upper == 1.0f;
+        need(blinked && eye.made[Nod] == made && !eye.life.answering(), "it blinks, and makes no other one");
+        // Hard shaking is something else, and comes at once.
+        eye.to_a_gesture_while(Weak, 0.1f * float(seed));
+        int pictures = 0;
+        while (!eye.life.fighting() && ++pictures < 200) eye.step(true, 1.0f);
+        need(float(pictures) * Refresh < 1.2f, "shaken hard it fights, also in the middle of one");
+        seconds(eye, 1.5f, 1.0f);  // Its last bit goes as slowly as it does by itself.
+        need(!eye.life.gesturing(), "and the gesture goes");
+
+        // A tap is answered while it is shaken, and the gestures go on after that.
+        Watched taps(eye_of("sasuke"), seed);
+        seconds(taps, 5.0f, 0.0f), seconds(taps, 1.0f, Weak);
+        need(taps.life.cast(), "it takes a tap while it is shaken");
+        taps.step(true, Weak);
+        need(taps.life.casting(), "and uses its power at once");
+        while (taps.life.casting()) taps.step(true, Weak);
+        const int before = taps.made[Nod];
+        seconds(taps, 6.0f, Weak);
+        need(taps.made[Nod] > before, "then it goes on with its gestures");
+
+        // One that can show none of its gestures is not moved.
+        Watched stuck(eye_of("madara"), seed);
+        seconds(stuck, 5.0f, 0.0f), seconds(stuck, 2.0f, Weak);
+        const Pose still = stuck.life.pose();
+        for (int i = 0; i < 300; ++i) {
+            stuck.step(true, Weak);
+            const Pose now = stuck.life.pose();
+            need(std::fabs(now.upper - still.upper) < 0.01f && now.look == still.look && now.near == 0.0f &&
+                     stuck.life.answering(),
+                 "without a gesture that it can show it is unmoved");
+        }
+    }
+}
+
 // Only a gesture that glows is work: Life::heavy().
 void a_light_is_heavy()
 {
@@ -194,6 +267,7 @@ int main()
     they_come_by_themselves();
     a_tap_ends_it();
     all_else_ends_it();
+    it_answers_with_one();
     a_light_is_heavy();
     std::puts("ok");
 }

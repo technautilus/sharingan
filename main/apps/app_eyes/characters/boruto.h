@@ -99,13 +99,24 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 40.0f;  // By himself too, about once in a minute: danger is near.
 inline constexpr int CastOf         = 1;
 inline constexpr float CastAgain    = 0.2f;
-inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;  // The light goes on once, and out.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of his power. Nothing before it: the ring is bright at once. After it one heavy blink, every
+// time.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 3;
+
+// What he does by himself now and then: he looks for what you hide.
+inline constexpr int GestureOf      = 9;      // Of a hundred next things so many are this one,
+inline constexpr float GestureEvery = 30.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Discern"}};
+
+// His lids have no face: he rarely ever smiles, and nobody riles him up.
+inline constexpr float SmileMost = 0.0f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 0.0f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.1f;  // Weak shaking is danger already.
@@ -122,6 +133,11 @@ inline constexpr float AlertTime  = 6.0f;  // And he stays awake.
 inline constexpr Shake OnShake     = Shake::Fight;   // Weakly too: that is danger already.
 inline constexpr Shake OnShakeHard = Shake::AsWeak;  // Said here, or he would take it from Hinata, whose pack it is.
 inline constexpr After AfterShake  = After::Glare;   // He finds you, and the light stays on.
+
+// The lids stay level in it.
+inline constexpr float FightSlant  = 0.0f;
+inline constexpr float ShakenSlant = 0.0f;
+inline constexpr float RestSlant   = 0.0f;
 
 // His look follows a finger exactly, and does not let it go.
 inline constexpr int Turns         = 0;
@@ -151,5 +167,8 @@ inline constexpr Listed Effects[] = {{"Omen", 2}, {"Glow"}};
 
 // The light goes out, and his eye lights up in the dark: it wakes all at once.
 inline constexpr Named Changes[] = {{"Kindle"}};
+
+// What he never does: the profile says why.
+inline constexpr std::string_view Never[] = {"SoftBeats", "Farsight", "RingPush", "Negative", "tires", "turns"};
 
 }  // namespace eyes::feel

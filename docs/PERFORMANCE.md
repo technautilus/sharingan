@@ -134,7 +134,7 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 | --- | --- |
 | The default | 28,463 |
 | `example` | 27,847 |
-| `byakugan`, with the figure in the slow memory | 27,839 |
+| `byakugan`, with the figure in the slow memory | 27,831 |
 | `nova` | 22,599 |
 | `gaara` | 22,211 |
 | `hollow` | 18,947 |
@@ -247,6 +247,7 @@ The times are from a watch and are sums of both cores, unless the line says othe
 | **The outlines** (pull request 11) | Default, 佐助 · 永恒 in a glow: `edges` 2.60 to 1.96, `lay` 3.21 to 2.35, `bears` 2.25 to 3.00 |
 | **The skin near an edge, and the line along the lids** (not on `main` yet) | `drawn`, 灶门炭治郎 in a glow: `skin` 4.62 to 3.46, `lids` 5.38 to 4.15, late pictures 10 to 2 |
 | **The loop of the shadow under the lid** (not on `main` yet) | Default, 佐助 · 永恒 in a glow: `lids` 2.90 to 2.38, `bears` 2.25 to 2.50 |
+| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). On a watch, on 28 December 2026, the skin of 无惨 took 14.7 to 17.5 ms with the old way, 7.0 to 9.1 with the new one, and 3.1 to 3.7 without a shade. 386 of his pictures were late with the old way and 58 with the new one, so his shade is off. That of 仙人 was in time |
 
 ## What is still open
 

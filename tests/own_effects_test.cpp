@@ -106,6 +106,7 @@ void a_name_is_that_of_the_file()
          "without a file the build has its own");
     Shares shares = play::shares_given(list);
     need(shares.share[glow] == 3 && shares.share[blood] == 1 && shares.closes_of[blood] == 4, "and a list means them");
+    need(shares.first == glow, "and the first of it is the signature");
     shares = play::shares_given(every);
     for (int i = 0; i < Effects::Count; ++i)
         need(shares.share[i] == (i < Effects::Built), "every is each of the build");
@@ -127,6 +128,7 @@ void a_name_is_that_of_the_file()
     need(shares.share[first] == 2 && shares.share[first + 1] == 3 && shares.share[glow] == 0 &&
              shares.share[blood] == 1 && shares.closes_of[blood] == 4,
          "a list means those of the file first, and then those of the build");
+    need(shares.first == first + 1, "and so does its first name, the signature of the eye");
     shares = play::shares_given(every);
     for (int i = 0; i < Effects::Count; ++i)
         need(shares.share[i] == (i >= first && i < first + 3),

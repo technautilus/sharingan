@@ -101,8 +101,8 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 237 | 205 | **16 % more** |
 | Lit rows | 466 | 299 | **56 % more** |
-| Lit pixels | 170,579 | 89,072 | **92 % more** |
-| Pixels dimmed by the lids | 15,141 | 9,831 | **54 % more** |
+| Lit pixels | 170,579 | 89,071 | **92 % more** |
+| Pixels dimmed by the lids | 15,141 | 9,819 | **54 % more** |
 | Pixels of the line along the lids | 8,781 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
