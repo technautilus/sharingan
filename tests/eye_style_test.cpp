@@ -93,7 +93,9 @@ void living()
                     if (on) assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
                 }
             }
-            if (i > 60 && screen->life().pose().upper < 0.9f) assert(lit > 1000);
+            // The first blink shuts the round pattern: the eye is open once its white is there.
+            const Pose pose = screen->life().pose();
+            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f) assert(lit > 1000);
         }
     }
     std::puts("every kind of eye lives in it");
