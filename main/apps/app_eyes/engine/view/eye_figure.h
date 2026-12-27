@@ -73,6 +73,11 @@ public:
     {
         return landing(pattern, 1, 0.0f).has_value();
     }
+    // Ends the spin where it is: before show(), if the new eye does not turn.
+    void halt()
+    {
+        _speed = _hand_speed = 0.0f;
+    }
     void update(float seconds);
     // Turns the whole eye by hand, after update(). The blur follows the speed, as a finger does not move evenly from
     // one frame to the next. The next change starts from the angle and the speed.

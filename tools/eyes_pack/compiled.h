@@ -39,6 +39,8 @@ struct Compiled {
     std::string kinds = with_spaces(KindWords), tags = with_spaces(TagWords);
     std::vector<Eye> eyes;
     std::vector<int16_t> points;
+    std::vector<std::vector<Character::Word>> never;  // Of each character.
+    std::vector<Character> characters;
     Pack<Eye> pack;
 
     explicit Compiled(const About& about = {})
@@ -52,13 +54,20 @@ struct Compiled {
             eye.character = characters::Worn_by.of[i];
             eyes.push_back(eye);
         }
+        for (std::size_t i = 0; i < characters::All.size(); ++i) {
+            const characters::Lists& lists = characters::AllLists[i];
+            never.emplace_back();
+            for (const std::string_view word : lists.never)
+                if (!word.empty()) never.back().push_back({word});  // A list with an empty word says nothing.
+            characters.push_back({characters::All[i], lists.effects, never.back()});
+        }
         points          = outlines_of(eyes);
         pack.about      = about;
         pack.words      = {kinds, tags};
         pack.outlines   = {points};
         pack.eyes       = {uint16_t(FirstEye), eyes};
         pack.looks      = {styles::All};
-        pack.characters = {characters::All};
+        pack.characters = {characters};
         pack.sizes      = sizes_of(pack);
     }
     Compiled(const Compiled&) = delete;  // The pack points into it.

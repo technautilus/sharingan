@@ -151,8 +151,9 @@ int main()
     has("izuna", {});
     need(count("izuna").empty == Uses, "a list with the word none is no effect");
     has("sarada", {"glow", "afterimage"});
-    need(characters::NotBuilt[characters::place_of(eye_of("sarada"))] == "Cero" &&
-             characters::NotBuilt[characters::place_of(eye_of("sasuke"))].empty(),
+    // This the build says of its own pack. A pack that comes from a file has names for the engine to look up.
+    need(characters::Live || (characters::NotBuilt[characters::place_of(eye_of("sarada"))] == "Cero" &&
+                              characters::NotBuilt[characters::place_of(eye_of("sasuke"))].empty()),
          "what a list names and the pack does not build is known by its name");
 
     // A film may ask for any effect that the eye can show, also for one that is not on the list.

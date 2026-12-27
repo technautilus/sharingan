@@ -69,14 +69,19 @@ void EyeScreen::show(int direction)
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
     // out, and shapes that join a pattern need that pattern to be there: without it it goes through the rings.
-    const changes::Pick kind = changes::Roster::pick(from, to);
+    // Between two eyes of which one does not turn nothing turns, whatever the pack names, and a spin ends at once.
+    const bool turns         = characters::both_turn(from, to);
+    const changes::Pick kind = changes::between(from, to);
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain();
+    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
     const bool backward      = possible && kind.backward;
     uncover(_shown);
-    if constexpr (!characters::AllTurn) _wheel.turns(characters::of(to).turns);
+    if constexpr (!characters::AllTurn) {
+        _wheel.turns(characters::of(to).turns);
+        if (!turns) _figure->halt();
+    }
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
 }
@@ -235,6 +240,13 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     // whose eyes are all of one size has none of this.
     if constexpr (styles::Sized) {
         if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
+    }
+    // And the iris of a style with a tall one is higher than wide by as much of its height as the life says it has,
+    // which comes as the size does. The pose of the life says that beside its press, and the ball got the press
+    // alone: here its style says by which part it is taller, for a whole eye. The pattern alone is round. Only the
+    // ball is told, and the lids stand where their style puts them.
+    if constexpr (styles::Tall) {
+        if (whole) heighten(look, styles::taller(lids.style()) * taller_of(pose));
     }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
