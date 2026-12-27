@@ -300,6 +300,7 @@ add_sheet_test(eye_sheet_test_no_character eye_sheet_same_characters "refused: t
 add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
