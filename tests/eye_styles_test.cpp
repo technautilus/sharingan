@@ -167,12 +167,14 @@ Rgb colour(uint16_t swapped)
 // the opening there may be a line along the lids and a skin, and at its edges a mix.
 std::vector<uint16_t> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
-    // An eye with a size of its own has its rim where its style says (engine/model/sized.h).
+    // An eye with a size of its own has its rim where its style says, and a tall iris is that much higher than wide:
+    // the whole eye, with all of its white (engine/model/sized.h).
     const float radius = styles::iris_radius(lids.style()) + from_rim;
+    const float high   = radius * (1.0f + styles::taller(lids.style()));
     std::vector<uint16_t> open;
     for (int i = 0; i < 48; ++i) {
         const float angle = 2.0f * Pi * float(i) / 48.0f;
-        const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + radius * std::sin(angle));
+        const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + high * std::sin(angle));
         const Lids::Edges lid     = lids.at(x);
         const Lids::Across across = lids.across(x);
         const int up = SoftRows[std::max(across.upper, 1)], down = SoftRows[std::max(across.lower, 1)];
@@ -420,7 +422,7 @@ struct Sum {
 };
 void add(Sum& sum, const Pose& pose)
 {
-    for (const float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
+    for (const float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, float(pose.press),
                                pose.near, pose.tight, pose.split, pose.turn, pose.glow, pose.negative.from, pose.negative.to,
                                pose.blood.from, pose.blood.to})
         sum.add(number);

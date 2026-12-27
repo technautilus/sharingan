@@ -259,7 +259,7 @@ flowchart TD
 
 **代价。** 编译时只有一种眼形，每个数都是机器码里的常量。有多种时，通过指针读取。类里的一行 `EYES_WEARS_A_STYLE` 在两者之间选择。只用一种眼形的手表，不因支持多种眼形而增加开销。换眼形只在没有眼皮的那一帧进行，所以一只眼睛的眼皮不会与另一只眼睛的数字同时出现。
 
-一个包里所有眼睛的圆形图案一样大，因为表的大小是固定的。单只眼睛的眼形可以指定更小的虹膜：从第一次眨眼起，整只眼睛按比例画得更小（[A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)，英文）。
+一个包里所有眼睛的圆形图案一样大，因为表的大小是固定的。单只眼睛的眼形可以指定更小的虹膜：从第一次眨眼起，整只眼睛按比例画得更小（[A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)，英文）。眼形还可以把虹膜定为竖长的椭圆：整只眼睛的眼球被纵向拉长，单独的图案仍然是圆的（[A tall iris](../main/apps/app_eyes/packs/README.md#a-tall-iris)，英文）。
 
 ## 眼睛的总表
 
