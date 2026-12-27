@@ -157,6 +157,19 @@ void as_text(const std::vector<uint8_t>& bytes, const Compiled& from)
     }
 }
 
+// The eyes of the programs on this computer come from a file (tools/eyes_pack/here.cpp): they are those of the table.
+void shown(const Compiled& from)
+{
+    need(designs().size() == from.eyes.size(), "designs() has all eyes");
+    std::vector<const EyeDesign*> compiled, read;
+    for (std::size_t i = 0; i < from.eyes.size(); ++i) {
+        compiled.push_back(&from.eyes[i].design), read.push_back(&designs()[i]);
+        same_eye(*compiled.back(), *read.back(), std::string(from.eyes[i].id) + " in designs()");
+        need(from.eyes[i].id == design_file(int(i)), "design_file() has the names of the files");
+    }
+    need(shared(compiled) == shared(read), "eyes that have an outline together have it together in designs() too");
+}
+
 // The file of the pack in the repository is what tools/eyes/write_packs.py makes of the pack as it is now: its eyes, the
 // first of them, and the style and the character of each. The texts are taken from the file, as only that tool knows them.
 void the_file(const char* name)
@@ -185,6 +198,7 @@ int main(int count, char** arguments)
     if (count > 1) the_file(arguments[1]);
     const Compiled from({.title = "写轮眼 · Ōtsutsuki", .author = {}, .licence = {}, .credits = "somebody\nand somebody else"});
     const std::vector<uint8_t> bytes = write(from.pack);
+    shown(from);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);
     as_text(bytes, from);

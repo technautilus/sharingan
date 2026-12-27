@@ -20,7 +20,7 @@ The app has three places, as a game has an engine and its maps:
 | | `engine/view/` | The drawing. |
 | | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h`, and `outline.h` for a style. `mirror.h` makes the right eye of a style. |
-| | `engine/pack/` | The file of a pack: its eyes as bytes. [`FORMAT.md`](engine/pack/FORMAT.md) describes it, `fields.h` has its tables, `check.h` says whether bytes are a sound pack, and `reader.h` makes the eyes of them. `writer.h` writes a pack, and `json.h` spells it as text and back: they are for tools on a computer. |
+| | `engine/pack/` | The file of a pack: its eyes as bytes. [`FORMAT.md`](engine/pack/FORMAT.md) describes it, `fields.h` has its tables, `check.h` says whether bytes are a sound pack, `reader.h` makes the eyes of them, and `table.h` keeps them. `writer.h` writes a pack, and `json.h` spells it as text and back: they are for tools on a computer. |
 | | `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
 | Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
 | | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |
@@ -28,6 +28,7 @@ The app has three places, as a game has an engine and its maps:
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
+| | `pack_file.h` | How a front end takes the eyes of its pack from the file `packs/<name>/pack.bin`, and what it says of a file that it cannot show. |
 | | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
 In `engine/model/`:
@@ -599,7 +600,7 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
 | The styles of single eyes | `gaze_preview_pack_<name>` | `eye_styles_test_<name>`, and `eye_styles_same` and `eye_styles_alike_*`, which compare what two builds draw | `eye_cost_pack_<name>` |
 | A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
-| A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
+| A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_bytes_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
 

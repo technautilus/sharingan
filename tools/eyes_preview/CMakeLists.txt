@@ -85,18 +85,13 @@ list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
-foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
-        eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
-        eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
-        ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
-    set(sources ${eyes_engine})
-    if(library STREQUAL "eyes_standing")
-        # The eyes of the tests are in a table of their own.
-        list(FILTER sources EXCLUDE REGEX "/eye_designs\\.cpp$")
-        list(APPEND sources "${repo}/tests/packs/standing/eye_designs.cpp")
-    endif()
-    add_library(${library} STATIC ${sources})
+set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
+    eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
+    eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
+    eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
+    ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
+foreach(library ${eyes_libraries})
+    add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra ${eyes_engine_options})
     if(SANITIZE)
@@ -107,6 +102,7 @@ foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all
         target_link_options(${library} PUBLIC -fsanitize=thread)
     endif()
     target_include_directories(${library} PUBLIC "${repo}/main")
+    set(eyes_of_${library} uchiha)
 endforeach()
 foreach(library eyes_still eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
@@ -150,12 +146,12 @@ target_compile_definitions(eyes_beyond PUBLIC EYES_EFFECTS=Beyond)
 target_compile_options(eyes_beyond PUBLIC "SHELL:-include \"${repo}/tests/eye_beyond.h\"")
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
+    set(eyes_of_eyes_pack_${pack} ${pack})
 endforeach()
 # A pack that no watch has, with eyes of its own that stand upright: see tests/packs/standing. The path is from packs/.
-# Its table includes what lies beside that of the watch. The effects are all that there are.
+# The effects are all that there are.
 target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_standing PUBLIC ${new_effects})
-target_include_directories(eyes_standing PRIVATE "${eyes}/packs")
 # Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
 # a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: cold, which
 # is that of the pack, that of the watch, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
@@ -178,6 +174,49 @@ target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../t
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
+    if(EYES_PACK)
+        set(eyes_of_${library} ${EYES_PACK})
+    endif()
+endforeach()
+
+# Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
+# of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
+set(test_packs same_styles three_styles two_lines two_skins same_characters three_characters standing)
+foreach(pack ${test_packs})
+    set(library eyes_${pack})
+    set(eyes_of_${library} test_${pack})
+    set(file_of_test_${pack} "${CMAKE_CURRENT_BINARY_DIR}/packs/${pack}.bin")
+    add_executable(pack_write_${pack} "${repo}/tools/eyes_pack/pack_write.cpp")
+    target_compile_features(pack_write_${pack} PRIVATE cxx_std_20)
+    target_include_directories(pack_write_${pack} PRIVATE "${repo}/main" "${repo}")
+    target_compile_definitions(pack_write_${pack} PRIVATE $<TARGET_PROPERTY:${library},INTERFACE_COMPILE_DEFINITIONS>)
+    target_compile_options(pack_write_${pack} PRIVATE $<TARGET_PROPERTY:${library},INTERFACE_COMPILE_OPTIONS>)
+    target_link_options(pack_write_${pack} PRIVATE $<TARGET_PROPERTY:${library},INTERFACE_LINK_OPTIONS>)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/packs")
+    add_custom_command(OUTPUT "${file_of_test_${pack}}"
+        COMMAND pack_write_${pack} "${file_of_test_${pack}}" "${pack}"
+        DEPENDS pack_write_${pack}
+        VERBATIM)
+endforeach()
+# The eyes of standing are in a table of their own, which includes what lies beside that of the watch.
+set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
+target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
+target_include_directories(pack_write_standing PRIVATE "${eyes}/packs")
+foreach(pack uchiha ${packs})
+    eyes_pack_file(file_of_${pack} ${pack})
+endforeach()
+# Many libraries have the eyes of the watch: so the bytes of each file are a library of their own.
+foreach(pack uchiha ${packs} ${test_packs})
+    if(pack IN_LIST test_packs)
+        set(pack test_${pack})
+    endif()
+    set(source "${CMAKE_CURRENT_BINARY_DIR}/packs/${pack}.cpp")
+    eyes_pack_source("${source}" "${file_of_${pack}}")
+    add_library(bytes_of_${pack} STATIC "${source}")
+    target_compile_features(bytes_of_${pack} PRIVATE cxx_std_20)
+endforeach()
+foreach(library ${eyes_libraries})
+    target_link_libraries(${library} PUBLIC bytes_of_${eyes_of_${library}})
 endforeach()
 
 if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
@@ -224,19 +263,17 @@ function(add_bytes_test name library)
     add_eye_test(${name} ${library} eye_bytes_test ${ARGN})
     target_include_directories(${name} PRIVATE "${repo}")
 endfunction()
-set(chosen uchiha)
-if(EYES_PACK)
-    set(chosen "${EYES_PACK}")
-endif()
-add_bytes_test(eye_bytes_test eyes "${eyes}/packs/${chosen}/pack.bin")
+add_bytes_test(eye_bytes_test eyes "${file_of_${eyes_of_eyes}}")
 foreach(pack ${packs})
-    add_bytes_test(eye_bytes_test_${pack} eyes_pack_${pack} "${eyes}/packs/${pack}/pack.bin")
+    add_bytes_test(eye_bytes_test_${pack} eyes_pack_${pack} "${file_of_${pack}}")
 endforeach()
-foreach(pack same_styles three_styles two_lines two_skins same_characters three_characters standing)
+foreach(pack ${test_packs})
     add_bytes_test(eye_bytes_test_${pack} eyes_${pack})
 endforeach()
-target_compile_definitions(eye_bytes_test_standing PRIVATE EYES_TABLE="tests/packs/standing/eye_designs.cpp")
+target_compile_definitions(eye_bytes_test_standing PRIVATE ${standing_table})
 target_include_directories(eye_bytes_test_standing PRIVATE "${eyes}/packs")
+# What a front end does with a file that it cannot show, and with one whose eyes no drawing gives.
+add_eye_test(pack_shown_test eyes pack_shown_test)
 # What the measuring firmware plays, for a whole pack and for its parts: the parts together are the whole. And which
 # numbers a build takes for a part.
 function(add_profile_test name library)
