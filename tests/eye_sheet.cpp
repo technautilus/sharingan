@@ -171,14 +171,22 @@ struct Said {
 };
 using All = std::vector<Said>;
 
+template <typename Type>
+std::string written_or(const Type& name, const char* own)
+{
+    if constexpr (requires { written(name); })
+        return written(name);
+    else
+        return own;
+}
 // `own` is what the engine has for it, as it is written there.
 template <typename Type>
 Said said(const Type& number, const char* type, const char* name, const char* own, const char* text)
 {
     const std::string begins = std::string("inline constexpr ") + type + " " + name + " = ";
-    // One of several names, as Shake::Fight: a line is only told where nobody has chosen, and there it is the engine's.
+    // One of several names, as Shake::Fight. The engine's word serves for a name that nobody has written down here.
     if constexpr (std::is_enum_v<Type>)
-        return {&number, begins + own + ";", text, name, false};
+        return {&number, begins + written_or(number, own) + ";", text, name, false};
     else
         return {&number, begins + written(number) + ";", text, name, written(number) == written(Type{})};
 }
