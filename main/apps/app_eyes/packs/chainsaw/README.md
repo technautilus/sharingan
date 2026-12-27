@@ -31,7 +31,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 ## Measured on the watch
 
-**No.** Its tests pass on the computer; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,578 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 16,892 pixels in one picture, 72 % more than the heaviest measured picture of the watch as it comes, and its halo has 10 % more pixels. It draws no outline at all, and its tables take 1,846 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**No.** The firmware compiles with it without a warning, and its tests pass on the computer; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,578 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 16,892 pixels in one picture, 72 % more than the heaviest measured picture of the watch as it comes, and its halo has 10 % more pixels. It draws no outline at all, and its tables take 1,846 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the design comes from
 
