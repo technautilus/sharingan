@@ -82,8 +82,7 @@ public:
         uint32_t here    = 0;  // Work of the core of the app in the halves that both cores share,
         uint32_t there   = 0;  // and of the other core.
         uint32_t partner = 0;  // Then the app waited this long for the other core,
-        uint32_t awake   = 0;  // which stayed awake this long without work, for the next piece of it,
-        uint32_t dma     = 0;  // and the app this long until a strip was sent,
+        uint32_t dma     = 0;  // this long until a strip was sent,
         int strips       = 0;  // of so many that were sent: the others are night, and the panel shows it already.
         uint32_t slot    = 0;  // And it waited this long before the frame, for its refresh,
         uint32_t start   = 0;  // which began at this time.
@@ -423,11 +422,10 @@ private:
     std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
     // Where their time went, in microseconds: before the first strip, in the strips, in sending them, in waiting for
     // the reading line of the panel, between this picture and the one before it (and how much of that in the main
-    // loop), and in waiting for the other core, which stayed awake so long without work. And how many of their
-    // strips were sent.
+    // loop), and in waiting for the other core. And how many of their strips were sent.
     struct Sums {
         uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, bus = 0, between = 0, loop = 0, partner = 0;
-        uint32_t awake = 0, strips = 0;
+        uint32_t strips = 0;
         PartTimes parts;
         void add(const Frame& frame)
         {
@@ -438,7 +436,6 @@ private:
             between += frame.between;
             loop += frame.loop;
             partner += frame.shown.partner;
-            awake += frame.shown.awake;
             parts += frame.shown.parts;
         }
     };
@@ -474,14 +471,14 @@ private:
             const PartTimes& p = s.parts;
             std::printf(
                 "PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f bus=%.2f between=%.2f "
-                "loop=%.2f partner=%.2f awake=%.2f; of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f "
-                "sort=%.2f fill=%.2f edges=%.2f lay=%.2f lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f "
-                "blur=%.2f lookup=%.2f dim=%.2f\n",
+                "loop=%.2f partner=%.2f; of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f "
+                "fill=%.2f edges=%.2f lay=%.2f lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f blur=%.2f "
+                "lookup=%.2f dim=%.2f\n",
                 which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each,
-                s.bus * each, s.between * each, s.loop * each, s.partner * each, s.awake * each, p.figure * each,
-                p.pose * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each, p.edges * each,
-                p.lay * each, p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each,
-                p.blur * each, p.lookup * each, p.dim * each);
+                s.bus * each, s.between * each, s.loop * each, s.partner * each, p.figure * each, p.pose * each,
+                p.iris * each, p.outlines * each, p.sort * each, p.fill * each, p.edges * each, p.lay * each,
+                p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each,
+                p.lookup * each, p.dim * each);
         }
         // The room of the scene: see model/room.h. With a late picture in it there is none to tell.
         const Room::Row row = _room.worst();
@@ -513,11 +510,11 @@ private:
         const Shown& s = f.shown;
         std::printf(
             "%s %2d cost=%lu spare=%ld prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-            "step=%d/%d here=%lu there=%lu partner=%lu awake=%lu dma=%lu sent=%d line=%lu bus=%lu slot=%lu "
-            "between=%lu loop=%lu",
+            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu bus=%lu slot=%lu between=%lu "
+            "loop=%lu",
             what, i, f.cost, f.spare, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "",
-            f.speed, f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.awake, s.dma, s.strips, f.line, f.bus,
-            s.slot, f.between, f.loop);
+            f.speed, f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, f.bus, s.slot,
+            f.between, f.loop);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu pose=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu blood=%lu negative=%lu\n",
