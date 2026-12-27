@@ -135,9 +135,44 @@ void tables()
     need(fast && slow, "a small pattern has the figure in the fast memory, and a large one in the slow one");
 }
 
+// The rings of an eye without a white go on to the corners, each as far from the next. A build that is given its size
+// asks a ring no more once a table has passed it: so all of them have to be there, in every table.
+void rings()
+{
+    int seen = 0;
+    for (const float size : {0.36f, 0.42f, 0.56f}) {
+        given_now.iris_size = size;
+        for (const EyeDesign& eye : designs()) {
+            if (eye.white || eye.rings.size() < 2 || !eye.contours.empty()) continue;  // Shapes lie across the rings.
+            const auto whole = std::make_unique<PosedEye>(eye);
+            whole->bare      = true;
+            Picture picture;
+            whole->draw({.white = 1.0f}, picture);
+            // How bright it is beside the middle of the eye, so far from it in the pattern: on both sides. The corners
+            // of the eye lie at about twice the radius of its iris.
+            const auto light = [&](float radius) {
+                const int x = int(radius * size), y = int(Radius) * ScreenSize;
+                return brightness(picture[y + int(Radius) + x]) + brightness(picture[y + int(Radius) - 1 - x]);
+            };
+            const float first = eye.rings.front().radius, last = eye.rings.back().radius,
+                        gap = (last - first) / float(eye.rings.size() - 1);
+            for (int i = 1; first + (i + 0.5f) * gap < 1.7f * Radius; ++i, ++seen) {
+                const float at =
+                    i < int(eye.rings.size()) ? eye.rings[i].radius : last + float(i + 1 - int(eye.rings.size())) * gap;
+                need(2 * light(at) < light(at - 0.5f * gap) && 2 * light(at) < light(at + 0.5f * gap),
+                     std::string("ring ") + std::to_string(i + 1) + " of " + eye.name + " is dark at a size of " +
+                         std::to_string(size));
+            }
+        }
+    }
+    need(seen > 10, "there are rings to look at");
+    std::printf("%d rings of the eyes without a white are where they should be\n", seen);
+}
+
 int main()
 {
     tables();
+    rings();
     float most  = 0.0f;  // Of the room for edges, as a part of it.
     float apart = 0.0f;
     // The fast spin of each eye at the size of this build, whose tables no size may leave.
