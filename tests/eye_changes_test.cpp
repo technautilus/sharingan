@@ -50,10 +50,10 @@ std::string name(int which)
 template <typename... Kinds>
 bool made_for_eyes(const changes::List<Kinds...>*, int which)
 {
-    const auto asks = []<typename Kind>(Kind*) {
+    const auto asks = [which]<typename Kind>(Kind*) {
         for (const EyeDesign& from : designs())
             for (const EyeDesign& to : designs())
-                if (&from != &to && Kind::between(from, to) != Way::None) return true;
+                if (&from != &to && Kind::between(from, to, Roster::numbers(which)) != Way::None) return true;
         return false;
     };
     return std::array<bool, sizeof...(Kinds)>{asks(static_cast<Kinds*>(nullptr))...}[which];

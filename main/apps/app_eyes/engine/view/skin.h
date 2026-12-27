@@ -23,7 +23,7 @@ constexpr bool has_skin(const Style& style)
     return style.whole_eye && style.skin_end > 0.0f && (style.skin.r > 0 || style.skin.g > 0 || style.skin.b > 0);
 }
 // Whether any style of the build has one. A watch without one has nothing of what follows.
-inline constexpr bool Skinned = std::any_of(All.begin(), All.end(), has_skin);
+inline constexpr bool Skinned = Live || std::any_of(All.begin(), All.end(), has_skin);
 }  // namespace styles
 
 // 0..32 parts of the light of a pixel.

@@ -14,8 +14,11 @@
 // tags that an eye may carry (EYES_TAGS). The engine knows none of these words. For it a kind is a number, its place in
 // the list, and a tag is a bit.
 //
-// The words are read here as letters when the code is compiled, and never on the watch. An effect or a change may ask
-// for a word that the pack of the build does not list: that is no fault, and no eye answers to it.
+// An effect or a change keeps the letters of a word that it asks for, in its description. Beside it lies the number that
+// the word has in the pack that is shown, and only that is asked when an effect is chosen or a change is taken. At first
+// it is the number in the pack of the build, worked out when the code is compiled. Whoever takes the eyes from a file has
+// all of these numbers looked up anew, once for the file: take_words() in take_words.h. A word that the pack does not
+// have is that of no eye.
 
 namespace eyes {
 
@@ -25,24 +28,77 @@ inline constexpr uint8_t NoKind = 0xff;    // Of an eye without a kind, and of a
 inline constexpr uint16_t NoTag = 0x8000;  // The bit of a word that the pack does not list. No eye ever carries it.
 inline constexpr int MostKinds = NoKind, MostTags = 15;
 
+// The two lists of a pack: with a comma between two words, as a build writes them, or with a space, as a file does. The
+// letters stay as long as the pack is shown.
+struct WordLists {
+    std::string_view kinds, tags;
+};
+inline constexpr WordLists BuildWords{KindWords, TagWords};
+
+// Takes the first word off such a list. None is left: an empty one.
+constexpr std::string_view cut_word(std::string_view& list)
+{
+    while (!list.empty() && (list.front() == ' ' || list.front() == ',')) list.remove_prefix(1);
+    const std::string_view word = list.substr(0, list.find_first_of(" ,"));
+    list.remove_prefix(word.size());
+    return word;
+}
+constexpr int words_in(std::string_view list)
+{
+    int count = 0;
+    while (!cut_word(list).empty()) ++count;
+    return count;
+}
+// The word at a place of the list, from 0 on, or an empty one.
+constexpr std::string_view word_in(std::string_view list, int place)
+{
+    for (; place > 0; --place) cut_word(list);
+    return cut_word(list);
+}
+
 // The number of a kind in such a list, and the bit of a tag.
 constexpr uint8_t kind_in(std::string_view list, std::string_view word)
 {
-    const int place = place_in(list, word);
-    return place < 0 ? NoKind : uint8_t(place);
+    int place = 0;
+    for (std::string_view one; !(one = cut_word(list)).empty() && place < MostKinds; ++place)
+        if (one == word) return uint8_t(place);
+    return NoKind;
 }
 constexpr uint16_t tag_in(std::string_view list, std::string_view word)
 {
-    const int place = place_in(list, word);
-    return place < 0 ? NoTag : uint16_t(1 << place);
+    int place = 0;
+    for (std::string_view one; !(one = cut_word(list)).empty() && place < MostTags; ++place)
+        if (one == word) return uint16_t(1 << place);
+    return NoTag;
 }
 // What an eye carries that is drawn with these tags. Those that the pack does not list are left out: with the bit of an
 // unlisted word an eye would answer to every other unlisted word.
 constexpr uint16_t tags_in(std::string_view list, std::string_view words)
 {
     uint16_t all = 0;
-    for (int i = 0; i < names_in(words); ++i) all |= tag_in(list, name_in(words, i));
+    for (std::string_view one; !(one = cut_word(words)).empty();) all |= tag_in(list, one);
     return all & ~NoTag;
+}
+
+// What a change asks for: an eye of this kind, or one that carries all of these tags ("glows, sings").
+struct AskedWords {
+    const char* kind = "";
+    const char* tags = "";
+};
+// The same in the numbers of a pack. A word that it does not have is NoKind, or has NoTag among its bits.
+struct Numbers {
+    uint8_t kind  = NoKind;
+    uint16_t tags = 0;
+};
+constexpr uint16_t asked_in(std::string_view list, std::string_view tags)
+{
+    uint16_t all = 0;
+    for (std::string_view one; !(one = cut_word(tags)).empty();) all |= tag_in(list, one);
+    return all;
+}
+constexpr Numbers asked_in(const WordLists& lists, const AskedWords& asked)
+{
+    return {kind_in(lists.kinds, asked.kind), asked_in(lists.tags, asked.tags)};
 }
 
 // Whether a list is one: no word stands in it twice, and none is empty.
@@ -55,23 +111,18 @@ constexpr bool sound_words(std::string_view list, int most)
 static_assert(sound_words(KindWords, MostKinds), "EYES_KINDS names a kind twice, or has an empty place");
 static_assert(sound_words(TagWords, MostTags), "EYES_TAGS names a tag twice, has an empty place, or has more than 15 tags");
 
-// The same for the pack of the build. An effect or a change asks for kind_of("wild") and tag_of("glows"), or for several tags
-// at once with tag_of("glows", "sings"). An eye carries tags_of("glows, sings").
+// The same for an eye that is compiled, in the words of the pack of the build: its table asks for these, and no effect and
+// no change does. Their numbers would be those of the build, whatever pack is taken.
 consteval uint8_t kind_of(std::string_view word)
 {
     return kind_in(KindWords, word);
-}
-template <typename... More>
-consteval uint16_t tag_of(std::string_view word, More... more)
-{
-    return uint16_t((tag_in(TagWords, word) | ... | tag_in(TagWords, more)));
 }
 consteval uint16_t tags_of(std::string_view words)
 {
     return tags_in(TagWords, words);
 }
 
-// Whether an eye is of this kind. A kind that the pack does not list is that of no eye, not even of one without a kind.
+// Whether an eye is of this kind. A kind that the pack does not have is that of no eye, not even of one without a kind.
 constexpr bool is_kind(const EyeDesign& eye, uint8_t kind)
 {
     return kind != NoKind && eye.kind == kind;
