@@ -226,6 +226,8 @@ inline std::array<uint16_t, 4> block_of(const uint16_t* shade, uint32_t cover)
 
 EyeRaster::EyeRaster()
 {
+    EYES_FROM_SIZE int Reach = reach_at(pattern_size());
+    EYES_FROM_SIZE int Rings = rings_at(pattern_size());
     uint16_t* place = _places->data();
     for (int small = 0; small <= Reach; ++small) {
         for (int large = small; large <= Reach; ++large) {
@@ -234,7 +236,7 @@ EyeRaster::EyeRaster()
             *place++        = uint16_t(ring << PlaceBits | angle);
         }
     }
-    static_assert(PlaceTurn / 8 < 1 << PlaceBits && 2 * Rings <= 1 << (16 - PlaceBits));
+    static_assert(PlaceTurn / 8 < 1 << PlaceBits && 2 * MostRings <= 1 << (16 - PlaceBits));
     EYES_FROM_SIZE int within = int(233 * 233 * pattern_size() * pattern_size());  // The iris.
     for (int y = 0; y < ScreenSize; ++y) _half_width[y] = uint8_t(std::min(width_within(y, within), Middle));
     // The ball at rest, in case the first eye is a whole one that looks straight ahead.
@@ -530,6 +532,7 @@ void EyeRaster::end()
 {
     if (!_fresh) return;
     if (_turning) {
+        EYES_FROM_SIZE int Rings = rings_at(pattern_size());
         _busy = {Rings, -1};
         for (const Range& found : _found) _busy = {std::min(_busy.from, found.from), std::max(_busy.to, found.to)};
         // An outline has no angle in the very middle of the screen. The cover there is that of the ring around it.
@@ -560,13 +563,14 @@ void EyeRaster::end()
         _copies = 1;
         if (_split != 0.0f) _single = _drawn;  // Nor split, from the next frame on: it stays whole and in its place.
     }
-    if (_copies == 1) sort(_count, MaxLinks);
+    if (_copies == 1) sort(_count, links_at(pattern_size()));
     clock.to(_times[0].sort);
 }
 
 // One cover for each ring gives the same four pixels for all of its blocks. They take the place of the first shades.
 void EyeRaster::flatten()
 {
+    EYES_FROM_SIZE int Distances = distances_at(pattern_size());
     const auto* table = reinterpret_cast<const uint8_t*>(_work->rings.data());
     const int from    = std::max(2 * _busy.from - 1, 0);
     const int to      = std::min(2 * _busy.to + 1, Distances - 1);
@@ -625,6 +629,7 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
     for (int c = half; c < Classes; c += Halves) mine[c] = _due[c];
     if (!mine[half] && !mine[half + Halves]) return;
 
+    EYES_FROM_SIZE int Rings = rings_at(pattern_size());
     PartClock clock;
     if (_store && !_stored) {
         turnOutlines(half, figure, mine, Which::Staying);
@@ -648,6 +653,7 @@ void EyeRaster::turn(int half, const EyeFigure& figure)
 
 void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which)
 {
+    EYES_FROM_SIZE int Rings = rings_at(pattern_size());
     constexpr int Turn = Angles * Sub;
     auto& rings        = _work->rings;
     for (int ring = half; ring < Rings; ring += Halves) {
@@ -730,6 +736,7 @@ void EyeRaster::turnOutlines(int half, const EyeFigure& figure, const std::array
 // Writes one of the two shades of every step, from the colours that this half of the iris has just made.
 void EyeRaster::shade(int half, const Iris& iris)
 {
+    EYES_FROM_SIZE int Distances = distances_at(pattern_size());
     constexpr int Near = Iris::NearRadius * Iris::NearRadius;
     // A step is two parts of 32. One shade is rounded down more often and the other one up.
     constexpr uint32_t Quarter = 8 | 8 << 10 | 8 << 21;
@@ -1302,6 +1309,7 @@ template <bool Even>
     const auto* table           = reinterpret_cast<const uint8_t*>(_work->rings.data());
     const uint16_t* shades      = _shades->data()->data();
     if (_busy.from > _busy.to) return;
+    EYES_FROM_SIZE int Reach = reach_at(pattern_size());
     // The blocks of every ring with something in it lie between two circles.
     const float inside    = _busy.from - 0.75f;
     const float outside   = _busy.to + 0.75f;

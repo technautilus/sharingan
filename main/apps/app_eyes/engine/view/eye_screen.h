@@ -168,7 +168,7 @@ public:
     {
         each("iris", _iris.get());
         _raster.parts(each);
-        if constexpr (FigureInFast) each("figure", _figure.get());
+        if (_figure_in_fast) each("figure", _figure.get());
         each("lids", _lids.get());
         each("halo", _halo.get());
         if constexpr (styles::Skinned) each("skin", _skin.get());
@@ -209,7 +209,7 @@ public:
         return _leaving && _light <= 0.0f;
     }
 
-    // The tables of this build in the fast memory, in the order of parts(): 0 for one that is not there.
+    // The tables in the fast memory for a pattern of a size, in the order of parts(): 0 for one that is not there.
     enum Table {
         IrisTable,
         OutlinesTable,
@@ -225,28 +225,32 @@ public:
     // when the tables would take more than this: a pack with a skin then has 8 KB left on the watch while it is
     // measured.
     static constexpr std::size_t MostTaken                      = 144 * 1024;
-    static constexpr std::array<std::size_t, Tables> TableSizes = [] {
-        std::array<std::size_t, Tables> sizes{sizeof(Iris),
-                                              EyeRaster::TableSizes[0],
-                                              EyeRaster::TableSizes[1],
-                                              EyeRaster::TableSizes[2],
-                                              sizeof(EyeFigure),
-                                              sizeof(Lids),
-                                              sizeof(Halo),
-                                              styles::Skinned ? sizeof(Skin) : 0};
+    static constexpr auto tables_at                             = [](float size) {
+        const auto of_the_raster = EyeRaster::tables_at(size);
+        std::array<std::size_t, Tables> sizes{
+            sizeof(Iris),      of_the_raster[0], of_the_raster[1], of_the_raster[2],
+            sizeof(EyeFigure), sizeof(Lids),     sizeof(Halo),     styles::Skinned ? sizeof(Skin) : 0};
         std::size_t taken = 0;
-        for (const std::size_t size : sizes) taken += size > 0 ? fast_taken(size) : 0;
+        for (const std::size_t bytes : sizes) taken += bytes > 0 ? fast_taken(bytes) : 0;
         if (taken > MostTaken) sizes[FigureTable] = 0;
         return sizes;
-    }();
-    static constexpr bool FigureInFast = TableSizes[FigureTable] > 0;
+    };
+    // Those of the pack of this build.
+    static constexpr std::array<std::size_t, Tables> TableSizes = tables_at(feel::Size);
+    static constexpr bool FigureInFast                          = TableSizes[FigureTable] > 0;
 
 private:
+    // Where the size is only known at the start (EYES_STYLES_LIVE), so is this.
+#ifdef EYES_STYLES_LIVE
+    const bool _figure_in_fast = tables_at(pattern_size())[FigureTable] > 0;
+#else
+    static constexpr bool _figure_in_fast = FigureInFast;
+#endif
     int _index;
     // The most used first, in case the fast memory runs out.
     const Fast<Iris> _iris = make_fast<Iris>();
     EyeRaster _raster;
-    const Fast<EyeFigure> _figure = FigureInFast ? make_fast<EyeFigure>() : make_slow<EyeFigure>();
+    const Fast<EyeFigure> _figure = _figure_in_fast ? make_fast<EyeFigure>() : make_slow<EyeFigure>();
     Turntable _wheel;
     bool _started = false;
     bool _leaving = false;

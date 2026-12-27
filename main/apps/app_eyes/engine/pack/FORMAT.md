@@ -324,7 +324,7 @@ writer leaves out none.
 
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
   styles and the characters that were compiled with it. A build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file. It has not been measured on a watch. A pack of this repository has the same in its file. So a file with
+  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch. A pack of this repository has the same in its file. So a file with
   as many eyes and with other looks is not refused, and its eyes are shown in the looks of the build.
 
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so

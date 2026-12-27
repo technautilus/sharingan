@@ -230,8 +230,8 @@ FAULTS = {
     "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
-    "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = 3300"),
-    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * LargestSize) - 3"),
+    "an eye fills the room for its edges": (RASTER_H, "return int(12000 * size)", "return 3300"),
+    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * size) + 3", "int(Centre * size) - 3"),
     "a strip with the halo in it counts as night": (SCREEN, " || halo.in(top, rows)) return Ground::None;", ") return Ground::None;"),
     "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= irisFrom() || top >= irisTo()", "top + rows <= irisFrom() + 9 || top >= irisTo()"),
     "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
@@ -806,8 +806,8 @@ MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
 CROWDED = ["-DEYES_STYLE=../../../../tests/eye_crowded", "-DFIGURE_IN_FAST=false"]
 ELSEWHERE.update({name: ((file, old, new), "eye_tables_test", flags) for name, file, old, new, flags in (
     ("the figure stays in the fast memory although it is crowded", SCREEN_H, "if (taken > MostTaken) sizes[FigureTable] = 0;", "", CROWDED),
-    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "FigureInFast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
-    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if constexpr (FigureInFast) each(", "each(", CROWDED),
+    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "_figure_in_fast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
+    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if (_figure_in_fast) each(", "each(", CROWDED),
     ("the figure of the watch as it comes lies in the slow memory", SCREEN_H, "= 144 * 1024;", "= 128 * 1024;", ["-DFIGURE_IN_FAST=true"]),
     ("a table takes only its own bytes", MEMORY, "return (whole + step - 1) / step * step + 4;", "return whole + 4;", ["-DFIGURE_IN_FAST=true"]),
 )})
@@ -831,13 +831,18 @@ ELSEWHERE.update({
 })
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
-LIVE = ["-DEYES_STYLES_LIVE"]
+# The compiler watches the memory: the tables are only as long as the size asks for.
+LIVE = ["-DEYES_STYLES_LIVE", "-fsanitize=address"]
 ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name, file, old, new in (
     ("the pattern of a pack that is given has the size of the build", SIZED, "return feel::Alive ? styles::of_pack().iris_size : 1.0f;", "return feel::Size;"),
     ("a large pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeMost : feel::Size", "feel::Size"),
     ("a small pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeLeast : feel::Size", "feel::Size"),
-    ("the edges of a pack that is given have the room of the build", RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = int(12000 * feel::Size)"),
-    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * feel::Size) + 3"),
+    ("the edges of a pack that is given have the room of the build", RASTER_H, "return int(12000 * size)", "return int(12000 * feel::Size)"),
+    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * size) + 3", "int(Centre * feel::Size) + 3"),
+    ("the memory of the edges ends too soon", RASTER_H, "offsetof(Outlines, edges) + links_at", "offsetof(Outlines, cover) + links_at"),
+    ("the places of the fast spin end too soon", RASTER_H, "(reach_at(size) + 1) * (reach_at(size) + 2) / 2", "(reach_at(size) + 1) * reach_at(size) / 2"),
+    ("the figure of a pack that is given lies where that of the build does", SCREEN_H, "tables_at(pattern_size())[FigureTable] > 0", "FigureInFast"),
+    ("the shades of the fast spin end too soon", RASTER_H, "distances_at(size) * sizeof(Shades::value_type)", "rings_at(size) * sizeof(Shades::value_type)"),
 )})
 
 

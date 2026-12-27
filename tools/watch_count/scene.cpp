@@ -57,6 +57,10 @@ const Style& styles::given(const EyeDesign& eye)
 {
     return from_memory(All, built(eye));
 }
+const Style& styles::given_pack()
+{
+    return from_memory(All, All[0]);
+}
 #endif
 #ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)
@@ -66,6 +70,10 @@ const Habits& characters::given(const EyeDesign& eye)
 const Shares& characters::given_shares(const EyeDesign& eye)
 {
     return built_shares(eye);
+}
+const Shares& characters::given_moves(const EyeDesign& eye)
+{
+    return built_moves(eye);
 }
 #endif
 
