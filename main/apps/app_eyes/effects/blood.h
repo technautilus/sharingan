@@ -19,7 +19,7 @@ namespace effects {
  */
 inline constexpr play::Effect blood = {
     .name      = "blood",
-    .fits      = {.tags = tag_of("bleeds")},
+    .fits      = {.tags = "bleeds"},
     .closes_of = 4,
     .moves     = {
         .motion = play::Motion::Flow,

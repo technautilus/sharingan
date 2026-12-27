@@ -52,16 +52,31 @@ First decide which one yours is. One that mixes both should be split: the engine
 | Which effects mean something in its story? | For each effect of the pack: what it stands for |
 | What does it never do? | Effects, movements and moods that would be wrong |
 
-**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. List each of these as open in the pull request.
+**What suits whom, in short.** A place to begin, not a choice to take over. The material decides. [The full table](docs/DEVELOPMENT.md#what-suits-whom) has the numbers for each kind, [another](docs/DEVELOPMENT.md#whose-trait-it-is) says whose trait each effect and each change is, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye.
+| Kind of character | Begin with | Rather not |
+| --- | --- | --- |
+| Calm, in control (Itachi, Makima) | Few slow blinks, a long look, unmoved when shaken | Wide lids, trembling, heartbeat |
+| Proud (Madara, Grimmjow) | Lids half lowered, slow looks, one strong push | Dizziness |
+| Hot-headed, warm (Naruto, Rengoku) | Fast blinks, wide open, looks about | A long, cold stare |
+| Gentle (Tanjiro, Sakura) | Soft blinks, focused at a tap | Negative, blood |
+| Childlike, sleepy (Nezuko) | Lids that sink, short curious looks | Menace |
+| Hunter, animal (Orochimaru, Mihawk) | Waits without a blink, then strikes | Restless looks |
+| Empty (Ulquiorra) | Nothing moves without need | Trembling |
+| Mad (Hollow Ichigo) | Uneven blinks, sudden jumps | A regular rhythm |
+| Does not sleep (Gaara) | A fixed look, hardly a blink | Half-shut lids |
+| Not human (Kaguya) | Long, slow movements | Nervous ones |
+
+**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are five numbers. List each of these as open in the pull request.
+
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. The checks do not run this test yet.
 
 **What the engine does today.** Three things still come from the Uchiha. All three are being changed ([issue 9](https://github.com/yunho7687/irisling/issues/9)).
 
 | Today | So for now |
 | --- | --- |
 | A line that a `pack.h` leaves out is that of the pack `uchiha`: style, character, effects and changes. A number that a style or a character of a pack leaves out is that of the Uchiha. | Name a character, a style, the effects and the changes in every `pack.h`. Write out every number of the character that has to differ from `characters/uchiha.h`. |
-| Effects belong to a pack. A single eye cannot have a list of its own. | Name only effects that are right for all eyes of the pack, or make two packs. The test asks for two effects that each eye can show. |
+| Effects belong to a pack. A single eye cannot have a list of its own. Only an effect whose file asks for a [tag](main/apps/app_eyes/packs/README.md#the-words-of-a-pack) is shown by the eyes that carry it and by no other; `Turn`, `Glow` and most others ask for none. | Name only effects that are right for all eyes of the pack, write an effect that asks for a tag, or make two packs. The test asks for two effects that each eye can show. |
 | A finger turns the pattern of every eye. `turns=False` in the drawing keeps only its power from turning it, and `upright` lets it swing back. | Give the drawing of an eye that does not turn `turns=False`, and `upright` if it has an above and a below. Say on the page of the pack that the finger still turns it. |
 
 ## The map
@@ -100,11 +115,11 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `effects/` | What shows the power of an eye | Names of eyes |
 | | `changes/` | How one eye turns into the next | Names of eyes |
 | | `packs/` | One folder for each pack, with its eyes as bytes in `pack.bin`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table or in a `pack.bin` |
-| **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
+| **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
 | | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
 
-`tests/folders_test.py` guards the boundary: the engine includes only itself, standard C++ and `choice.h`, knows nothing of the chip, and names no eye. A few old exceptions stand in lists at the top of that test. The lists may get shorter, never longer.
+`tests/folders_test.py` guards the boundary: the engine includes only itself, standard C++ and `choice.h`, knows nothing of the chip, and names no eye and no series. An effect and a change say in letters which kind or tag they ask for, and never with `kind_of()`: that number is only right for the pack of the build.
 
 ## Commands
 
@@ -169,7 +184,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 2. **What a pack does not use costs it nothing.** A new number has a default that means "as before". *Else every new idea makes every watch slower.*
 3. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
 4. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h` run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
-5. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. *A pack file, which is in work, will name the fields by these numbers.*
+5. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file, which is in work, will name the fields and the words by these numbers.*
 6. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 7. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 8. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
