@@ -70,7 +70,8 @@ int main()
     std::vector<pack::Character> characters(compiled.characters);
     for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
     const Listed glow[]   = {{"Glow", 3}};
-    characters[0].effects = glow;
+    characters[0].effects  = glow;
+    characters[0].gestures = glow;
     other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
     other.sizes                        = pack::sizes_of(other);
     const std::vector<uint8_t> dressed = pack::write(other);
@@ -97,11 +98,13 @@ int main()
         const Shares& shares = characters::shares_of(eye);
         if (&characters::built(eye) != &characters::All[0]) {
             assert(&shares != &characters::built_shares(eye) && shares.share == characters::built_shares(eye).share);
+            assert(characters::moves_of(eye).share == characters::built_moves(eye).share);
             continue;
         }
         const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
         for (int i = 0; i < names_in(EYES_TEXT(EYES_EFFECTS)); ++i)
-            assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0));
+            assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0) &&
+                   characters::moves_of(eye).share[std::size_t(i)] == (i == at ? 3 : 0));
     }
     const EyeDesign stranger = *first;
     assert(&styles::of(stranger) == &styles::All[0] && &characters::of(stranger) == &characters::All[0]);

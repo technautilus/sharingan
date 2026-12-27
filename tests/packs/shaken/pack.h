@@ -13,7 +13,7 @@
     (../../../../tests/packs/shaken/bold, sasuke), (../../../../tests/packs/shaken/dizzy, one_tomoe),                  \
     (../../../../tests/packs/shaken/knocked, madara), (../../../../tests/packs/shaken/steady, sarada),               \
     (../../../../tests/packs/shaken/springs, fugaku), (../../../../tests/packs/shaken/gathers, shin),                  \
-    (../../../../tests/packs/shaken/glares, naori)
+    (../../../../tests/packs/shaken/glares, naori), (../../../../tests/packs/shaken/never, naka)
 // clang-format on
 
 // All that is not said here is as in the watch as it comes.

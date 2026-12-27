@@ -183,7 +183,7 @@ An object that is the same does the same work in the same time. This is the stro
 
 ### 3. Test with deliberate faults
 
-`python3 tools/check.py tests` runs all tests. A test for something new must fail when it is broken. `tests/eye_faults.py` checks this: it puts one deliberate fault after the other into a copy of the code and looks whether a test finds it. Add faults for a new part of the engine. The whole list takes a long time. With names behind the command, only these faults are tried:
+`python3 tools/check.py tests` runs all tests. GitHub runs them in four shares side by side, `tests 1/4` to `tests 4/4`; `tools/test_shares.py` deals them out by itself, and the job *Tests* fails if a test is in none. A test for something new must fail when it is broken. `tests/eye_faults.py` checks this: it puts one deliberate fault after the other into a copy of the code and looks whether a test finds it. Add faults for a new part of the engine. The whole list takes a long time. With names behind the command, only these faults are tried:
 
 ```bash
 python3 tests/eye_faults.py "the lids cut the resting iris"
