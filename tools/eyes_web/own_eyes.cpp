@@ -191,9 +191,9 @@ void ring(float radius, float width, float strength)
 {
     making.rings.push_back({radius * Radius, width * Radius, strength});
 }
-void stand(int upright, bool turns, float pace)
+void stand(int upright, bool turns)
 {
-    making.design.upright = uint8_t(upright), making.design.turns = turns, making.design.upright_pace = pace;
+    making.design.upright = uint8_t(upright), making.design.turns = turns;
 }
 float shape(int eye, int number, int times, float out, float turn)
 {
