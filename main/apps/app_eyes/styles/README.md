@@ -13,7 +13,7 @@ Two more styles belong each to the eyes of a series, and come with its [pack](..
 
 Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (with a green ball), `grimmjow` and `hollow_ichigo` (with a black one). They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
 
-One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
+One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, a strong line around the iris, and a light skin around the eye. `byakugan_active`, `tenseigan` and `jogan` are for its other eyes: each says only what line and what skin its eye has.
 
 `naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md).
 

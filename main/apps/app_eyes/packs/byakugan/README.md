@@ -13,6 +13,8 @@ The right key leads from one eye to the next.
 | [`tenseigan`](../../../../../tools/eyes/patterns/tenseigan.py) | Toneri | A pale lotus of twelve petals around a teal pupil, in a blue iris. |
 | [`jogan`](../../../../../tools/eyes/patterns/jogan.py) | Boruto, his right eye | A small iris, a ring of bright light around a pale blue pupil, in an eye that is dark where others are white. |
 
+Each eye lies in the skin of its owner, which fills the round screen, and a dark line runs along its lids: a bold bow above and a thin line below, heavier around the Jōgan. The face of Toneri is in the dark gold light of the film, so the skin around the Tenseigan is.
+
 ![Each of the four eyes at rest, half covered by its lid, looking up and aside, turning fast, looking far away, and shining](eyes.png)
 
 From the left: at rest, half covered, up and aside, in a fast turn, and in two casts, the far sight and the glow.
@@ -29,7 +31,7 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 
 **What is missing**, because the engine cannot draw it yet:
 
-- **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The watch draws nothing outside the lids.
+- **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## What it names
@@ -37,12 +39,13 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 | Line of [`pack.h`](pack.h) | | |
 | --- | --- | --- |
 | `EYES_STYLE` | `byakugan` | [`styles/byakugan.h`](../../styles/byakugan.h): a wide almond. The iris takes 58 % of the screen, against 42 % in the watch as it comes, and both lids cut it, as in the anime. |
+| `EYES_STYLES` | `byakugan_active`, `tenseigan`, `jogan`, each for the eye of its name | [What the others change](../README.md#a-style-for-single-eyes): the line along the lids and the colour of the skin. The shape of the eye is the same for all four. |
 | `EYES_CHARACTER` | `hyuga` | [`characters/hyuga.h`](../../characters/hyuga.h): left alone it shuts 10 times in a minute, looks aside twice and stares once. |
 | `EYES_EFFECTS` | `Farsight, Heartbeat, Glow, Negative` | What the power shows: see above. All four fit an eye without a pattern. |
 | `EYES_CHANGES` | `Ripples, Tomoe, Rings` | `Ripples` to and from the Jōgan, `Tomoe` between the two Byakugan, `Rings` to and from the Tenseigan otherwise. |
 | `EYES_ORDER` | `byakugan, byakugan_active, tenseigan, jogan` | The eyes, in the order of the right key. The watch begins with the first. |
 
-**How the Jōgan gets its dark ball.** The white is one colour for all eyes of a pack. But an eye of the level Rinnegan with two `rings` or more has none: its colour half way out goes on to the corners. So the whole Jōgan is drawn within that half, what lies around it is grey, and its two rings have no strength.
+**How the Jōgan gets its dark ball.** Not from the `White` of its style, as a [style for a single eye](../README.md#a-style-for-single-eyes) could give it. All styles of a pack have one size of the iris, and that of the Jōgan is little more than half as large as the others. So its drawing holds a part of the ball too, and between that part, which is lit as an iris is, and a white of the same colour the rim of the large iris would be seen, most of all when the eye glows. An eye of the level Rinnegan with two `rings` or more has no white: its colour half way out goes on to the corners. The whole Jōgan is drawn within that half, what lies around it is a warm grey, and its two rings have no strength. With a size of the iris for single eyes, which the engine does not have, the style could do it.
 
 ## Build it
 
@@ -63,29 +66,36 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**Measured once, and changed since.** In a run of the measuring firmware on 27 December 2026, at commit 8c976d9, no picture was late or torn in the 23 scenes that were played. The run ended before the fight of the Jōgan. For most scenes it left much room, but the lines of two eyes took too much of it. This much more work every picture could have borne; a pack should have half a millisecond at least:
+**Not measured** as it is now: with a line along the lids, a skin around the eye and a style for each eye. A line and a skin cost time in every picture. In the first pack that a watch has measured with them, pictures were late in every scene, and this pack has less time to give.
 
-| | Far sight, heartbeat | Glow | Negative | Fight | Heaviest picture |
-| --- | --- | --- | --- | --- | --- |
-| `byakugan` | 4 ms or more | 2.25 ms | 4 ms or more | 2.25 ms | 16.2 ms |
-| `byakugan_active` | 4 ms or more | **0.25 ms** | 1.5 ms | 1 ms | 18.0 ms |
-| `tenseigan` | 4 ms or more | **0.25 ms** | 4 ms or more | 1 ms | 17.6 ms |
-| `jogan` | 4 ms or more | 3 ms | 3 ms | not played | 15.6 ms |
+What a watch has measured is this pack without them. In two runs of the measuring firmware on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne; a pack should have half a millisecond at least:
 
-So the lines were made lighter. The flower of the Tenseigan is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63. **No watch has measured that yet.** The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack asks for now:
+| | Far sight, heartbeat | Glow | Negative | Fight |
+| --- | --- | --- | --- | --- |
+| `byakugan` | 4 ms or more | 2 ms | not noted | 2.5 ms |
+| `byakugan_active` | 4 ms or more | **0.75 ms** | 4 ms or more | 1.5 ms |
+| `tenseigan` | 4 ms or more | 1 ms | 1.5 ms | 1.25 ms |
+| `jogan` | 4 ms or more | 2.75 ms | 3.5 ms | 2.75 ms |
+
+The glow of the activated Byakugan has the heaviest picture: 17.05 ms. The first run, at commit 8c976d9, left it and the Tenseigan only 0.25 ms in a glow. So their patterns were made lighter: the flower is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63.
+
+The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack asks for now:
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Pixels from the table of the fast spin, when the Byakugan is activated | 57,384 | 30,100 | 91 % more |
-| Pixels of the halo, when the Tenseigan glows | 21,941 | 14,032 | 56 % more |
+| Pixels of the skin around the eye | 163,589 | none | new |
+| Pixels of the line along the lids | 15,351 | none | new |
+| Pixels of the halo, when the Tenseigan glows | 21,229 | 14,032 | 51 % more |
 | Pixels dimmed by the lids | 12,002 | 9,837 | 22 % more |
-| Lit pixels, in the power of the activated Byakugan | 102,910 | 89,831 | 15 % more |
+| Lit pixels, as the skin fills the screen | 170,580 | 89,831 | 90 % more |
+| Strips sent in ten pictures, in the power of the activated Byakugan | 245 | 205 | 20 % more |
 | Pixels filled with colour | 98,890 | 90,755 | 9 % more |
 | Outlines, when the Byakugan is activated | 12 | 30 | 60 % less |
 | Edges of the outlines in the strips, when the Tenseigan comes out of the rings | 1,220 | 2,612 | 53 % less |
-| Bytes of the fast memory, for all tables | 139,028 | 131,328 | 7,700 more |
+| Bytes of the fast memory, for all tables | 141,924 | 131,328 | 10,596 more |
 
-Most of what is more comes from the large iris. In that run 19,983 bytes of the fast memory were left, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+Without the line and the skin most of what is more comes from the large iris: that pack left 19,983 bytes of the fast memory, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Made by
 
