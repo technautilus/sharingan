@@ -36,8 +36,8 @@ function dressed(engine, odd) {
   eye.pupil = exact(eye.pupil), eye.core = eye.core.map(exact);
   eye.rings = eye.rings.map(([radius, width, strength]) => [exact(radius), exact(width), strength]);
   let kept = 0;
-  for (const { name, type, least, greatest, pull, fixed } of fields) {
-    if (fixed || (type === "flag" && !odd)) { ++kept; continue; }
+  for (const { name, type, least, greatest, pull } of fields) {
+    if (type === "flag" && !odd) { ++kept; continue; }
     const now = Own.whole(engine, eye)[name], mean = (least + greatest) / 2;
     const on = (value, middle, part) => Own.round(value + (middle - value) * part, 4);
     const other = (part) => type === "flag" ? !now : type === "colour" ? Own.ofPanel(now === "#000000" ? "#a07860" : "#b0a898") :
@@ -52,6 +52,9 @@ function dressed(engine, odd) {
     }
     kept += !taken;
   }
+  // An iris that is clearly smaller than that of the pack.
+  Own.restyle(engine, eye, [["whole_eye", true], ["iris_size", Own.round(Own.table(engine).pack.iris_size * (odd ? 0.65 : 0.8), 3)]]);
+  need(!Own.wrong(engine, eye), `a smaller iris is refused: ${Own.wrong(engine, eye)}`);
   // A skin that is seen: up to the rim, or fading before it.
   Own.restyle(engine, eye, [["skin_full", odd ? 1.5 : 8], ["skin_end", odd ? 2.2 : 8]]);
   need(!Own.wrong(engine, eye), `a skin is refused: ${Own.wrong(engine, eye)}`);
@@ -95,14 +98,34 @@ async function refusals() {
     need(said.includes(words), `${JSON.stringify(numbers)} gives: ${said || "nothing"}`);
     return said;
   };
+  const wrongWith = (numbers) => {
+    const one = eye();
+    Own.restyle(engine, one, numbers);
+    return Own.wrong(engine, one);
+  };
   need(Own.wrong(engine, eye()) === "", "the style of a pack is refused");
   need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name, 0).includes("EYES_STYLES"), "a style that says nothing has a file");
-  says([["iris_size", 0.3]], "The editor cannot change IrisSize yet");
+  const size = Own.table(engine).pack.iris_size;
+  need(!wrongWith([["iris_size", Own.round(size * 0.6, 3)]]), "an iris of 0.6 of that of the pack is refused");
+  says([["iris_size", size * 1.05]], "A single eye can be smaller than its pack, not larger.");
+  says([["iris_size", size * 0.55]], "A single eye can be as small as");
+  says([["iris_size", size * 0.8], ["whole_eye", false]], "without WholeEye an eye cannot have an IrisSize of its own.");
   says([["white", "#010203"]], "White is a colour that the panel has");
   says([["shadow_deep", 1.5]], "a number of the style is outside its range: shadow_deep (field 21) is 1.5, and may be 0 to 1.");
   says([["inner", [-3, 0]]], "both corners of Shape lie on the round screen");
   says([["skin_full", 8], ["skin_end", 1]], "SkinEnd is no less than SkinFull");
   says([["wide_upper", [0, -0.5, 1]]], "wide open, the upper lid stands clear of the iris");
+  // An eye that comes from another pack may ask for what this one has no room for: it is drawn at a size that there is.
+  const arc = Own.table(engine).fields.find(({ name }) => name === "rest_upper").number, drawn = (numbers) => {
+    const one = eye();
+    Own.restyle(engine, one, numbers), Own.give(engine, one);
+    const at = engine._own_posed(arc);
+    return createHash("sha1").update(engine.HEAPU8.subarray(at, at + 466 * 466 * 4)).digest("hex");
+  };
+  const whole = drawn([]), least = drawn([["iris_size", size * 0.6]]);
+  need(whole !== least, "a smaller iris is not seen on the picture with the points");
+  need(drawn([["iris_size", size * 1.3]]) === whole, "an iris that is too large for the pack is drawn so");
+  need(drawn([["iris_size", size * 0.4]]) === least, "an iris that is too small is drawn so");
   const file = JSON.parse(Own.save(eye()));
   const refused = (style, words) => {
     try {

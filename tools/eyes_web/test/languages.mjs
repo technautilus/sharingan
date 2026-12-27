@@ -185,6 +185,7 @@ const heard = new Set();
       says([[name, now[name].map((value, k) => k === i ? value + by : value)]]);
   }
   says([["skin_full", 3], ["skin_end", 1]]);
+  says([["iris_size", now.iris_size * 1.05]]), says([["iris_size", now.iris_size * 0.8], ["whole_eye", false]]);
   for (const language of languages) if (language !== "en")
     for (const text of heard) need(visits[language].browser.ask(`sentence(${JSON.stringify(text)})`) !== text, `${language}.js cannot say "${text}"`);
 }
