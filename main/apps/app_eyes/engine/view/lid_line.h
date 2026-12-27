@@ -22,7 +22,7 @@ constexpr bool has_line(const Style& style)
                                style.lower_line_in > 0.0f || style.lower_line > 0.0f || style.lower_line_out > 0.0f);
 }
 // Whether any style of the build has one. A watch without one has nothing of what follows.
-inline constexpr bool Lined = std::any_of(All.begin(), All.end(), has_line);
+inline constexpr bool Lined = Live || std::any_of(All.begin(), All.end(), has_line);
 }  // namespace styles
 
 // What the arcs of the lids say at a place, in steps from the top of the screen.
