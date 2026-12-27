@@ -1,6 +1,6 @@
 # The eyes
 
-Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. A [pack](../../../main/apps/app_eyes/packs/README.md) names the eyes that are on its watch, in the order of the right key. The last one is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own.
+Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. A [pack](../../../main/apps/app_eyes/packs/README.md) names the eyes that are on its watch, in the order of the right key. The last one is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own. A slit, or any other pattern that must not lie aslant, says so in its file: [An eye that stands upright](../../../main/apps/app_eyes/README.md#an-eye-that-stands-upright).
 
 ## Choosing the eyes of your watch
 
