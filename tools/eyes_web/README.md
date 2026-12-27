@@ -31,6 +31,8 @@ open build/eyes_web/page/index.html
 
 The button fills with blue as the strength grows, from 0 to 1. This is the number that the life of the eye gets on the watch, and it comes from the same class, [`shaking.h`](../../main/apps/app_eyes/engine/model/shaking.h): the button stands for a hand that moves the watch to and fro four times a second, with 0.8 to 3 g. How hard a real hand shakes has not been measured.
 
+![Tanjiro's eye on the page, twice: on the left the button Shake is filled to a quarter, on the right nearly full](../../docs/images/shaking.png)
+
 The browser gives the motion sensor only to a page with an `https` address, and an iPhone asks its owner first. So the button for it is there on a phone at the published address, and not on a computer or in a page that is opened from the disk. The page keeps nothing of what the sensor says and sends it nowhere. While a finger lies on the eye, or while the eye still turns after a key, shaking does nothing, as on the watch.
 
 ## Make an eye
