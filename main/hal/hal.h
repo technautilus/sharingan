@@ -113,8 +113,6 @@ public:
     }
     // The foreground owner uses a consumed invalidation to cancel any pending touch.
     bool refreshMooncakeFrameIfNeeded(mcui::render::Compositor& compositor);
-    // Tells once whether something else has drawn on the screen.
-    bool takeMooncakeFrameOverwritten();
     void runDisplayProbe();
 
     /* ---------------------------------- Touch --------------------------------- */
@@ -143,15 +141,6 @@ public:
     int getAudioSampleRate();
     void audioRecord(std::vector<int16_t>& data, uint16_t durationMs, float gain = 30.0f);
     void audioPlay(std::vector<int16_t>& data, bool async = true);
-
-    // Reads the microphone continuously at another sample rate. Until stopMicStream(), only one task may call
-    // readMicStream(), and audioRecord() must not be used.
-    bool startMicStream(int sampleRate);
-    bool readMicStream(int16_t* samples, std::size_t count);
-    // Plays at the rate of the microphone stream, for the same task. Once begun, keep writing, silence too: the driver
-    // repeats its last 30 ms when it gets nothing. False, and nothing is written, while audioPlay() is sounding.
-    bool writeSpeakerStream(const int16_t* samples, std::size_t count);
-    void stopMicStream();
 
     void playBootSfx();
 

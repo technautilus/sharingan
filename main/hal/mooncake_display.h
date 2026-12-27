@@ -8,7 +8,6 @@
 #include <hal/hal.h>
 #include <m5gfx_backend.h>
 #include <mooncake_ui/render/compositor.h>
-#include <utility>
 
 namespace {
 
@@ -56,12 +55,8 @@ mcui::render::IDisplayBackend& Hal::getMooncakeDisplay()
 
 bool Hal::refreshMooncakeFrameIfNeeded(mcui::render::Compositor& compositor)
 {
-    if (!takeMooncakeFrameOverwritten()) return false;
+    if (!_mooncake_frame_overwritten) return false;
+    _mooncake_frame_overwritten = false;
     compositor.InvalidateAll();
     return true;
-}
-
-bool Hal::takeMooncakeFrameOverwritten()
-{
-    return std::exchange(_mooncake_frame_overwritten, false);
 }

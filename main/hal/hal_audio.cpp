@@ -67,44 +67,12 @@ public:
 
         esp_codec_dev_set_in_gain(_codec_dev, 30.0);
 
-        _open(sample_rate);
-    }
-
-    int getSampleRate() const
-    {
-        return _current_rate;
-    }
-
-    bool setSampleRate(int rate)
-    {
-        // Reopening the codec would cut off a sound that is still playing. The longest, at startup, takes 1.8 s.
-        for (int i = 0; i < 250; ++i) {
-            {
-                std::lock_guard<std::mutex> lock(_mutex);
-                if (!_is_playing) {
-                    esp_codec_dev_close(_codec_dev);
-                    esp_codec_dev_set_in_gain(_codec_dev, 30.0);
-                    return _open(rate);
-                }
-            }
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
-        mclog::tagError(_tag, "sample rate not changed, audio is still playing");
-        return false;
-    }
-
-    // Does not take the lock: the caller owns the microphone, and sounds must still be able to start.
-    bool read(int16_t* samples, std::size_t count)
-    {
-        return esp_codec_dev_read(_codec_dev, samples, count * sizeof(int16_t)) == ESP_CODEC_DEV_OK;
-    }
-
-    bool write(const int16_t* samples, std::size_t count)
-    {
-        std::unique_lock<std::mutex> lock(_mutex, std::try_to_lock);
-        if (!lock || _is_playing) return false;
-        return esp_codec_dev_write(_codec_dev, const_cast<int16_t*>(samples), count * sizeof(int16_t)) ==
-               ESP_CODEC_DEV_OK;
+        esp_codec_dev_sample_info_t fs = {
+            .bits_per_sample = 16,
+            .channel         = 1,
+            .sample_rate     = sample_rate,
+        };
+        if (esp_codec_dev_open(_codec_dev, &fs) != ESP_CODEC_DEV_OK) mclog::tagError(_tag, "codec open failed");
     }
 
     void setVolume(int volume)
@@ -163,22 +131,6 @@ public:
     }
 
 private:
-    bool _open(int rate)
-    {
-        esp_codec_dev_sample_info_t fs = {
-            .bits_per_sample = 16,
-            .channel         = 1,
-            .sample_rate     = static_cast<uint32_t>(rate),
-        };
-        const int ret = esp_codec_dev_open(_codec_dev, &fs);
-        if (ret != ESP_CODEC_DEV_OK) {
-            mclog::tagError(_tag, "codec open at {} Hz failed: {}", rate, ret);
-            return false;
-        }
-        _current_rate = rate;
-        return true;
-    }
-
     void _task_entry()
     {
         mclog::tagInfo(_tag, "start audio play task");
@@ -283,8 +235,7 @@ private:
     std::mutex _mutex;
     std::vector<int16_t> _audio_data;
     std::vector<int16_t> _silence_buffer;
-    bool _is_playing              = false;
-    std::atomic_int _current_rate = sample_rate;
+    bool _is_playing = false;
 } _audio_codec;
 
 void Hal::audio_init()
@@ -340,27 +291,7 @@ void Hal::audioPlay(std::vector<int16_t>& data, bool async)
 
 int Hal::getAudioSampleRate()
 {
-    return _audio_codec.getSampleRate();
-}
-
-bool Hal::startMicStream(int sampleRate)
-{
-    return _audio_codec.setSampleRate(sampleRate);
-}
-
-bool Hal::readMicStream(int16_t* samples, std::size_t count)
-{
-    return _audio_codec.read(samples, count);
-}
-
-bool Hal::writeSpeakerStream(const int16_t* samples, std::size_t count)
-{
-    return _audio_codec.write(samples, count);
-}
-
-void Hal::stopMicStream()
-{
-    _audio_codec.setSampleRate(AudioCodec::sample_rate);
+    return _audio_codec.sample_rate;
 }
 
 namespace {
