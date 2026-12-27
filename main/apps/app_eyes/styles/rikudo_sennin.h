@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// For single eyes of a pack: the eye of Naruto Uzumaki in Six Paths Sage Mode, after stills of the anime. It says what it
-// changes, and all else is the style of its pack, which is naruto.
+// For single eyes of a pack: the eye of Naruto Uzumaki in Six Paths Sage Mode, after stills of the anime. It says what
+// it changes, and all else is the style of its pack, which is naruto.
 #include "../engine/model/eye_design.h"
 
 namespace eyes::feel {

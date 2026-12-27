@@ -17,7 +17,7 @@ Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises,
 
 One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
 
-`naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
+`naruto`, who never rests, comes with [the pack of its name](../packs/naruto/README.md). Its other three eyes have characters of their own: `kyuubi`, `sennin` and `rikudo_sennin`. See [The four of Naruto](#the-four-of-naruto).
 
 `orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
 
@@ -61,6 +61,21 @@ It looks at you and hardly moves, often for ten seconds at a time, and its blink
 <img src="../../../../docs/images/character-curious.gif" width="220" alt="The eye glances to one side and the other, near and far, and blinks now fast, now only half way">
 
 It peeks to the left and to the right, near or as far as the corner, for an instant or for longer, and it is not still while it looks at you either. Its blinks are fast, slow, half or double. A tap surprises it: nearly every second time its lids fly up, the widest in the eyes with tomoe.
+
+## The four of Naruto
+
+![The same blue eye four times, with the characters naruto, kyuubi, sennin and rikudo_sennin](../packs/naruto/characters.gif)
+
+The pack [`naruto`](../packs/naruto/README.md) has one person in four states, and each state behaves in its own way. [Their profiles](../packs/naruto/README.md#profiles) say why, with the sources.
+
+| Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
+| --- | --- | --- | --- |
+| `naruto` | He never rests, and is glad of a tap: his lids fly open. | 26 times, fast | 10 times |
+| `kyuubi` | Rage held back. He has fixed you, and his iris trembles all the time. | 8 times, fast | less than 1 time |
+| `sennin` | He does not move at all. Weak shaking does not reach him. | 2 times, slowly | never |
+| `rikudo_sennin` | Calm and certain. He looks aside for a moment, always as far, and is back. | 8 times, evenly | 2 times |
+
+The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring one upon the other. `sennin` has 0 for `TinyJump`, `SideFrom` and `SideTo`, so not even the look around after the first blink is seen.
 
 ---
 

@@ -66,16 +66,17 @@ inline constexpr Rgb White     = {224, 228, 232};
 inline constexpr float RimLine = 4.0f;  // Pixels of the clean black line around the iris, when the white is there.
 // The line along the lids, nearly black and as wide as in the stills: a heavy bow above, whose outer end runs out to a
 // point that sinks a little, and a line a third as wide below, which begins as nothing at the inner corner.
-inline constexpr Rgb LidLine        = {24, 16, 16};
-inline constexpr float UpperLineIn  = 0.12f;
-inline constexpr float UpperLine    = 0.35f;
-inline constexpr float UpperLineOut = 0.36f;
-inline constexpr float LowerLineIn  = 0.00f;
-inline constexpr float LowerLine    = 0.12f;
-inline constexpr float LowerLineOut = 0.16f;
-inline constexpr float TipIn        = 0.00f;
-inline constexpr float TipOut       = 0.20f;
-inline constexpr float TipOutDrop   = 0.10f;
+inline constexpr Rgb LidLine         = {24, 16, 16};
+inline constexpr float UpperLineIn   = 0.12f;
+inline constexpr float UpperLine     = 0.35f;
+inline constexpr float UpperLineOut  = 0.36f;
+inline constexpr float LowerLineIn   = 0.00f;
+inline constexpr float LowerLine     = 0.12f;
+inline constexpr float LowerLineOut  = 0.16f;
+inline constexpr float LowerLineShut = 0.00f;  // Shut, one stroke is left, as in a drawing.
+inline constexpr float TipIn         = 0.00f;
+inline constexpr float TipOut        = 0.20f;
+inline constexpr float TipOutDrop    = 0.10f;
 
 // The skin of his face around the eye: one tone to beyond the rim of the screen. One that fades asks for much more
 // time.
