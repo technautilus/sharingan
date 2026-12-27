@@ -43,6 +43,7 @@ int main()
             pose.near = pose.tight = 0.0f;
             assert(pose == Pose{});  // It changes nothing else.
         }
+        for (const Lean& lean : shown.leans) assert(lean == Lean{});  // The lids and the look stand still.
         soonest = std::min(soonest, press * Refresh), latest = std::max(latest, press * Refresh);
         longest = std::max(longest, shown.took());
     }

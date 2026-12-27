@@ -84,9 +84,9 @@ The chakra wells up in three waves, each larger and brighter than the one before
 
 ### `strike`
 
-<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly, is large before you at once, and sinks back">
+<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly while the lids close in, is large before you at once with wide open lids, and sinks back">
 
-A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils. Then it is before you at once, larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
+A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils, and the lids close in on it. Then it is before you at once, with wide open lids and larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
 
 - **Which eyes:** all
 - **To have it:** name `Strike` in the list of a pack, as below
@@ -126,9 +126,9 @@ Sand closes around you. The edge of the iris draws in from all sides, slowly and
 
 ### `single_blow`
 
-<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: the pupil draws together and stands, the iris thumps once, and is back">
+<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: it looks aside with wide lids and back, the lids narrow, the pupil draws together, and the iris thumps once">
 
-A decision, and one blow. The pattern draws together quickly and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows.
+Worried, a decision, one blow. The lids go wide and the look goes aside, to the left or to the right, and comes back. Both lids close to a firm line, and the pattern draws together and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows.
 
 - **Which eyes:** all
 - **To have it:** name `SingleBlow` in the list of a pack, as below
@@ -137,9 +137,9 @@ A decision, and one blow. The pattern draws together quickly and stands for half
 
 ### `killing_intent`
 
-<img src="../../../../docs/images/killing_intent.gif" width="260" alt="Orochimaru's eye: nothing moves but the slit and the strokes beside it, which draw together slowly and let go">
+<img src="../../../../docs/images/killing_intent.gif" width="260" alt="Orochimaru's eye: the lids close in on the slit slowly, until a narrow gap is left, stand, and let go">
 
-It fixes you. The eye does not come nearer, and does not get larger or smaller. Only the pattern draws together, very slowly, for three seconds, and lets go. It is the quietest of the effects: the drawing allows a pattern to draw together by a fifth, and no more.
+It fixes you. The look stays on you, and the eye does not come nearer. The upper lid sinks, the lower one rises, and the pattern draws together, all so slowly that you see it only after a moment. After three seconds a narrow gap looks at you. It stands, and lets go. A strong eye takes its time.
 
 - **Which eyes:** all with shapes
 - **To have it:** name `KillingIntent` in the list of a pack, as below

@@ -10,8 +10,9 @@
 
 using namespace eyes;
 
-// The pattern draws together and stands, and the iris is as large as it was. Then one blow, within a few pictures,
-// larger than any thump of a heartbeat, and from there on the iris only gets smaller, down to where it was.
+// She looks aside with wide lids, and back. The lids close to a firm line, the pattern draws together and stands, and
+// the iris is as large as it was. Then one blow, within a few pictures, larger than any thump of a heartbeat, and from
+// there on the iris only gets smaller, down to where it was.
 int main()
 {
     SingleBlow blow;
@@ -19,6 +20,7 @@ int main()
     check(blow, eye_of(kinds::Tomoe));
     constexpr float Pace = 5.6f;
     float beat = 0.0f, soonest = 100.0f, latest = 0.0f, longest = 0.0f;
+    int left = 0, right = 0;
     Heartbeat heart;
     for (uint32_t seed = 1; seed <= 100; ++seed)
         for (const Pose& pose : show(heart, eye_of(kinds::Tomoe), seed, Pace).poses) beat = std::max(beat, pose.near);
@@ -41,12 +43,26 @@ int main()
         // One blow: there within a tenth of a second, and no other after it.
         assert(shown.poses[most].near > 1.6f * beat && shown.poses[first + 5].near > 0.9f * shown.poses[most].near);
         for (int i = most + 1; i < count; ++i) assert(shown.poses[i].near <= shown.poses[i - 1].near);
+        // The look goes aside with wide lids, stays there, and is back before the pattern has moved.
+        int aside = 0, back = 0, decided = 0;
+        for (int i = 0; i < count; ++i) {
+            const Lean& lean = shown.leans[i];
+            if (std::fabs(lean.look_x) > 0.5f) ++aside, back = i;
+            if (decided == 0 && shown.poses[i].tight > 0.02f) decided = i;
+            assert(std::fabs(lean.look_x) < 0.85f && lean.look_y == 0.0f);
+        }
+        (shown.leans[back].look_x < 0.0f ? left : right) += 1;
+        assert(shown.leans[back].upper < -0.7f && aside * Refresh > 0.4f && back < decided &&
+               std::fabs(shown.leans[decided].look_x) < 0.05f);
+        // The lids are firm when the blow comes.
+        assert(shown.leans[first].upper > 0.2f && shown.leans[first].lower > 0.25f);
         soonest = std::min(soonest, first * Refresh), latest = std::max(latest, first * Refresh);
         longest = std::max(longest, shown.took());
     }
     std::printf("the blow comes after %.2f to %.2f s, and all is over after %.2f s at most\n", soonest, latest,
                 longest);
-    // Cut short while the fist closes, no blow comes.
+    assert(left > 100 && right > 100);
+    // Cut short while she looks aside, no blow comes.
     for (const Pose& pose : show(blow, eye_of(kinds::Tomoe), 3, Pace, 0.2f).poses) assert(pose.near == 0.0f);
     std::puts("ok");
 }

@@ -9,8 +9,9 @@
 
 using namespace eyes;
 
-// Only the pattern moves: it draws together for three seconds or nearly so, in one movement, and then it lets go. The
-// eye is as near and as large as it was in every picture.
+// The lids close in and the pattern draws together, in one movement and so slowly that no picture shows a jump. They
+// stand, and then they let go. The look stays where it is, and the eye is as near and as large as it was in every
+// picture.
 int main()
 {
     KillingIntent intent;
@@ -34,10 +35,16 @@ int main()
                              : shown.poses[i].tight <= shown.poses[i - 1].tight);
         // So slowly that no picture shows a jump.
         for (int i = 1; i <= most; ++i) assert(shown.poses[i].tight - shown.poses[i - 1].tight < 0.003f);
+        const auto upper = [&](int i) { return shown.leans[i].upper; };
+        assert(upper(most) > 0.27f && upper(most) < 0.33f && shown.leans[most].lower > 0.8f);
+        for (int i = 1; i <= most; ++i) assert(upper(i) >= upper(i - 1) && upper(i) - upper(i - 1) < 0.004f);
+        // They have come nearly all of the way after three seconds, and stand.
+        assert(upper(int(3.0f / Refresh)) > 0.85f * upper(most) && upper(most) - upper(most - 15) < 0.006f);
+        for (const Lean& lean : shown.leans) assert(lean.look_x == 0.0f && lean.look_y == 0.0f);
         soonest = std::min(soonest, most * Refresh), latest = std::max(latest, most * Refresh);
         longest = std::max(longest, shown.took());
     }
     std::printf("it lets go after %.2f to %.2f s, and all is over after %.2f s at most\n", soonest, latest, longest);
-    assert(soonest > 2.8f && latest < 3.8f);
+    assert(soonest > 3.8f && latest < 4.2f);
     std::puts("ok");
 }
