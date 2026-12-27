@@ -279,6 +279,10 @@ void lids_are_never_of_the_other_eye()
         keys.push_back({(eye + 1) % count, -1});
     }
     need(!keys.empty(), "the pack of this test has two eyes with two styles next to each other");
+    // The stare comes a trace below 0 when it ends. Such a number fades if it comes back towards 0 from its own side.
+    const auto fades = [](float now, float last) {
+        return now >= std::fmin(last, 0.0f) - 1e-6f && now <= std::fmax(last, 0.0f) + 1e-6f;
+    };
     // What the eye does, picture by picture: it opens, fights, wins with a glare and a blink, and stares.
     const auto live = [&](Shown& shown, int picture) {
         if (picture == KeysFight) shown.screen.shake(1.0f);
@@ -330,7 +334,7 @@ void lids_are_never_of_the_other_eye()
             need(&screen.life().style() == &young, "the life has the style of its eye from the picture of the key on");
             if (!gone) {
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
-                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && pose.near <= last.near + 1e-6f,
+                         pose.glare <= last.glare + 1e-6f && pose.press <= last.press + 1e-6f && fades(pose.near, last.near),
                      "after a key the pose of the last eye only fades, with its own numbers, until the lids are gone");
                 need(quiet || &parts.lids->style() == &old, "lids that fade are those of the eye that they belong to");
                 need(quiet || picture < within, "after a key the lids are gone within feel::QuickEnd");
