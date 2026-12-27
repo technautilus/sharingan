@@ -4,7 +4,8 @@
     python3 tools/check.py                    everything; the firmware only in a shell where ESP-IDF is active
     python3 tools/check.py tests drawings     only these parts
 
-What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler.
+What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler. All of it takes about ten minutes
+on a computer with twelve cores, and half of that without the firmware.
 """
 
 import os
@@ -20,6 +21,8 @@ THREADS = str(os.cpu_count() or 4)
 TESTS = OUT / "tests"
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
+PACKS = ROOT / "main/apps/app_eyes/packs"
+WATCH = "uchiha"  # The pack of the watch as it comes.
 
 
 def run(*command, **more):
@@ -45,7 +48,11 @@ def previews():
     run(sys.executable, "fetch_repos.py", "mooncake-ui")
     build_tests()
     run("ctest", "--test-dir", TESTS, "-L", "mooncake-ui", "--no-tests=error", "--output-on-failure")
-    run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures", "itachi")
+    run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures")
+    run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures/itachi", "itachi")
+    film = OUT / "pictures/poses.rgb"
+    run(TESTS / "eyes_preview/gaze_preview", "poses", film, "itachi", stdout=subprocess.DEVNULL)
+    run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
 def drawings():
@@ -62,7 +69,7 @@ def idf_is_active():
     return "IDF_PATH" in os.environ and shutil.which("python") is not None
 
 
-def build_firmware(name, profile="OFF", soak=0):
+def build_firmware(name, profile="OFF", soak=0, pack=""):
     """Builds one variant and stops at a warning. All share a folder: only main/ differs, and is compiled again."""
     if not idf_is_active():
         sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
@@ -70,7 +77,7 @@ def build_firmware(name, profile="OFF", soak=0):
     environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "Build" in README.md.
     command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
                f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
-               f"-DSTOPWATCH_EYES_SOAK={soak}", "build"]
+               f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DEYES_PACK={pack}", "build"]
     print("+", *command, flush=True)
     warnings = []
     with subprocess.Popen(command, cwd=ROOT, env=environment, text=True, encoding="utf-8", errors="replace",
@@ -87,11 +94,14 @@ def build_firmware(name, profile="OFF", soak=0):
 
 
 def firmware():
-    """The firmware as it is, and the one that measures, without a warning."""
+    """The firmware as it is, the one that measures, and that of every pack, without a warning."""
     run(sys.executable, "fetch_repos.py")
     shutil.rmtree(FIRMWARE, ignore_errors=True)  # A file that is not compiled again does not show its warnings.
     build_firmware("default")
     build_firmware("STOPWATCH_EYES_PROFILE", profile="ON")
+    for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h")):
+        if pack != WATCH:  # That one is the firmware as it is.
+            build_firmware(f"EYES_PACK={pack}", pack=pack)
 
 
 def soak():

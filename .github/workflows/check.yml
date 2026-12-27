@@ -59,7 +59,7 @@ jobs:
           path: .ccache
           key: ccache-idf-v5.5.5-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ccache-idf-v5.5.5-
-      - name: Build the default firmware and the one that measures
+      - name: Build the default firmware, the one that measures, and that of every pack
         run: |
           git config --global --add safe.directory '*'
           . "$IDF_PATH/export.sh"
