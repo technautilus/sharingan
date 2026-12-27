@@ -9,8 +9,64 @@
 #include "../model/sized.h"
 #include <algorithm>
 #include <cmath>
+#include <type_traits>
 
 namespace eyes {
+
+/**
+ * @brief How a ball is pressed and stretched from above, in a build with tall irises: a lid presses it flat by a part,
+ * and the iris of a whole eye is higher than wide by another.
+ *
+ * It stands where the pose of a ball has its number `press`, and whoever reads or writes that number reads and
+ * writes a float, as in every other build. The second number is not a member of its own in the pose because of the
+ * watch as it comes. Its compiler lays out a value with a member that holds nothing in another way than a value
+ * without it (seen with the size of single eyes, model/sized.h), so a number that only some builds have cannot be
+ * a member that the others hold empty. A line of the preprocessor cannot decide it either: a build with one style
+ * can be tall, and the preprocessor does not see whether it is. So a build without a tall iris has the plain float
+ * here, token for token, and keeps its objects; a build with one is among the tests, and a line that this pair does
+ * not carry does not build there.
+ */
+struct PressedAndTall {
+    float press  = 0.0f;  // A lid presses the ball: it is this part flatter from above, and that much lower.
+    float taller = 0.0f;  // The iris is this part higher than wide: the ball is stretched, and no lower for it.
+
+    constexpr PressedAndTall() = default;
+    constexpr PressedAndTall(float pressed) : press(pressed) {}
+    constexpr operator float() const
+    {
+        return press;
+    }
+    // Who writes how far the ball is pressed leaves its height alone.
+    constexpr PressedAndTall& operator=(float pressed)
+    {
+        press = pressed;
+        return *this;
+    }
+    bool operator==(const PressedAndTall&) const = default;
+    // Beside a float it is its first number, as when it is read.
+    constexpr bool operator==(float pressed) const
+    {
+        return press == pressed;
+    }
+};
+// What the pose of a ball has for its number `press`.
+using Pressed = std::conditional_t<styles::Tall, PressedAndTall, float>;
+
+// By which part the iris of a pose is higher than wide, and telling a pose that. In a build without tall irises
+// there is nothing to tell.
+template <typename Pose>
+constexpr float taller_of(const Pose& pose)
+{
+    if constexpr (styles::Tall)
+        return pose.press.taller;
+    else
+        return 0.0f;
+}
+template <typename Pose>
+constexpr void heighten(Pose& pose, float by)
+{
+    if constexpr (styles::Tall) pose.press.taller = by;
+}
 
 /**
  * @brief The ball behind the iris, in one position: where a point of the iris is seen, and what of the iris is seen at
@@ -37,7 +93,9 @@ public:
         float x = 0.0f, y = 0.0f;  // Where the middle of the rim is seen: the look.
         float near  = 0.0f;        // The ball comes this part nearer: all of it is larger.
         float tight = 0.0f;        // The pattern draws together around the pupil by this part. Below zero it widens.
-        float press = 0.0f;        // A lid presses the ball: it is this part flatter from above, and that much lower.
+        // A lid presses the ball: it is this part flatter from above, and that much lower. In a build with tall
+        // irises the same member also says by which part the iris of the whole eye is higher than wide (above).
+        Pressed press = 0.0f;
         // The whole eye is this part larger than the pattern of the pack, around the middle of the screen: smaller, as
         // it is below zero. Only an eye with a size of its own, and only while its white is there (sized.h).
         EYES_MAY_BE_LARGER
@@ -67,6 +125,8 @@ public:
         _size     = 1.0f + pose.near;
         _flat     = 1.0f - pose.press;
         if constexpr (styles::Sized) _size *= 1.0f + pose.larger;
+        // A tall iris is the same ball, stretched from above: all that draws through it takes the oval from here.
+        if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose);
         _unsize = 1.0f / _size, _unflat = 1.0f / _flat;
         _drop   = pose.press * _style->press_drop;
         // All that is seen of it is that much larger: also the way that a pressing lid pushes it down.
