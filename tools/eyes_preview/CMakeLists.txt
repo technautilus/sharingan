@@ -91,11 +91,10 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
     eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_given_gestures
-    eyes_beyond eyes_shaken
-    eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
-    eyes_given_sizes
-    eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
-    eyes_tall eyes_skinned_tall
+    eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
+    eyes_slants eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
+    eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
+    eyes_given_little eyes_painted_one eyes_painted
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -135,11 +134,11 @@ foreach(name ${waiting_changes})
     target_compile_definitions(eyes_change_${name} PUBLIC EYES_CHANGES=${class_of_${name}},${watch_changes})
     target_compile_options(eyes_change_${name} PUBLIC ${new_changes})
 endforeach()
-# Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
+# Most eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
-        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall)
+        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall eyes_painted_one)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -159,6 +158,10 @@ target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/pac
 target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
 target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
+# Nor a shade and a fold on that skin as large as those of tests/eye_painted.h. In the pack painted one eye has them at
+# a smaller size, and one has a skin without them.
+target_compile_definitions(eyes_painted_one PUBLIC EYES_STYLE=../../../../tests/eye_painted)
+target_compile_definitions(eyes_painted PUBLIC EYES_PACK=../../../../tests/packs/painted)
 # And the pack drawn has them as a maker draws them: a run on the watch says what they cost.
 target_compile_definitions(eyes_drawn PUBLIC EYES_PACK=../../../../tests/packs/drawn)
 # Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
@@ -203,6 +206,8 @@ target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/
 target_compile_definitions(eyes_three_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes)
 target_compile_definitions(eyes_small PUBLIC EYES_STYLE=../../../../tests/eye_skinned_small)
 target_compile_definitions(eyes_smallest PUBLIC EYES_STYLE=../../../../tests/eye_skinned_smallest)
+# The largest tables that a pack can have: see tests/eye_crowded.h.
+target_compile_definitions(eyes_crowded PUBLIC EYES_STYLE=../../../../tests/eye_crowded)
 # The pack with three sizes once more, with the effect of the tests that takes a number of the pose too far
 # (tests/eye_beyond.h): how much of its own size an eye has is such a number.
 target_compile_definitions(eyes_beyond_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes EYES_EFFECTS=Beyond)
@@ -221,8 +226,8 @@ target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests
 # shaking with something else than a fight, and in fingers three do not let a finger turn their pattern. In gestures
 # three nod or shine by themselves, with the effects of tests/eye_leaning.h. In taps four take a tap each in another
 # way, and one of them looks past you. In blinks four blink each in another way. In own_changes four
-# name their own change into the next eye.
-foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures taps blinks slants)
+# name their own change into the next eye. In many_characters each of 32 eyes has one of its own.
+foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures taps blinks slants many_characters)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -236,18 +241,16 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles, three_characters, own_lists, shaken, three_sizes or tall.
+# three_styles, three_characters, own_lists, shaken, three_sizes or tall. The pattern of the last two has 0.44 of the
+# screen and not 0.42. And of two whose only style has another size again: kimetsu with 0.54, and gaara with 0.275.
 foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_sizes
-        eyes_given_tall)
+        eyes_given_large eyes_given_little eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
 # The build that is given the file of gestures has its eyes and its effects, and no character that makes a gesture.
 target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
                            EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato)
 target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
-# The round pattern has the size of the style that EYES_STYLE names, which no file changes: so the build that is given
-# three sizes has the style of that pack, with an iris of 0.44 of the screen and not of 0.42.
-target_compile_definitions(eyes_given_sizes PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
 # watch as it comes shows, as the words are looked up in the file.
@@ -262,9 +265,11 @@ foreach(library eyes eyes_still)
 endforeach()
 
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
-# of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
+# of the tests have no file in the repository. The program that writes those of packs/ writes theirs here. The two whose
+# name begins with style_ are the watch as it comes with that style, for the builds that are given one.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall)
+    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
+    many_characters style_kimetsu style_gaara painted)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -296,6 +301,8 @@ set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
 set(eyes_of_eyes_given_sizes test_three_sizes)
+set(eyes_of_eyes_given_large test_style_kimetsu)
+set(eyes_of_eyes_given_little test_style_gaara)
 set(eyes_of_eyes_given_tall test_tall)
 set(eyes_of_eyes_given_changes test_own_changes)
 set(eyes_of_eyes_given_gestures test_gestures)
@@ -353,7 +360,10 @@ function(add_eye_test name library source)
 endfunction()
 # What every pack must keep: for the eye as it is, and for every pack.
 add_eye_test(eye_pack_test eyes eye_pack_test)
+# What it puts into the fast memory of the watch.
+add_eye_test(eye_tables_test eyes eye_tables_test)
 foreach(pack ${packs})
+    add_eye_test(eye_tables_test_${pack} eyes_pack_${pack} eye_tables_test)
     add_eye_test(eye_pack_test_${pack} eyes_pack_${pack} eye_pack_test)
     # The outlines in a fast change, for the eyes of the pack, and what is picked from its effects.
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
@@ -417,6 +427,12 @@ add_sheet(eye_sheet_given_characters eyes_given_characters "${eyes_of_eyes}")
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_given_characters idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t TwiceOf")
+# It sees all 32 places of a line for single eyes: the last eye has the file of the last place, and that file says one
+# number, in another type than its field has.
+add_sheet(eye_sheet_many_characters eyes_many_characters many_characters)
+add_test(NAME eye_sheet_test_last_place COMMAND eye_sheet_many_characters example)
+set_tests_properties(eye_sheet_test_last_place PROPERTIES
+                     PASS_REGULAR_EXPRESSION "characters/looks.h: it says 1 of [0-9]+ things")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
 # packs/ also has a file with its eyes, which must be what tools/eyes/write_packs.py makes of the pack as it is.
 function(add_bytes_test name library)
@@ -550,6 +566,13 @@ add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
 add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
 add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
 add_eye_test(eye_skin_test_drawn eyes_drawn eye_skin_test)
+# What is painted on the skin, in the same way, and for the packs of the app that have it.
+add_eye_test(eye_paint_test eyes eye_paint_test)
+add_eye_test(eye_paint_test_one eyes_painted_one eye_paint_test)
+add_eye_test(eye_paint_test_painted eyes_painted eye_paint_test)
+foreach(pack chainsaw kimetsu naruto)
+    add_eye_test(eye_paint_test_${pack} eyes_pack_${pack} eye_paint_test)
+endforeach()
 # The styles of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})
@@ -595,6 +618,9 @@ endforeach()
 foreach(library three_sizes small smallest)
     add_eye_test(eye_sizes_test_${library} eyes_${library} eye_sizes_test)
 endforeach()
+add_eye_test(eye_tables_test_crowded eyes_crowded eye_tables_test)
+target_compile_definitions(eye_tables_test_crowded PRIVATE FIGURE_IN_FAST=false)
+target_compile_definitions(eye_tables_test PRIVATE FIGURE_IN_FAST=true)
 add_eye_test(eye_pack_test_three_sizes eyes_three_sizes eye_pack_test)
 add_eye_test(eye_change_test_three_sizes eyes_three_sizes eye_change_test)
 add_eye_test(effect_effects_test_three_sizes eyes_three_sizes effects/effects_test)
@@ -628,6 +654,23 @@ foreach(first 0 1 2)
                      -DOTHER=$<TARGET_FILE:eye_sizes_given_pictures> "-DSAY=sums;${first};9"
                      -P "${repo}/tests/same_output.cmake")
 endforeach()
+# The same for a pattern that is larger than that of the watch, and for one that is smaller, in the same program: what
+# is made for a size has room for each that a pack may have.
+foreach(size large little)
+    add_eye_test(eye_styles_test_given_${size} eyes_given_${size} eye_styles_test)
+endforeach()
+add_eye_test(eye_styles_test_style_kimetsu eyes_style_kimetsu eye_styles_test)
+add_eye_test(eye_styles_test_style_gaara eyes_style_gaara eye_styles_test)
+add_same_films(eye_sizes_given_large eye_styles_test_style_kimetsu eye_styles_test_given_large)
+add_same_films(eye_sizes_given_little eye_styles_test_style_gaara eye_styles_test_given_little)
+# And one pack after another in one program. It says by itself which style is given, so it has no file of a pack.
+add_executable(eye_given_size_test "${repo}/tests/eye_given_size_test.cpp" ${eyes_engine}
+               "${eyes}/packs/eye_designs.cpp")
+target_compile_features(eye_given_size_test PRIVATE cxx_std_20)
+target_compile_options(eye_given_size_test PRIVATE -Wall -Wextra ${eyes_engine_options})
+target_compile_definitions(eye_given_size_test PRIVATE EYES_STYLES_LIVE)
+target_include_directories(eye_given_size_test PRIVATE "${repo}/main")
+add_test(NAME eye_given_size_test COMMAND eye_given_size_test)
 # The tall iris: for the eye as it is, which has none, for every pack, for the pack of the tests whose eyes have three
 # heights, and for the watch whose one style is tall. What a pack with styles is tested for holds for that pack too,
 # and its eyes with the round iris of the pack are those of a pack whose only style is the pack's, to the pixel and to
@@ -645,8 +688,6 @@ add_eye_test(eye_change_test_tall eyes_tall eye_change_test)
 add_eye_test(effect_effects_test_tall eyes_tall effects/effects_test)
 add_eye_test(eye_styles_test_tall eyes_tall eye_styles_test)
 add_same_films(eye_tall_same_pattern eye_styles_test_skinned eye_styles_test_tall 0 3)
-# And given while the program runs. The pattern of this pack has 0.44 of the screen: so has the build that is given it.
-target_compile_definitions(eyes_given_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 add_eye_test(eye_styles_test_given_tall eyes_given_tall eye_styles_test)
 add_same_films(eye_tall_given eye_styles_test_tall eye_styles_test_given_tall)
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
@@ -660,6 +701,8 @@ add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
 add_eye_test(eye_lists_test_given_lists eyes_given_lists eye_lists_test)  # From the file of that pack.
 add_eye_test(eye_characters_test_bare eyes_bare eye_characters_test)
+# As many characters as a pack can name.
+add_eye_test(eye_many_characters_test eyes_many_characters eye_many_characters_test)
 add_eye_test(eye_pack_test_bare eyes_bare eye_pack_test)
 add_eye_test(effect_effects_test_bare eyes_bare effects/effects_test)
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
@@ -678,7 +721,7 @@ target_compile_options(eyes_given_changes PUBLIC ${new_changes})
 add_eye_test(eye_given_change_test eyes_given_changes eye_given_change_test)
 add_eye_test(eye_own_change_test eyes_own_changes eye_own_change_test)
 add_eye_test(eye_pack_test_own_changes eyes_own_changes eye_pack_test)
-# Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
+# Which eyes of the watch as it comes turn their pattern under a finger.
 add_eye_test(eye_turns_test eyes eye_turns_test)
 add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three

@@ -31,14 +31,14 @@ float smooth(float part)
 // How much of a pixel of the screen lies inside this radius.
 float inside(float distance, float radius)
 {
-    return std::clamp((radius - distance) * feel::Size + 0.5f, 0.0f, 1.0f);
+    return std::clamp((radius - distance) * pattern_size() + 0.5f, 0.0f, 1.0f);
 }
 
 // How much light a distance has where the eye is seen as a whole: all of it, up to the black line around the iris.
 // The line is so wide, in parts of the radius of the screen.
 uint16_t lined(float distance, float line)
 {
-    return uint16_t(256.0f * inside(distance, Radius - line * Radius / feel::Size));
+    return uint16_t(256.0f * inside(distance, Radius - line * Radius / pattern_size()));
 }
 
 // The same around an eye with a size of its own, where a pixel of the pattern is so many pixels of the screen: the
@@ -97,7 +97,7 @@ float ringed(const EyeDesign& design, float d, const Onward* onward = nullptr)
     // A ring takes no light further from it than half of its width and half a pixel of the screen. The tables ask
     // every ring for every step of theirs, and nearly all of them are further away than that: twice as far, they
     // are not asked, and the answer is the same to the last bit.
-    constexpr float Reach = 1.0f / feel::Size;
+    EYES_FROM_SIZE float Reach = 1.0f / pattern_size();
     float part = 1.0f;
     const auto ring = [&](float radius, const Ring& like) {
         if (std::fabs(d - radius) > like.width / 2 + Reach) return;
@@ -254,7 +254,7 @@ void Iris::lookBeyond()
     // The white and the black line around the iris are those of the style that the iris wears now.
     // Around an eye with a size of its own both are made for that size: the pattern is drawn that much smaller when
     // the white is there. So many pixels of the screen is a pixel of the pattern then.
-    const float each = styles::Sized ? feel::Size * (1.0f + styles::larger(*_style)) : feel::Size;
+    const float each = styles::Sized ? pattern_size() * (1.0f + styles::larger(*_style)) : pattern_size();
     if (renewed())
         for (int s = RimStep; s < Steps; ++s) {
             if constexpr (styles::Sized)
@@ -382,14 +382,13 @@ void Iris::make(int job)
     const bool lifted = whole > 0 && _ringed;
     const bool lined  = whole > 0 && !_ringed;
     // A piece of the light lies all in the inner part or all in the outer one, and has a red part or none.
-    static_assert(CoreSteps % LightEach == 0 && (NearSteps % LightEach == 0 || NearSteps == Steps));
+    static_assert(CoreSteps % LightEach == 0);
+    EYES_FROM_SIZE int NearSteps = near_steps(pattern_size()), AllSteps = all_steps(pattern_size());
     // From the square of a step to 16 times that of the distance on the screen.
-    constexpr int Finer        = 10;
-    constexpr int SquareFactor = int(feel::Size * feel::Size * (1 << Finer) + 0.5f);
-    static_assert(int64_t(AllSteps + 1) * (AllSteps + 1) * SquareFactor < INT32_MAX);
+    EYES_FROM_SIZE int SquareFactor = square_factor(pattern_size());
     // The place in a table where a step ends: a place is 16 << shift of the squared distance at which the step ends,
     // and belongs to the step that holds its middle.
-    const auto end = [](int s, int shift, int count) {
+    const auto end = [&](int s, int shift, int count) {
         const int square = (s + 1) * (s + 1) * SquareFactor >> Finer, middle = 8 << shift;
         return square > middle ? std::min(((square - middle - 1) >> (shift + 4)) + 1, count) : 0;
     };
@@ -441,7 +440,7 @@ void Iris::make(int job)
             write(far, far_end, colour);
         }
         if (s < CoreSteps && write(core, end(s, CoreShift, CoreCount), this->core(s))) {
-            reach                 = std::min(int(s * feel::Size / StepsEach) + 2, NearRadius);
+            reach                  = std::min(int(s * pattern_size() / StepsEach) + 2, NearRadius);
             reached[s / LightEach] = uint8_t(reach);
         }
     }
@@ -459,8 +458,8 @@ void Iris::make(int job)
     if (_hurry && !outer && whole == 0 && !same) {
         // The night comes back at once, also in a hurry: the round pattern alone is drawn with these tables, and
         // would show what is left in them beyond its rim.
-        constexpr int RimSquare = Steps * Steps * SquareFactor >> Finer;
-        constexpr int RimEnd    = std::min(((RimSquare - (8 << FarShift) - 1) >> (FarShift + 4)) + 1, FarCount);
+        EYES_FROM_SIZE int RimSquare = Steps * Steps * SquareFactor >> Finer;
+        EYES_FROM_SIZE int RimEnd    = std::min(((RimSquare - (8 << FarShift) - 1) >> (FarShift + 4)) + 1, FarCount);
         Pair{far.even, far.odd, RimEnd}.fill(FarCount, 0, 0);
         _written[half] = now;
         _made[half][1] = {};  // The rings that were there do not stand any more.

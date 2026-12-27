@@ -135,7 +135,7 @@
 
 それぞれの手順と、現在できないことは [What you can make your own](docs/MAKE-IT-YOUR-OWN.md)（英語）にあります。変更はすべてパソコンでプレビューできます。
 
-[ブラウザー版](https://yunho7687.github.io/irisling/?lang=ja)には、模様、色、瞳孔を編集するエディターがあります。目を選び、「自分の目を作る」を押して値を変更します。「プルリクエスト用」を押すと、提出するファイルが表示されます。
+[ブラウザー版](https://yunho7687.github.io/irisling/?lang=ja)には、模様、色、瞳孔を編集するエディターがあります。目を選び、「コピーして編集」を押して値を変更します。「プルリクエスト用」を押すと、提出するファイルが表示されます。
 
 同じ模様と 4 種類の目の形：
 
@@ -177,7 +177,7 @@ idf.py -DIDF_TARGET=esp32s3 build
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 ```
 
-標準のパックは腕時計で実測済みで、遅れたコマはありませんでした。ほかのパックの多くは未測定です。各パックの状態は[パックの表](main/apps/app_eyes/packs/README.md)（英語）にあります。
+標準のパックは腕時計で実測済みで、遅れたコマはありませんでした。ほかに五つのパックも実測し、遅れはありませんでした（うち二つは重い場面を毎秒 30 コマで表示）。残りは未測定です。各パックの状態は[パックの表](main/apps/app_eyes/packs/README.md)（英語）にあります。
 
 ### 書き込み
 

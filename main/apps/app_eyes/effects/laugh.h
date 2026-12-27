@@ -11,8 +11,8 @@ namespace effects {
 
 // clang-format off
 /**
- * @brief The eye laughs at you, and then it is there. The lower lid comes up and the upper one sinks a little, as in a
- * face that laughs, and the iris and the lower lid shake in four to six jerks, which never come evenly. It breaks off in
+ * @brief The eye laughs at you, and then it is there. The lower lid comes up as cheeks push it and the upper one
+ * sinks a little, and the iris and the lower lid shake in four to six jerks, which never come evenly. It breaks off in
  * the middle, and for a moment only the grin is left. Then the lids fly open, and the iris is before you and stays.
  *
  * The leap begins with the last key of the grin: so the lids fly open in the picture in which it comes, whenever the
@@ -35,7 +35,8 @@ inline constexpr play::Effect laugh = {
         // The grin.
         .keys     = {{.to = {.of = {0.80f, 1.00f}}, .pace = 22.0f},
                      {.at = {.times = 1.0f, .varies = {1.40f, 2.00f}}, .to = {.of = {0.0f, 0.0f}}, .pace = 75.0f}},
-        .outs     = {{play::Channel::Lower, play::Mix::Add, 0.75f}, {play::Channel::Upper, play::Mix::Add, 0.16f}},
+        .outs     = {{play::Channel::Smile}, {play::Channel::Lower, play::Mix::Add, 0.15f},
+                     {play::Channel::Upper, play::Mix::Add, 0.16f}},
         .cut      = play::Cut::Rest,
         .cut_pace = 20.0f,
         .gone     = 0.02f,

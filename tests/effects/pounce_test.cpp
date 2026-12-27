@@ -23,9 +23,9 @@ std::vector<Lean> leans(Effect& effect, const EyeDesign& eye, uint32_t seed, flo
     return all;
 }
 
-// It crouches with sinking lids and shifts on the spot, and then the lids fly open and it leaps in one go: within five
-// pictures it is nearer than it ever was.
-// It lands a little less near, stays, and goes back without another jump.
+// It crouches with sinking lids, grins, and shifts on the spot, and then the lids fly open and it leaps in one go:
+// within five pictures it is nearer than it ever was. It lands a little less near, stays, and goes back without another
+// jump.
 int main()
 {
     Pounce pounce;
@@ -55,7 +55,7 @@ int main()
         for (int i = nearest + 1; i < count; ++i) assert(shown.poses[i].near <= shown.poses[i - 1].near + 1e-4f);
         const std::vector<Lean> lids = leans(pounce, eye, seed, 5.0f);
         assert(int(lids.size()) == count);
-        for (int i = 15; i < leap - 3; ++i) assert(lids[i].upper > 0.08f && lids[i].lower > 0.05f);
+        for (int i = 15; i < leap - 3; ++i) assert(lids[i].upper > 0.08f && lids[i].smile > 0.25f);
         assert(lids[leap + 5].upper < -0.6f && lids[leap + 5].lower < -0.6f);
         soonest = std::min(soonest, leap * Refresh), latest = std::max(latest, leap * Refresh);
     }

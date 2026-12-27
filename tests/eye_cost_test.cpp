@@ -474,8 +474,9 @@ void compare(const std::vector<Table>& tables, const Measured& measured, std::ve
     beyond.push_back(
         "all tables together take " + with_commas(sum - its_sum) +
         " bytes more than those of the default, and the watch has " + with_commas(measured.left) + " left" +
-        (sum - its_sum > measured.left ? ": there is no room for them"
-                                       : ". Whether each finds a piece that is large enough, only its log can say"));
+        std::string(sum - its_sum > measured.left ? ": there may be no room for them" : "") +
+        ". What stays free the build of the firmware counts: tools/fast_memory.py. Whether each finds a piece that is "
+        "large enough, only the log of a watch can say");
 }
 
 // A sentence for each count that goes beyond the default: beyond every picture of it, or beyond those that are alike.

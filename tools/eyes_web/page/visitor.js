@@ -42,9 +42,8 @@ const Visitor = (() => {
     if (mine !== turn) return;
     if (found.fault) return refuse(PackFile.why(found.fault), PackFile.where(found.fault));
 
-    // It is shown in a pack whose iris has the same size: the pictures of the powers are made for one size.
+    // It is shown in the pack that knows its eyes best. The engine takes the size of the iris from the file.
     const before = pack, home = PackFile.home(NAMES, pack, found);
-    if (!home) return refuse(["packNoIris", { size: percent(found.iris) }]);
     if (home !== before) its = await load(home), found = PackFile.read(its, bytes);
     if (mine !== turn) return;
     if (found.style) return refuse(["packStyle", { reason: [found.style] }]);

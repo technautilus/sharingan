@@ -39,10 +39,14 @@ for (const pack of PACKS) {
   need(Math.fround(file.iris) === Math.fround(engine._eye_iris()) && Math.fround(NAMES[pack].iris) === Math.fround(file.iris) &&
        NAMES[pack].kinds === file.kinds && NAMES[pack].tags === file.tags, `words.js has another iris or other words for ${pack}`);
   need(PackFile.home(NAMES, pack, file) === pack, `${pack}/pack.bin is not shown in its own pack`);
-  const elsewhere = PACKS.find((other) => NAMES[other].iris !== NAMES[pack].iris);
-  if (elsewhere) need(NAMES[PackFile.home(NAMES, elsewhere, file)].iris === NAMES[pack].iris, `${pack}/pack.bin finds no pack from ${elsewhere}`);
+  const alike = (name) => NAMES[name].kinds === file.kinds && NAMES[name].tags === file.tags;
+  for (const now of PACKS) {
+    const home = PackFile.home(NAMES, now, file), size = PackFile.home(NAMES, now, { ...file, iris: 0.7 });
+    need(alike(home) && NAMES[home].iris === NAMES[pack].iris, `${pack}/pack.bin goes from ${now} to ${home}`);
+    need(alike(now) ? size === now : alike(size), `an iris that no pack has, with the words of ${pack}, goes from ${now} to ${size}`);
+    need(PackFile.home(NAMES, now, { ...file, kinds: "unheard-of" }) === now, `with words that no pack has ${pack}/pack.bin leaves ${now}`);
+  }
 }
-need(PackFile.home(NAMES, PACKS[0], { iris: 0.5 }) === undefined, "an iris that no pack has finds one");
 
 // Shown in its own pack a file gives every picture of the build; its look and its character come from the file.
 const played = (engine) => {
@@ -54,12 +58,16 @@ const played = (engine) => {
   return all.digest("hex");
 };
 const shownAs = (engine, bytes) => (PackFile.read(engine, bytes), engine._file_show(), played(engine));
-// Where a field of the first look (record 6) or character (record 7) of a file begins, by the rules of FORMAT.md.
-function placeOf(bytes, record, field) {
+// Where a field of the first look (record 6) or character (record 7) of a file begins, by the rules of FORMAT.md. In a
+// record that is no list `before` is 4.
+function placeOf(bytes, record, field, before = 4 + 4 + 4 + 4) {
   const view = new DataView(bytes.buffer, bytes.byteOffset), sizes = [0, 1, 2, 2, 4, 4, 4];
   let at = 24;
   while (view.getUint16(at, true) !== record) at += 8 + view.getUint32(at + 4, true);
-  for (at += 8 + 4 + 4 + 4 + 4; view.getUint16(at, true) !== field;) at += 4 + Math.ceil(sizes[bytes[at + 2]] * bytes[at + 3] / 4) * 4;
+  for (at += 8 + before; view.getUint16(at, true) !== field;) {
+    if (!sizes[bytes[at + 2]]) throw new Error(`record ${record} has no field ${field}`);
+    at += 4 + Math.ceil(sizes[bytes[at + 2]] * bytes[at + 3] / 4) * 4;
+  }
   return at + 4;
 }
 // A character of a build can name a change of its own, and a file cannot say it yet: such a pack changes its eyes otherwise.
@@ -75,6 +83,31 @@ for (const pack of PACKS) {
   engine._file_hide();
   need(played(engine) === built, `${pack}: the pack is another one after a file was shown`);
 }
+// Whatever pack shows a file, its eyes have the size of the file. How an eye opens is a change of the pack: so the pictures
+// are compared where the packs have the same changes.
+const changesOf = (pack) => readFileSync(join(root, `main/apps/app_eyes/packs/${pack}/pack.h`), "utf8").match(/^#define EYES_CHANGES +(.*)$/m)[1];
+let sizes = 0;
+const stills = (engine) => Array.from({ length: engine._eye_count() }, (_, eye) => {
+  const at = engine._eye_still(eye);
+  return createHash("sha256").update(engine.HEAPU8.subarray(at, at + 4 * engine._eye_size() ** 2)).digest("hex");
+}).join();
+for (const pack of PACKS) {
+  PackFile.read(engines[pack], good[pack]), engines[pack]._file_show();
+  const own = stills(engines[pack]), size = engines[pack]._eye_iris();
+  engines[pack]._file_hide();
+  for (const other of PACKS) {
+    const engine = engines[other];
+    PackFile.read(engine, good[pack]), engine._file_show();
+    need(engine._eye_iris() === size, `${pack}/pack.bin has an iris of ${engine._eye_iris()} in ${other}, and not ${size}`);
+    if (changesOf(other) === changesOf(pack)) {
+      need(stills(engine) === own, `the eyes of ${pack}/pack.bin look otherwise in ${other}`);
+      sizes += NAMES[other].iris !== NAMES[pack].iris;
+    }
+    engine._file_hide();
+    need(engine._eye_iris() === Math.fround(NAMES[other].iris), `${other} keeps the iris of ${pack}/pack.bin`);
+  }
+}
+need(PACKS.length < 12 || sizes > 0, "no file is compared in a pack with another iris");
 for (const [record, field, factor] of [[6, 23, 0.5], [7, 21, 3]]) {  // The light in the shadow, and how long a lid is shut.
   const pack = PACKS[0], other = good[pack].slice(), view = new DataView(other.buffer), at = placeOf(other, record, field);
   view.setFloat32(at, view.getFloat32(at, true) * factor, true), seal(other);
@@ -359,6 +392,18 @@ for (const language of languages) {
   need(ask("pack") === PackFile.home(NAMES, PACKS[0], PackFile.read(engines[other], good[other])), `${language}: ${other}/pack.bin is shown in ${ask("pack")}`);
   if (other !== PACKS[0]) need(get("visitor-lines").textContent.includes(ask("packName")(ask("pack"))), `${language}: the page does not say that it has gone to another pack`);
   need(get("visitor-title").textContent && !get("visitor-wrong").textContent, `${language}: ${other}/pack.bin has no title`);
+  // No pack of the page has an iris of this size: the file is opened all the same, and its eye is changed in that size.
+  const one = PACKS.find((pack) => PackFile.read(engines[pack], good[pack]).looks === 1);
+  if (one) {
+    const rare = good[one].slice(), size = Math.fround(NAMES[one].iris * 0.99);
+    for (const at of [placeOf(rare, 2, 9, 4), placeOf(rare, 6, 10)]) new DataView(rare.buffer).setFloat32(at, size, true);
+    await open(seal(rare));
+    need(!get("visitor-wrong").textContent, `${language}: an iris of ${size} is refused: "${get("visitor-wrong").textContent}"`);
+    await settle(() => ask("visitor && shown?.inFile"));
+    need(ask("engine._eye_iris()") === size && !Object.values(NAMES).some(({ iris }) => Math.fround(iris) === size), `${language}: an iris of ${size} is shown with ${ask("engine._eye_iris()")}`);
+    pictures(70), get("edit").click(), pictures(5), get("done").click(), pictures(5);
+  }
+  await open(good[other]);
   const eye = global.Own.from(engines[other], global.Own.shelf(engines[other])[0], "<i>", -1), evil = "<img src=x onerror=alert(1)>";
   await open(PackFile.write(engines[other], [eye], { title: evil, author: evil }, 0, CREDITS).bytes);
   need(get("visitor-title").textContent === evil && get("visitor-lines").textContent.includes(evil) && !panel.everything.some((one) => one.tag === "img"), `${language}: a title is not shown as text`);

@@ -217,13 +217,15 @@ void each_eye_has_its_style()
         for (int i = 0; i < 30; ++i) shown.next();
         screen.shake(0.0f);
         // Until it looks at you again with its lids at rest, and all of its white is there. An eye that looks about a
-        // lot takes a while for that, and one that shaking does not move first waits for its blink.
+        // lot takes a while for that, and one that shaking does not move first waits for its blink. Some never hold their
+        // look quite still: it is on you when it is less than half a pixel aside.
+        const auto none = [](float part) { return std::fabs(part) < 0.001f; };
         constexpr int Longest = 3000;
         int waited            = 0;
         for (; waited < Longest; ++waited) {
             const Pose pose = screen.life().pose();
-            if (pose.white >= 1.0f && pose.look.x == 0.0f && pose.look.y == 0.0f && pose.upper < 0.5f && pose.glare == 0.0f &&
-                pose.glow == 0.0f && pose.near == 0.0f)
+            if (pose.white >= 1.0f && std::hypot(pose.look.x, pose.look.y) * Radius < 0.5f && pose.upper < 0.5f &&
+                none(pose.glare) && none(pose.glow) && none(pose.near))
                 break;
             shown.next();
         }

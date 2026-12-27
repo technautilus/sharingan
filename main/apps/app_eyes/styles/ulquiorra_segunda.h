@@ -57,16 +57,17 @@ inline constexpr bool WholeEye = true;
 
 // The line along the lids: his heavy black one, and heavier below than in his
 // first form.
-inline constexpr Rgb LidLine        = {0, 0, 0};
-inline constexpr float UpperLineIn  = 0.22f;
-inline constexpr float UpperLine    = 0.46f;
-inline constexpr float UpperLineOut = 0.26f;
-inline constexpr float LowerLineIn  = 0.08f;
-inline constexpr float LowerLine    = 0.10f;
-inline constexpr float LowerLineOut = 0.14f;
-inline constexpr float TipIn        = 0.14f;
-inline constexpr float TipOut       = 0.22f;
-inline constexpr float TipOutDrop   = 0.00f;
+inline constexpr Rgb LidLine         = {0, 0, 0};
+inline constexpr float UpperLineIn   = 0.22f;
+inline constexpr float UpperLine     = 0.46f;
+inline constexpr float UpperLineOut  = 0.26f;
+inline constexpr float LowerLineIn   = 0.08f;
+inline constexpr float LowerLine     = 0.10f;
+inline constexpr float LowerLineOut  = 0.14f;
+inline constexpr float TipIn         = 0.14f;
+inline constexpr float TipOut        = 0.22f;
+inline constexpr float TipOutDrop    = 0.00f;
+inline constexpr float LowerLineShut = 0.00f;  // Shut, one stroke is left, as in a drawing.
 
 // His face is white, and no longer like chalk. One tone to the rim of the
 // round screen: 8 is beyond it, and a skin that fades costs more.

@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
+#include "own_eyes.h"
 #include "own_style.h"
 // The rules of a style and the eye in a given pose are those of the tests.
 #include "../../tests/eye_pictures.h"
@@ -172,6 +173,8 @@ std::string wrong(const Style& style, bool all, const Style& pack)
     need(size != styles::SizeOf::Small, "IrisSize is " + said(style.iris_size) + ". A single eye can be as small as " +
                                             said(styles::OwnSizeLeast * pack.iris_size) + " in this pack, not smaller.");
     need(size != styles::SizeOf::NoWhite, "without WholeEye an eye cannot have an IrisSize of its own.");
+    // The rules count in the pixels of the screen: so they are asked at the size of that pack, which is not shown yet.
+    const AsPack size_of_pack(pack);
     if (first.empty()) style_well_shaped(style, need);
     return first;
 }

@@ -5,11 +5,11 @@
  */
 #pragma once
 // The character of Sakura: open, warm, and worried about others. She looks aside often and briefly, to one side and to
-// the other, as if to see how somebody is, and is back with you. Her blinks are light and soft, one at a time. A tap
-// startles her: the lids go up, and the lower one comes back firmly while her power shows. The least shaking worries
-// her, and she looks quickly to all sides; then she blinks, and looks at you.
-// Who she is, with the sources: packs/orochimaru/README.md, "Profiles".
-// characters/uchiha.h is the character of the watch, and says what the numbers are.
+// the other, as if to see how somebody is, and is back with you; now and then she is worried, and then smiles. Her
+// blinks are light and soft, one at a time. A tap startles her: the lids go up, and the lower one comes back firmly
+// while her power shows. The least shaking worries her, and she looks quickly to all sides; then she blinks, and looks
+// at you. Who she is, with the sources: packs/orochimaru/README.md, "Profiles". characters/uchiha.h is the character of
+// the watch, and says what the numbers are.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
@@ -21,6 +21,15 @@ inline constexpr int GlanceOf = 44;
 inline constexpr int AwayOf   = 0;   // Not while it is still awake after a fight.
 inline constexpr int StareOf  = 12;  // Not sooner than StareEvery after the last one.
 inline constexpr int EmberOf  = 0;   // Not sooner than EmberEvery.
+// Somebody is on her mind: she looks aside, worried, and is relieved.
+inline constexpr int GestureOf      = 16;     // Of a hundred times, so often it does something small of its own,
+inline constexpr float GestureEvery = 25.0f;  // not sooner than so long after the last one.
+inline constexpr Listed Gestures[]  = {{"Concern"}};
+// She worries and decides with all that lids can do, and smiles by a half.
+inline constexpr float SmileMost = 0.5f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 1.0f;
+inline constexpr float AngerMost = 1.0f;
 
 // A blink.
 inline constexpr float LidShut  = 0.08f;   // Seconds in which the lids shut,
@@ -94,6 +103,7 @@ inline constexpr Power Powers[] = {
 };
 inline constexpr float CastHoldFrom = 0.35f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 0.75f;
+inline constexpr float TapComes     = 0.0f;  // Her look comes to you in this time. 0: it jumps, she is startled.
 // Of a hundred times, so often the lids open for it, and so often they hardly move. The other times they narrow.
 inline constexpr int OpenOf         = 100;
 inline constexpr int StillOf        = 0;
@@ -107,13 +117,18 @@ inline constexpr float PaceVaries   = 0.08f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 60.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 4;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
-inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;      // One time in so many a second effect follows the first. 0: never.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
+// What is around a use of her power: of four of them so many begin with a blink, and so many with a look aside. The
+// look aside is a part of what her power shows, and the tap opens her lids. Of three so many end in a blink.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 2;
+
+// A finger does not turn the eye. She looks at it and stays with it.
+inline constexpr Finger OnFinger  = Finger::Look;
+inline constexpr float FingerPace = 14.0f;
+inline constexpr float FingerBack = 8.0f;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 // Shaking worries her, also a little of it: quick looks to all sides, near ones, and further when it is harder. When
@@ -123,23 +138,29 @@ inline constexpr float FightUntil = 0.04f;  // until the shaking is weaker than 
 inline constexpr float LockFrom   = 0.08f;  // The look stays locked on a point this long when the shaking is hardest,
 inline constexpr float LockTo     = 0.3f;   // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
-inline constexpr float FightNear = 0.35f;
-inline constexpr float GlarePace = 9.0f;  // After the fight the eye has found you: the lids narrow slowly,
+inline constexpr float FightNear  = 0.35f;
+inline constexpr float FightReach = 1.5f;   // The corners of the calm look are near: a fright goes further than that.
+inline constexpr float FightLids  = 0.25f;  // With each jump the lids come together by this part and fly open, wide,
+inline constexpr float FightBall  = 0.03f;  // and the ball comes nearer by this part.
+inline constexpr float GlarePace  = 9.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 0.8f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 1.3f;
 inline constexpr float AlertTime = 12.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::Dizzy;
-inline constexpr After AfterShake  = After::Blink;
+inline constexpr Shake OnShake        = Shake::Fight;
+inline constexpr Shake OnShakeHard    = Shake::Dizzy;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::AsWeak;
+inline constexpr float SpringOpen     = 0.0f;   // Her lids do not spring open when it gets hard.
+inline constexpr float FightSlant     = -1.0f;  // Her lids are worried by this part of WorryMost while it is weak.
 
 // No light, neither in the glare after a fight nor by itself: her power lies in her hands.
-inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
-inline constexpr float GlareLight    = 0.30f;  // And without a glow too the iris is so much lighter when the lids narrow.
-inline constexpr float EmberEvery    = 60.0f;  // By itself not more often than this,
-inline constexpr float EmberFrom     = 0.0f;   // so much,
-inline constexpr float EmberTo       = 0.0f;
+inline constexpr float GlareGlow  = 0.0f;   // In the glare it glows so much.
+inline constexpr float GlareLight = 0.0f;   // And without a glow too the iris is so much lighter when the lids narrow.
+inline constexpr float EmberEvery = 60.0f;  // By itself not more often than this,
+inline constexpr float EmberFrom  = 0.0f;   // so much,
+inline constexpr float EmberTo    = 0.0f;
 inline constexpr float EmberHeldFrom = 1.4f;  // for so many seconds, with the time in which it comes,
 inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
@@ -147,6 +168,7 @@ inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.0f;  // Its lids narrow so far on the way to the glare, at most.
 
 // What her power shows: a decision and one blow. Less often her heart beats: she fears for somebody.
-inline constexpr Listed Effects[] = {{"SingleBlow", 3}, {"Heartbeat"}};
+inline constexpr Listed Effects[]         = {{"SingleBlow", 3}, {"Heartbeat"}};
+inline constexpr std::string_view Never[] = {"Strike", "Glow", "Negative", "light", "turns"};
 
 }  // namespace eyes::feel

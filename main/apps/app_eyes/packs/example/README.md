@@ -40,7 +40,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,068 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,024 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## In the list of the README
 
@@ -61,13 +61,13 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | --- | --- | --- | --- | --- |
 | `three_tomoe` | Signature | It looks about all the time. Its power turns the pattern once around, or the eye glows. | 总在四处看。发动瞳力时，花纹转一圈，或者眼睛发光。 | いつも周りを見回します。瞳力を使うと、模様が一回転するか、目が光ります。 |
 | | Never | Looks at you for five seconds without a blink or a look aside. | 连续五秒注视你，不眨眼，也不看别处。 | まばたきもよそ見もせずに、五秒間あなたを見つめること。 |
-| | Shaken | Light shaking is enough to make it fight: its look jumps from point to point. | 轻轻摇晃就足以让它战斗：视线从一点跳到另一点。 | 軽く揺さぶるだけで戦い始め、視線が点から点へ跳びます。 |
-| `example` | Signature | One blade, three times around the pupil. It is as restless as the three tomoe, and its power is the same. | 一片刀刃，绕瞳孔重复三次。它和三勾玉一样坐不住，瞳力也相同。 | 一枚の刃が、瞳孔の周りに三つ並びます。三つ巴と同じく落ち着きがなく、瞳力も同じです。 |
+| | Shaken | Light shaking is enough: its look jumps from point to point. | 轻轻摇晃就够了：视线从一点跳到另一点。 | 軽く揺さぶるだけで、視線が点から点へ跳びます。 |
+| `example` | Signature | Its pattern is one blade, three times around the pupil. It is as restless as the three tomoe, and its power is the same. | 它的花纹是一片刀刃，绕瞳孔重复三次。它和三勾玉一样坐不住，瞳力也相同。 | 模様は、瞳孔の周りに三つ並ぶ同じ刃です。三つ巴と同じく落ち着きがなく、瞳力も同じです。 |
 | | Never | Looks at you for five seconds without a blink or a look aside. | 连续五秒注视你，不眨眼，也不看别处。 | まばたきもよそ見もせずに、五秒間あなたを見つめること。 |
-| | Shaken | Light shaking is enough to make it fight: its look jumps from point to point. | 轻轻摇晃就足以让它战斗：视线从一点跳到另一点。 | 軽く揺さぶるだけで戦い始め、視線が点から点へ跳びます。 |
+| | Shaken | Light shaking is enough: its look jumps from point to point. | 轻轻摇晃就够了：视线从一点跳到另一点。 | 軽く揺さぶるだけで、視線が点から点へ跳びます。 |
 | `sasuke_eternal` | Signature | It mostly rests on you for four to nine seconds before it blinks, and hardly looks aside. Its power is a glow. | 多数时候注视你四到九秒才眨眼，几乎不看别处。它的瞳力是发光。 | たいてい、まばたきまで四秒から九秒あなたを見つめ、ほとんど目をそらしません。瞳力は光です。 |
-| | Never | Loses interest in you, or turns its pattern with its power. | 对你失去兴趣，或者用瞳力转动花纹。 | あなたへの興味を失うこと。瞳力で模様を回すこと。 |
-| | Shaken | Light shaking is enough to make it fight: its look jumps from point to point. | 轻轻摇晃就足以让它战斗：视线从一点跳到另一点。 | 軽く揺さぶるだけで戦い始め、視線が点から点へ跳びます。 |
+| | Never | Turns its pattern with its power. | 用瞳力转动花纹。 | 瞳力で模様を回すこと。 |
+| | Shaken | Light shaking is enough: its look jumps from point to point. | 轻轻摇晃就够了：视线从一点跳到另一点。 | 軽く揺さぶるだけで、視線が点から点へ跳びます。 |
 
 ## Made by
 

@@ -1020,8 +1020,8 @@ private:
                 const float to   = room > 0.0f ? from + room * by / (room + std::fabs(by)) : from;
                 return std::clamp(to, std::min(from, -before), std::max(from, after));
             };
-            to = {pushed(my.looked.x, (my.now.at.x - my.from.x) / feel::Size, wide, wide),
-                  pushed(my.looked.y, (my.now.at.y - my.from.y) / feel::Size, up, down)};
+            to = {pushed(my.looked.x, (my.now.at.x - my.from.x) / pattern_size(), wide, wide),
+                  pushed(my.looked.y, (my.now.at.y - my.from.y) / pattern_size(), up, down)};
         } else if (now == Act::Go) {
             const float x = std::clamp(my.now.at.x / feel::FingerRim, -1.0f, 1.0f);
             const float y = std::clamp(my.now.at.y / feel::FingerRim, -1.0f, 1.0f);

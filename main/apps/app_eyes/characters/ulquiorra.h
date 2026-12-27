@@ -15,7 +15,7 @@ namespace eyes::feel {
 
 // What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
 // other times it rests on you, and blinks. It never does the same twice, apart from resting on you.
-inline constexpr int GlanceOf = 83;
+inline constexpr int GlanceOf = 65;
 inline constexpr int AwayOf   = 0;  // Not while it is still awake after a fight.
 inline constexpr int StareOf  = 6;  // Not sooner than StareEvery after the last one.
 inline constexpr int EmberOf  = 0;  // Not sooner than EmberEvery.
@@ -114,13 +114,18 @@ inline constexpr float PaceVaries   = 0.06f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 30.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 1;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
-inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;      // One Cero, and nothing after it.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of his power: nothing. No blink and no look aside says that he has noticed, and no blink ends
+// it.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+
+// What he does by himself: he looks you over.
+inline constexpr int GestureOf      = 18;     // Of a hundred times,
+inline constexpr float GestureEvery = 24.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Appraise"}};
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;  // From here on he takes it for shaking,

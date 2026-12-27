@@ -96,4 +96,10 @@ inline constexpr float BallMost  = 0.82f;   // The sine of the angle that the ba
 inline constexpr float PressMost = 0.030f;  // A shut lid presses the ball flat by this part,
 inline constexpr float PressDrop = 1.2f;    // and pushes it down by so many times that.
 
+// The fold lies high above her line, and only over the inner part of the eye.
+inline constexpr float Fold     = 0.030f;
+inline constexpr float FoldAway = 0.70f;
+inline constexpr float FoldIn   = 0.00f;
+inline constexpr float FoldOut  = 1.25f;
+
 }  // namespace eyes::feel

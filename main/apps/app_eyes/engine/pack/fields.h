@@ -197,7 +197,7 @@ inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room fo
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
-inline constexpr int MostLooks = 17, MostCharacters = 17;  // That of the pack, and 16 for single eyes.
+inline constexpr int MostLooks = 17, MostCharacters = 33;  // That of the pack, and 16 or 32 for single eyes.
 // On each list of a character. It may name more effects than an engine builds: those that this one has not are
 // skipped.
 inline constexpr int MostListed = 32, MostNever = 32;

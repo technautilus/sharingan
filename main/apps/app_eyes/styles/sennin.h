@@ -39,7 +39,7 @@ inline constexpr float LowerLineOut = 0.30f;
 inline constexpr float TipOut       = 0.14f;
 inline constexpr float TipOutDrop   = 0.00f;
 
-// The orange around the eyes of a sage. It is no tan: it is the paint of the toads, and fills the screen to its rim.
-inline constexpr Rgb Skin = {208, 96, 0};
+// The orange paint of the toads (473f492a) is switched off, all its widths are 0: on the watch the shade of Muzan, which
+// is drawn in the same way, took about 12 ms of each picture.
 
 }  // namespace eyes::feel

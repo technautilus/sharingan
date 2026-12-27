@@ -37,7 +37,7 @@ An eye is a character, and its traits are its own. A pull request with an eye, o
 - **The numbers.** A value that is the same as that of another eye has a reason.
 - **Open questions.** The pull request lists what is not known, and what the engine cannot do yet.
 
-Write the profile before you draw, and ask in an issue if you are not sure about the character. This also applies to an AI assistant: it shows the profile to you before it writes a file, and [AGENTS.md](AGENTS.md#understand-the-character-first) tells it so. That page also says what still comes from the Uchiha in the engine of today, and what to write in a pack until that is changed.
+Write the profile before you draw, and ask in an issue if you are not sure about the character. This also applies to an AI assistant: it shows the profile to you before it writes a file, and [AGENTS.md](AGENTS.md#understand-the-character-first) tells it so. That page also says that nothing is taken from the Uchiha: what a pack leaves out is nobody's.
 
 ### An improvement of the engine
 
@@ -60,7 +60,7 @@ Sooner or later your eye needs something that the engine cannot draw. Then do no
 
 Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
-**The quickest way to an eye** is the editor of the [living page](https://yunho7687.github.io/irisling/). Press *Make it yours*, change the colours, the shapes and the pupil, and *For a pull request* gives you the drawing and a pack with this eye alone. [Its README](tools/eyes_web/README.md#make-an-eye) says what it can change. You still run the tool that adds the eye to the table: [Add an eye](main/apps/app_eyes/README.md#add-an-eye).
+**The quickest way to an eye** is the editor of the [living page](https://yunho7687.github.io/irisling/). Press *Copy and edit*, change the colours, the shapes and the pupil, and *For a pull request* gives you the drawing and a pack with this eye alone. [Its README](tools/eyes_web/README.md#make-an-eye) says what it can change. You still run the tool that adds the eye to the table: [Add an eye](main/apps/app_eyes/README.md#add-an-eye).
 
 **The three places.** The app of the eye, [`main/apps/app_eyes/`](main/apps/app_eyes/README.md#the-parts), has an engine and content, as a game has an engine and its maps. `engine/` draws an eye and makes it live, and names none. The content is `packs/`, and the shelves `styles/`, `characters/`, `effects/` and `changes/` with one file for each part. The files beside these folders are the front end of the watch. What you add is content, so your files never go into `engine/`, and the check says so if the engine includes or names something of the content.
 

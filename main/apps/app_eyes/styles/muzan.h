@@ -57,4 +57,13 @@ inline constexpr float TipOutDrop   = -0.16f;
 // His face is pale, and lies in the shade in all of the stills: this is a tone between the two.
 inline constexpr Rgb Skin = {200, 172, 152};
 
+// The fold, high above the line, as he stands calm: from above the inner corner to the outer one.
+inline constexpr float Fold     = 0.030f;
+inline constexpr float FoldAway = 0.56f;
+inline constexpr float FoldIn   = 0.20f;
+inline constexpr float FoldOut  = 0.10f;
+
+// The dark violet around his eyes (473f492a) is switched off, all its widths are 0: on the watch it took about 12 ms of
+// each picture, and he was late in calm scenes too.
+
 }  // namespace eyes::feel
