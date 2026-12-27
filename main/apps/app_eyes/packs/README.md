@@ -47,7 +47,7 @@ build/eyes_preview/eye_pack_test_kimetsu                                        
 build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
-The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.
+The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking (as strong in every picture, or as uneven as a hand: `1.5g`), one effect alone, the way from one eye to others.
 
 The three options of the watch work here too. With one of them the whole build is that choice, and it leaves out the tests that are written for the watch as it comes:
 
