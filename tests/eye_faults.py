@@ -202,6 +202,9 @@ FAULTS = {
     "in a hurry the second job of a half writes a part as well": (IRIS, "if (_hurry && second) {", "if (false) {"),
     "the room lets a wait take up the work that is added": (ROOM, "std::max(later - int32_t(picture.line), int32_t(0)) + more", "std::max(later + more - int32_t(picture.line), int32_t(0))"),
     "the room forgets how far the last picture fell behind": (ROOM, "picture.left - int32_t(Rhythm::LastChance) - _behind", "picture.left - int32_t(Rhythm::LastChance)"),
+    "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
+    "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
+    "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 
 
