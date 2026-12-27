@@ -70,9 +70,9 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
 | The pack | Uchiha | 写轮眼 | 写輪眼 |
-| `one_tomoe` | One tomoe | 一勾玉 | 一つ巴 |
-| `two_tomoe` | Two tomoe | 二勾玉 | 二つ巴 |
-| `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |
+| `one_tomoe` | One tomoe (Sasuke) | 一勾玉（佐助） | 一つ巴（サスケ） |
+| `two_tomoe` | Two tomoe (Sasuke) | 二勾玉（佐助） | 二つ巴（サスケ） |
+| `three_tomoe` | Three tomoe (Sasuke) | 三勾玉（佐助） | 三つ巴（サスケ） |
 | `itachi` | Itachi | 鼬 | うちはイタチ |
 | `sasuke` | Sasuke | 佐助 | うちはサスケ |
 | `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） | うちはサスケ（永遠の万華鏡） |
@@ -100,11 +100,11 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Fifteen of the 27 are written, the others follow.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Twenty of the 27 are written. Shin, Naka, Rai, Baru, Nanashi, the golden eye of Momoshiki and the blue one of Urashiki follow.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
-Set for all eyes of this pack by its maker, and the same in every profile: the eye is calm and sure of itself, no two blinks are alike, and now and then it glows by itself.
+Set for all eyes of this pack by its maker, and the same in every profile: the eye is calm and sure of itself, no two blinks are alike, and now and then it glows by itself. One eye is an exception: the boy with one tomoe is frightened.
 
 | | Rests on you | Blinks | Looks aside | A tap | Shaken |
 | --- | --- | --- | --- | --- | --- |
@@ -119,10 +119,15 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Indra | Seldom and short: he looks past you | Few, all of one kind | Most of the time, into the distance | One straight look, and the spiral turns evenly | Weakly: does not look. Hard: no movement too many |
 | Fugaku | Long and level | Ordinary, the lids quite shut | Seldom and slowly | Holds it back, then shows what will happen | Does not strike back |
 | Sarada | Open and direct | Ordinary, rather quick | Short, while she thinks | A short tremble, then everything stands firm | Fights with all she has, two quick blinks after it |
-| Naori | Patient | Soft, not often | Seldom and calmly | A small scene that plays twice | The same two movements, again and again |
+| Naori | Patient | Soft, not often | Hardly | A small scene that plays twice | Waits until it is over |
 | Nagato | The longest of all | Slow, far apart | To a place where nothing is | The rings draw in, stillness, one push | Does not jump, pushes it all away at the end |
 | Sasuke (Rinnegan) | One look, then rest | Seldom, whole, quick | Without a way: there, and here | Stands somewhere else at once | Is never where the blow lands |
 | Momoshiki | Straight ahead, measuring | Hardly ever | Hardly ever | The rings only draw in, and the light goes with them | Takes each blow in, and glows with it at the end |
+| Urashiki | Short, playful | Uneven, some only half | Often, to all sides | Looks away to tease you, then is close in front of you | A game, wide awake after it |
+| Kaguya | Over you, and up | No human blink: slow down, slow up | Up, for a long time | Nothing for a while, then a slow wave through the rings | Does not move, one wave, stillness |
+| One tomoe (Sasuke as a boy) | Never long, frightened | Fast, sometimes two in a row | Quickly, to all sides and up | Startles, then the tomoe turns and stops on the way | Gets dizzy |
+| Two tomoe (Sasuke in his team) | Closely, alert | Quick, none while he watches | To both sides, always back | Looks at the place, and copies you | One jump for each blow, and better each time |
+| Three tomoe (Sasuke when he leaves) | Hard and straight | Quick and whole | Seldom, fast and exactly | No surprise, the turn begins at once | Strikes back ahead of the blow, a short glare |
 
 ### Itachi, `itachi`
 
@@ -329,10 +334,10 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Who | An Uchiha of an earlier time who stopped a friend. Naka used Izanagi, which undoes what has happened, and killed people of his own clan with it. Naori caught him in Izanami until he accepted what was real. [1] Little more is told. |
 | Signature | Izanami, a loop from which only those get out who accept the truth about themselves. [2] The eye makes a small scene: a look aside, a half blink, the way back, a short turn of the pattern. Then the same scene plays once more, exactly alike, so that you doubt what you see. The second time it ends differently: the look stays on you. |
 | Turning | By itself: no. With its power: a short way there, and in the second scene the same way again. At a key: yes. |
-| Habits | Patient. Rests on you, blinks softly and not often, and waits. Looks aside seldom, and then calmly. A conclusion from Izanami, which needs patience: first something has to be repeated, and only then it holds. [2] |
+| Habits | Few, with the [quiet values](../../characters/README.md#quiet-values), because hardly anything is told; only the glow of this pack comes now and then. Rests on you and waits. Ordinary, soft blinks, not often. That Naori is patient is a conclusion from Izanami: first something has to be repeated, and only then it holds. [2] |
 | A tap | No answer for a moment, as if nothing had been touched. Then the scene begins. |
-| A finger | Turns the pattern, and it comes slowly back by a part of the way, as if the turn had not happened. A choice. |
-| Shaking | Weakly: waits until it is over. Hard: moves out of the way with the same two movements, again and again and exactly alike. No glare after it. A choice, made from [2]. |
+| A finger | Turns the pattern. Nothing special, because nothing is known. |
+| Shaking | Weakly and hard: waits until it is over. No glare after it. The quiet value. |
 | Effects | The scene that plays twice: most of the time. `Turn`: seldom. |
 | Never | Anger, haste, a hard stare. No `Glow` with the signature, no `Negative`, no `Blood`, no `Heartbeat`. |
 | Not known | Nearly everything about the person: age, temper, how the lids move. Whether the loop turns anything in the eye that casts it. |
@@ -393,6 +398,104 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. An answer to shaking that gathers something. |
 
 **Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia, on Momoshiki. [2] [Every Major Villain Ranked By Likability](https://www.cbr.com/boruto-villains-ranked-best-worst-likable/), CBR. [3] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [4] [Every Otsutsuki And Their Ultimate Jutsu, Explained](https://gamerant.com/naruto-otsutsuki-ultimate-jutsu-explained/), Game Rant.
+
+### Urashiki, `urashiki`
+
+| | |
+| --- | --- |
+| Who | One of the Otsutsuki, and unlike them "jovial and upbeat": he "cuts loose at every opportunity" and has fun with his task. [1] He is laid-back and cheerful, and cruel when he is bored. [2] |
+| Signature | He plays with you. The eye looks away, as if you bored it, with the lids half down. Then it is suddenly back and close in front of you, holds still for a moment, and goes back with a wink-like half blink. With this red eye he opens ways through space, Yomotsu Hirasaka [3], so he may come from another side than the one to which he went. |
+| Turning | By itself: no. With its power: now and then a quick turn, and back again: for fun. At a key: yes, a little, with the waves. |
+| Habits | The most movement of all eyes with a Rinnegan. Many short, curious looks, to all sides and back to you, uneven blinks, some of them only half. When nobody touches him for long he is bored: the lids sink, until something new comes. A conclusion from [1] and [2]. |
+| A tap | He likes it: the lids go up, a short look aside as if to tease you, and then he is close in front of you. |
+| A finger | Turns the pattern very easily, and it goes a little further than you pushed it. A choice. |
+| Shaking | Weakly: he is curious, and the lids go up. Hard: he makes a game of it, with light, wide jumps, and at the end he looks at you wide awake. No glare: he had fun. |
+| Effects | Going away and coming close: most of the time. `RingPush`: a push for fun, seldom. `Glow`: seldom. |
+| Never | Dignity, a long and solemn look, weariness. No `Negative`, no `Blood`. |
+| Not known | How he blinks. |
+| Not possible yet | An effect in which the eye looks away before it comes. Boredom that grows while nobody touches the watch. |
+
+The going back in time that is told of him belongs to his other eye, `urashiki_blue`: "the blue Rinnegan allowed Urashiki to manipulate time". [3]
+
+**Sources.** [1] [Review of Boruto, episode 55](https://www.animenewsnetwork.com/review/boruto-naruto-next-generations/episode-55/.130859), Anime News Network. [2] [Every Major Villain Ranked By Likability](https://www.cbr.com/boruto-villains-ranked-best-worst-likable/), CBR. [3] [The Overpowered Blue Rinnegan, Explained](https://gamerant.com/naruto-overpowered-blue-rinnegan-explained/), Game Rant.
+
+### Kaguya, `kaguya`
+
+| | |
+| --- | --- |
+| Who | The mother of all chakra, and not a human being. She shows hardly any feeling, "positively robotic at times", but for one scene in which she weeps. [1] She does not answer an "insignificant ant" [2], and holds her sons for something that belongs to her. [3] |
+| Signature | This is the third eye, on her forehead. [4] It does not look at you, it shines on you, as the moon does: with it she casts the Infinite Tsukuyomi, a dream for everybody. [4] A slow wave goes through the three rings, from the inside to the outside, and moves the tomoe of each ring a little, one ring after the other. The light grows and goes with it. The lids take no part. |
+| Turning | By itself: no. With its power: each ring a little, one after the other. At a key: yes, with the waves. |
+| Habits | Looks over you and up, for a long time: her sons know her as somebody who often looks to the sky. [5] The movements are the longest and slowest of this pack. No human blink: now and then the lids go down very slowly and come up again, both in the same time. The last sentence is a choice. |
+| A tap | An ant has touched her. For a while nothing happens. Then comes the wave, and it is not an answer to you. |
+| A finger | Turns the pattern, very heavily, and it comes to rest slowly. A choice. |
+| Shaking | Weakly: she does not notice it. Hard: the look does not move either. One wave goes through the rings, and everything is still. In the story she does not dodge, but changes the world around the others. [2] |
+| Effects | The wave through the rings: most of the time. `Glow`: the light of the Infinite Tsukuyomi, slowly, seldom and alone. |
+| Never | A quick blink, haste, curiosity, a glare, a fight. No `RingPush`: a push is a blow, and she does not strike with this eye. No `Blood`, no `Heartbeat`. |
+| Not known | How the lids of the third eye move. |
+| Not possible yet | The slow wave: `RingWave` is for eyes with a white, and is faster. Rings that turn one after the other. The tears of the one scene. An eye that does not fight. |
+
+The drawing is also that of the Ten-Tails and of Madara at the end. The profile is that of Kaguya.
+
+**Sources.** [1] [10 Ways Kaguya Is The Worst Naruto Villain](https://www.cbr.com/kaguya-worst-naruto-villain/), CBR. [2] Naruto: Shippuden, episode 459, as told in the [list of season 21](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_21). [3] [NARUTO -ナルト-の登場人物](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9), Japanese Wikipedia, on Ōtsutsuki Kaguya, also for the tears. [4] [10 Powers That Make Kaguya Otsutsuki An Absolute God](https://screenrant.com/naruto-kaguya-otsutsuki-powers/), Screen Rant. [5] Episode 461, in the same list as [2].
+
+### Three ages of Sasuke
+
+Many Uchiha have the eyes with one, two and three tomoe. Here they are one person who grows up: Sasuke at three ages, because the sources tell for each of these eyes when he got it. That they are his is a choice, decided by the coordinator of the pack. The boy is frightened, the second is alert and new to his eye, the third is angry and sure. The first sees a movement late, the second copies it, the third knows it before it comes.
+
+### One tomoe (Sasuke as a boy), `one_tomoe`
+
+| | |
+| --- | --- |
+| Who | Sasuke as a child, who looks up to his father and his brother. [1] The eye opens in the night in which his brother kills the family [2]: a "nightmarish new reality" for a boy who is "deeply scarred" by it. [1] He forgets that he ever had this eye. [2] He is frightened, the only one of the pack who is. |
+| Signature | He sees more than he can bear. The lids go up, the iris becomes small and trembles, the single tomoe begins to turn, stops in fright, and then runs the rest of the way too fast. This is the weakest eye of the clan, with only a part of its power. [2] |
+| Turning | By itself: no. With its power: once around, with the stop on the way. At a key: yes. |
+| Habits | The lids are high. He looks to one side and the other, quickly and never long, and up, as a child looks at grown-up people, and back to you. Fast blinks, sometimes two in a row. A conclusion from [1]. |
+| A tap | He startles: the lids fly up, and the look jumps to you. Only then comes the power. |
+| A finger | Turns the pattern most easily of all, and it runs for long: one tomoe weighs little. A choice. |
+| Shaking | Weakly: startles, and looks for what it was. Hard: dizzy. The look goes round in circles, the tomoe sways, and he needs some blinks until he finds you again. He does not fight. |
+| Effects | `Turn` with the stop: most of the time. `Clench`, short: the fright. The glow that all eyes have now and then is weak here. |
+| Never | A long stare, a glare, menace, contempt, lids half down. No `Negative`, no `Blood`. |
+| Not known | How he blinks. |
+| Not possible yet | Dizziness. A turn that stops on the way. `Clench` is not in the list of this pack. |
+
+**Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 220 to 225. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
+
+### Two tomoe (Sasuke in his team), `two_tomoe`
+
+| | |
+| --- | --- |
+| Who | Sasuke in Team Seven, who does not want to fall behind Naruto. [1] He gets this eye in the fight with Haku, when Naruto's life is in danger. [2] He is alert, and the eye is new to him. |
+| Signature | He copies you. With this eye he reads the movements of Rock Lee and then uses them himself. [2] What you did last is repeated: after a tap he looks to the place that you touched and gives one short thrust back, and after a turn of the finger the pattern makes the same turn once more by itself. |
+| Turning | By itself: no. With its power: as you turned it, or once around. At a key: yes. |
+| Habits | He watches you closely. Short looks to one side and the other, always back to you, as if he learned something. Quick blinks, but none while he watches. The lids are level and open. A conclusion from [2]. |
+| A tap | A short, sharp look to the place of the tap, and then the answer. |
+| A finger | Turns the pattern, and he remembers how far. |
+| Shaking | Weakly: follows exactly. Hard: he fights with quick jumps, one for each of your blows, and gets better while it lasts. Then one quick blink, and he watches you again. |
+| Effects | The copy: most of the time. `Turn`: when there is nothing to copy. `Glow`: seldom. |
+| Never | Fright, boredom, a tired lid, a long glare. No `Negative`, no `Blood`. |
+| Not known | How he blinks. |
+| Not possible yet | An effect that repeats what the finger did. A look to the place of a tap. |
+
+**Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 66 and 173. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
+
+### Three tomoe (Sasuke when he leaves), `three_tomoe`
+
+| | |
+| --- | --- |
+| Who | Sasuke at the Valley of the End, where he fights his closest friend in order to leave, "aiming to kill". [1] His anger at his brother has boiled over. [1] It is hot, and not yet the cold anger of his Mangekyo. He is sure of what he wants. |
+| Signature | He knows it before you do it. With the third tomoe he follows movements that were too fast for him before. [2] The look jumps to a point and waits there, the lids narrow, and only then the three tomoe turn, fast and in full. The eye is always there already. |
+| Turning | By itself: no. With its power: once around, fast and without a stop. At a key: yes. |
+| Habits | He looks at you hard and straight, with the lids a little narrow. Few looks aside, fast and exact. Quick, whole blinks. A conclusion from [1] and [2]. |
+| A tap | No surprise. The turn begins at once, as if he had waited for you. |
+| A finger | Turns the pattern, neither easily nor heavily: this is the measure for all others. |
+| Shaking | Weakly: the lids narrow. Hard: he strikes back, harder than the two younger ones and a little ahead of each blow, and glares after it. The glare is short: at the end he cannot deal the last blow. [1] |
+| Effects | `Turn`: most of the time, his illusions are strong with this eye. [2] `Afterimage`: the movement that he has seen before it comes, seldom. `Glow`: seldom. |
+| Never | Fright, wide lids, dizziness, a look that searches. No `Negative`, no `Blood`. |
+| Not known | How he blinks. |
+| Not possible yet | A look that is there before the blow: the watch knows a blow only when it comes. |
+
+**Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 146, 147 and 229 to 233. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
 
 ## Made by
 
