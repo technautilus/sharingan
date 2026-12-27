@@ -39,7 +39,7 @@ enum class Channel : uint8_t {
     LookX = 7,  // The look: from -1, as far to the left as it goes, to 1, to the right.
     LookY = 8,  // And from -1, up, to 1, down. The lids go with it.
     // The faces of the lids. 1 is as far as the character of the eye goes with that face, which may be not at all:
-    // Habits::smile_most, worry_most and anger_most.
+    // Habits::smile_most, laugh_most, worry_most and anger_most.
     Smile = 9,   // The lower lid comes up as cheeks push it. With shut lids the eye laughs.
     Slant = 10,  // The upper lid slants: below 0 the eye is worried, and above 0 angry.
 };

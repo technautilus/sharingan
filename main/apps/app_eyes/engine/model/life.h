@@ -184,7 +184,11 @@ public:
         pose.bright = _habits->glare_light * pose.glare;
         if constexpr (Effects::Leans) {
             // An effect says a part of a face, and the character how far this eye goes with it.
-            pose.smile = _lean.smile * _habits->smile_most;
+            // Some smile a little and laugh with shut eyes: so there the way goes over to that of a laugh as the lid
+            // shuts.
+            const float rest = _style->upper_rest, shut = std::clamp((pose.upper - rest) / (1.0f - rest), 0.0f, 1.0f);
+            const float laughs = shut * shut * (3.0f - 2.0f * shut);
+            pose.smile = _lean.smile * (_habits->smile_most + (_habits->laugh_most - _habits->smile_most) * laughs);
             pose.slant = _lean.slant * (_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most);
         }
         tighten(_finger, pose);

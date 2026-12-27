@@ -572,7 +572,7 @@ A pose has two numbers for them (`engine/model/pose.h`):
 
 - **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
 - **An effect moves them**, with `Smile` and `Slant` in a track: see [The lids and the look](#the-lids-and-the-look). The life of the eye leaves both numbers at 0 by itself.
-- **How far an eye goes** belongs to its character: `SmileMost`, `WorryMost` and `AngerMost`, see [How far a face goes](#how-far-a-face-goes). Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
+- **How far an eye goes** belongs to its character: `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`, see [How far a face goes](#how-far-a-face-goes). Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
 - In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
 
 If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
@@ -705,15 +705,20 @@ A tap is a tap for every eye. A finger that stays or slides ends the power, unle
 
 #### How far a face goes
 
+<img src="../../../docs/images/faces-in-a-track.gif" width="466" alt="The same effect in two eyes: the left one smiles wholly, laughs with shut lids, worries and gets angry; the right one smiles by a third, laughs as much, worries a little and never gets angry">
+
+*One effect of the tests, from [`tests/eye_faces.h`](../../../tests/eye_faces.h), in two characters. The left one goes all of the way with each face. The right one has the numbers below. It is a trial, and not how these two characters behave.*
+
 An effect can let the lids smile, worry or be angry. How far this eye goes with each of them is a trait, so the character says it:
 
 ```cpp
-inline constexpr float SmileMost = 0.35f;  // It smiles by a third at most.
-inline constexpr float WorryMost = 1.0f;   // It worries wholly,
+inline constexpr float SmileMost = 0.35f;  // It smiles by a third at most,
+inline constexpr float LaughMost = 1.0f;   // and laughs with shut eyes.
+inline constexpr float WorryMost = 0.5f;   // It worries by a half,
 inline constexpr float AngerMost = 0.0f;   // and never gets angry.
 ```
 
-Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. An effect that takes `Smile` to 1 brings this eye to 0.35. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
 
 #### The effects of a character
 

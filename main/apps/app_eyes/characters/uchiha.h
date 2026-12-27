@@ -151,6 +151,7 @@ inline constexpr bool FingerCasts  = false;
 inline constexpr float SmileMost = 0.0f;
 inline constexpr float WorryMost = 0.0f;
 inline constexpr float AngerMost = 0.0f;
+inline constexpr float LaughMost = 0.0f;  // A smile with shut lids.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
