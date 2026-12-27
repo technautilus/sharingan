@@ -55,8 +55,10 @@ TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES = "styles/styles.h"
+STYLE_KIND = "engine/kinds/style.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
+BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -73,7 +75,7 @@ STYLE_FAULTS = {
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if ((styles::Beside > 0 || styles::Live) && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
     "lids that put on another style stand as they stood": (LIDS, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
-    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
+    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) {", "    if (false)\n        for (int s = RimStep; s < Steps; ++s) {"),
     "every eye has the white of the pack": (IRIS, "_outside   = _ringed ? design.middle : white();", "_outside   = _ringed ? design.middle : styles::All[0].white;"),
     "the ball behind the lids is that of the pack": (RASTER, "if (_opening) seen.ball.wear(*_opening);", ""),
     "the ball of the halo is that of the pack": (HALO, "    ball.wear(lids);\n", ""),
@@ -364,6 +366,47 @@ FAULTS = {
     "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# The sizes of single eyes: eye_sizes_test looks for these in the pack of the tests whose eyes have three sizes, as in
+# tools/eyes_preview/CMakeLists.txt.
+SIZED = "engine/model/sized.h"
+THREE_SIZES = ("EYES_PACK=../../../../tests/packs/three_sizes", ["eye_sizes_test"])
+GROWS = "pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);"
+TELLS = "if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);"
+FAULTS.update({
+    "a single eye may be larger than the pattern": (STYLE_KIND, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
+    "a single eye may be as small as it likes": (STYLE_KIND, "if (one.iris_size < OwnSizeLeast * pack.iris_size - 0.0005f) return SizeOf::Small;", "", THREE_SIZES),
+    "a single eye may be half as large as its pack": (STYLE_KIND, "OwnSizeLeast = 0.6f;", "OwnSizeLeast = 0.5f;", THREE_SIZES),
+    "a size at the least as it is written is refused": (STYLE_KIND, "OwnSizeLeast * pack.iris_size - 0.0005f)", "OwnSizeLeast * pack.iris_size)", THREE_SIZES),
+    "an eye without a white may have a size of its own": (STYLE_KIND, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
+    "the style of a pack may be as small as it likes": (STYLE_KIND, "return pack.iris_size >= PackSizeLeast && pack.iris_size", "return pack.iris_size", THREE_SIZES),
+    "the style of a pack may be as large as it likes": (STYLE_KIND, " && pack.iris_size <= PackSizeMost;", ";", THREE_SIZES),
+    "the table of fields allows a larger iris than the engine draws": (STYLE_KIND, "EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,", "EYES_AS_WRITTEN, Screen, 0.15f, 1.00f,", THREE_SIZES),
+    "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
+    "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
+    "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
+    "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),
+    "the drawing takes the size from the white and not from the pose": (SCREEN, "styles::larger(lids.style()) * pose.sized", "styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)", THREE_SIZES),
+    "the pattern alone has the size of its style": (SCREEN, TELLS, "enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
+    "an eye without lids draws to its size": (SCREEN, "if (whole) enlarge(look,", "enlarge(look,", THREE_SIZES),
+    "the life does not say how much of its size an eye has": (LIFE, "        size_with_white(pose);\n", "", THREE_SIZES),
+    "an eye has its size with the first bit of its white": (SIZED, GROWS, "pose.sized = pose.white > 0.0f ? 1.0f : 0.0f;", THREE_SIZES),
+    "an eye shrinks for as long as its white comes": (SIZED, GROWS, "pose.sized = pose.white;", THREE_SIZES),
+    "at a key an eye keeps its size until its white has gone": (LIFE, "            end_size(pose, part);\n", "", THREE_SIZES),
+    "at a key an eye has the size of the pattern at once": (SIZED, "pose.sized *= left;", "pose.sized = 0.0f;", THREE_SIZES),
+    "a ball takes no size": (BALL, "if constexpr (styles::Sized) _size *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "a pressing lid pushes a small ball down as far as a large one": (BALL, "if constexpr (styles::Sized) _drop *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "the lids are not told the size of the eye": (SCREEN, "        enlarge(stand, look.larger);\n", "", THREE_SIZES),
+    "the lids of a small eye are those of the pattern": (LIDS, "line->grow(1.0f + pose.larger);", "line->grow(1.0f);", THREE_SIZES),
+    "the upper lid of a small eye throws the shadow of a large one": (LIDS, "{&upper_line, &lower_line, &shade_line}) line->grow", "{&upper_line, &lower_line}) line->grow", THREE_SIZES),
+    "the line along the lids of a small eye is as heavy as the pattern's": (LIDS, "            enlarge(slopes, pose.larger);\n", "", THREE_SIZES),
+    "the line of a small eye is made for the corners of the pattern": (LINE, "    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;\n", "", THREE_SIZES),
+    "the line of a small eye has the widths of the pattern's": (LINE, "&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,\n          &Style::lower_line_out, &Style::tip_in", "&Style::tip_in", THREE_SIZES),
+    "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
+    "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * feel::Size;", THREE_SIZES),
+    "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
+    "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
+    "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
+})
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
 CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
@@ -483,6 +526,9 @@ ELSEWHERE = {
     "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
     "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
+    "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
+    "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
+    "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # The ways through the drawing of the outlines, each with its own fault: tests/eye_outlines_test.cpp goes all of them.

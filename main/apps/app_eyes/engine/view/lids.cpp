@@ -47,6 +47,12 @@ struct Curve {
         }
         return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
     }
+    // The same arc around an eye that is so many times as large: every place of it is that much further from the
+    // middle of the screen.
+    void grow(float times)
+    {
+        x0 *= times, y0 *= times, x1 *= times, y1 *= times, x2 *= times, y2 *= times;
+    }
 };
 
 // Whether a lid of this style goes beyond the rim of the round screen somewhere, when it is wide open and the eye looks
@@ -129,7 +135,10 @@ void Lids::set(const Pose& pose, int from, int to)
     // than the lid, so that the shadow is about as deep on both sides of the iris.
     Arc shadow = upper.lower(_style->shadow_deep);
     shadow.x += _style->shadow_out * (o.outer_x - shadow.x);
-    const Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
+    Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
+    // The outline counts in radii of the iris: an eye with a size of its own has all of it that many times as large.
+    if constexpr (styles::Sized)
+        for (Curve* const line : {&upper_line, &lower_line, &shade_line}) line->grow(1.0f + pose.larger);
     const int over = int(Over * up.closed * low.closed);
 
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
@@ -248,12 +257,13 @@ void Lids::set(const Pose& pose, int from, int to)
     _last  = last;
     if constexpr (styles::Lined) {
         // Without the white the lids stand over a part of the screen only, and there is no line.
-        if (_from > 0 || _to < ScreenSize)
+        if (_from > 0 || _to < ScreenSize) {
             _line.forget();
-        else
-            _line.make(*_style, _asked.data(),
-                       {upper_line.before, upper_line.after, lower_line.before, lower_line.after},
-                       LidLine::share(*_style, up.closed));
+        } else {
+            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after};
+            enlarge(slopes, pose.larger);
+            _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+        }
     }
 }
 

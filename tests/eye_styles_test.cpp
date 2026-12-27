@@ -164,7 +164,8 @@ Rgb colour(uint16_t swapped)
 // the opening there may be a line along the lids and a skin, and at its edges a mix.
 std::vector<uint16_t> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
-    const float radius = Radius * feel::Size + from_rim;
+    // An eye with a size of its own has its rim where its style says (engine/model/sized.h).
+    const float radius = styles::iris_radius(lids.style()) + from_rim;
     std::vector<uint16_t> open;
     for (int i = 0; i < 48; ++i) {
         const float angle = 2.0f * Pi * float(i) / 48.0f;
@@ -227,7 +228,10 @@ void each_eye_has_its_style()
         const Pose pose = screen.life().pose();
         auto lids       = make_slow<Lids>();
         lids->wear(designs()[eye]);
-        lids->set({pose.upper, pose.lower, pose.glare, pose.follow});
+        // And as large as the eye of this style is, which has all of its size here.
+        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow};
+        enlarge(posed, styles::larger(style) * pose.sized);
+        lids->set(posed);
         for (int x = 0; x < ScreenSize; x += 7) {
             need(lids->at(x).upper == parts.lids->at(x).upper && lids->at(x).lower == parts.lids->at(x).lower &&
                      lids->at(x).shade == parts.lids->at(x).shade,
