@@ -9,7 +9,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | What | Name | File | How | Code |
 | --- | --- | --- | --- | --- |
 | [The pattern and the colours](#the-pattern-and-the-colours) | an **eye** | `tools/eyes/patterns/<name>.py` | In the [editor](https://yunho7687.github.io/irisling/), or [by hand](../main/apps/app_eyes/README.md#add-an-eye) | No: a drawing in numbers |
-| [Which way the pattern stands](#which-way-the-pattern-stands) | `upright`, `turns` | Two lines of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
+| [Which way the pattern stands](#which-way-the-pattern-stands) | `upright` | One line of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
 | [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
 | [How it behaves](#how-it-behaves): blinking, glancing, staring | a **character** | `characters/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-character) | No: numbers |
 | [Its powers](#its-powers): what a tap shows | an **effect** | `effects/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-an-effect) | Mostly no: a description in numbers |
@@ -30,7 +30,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 ## Which way the pattern stands
 
-**What it is.** A finger can turn every pattern. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. `turns=False` prevents the power of the eye from turning the pattern. Use it for an eye that does not turn in its story, such as a Byakugan or a slit. A pattern that a finger does not turn is in work.
+**What it is.** A finger can turn a pattern, if [the character of the eye](#how-it-behaves) lets it turn. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. A second line, `turns=False`, prevents the power of the eye from turning the pattern in every pack.
 
 **How.** Two lines in the drawing: [An eye that stands upright](../main/apps/app_eyes/README.md#an-eye-that-stands-upright). The editor has both.
 

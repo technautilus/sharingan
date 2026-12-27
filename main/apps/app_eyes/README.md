@@ -89,7 +89,7 @@ An eye is a character, and its traits are its own. Before you add an eye, a char
 - [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
-One thing still comes from the Uchiha today, and is [in work](https://github.com/yunho7687/irisling/issues/9): a finger turns the pattern of every eye.
+What a file or a pack leaves out is nobody's, and nothing of the Uchiha.
 
 ## What you can add
 
@@ -437,12 +437,12 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out. An eye that never turns in its story, such as a Byakugan, says `turns=False`: its power leaves the pattern alone then. A finger still turns it, and so does every change but `NewPupil`. An eye that a finger does not turn is [in work](https://github.com/yunho7687/irisling/issues/9).
+Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out.
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `turns` | `True`, `False` | `True` | Whether its power may turn the pattern. With `False` an effect that turns it further than a tremble is not for this eye. Its other effects are. |
+| `turns` | `True`, `False` | `True` | `False`: its power never turns this pattern, whatever its character says. An effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
 A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
 
@@ -462,7 +462,7 @@ EYE = Eye(
 | A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
 | A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
 
-Under the finger such an eye is as heavy as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
+If its character lets it turn, such an eye is as heavy under the finger as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
 
 Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
 
@@ -615,6 +615,34 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 
 A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
+#### The finger, and who turns
+
+<img src="../../../docs/images/finger-answers.gif" width="699" alt="A finger comes down at the left of three eyes, slides below the middle to the right and goes: the pattern of the first turns with it and only the pattern is left, the second looks at the finger, and the iris of the third is pushed along and springs back">
+
+*The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
+
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+
+An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
+
+| `OnFinger` | |
+| --- | --- |
+| `Finger::Look` | It looks at the finger and goes with it. So does an eye that says nothing. |
+| `Finger::Push` | The finger pushes the iris along, wherever it is put down. |
+| `Finger::Nothing` | The eye goes on with what it does. |
+
+```cpp
+inline constexpr Finger OnFinger   = Finger::Push;
+inline constexpr float FingerPace  = 40.0f;   // How fast it goes with the finger: at 40 it is there at once, at 2 slowly.
+inline constexpr float FingerBack  = 20.0f;   // How fast it comes back.
+inline constexpr float FingerFar   = 1.0f;    // How far it goes at most, of the way that the eye looks.
+inline constexpr float FingerTight = 0.015f;  // How much the pattern draws together under the finger.
+inline constexpr bool FingerBlinks = true;    // It blinks when the finger has gone.
+inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
+```
+
+A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
+
 #### The effects of a character
 
 <img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
@@ -678,7 +706,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 | `film` | Some seconds of its life, with taps, a key or shaking. |
 | `effect` | One use of the power, with one effect. |
 | `change` | The way from one eye to others, at the seconds that you say. |
-| `finger` | A finger that turns it, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `finger` | A finger that goes round, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `slide` | A finger that comes down at the left, slides to the right and goes. |
 | `poses` | The lids and the looks, one by one. |
 | `count` | No picture: how often it does what in a minute. |
 

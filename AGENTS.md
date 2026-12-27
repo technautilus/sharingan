@@ -71,7 +71,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. The checks do not run this test yet.
 
-**What the engine does today.** One thing still comes from the Uchiha, and is being changed ([issue 9](https://github.com/yunho7687/irisling/issues/9)): a finger turns the pattern of every eye. `turns=False` in the drawing keeps only its power from turning it, and `upright` lets it swing back. So give the drawing of an eye that does not turn `turns=False`, and `upright` if it has an above and a below, and say on the page of the pack that the finger still turns it.
+**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. Most changes still turn every pattern ([issue 9](https://github.com/yunho7687/irisling/issues/9)): `NewPupil` does not.
 
 ## The map
 
@@ -199,10 +199,10 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | Thing | File | Line in `pack.h` | Guide | Numbers or code | Test |
 | --- | --- | --- | --- | --- | --- |
 | Pattern and colours of an eye | `tools/eyes/patterns/<name>.py` | `EYES_ORDER` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), or the editor of the [living page](https://yunho7687.github.io/irisling/) | Numbers | `eye_pack_test_<pack>`, `eye_change_test_<pack>` |
-| Which way the pattern stands, whether its power turns it | `upright`, `turns` in the same file | | [An eye that stands upright](main/apps/app_eyes/README.md#an-eye-that-stands-upright), or the editor | Numbers | `eye_pack_test_<pack>` |
+| Which way the pattern stands | `upright` in the same file | | [An eye that stands upright](main/apps/app_eyes/README.md#an-eye-that-stands-upright), or the editor | Numbers | `eye_pack_test_<pack>` |
 | Shape of the eye: lids, white, shadow, line around the iris, size of the iris, line along the lids, skin | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
-| How the eye behaves | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
+| How the eye behaves, whether its pattern turns, what it does under a finger | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
 | Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
 | Which of them one eye has, and how often each comes | The list `Effects` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |

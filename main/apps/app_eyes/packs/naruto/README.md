@@ -4,7 +4,7 @@
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
-![The four eyes, one in a row: at rest, looking aside, half covered by the lid, turning under a finger, and showing their power](eyes.png)
+![The four eyes, one in a row: at rest, looking aside, half covered by the lid, looking at a finger at its left, and showing their power](eyes.png)
 
 | | What you see |
 | --- | --- |
@@ -15,7 +15,7 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 
 **Left alone** he never sits still: he looks around quickly and right back at you, blinks fast, stares with his eyes wide open, and hardly ever loses interest. Shaken, he glares longer than others do, and does not cool down soon.
 
-**Tapped** the eye shows one of three things: the chakra wells up in it in three waves, it beats like a heart, or it glows. The pattern never turns by itself, because a slit has to stand and a bar has to lie.
+**Tapped** the eye shows one of three things: the chakra wells up in it in three waves, it beats like a heart, or it glows. The pattern never turns, also not under a finger, because a slit has to stand and a bar has to lie: the eye looks at the finger.
 
 **A key** does not spin the eye. The pupil flows from its old form into the new one where it stands, and the new colour runs out from the middle.
 

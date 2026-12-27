@@ -9,7 +9,7 @@ The eyes of two enemies in Bleach, as the anime paints them.
 
 ![Both eyes in five states](states.png)
 
-*From left to right: at rest, half covered, turned by a finger, the light of a Cero gathering, and the Cero.*
+*From left to right: at rest, half covered, looking at a finger at its left, the light of a Cero gathering, and the Cero.*
 
 **Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly, and sometimes its look goes away, as you bore it. Nothing surprises it.
 

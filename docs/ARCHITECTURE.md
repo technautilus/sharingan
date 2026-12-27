@@ -48,7 +48,7 @@ Because the engine does not depend on the chip, the same code also runs on a com
 ## Handling a tap
 
 1. **Finger.** The touch chip reports a finger. The app reads what the finger did since the last picture and passes it to `EyeScreen::touch()`.
-2. **Tap or turn.** `Turntable` decides. A finger that moves turns the pattern like a heavy record. A finger that touches for a short time and hardly moves is a tap.
+2. **Tap or turn.** `Turntable` decides. A finger that moves turns the pattern like a heavy record, if the character of the eye says that it turns. Any other eye looks at the finger, or does what its character says. A finger that touches for a short time and hardly moves is a tap.
 3. **Request.** A tap calls `Life::cast()`, which asks the eye to use its power. The eye may refuse, for example during a fight or shortly after the last use.
 4. **Plan.** `Life` is the actor that decides what the eye does. It throws dice and writes a short list of steps: jump to the middle, open or narrow the lids, hold still, show an effect, let go, blink. Because of the dice the list differs from time to time.
 5. **Pose.** For every picture the actor gives the state of the eye as 17 numbers, for example "looks 0.3 to the right, upper lid 20 % shut, glows at 0.8". This is the **pose**. The drawing gets no other information.
@@ -201,7 +201,7 @@ The engine does not open or read most of a pack at run time. The names in the pa
 | What can be changed | Its file, and its line in `pack.h` | What reads it, and when |
 | --- | --- | --- |
 | **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into the `pack.bin` of the packs that name it. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
-| **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it |
+| **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it. Whether a pattern turns at all is a matter of the character: `Turns` |
 | **Shape of the eye** (a style): outline and rest of the lids, shadow | `styles/<name>.h`. `EYES_STYLE` | *Move:* `Life` asks where the lids rest and how far the look may go. *Prepare:* `Lids` makes its edges from the outline. Sheet 2 |
 | ... the white, the line around the iris | The same file | *Prepare:* `Iris` puts both into its tables, beyond the rim. Sheet 1 |
 | ... the size of the iris, how round the ball is | The same file | *Prepare:* `Eyeball` and `EyeRaster`: where each point lies. Sheet 1 |
@@ -337,7 +337,7 @@ State of December 2026. `git log` has the current state.
 | | What |
 | --- | --- |
 | **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** a choice for each eye whether its pattern turns, what it does under a finger, gestures, and its answer to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** changes that do not turn a pattern, gestures, and its answer to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

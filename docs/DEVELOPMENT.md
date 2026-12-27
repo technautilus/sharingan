@@ -58,7 +58,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 
 | What is seen | Part | Whose trait, or what for | Not for |
 | --- | --- | --- | --- |
-| The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. `turns=False` in the drawing keeps it away |
+| The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. Only a character with `Turns = true` can show it |
 | Blood runs from the lid | `Blood` | Amaterasu: Itachi and Sasuke. Only eyes with the tag `bleeds` can show it | Everybody else |
 | The picture becomes its negative | `Negative` | Another world: Tsukuyomi, Itachi | An ending for any eye |
 | The rings are pushed out | `RingPush` | The Rinnegan. Only eyes without a white can show it | Eyes with a white |
