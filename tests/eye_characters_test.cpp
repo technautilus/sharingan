@@ -145,7 +145,7 @@ void keys()
             // The old pose fades, and nothing in it grows. What it did is over, whether the watch rests or not.
             Pose last = before;
             for (int picture = 0; !next.quiet(); ++picture) {
-                next.update(Refresh, picture > 0 && at % 2 == 0);
+                next.update(Refresh, at % 2 == 0);
                 const Pose pose = next.pose();
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
                          pose.glare <= last.glare + 1e-6f && pose.near <= last.near + 1e-6f && pose.glow <= last.glow + 1e-6f &&

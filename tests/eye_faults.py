@@ -46,7 +46,7 @@ STYLES, LIDS_H = "styles/styles.h", "view/lids.h"
 STYLES_TEST = "eye_styles_test"
 THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
 BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
-BRIGHT_EYES = ["films", "2", "3"]
+THIRD_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
     "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
@@ -277,6 +277,28 @@ FAULTS = {
     "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
+# and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
+CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "characters/habits.h", "characters/slot.h"
+CHARACTERS_TEST = "eye_characters_test"
+THREE_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/three_characters", "-DEYES_CHARACTERS_OF_THE_TEST"]
+SHORT_TEMPER = ["-DEYES_CHARACTER=../../../../tests/eye_curious_short_temper"]
+CHARACTER_FAULTS = {
+    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
+    "the life keeps the character of the last eye": (LIFE, "        wear(eye);\n", "        Styled::wear(eye);\n"),
+    "the life does not see that the next eye has another character": (LIFE, "return Styled::wears(eye) && Habited::wears(eye);", "return Styled::wears(eye);"),
+    "a life that begins anew has the character of the pack": (LIFE, "fresh.wear(*this);", "fresh.Styled::wear(*this);"),
+    "the life glances about with the numbers of the pack": (LIFE, "glances = _habits->glance_of", "glances = characters::All[0].glance_of"),
+    "the power costs every eye the same": (LIFE, "        const Power& power = _habits->powers[int(_eye->level)];\n        const bool whole", "        const Power& power = characters::All[0].powers[int(_eye->level)];\n        const bool whole"),
+    "an effect is told the character of the pack": (LIFE, "1.0f + _habits->pace_varies), *_habits};", "1.0f + _habits->pace_varies), characters::All[0]};"),
+    "the player does not look at the character of the cue": (PLAYED, "            wear(cue.habits);\n", ""),
+    "the player takes the nearness of the stare from the pack": (PLAYED, "return _habits->stare_near;", "return characters::All[0].stare_near;"),
+    "the player takes the tightness of the stare from the pack": (PLAYED, "return _habits->stare_tight;", "return characters::All[0].stare_tight;"),
+    "the player takes the pace back from the pack": (PLAYED, "return _habits->settle_pace;", "return characters::All[0].settle_pace;"),
+    "two fields of a character have one number": (HABITS, "number(18, uint32_t, away_of", "number(17, uint32_t, away_of"),
+    "the table of a character looks for a power at another place": (HABITS, "(kind - 1) * sizeof(Power)", "(kind / 2) * sizeof(Power)"),
+    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.2f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
+}
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
@@ -287,13 +309,15 @@ ELSEWHERE = {
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
+    "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
+    "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
 
 
 def attempt(name):
     elsewhere = ELSEWHERE.get(name)
-    file, old, new = elsewhere[0] if elsewhere else FAULTS.get(name) or STYLE_FAULTS[name]
+    file, old, new = elsewhere[0] if elsewhere else {**FAULTS, **STYLE_FAULTS, **CHARACTER_FAULTS}[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -328,31 +352,39 @@ def attempt(name):
                 return f"found by {test}"
         return "NOT FOUND"
 
-    def built(extra, name):
-        objects = []
+    def built(extra, name, *tests):
+        objects, programs = [], []
         for source in SOURCES:
             objects.append(f"{copy}/{name}_{Path(source).name}.o")
             subprocess.run(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        program = f"{copy}/{name}"
-        subprocess.run(["c++", *flags, *extra, f"{copy}/tests/{STYLES_TEST}.cpp", *objects, "-o", program], check=True)
-        return program
+        for test in tests:
+            programs.append(f"{copy}/{name}_{test}")
+            subprocess.run(["c++", *flags, *extra, f"{copy}/tests/{test}.cpp", *objects, "-o", programs[-1]], check=True)
+        return programs
 
-    def search_styles():
-        pack = built(THREE_STYLES, "three_styles")
-        if subprocess.run([pack], capture_output=True).returncode != 0:
-            return f"found by {STYLES_TEST}"
-        alone = built(BRIGHT_BALL, "bright_ball")
-        films = [subprocess.run([program, *BRIGHT_EYES], capture_output=True) for program in (pack, alone)]
+    # In a pack whose eyes have three of something: by a test of its own, and then by the films of the eyes at the places
+    # 2, 5, 8 and so on, beside a build that has only what these have.
+    def search_single(test, three, only, alike):
+        own, *more = built(three, "three", *dict.fromkeys([test, STYLES_TEST]))
+        if subprocess.run([own], capture_output=True).returncode != 0:
+            return f"found by {test}"
+        programs = [[own, *more][-1], *built(only, "only", STYLES_TEST)]
+        films = [subprocess.run([program, *THIRD_EYES], capture_output=True) for program in programs]
         if any(film.returncode != 0 or not film.stdout for film in films) or films[0].stdout != films[1].stdout:
-            return "found by eye_styles_alike_bright_ball"
+            return f"found by {alike}"
         return "NOT FOUND"
 
-    result = search_styles() if name in STYLE_FAULTS else search()
+    if name in STYLE_FAULTS:
+        result = search_single(STYLES_TEST, THREE_STYLES, BRIGHT_BALL, "eye_styles_alike_bright_ball")
+    elif name in CHARACTER_FAULTS:
+        result = search_single(CHARACTERS_TEST, THREE_CHARACTERS, SHORT_TEMPER, "eye_characters_alike_short_temper")
+    else:
+        result = search()
     shutil.rmtree(copy)
     return name, result
 
 
-names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS, *ELSEWHERE]
+names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS, *CHARACTER_FAULTS, *ELSEWHERE]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):
