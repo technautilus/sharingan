@@ -971,6 +971,8 @@ void answers_are_said()
                                told + " Write what is different.");
         }
     }
+}
+
 // What the engine knows of all that an eye may do: the words that a list Never may have, beside the names of effects
 // and changes. Each is broken for a reason, which says what to write instead, or holds.
 std::string broken(std::string_view word, int number)
