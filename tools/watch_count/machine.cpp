@@ -286,6 +286,11 @@ private:
             for (uint32_t i = 0; i < a[2] && less == 0; ++i)
                 less = int(*_memory.at(a[0] + i)) - int(*_memory.at(a[1] + i));
             a[0] = uint32_t(less), _cycle += 20 + 2 * a[2];
+        } else if (name == "memchr") {
+            uint32_t at = 0;
+            while (at < a[2] && *_memory.at(a[0] + at) != uint8_t(a[1])) ++at;
+            _cycle += 20 + 2 * at;
+            a[0] = at < a[2] ? a[0] + at : 0;
         } else if (name == "strlen") {
             uint32_t length = 0;
             while (*_memory.at(a[0] + length) != 0) ++length;
