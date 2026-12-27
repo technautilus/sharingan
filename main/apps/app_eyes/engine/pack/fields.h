@@ -377,12 +377,20 @@ constexpr Field field_of(const StyleField& one)
             .begins   = true,
             .within   = one.place == offsetof(Style, iris_size) ? &Sizes::iris : nullptr};
 }
+// Each kind of number by its name: so the compiler warns when the engine gets a new one.
+constexpr Type type_of(HabitField::Type type)
+{
+    switch (type) {
+        case HabitField::Type::Number: return Type::F32;
+        case HabitField::Type::Flag: return Type::U8;
+        case HabitField::Type::Count:
+        case HabitField::Type::Choice: return Type::U32;  // Of a name its number in engine/kinds/answers.h.
+    }
+    return Type::U32;
+}
 constexpr Field field_of(const HabitField& one)
 {
-    const Type type = one.type == HabitField::Type::Flag    ? Type::U8
-                      : one.type == HabitField::Type::Count ? Type::U32
-                                                            : Type::F32;
-    return {.number = one.number, .name = one.name, .type = type, .count = 1, .held = Held::Same, .unit = unit_of(one.unit),
+    return {.number = one.number, .name = one.name, .type = type_of(one.type), .count = 1, .held = Held::Same, .unit = unit_of(one.unit),
             .own = 0.0f, .least = one.least, .greatest = one.greatest, .place = one.place, .text = nullptr, .begins = true};
 }
 template <typename One, std::size_t count>

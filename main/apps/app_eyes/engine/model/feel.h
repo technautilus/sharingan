@@ -117,6 +117,28 @@ inline constexpr float StrokeGap   = 0.32f;   // The next one comes within this 
 inline constexpr float ShakeHard   = 4.5f;    // The hardest shaking: so many times ShakeForce or ShakeTurn.
 inline constexpr float ShakeFade   = 0.30f;   // The strength falls to a third in this time after a stroke.
 inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which push the watch too, nothing counts so long.
+// How much of the shaking has got to the eye, 0..1. What takes its time to come and to go follows this and not the
+// strength, which rises and falls with every stroke of a hand: so nothing flickers.
+inline constexpr float WornIn  = 0.8f;  // It comes two thirds of the way to the strength in this time,
+inline constexpr float WornOut = 3.0f;  // and all of it is gone after this one.
+
+// The answers to shaking that are no fight (engine/kinds/answers.h), in seconds and as parts of a way.
+inline constexpr float SlipFar  = 0.15f;  // Disturbed: the look slips so far of its way at most,
+inline constexpr float SlipLids = 0.12f;  // and the upper lid sinks this part of the way from its rest to shut.
+inline constexpr float RockFrom = 0.45f;  // Rocked: the lid sinks so far at first,
+inline constexpr float RockTo   = 0.80f;  // and so far just before the shaking would be hard.
+inline constexpr float RockBack = 0.16f;  // With every nod it comes up so far again,
+inline constexpr float RockDown = 1.0f;   // and the two take this long.
+inline constexpr float RockUp   = 0.6f;
+inline constexpr float RockPace = 5.0f;
+inline constexpr float ShutIn   = 0.45f;  // Shut: the lids take so long to shut. Nobody is frightened here.
+inline constexpr float ShutOn   = 2.0f;   // They stay shut so long after the end,
+inline constexpr float ShutOpen = 0.70f;  // and open in this time.
+inline constexpr float SlowShut = 0.30f;  // The slow blink that comes afterwards,
+inline constexpr float SlowHeld = 0.18f;
+inline constexpr float SlowOpen = 0.55f;
+inline constexpr float SleepIn  = 1.10f;  // and the sleep: the lids sink,
+inline constexpr float SleepOut = 0.90f;  // and open again.
 
 // An eye that glows, after the halo in the middle of the Settings icon of the launcher: a bright core, and one soft
 // light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: it is so
