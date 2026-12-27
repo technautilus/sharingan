@@ -129,12 +129,12 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `hollow_ichigo` | Signature | It is hardly ever still, and blinks about 25 times a minute. Its power is a laugh: the iris shakes in uneven jerks, breaks off, and is close to you at once. | 它几乎停不下来，一分钟大约眨眼 25 次。它的力量是笑：虹膜不规则地抖动，突然停住，然后一下子到你面前。 | ほとんどじっとせず、一分間に約 25 回まばたきします。力は笑いです。虹彩が不規則に震え、ぴたりと止まり、一気に目の前へ来ます。 |
+| `hollow_ichigo` | Signature | It is hardly ever still, and blinks about 25 times a minute. Its power is a laugh: the iris shakes, stops, and is suddenly close to you. | 它几乎停不下来，一分钟大约眨眼 25 次。它的力量是笑：虹膜抖动，停住，然后一下子到你面前。 | ほとんどじっとせず、一分間に約 25 回まばたきします。力は笑いです。虹彩が震えて止まり、一気に目の前へ来ます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | It fights, whether you shake lightly or hard, with wild jumps of its look. Then it narrows its lids. | 无论轻摇还是用力摇，它都会战斗，视线乱跳。停下后，它眯起眼睛。 | 軽くても強くても戦い、視線が激しく跳び回ります。収まると目を細めます。 |
-| `grimmjow` | Signature | It lies still and watches you. Its power is a leap: the lids sink, the iris shifts to and fro, and then it jumps at you. | 它静静地盯着你。它的力量是扑击：眼睑下沉，虹膜来回挪动，然后向你扑来。 | じっとあなたを見張ります。力は跳びかかることです。まぶたが下がり、虹彩が左右に小さく動き、それから飛びかかってきます。 |
+| | Shaken | Its look jumps about wildly, even from light shaking. Then it narrows its lids. | 轻轻摇晃也会让视线乱跳。停下后，它眯起眼睛。 | 軽く揺さぶるだけでも、視線が激しく跳び回ります。収まると目を細めます。 |
+| `grimmjow` | Signature | It lies still and watches you. With its power the lids sink, and then it leaps at you. | 它静静地盯着你。发动力量时，眼睑下沉，然后向你扑来。 | じっとあなたを見張ります。力を使うと、まぶたが下がり、それから飛びかかってきます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | When you shake lightly, it looks at you without moving, and then narrows its lids for some seconds. When it is hard, it fights first. | 轻轻摇晃时，它看着你不动，然后眯起眼睛几秒。用力摇晃时，它会先战斗。 | 軽く揺さぶると、動かずにあなたを見てから、数秒間目を細めます。強く揺さぶると、その前に戦います。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point. After both it narrows its lids for some seconds. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会眯起眼睛几秒。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、数秒間目を細めます。 |
 
 ## Made by
 

@@ -213,18 +213,18 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `byakugan` | Signature | It cannot hold your look: its own slips down and aside, and comes back. After a tap it stays on you, and the iris swells twice, softly. | 它不敢一直与你对视：视线向斜下方滑开，又回来。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 目を合わせ続けられず、視線が斜め下へそれては戻ります。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
+| `byakugan` | Signature | Its look slips down and aside, and comes back. After a tap it stays on you, and the iris swells twice, softly. | 视线向斜下方滑开，又回来。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 視線が斜め下へそれては戻ります。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
 | | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
-| | Shaken | It gets dizzy, even from light shaking: its look swims. When you shake more strongly, a spiral turns in the iris. When it is over, it blinks once. | 轻轻摇晃也会让它头晕：视线打转。摇得更重时，虹膜里出现旋转的螺旋。停下后眨一次眼。 | 軽く揺さぶるだけでも目を回します。視線が泳ぎます。もう少し強く揺さぶると、虹彩の中で渦が回ります。収まると一度まばたきします。 |
-| `byakugan_active` | Signature | It hardly ever looks aside. Its power is the far sight: the iris comes nearer in two short pulls and goes back softly. | 它几乎不看别处。它的力量是远视：虹膜分两次短促地靠近，再轻轻退回。 | ほとんど目をそらしません。力は遠くを見ることです。虹彩が二度短く近づき、静かに戻ります。 |
+| | Shaken | It gets dizzy, even from light shaking: its look swims. When you shake more strongly, a spiral turns in the iris. | 轻轻摇晃也会让它头晕：视线打转。摇得更重时，虹膜里出现旋转的螺旋。 | 軽く揺さぶるだけでも目を回し、視線が泳ぎます。もう少し強く揺さぶると、虹彩の中で渦が回ります。 |
+| `byakugan_active` | Signature | It hardly ever looks aside. With its power the iris comes nearer in two short pulls and goes back softly. | 它几乎不看别处。发动力量时，虹膜分两次短促地靠近，再轻轻退回。 | ほとんど目をそらしません。力を使うと、虹彩が二度短く近づき、静かに戻ります。 |
 | | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
-| | Shaken | Light shaking does not move it, and at the end it blinks once, quickly. When it is hard, its look follows with short jumps, and then it narrows its lids at you. | 轻轻摇晃时它不动，停下后快速眨一次眼。用力摇晃时，视线以短促的跳动跟随，然后它眯起眼睛看你。 | 軽く揺さぶっても動かず、収まると一度素早くまばたきします。強く揺さぶると視線が短く跳んで追い、そのあと目を細めてあなたを見ます。 |
-| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Its power is three swells of light, each larger than the last. | 平时几乎闭着，偶尔慢慢睁开。它的力量是三次涌起的光，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。力は三度の光のうねりで、だんだん大きくなります。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look follows with short jumps, and then it narrows its lids at you. | 轻轻摇晃时它不动。用力摇晃时，视线以短促的跳动跟随，然后它眯起眼睛看你。 | 軽く揺さぶっても動きません。強く揺さぶると視線が短く跳んで追い、そのあと目を細めてあなたを見ます。 |
+| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Its power is light that swells three times, each time stronger. | 平时几乎闭着，偶尔慢慢睁开。发动力量时，光涌起三次，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。力を使うと光が三度うねり、だんだん強くなります。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Light shaking does not move it. When it is hard, it fights, and then its lids hang down to a slit for about two seconds, without a light. | 轻轻摇晃时它不动。用力摇晃时它会战斗，之后眼睑垂成一条缝，约两秒，没有光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと二秒ほど、光のないまま細い隙間までまぶたが下がります。 |
-| `jogan` | Signature | It lights up by itself. With its power it shines, and mostly it also looks at a place beside you where you see nothing. | 它会自己亮起来。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ひとりでに光ります。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所も見ます。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point, and then its lids sink to a slit for about two seconds. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点，之后眼睑垂成一条缝，约两秒。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。そのあと二秒ほど、細い隙間までまぶたが下がります。 |
+| `jogan` | Signature | Now and then it lights up by itself. With its power it shines, and mostly it looks at a place beside you where you see nothing. | 它时不时会自己亮起来。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ときどきひとりでに光ります。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所を見ます。 |
 | | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
-| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it narrows its lids and shines. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| | Shaken | Its look jumps from point to point. Then it narrows its lids and glows. | 视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 視線が点から点へ跳びます。収まると目を細めて光ります。 |
 
 ## Made by
 
