@@ -71,7 +71,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Three waves run out inside the iris | `RingWave` | An eye with rings and a white, made for Mihawk | The Rinnegan, which has `RingPush` |
 | The iris thumps | `Heartbeat` | Fear, love, life, or a beast that wakes | Cold and empty characters |
 | A look aside and back, the lids turn firm, one hard thump | `SingleBlow` | A decision and a fist: Sakura | Calm eyes |
-| The iris closes in slowly, then one hard press | `SandCoffin` | Sand that closes around somebody: Gaara | Eyes without a white |
+| The iris closes in slowly under calm lids, then one hard press of iris and lids | `SandCoffin` | Sand that closes around somebody: Gaara | Eyes without a white |
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |

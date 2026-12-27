@@ -1,12 +1,12 @@
 # gaara: Gaara of the sand
 
-![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once, and opens again slowly](preview.gif)
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once while both lids come in, and opens again slowly](preview.gif)
 
 The eye of Gaara, who does not sleep. A small, pale blue-green iris without a pupil stands alone in a large white, under a lid that is a taut, nearly straight line. Around it runs what you see first: the broad black ring around his eyes, in charcoal, running out in a long point at both corners, on his pale skin.
 
 He rests on you, and nothing moves. His lids never sink. Three times in a minute he blinks, so fast that you may miss it: he should not blink at all, but the engine has no such eye yet. Seldom his look is somewhere else at once, and stays there for some seconds. Weak shaking does not reach him. Hard shaking does, and then he is awake for half a minute.
 
-Tap it, and nothing happens at first. Then the sand closes: the edge of the iris draws in from all sides, slowly, for about three seconds, and stands. It presses once, hard, and lets go slowly. The lids do not move. One time in six the iris clenches instead: it trembles, and springs open.
+Tap it, and nothing happens at first. Then the sand closes: the edge of the iris draws in from all sides, slowly, for about three seconds, and stands. The lids do not move. Then it presses once, hard, both lids come in with it, and all of it lets go slowly. One time in six the iris clenches instead: it trembles, and springs open.
 
 ![The eye at rest, half shut, shut, looking to its outer corner, wide open, and pressed by the sand](eyes.png)
 
@@ -25,7 +25,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | | |
 | --- | --- |
 | Who | Gaara of the first part of Naruto, up to his fight with Naruto, and not the later Kazekage: outwardly calm, "deeply unbalanced", and without sleep, because the beast in him threatens to take his body when he falls asleep [1]. |
-| Signature | The sand coffin: the edge of the iris closes in from all sides in one movement, without steps and without a stop, for two seconds or longer. Then it presses once, hard and short, and lets go slowly. The lids do not move, there is no blink before it or after it, and the eye never comes nearer. By that it differs from the three presses of Makima and from the long press of Muzan. It stands for his sand, which encloses somebody and contracts from all directions when he clenches his fist [2]. |
+| Signature | The sand coffin: the edge of the iris closes in from all sides in one movement, without steps and without a stop, for two seconds or longer. All that time the lids stand flat and calm, as they do while the sand holds Shigure [7]. Then it presses once, hard and short, both lids come in with it, and all of it lets go slowly. In the last still before the sand crushes him, his lids are drawn in as he reaches out his hand [7]; that they come in at one stroke is a conclusion, as from the fist. There is no blink before it or after it, and the eye never comes nearer. By that it differs from the three presses of Makima and from the long press of Muzan, and by the lids from the iris of Ulquiorra that draws back. It stands for his sand, which encloses somebody and contracts from all directions when he clenches his fist [2]. |
 | Turning | By itself: no. With its power: no. At a key: no. His iris is one plain disc, so a turn could not be seen in it. |
 | Habits | Always awake: he does not blink, and the lids never sink. His look rests on you and does not wander. Seldom it is somewhere else at once, and stays there as long. He is "withdrawn and silent" [1], and stands still in a fight while the sand moves [1]. At night he sits awake and looks at the moon; who came to kill him in his sleep finds him so [3]. |
 | A tap | Nothing at first: no blink, no lid that moves. Then the sand closes, without haste. He is "completely unmoved by others' pleas for mercy" [1]. |
@@ -33,10 +33,10 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Shaking | Weakly: unmoved. The sand holds it off [4]. Hard: what reaches him tears him open: the lids fly wide, and the iris stands small in the white [5]: his own iris in its own colour, with the black ring around the eye as it is, and it trembles. It is terror and no joke, so it is never a bare white with a dot. His first wound frightens him, he screams, and he loses control of himself [1]. He needs long until he is calm again. Never dizzy. |
 | Effects | One of his own for the signature, the sand. `Clench`: the beast in him, held back, with the tiny iris of [5]. It comes seldom. |
 | Never | Sleep: no lids that sink, no half-shut lids, no nod. No slow or double blinks, no smile, no curious looks, no dizziness. No `Heartbeat`: he feels for nobody but himself in this time. No `Negative`. No light by itself. |
-| Not known | How he blinks: no source says it. That he never does is a sign for "does not sleep", and not something that was seen. What the red light over his eyes is in one still, as a child who has just lost Yashamaru [6]: something in the story, or a means of the picture. He has no `Glow`: so it was decided. |
-| Not possible yet | An eye that never blinks. It waits for the field `BlinkOf`, which is 0 for him: then there is no blink before his power or after it either. Today the lids stand still while the sand closes, but the dice may let him blink at the beginning or at the end, and the test asks for twenty blinks in ten minutes. His answer to shaking, nothing when it is weak and terror when it is hard, waits for [the answers to shaking](https://github.com/yunho7687/irisling/pull/31). An answer of his own to a finger. He needs neither the smile nor the slant of the lids. |
+| Not known | How he blinks: no source says it. Lids that open wide while he kills: looked for in episode 34 and not found. Wide lids around a tiny iris are his when he is torn open himself [5]. That he never does is a sign for "does not sleep", and not something that was seen. What the red light over his eyes is in one still, as a child who has just lost Yashamaru [6]: something in the story, or a means of the picture. He has no `Glow`: so it was decided. |
+| Not possible yet | An eye that never blinks. It waits for the field `BlinkOf`, which is 0 for him: then there is no blink before his power or after it either. Today the dice may let him blink at the beginning or at the end, and the test asks for twenty blinks in ten minutes. His answer to shaking, nothing when it is weak and terror when it is hard, waits for [the answers to shaking](https://github.com/yunho7687/irisling/pull/31). An answer of his own to a finger. He needs neither the smile nor the slant of the lids. |
 
-**Sources.** [1] [Gaara](https://naruto.fandom.com/wiki/Gaara), Narutopedia. [2] [Sand Waterfall Funeral](https://naruto.fandom.com/wiki/Sand_Waterfall_Funeral), Narutopedia, first in chapter 59 and episode 34. [3] Episode 54, [The Summoning Technique: Wisdom of the Toad Sage!](https://naruto.fandom.com/wiki/The_Summoning_Technique:_Wisdom_of_the_Toad_Sage!). [4] [Shield of Sand](https://naruto.fandom.com/wiki/Shield_of_Sand), Narutopedia. [5] Episode 77, [Light vs. Dark: The Two Faces of Gaara](https://naruto.fandom.com/wiki/Light_vs._Dark:_The_Two_Faces_of_Gaara), 03:39, when Sakura reminds him of Yashamaru, and 08:04, as a child. At rest: episode 48, 06:21 and 08:33. [6] Episode 77, 10:06.
+**Sources.** [1] [Gaara](https://naruto.fandom.com/wiki/Gaara), Narutopedia. [2] [Sand Waterfall Funeral](https://naruto.fandom.com/wiki/Sand_Waterfall_Funeral), Narutopedia, first in chapter 59 and episode 34. [3] Episode 54, [The Summoning Technique: Wisdom of the Toad Sage!](https://naruto.fandom.com/wiki/The_Summoning_Technique:_Wisdom_of_the_Toad_Sage!). [4] [Shield of Sand](https://naruto.fandom.com/wiki/Shield_of_Sand), Narutopedia. [5] Episode 77, [Light vs. Dark: The Two Faces of Gaara](https://naruto.fandom.com/wiki/Light_vs._Dark:_The_Two_Faces_of_Gaara), 03:39, when Sakura reminds him of Yashamaru, and 08:04, as a child. At rest: episode 48, 06:21 and 08:33. [6] Episode 77, 10:06. [7] Episode 34, [Akamaru Trembles: Gaara's Cruel Strength!](https://naruto.fandom.com/wiki/Akamaru_Trembles:_Gaara%27s_Cruel_Strength!): the sand holds Shigure at 13:15, Gaara at 13:46 and 14:02.
 
 ## What it names
 
@@ -72,7 +72,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 | Lit pixels | 170,572 | 89,831 | **90 % more** |
 | Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
 | Pixels of the line along the lids | 26,390 | none | new |
-| Pixels of the skin | 145,107 | none | new |
+| Pixels of the skin | 145,179 | none | new |
 | Pixels filled with colour | 49,023 | 90,755 | 46 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
 | Tables in the fast memory | 128,972 bytes | 131,328 bytes | 2,356 bytes less |

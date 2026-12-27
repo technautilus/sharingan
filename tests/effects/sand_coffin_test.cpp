@@ -43,7 +43,12 @@ int main()
             pose.near = pose.tight = 0.0f;
             assert(pose == Pose{});  // It changes nothing else.
         }
-        for (const Lean& lean : shown.leans) assert(lean == Lean{});  // The lids and the look stand still.
+        // Until it presses the lids stand still. They come in with the press, do not shut, and let go. The look never
+        // moves.
+        for (int i = 0; i < press; ++i) assert(shown.leans[i] == Lean{});
+        assert(shown.leans[there].upper > 0.27f && shown.leans[there].lower > 0.6f);
+        for (const Lean& lean : shown.leans)
+            assert(lean.upper >= 0.0f && lean.upper < 0.35f && lean.look_x == 0.0f && lean.look_y == 0.0f);
         soonest = std::min(soonest, press * Refresh), latest = std::max(latest, press * Refresh);
         longest = std::max(longest, shown.took());
     }

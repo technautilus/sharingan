@@ -115,9 +115,9 @@ The rings of the iris draw together slowly around the pupil, like a breath that 
 
 ### `sand_coffin`
 
-<img src="../../../../docs/images/sand_coffin.gif" width="260" alt="Gaara's eye: the iris closes in slowly, stands, is pressed small at once, and opens again slowly">
+<img src="../../../../docs/images/sand_coffin.gif" width="260" alt="Gaara's eye: the iris closes in slowly, stands, is pressed small at once while both lids come in, and opens again slowly">
 
-Sand closes around you. The edge of the iris draws in from all sides, slowly and in one movement, for about three seconds, and stands. Then it presses once, hard and short, and lets go slowly. The eye never comes nearer and is never larger than it was: that is the difference to `clench`, which trembles and springs open.
+Sand closes around you. The edge of the iris draws in from all sides, slowly and in one movement, for about three seconds, and stands, while the lids do not move at all. Then it presses once, hard and short, both lids come in with it, and all of it lets go slowly. The eye never comes nearer and is never larger than it was: that is the difference to `clench`, which trembles and springs open.
 
 - **Which eyes:** all with a white: not the Rinnegan. It was made for a small iris in a large white
 - **To have it:** name `SandCoffin` in the list of a pack, as below
