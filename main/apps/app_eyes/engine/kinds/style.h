@@ -254,6 +254,11 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
     EYES_ARC(7, glare_upper, "The upper lid in the glare")
     EYES_ARC(8, glare_lower, "The lower lid in the glare")
     EYES_ARC(9, shut, "Both lids, shut")
+#define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text)                                    \
+    {number, #name, styles::type_of(type{}), StyleField::Unit::unit, least, greatest, uint16_t(offsetof(Style, name)), text},
+    EYES_STYLE_NUMBERS(EYES_ONE)
+#undef EYES_ONE
+    // The faces of the lids came after the numbers: the rows go up.
     EYES_ARC(55, smile_lower, "The lower lid when the eye smiles")
     EYES_ARC(56, smile_shut, "Both lids when it smiles, shut")
     EYES_ARC(57, worried_upper, "The upper lid when the eye is worried")
@@ -263,10 +268,6 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
 #undef EYES_CORNER
 #undef EYES_ARC
 #undef EYES_ROWS
-#define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text)                                    \
-    {number, #name, styles::type_of(type{}), StyleField::Unit::unit, least, greatest, uint16_t(offsetof(Style, name)), text},
-    EYES_STYLE_NUMBERS(EYES_ONE)
-#undef EYES_ONE
 });
 
 }  // namespace eyes
