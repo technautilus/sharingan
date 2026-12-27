@@ -159,6 +159,8 @@ python3 tools/watch_count/count.py build/measure sasuke_eternal Glow            
 
 If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
+**When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
+
 ## Rules that every change keeps
 
 **Before all others: an eye is a character.** Its traits come from its own story, and not from another eye. [Understand the character first](#understand-the-character-first) says what is done before a file is written.
