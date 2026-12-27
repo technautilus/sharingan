@@ -237,8 +237,7 @@ void keys()
             need(&next.habits() == &young, "and goes on with them");
         }
     }
-    // Not every eye fights. If only one does, and gets dizzy when it is hard, few keys come in its fight.
-    const int least = characters::Answers ? 5 : 20;
+    const int least = characters::Answers ? 10 : 20;  // Not every eye fights.
     // In a pack in which no eye fights, or none glares, no key can come then.
     const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
         return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
