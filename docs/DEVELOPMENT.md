@@ -189,6 +189,8 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
 ```
 
+For `fight` take an eye that fights at once when the watch is shaken, such as `indra`. One whose character is not moved by that (`OnShake`) only shows its pattern.
+
 Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
 
 ### 5. A run on the watch
@@ -197,6 +199,7 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
+- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Not measured on a watch yet.
 - **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
