@@ -87,8 +87,8 @@ list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libra
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
-    eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
-    eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond
+    eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
+    eyes_bright_ball eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -139,6 +139,8 @@ target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/pac
 target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
 target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
+# And the pack drawn has them as a maker draws them: a run on the watch says what they cost.
+target_compile_definitions(eyes_drawn PUBLIC EYES_PACK=../../../../tests/packs/drawn)
 # Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
 target_compile_definitions(eyes_six_eyes PUBLIC EYES_PACK=../../../../tests/packs/six_eyes)
 # And a character that no part of the app has: see tests/eye_never_stares.h.
@@ -187,7 +189,7 @@ endforeach()
 
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
-set(test_packs same_styles three_styles two_lines two_skins six_eyes same_characters three_characters standing)
+set(test_packs same_styles three_styles two_lines two_skins drawn six_eyes same_characters three_characters standing)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -340,6 +342,7 @@ add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:
 add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball\"")
 add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
 add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
+add_profile_test(eye_profile_test_drawn eyes_drawn "PICKED=\"tanjiro*:eye_drawn nezuko:eye_drawn_unlined sasuke_eternal:eye_drawn\"")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes ${test})
@@ -373,6 +376,7 @@ add_eye_test(eye_skin_test eyes eye_skin_test)
 add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
 add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
 add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
+add_eye_test(eye_skin_test_drawn eyes_drawn eye_skin_test)
 # The styles of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})
@@ -383,6 +387,7 @@ add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
 # A style with a line along the lids, which lies over the rim of the iris, and with a skin that is lighter than the white.
 add_eye_test(eye_styles_test_six_eyes eyes_six_eyes eye_styles_test)
 add_eye_test(eye_styles_test_two_lines eyes_two_lines eye_styles_test)
+add_eye_test(eye_styles_test_drawn eyes_drawn eye_styles_test)
 add_eye_test(eye_styles_test_two_skins eyes_two_skins eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
