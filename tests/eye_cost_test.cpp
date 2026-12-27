@@ -94,6 +94,7 @@ struct Choice {
                       {COST_TEXT(EYES_CHARACTER)},
                       names_in(COST_TEXT(EYES_EFFECTS)),
                       names_in(COST_TEXT(EYES_CHANGES)),
+                      {},
                       {}};
         for (int i = 0; i < int(designs().size()); ++i) choice.eyes.push_back(design_file(i));
 #ifdef EYES_CHARACTERS
