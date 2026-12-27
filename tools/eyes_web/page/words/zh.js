@@ -92,6 +92,10 @@ WORDS.zh = {
   isNew: "新增",
   noSheet: "找不到开销单。",
   notCounted: "无法计算这只眼睛的开销。",
+  eyesHeavier: "以下眼睛的开销大于实测过的默认手表，可能会卡顿：{eyes}。",
+  eyesCounted: "{verdict}（已计算 {done}/{all} 只）",
+  eyesNotCounted: "无法计算以下眼睛的开销：{eyes}。",
+  between: "、",
 
   request: "用来提 pull request",
   close: "关闭",

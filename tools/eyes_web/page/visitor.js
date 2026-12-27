@@ -2,7 +2,7 @@
 // from anybody. It is read by the engine alone, and its texts go into the page as text, never as HTML.
 "use strict";
 
-(() => {
+const Visitor = (() => {
   let turn = 0;  // Of the files that were opened: only the last one counts.
 
   // Fills the panel below the packs. `lines` are words; `code` is where something is wrong, and `credits` a text.
@@ -16,6 +16,7 @@
       write(line, words);
       return line;
     }));
+    get("visitor-cost").hidden = !title;
     get("visitor-place").hidden = !code;
     get("visitor-place").querySelector("code").textContent = code;
     get("visitor-credits").hidden = !credits;
@@ -69,6 +70,43 @@
     describe(file);
     return open(file.home, "", file);
   }
+
+  // The cost sheet of the file. Nobody should have to put it on a watch to learn that it stutters there. The eye on the
+  // screen is counted first, then the others. `file.sheets` keeps what was counted while the visitor looks at a pack.
+  const counter = Counting.counter((sheet) => {
+    if (sheet.place === undefined) return counter.stop(), console.error(sheet.failed), write(get("visitor-verdict"), "noSheet");
+    visitor.sheets.set(sheet.place, sheet), tellCost(visitor);
+  });
+  let counted = null;  // The file whose eyes the counter has.
+  const finished = ({ failed, part }) => failed || part === 1;
+  function follow({ place }) {
+    if (!visitor) return counted = null, counter.stop();
+    if (counted === visitor) return counter.next(place);
+    counted = visitor;
+    const file = visitor;
+    file.sheets ??= new Map();
+    tellCost(file);
+    const left = file.eyes.map((_, i) => i).filter((i) => !finished(file.sheets.get(i) ?? {}));
+    const places = [...left.filter((i) => i === place), ...left.filter((i) => i !== place)];
+    if (places.length) counter.start(file.home, { bytes: file.bytes, places }).then((there) => {
+      if (!there && counted === file) write(get("visitor-verdict"), "noSheet");
+    });
+  }
+  function tellCost({ eyes, sheets }) {
+    const all = [...sheets].sort(([a], [b]) => a - b), done = all.filter(([, sheet]) => finished(sheet)).length;
+    const good = all.filter(([, { counts }]) => counts), heavy = good.filter(([, { beyond }]) => beyond.length);
+    const failed = all.filter(([, sheet]) => sheet.failed);
+    const names = (some) => some.map(([place]) => nameInFile(eyes[place])).join(word("between"));
+    const verdict = () => heavy.length ? word("eyesHeavier", { eyes: names(heavy) }) :
+      word(done < eyes.length ? "notHeavierYet" : "notHeavier");
+    get("visitor-verdict").className = heavy.length ? "heavy" : "";
+    write(get("visitor-verdict"), !good.length ? done < eyes.length ? "counting" : () => "" :
+      done < eyes.length ? () => word("eyesCounted", { verdict: verdict(), done, all: eyes.length }) : verdict);
+    write(get("visitor-uncounted"), failed.length ? () => word("eyesNotCounted", { eyes: names(failed) }) : () => "");
+    get("visitor-sheet").parentElement.hidden = !good.length;
+    get("visitor-sheet").replaceChildren(...good.length ? Counting.rows(Counting.together(good.map(([, sheet]) => sheet))) : []);
+  }
+
   get("open-pack").addEventListener("click", () => get("pack-file").click());
   get("pack-file").addEventListener("change", (event) => {
     const [file] = event.target.files;
@@ -124,4 +162,6 @@
     get("save-place").hidden = !code;
     get("save-place").querySelector("code").textContent = code;
   });
+
+  return { follow };
 })();

@@ -20,6 +20,12 @@
     <b id="visitor-title"></b>
     <p id="visitor-wrong" role="alert"></p>
     <p id="visitor-lines" role="status"></p>
+    <div id="visitor-cost" hidden>
+      <h2 data-word="onWatch"></h2>
+      <p id="visitor-verdict" role="status"></p>
+      <p id="visitor-uncounted"></p>
+      <details><summary data-word="wholeSheet"></summary><div id="visitor-sheet"></div></details>
+    </div>
     <p id="visitor-place" class="quiet" data-word="packPlace"><code></code></p>
     <details id="visitor-credits"><summary data-word="packCredits"></summary><pre></pre></details>
   </div>
@@ -133,6 +139,7 @@
 <script src="own.js"></script>
 <script src="packfile.js"></script>
 <script src="page.js"></script>
+<script src="cost.js"></script>
 <script src="editor.js"></script>
 <script src="visitor.js"></script>
 <script>start();</script>

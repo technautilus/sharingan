@@ -5,11 +5,12 @@
  */
 // The cost sheet of one eye, for the editor. The scenes, the counts and the judgement are those of the test: its file is
 // read here as text. Only what it prints is made into an object for the page. A module of its own, as a sheet takes
-// half a minute: the page runs it beside the living eye.
+// half a minute: the page runs it beside the living eye. With pack_api.cpp it opens the file of a visitor as the page does.
 #define main cost_sheet_main
 #include "../../tests/eye_cost_test.cpp"
 #undef main
 #include "eye_api.h"
+#include "own_eyes.h"
 
 namespace {
 
@@ -27,13 +28,16 @@ std::string in_quotes(const std::string& text)
 extern "C" {
 
 // A sheet for this eye, which stands in the place before this one too: a change goes to the same eye, as on a watch that
-// has it alone. Returns how many scenes there are. The short ones come first: they tell most.
+// has it alone. An eye of a pack or of a file has the ones beside it, and behind the last comes the first. Returns how many scenes there are. The short ones come first: they tell most.
 EYE_API int cost_begin(int eye)
 {
     if (measured_watch.likes.empty()) measured_watch = Measured::read(COST_MEASURED, true);
     sheet.clear();
     plays.clear();
-    for (const int way : {-1, 1}) plays.push_back({Scene::Kind::Change, way < 0 ? eye : eye - 1, way, {}, {}});
+    own::only_pack(eye < own::pack_size());
+    const int eyes = int(designs().size());
+    for (const int way : {-1, 1})
+        plays.push_back({Scene::Kind::Change, way < 0 ? eye : (eye - 1 + eyes) % eyes, way, {}, {}});
     plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
     const Effects effects;
     for (int effect = 0; effect < Effects::Count; ++effect)

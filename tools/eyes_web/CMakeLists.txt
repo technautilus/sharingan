@@ -75,8 +75,8 @@ foreach(pack ${packs})
     set_target_properties(pack_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_link_options(pack_${pack} PRIVATE ${module} -sEXPORT_NAME=pack_${pack} -sFILESYSTEM=0)
 
-    # The cost sheet of the editor, which the test tests/eye_cost_test.cpp makes. It reads a file.
-    add_eye(cost_${pack} ${pack} cost.cpp LIVE)
+    # The cost sheet, which the test tests/eye_cost_test.cpp makes. It reads a file.
+    add_eye(cost_${pack} ${pack} cost.cpp pack_api.cpp LIVE)
     set_target_properties(cost_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_compile_definitions(cost_${pack} PRIVATE COST_MEASURED="/cost_measured.txt")
     target_link_options(cost_${pack} PRIVATE ${module} -sEXPORT_NAME=cost_${pack}

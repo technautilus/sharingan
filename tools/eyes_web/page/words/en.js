@@ -96,6 +96,10 @@ WORDS.en = {
   isNew: "new",
   noSheet: "The cost sheet is not there.",
   notCounted: "This eye could not be counted.",
+  eyesHeavier: "Heavier than the watch as it comes, which was measured: {eyes}. On a watch the picture may stutter.",
+  eyesCounted: "{verdict} ({done} of {all} eyes counted)",
+  eyesNotCounted: "These eyes could not be counted: {eyes}.",
+  between: ", ",
 
   // The files for a pull request.
   request: "For a pull request",

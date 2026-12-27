@@ -156,6 +156,7 @@ function show(item) {
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
   Editor.follow(item.own ?? null);
+  Visitor.follow(item);
 }
 
 // The small pictures are drawn by the engine too, some between two pictures of the living eye. `draw` returns where one is.

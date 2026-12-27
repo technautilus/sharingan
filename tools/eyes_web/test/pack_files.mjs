@@ -17,8 +17,8 @@ import { openPage } from "./small_browser.mjs";
 
 const page = resolve(process.argv[2]), require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const { WORDS, NAMES, PACKS, CREDITS } = new Function(`${readFileSync(join(page, "words.js"), "utf8")}
-  ${readFileSync(join(page, "packs.js"), "utf8")} return { WORDS, NAMES, PACKS, CREDITS };`)();
+const { WORDS, NAMES, PACKS, CREDITS, CALLED } = new Function(`${readFileSync(join(page, "words.js"), "utf8")}
+  ${readFileSync(join(page, "packs.js"), "utf8")} return { WORDS, NAMES, PACKS, CREDITS, CALLED };`)();
 const PackFile = require(join(page, "packfile.js")), languages = Object.keys(WORDS);
 global.Own = require(join(page, "own.js"));
 let faults = 0;
@@ -190,14 +190,51 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   need(!styles(16) && PackFile.why(styles(17))[0] === "manyStyles", "17 shapes beside that of the pack are not refused as too many");
 }
 
+// ------------------------------------------------------ The cost sheet -----------------------------------------------
+
+// The eyes of a file cost what they cost in a build. The first eye has the last one before it: a change of a watch goes round.
+{
+  const sheet = async (bytes, eye) => {
+    const engine = await require(join(page, `cost_${PACKS[0]}.js`))();
+    if (bytes) PackFile.read(engine, bytes), engine._file_show();
+    engine._cost_begin(eye), engine._cost_play(0), engine._cost_play(1);  // The two changes: to the eye before it, and to it.
+    return engine.UTF8ToString(engine._cost_sheet());
+  };
+  const [built, its, another] = await Promise.all([sheet(null, 0), sheet(good[PACKS[0]], 0), sheet(good[PACKS[0]], 1)]);
+  need(built === its, `the first eye of ${PACKS[0]}/pack.bin costs other than in the build:\n${built}\n${its}`);
+  need(its !== another, "two eyes of a file cost the same");
+}
+
+// The worker: one eye after the other, another one first if the page says so, and a new engine after an eye that broke off.
+{
+  // Such an engine is given to the worker as text, as the real one is. Eye 2 breaks off.
+  const make = async () => {
+    let eye = -1, shown = 0;
+    post({ made: true });
+    return { HEAPU8: new Uint8Array(8), _file_room: () => 4, _file_open: (size) => { shown = size; }, _file_show() {}, _cost_begin: (at) => (eye = at, 2),
+             _cost_seconds: () => 5, _cost_play() { if (eye === 2) throw new Error("it broke off"); }, _cost_sheet: () => `{ "eye": ${eye}, "bytes": ${shown} }`, UTF8ToString: (text) => text };
+  };
+  const browser = openPage(page, { hash: `#${PACKS[0]}` });
+  browser.ask("(name, make) => { modules[name] = Promise.resolve(make); }")(`cost_${PACKS[0]}`, make);
+  await browser.settle(() => browser.ask("shown"));
+  await browser.ask("Counting").counter(() => {}).start(PACKS[0], {});
+  const heard = [], text = await browser.workers.at(-1).text.text();
+  const post = (data) => { heard.push(data); if (data.place === 0 && data.part === 0.5) hear({ data: { next: 3 } }); };
+  const hear = new Function("postMessage", "post", "onmessage", `${text}\nreturn onmessage;`)(post, post);
+  hear({ data: { bytes: new Uint8Array(3), places: [0, 1, 2, 3, 4] } });
+  await browser.settle(() => heard.some(({ place, part }) => place === 4 && part === 1));
+  const told = heard.map(({ made, place, part, failed, eye, bytes }) => made ? "new" : failed ? `${place} failed` : `${place}:${part}${eye === place && bytes === 3 ? "" : " wrong"}`).join(", ");
+  need(told === "new, 0:0.5, 0:1, 3:0.5, 3:1, 1:0.5, 1:1, 2 failed, new, 4:0.5, 4:1", `the worker of the cost sheet said ${told}`);
+}
+
 // ------------------------------------------------------ In the page --------------------------------------------------
 
 // Nothing on the page is ever made of HTML, so no text of a file can be.
-for (const file of ["own.js", "packfile.js", "page.js", "editor.js", "visitor.js", "language.js"])
+for (const file of ["own.js", "packfile.js", "page.js", "cost.js", "editor.js", "visitor.js", "language.js"])
   need(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|\beval\(/.test(readFileSync(join(page, file), "utf8")), `${file} makes something of HTML`);
 
 for (const language of languages) {
-  const { get, ask, settle, pictures, location } = openPage(page, { search: `?lang=${language}`, hash: `#${PACKS[0]}` });
+  const browser = openPage(page, { search: `?lang=${language}`, hash: `#${PACKS[0]}` }), { get, ask, settle, pictures, location } = browser;
   await settle(() => ask("shown"));
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
   const words = WORDS[language], panel = get("visitor");
@@ -232,23 +269,47 @@ for (const language of languages) {
   await open(PackFile.write(engines[other], [eye], { title: evil, author: evil }, 0, CREDITS).bytes);
   need(get("visitor-title").textContent === evil && get("visitor-lines").textContent.includes(evil) && !panel.everything.some((one) => one.tag === "img"), `${language}: a title is not shown as text`);
 
-  // The eyes of a file are in the row, by the names that it gives them, and cannot be changed.
-  await open(good[other]), await settle(() => ask("visitor && shown?.name"));
-  const names = PackFile.read(engines[other], good[other]).eyes.map(({ name }) => name);
+  // The eyes of a file are in the row, and cannot be changed. They have the names that it gives them; but those of this
+  // repository, which have the id and the name of a drawing, are called as everywhere on the page.
+  await open(good[other]), await settle(() => ask("visitor && shown?.inFile"));
+  const { itachi } = NAMES.uchiha?.eyes ?? {}, called = (id, name) => ask("nameInFile")({ id, name });
+  if (itachi) need(called("itachi", CALLED.itachi) === (itachi[language] ?? itachi.en), `${language}: Itachi of a file is called ${called("itachi", CALLED.itachi)}`);
+  need(called("itachi", "Mine") === "Mine" && called("mine", CALLED.itachi) === CALLED.itachi && called("constructor", "Mine") === "Mine", `${language}: a file does not name its own eyes`);
+  const known = (id) => Object.values(NAMES).find(({ eyes }) => eyes[id]).eyes[id];
+  const names = PackFile.read(engines[other], good[other]).eyes.map(({ id }) => known(id)[language] ?? known(id).en);
   const row = () => get("eyes").children.map(({ title }) => title);
   need(row().join() === names.join(), `${language}: the row has ${row()}, and the file ${names}`);
   need(names.includes(get("name").textContent) && get("edit").hidden, `${language}: the eye of a file is called ${get("name").textContent}, or can be changed`);
   pictures(30);
   if (names.length > 1) get("after").click(), pictures(30), need(names.includes(get("name").textContent), `${language}: the next eye is none of the file`);
+
+  // Its cost sheet: the eye on the screen first, then the others, and what was counted is not counted again.
+  const job = async (count) => { await settle(() => browser.workers.filter((one) => one.job?.places).length > count); return browser.workers.at(-1); };
+  const jobs = () => browser.workers.filter((one) => one.job?.places).length, verdict = () => get("visitor-verdict").textContent;
+  const its = PackFile.read(engines[other], good[other]), first = await job(0), all = names.length;
+  need(first.job.places.length === all && first.job.places[0] === its.first && first.job.bytes.length === good[other].length, `${language}: the sheet is asked for ${first.job.places}`);
+  const say = (place, more) => browser.workers.at(-1).onmessage({ data: { place, part: 1, beyond: [], counts: [{ name: "lit rows", value: 100 + place, share: 0.5 }], ...more } });
+  say(its.first, { part: 0.5 }), need(verdict().includes(words.notHeavierYet), `${language}: half an eye gives "${verdict()}"`);
+  say(its.first), need(all === 1 || verdict() === fill(words.eyesCounted, { verdict: words.notHeavierYet, done: 1, all }), `${language}: one eye gives "${verdict()}"`);
+  const last = (its.first + 1) % all;
+  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
+  const before = jobs();
   const title = get("visitor-title").textContent, at = () => ask("[pack, !!visitor, items.length].join()"), there = at();
   // Another file is refused, and this one stays. Then to the pack, back to the file, and away with it.
   await open(good[other].slice(0, 99)), get("visitor-close").click();
   need(!panel.hidden && get("visitor-title").textContent === title && at() === there, `${language}: a file that is refused takes the last one away`);
-  get("packs").children[0].click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  get("packs").children[0].click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   need(panel.hidden && !get("edit").hidden && ask("pack") === PACKS[0], `${language}: the pack does not come back`);
-  get("visitor-tab").click(), await settle(() => ask("visitor && shown?.name"));
+  need(first.gone, `${language}: the sheet is counted on while a pack is there`);
+  get("visitor-tab").click(), await settle(() => ask("visitor && shown?.inFile"));
   need(!panel.hidden && at() === there, `${language}: the file does not come back`);
-  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  if (all > 1) {
+    const again = await job(before);
+    need(again.job.places.length === all - 1 && !again.job.places.includes(its.first), `${language}: after the file has come back ${again.job.places} are counted`);
+    for (let i = 0; i < all; ++i) if (i !== its.first) i === last ? say(i, { counts: undefined, failed: "it broke off" }) : say(i);
+    need(verdict() === words.notHeavier && get("visitor-uncounted").textContent === fill(words.eyesNotCounted, { eyes: names[last] }), `${language}: at the end it says "${verdict()}", "${get("visitor-uncounted").textContent}"`);
+  }
+  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   need(panel.hidden && !get("visitor-tab"), `${language}: the file does not go`);
 
   // Their own eye is saved, and the page opens the file.
@@ -262,7 +323,7 @@ for (const language of languages) {
     await open(saved.bytes);
     need(get("visitor-title").textContent === "Mine" && !get("visitor-wrong").textContent, `${language}: the page refuses its own file: "${get("visitor-wrong").textContent}"`);
   }
-  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   need(location.hash.startsWith(`#${ask("pack")}`), `${language}: the address names another pack`);
 }
 

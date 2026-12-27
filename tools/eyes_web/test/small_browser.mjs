@@ -101,7 +101,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
   Object.assign(window, {
     window, document, location, ImageData, URLSearchParams, TextEncoder, console, Blob, structuredClone,
     navigator: { languages }, performance: { now: () => now }, crypto: { getRandomValues: () => [2463534242] },
-    URL: { createObjectURL: () => "blob:", revokeObjectURL() {} },
+    URL: { createObjectURL: (blob) => blob, revokeObjectURL() {} },
     localStorage: { getItem: (name) => store[name] ?? null, setItem: (name, value) => { store[name] = String(value); } },
     history: { replaceState: (_, __, to) => {
       const [, asked, place] = to.match(/^(\?[^#]*)?(#.*)?$/);
@@ -111,7 +111,8 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     requestAnimationFrame: (use) => { frame = use; },
     setTimeout: (use, after = 0, ...values) => { const id = timers.size + 1; timers.set(id, { at: now + after, use: () => use(...values) }); return id; },
     clearTimeout: (id) => { if (timers.has(id)) timers.get(id).use = null; },
-    Worker: class { constructor() { workers.push(this); } postMessage() {} terminate() {} },
+    // A worker does nothing: `text` is what it would run, and `job` the first message to it.
+    Worker: class { constructor(blob) { workers.push(this), this.text = blob; } postMessage(job) { this.job ??= job; } terminate() { this.gone = true; } },
   });
   // It keeps what is asked of it only by name: a window is no plain object.
   window.addEventListener = window.addEventListener.bind(window);

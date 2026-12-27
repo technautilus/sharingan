@@ -92,6 +92,10 @@ WORDS.ja = {
   isNew: "新規",
   noSheet: "コスト表が見つかりません。",
   notCounted: "この目は計算できませんでした。",
+  eyesHeavier: "次の目は実測済みの標準の腕時計より重く、動きが途切れる可能性があります：{eyes}。",
+  eyesCounted: "{verdict}（{all} 個中 {done} 個を計算）",
+  eyesNotCounted: "次の目は計算できませんでした：{eyes}。",
+  between: "、",
 
   request: "プルリクエスト用",
   close: "閉じる",

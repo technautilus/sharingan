@@ -35,7 +35,7 @@ for (const language of languages) {
   if (PACKS.length > 9) for (const pack in words.packs) need(PACKS.includes(pack), `${language}.js names a pack ${pack}, and there is none`);
 }
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.
-for (const file of ["own.js", "packfile.js", "editor.js", "page.js", "visitor.js"])
+for (const file of ["own.js", "packfile.js", "cost.js", "editor.js", "page.js", "visitor.js"])
   for (const [, key] of readFileSync(join(page, file), "utf8").matchAll(/"([a-z]+[A-Z]\w*)"/g))
     need(key === "textContent" || key in WORDS.en, `${file} asks for "${key}", and no language has it`);
 
@@ -137,11 +137,15 @@ async function visit(language, turn) {
   for (const id of ["save-title", "save-author", "save-licence"]) get(id).value = "A1";
   say("a pack to be saved"), get("save-file").click();
   need(saved, `${language}: no pack is saved: "${get("save-wrong").textContent}"`);
-  get("saving-done").click(), await openPack(saved), await settle(() => ask("visitor && shown?.name"));
+  get("saving-done").click(), await openPack(saved), await settle(() => ask("visitor && shown?.inFile"));
   browser.pictures(40), say("their pack is opened");
+  await settle(() => browser.workers.at(-1).job?.places);
+  const sheet = (more) => browser.workers.at(-1).onmessage({ data: { place: 0, beyond: [], counts: all, ...more } });
+  sheet({ part: 0.4 }), say("a part of the sheet of their pack"), sheet({ part: 0.9, beyond: ["more"] }), say("their pack is heavy");
+  sheet({ part: 1 }), say("the sheet of their pack"), sheet({ failed: "it broke off" }), say("their pack cannot be counted");
   saved[60] ^= 1, await openPack(saved), say("a pack that is broken");
   need(get("visitor-wrong").textContent, `${language}: a broken pack is not refused`);
-  get("visitor-close").click(), get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  get("visitor-close").click(), get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
   ask("go(items.at(-1))"), browser.pictures(70), get("edit").click(), browser.pictures(70);
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
   get("shapes").children[0].click(), get("bar").children[1].click();
