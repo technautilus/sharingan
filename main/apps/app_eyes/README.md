@@ -669,6 +669,27 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
 
+#### Gestures
+
+<img src="../../../docs/images/character-gestures.gif" width="466" alt="Two eyes side by side, and nobody touches them: the lid of the left one sinks in two steps, and the eye starts up wide open; the lid of the right one sinks a little and comes back slowly">
+
+*Two eyes of the tests, and nobody touches them. The left one nods off and starts up. The lid of the right one sinks and comes back slowly.*
+
+A gesture is something small that an eye does by itself, without a tap: a nod, a twitch, a look at the floor. It is an effect like any other, a file in `effects/`, and it can move the lids and the look (`Upper`, `Lower`, `LookX`, `LookY` in [`engine/play/track.h`](engine/play/track.h)). The list `Gestures` in the file of a character says which ones are its own:
+
+```cpp
+inline constexpr int GestureOf      = 10;     // Of a hundred things that it does next, so many are a gesture.
+inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many seconds after the last one.
+inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
+```
+
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture: so does an eye that says nothing. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
+- The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
+- A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
+- A tap, a key, a finger or shaking ends it. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
+- A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.
+
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
