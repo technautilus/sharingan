@@ -16,6 +16,8 @@ The outlines in `model/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py` fr
 
 The shapes of Fugaku, Shin, Sarada, Indra, Naori, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan and the Rinne Sharingan, were drawn for this app after the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). They were laid over those pictures and measured, Indra's over a larger picture of the same design. Fugaku's follows a close view from the anime instead: the page shows a simpler form of it. The names of the characters and of their powers were checked there too.
 
+The Byakugan at rest and activated, the Tenseigan and the Jōgan were drawn for this app after stills from the anime. No outline was taken from another drawing. The clear drawings of the [Tenseigan](https://commons.wikimedia.org/wiki/File:Tenseigan_Symbol.svg) and the [Jōgan](https://commons.wikimedia.org/wiki/File:J%C5%8Dgan.svg) on Commons, both by PapaRappa97, were looked at to count the petals and to compare the colours.
+
 The names and designs belong to Naruto and Boruto by Masashi Kishimoto. This is a fan project. It is not affiliated with, or endorsed by, their rights holders.
 
 ## Eyes of other series
