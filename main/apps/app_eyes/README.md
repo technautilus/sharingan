@@ -483,12 +483,13 @@ inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lo
 
 ```cpp
 inline constexpr Rgb Skin       = {232, 188, 160};  // One colour of the panel, as LidLine. It need not be the colour of a skin.
-inline constexpr float SkinFull = 1.40f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
-inline constexpr float SkinEnd  = 2.00f;  // and from here on there is the night. 0: no skin.
+inline constexpr float SkinFull = 8.00f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
+inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night. 0: no skin. With 8 it goes to the rim.
 ```
 
-- The patch stands still, and the lids move over it. So its size does not follow the opening: it can end before the corners of a long eye, which then lies half in the night. Shut, the eye is all skin, with the line of the lids if there is one.
-- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, it fills the round screen in one tone.
+- The patch stands still, and the lids move over it. So its size does not follow the opening. Shut, the eye is all skin, with the line of the lids if there is one.
+- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, as here, it fills the round screen in one tone.
+- **Never make it smaller than the eye.** A patch that ends before the corners looks like a hole in the dark, with the eye half in it. For a skin that fades into the night before the rim, let `SkinFull` reach beyond the farthest point of the eye with its line: mostly a corner, which lies √(x² + y²) from the middle, and `TipIn` or `TipOut` further with a line that runs out to a point. If that leaves no room for the fade, let the skin go to the rim.
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes about another 3 KB of the fast memory: 1.5 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
@@ -659,7 +660,7 @@ A function or a constant that only got another name is told as "renamed only", a
 
 `idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port. A run may take 300 seconds. A pack that needs more is measured in two runs, with `-DSTOPWATCH_EYES_PROFILE_FROM` and `-DSTOPWATCH_EYES_PROFILE_TO`: see [A pack that is too large for one run](packs/README.md#a-pack-that-is-too-large-for-one-run).
 
-At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A `SCENES` line names the eyes. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
+At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A pack with more than four eyes in several styles is measured in one eye of each style: see [Measured, or not](packs/README.md#measured-or-not). A `SCENES` line names the eyes, and their styles where there are several. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
 
 For each scene the `POWER` line says how many pictures were late or torn and how much work they were, the `PARTS` lines say where the time of a picture went and how many of its strips were sent, and the `ROOM` line says how near the scene came to a late picture. The three `MOST` lines are the pictures of the scene that cost the most, and `NEAR` is the one that came nearest to being late, each with its parts.
 
