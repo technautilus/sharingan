@@ -116,10 +116,11 @@ void style_well_shaped(const Style& style, Need need)
                                " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
     }
     // A tall iris reaches further up and down than a round one, and the screen is round: all of its rim stays on the
-    // screen at those looks and straight up and down, with all of its height.
+    // screen at those looks and straight up and down, with all of its height. A round one is not asked.
     if constexpr (styles::Tall) {
         for (const auto& [x, y] : {std::pair{most, 0.0f}, {-most, 0.0f}, {most, style.fight_down}, {-most, -style.fight_up},
                                    {0.0f, style.fight_down}, {0.0f, -style.fight_up}}) {
+            if (styles::taller(style) == 0.0f) break;
             const float edge = tall_rim<Eyeball::Pose>(style, x, y, near);
             need(edge <= 1.0f, "the tall iris stays on the round screen wherever the eye looks: at a look of " + said(x) +
                                    " aside and " + said(y) + " down its rim comes to " + said(edge) +

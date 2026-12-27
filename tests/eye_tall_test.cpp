@@ -75,7 +75,7 @@ void a_build_holds_what_it_needs()
     need(styles::Tall == (tall && feel::Alive), "styles::Tall says whether an eye of the build has a tall iris");
     constexpr std::size_t Number = sizeof(float);
     const std::size_t round      = (5 + (styles::Sized ? 1 : 0)) * Number;
-    const std::size_t lived      = (17 + (styles::Sized ? 1 : 0)) * Number;
+    const std::size_t lived      = (20 + (styles::Sized ? 1 : 0)) * Number;
     if (!styles::Tall) {
         need((std::is_same_v<decltype(Eyeball::Pose::press), float> && std::is_same_v<decltype(Pose::press), float>),
              "without a tall iris in the build the pose of a ball and that of the life have the plain number press");

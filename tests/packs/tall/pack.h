@@ -14,3 +14,6 @@
      urashiki_blue),                                                                                                   \
         (../../../../tests/eye_tallest, three_tomoe, sasuke_eternal, shisui, naori, baru, izuna, nagato,               \
          momoshiki_gold, kaguya)
+
+// What this pack leaves out, as the order of its eyes, is as in the watch that comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"
