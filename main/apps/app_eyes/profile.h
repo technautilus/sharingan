@@ -181,6 +181,11 @@ public:
             return;
         }
         const Scene& scene = Scenes[_scene];
+        // An effect that the list of this build does not have (EYES_EFFECTS) has no scene in it.
+        if (scene.effect != nullptr && screen.life().effects().named(scene.effect) == Effects::None) {
+            ++_scene;
+            return;
+        }
         const int eyes     = int(designs().size());
         const int ahead    = ((eye_named(scene.eye) - screen.current()) % eyes + eyes) % eyes;
         const Life& life   = screen.life();
@@ -313,8 +318,9 @@ private:
     };
     static constexpr Scene Scenes[] = {
             {"佐助 · 永恒", "turn"},  {"佐助 · 永恒", "afterimage"}, {"佐助 · 永恒", "glow"},   {"佐助 · 永恒", "negative"},
-            {"佐助 · 永恒", "blood"}, {"佐助 · 永恒", nullptr},      {"长门 · 斑", "ring_push"}, {"长门 · 斑", "glow"},
-            {"长门 · 斑", "negative"}, {"长门 · 斑", nullptr},
+            {"佐助 · 永恒", "blood"}, {"佐助 · 永恒", "heartbeat"},  {"佐助 · 永恒", "clench"}, {"佐助 · 永恒", nullptr},
+            {"长门 · 斑", "ring_push"}, {"长门 · 斑", "glow"},       {"长门 · 斑", "negative"}, {"长门 · 斑", "heartbeat"},
+            {"长门 · 斑", nullptr},
     };
     static constexpr uint32_t KeyTime   = 130;    // Milliseconds from one key to the next on the way to an eye,
     static constexpr uint32_t RestTime  = 1500;   // and of rest before the eye is asked.
