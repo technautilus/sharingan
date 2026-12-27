@@ -9,7 +9,10 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace eyes;
 
@@ -300,6 +303,40 @@ void bleeding()
     assert(asked && panel.seams == 0 && !screen->life().casting());
 }
 
+// The blood runs down and runs off, in steps finer than those of any film, under lids that stand in three places. A
+// strip that says the same of itself in two pictures has the same blood in both: also where the end of a streak leaves
+// the round screen, one column after the other.
+void streaks_stand()
+{
+    if (!feel::WholeEye) return;
+    PosedEye posed(eye_named("佐助 · 永恒"));
+    long stood = 0;
+    for (const float shut : {0.0f, 0.5f, 1.0f}) {
+        std::map<std::pair<int, int>, std::vector<uint16_t>> strips;  // By the strip, and by what it says of itself.
+        constexpr int Fine = 1500;
+        for (int i = 0; i <= 2 * Fine; ++i) {
+            Pose pose;
+            pose.white = 1.0f;
+            pose.upper = feel::UpperRest + (1.0f - feel::UpperRest) * shut;
+            pose.lower = feel::LowerRest + (1.0f - feel::LowerRest) * shut;
+            pose.blood = {float(std::max(i - Fine, 0)) / Fine, float(std::min(i, Fine)) / Fine};
+            posed.pose(pose);
+            for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+                const Ground ground = posed.ground(strip);
+                if (ground == Ground::None) continue;
+                const int top = strip * EyeRaster::StripRows, rows = std::min(EyeRaster::StripRows, ScreenSize - top);
+                std::vector<uint16_t> blood(std::size_t(rows) * ScreenSize);
+                posed.tears.draw(top, rows, 0, ScreenSize, blood.data());
+                const auto [first, fresh] = strips.try_emplace({strip, int(ground)}, blood);
+                stood += !fresh;
+                need(first->second == blood, "a strip that says the same of itself has the same blood in it: strip " +
+                                                 std::to_string(strip) + ", step " + std::to_string(i));
+            }
+        }
+    }
+    need(stood > 0, "strips stand while the blood runs");
+}
+
 }  // namespace
 
 int main()
@@ -310,5 +347,6 @@ int main()
     lids_come();
     living();
     bleeding();
+    streaks_stand();
     std::puts("ok");
 }
