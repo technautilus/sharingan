@@ -541,6 +541,27 @@ private:
         blink();
     }
 
+    // So many times as far as its style says does the look of a fight go. The iris stays on the screen.
+    float reach() const
+    {
+        if (_habits->fight_reach == 1.0f) return 1.0f;
+        const float widest = std::max({_style->look_wide, _style->fight_up, _style->fight_down});
+        const float room   = 0.98f / (_style->iris_size * (1.0f + _habits->fight_ball)) - 1.0f - _habits->tiny_jump;
+        return std::min(_habits->fight_reach, room / widest);
+    }
+    // A blow: the lids come together and the ball nearer, while the look jumps.
+    void blow()
+    {
+        const float hard  = 0.5f + 0.5f * _shaken;
+        const float shut  = _habits->fight_lids * hard;
+        const float upper = _style->upper_alert, lower = _style->lower_alert;
+        _upper_to = upper + (1.0f - upper) * shut, _lower_to = lower + (1.0f - lower) * 0.5f * shut, _glare_to = 0.0f;
+        _lid_pace = _habits->snap_pace;
+        _near_to  = _habits->fight_ball * hard;
+        _tight_to = 0.0f;
+        _see_pace = _habits->snap_pace;
+    }
+
     void act(const Step& step, float part, bool first)
     {
         switch (step.act) {
@@ -767,10 +788,23 @@ private:
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
             // for its blink: it is lit at once, and its lids come into sight from wide open.
             _awake = true;
-            lids(Lid::Alert, _habits->snap_pace);
-            add(Act::See, 0.0f);
+            const bool blows = _habits->fight_lids > 0.0f || _habits->fight_ball > 0.0f;
+            if (blows) {
+                blow();
+            } else {
+                lids(Lid::Alert, _habits->snap_pace);
+                add(Act::See, 0.0f);
+            }
             const float far = _habits->fight_near + (1.0f - _habits->fight_near) * _shaken;
-            jump(_look, other(far * between(0.85f, 1.0f)), false);
+            const bool off = _look.x != 0.0f || _look.y != 0.0f;
+            if (_habits->fight_home > 0 && off && next() % 100 < _habits->fight_home)
+                jump(_look, {0.0f, 0.0f}, false);
+            else
+                jump(_look, other(far * between(0.85f, 1.0f) * reach()), false);
+            if (blows) {
+                lids(Lid::Wide, _habits->snap_pace);
+                add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);
+            }
             add(Act::Lock, (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f));
             _seen = true;
             return;
