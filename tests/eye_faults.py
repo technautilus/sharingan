@@ -40,6 +40,8 @@ BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES, LIDS_H = "styles/styles.h", "view/lids.h"
+# An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
+BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -328,6 +330,16 @@ ELSEWHERE = {
     "nobody counts the other side that the dice may take": ((TRACK, "if (to.other_way > 0) {\n                const float far", "if (false) {\n                const float far"), "effects/reach_test", []),
     "a tremble is a little more than it was": ((TRACK, "Tremble = 0.1f;", "Tremble = 0.12f;"), "effects/reach_test", []),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
+    "the ball comes nearer than it can be drawn": ((POSE, "NearBounds{-0.5f, 0.5f}", "NearBounds{-0.5f, 0.6f}"), "eye_bounds_test", BEYOND),
+    "the ball goes further away than it can be drawn": ((POSE, "NearBounds{-0.5f, 0.5f}", "NearBounds{-0.6f, 0.5f}"), "eye_bounds_test", BEYOND),
+    "two effects can make the ball nothing": ((POSE, "NearBounds{-0.5f, 0.5f}", "NearBounds{-1.0f, 0.5f}"), "eye_bounds_test", BEYOND),
+    "the pattern is drawn together further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.2f, 0.3f}"), "eye_bounds_test", BEYOND),
+    "the pattern widens further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.3f, 0.2f}"), "eye_bounds_test", BEYOND),
+    "the eye glows more than wholly": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
+    "the eye glows less than not at all": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
+    "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
+    "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
+    "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
 }
 
 
