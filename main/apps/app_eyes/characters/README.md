@@ -1,6 +1,6 @@
 # The characters of the eye
 
-A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and how it fights. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
+A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and what it does when the watch is shaken. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
@@ -25,6 +25,14 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
+
+## Whose habits
+
+A character of this folder belongs to somebody, or was made as an example. For an eye of a series, do not choose the one that comes near: write one from [the profile](../packs/README.md#the-profile-of-an-eye) of that eye. [What suits whom](../../../../docs/DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters which numbers to begin with.
+
+### Quiet values
+
+A number that a file leaves out is nobody's, and it is the quiet one: [`plain.h`](plain.h) says nothing at all. Such an eye rests on you, blinks and glances aside a little. It never loses interest, never stares or glows by itself, has no light in its glare and no effect, and it does not fight when the watch is shaken. So a habit that no source tells of is left out of the file, and the page of the pack lists it as open.
 
 ## Choose one
 

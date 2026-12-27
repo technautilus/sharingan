@@ -294,12 +294,13 @@ public:
                 break;
             }
             case Scene::Kind::Fight:
+                // Or whatever its character does instead: who is not moved by the shaking is counted so.
                 run("", 1.5f);
-                _screen->shake(0.8f);
-                run("a fight", 4.0f);
-                must(_screen->life().fighting(), "it did not fight");
+                _screen->shake(Shaken);
+                run(fights() ? "a fight" : "shaken", 4.0f);
+                must(_screen->life().fighting() || !fights(), "it did not fight");
                 _screen->shake(0.0f);
-                run("a fight", 6.0f);
+                run(fights() ? "a fight" : "shaken", 6.0f);
                 break;
             case Scene::Kind::Change:
                 // From an eye at rest, and out of its life, with the lids still there.
@@ -318,6 +319,14 @@ private:
     uint32_t _now = 0;
     bool _used    = false;  // An effect of the power has been in a picture.
 
+    // Whether the eye fights when it is shaken so hard, for weak shaking and for hard.
+    static constexpr float Shaken = 0.8f;
+    bool fights() const
+    {
+        const Habits& habits = _screen->life().habits();
+        const bool hard      = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
+        return habits.on_shake == Shake::Fight && hard && habits.fight_from <= Shaken;
+    }
     // A scene in which nothing happens would be a cheap one.
     void must(bool happened, const char* what) const
     {

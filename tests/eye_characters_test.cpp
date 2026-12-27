@@ -118,7 +118,8 @@ void characters_are_complete()
     // What nobody has said is nobody's: no trait, no mood, and no effect.
     constexpr Habits Nobody;
     static_assert(Nobody.away_of == 0 && Nobody.stare_of == 0 && Nobody.ember_of == 0 && Nobody.glare_glow == 0.0f &&
-                  Nobody.glare_light == 0.0f);
+                  Nobody.glare_light == 0.0f && Nobody.on_shake == Shake::Disturbed &&
+                  Nobody.after_shake == After::Blink);
     static_assert(Nobody.stare_near == 0.0f && Nobody.stare_tight == 0.0f && Nobody.open_of == 0 &&
                   Nobody.still_of == 100);
     for (const Power& power : Nobody.powers)
@@ -139,16 +140,14 @@ void characters_are_complete()
     need(std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain" && std::string_view(EYES_TEXT(EYES_STYLE)) == "plain",
          "a pack that names no character and no style has those of nobody");
     need(Effects::Count == 0, "a pack that names no effect has none");
-    // Shaken, it narrows its lids at you in the end. That is no light: only a character lights up the iris for it.
+    // Shaken, it is disturbed, and that is all: no lids that narrow at you, and no light.
     Life life(5);
     life.be(designs().front());
-    float glare = 0.0f;
     for (float time = 0.0f; time < 12.0f; time += Refresh) {
         life.update(Refresh, true, time > 5.0f && time < 7.0f ? 0.9f : 0.0f);
-        glare = std::max(glare, life.pose().glare);
-        need(life.pose().bright == 0.0f && life.pose().glow == 0.0f, "nobody's iris gets lighter when the lids narrow");
+        const Pose pose = life.pose();
+        need(pose.glare == 0.0f && pose.bright == 0.0f && pose.glow == 0.0f, "nobody glares or glows, also not shaken");
     }
-    need(glare > 0.9f, "its lids narrowed");
     const Style own;
     const auto bytes = [](const Style& style) { return reinterpret_cast<const char*>(&style); };
     for (const StyleField& field : StyleFields)
@@ -238,9 +237,11 @@ void keys()
             need(&next.habits() == &young, "and goes on with them");
         }
     }
-    need(blinks >= 40 && fights >= 20 && glares >= 20 && powers >= 20 && lidded > runs / 2,
+    const int least = characters::Answers ? 10 : 20;  // Not every eye fights.
+    need(blinks >= 40 && fights >= least && glares >= 20 && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
-             std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " + std::to_string(runs));
+             std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
+             std::to_string(runs));
 #ifdef EYES_BALL_DRAWN_BACK
     need(back >= 20, "the keys of this pack come while an effect draws the ball back, too: " + std::to_string(back));
 #endif

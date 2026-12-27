@@ -125,6 +125,10 @@ inline constexpr float GlareFrom = 2.0f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 4.0f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
+// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
+
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
 inline constexpr float GlareGlow     = 0.45f;  // In the glare it glows so much.
