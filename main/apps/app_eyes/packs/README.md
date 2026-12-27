@@ -1,6 +1,6 @@
 # The packs
 
-A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it.
+A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it. [What you can make your own](../../../../docs/MAKE-IT-YOUR-OWN.md) says what each of these things is, and [How a pack plugs into this](../../../../docs/ARCHITECTURE.md#how-a-pack-plugs-into-this) which part of the engine reads it.
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |

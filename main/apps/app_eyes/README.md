@@ -1,6 +1,6 @@
 # The eye of Irisling
 
-The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. The [living page](https://yunho7687.github.io/irisling/) shows the eyes of every pack in a browser, drawn by this code. This page is for those who want to read the code, or add something of their own.
+The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. The [living page](https://yunho7687.github.io/irisling/) shows the eyes of every pack in a browser, drawn by this code. This page is for those who want to read the code, or add something of their own. If you want an overview first: [What you can make your own](../../../docs/MAKE-IT-YOUR-OWN.md) lists every thing with its file, and [How Irisling works](../../../docs/ARCHITECTURE.md) shows with diagrams how a picture is made.
 
 Nothing of the eye is a stored picture or a film. For every refresh of the panel, 59 times a second, the app works out a **pose**: where the eye looks, how its lids stand, what its power shows. Then it draws the eye in that pose. A picture has to be ready within one refresh, 16.8 ms, on both cores of an ESP32-S3.
 
