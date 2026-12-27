@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
+#include "../kinds/change_limits.h"
 #include "eye_figure.h"
 #include "fast_math.h"
 #include <algorithm>
@@ -14,17 +15,15 @@ namespace eyes {
 
 namespace {
 
+// The spring of a spin, which says how long a change takes.
+using limits::MaxSpeed, limits::RestAngle, limits::RestSpeed, limits::SteadyEnd, limits::StepTime;
+
 constexpr float Pi          = std::numbers::pi_v<float>;
-constexpr float MaxSpeed    = 30.0f;  // Quick presses add up to this. Only a hand makes the eye faster.
-constexpr float StepTime    = 0.004f;
-constexpr float RestAngle   = 0.0002f;  // A twentieth of a pixel at the rim: the last step cannot be seen.
-constexpr float RestSpeed   = 0.004f;
 constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for the nearest shape.
 constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
 constexpr float SamePlace = 0.02f;   // Pixels, and with AngleWeight radians: so near two shapes are in the same place.
 constexpr float Nearby      = 3.0f;  // Pixels, and with AngleWeight radians: one shape stands where another one stood.
-constexpr float SteadyEnd   = 0.002f;  // This near to its end a spin has arrived, also one that does not swing over.
 
 float wrap(float angle)
 {

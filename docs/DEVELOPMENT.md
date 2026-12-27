@@ -52,7 +52,7 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 - The power comes by itself only out of a stare. So `CastEvery` and `CastOf` do nothing without `StareOf`.
 - With `AwayOf` the look goes aside and down. The lids sink with it only if the style says `UpperBored`.
 - `QuickOf`, `SlowOf` and `HalfOf` together are 100 at most.
-- `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` together are 90 at most, and the eye has to look at you, or at its `HomeX` and `HomeY`, for half of its time.
+- `GlanceOf`, `AwayOf` (or `AwayMost`, if there is one), `StareOf`, `EmberOf` and `GestureOf` together are 90 at most, and the eye has to look at you, or at its `HomeX` and `HomeY`, for half of its time.
 - A gesture needs the list `Gestures` and `GestureOf`. An effect that a list names has to be among the `EYES_EFFECTS` of the pack too.
 - A smile, a laugh, worry and anger need `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`: without them the lids stay level.
 
@@ -102,7 +102,7 @@ For example Madara and Grimmjow.
 | Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
 | The lids rise slowly with pleasure for the power | `OpenOf` 80 to 100, `StillOf` 0 to 20, `SnapPace` 3 to 6 | `madara` |
 | One heavy thrust | An effect of one push in the list `Effects`: `Pounce` is the one of a big cat | `grimmjow` |
-| Smiles at rest, from above | *Not possible yet:* lids can smile in an effect only | |
+| Smiles at rest, from above | `SmileMost` with `RestSmile`: together 0.15 is just seen, 0.4 is a clear smile | `naruto`, who is glad and not proud |
 
 **Rather not:** dizziness, an X in the eye, fast blinks, worry.
 
@@ -183,7 +183,7 @@ For example Nova and Urashiki.
 | Surprised by a tap, now and then or every time | `OpenOf` 40 to 100, `StillOf` 0 to 20, `SnapPace` 80 to 100 | `curious` |
 | Plays with the power by itself, out of a stare | `StareOf` 8 to 20, `CastEvery` 20 to 40, `CastOf` 1 to 2 | `curious` |
 | A small joke when nobody asks | `Gestures` with an effect of its own, `GestureOf` 10 to 20 | `naruto` |
-| Gets bored, and more so the longer nobody comes | `AwayOf` 10 to 25 for the boredom. *Not possible yet:* that it grows | `curious`, `urashiki` |
+| Gets bored, and more so the longer nobody comes | `AwayOf` 0 to 10, `AwayMost` 25 to 40, `BoredAfter` 60 to 300. `AwayOf` alone is the same at every hour | `urashiki` |
 
 **Rather not:** long rests, slow lids, `KillingIntent`.
 

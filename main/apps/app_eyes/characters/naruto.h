@@ -101,6 +101,8 @@ inline constexpr float SmileMost = 1.0f;
 inline constexpr float LaughMost = 1.0f;
 inline constexpr float WorryMost = 0.5f;
 inline constexpr float AngerMost = 0.5f;
+// When nothing happens a little of the smile is there. Shaking and his power take it away.
+inline constexpr float RestSmile = 0.15f;
 // He grins, and then he means it. Less often the great strength of his own body wells up.
 inline constexpr Listed Effects[]   = {{"Grin", 3}, {"ChakraSurge"}};
 inline constexpr float CastHoldFrom = 0.25f;  // The stare before the power, in seconds.

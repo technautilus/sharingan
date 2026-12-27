@@ -42,7 +42,7 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-CHANGE = "engine/kinds/change.h"
+CHANGE, CHANGE_LIMITS = "engine/kinds/change.h", "engine/kinds/change_limits.h"
 SURFACE, KINDLE, BLOOM = ([f"-DEYES_CHANGES={own},Rings"] for own in ("Surface,Bloom", "Kindle,Bloom", "Bloom"))
 LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
@@ -68,6 +68,7 @@ STYLES = "styles/styles.h"
 STYLE_KIND = "engine/kinds/style.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
+SMALLER = ["-DEYES_PACK=../../../../tests/packs/smaller"]
 BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
@@ -604,6 +605,12 @@ ELSEWHERE = {
     "a blow throws open a lid that hangs, whatever the character says": ((LIFE, "lids(Lid::Apart, ", "lids(Lid::Wide, "), LIFT_TEST, THREE_CHARACTERS),
     "a glare takes up a lid that hangs, whatever the character says": ((LIFE, "lifted(_style->upper_rest), _lower_to = _style->lower_rest, _glare_to = 1.0f;", "_style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;"), LIFT_TEST, THREE_CHARACTERS),
     "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
+    "nobody gets bored": ((LIFE, "glances + bored(_alone);", "glances + _habits->away_of;"), "eye_bored_test", BLINKS),
+    "an eye is bored from the start": ((LIFE, "std::min(my.time / _habits->bored_after, 1.0f)", "1.0f"), "eye_bored_test", BLINKS),
+    "boredom grows beyond its most": ((LIFE, "std::min(my.time / _habits->bored_after, 1.0f)", "(my.time / _habits->bored_after)"), "eye_bored_test", BLINKS),
+    "a tap does not end the boredom": ((LIFE, "        come(_alone);\n        if (!feel::Alive || _fight", "        if (!feel::Alive || _fight"), "eye_bored_test", BLINKS),
+    "a finger does not end the boredom": ((LIFE, "if (finger.on) come(_alone);", ""), "eye_bored_test", BLINKS),
+    "shaking does not end the boredom": ((LIFE, "if (_shaken >= _habits->fight_from) come(_alone);", ""), "eye_bored_test", BLINKS),
     "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
     "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),
     "an eye that blinks like a clock blinks after a rest too": ((LIFE, "_habits->blink_every == 0.0f && (of >= 100", "(of >= 100"), BLINKS_TEST, BLINKS),
@@ -701,6 +708,9 @@ ELSEWHERE = {
     "the log names the style of another eye": ((PROFILE, "style_named(styles::Worn_by.of[_eyes[i]])", "style_named(styles::Worn_by.of[i])"), "eye_profile_test", SIX_EYES),
     "a part measures eyes that are not in it": ((PROFILE, "one_of_each(ProfilePart::First, count, _eyes)", "one_of_each(0, count, _eyes)"), "eye_profile_test", STYLES_REST),
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
+    "the keys count a picture at 30 as late": ((PROFILE, "late += came_late(f);", "late += f.gap > period * 1.3f;"), "eye_profile_test", SIX_EYES),
+    "the keys print pictures at 30 that are in time": ((PROFILE, "!came_late(_frames[i])", "_frames[i].gap <= period * 1.3f"), "eye_profile_test", SIX_EYES),
+    "a picture at 30 that takes three refreshes is not late": ((PROFILE, "(frame.shown.rhythm + 0.3f)", "(2 * frame.shown.rhythm - 0.7f)"), "eye_profile_test", SIX_EYES),
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
     "the watch as it comes takes a number from nobody": (("characters/uchiha.h", "inline constexpr float HoldFrom ", "inline constexpr float Holds "), CHARACTERS_TEST, []),
     "nobody stares": ((HABITS, "StareOf, 0, Hundred", "StareOf, 8, Hundred"), CHARACTERS_TEST, []),
@@ -731,6 +741,13 @@ ELSEWHERE = {
     "the lids are never angry at rest": ((LIFE, "my.on ? my.held : _habits->rest_slant;", "my.on ? my.held : 0.0f;"), "eye_slant_test", SLANTS),
     "an effect adds its anger to that of the eye": ((LIFE, "_lean.slant + slants(_slant) * (1.0f - std::fabs(_lean.slant))", "_lean.slant + slants(_slant)"), "eye_slant_test", SLANTS),
     "the slant of the lids stays under a finger": ((LIFE, " pose.slant *= held;", " pose.slant *= 1.0f;"), "eye_slant_test", SLANTS),
+    "no eye smiles at rest": ((LIFE, "_awake && !busy ? _habits->rest_smile : 0.0f;", "0.0f;"), "eye_slant_test", SLANTS),
+    "a pattern without lids smiles": ((LIFE, "_awake && !busy ? _habits->rest_smile", "!busy ? _habits->rest_smile"), "eye_slant_test", SLANTS),
+    "an eye smiles while it fights": ((LIFE, "busy   = my.on || casting();", "busy   = casting();"), "eye_slant_test", SLANTS),
+    "an eye goes on smiling while it shows its power": ((LIFE, "busy   = my.on || casting();", "busy   = my.on;"), "eye_slant_test", SLANTS),
+    "the smile of an effect is added to that of the eye": ((LIFE, "smiles(_slant) * (1.0f - _lean.smile)", "smiles(_slant)"), "eye_slant_test", SLANTS),
+    "an angry effect leaves the smile of the eye": ((LIFE, " * (1.0f - _lean.smile) * (1.0f - std::fabs(_lean.slant));", " * (1.0f - _lean.smile);"), "eye_slant_test", SLANTS),
+    "the smile of an eye is seen to come after its first blink": ((LIFE, "if (!casting()) my.smile.set(_habits->rest_smile);", ";"), "eye_slant_test", SLANTS),
     "a gesture after a fight is shown with the anger of the fight": ((LIFE, "ending(_slant, false);  // A face", "ending(_slant, true);  // A face"), "eye_slant_test", SLANTS),
     "a blink ends the fight in place of the gesture": ((LIFE, "if (!gesture(_gesture)) blink();", "blink();"), "eye_slant_test", SLANTS),
     "an effect takes no light from the iris": ((IRIS, "? _light * _shine * _shade : _light * _shine;", "? _light * _shine : _light * _shine;"), "eye_dims_test", DIMS),
@@ -740,13 +757,13 @@ ELSEWHERE = {
     "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
     "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
     "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
-    "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
+    "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
     "an eye laughs as soon as it smiles": ((LIFE, "const float laughs = shut * shut * (3.0f - 2.0f * shut);", "const float laughs = 1.0f;"), "eye_faces_test", FACES),
     "an eye worries as far as it gets angry": ((LIFE, "slant < 0.0f ? _habits->worry_most : _habits->anger_most", "_habits->anger_most"), "eye_faces_test", FACES),
     "a smile goes below none": ((POSE, "SmileBounds.hold(lean.smile)", "lean.smile"), "eye_faces_test", FACES),
-    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans) pose.smile *= held;\n", ""), "eye_faces_test", FACES),
+    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans || characters::Slants) pose.smile *= held;\n", ""), "eye_faces_test", FACES),
     "a face is gone at once when a finger comes": ((LIFE, "pose.smile *= held;", "pose.smile = 0.0f;"), "eye_faces_test", FACES),
     "nobody has no face": ((HABITS, "SmileMost, 0.0f, Part", "SmileMost, 0.3f, Part"), "eye_faces_test", FACES),
     "an effect may smile further than wholly": ((TRACK, "        case Channel::Smile:\n            return {0.0f, 1.0f};", "        case Channel::Smile:\n            return {0.0f, 1.5f};"), "effects/reach_test", []),
@@ -809,6 +826,7 @@ ELSEWHERE = {
     "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
     "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
     "the piece in which shapes sink does not lie in a mirror on the way back": ((CHANGE, "        back.sink     = sink.mirrored();\n", ""), "eye_changes_test", BLOOM),
+    "a column beyond the rim gives its rows to those beside it": ((LIDS, "if (bottom < top) continue;", "bottom = std::max(top, bottom);"), "eye_round_test", SMALLER),
     "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
     "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
     "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
@@ -904,6 +922,17 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
+)})
+
+# What the numbers of a change may be, and how long it takes.
+ELSEWHERE.update({name: ((file, old, new), "eye_changes_test", []) for name, file, old, new in (
+    ("a change of the build turns ten times around", AWAKENING, "380.0f * feel::Degree", "3800.0f * feel::Degree"),
+    ("a change may be too stiff for the steps of its spring", CHANGE_LIMITS, "FastestPace = 25.0f", "FastestPace = 1000.0f"),
+    ("a change may have a number that is none", CHANGE_LIMITS, "return number >= least && number <= most;", "return !(number < least || number > most);"),
+    ("a change may go on after the end of the way", CHANGE_LIMITS, "if (!(change.formed() <= 1.0f))", "if (false)"),
+    ("a shape may be told to do two things", CHANGE_LIMITS, "int(change.sinks()) > 1", "int(change.sinks()) > 2"),
+    ("a change takes as long with a bounce as without", CHANGE_LIMITS, "damping(change.bounce)", "damping(0.0f)"),
+    ("a change may take ten seconds", CHANGE_LIMITS, "LongestChange = 4.0f", "LongestChange = 10.0f"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.

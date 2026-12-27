@@ -362,11 +362,13 @@ Five things that the numbers do not say at once:
 
 What every change must keep:
 
-- Its numbers are ones that the drawing can use: every piece of the way lies within the way, and nothing changes after its end.
+- Its numbers are ones that the drawing can use. [`engine/kinds/change_limits.h`](engine/kinds/change_limits.h) has all limits, and the build stops at a change that is beyond one: a turn of up to twice around, a pace from 1 to 25, and light up to twice as much. Every piece of the way lies within the way, and nothing changes after its end.
+- Its shapes do only one of these things: go with the ripples, come in as `guests`, stay `in_place`, or `sink`.
+- The eye is at rest after 4 seconds at the latest. The changes of this folder take 0.3 to 2.0. A slow pace with a large bounce takes much longer: the test says so.
 - Two eyes have the same change there and back, forward one way and backward the other.
 - It ends, with the right eye, also when a key comes in the middle of it.
 - At least two eyes get it.
-- It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late.
+- It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late. A picture is late by its own pace, and `slow=` says how many had 30 pictures a second.
 
 ## The patterns of the eyes
 
@@ -811,6 +813,20 @@ The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`
 
 The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and `AfterShake = After::Gesture`. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
 
+**The lids can smile at rest.** `RestSmile` is the part of `SmileMost` that is there when nothing happens, 0 by default.
+
+![The same eye three times: level lids, a lower lid that has just come up to the ring of the iris, and one that cuts a piece of it off](../../../docs/images/character-rest-smile.png)
+
+*Naruto with `SmileMost` 1 and `RestSmile` 0, 0.15 and 0.4. The one in the middle is his own.*
+
+- It is there from the first blink on, also while the eye looks aside and blinks. In a blink it goes over to `LaughMost`, as any smile does.
+- It goes while the eye shows its power, so an effect has the lids for itself, and its pictures cost what they cost without a smile. It comes back behind that.
+- Shaking that makes the eye fight, dizzy or disturbed takes it away until the eye has answered. An eye that is `Unmoved` or `Shut` keeps it.
+- A gesture that smiles goes on from there. One that lets the lids worry or be angry takes it away, as far as it goes.
+- By count a calm eye takes as long with it as without it. Not measured on a watch.
+- Without `SmileMost` nothing is seen, and the tests refuse such a character.
+- A character for single eyes takes over what it leaves out from the character of its pack. So say `RestSmile = 0.0f` in those of the other eyes, if they are not to smile.
+
 **A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
 
 | Line | What it says |
@@ -908,7 +924,7 @@ inline constexpr float WorryMost = 0.5f;   // It worries by a half,
 inline constexpr float AngerMost = 0.0f;   // and never gets angry.
 ```
 
-Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`, and when they smile at rest, by `RestSmile`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
 
 #### The effects of a character
 
@@ -951,6 +967,21 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 - **Like a clock.** The beat goes on, whatever the eye does. A blink that would come into its power or a fight is left out, and the next one is on the beat again.
 - **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. The first blink stays, because it opens the eye. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
 - When something ends without a blink, the lids go back to their rest by themselves.
+
+#### An eye that gets bored
+
+`AwayOf` says how often an eye loses interest: of a hundred times that it decides what comes next, its look goes aside and down so often, and its lids sink if its style says `UpperBored`. With two more numbers that grows while nobody comes:
+
+```cpp
+inline constexpr int AwayOf       = 10;      // At first it loses interest so often,
+inline constexpr int AwayMost     = 32;      // and so often
+inline constexpr float BoredAfter = 120.0f;  // when nobody has come for so many seconds.
+```
+
+- It grows evenly up to there, and stays. `AwayMost` 0 is the default: the eye is never more bored than `AwayOf` says.
+- A tap, a key, a finger and shaking from `FightFrom` on begin it anew.
+- `GlanceOf`, `AwayMost`, `StareOf`, `EmberOf` and `GestureOf` together are 90 at most. More boredom leaves less rest on you and fewer blinks, and nothing else gets rarer.
+- `urashiki` has these numbers.
 
 #### A lid that hangs
 
