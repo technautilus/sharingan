@@ -185,7 +185,7 @@ def save_gif(film, name, size=260, colours=64, every=2):
     durations = [10 * (after - before) for before, after in zip(ticks, ticks[1:])]
     path = OUT / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=False,
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=True,
                    transparency=colours - 1, disposal=1)
     print(f"{name}: {len(film) * REFRESH:.1f} s, {path.stat().st_size / 1e6:.2f} MB")
 
