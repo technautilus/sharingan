@@ -100,8 +100,10 @@ void characters_are_complete()
     const EyeDesign stranger = designs().front();
     need(&characters::of(stranger) == &characters::All[0], "an eye that is not one of the pack has the character of the pack");
     if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "uchiha")
-        need(between(characters::All[0], Habits{}).empty(),
-             "the engine's own numbers are those of the watch as it comes: characters/uchiha.h and habits.h say the same");
+        need(between(characters::All[0], Habits{}) == std::set<std::string_view>{"on_shake", "after_shake"},
+             "the engine's own numbers are those of the watch as it comes, characters/uchiha.h and habits.h say the "
+             "same: "
+             "only how it answers to shaking is a trait, which nobody has who does not say so");
 #ifdef EYES_CHARACTERS_OF_THE_TEST
     // The three characters of tests/packs/three_characters: the second is a whole one, and the third says seven things.
     need(characters::Beside == 2, "the pack of the test names two characters beside its own");
@@ -185,9 +187,11 @@ void keys()
             need(&next.habits() == &young, "and goes on with them");
         }
     }
-    need(blinks >= 40 && fights >= 20 && glares >= 20 && powers >= 20 && lidded > runs / 2,
+    const int least = characters::Answers ? 10 : 20;  // Not every eye fights.
+    need(blinks >= 40 && fights >= least && glares >= 20 && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
-             std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " + std::to_string(runs));
+             std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
+             std::to_string(runs));
 #ifdef EYES_BALL_DRAWN_BACK
     need(back >= 20, "the keys of this pack come while an effect draws the ball back, too: " + std::to_string(back));
 #endif
