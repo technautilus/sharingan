@@ -12,7 +12,7 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same. `gaze_preview count` counts them: see [Make a character](../README.md#make-a-character).
 
-Three more characters belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
+Four more characters belong each to eyes of their own, and come with their [pack](../packs/README.md): `konpeito`, `tokage`, `renzu`, and `hawk` for the pack `grandline`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows the first three.
 
 ## Choose one
 
