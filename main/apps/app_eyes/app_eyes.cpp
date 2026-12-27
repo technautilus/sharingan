@@ -319,8 +319,8 @@ void AppEyes::draw()
         const uint32_t pushed = clock_us();
         dma += (from - ready_from) + (pushed - push);
         profile.drawn(drawn - from);
-        profile.waited(line);
-        if (change) profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
+        profile.waited(line, push);
+        profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40, change);
 #endif
     }
     _display->EndFrame();
