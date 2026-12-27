@@ -12,7 +12,7 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 
 Two more styles belong each to the eyes of a series, and come with its [pack](../packs/README.md): `kimetsu` and `makima`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-series) shows them.
 
-Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (with a green ball), `grimmjow` and `hollow_ichigo` (with a black one). They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+Four belong to characters of Bleach, each with its own lids, ball and skin: `ulquiorra` and `ulquiorra_segunda` (with a green ball) come with the pack [`espada`](../packs/espada/README.md), `hollow_ichigo` (with a black one) and `grimmjow` with the pack [`hollow`](../packs/hollow/README.md).
 
 One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
 

@@ -1,31 +1,77 @@
-# espada: two of the Espada of Bleach
+# espada: both forms of Ulquiorra, of Bleach
 
-![A white eye with a flat, heavy upper lid and a green iris with a slit rests on you; at a key its pupil opens and Grimmjow's blue iris with a heavy black ring lies around it; light gathers in it and bursts out](preview.gif)
+![A heavy black lid lies flat over a green iris with a slit, in a face as white as chalk; light gathers in the iris and bursts out while the lid does not move; at a key the iris turns yellow in a green ball, and at a tap it draws back until it is a small point](preview.gif)
 
-The eyes of two enemies in Bleach, as the anime paints them.
+The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he comes, and in his second release.
 
-- **Ulquiorra Cifer:** a flat emerald iris in a thin dark line, with a slit that is wider above than below. The upper lid is one flat line just above it, and a little white is seen below the iris. He looks as if nothing could matter.
-- **Grimmjow Jaegerjaquez:** a light blue iris, a darker shade of the same blue around a small pupil, with a heavy black ring around it all.
+- **Ulquiorra Cifer:** a flat emerald iris in a thin dark line, with a slit that is wider above than below. The upper lid is one flat, heavy black line just above it, and a little white is seen below the iris. The face around it is as white as chalk. He looks as if nothing could matter.
+- **His second release:** the same slit in a clear yellow iris with a heavy black line around it, in a ball of deep green. The lids fall more steeply to the nose.
 
 ![Both eyes in five states](states.png)
 
-*From left to right: at rest, half covered, turned by a finger, the light of a Cero gathering, and the Cero.*
+*From left to right: at rest, half covered, turned by a finger, and two moments of the power: the Cero gathers and is shot, and the light of the second release goes out.*
 
-**Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly, and sometimes its look goes away, as you bore it. Nothing surprises it.
+**Why these two.** His iris is the large one of the four eyes of Bleach, and the two small ones are in the pack [`hollow`](../hollow/README.md). The packs were made when all eyes of a pack had irises of one size. [A single eye can be smaller](../README.md#a-smaller-eye) now, so the four could become one pack.
 
-**A key** opens the pupil until only a thin ring of the iris is left, and closes it in the other eye.
+**Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly and once. About every ten to fifteen seconds the look jumps to a point beside you, holds it for about two seconds as if to measure it, and jumps back, and the lids stay where they are. The look of the second release stays on you. Every four to seven seconds its lids sink a part of the way, hang there and come back slowly, and two or three times in a minute they shut.
 
-**A tap** makes it use its power. Mostly that is a Cero: light gathers in the eye while the iris is drawn in, for one second or for more than two, and then it is let go. Or the eye only gleams. Ulquiorra has a third one: he moves so fast that his slit is seen twice.
+**A key** changes one eye into the other without a turn: the slit flows into the other one, and the new colour runs out from the middle to the rim.
+
+**A tap** changes nothing in his face. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the iris draws far back in its dark ball, stays there as a small point, and comes back as slowly.
+
+Seldom the second release is also too fast to be followed: then his slit is seen twice for a moment.
+
+**Shaking** does not move him, unless it is very hard.
+
+## Profiles
+
+Who each eye is, and how it should behave. **The pack does not do all of this yet:** its numbers and effects follow from here. A number in brackets names a source, all opened on 27 December 2026. *Conclusion* marks what follows from a source but stands in none, and *choice* what the maker chose without one. "Still" is a picture of the series that was looked at; none is in the repository.
+
+### Ulquiorra Cifer, `ulquiorra`
+
+| | |
+| --- | --- |
+| Who | The fourth Espada, before any release. His aspect of death is emptiness: he is without emotion, analyses everything, and holds that what his eye cannot see does not exist. [1] [2] |
+| Signature | **The Cero that does not move him.** His is green and leaves a fingertip, [6] and he uses it in his fight with Ichigo. [5] Here: light gathers in the iris and is let go, and the lids take no part in it. That his face stays as it is, is a conclusion. |
+| Turning | By itself: no. With its power: no. At a key: no. His pupil is an upright slit. |
+| Habits | Rests on you for long, and the look does not wander: "this eye of mine perceives all". [2] About every ten to fifteen seconds it jumps to a point beside you, holds it for one and a half to two and a half seconds, and jumps back, and the lids stay where they are. He measures: a conclusion from how he judges others. [1] It never drifts: that would be boredom. Few, slow, whole blinks, one at a time: a conclusion. The lids stay half lowered and never open wide; so they are in each still. |
+| A tap | Nothing in the lids shows that he noticed. After a pause comes his power. No mood. |
+| A finger | The iris is not turned. The look follows the finger, slowly and exactly, and is back on you as soon as the finger is gone. A choice. |
+| Shaking | Weakly: unmoved. In his first fight with Ichigo he only takes his hands out of his pockets. [4] Hard: the lids narrow once, and that is all; of the strongest blow he says "That surprised me a little." [2] He comes out of it with scratches. [5] |
+| Effects | `Cero`, as above. Seldom, when it can be drawn: he gives his eye. To report to Aizen he takes out his left eye and crushes it, and its dust shows everybody what he saw. [1] [3] |
+| Never | Wide lids, trembling, a grin, a glare with a light in it, haste, dizziness. No `Glow`: no source shows his eyes shining. No `Afterimage`: before his release no source gives him a speed that is his own. |
+| Not known | How he blinks. Whether anything shows in the eye when he fires a Cero. |
+| Not possible yet | The eye that he gives: the lids do not move, the iris is pressed together to a point and falls to dust that drifts over the white; for a moment the eye is empty, then the iris is whole again. Unlike other Arrancar he kept his fast regeneration; [1] that the eye grows back by it is a conclusion. The engine has no dust, and an iris can become half as large at least. Also an answer to a finger, and the lines of his tears. |
+
+**Sources.** [1] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer". [2] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; the words about his eye are from chapter 317, page 20. [3] Episode 116 (chapters 198 to 200), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/The-Evil-Eye-Aizen-Again). [4] Episodes 161 to 167, [Hogan Reviews](https://hoganreviews.co.uk/2021/06/18/bleach-arrancar-arc-episodes-161-167-review/). [5] Episode 162, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Szayelaporro-Laughs-The-Net-Trapping-Renji-is-Complete). [6] [Daddy Jim Headquarters](https://daddyjim.ai/bleach/character/Ulquiorra-Cifer), "Ulquiorra Cifer".
+
+### Ulquiorra in his second release, `ulquiorra_segunda`
+
+| | |
+| --- | --- |
+| Who | The same man in Resurrección: Segunda Etapa, which even Aizen has never seen. "This is the form of true despair." [1] [2] He wants to make you understand that it is pointless, and at the end he learns what a heart is. [1] [3] |
+| Signature | **The light goes out.** His Cero Oscuras is black: it swallows Ichigo in shadow, and in this form it goes through his chest. [2] Here: no light gathers. The slit opens slowly, the dark runs from it over the iris to the rim, and only a thin yellow ring is left; it stays dark for a breath, and the yellow comes back from the rim. The lids do not move. |
+| Turning | By itself: no. With its power: no. At a key: no. An upright slit, as before. |
+| Habits | Stiller than his first form: he looks at you and at nothing else, since he has nothing left to judge. A conclusion. In the still his lids are half lowered and heavy, and his face is sad and not hard. Every four to seven seconds the lids sink a part of the way, hang there and come back slowly; about one time in four they shut. A conclusion: his stillness is heavy, and not empty. |
+| A tap | No start. A pause, longer than that of the first form, and then the dark. |
+| A finger | He does not follow it: he goes on looking at you. A choice, to tell him from his first form. |
+| Shaking | Weakly and hard: unmoved. In this form he breaks each mask of Ichigo without effort. [2] Only the horned Hollow beats him, [4] and that is no answer to a shaken watch. |
+| Effects | The light that goes out, as above. `Afterimage`, seldom: released he is so fast that Ichigo cannot follow. [2] [5] |
+| Never | A glow, or a `Cero` that shines: his is black. Anger, wide lids, trembling, a glare, dizziness. |
+| Not known | How he blinks. How his eyes look while he fires. What he feels in this form before his end; that he looks sad is read from one still. |
+| Not possible yet | An iris that goes dark from the pupil: an effect can add light today, and cannot take it away. `Recede` is the nearest: the iris draws back to a little more than half its size. Also lids that slant as in sorrow. |
+
+**Sources.** [1] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; his last words to Ichigo are from chapter 353, page 18. [2] Episode 270 (chapters 346 to 348), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Beginning-of-DespairIchigo-the-Unreachable-Blade). [3] Episode 272, Wikipedia, [Bleach season 14](https://en.wikipedia.org/wiki/Bleach_season_14). [4] Episode 271, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Ichigo-Dies-Orihime-the-Cry-of-Sorrow). [5] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer".
 
 ## What it names
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/ulquiorra.h`](../../styles/ulquiorra.h) |
-| Its character | [`characters/ulquiorra.h`](../../characters/ulquiorra.h) |
-| What its power shows | `Cero, Glow, Afterimage`. [`Cero`](../../effects/cero.h) was made for this pack and `hollow`. The turn is left out: it would spin the slit. |
-| How one eye turns into another | `Dilate`: it hides that one has a slit and the other a round pupil. |
-| The eyes | [`ulquiorra`](../../../../../tools/eyes/patterns/ulquiorra.py), [`grimmjow`](../../../../../tools/eyes/patterns/grimmjow.py) |
+| The shape of the eye | [`styles/ulquiorra.h`](../../styles/ulquiorra.h), and for the second release [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h): its lids, its green ball, its line and its skin |
+| Its character | [`characters/ulquiorra.h`](../../characters/ulquiorra.h), and for the second release [`characters/ulquiorra_segunda.h`](../../characters/ulquiorra_segunda.h), which says only what he does otherwise |
+| What its power shows | `Cero, Recede, Afterimage`. The characters say whose they are: Ulquiorra has `Cero` alone, and his second release `Recede` and, one time in thirteen, `Afterimage` in its place. An effect may also follow another one, one time in four, and that is the same for all eyes today. [`Cero`](../../effects/cero.h) and [`Recede`](../../effects/recede.h) were made for this pack. |
+| How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil): his slit does not turn. |
+| The eyes | [`ulquiorra`](../../../../../tools/eyes/patterns/ulquiorra.py), [`ulquiorra_segunda`](../../../../../tools/eyes/patterns/ulquiorra_segunda.py) |
 
 ## Build it
 
@@ -38,17 +84,15 @@ Without a watch, and as the preview above was made:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/gaze_preview_pack_espada film build/out.rgb ulquiorra 22 2 6 -1 -1 0.6 9 15    # a key after 9 s, a tap after 15 s
+build/eyes_preview/gaze_preview_pack_espada film build/out.rgb ulquiorra 26 2 4 -1 -1 0.6 13 6,18    # taps after 6 and 18 s, a key after 13 s
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
 ```
 
-`preview.gif` is that film from 3.5 s on, with every third picture and 64 colours, so that the file stays small.
+`preview.gif` is that film from 5 s on, with every third picture and 64 colours, so that the file stays small.
 
 ## What is still missing
 
-- **Ulquiorra's tear line,** which runs from the lower lid down his cheek. Nothing can be drawn on the skin yet.
-- **Grimmjow's green mark** behind the outer corner, for the same reason.
-- **Grimmjow's own lids.** This pack has one shape of the eye, so here he looks out of Ulquiorra's lids; [a style for single eyes](../README.md#a-style-for-single-eyes) could give him his own, also with his smaller iris. His lids are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
+- **The lines of his tears,** which run from the lower lid down his cheek: thin and green at first, broad and black in the second release. The skin has a colour now, but no mark can be drawn on it yet.
 
 ## Measured on the watch
 
@@ -56,16 +100,17 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Pixels dimmed by the lids | 14,381 | 9,837 | **46 % more** |
-| Pixels of the halo in the night | 16,492 | 14,032 | **18 % more** |
-| Lit rows | 257 | 297 | 13 % less |
-| Strips sent in ten pictures | 165 | 205 | 20 % less |
-| Pixels filled with colour | 66,489 | 90,755 | 27 % less |
-| Lit pixels | 62,718 | 89,831 | 30 % less |
+| Lit pixels | 150,505 | 89,831 | **68 % more** |
+| Lit rows | 466 | 297 | **57 % more** |
+| Strips sent in ten pictures | 238 | 205 | **16 % more** |
+| Pixels of the halo in the night | 14,219 | 14,032 | 1 % more |
+| Pixels dimmed by the lids | 8,234 | 9,837 | 16 % less |
+| Pixels filled with colour | 67,591 | 90,755 | 26 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 133,182 bytes | 131,328 bytes | 1 % more |
+| Fast memory of its tables | 136,074 bytes | 131,328 bytes | 4 % more |
+| Pixels of the skin | 149,636 | 0 | new |
 
-The outlines, which take most of the time in the watch as it comes, are nearly nothing here. The lids and the halo ask for more than any measured picture of it. The watch as it comes leaves 19,875 bytes of the fast memory free, and this pack takes 1,854 of them.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids, so nobody has measured there what they take. It leaves 19,875 bytes of the fast memory free, and the tables of this pack take 4,746 of them; the code for the line and the skin comes on top.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
@@ -75,7 +120,7 @@ The outlines, which take most of the time in the watch as it comes, are nearly n
 | --- | --- | --- | --- |
 | The pack | Espada | 十刃 | 十刃 |
 | `ulquiorra` | Ulquiorra | 乌尔奇奥拉 | ウルキオラ・シファー |
-| `grimmjow` | Grimmjow | 葛力姆乔 | グリムジョー・ジャガージャック |
+| `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） | ウルキオラ・シファー（刀剣解放第二階層） |
 
 ## Made by
 

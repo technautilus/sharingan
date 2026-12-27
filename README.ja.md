@@ -64,12 +64,12 @@
   <tr>
     <td><b>BLEACH</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="パック espada の目"></td>
-    <td>ウルキオラ・シファー、グリムジョー・ジャガージャック</td>
+    <td>ウルキオラ・シファー、ウルキオラ・シファー（刀剣解放第二階層）</td>
   </tr>
   <tr>
     <td><b>BLEACH</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="パック hollow の目"></td>
-    <td>内なる虚（黒崎一護）、ウルキオラ・シファー（刀剣解放第二階層）</td>
+    <td>内なる虚（黒崎一護）、グリムジョー・ジャガージャック</td>
   </tr>
   <tr>
     <td><b>チェンソーマン</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>

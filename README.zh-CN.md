@@ -64,12 +64,12 @@
   <tr>
     <td><b>死神</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="espada 包里的眼睛"></td>
-    <td>乌尔奇奥拉、葛力姆乔</td>
+    <td>乌尔奇奥拉、乌尔奇奥拉（第二阶段）</td>
   </tr>
   <tr>
     <td><b>死神</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="hollow 包里的眼睛"></td>
-    <td>虚化一护、乌尔奇奥拉（第二阶段）</td>
+    <td>虚化一护、葛力姆乔</td>
   </tr>
   <tr>
     <td><b>电锯人</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
