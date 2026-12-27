@@ -9,7 +9,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { openPage } from "./small_browser.mjs";
 
 const page = resolve(process.argv[2]), require = createRequire(import.meta.url);
@@ -48,6 +49,23 @@ for (const language of languages) if (language !== "en") {
   for (const name in WORDS[language].counts) need(counts.some((one) => one.name === name), `${language}.js: the cost sheet has no count "${name}"`);
 }
 
+// What the build says of a style: the numbers of the table of the engine, and every sentence of the rules.
+const engine = await require(join(page, `pack_${PACKS[0]}.js`))(), root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const fields = JSON.parse(engine.UTF8ToString(engine._style_fields()));
+const sentences = ["tests/eye_style_rules.h", "tests/eye_style_ranges.h", "tools/eyes_web/own_style.cpp"].flatMap((file) => {
+  const code = readFileSync(join(root, file), "utf8").replace(/^\s*(\/\/|#|\*).*$/gm, "");
+  return [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].flatMap(([, text]) => text.split(/%[.\d]*\w/)).map((text) => text.trim())
+    .filter((text) => /[a-z]{2}.* .*[a-z]{2}/.test(text)).map((text) => ({ file, text }));
+});
+need(sentences.length > 20, `there are only ${sentences.length} sentences in the rules of a style`);
+for (const language of languages) if (language !== "en") {
+  const { fields: ours, refusals } = WORDS[language], keys = Object.keys(refusals);
+  for (const { name } of fields) need(ours[name]?.length === 2, `${language}.js has no words for the number "${name}" of engine/kinds/style.h`);
+  for (const name in ours) need(fields.some((one) => one.name === name), `${language}.js: a style has no number "${name}"`);
+  for (const { file, text } of sentences) need(keys.some((key) => key.includes(text)), `${language}.js has no refusal with the words "${text}" of ${file}`);
+  for (const key of keys) need([...refusals[key].matchAll(/\{(\w+)\}/g)].every(([place]) => key.includes(place)), `${language}.js: "${refusals[key]}" has a place that the sentence has not`);
+}
+
 // --------------------------------------------------- The visitors ------------------------------------------------------
 
 // All that a visitor sees or hears of the page, but for its pictures; and only the words, without those of the files.
@@ -83,6 +101,17 @@ async function visit(language, turn) {
   get("shelf").children[3].click();
   browser.pictures(70), slider("shape", 0, 2), slider("shape", 1, 0.1);
   get("rings").lastChild.click(), browser.pictures(70);
+  // The eye around the pattern: a number for the glare, one that the build refuses, a skin, and an explanation.
+  const field = (name, value) => {
+    const { text } = fields.find((one) => one.name === name), known = [text, ...languages.map((one) => WORDS[one].fields[name]?.[1])];
+    const label = get("style").everything.find((one) => one.tag === "label" && known.includes(one.title));
+    const input = label.querySelector("input");
+    label.send("pointerdown"), input.value = value, input.send("input"), input.send("change");
+  };
+  get("poses").children[2].click(), browser.pictures(5), say("the lids in the glare");
+  field("shadow_light", 0.6), browser.pictures(70);
+  field("shadow_deep", 2), need(get("style-wrong").textContent, `${language}: a shadow over the iris is not refused`), say("a refusal");
+  field("white", "#ffeedd"), browser.pictures(70);
   get("bar").children[1].click();
   await settle(() => browser.workers.length);
   const all = counts.map((one, i) => ({ ...one, value: 1234567, share: i ? 0.5 : 10 }));
@@ -93,7 +122,7 @@ async function visit(language, turn) {
   get("file").send("change");
   await settle(() => get("wrong").textContent), say("a file that is no eye");
   get("request").click(), say("the files");
-  need(get("texts").children.length === 4, `${language}: there are not two files for a pull request`);
+  need(get("texts").children.length === 6, `${language}: there are not three files for a pull request`);
   get("file-name").value = "Class", get("file-name").send("input"), say("a wrong name");
   get("files-done").click();
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
@@ -138,6 +167,28 @@ for (const from of languages) for (const to of languages) if (from !== to) {
   });
 }
 
+// Every number of a style is moved to and fro: what the build then says is said in each language, whole.
+const heard = new Set();
+{
+  const Own = require(join(page, "own.js")), file = engine.UTF8ToString(engine._eye_name(0));
+  const says = (numbers) => {
+    const eye = Own.from(engine, file, "A1", 0);
+    Own.restyle(engine, eye, numbers);
+    const text = Own.wrong(engine, eye);
+    if (text) heard.add(text);
+  };
+  const now = Own.whole(engine, Own.from(engine, file, "A1", 0));
+  for (const { name, type, least, greatest } of fields) {
+    if (type === "colour") says([[name, "#010101"]]);
+    if (type === "number") for (const part of [-0.1, 0, 0.3, 0.7, 1]) says([[name, least + (greatest - least) * part]]);
+    if (type === "point" || type === "arc") for (const by of [-9, -2, -0.6, 0.6, 2, 9]) for (const i of [0, 1])
+      says([[name, now[name].map((value, k) => k === i ? value + by : value)]]);
+  }
+  says([["skin_full", 3], ["skin_end", 1]]);
+  for (const language of languages) if (language !== "en")
+    for (const text of heard) need(visits[language].browser.ask(`sentence(${JSON.stringify(text)})`) !== text, `${language}.js cannot say "${text}"`);
+}
+
 // -------------------------------------------- Which language it is -----------------------------------------------------
 
 // First the link says it, then the last choice, then the browser.
@@ -157,6 +208,6 @@ for (const [search, last, browser, wanted] of [
   }
 }
 
-console.log(`${languages.join(", ")}: ${Object.keys(WORDS.en).length} words in each; ${pictures} pictures of a visit, ` +
+console.log(`${languages.join(", ")}: ${Object.keys(WORDS.en).length} words in each, and ${heard.size} refusals; ${pictures} pictures of a visit, ` +
             `${faults ? `and ${faults} faults` : "the same in each language and when it is changed in between"}`);
 process.exit(faults ? 1 : 0);

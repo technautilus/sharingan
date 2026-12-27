@@ -8,6 +8,8 @@
 #include "effect_check.h"
 #include <set>
 #include <string>
+#include <tuple>
+#include <vector>
 
 using namespace eyes;
 
@@ -16,6 +18,15 @@ using namespace eyes;
 int main()
 {
     Effects effects;
+    // The numbers of the tags that each of them asks for. One that is a class of its own, and no description, asks for none.
+    std::vector<uint16_t> asked;
+    [&]<typename... Kinds>(const std::tuple<Kinds...>*) {
+        const auto look = [&]<typename Kind>(const Kind&) {
+            if constexpr (requires { Kind::Words; }) asked.push_back(Kind::numbers());
+            else asked.push_back(0);
+        };
+        (look(Kinds()), ...);
+    }(static_cast<const Effects::Roster*>(nullptr));
     // Every effect has its own name, is found by it, and some eye can show it.
     std::set<std::string> names;
     for (int i = 0; i < Effects::Count; ++i) {
@@ -25,8 +36,16 @@ int main()
             return 1;
         }
         assert(effects.named(effect.name()) == i && effect.over());
+        // An effect of the shelf may ask for a tag that only its own pack has. Then no eye here can carry it, and the
+        // eyes are given it, so that the rest of what it asks for is held. That the pack has the word is asked by
+        // eye_pack_test.cpp.
+        const uint16_t lent = asked[i] & NoTag ? asked[i] : 0;
+        if (lent) std::printf("%s asks for a tag that this build does not list\n", effect.name());
         bool fits = false;
-        for (const EyeDesign& eye : designs()) fits = fits || effect.fits(eye);
+        for (EyeDesign eye : designs()) {
+            eye.tags |= lent;
+            fits = fits || effect.fits(eye);
+        }
 #ifdef EYES_PACK
         // A pack is told by its own test what it carries for nothing: eye_pack_test.cpp.
         if (!fits) std::printf("no eye of the pack can show %s\n", effect.name());

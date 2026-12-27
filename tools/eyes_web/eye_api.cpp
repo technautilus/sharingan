@@ -6,6 +6,7 @@
 #include "eye_api.h"
 #include "engine.h"
 #include "own_eyes.h"
+#include "own_style.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -282,22 +283,22 @@ int own_most()
 }
 int own_kinds()
 {
-    return names_in(KindWords);
+    return words_in(words_taken().kinds);
 }
 const char* own_kind(int kind)
 {
     static std::string text;
-    text = kind >= 0 && kind < own_kinds() ? name_in(KindWords, kind) : "";
+    text = kind >= 0 && kind < own_kinds() ? word_in(words_taken().kinds, kind) : "";
     return text.c_str();
 }
 int own_tags()
 {
-    return names_in(TagWords);
+    return words_in(words_taken().tags);
 }
 const char* own_tag(int tag)
 {
     static std::string text;
-    text = tag >= 0 && tag < own_tags() ? name_in(TagWords, tag) : "";
+    text = tag >= 0 && tag < own_tags() ? word_in(words_taken().tags, tag) : "";
     return text.c_str();
 }
 
@@ -322,6 +323,16 @@ void own_stand(int upright, int turns)
 {
     own::stand(upright, turns != 0);
 }
+void own_style(int field, float first, float second, float third)
+{
+    own::write(own::style(), field, {first, second, third});
+}
+const char* own_style_wrong(int all)
+{
+    static std::string text;
+    text = own::wrong(own::style(), all != 0);
+    return text.c_str();
+}
 int own_place()
 {
     return own::place();
@@ -329,6 +340,12 @@ int own_place()
 const uint8_t* own_still()
 {
     return eye_still(own::place_still());
+}
+const uint8_t* own_posed(int arc)
+{
+    static std::vector<uint16_t> still;
+    own::posed(own::place_still(), arc, still);
+    return rgba(still);
 }
 const float* own_outlines(int eye)
 {
@@ -349,6 +366,22 @@ const float* own_stands(int eye)
     const EyeDesign& its = designs()[eye];
     all[0] = its.upright, all[1] = its.turns;
     return all;
+}
+
+const char* style_fields()
+{
+    static const std::string text = own::fields();
+    return text.c_str();
+}
+const char* style_numbers(int eye)
+{
+    static std::string text;
+    text = own::numbers(eye < 0 ? styles::All[0] : styles::of(designs()[eye]));
+    return text.c_str();
+}
+const char* style_files()
+{
+    return EYES_TEXT(EYES_STYLE_FILES);
 }
 
 const char* pack_style()
