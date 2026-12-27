@@ -70,8 +70,11 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Takes aim, then one thrust | `HawkStrike` | A hawk: Mihawk | Kind characters |
 | Three waves run out inside the iris | `RingWave` | An eye with rings and a white, made for Mihawk | The Rinnegan, which has `RingPush` |
 | The iris thumps | `Heartbeat` | Fear, love, life, or a beast that wakes | Cold and empty characters |
-| A look aside and back, the lids turn firm, one hard thump | `SingleBlow` | A decision and a fist: Sakura | Calm eyes |
+| A worried look aside and back, the lids turn firm and angry, one hard thump | `SingleBlow` | A decision and a fist: Sakura | Calm eyes |
 | The iris closes in slowly under calm lids, then one hard press of iris and lids | `SandCoffin` | Sand that closes around somebody: Gaara | Eyes without a white |
+| A gesture: looks up for some seconds without a move | `MoonGaze` | Somebody who sits awake at night: Gaara | Lively eyes |
+| A gesture: a small smile with narrowed lids, slowly | `Relish` | Somebody who enjoys it: Orochimaru | Kind characters |
+| A gesture: a worried look aside, then a small smile | `Concern` | Somebody who worries about others: Sakura | Cold characters |
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Shakes with laughter, then is there | `Laugh` | The Hollow in Ichigo | Cold and gentle characters |

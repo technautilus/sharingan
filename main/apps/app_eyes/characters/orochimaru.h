@@ -5,7 +5,7 @@
  */
 #pragma once
 // The character of Orochimaru: a snake that waits, and enjoys it. He rests on you for a long time and the look does not
-// wander. Now and then his lids narrow with pleasure, stay so, and let go; every blink is slow. When he looks aside he
+// wander. Now and then he smiles a little with narrowed eyes, and lets go; every blink is slow. When he looks aside he
 // glides there, and glides back to you. A tap does not startle him: he narrows, and lets you wait before he strikes.
 // Shaking does not move him. Who he is, with the sources: packs/orochimaru/README.md, "Profiles".
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
@@ -15,12 +15,19 @@ namespace eyes::feel {
 
 // What the eye does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself;
 // the other times it rests on you, and blinks. He never loses interest. His stare is the beginning of his power, every
-// time: so it comes by itself, but not often. EmberOf is his pleasure: the lids narrow, stay so, and let go. The engine
-// calls it a glow, but there is no light in it: EmberFrom and EmberTo are none.
-inline constexpr int GlanceOf = 12;
-inline constexpr int AwayOf   = 0;   // Not while it is still awake after a fight.
-inline constexpr int StareOf  = 8;   // Not sooner than StareEvery after the last one.
-inline constexpr int EmberOf  = 45;  // Not sooner than EmberEvery.
+// time: so it comes by itself, but not often. His pleasure is a gesture: the lids narrow, stay so, and let go.
+inline constexpr int GlanceOf       = 12;
+inline constexpr int AwayOf         = 0;      // Not while it is still awake after a fight.
+inline constexpr int StareOf        = 8;      // Not sooner than StareEvery after the last one.
+inline constexpr int EmberOf        = 0;      // Not sooner than EmberEvery.
+inline constexpr int GestureOf      = 40;     // Of a hundred times, so often it does something small of its own,
+inline constexpr float GestureEvery = 20.0f;  // not sooner than so long after the last one.
+inline constexpr Listed Gestures[]  = {{"Relish"}};
+// He smiles by a third of what lids can do. They do not worry, and what he does in anger was not looked for.
+inline constexpr float SmileMost = 0.33f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 0.0f;
 
 // A blink.
 inline constexpr float LidShut  = 0.22f;  // Seconds in which the lids shut,
@@ -95,6 +102,7 @@ inline constexpr Power Powers[] = {
 };
 inline constexpr float CastHoldFrom = 1.0f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 2.2f;
+inline constexpr float TapComes     = 0.5f;  // A tap does not startle him: his look glides to you in this time.
 // Of a hundred times, so often the lids open for it, and so often they hardly move. The other times they narrow.
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 0;
@@ -108,13 +116,17 @@ inline constexpr float PaceVaries   = 0.15f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 1;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
-inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;      // One time in so many a second effect follows the first. 0: never.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// Nothing is around a use of his power: no blink and no look aside before it, and no blink after it.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+
+// A finger does not turn the eye. He follows it with his look, slowly, as a snake follows what moves.
+inline constexpr Finger OnFinger  = Finger::Look;
+inline constexpr float FingerPace = 3.0f;
+inline constexpr float FingerBack = 2.0f;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 // He does not fight: shaking does not move him, and a slow blink is all that he has for it afterwards. When it gets
@@ -131,18 +143,19 @@ inline constexpr float GlareTo   = 4.5f;
 inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::SlowBlink;
-inline constexpr float SpringOpen  = 0.8f;  // So far on the way to wide open,
-inline constexpr float SpringHeld  = 0.6f;  // for so many seconds.
+inline constexpr Shake OnShake        = Shake::Unmoved;
+inline constexpr Shake OnShakeHard    = Shake::AsWeak;
+inline constexpr After AfterShake     = After::SlowBlink;
+inline constexpr After AfterShakeHard = After::Gesture;  // And he smiles with narrowed eyes again.
+inline constexpr float SpringOpen     = 0.8f;            // So far on the way to wide open,
+inline constexpr float SpringHeld     = 0.6f;            // for so many seconds.
 
 // No light, neither in the glare after a fight nor by itself: nothing in his story shows one in his eyes.
-inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
-inline constexpr float GlareLight    = 0.30f;  // And without a glow too the iris is so much lighter when the lids narrow.
-inline constexpr float EmberEvery    = 14.0f;  // By itself not more often than this,
-inline constexpr float EmberFrom     = 0.0f;   // so much,
-inline constexpr float EmberTo       = 0.0f;
+inline constexpr float GlareGlow  = 0.0f;   // In the glare it glows so much.
+inline constexpr float GlareLight = 0.0f;   // And without a glow too the iris is so much lighter when the lids narrow.
+inline constexpr float EmberEvery = 14.0f;  // By itself not more often than this,
+inline constexpr float EmberFrom  = 0.0f;   // so much,
+inline constexpr float EmberTo    = 0.0f;
 inline constexpr float EmberHeldFrom = 2.5f;  // for so many seconds, with the time in which it comes,
 inline constexpr float EmberHeldTo   = 5.0f;
 inline constexpr float EmberOutFrom  = 1.0f;  // and so long after that the blink comes that ends it.
@@ -150,6 +163,7 @@ inline constexpr float EmberOutTo    = 2.0f;
 inline constexpr float EmberNarrow   = 0.75f;  // Its lids narrow so far on the way to the glare, at most.
 
 // What his power shows: the strike of the snake, and less often he only fixes you. His heart does not beat for anybody.
-inline constexpr Listed Effects[] = {{"Strike", 3}, {"KillingIntent"}};
+inline constexpr Listed Effects[]         = {{"Strike", 3}, {"KillingIntent"}};
+inline constexpr std::string_view Never[] = {"Heartbeat", "Glow", "Negative", "light", "turns"};
 
 }  // namespace eyes::feel

@@ -31,9 +31,10 @@ inline constexpr float UpperRest = 0.19f;  // At rest a lid lies on its arc of r
 inline constexpr float LowerRest = 0.40f;
 inline constexpr float UpperWide =
     0.00f;  // The stare: white all around the iris, as he is drawn when it takes hold of him.
-inline constexpr float LowerWide   = 0.00f;
-inline constexpr float UpperAlert  = 0.14f;  // In a fight, and for a while after it: more open, but not torn open.
-inline constexpr float LowerAlert  = 0.36f;
+inline constexpr float LowerWide = 0.00f;
+inline constexpr float UpperAlert =
+    0.00f;  // In a fight, and for a while after it: torn open. Then something has reached him.
+inline constexpr float LowerAlert  = 0.00f;
 inline constexpr float UpperBored  = 0.31f;  // When it has lost interest.
 inline constexpr float LowerBored  = 0.46f;
 inline constexpr float LidFollow   = 0.60f;  // The upper lid goes this part of the way up and down with the look,

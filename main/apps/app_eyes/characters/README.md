@@ -24,9 +24,9 @@ Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hin
 
 `naruto`, who never rests, comes with [the pack of its name](../packs/naruto/README.md). Its other three eyes have characters of their own: `kyuubi`, `sennin` and `rikudo_sennin`. See [The four of Naruto](#the-four-of-naruto).
 
-`orochimaru`, a snake that waits and enjoys it, comes with [the pack of its name](../packs/orochimaru/README.md): he shuts 4 times in a minute, slowly, and hardly looks aside. So does `sakura`, open and worried about others: she shuts 17 times and looks aside 10 times.
+`orochimaru`, a snake that waits and enjoys it, comes with [the pack of its name](../packs/orochimaru/README.md): he shuts 2 times in a minute, slowly, hardly looks aside, and smiles a little now and then. So does `sakura`, open and worried about others: she shuts 15 times and looks aside 12 times, and now and then she is worried and then relieved.
 
-`gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
+`gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he never blinks, his lids never sink, and now and then he looks up at the moon.
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
