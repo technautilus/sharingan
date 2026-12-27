@@ -166,7 +166,9 @@ function show(item) {
   get("who").hidden = !told;
   if (told) for (const line in told) write(get(`who-${line}`), () => inLanguage(told[line]));
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
-  item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // Only the row moves. scrollIntoView() would move the page as well, and hide its top.
+  const row = get("eyes"), left = item.button.offsetLeft - row.offsetLeft;
+  row.scrollLeft = Math.max(left + item.button.offsetWidth + 6 - row.clientWidth, Math.min(left - 6, row.scrollLeft));
   Editor.follow(item.own ?? null);
   Visitor.follow(item);
 }

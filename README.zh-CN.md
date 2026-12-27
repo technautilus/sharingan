@@ -137,7 +137,7 @@
 
 每一项的步骤和目前不支持的内容见 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md)（英文）。所有修改都可以在电脑上预览。
 
-[网页](https://yunho7687.github.io/irisling/?lang=zh)带有编辑器，可以修改花纹、颜色和瞳孔：选择一只眼睛，点击“改成自己的”，修改数值。点击“用来提 pull request”，显示需要提交的文件。
+[网页](https://yunho7687.github.io/irisling/?lang=zh)带有编辑器，可以修改花纹、颜色和瞳孔：选择一只眼睛，点击“复制并编辑”，修改数值。点击“用来提 pull request”，显示需要提交的文件。
 
 同一个花纹配四种眼形：
 

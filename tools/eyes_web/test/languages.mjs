@@ -189,9 +189,9 @@ const visits = {};
 for (const language of languages) visits[language] = await visit(language);
 const { pictures, hash } = visits.en;
 need(pictures > 300, "the page has hardly drawn");
-// What stays as it is in every language: the name of the project and of its form of pull requests, the switch, what is typed,
-// and the name of the licence of the shapes.
-const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb", "AND", "CC", "BY", "SA"];
+// What stays as it is in every language: the names of the project and of the watch, its form of pull requests, the switch,
+// what is typed, and the name of the licence of the shapes.
+const Same = ["Irisling", "pull", "request", "English", "Stack", "StopWatch", "true", "false", "A1", "rrggbb", "AND", "CC", "BY", "SA"];
 // And a name from the code, as the whole that it is.
 const Code = /\bpack\.h\b|\bEYES_AT_30\b/g;
 const latin = (text) => text.replace(Code, "").match(/[A-Za-z]{2,}\d?/g) ?? [];

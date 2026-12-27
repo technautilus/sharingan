@@ -1,4 +1,4 @@
-// The page in Chinese. en.js says what each word is for. The words are those of README.zh-CN.md: 瞳力, 花纹, 圆环, 包.
+// The page in Chinese. en.js says what each word is for. The words are those of README.zh-CN.md: 花纹, 圆环, 包. The power of an eye is 力量, as 瞳力 is a word of one series.
 WORDS.zh = {
   tag: "zh-CN",
   called: "简体中文",
@@ -10,7 +10,7 @@ WORDS.zh = {
   eyeBefore: "上一只眼睛",
   nextEye: "下一只眼睛",
   tap: "点击",
-  tapDoes: "发动瞳力",
+  tapDoes: "发动力量",
   drag: "拖动",
   dragDoes: "转动花纹",
   dragLooks: "它看着手指",
@@ -27,10 +27,10 @@ WORDS.zh = {
   signature: "特征",
   never: "从不",
   shaken: "被摇晃时",
-  makeOwn: "改成自己的",
+  makeOwn: "复制并编辑",
   edit: "编辑",
   eyeList: "眼睛",
-  sameCode: "本网页运行的代码与手表相同。",
+  whatItIs: "眼灵（Irisling）是 M5Stack StopWatch 手表的软件，把手表的圆形屏幕变成一只眼睛。本网页用同样的代码绘制这些眼睛。",
   source: "源代码",
   credits: "来源和许可（英文）",
   noName: "没有名字",
@@ -67,7 +67,7 @@ WORDS.zh = {
   uprightFree: "不摆正",
   uprightOne: "1 个方向",
   uprightWays: "{n} 个方向",
-  mayTurn: "发动瞳力时可以转动",
+  mayTurn: "发动力量时可以转动",
   standsStill: "这只眼睛的性格不会让花纹转动。它就按画好的方向摆着。",
 
   around: "花纹外面的眼睛",
@@ -100,7 +100,7 @@ WORDS.zh = {
   wholeSheet: "完整的开销单",
   counting: "正在计算\u2026",
   counted: "{verdict}（已计算 {part}）",
-  heavier: "绘制这只眼睛的开销大于实测过的默认手表。因此，编辑器生成的眼睛包让手表在发动瞳力和战斗时每秒显示 30 帧，其余时候 59 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
+  heavier: "绘制这只眼睛的开销大于实测过的默认手表。因此，编辑器生成的眼睛包让手表在发动力量和战斗时每秒显示 30 帧，其余时候 59 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
   notHeavierYet: "到目前为止，开销不大于实测过的默认手表。",
   notHeavier: "开销不大于默认手表。默认手表已经实测，没有一帧迟到。",
   isNew: "新增",
@@ -118,7 +118,7 @@ WORDS.zh = {
   packTaken: "已有同名的包。",
   styleTaken: "已有同名的眼形。",
   nameWrong: "只能使用小写英文字母和数字，单词之间用一个 _ 连接，不能使用编程语言的关键字。",
-  onePower: "手表上的眼睛需要两种瞳力，这个包里只有一种适用于这只眼睛。请在眼睛上方选择另一个包，或者允许发动瞳力时转动。",
+  onePower: "手表上的眼睛需要两种力量，这个包里只有一种适用于这只眼睛。请在眼睛上方选择另一个包，或者允许发动力量时转动。",
   putBoth: "把这些文件放入你的仓库副本，然后运行 {1}。其余步骤见{2}。",
   guide: "说明（英文）",
 
@@ -146,7 +146,7 @@ WORDS.zh = {
   theCore: "中心部分的距离",
   uprightNumber: "摆正的方向数",
   uprightWhole: "摆正的方向数必须是整数。",
-  turnsForm: "发动瞳力时能否转动，只能写 true 或 false。",
+  turnsForm: "发动力量时能否转动，只能写 true 或 false。",
   colourOrder: "颜色要从 0 排到 1，一个比一个靠外。",
   coreOrder: "中心部分要先写小的距离，再写大的。",
   noKind: "本网页没有这只眼睛的种类。",
@@ -169,7 +169,7 @@ WORDS.zh = {
   packNoIris: "它的虹膜占屏幕的 {size}，本网页没有虹膜是这个大小的包。",
   packStyle: "其中一种眼形违反了规则。{reason}",
   packWent: "网页已切换到适合这个文件的包“{pack}”：两者的虹膜大小相同。",
-  packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：瞳力和变化。",
+  packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：力量和变化。",
   packNoTitle: "没有标题的包",
   packAuthor: "作者：{author}",
   packLicence: "许可：{licence}",
@@ -197,7 +197,7 @@ WORDS.zh = {
   packUnsaved: "当前打开的文件有未保存的修改。请先保存或关闭它。",
   packOfFile: "文件包含它的全部眼睛（{n} 只），修改过的与现在显示的相同。性格仍用文件中的。",
   creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
-  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动瞳力和战斗时每秒显示 30 帧，其余时候 59 帧。",
+  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动力量和战斗时每秒显示 30 帧，其余时候 59 帧。",
 
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
@@ -385,8 +385,8 @@ WORDS.zh = {
     "no iris is larger than that of the first look":
       "虹膜不能比第一种眼形的虹膜大。",
     "\"every\" and \"none\" stand alone on a list of effects":
-      "瞳力列表中的 every 或 none 只能单独出现。",
+      "力量列表中的 every 或 none 只能单独出现。",
     "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
-      "小动作列表里的 none 只能单独出现，并且不能写 every。",
+      "小动作列表中的 none 只能单独出现，every 不能出现。",
   },
 };

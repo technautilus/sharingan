@@ -1,6 +1,6 @@
 # The page with the living eye
 
-The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Make it yours* copies the eye that you see and opens the editor.
+The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Copy and edit* copies the eye that you see and opens the editor.
 
 It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. Two options of the build are for the page: with `EYES_STYLES_LIVE` ([`styles/styles.h`](../../main/apps/app_eyes/styles/styles.h)) and `EYES_CHARACTERS_LIVE` an eye can be given a style and a character while it runs, where a watch has those that its pack names. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
 

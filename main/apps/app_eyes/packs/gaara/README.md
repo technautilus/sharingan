@@ -111,9 +111,9 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `gaara` | Signature | It never blinks. It rests on you for sixteen seconds or longer, and now and then it looks up for some seconds, as if at the moon. Its power closes the iris in slowly, as sand does, and then presses once. | 它从不眨眼。它注视你十六秒或更久，偶尔抬眼看几秒，像在看月亮。发动力量时，虹膜像被沙子围住一样慢慢收拢，然后猛地一压。 | まばたきをしません。十六秒以上あなたを見つめ、ときどき月を見るように数秒間上を見ます。力を使うと、砂に囲まれるように虹彩がゆっくり縮み、最後に一度強く締まります。 |
+| `gaara` | Signature | It never blinks, and looks at you for sixteen seconds or longer. With its power the iris closes in slowly, like sand, and then presses once. | 它从不眨眼，一次注视你十六秒或更久。发动力量时，虹膜像被沙子围住一样慢慢收拢，然后猛地一压。 | まばたきをせず、十六秒以上あなたを見つめます。力を使うと、砂に囲まれるように虹彩がゆっくり縮み、最後に一度強く締まります。 |
 | | Never | Blinks. | 眨眼。 | まばたきすること。 |
-| | Shaken | Light shaking does not move it. When it is hard, its lids fly wide open and its look trembles on the spot. When it is over, the lids stay wide for about half a minute. | 轻轻摇晃时它不动。用力摇晃时，它猛地睁大眼睛，视线在原处颤抖。停下后，眼睛还会睁大约半分钟。 | 軽く揺さぶっても動きません。強く揺さぶると目を大きく見開き、視線がその場で震えます。収まっても、約三十秒は見開いたままです。 |
+| | Shaken | Light shaking does not move it. When it is hard, its lids open wide and its look trembles. They stay wide for about half a minute. | 轻轻摇晃时它不动。用力摇晃时，它睁大眼睛，视线颤抖。停下后，眼睛还会睁大约半分钟。 | 軽く揺さぶっても動きません。強く揺さぶると目を大きく見開き、視線が震えます。収まっても、約三十秒は見開いたままです。 |
 
 ## Made by
 

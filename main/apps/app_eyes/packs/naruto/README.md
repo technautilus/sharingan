@@ -217,18 +217,18 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `naruto` | Signature | It is never still for long: it blinks fast and looks about, and now and then it laughs with shut lids. Its power is mostly a grin: the lower lid comes up, and then the eye is wide open and close to you. | 它静不了多久：快速眨眼，四处张望，时不时闭着眼笑。它的力量多半是咧嘴一笑：下眼睑抬起，然后眼睛大睁，靠近你。 | 長くはじっとしていません。素早くまばたきし、あちこちを見て、ときどき目を閉じて笑います。力はたいてい笑顔です。下まぶたが上がり、それから目を見開いて近づきます。 |
+| `naruto` | Signature | It blinks fast, looks about, and now and then laughs with shut lids. Its power is mostly a grin: the lower lid comes up, and then the eye is wide open. | 它快速眨眼，四处张望，时不时闭着眼笑。它的力量多半是咧嘴一笑：下眼睑抬起，然后眼睛大睁。 | 素早くまばたきし、あちこちを見て、ときどき目を閉じて笑います。力はたいてい笑顔です。下まぶたが上がり、それから目を見開きます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | It gets dizzy: its look swims, and when you shake more strongly a spiral turns in the iris. When it is hard, it is knocked out for a moment and shows an X. When it is over, it laughs. | 它会头晕：视线打转，摇得更重时，虹膜里出现旋转的螺旋。用力摇晃时，它会晕倒一瞬，露出一个叉。停下后，它会笑。 | 目を回します。視線が泳ぎ、もう少し強く揺さぶると虹彩の中で渦が回ります。激しく揺さぶると、一瞬気絶してバツ印が出ます。収まると、笑います。 |
-| `kyuubi` | Signature | Its look stays on you, and its lids slant a little, angrily. Now and then the lower lid creeps up in a sneer. Its power is mostly rage: the iris shrinks and trembles, breaks open wide, and stops dead at the height. | 它的视线停在你身上，眼睑微微斜着，带着怒气。下眼睑时不时慢慢抬起，像在冷笑。它的力量多半是怒火：虹膜缩小、颤抖，猛然张开，在最高点突然停住。 | 視線はあなたから離れず、まぶたは怒ったように少しつり上がっています。ときどき下まぶたがじわりと上がり、あざ笑います。力はたいてい怒りです。虹彩が縮んで震え、一気に大きく開き、頂点でぴたりと止まります。 |
+| | Shaken | It gets dizzy: its look swims, and a spiral turns in the iris. Hard shaking shows an X for a moment. When it is over, it laughs. | 它会头晕：视线打转，虹膜里出现旋转的螺旋。用力摇晃时，有一瞬会出现一个叉。停下后，它会笑。 | 目を回します。視線が泳ぎ、虹彩の中で渦が回ります。強く揺さぶると、一瞬バツ印が出ます。収まると、笑います。 |
+| `kyuubi` | Signature | Its look stays on you, and its lids slant a little, angrily. Its power is mostly rage: the iris shrinks and trembles, and then breaks open wide. | 它的视线停在你身上，眼睑微微斜着，带着怒气。它的力量多半是怒火：虹膜缩小、颤抖，然后猛然张开。 | 視線はあなたから離れず、まぶたは怒ったように少しつり上がっています。力はたいてい怒りです。虹彩が縮んで震え、一気に大きく開きます。 |
 | | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
-| | Shaken | A little is enough: it fights with angry lids. Then it keeps them narrow for two to four seconds and looks at you. | 轻轻一摇就够了：它竖起怒眼战斗，然后眯着眼睛看你两到四秒。 | 少し揺さぶるだけで、怒りの目つきで戦います。そのあと二秒から四秒、目を細めてあなたを見ます。 |
-| `sennin` | Signature | Its look glides aside and back, and now and then the upper lid sinks and rises slowly, like a deep breath. With its power the pattern draws together for more than two seconds, and then the eye opens wide once. | 视线滑向一侧，再滑回来。上眼睑时不时慢慢落下又抬起，像一次深呼吸。发动力量时，花纹收拢两秒多，然后眼睛大大睁开一次。 | 視線が横へ滑り、また滑って戻ります。ときどき上まぶたが深呼吸のようにゆっくり下がり、また上がります。力を使うと、模様が二秒以上かけて縮まり、それから目が一度大きく開きます。 |
+| | Shaken | Light shaking is enough: its lids turn angry, and its look jumps from point to point. Then it looks at you with narrow lids. | 轻轻一摇就够了：它竖起怒眼，视线从一点跳到另一点。停下后，它眯着眼睛看你。 | 軽く揺さぶるだけで怒りの目つきになり、視線が点から点へ跳びます。収まると、目を細めてあなたを見ます。 |
+| `sennin` | Signature | Its look glides aside and back. With its power the pattern draws together for more than two seconds, and then the eye opens wide once. | 视线滑向一侧，再滑回来。发动力量时，花纹收拢两秒多，然后眼睛大大睁开一次。 | 視線が横へ滑り、また滑って戻ります。力を使うと、模様が二秒以上かけて縮まり、それから目が一度大きく開きます。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
-| | Shaken | Light shaking does not move it. When it is hard, it loses its stillness: its look jumps about, and its lids are worried. Then it takes a deep breath with its lids. | 轻轻摇晃时它不动。用力摇晃时，它失去平静：视线跳来跳去，眼神担忧。停下后，眼睑慢慢落下再抬起，像一次深呼吸。 | 軽く揺さぶっても動きません。強く揺さぶると静けさを失い、視線が跳び回り、心配そうな目つきになります。収まると、まぶたが深呼吸のようにゆっくり下がり、また上がります。 |
-| `rikudo_sennin` | Signature | Its look jumps up and far aside, holds there with narrower lids and jumps back. With its power it looks at a place where you see nothing, for about a second, and is back on you. | 视线远远跳向斜上方，眼睑略微收窄，停住，再跳回来。发动力量时，它看向一个你什么也看不到的地方，约一秒，再回到你身上。 | 視線が斜め上へ遠く跳び、まぶたを少し細めて止まり、跳んで戻ります。力を使うと、あなたには何も見えない場所を一秒ほど見て、あなたに戻ります。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look rolls slowly far aside, with worried lids. Then its upper lid sinks and rises slowly, like a deep breath. | 轻轻摇晃时它不动。用力摇晃时，视线慢慢转向一侧深处，眼神担忧。停下后，上眼睑慢慢落下再抬起，像一次深呼吸。 | 軽く揺さぶっても動きません。強く揺さぶると、心配そうな目つきで視線がゆっくり大きく横へ動きます。収まると、上まぶたが深呼吸のようにゆっくり下がり、また上がります。 |
+| `rikudo_sennin` | Signature | Its look jumps up and far aside, holds there and jumps back. With its power it looks for about a second at a place where you see nothing. | 视线远远跳向斜上方，停住，再跳回来。发动力量时，它看向一个你什么也看不到的地方，约一秒。 | 視線が斜め上へ遠く跳び、止まり、跳んで戻ります。力を使うと、あなたには何も見えない場所を一秒ほど見ます。 |
 | | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks, or after hard shaking looks up and aside once. | 无论摇得多用力，它都不动。停下后，它眨一次眼；用力摇晃之后，则向斜上方看一眼。 | どれだけ強く揺さぶっても動きません。収まるとまばたきします。強く揺さぶったあとは、一度斜め上を見ます。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks, or looks up and aside once. | 无论摇得多用力，它都不动。停下后，它眨一次眼，或者向斜上方看一眼。 | どれだけ強く揺さぶっても動きません。収まると、まばたきするか、一度斜め上を見ます。 |
 
 ## Made by
 

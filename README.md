@@ -137,7 +137,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
 
 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) has the steps for each row, and lists what is not possible yet. Every change can be previewed on a computer.
 
-The [living page](https://yunho7687.github.io/irisling/) has an editor for pattern, colours and pupil. Choose an eye, press *Make it yours* and change the values. *For a pull request* shows the files to submit.
+The [living page](https://yunho7687.github.io/irisling/) has an editor for pattern, colours and pupil. Choose an eye, press *Copy and edit* and change the values. *For a pull request* shows the files to submit.
 
 One pattern in four styles:
 

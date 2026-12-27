@@ -130,12 +130,12 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `hollow_ichigo` | Signature | It is hardly ever still, blinks about 20 times a minute, and laughs to itself now and then. Its power is a laugh: the iris shakes in uneven jerks, breaks off, and is close to you at once. | 它几乎停不下来，一分钟大约眨眼 20 次，还不时独自窃笑。它的力量是笑：虹膜不规则地抖动，突然停住，然后一下子到你面前。 | ほとんどじっとせず、一分間に約 20 回まばたきし、ときどきひとりで笑います。力は笑いです。虹彩が不規則に震え、ぴたりと止まり、一気に目の前へ来ます。 |
+| `hollow_ichigo` | Signature | It is hardly ever still, blinks about 20 times a minute, and laughs to itself now and then. Its power is a laugh: the iris shakes, stops, and is suddenly close to you. | 它几乎停不下来，一分钟大约眨眼 20 次，还不时独自窃笑。它的力量是笑：虹膜抖动，停住，然后一下子到你面前。 | ほとんどじっとせず、一分間に約 20 回まばたきし、ときどきひとりで笑います。力は笑いです。虹彩が震えて止まり、一気に目の前へ来ます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | It fights, whether you shake lightly or hard, with angry lids and wild jumps of its look. Then it laughs. | 无论轻摇还是用力摇，它都会战斗，眼睑含怒，视线乱跳。停下后，它就笑起来。 | 軽くても強くても、怒ったまぶたで戦い、視線が激しく跳び回ります。収まると笑います。 |
-| `grimmjow` | Signature | It lies still, watches you, and now and then grins at you from under a low lid. Its power is a leap: it grins, the lids sink, the iris shifts to and fro, and then it jumps at you. | 它静静地盯着你，不时垂着眼睑冲你一笑。它的力量是扑击：它咧嘴一笑，眼睑下沉，虹膜来回挪动，然后向你扑来。 | じっとあなたを見張り、ときどきまぶたを下げたままにやりと笑います。力は跳びかかることです。にやりと笑い、まぶたが下がり、虹彩が左右に小さく動き、それから飛びかかってきます。 |
+| | Shaken | Its look jumps about wildly under angry lids, even from light shaking. Then it laughs. | 轻轻摇晃也会让它竖起怒眼，视线乱跳。停下后，它就笑起来。 | 軽く揺さぶるだけでも、怒ったまぶたのまま視線が激しく跳び回ります。収まると笑います。 |
+| `grimmjow` | Signature | It lies still, watches you, and now and then grins at you from under a low lid. With its power it grins, the lids sink, and then it leaps at you. | 它静静地盯着你，不时垂着眼睑冲你一笑。发动力量时，它咧嘴一笑，眼睑下沉，然后向你扑来。 | じっとあなたを見張り、ときどきまぶたを下げたままにやりと笑います。力を使うと、にやりと笑ってまぶたが下がり、それから飛びかかってきます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | When you shake lightly, it looks at you without moving, and then narrows its lids for some seconds. When it is hard, it fights first. | 轻轻摇晃时，它看着你不动，然后眯起眼睛几秒。用力摇晃时，它会先战斗。 | 軽く揺さぶると、動かずにあなたを見てから、数秒間目を細めます。強く揺さぶると、その前に戦います。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point. After both it narrows its lids for some seconds. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会眯起眼睛几秒。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、数秒間目を細めます。 |
 
 ## Made by
 
