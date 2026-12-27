@@ -348,7 +348,13 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 && fights >= 5,
+    // The same for a pack in which no eye fights when it is shaken, or none glares after it.
+    const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
+    });
+    const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
+                                     [](const Habits& one) { return one.after_shake == After::Glare; });
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && (glares >= 12 || !glarer) && stares >= 10 && (fights >= 5 || !fighter),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST
