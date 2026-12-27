@@ -38,6 +38,15 @@ function button(parent, title, use) {
   return made;
 }
 
+// Gives the visitor a file: a text, or bytes.
+function download(name, content, type = "text/plain") {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
 // ------------------------------------------------ The packs and the eyes ------------------------------------------
 
 // The eyes in the order of the keys: first those of the pack, each { place, file }, then those that were made here, each

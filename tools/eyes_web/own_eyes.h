@@ -10,9 +10,11 @@
 // pixels of one screen.
 #pragma once
 #include "engine.h"
+#include <array>
 #include <cstdint>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace eyes::own {
 
@@ -44,6 +46,18 @@ Style& style();
 float shape(int eye, int number, int times, float out, float turn);
 // All shapes of an eye together have room for so many outlines, each counted as often as it goes around.
 inline constexpr int MostOutlines = EyeFigure::MaxShapes;
+
+// The eye that was made, with all that it points to. What it points to stays where it is when this is moved.
+struct Made {
+    using Points = std::array<int16_t, 2 * PointsEach>;
+    std::vector<Points> points;
+    std::vector<Contour> contours;
+    std::vector<Ring> rings;
+    std::vector<Stop> stops;
+    EyeDesign design{};
+    Style style = styles::All[0];
+};
+Made finished();
 
 // Puts the eye that was made into the table and returns its place there. Each gets another place, so that the engine
 // sees that it is another eye. The two last ones stay as they are.

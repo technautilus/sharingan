@@ -29,6 +29,13 @@ h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
 #languages button:hover, #languages button[aria-pressed=true] { color: var(--text); }
 #languages button[aria-pressed=true] { font-weight: 600; }
 
+#open-pack { font-size: 13px; }
+#visitor { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0 20px 6px; padding: 12px 16px; border-radius: 12px; background: var(--raised); }
+#visitor > div { min-width: 0; overflow-wrap: anywhere; }
+#visitor p { margin: 0; }
+#visitor-lines span { margin-right: 18px; }
+#visitor button { flex: none; }
+
 main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 16px 8px; }
 
@@ -138,14 +145,17 @@ input[type=range] { width: 100%; accent-color: var(--text); }
 .count.heavy { color: #ffb454; }
 .count.heavy i { background: #ffb454; }
 summary { font-size: 13px; color: var(--quiet); cursor: pointer; margin-top: 10px; }
-#wrong, #file-wrong { color: #ffb454; margin: 8px 0 0; }
-#wrong:empty, #file-wrong:empty { display: none; }
+#wrong, #file-wrong, #save-wrong { color: #ffb454; margin: 8px 0 0; }
+#visitor-wrong { color: #ffb454; }
+#wrong:empty, #file-wrong:empty, #save-wrong:empty { display: none; }
 
 dialog { background: #101013; color: inherit; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; width: min(760px, 94vw); }
 dialog::backdrop { background: #000a; }
 dialog h2 { flex: 1; margin: 0; font-size: 17px; color: var(--text); }
 dialog .line { margin-bottom: 10px; }
 dialog code { font-size: 13px; overflow-wrap: anywhere; }
+#saving label:not(.tick) span { min-width: 8em; }
+#save-file { margin-top: 10px; }
 #texts .line { justify-content: space-between; margin: 14px 0 6px; }
 pre { margin: 0; padding: 12px; background: var(--ground); border-radius: 10px; font-size: 12px; line-height: 1.5; overflow: auto; max-height: 240px; }
 

@@ -3,7 +3,7 @@
 //   node tools/eyes_web/test/languages.mjs <folder of the page>
 //
 // A visitor who is always the same one plays with the page in every language: looks at an eye, taps it, makes one of
-// their own, changes it and asks for its files. Every picture has to be the same in all of them. Another visitor changes the
+// their own, changes it, asks for its files and saves it as a pack. Every picture has to be the same in all of them. Another visitor changes the
 // language in between: from there on their page is the one of the visitor who had it from the beginning, word for word, with
 // every slider where it was.
 import { createHash } from "node:crypto";
@@ -35,7 +35,7 @@ for (const language of languages) {
   if (PACKS.length > 9) for (const pack in words.packs) need(PACKS.includes(pack), `${language}.js names a pack ${pack}, and there is none`);
 }
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.
-for (const file of ["own.js", "editor.js", "page.js"])
+for (const file of ["own.js", "packfile.js", "editor.js", "page.js", "visitor.js"])
   for (const [, key] of readFileSync(join(page, file), "utf8").matchAll(/"([a-z]+[A-Z]\w*)"/g))
     need(key === "textContent" || key in WORDS.en, `${file} asks for "${key}", and no language has it`);
 
@@ -123,6 +123,24 @@ async function visit(language, turn) {
   need(get("texts").children.length === 6, `${language}: there are not three files for a pull request`);
   get("file-name").value = "Class", get("file-name").send("input"), say("a wrong name");
   get("files-done").click();
+
+  // A file of a pack: their eye is saved as one and opened again, and one that is none is refused.
+  let saved = null;
+  ask("(use) => { download = use; }")((_, bytes) => { saved = bytes; });
+  const openPack = async (bytes) => {
+    get("visitor").hidden = true;
+    get("pack-file").files = [{ size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }];
+    get("pack-file").send("change");
+    await settle(() => !get("visitor").hidden);
+  };
+  get("save-pack").click();
+  for (const id of ["save-title", "save-author", "save-licence"]) get(id).value = "A1";
+  say("a pack to be saved"), get("save-file").click();
+  need(saved, `${language}: no pack is saved: "${get("save-wrong").textContent}"`);
+  get("saving-done").click(), await openPack(saved), say("their pack is opened");
+  saved[60] ^= 1, await openPack(saved), say("a pack that is broken");
+  need(get("visitor-wrong").textContent, `${language}: a broken pack is not refused`);
+  get("visitor-close").click();
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
   get("shapes").children[0].click(), get("bar").children[1].click();
   if (turn) turn(browser);
@@ -135,8 +153,9 @@ const visits = {};
 for (const language of languages) visits[language] = await visit(language);
 const { pictures, hash } = visits.en;
 need(pictures > 300, "the page has hardly drawn");
-// What stays as it is in every language: the name of the project and of its form of pull requests, the switch, and what is typed.
-const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb"];
+// What stays as it is in every language: the name of the project and of its form of pull requests, the switch, what is typed,
+// and the name of the licence of the shapes.
+const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb", "AND", "CC", "BY", "SA"];
 const latin = (text) => text.match(/[A-Za-z]{2,}\d?/g) ?? [];
 // A name may have Latin letters in any language, as BLEACH has in Japanese. And where the pages of the packs have no name in
 // a language, the page shows the English one.

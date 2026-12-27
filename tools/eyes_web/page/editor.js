@@ -480,14 +480,6 @@ const Editor = (() => {
 
   const complain = (words) => write(get("wrong"), words || (() => ""));
 
-  function download(name, text, type = "text/plain") {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([text], { type }));
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  }
-
   // Adds an eye to the row and shows it in the editor.
   function begin(own) {
     made.push(own);

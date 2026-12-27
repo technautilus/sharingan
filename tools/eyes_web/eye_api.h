@@ -115,4 +115,25 @@ EYE_API const char* pack_style();
 EYE_API const char* pack_character();
 EYE_API const char* pack_effects(int eye);
 EYE_API const char* pack_change();
+
+// ---- The file of a pack, main/apps/app_eyes/engine/pack/FORMAT.md: pack_api.cpp. It is read by the reader of the watch.
+
+// A place for so many bytes, for a file or for a text. It is the same one each time.
+EYE_API uint8_t* file_room(int size);
+// Reads the file that lies there. A text of an object of JavaScript: page/packfile.js says what is in it.
+EYE_API const char* file_open(int size);
+// All that may be wrong with a file, in the words of the engine: a text of an array. The page has its own for each.
+EYE_API const char* file_reasons();
+// For the test: whether the file that was opened last, written again, is the same.
+EYE_API int file_again();
+
+// Writes a file: file_begin(), then its texts and its eyes, and file_write(). A text lies in file_room(): 0 to 4 are the
+// title, the author, the licence, the credits and the tool, and 5 and 6 the id and the name of the next eye.
+EYE_API void file_begin();
+EYE_API void file_text(int which, int size);
+// Adds the eye that was made by own_begin() and what belongs to it.
+EYE_API void file_eye();
+// Puts the file into file_room() and reads it there: the answer is that of file_open(). `first` is the eye that is shown
+// first, by its place among those of the file.
+EYE_API const char* file_write(int first);
 }

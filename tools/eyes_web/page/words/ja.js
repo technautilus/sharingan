@@ -144,6 +144,33 @@ WORDS.ja = {
 
   rate: "毎秒 {rate} コマ\n最長の間隔 {gap} ミリ秒、{limit} ミリ秒超え {late} 回\n描画は最長 {ready} ミリ秒\n直近の {seconds} 秒",
 
+  openPack: "パックのファイルを開く",
+  packRefused: "このファイルは開けません。{reason}",
+  packPlace: "ファイル内の位置：{1}",
+  packTooLarge: "ファイルが {most} MB を超えています。パックのファイルはこれより小さいはずです。",
+  packUnread: "ブラウザーがファイルを読み込めませんでした。",
+  packNoIris: "虹彩が画面の {size} の大きさです。このページには、虹彩がこの大きさのパックがありません。",
+  packStyle: "目の形のひとつが規則に反しています。{reason}",
+  packWent: "パック「{pack}」に切り替えました。虹彩の大きさがこのファイルと同じだからです。",
+  packNoTitle: "タイトルのないパック",
+  packAuthor: "作者：{author}",
+  packLicence: "ライセンス：{licence}",
+  packEyes: "目：{n} 個",
+  packCredits: "ファイル内の出典",
+  manyEyes: "目が 200 個を超えています。",
+  manyOutlines: "目の輪郭が全部で 1000 種類を超えています。",
+  manyStyles: "目の形が、パックの形を含めて 17 種類を超えています。",
+  savePack: "パックのファイルに保存",
+  packTitle: "パックのタイトル",
+  yourName: "作者",
+  yourLicence: "ライセンス",
+  mayBeEmpty: "この 3 行は空のままでもかまいません。",
+  allMyEyes: "自分の目すべて（{n} 個）",
+  packAsShown: "目は、今パック「{pack}」で表示されているとおりに保存されます。性格もこのパックのものです。",
+  creditsWritten: "目の図形は次の原画から来ています。その出典をファイルに書き込みます。",
+  packNotSaved: "ファイルを保存できません。{reason}",
+  packEyeWrong: "目「{eye}」が規則に反しています。{reason}",
+
   packs: {
     uchiha: "写輪眼",
     byakugan: "白眼",
@@ -265,5 +292,71 @@ WORDS.ja = {
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
     "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot change from eye to eye yet: leave the line out of that style.":
       "虹彩の大きさは、まだ目ごとには変えられません。パックの大きさのままになります。",
+  },
+  reasons: {
+    "the file does not lie at a multiple of 4":
+      "ページがファイルをメモリーの誤った場所に置きました。",
+    "this is no pack":
+      "パックのファイルではありません。",
+    "this engine does not read this version":
+      "別のバージョンの形式で書かれたファイルです。",
+    "it needs more words than this engine has":
+      "このファイルには、より新しいバージョンのページが必要です。",
+    "a length is not what is there":
+      "ファイルが壊れているか、途中で切れています。長さの値が内容と合いません。",
+    "the checksum is another one":
+      "ファイルが壊れています。チェックサムが内容と合いません。",
+    "the numbers must go up":
+      "ファイルの各部分の順序が誤っているか、同じ部分が 2 つあります。",
+    "it must be there":
+      "どのパックにも必要な部分がありません。",
+    "this engine does not know it, and it is marked as needed":
+      "このページで扱えない部分が必要なファイルです。",
+    "it has another type than it should have":
+      "値の型が形式と異なります。",
+    "it is out of its range":
+      "数または長さが範囲の外にあります。",
+    "there are more than the record sizes says":
+      "ファイルの先頭に書かれた数より多く入っているものがあります。",
+    "it is no finite number":
+      "数ではない値があります。",
+    "it is no UTF-8 text":
+      "正しい UTF-8 ではない文字列があります。",
+    "there is no such outline":
+      "ファイルにない輪郭を使う図形があります。",
+    "it has a word that the pack does not list, or has one twice":
+      "パックの一覧にない種類やタグを持つ目があるか、同じタグが 2 つあります。",
+    "the pack does not have so many of them":
+      "ファイルにない目の形や性格を使う目があります。",
+    "it breaks a rule":
+      "形式の規則に反する値があります。",
+    "there must be zeros up to the next multiple of 4":
+      "部分と部分のあいだがゼロで埋められていません。",
+    "there is no room for it":
+      "メモリーが足りません。",
+    "the record sizes says another number of them":
+      "ファイルに書かれた目の形または性格の数が、実際の数と異なります。",
+    "words have small letters, digits and _, one space between them, none is there twice, and there are 255 kinds and 15 tags at most":
+      "種類とタグに使えるのは英小文字、数字、_ です。同じ語は 1 回だけで、種類は 255 個、タグは 15 個までです。",
+    "the eye that is shown first is one of the eyes":
+      "最初に表示する目がファイルにありません。",
+    "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger":
+      "目のファイル名に使えるのは英小文字、数字、_ です。中心部は、小さいほうの距離を先に書きます。",
+    "the stops go from the middle, 0, to the rim, 1, each further out than the last":
+      "目の色は 0 から 1 まで、内側から外側へ順に並べる必要があります。",
+    "a contour lies less than 270 from the middle of the eye":
+      "目の中心から離れすぎた図形があります。",
+    "the rings go outward, each by 1 or more":
+      "目の輪は、内側から外側へ順に並べる必要があります。",
+    "the third number of an arc says how hard it is pulled: 0.05 to 8":
+      "まぶたの弧の曲がりは 0.05 から 8 までです。",
+    "the iris of the first look is 0.27 to 0.76 of the screen":
+      "虹彩の大きさは画面の 27% から 76% までです。",
+    "the first look has the largest iris, and sizes says how large":
+      "最初の目の形の虹彩がいちばん大きく、その大きさがファイルに書かれている必要があります。",
+    "only a look with the whole eye has an iris of another size than the first look":
+      "虹彩の大きさを最初の形と変えられるのは、「目全体」がオンの形だけです。",
+    "an iris is at least half as large as that of the first look":
+      "虹彩は、最初の目の形の虹彩の半分以上の大きさが必要です。",
   },
 };

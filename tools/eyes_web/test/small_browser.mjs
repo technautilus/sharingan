@@ -99,7 +99,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
   const window = new Element("window"), location = { search, hash };
   const store = { ...kept };
   Object.assign(window, {
-    window, document, location, ImageData, URLSearchParams, console, Blob, structuredClone,
+    window, document, location, ImageData, URLSearchParams, TextEncoder, console, Blob, structuredClone,
     navigator: { languages }, performance: { now: () => now }, crypto: { getRandomValues: () => [2463534242] },
     URL: { createObjectURL: () => "blob:", revokeObjectURL() {} },
     localStorage: { getItem: (name) => store[name] ?? null, setItem: (name, value) => { store[name] = String(value); } },

@@ -39,18 +39,6 @@ constexpr float Degree = std::numbers::pi_v<float> / 180.0f;
 constexpr float Rim    = Radius * 152.0f / 150.0f;  // As FAST in tools/eyes/bake_eyes.py: no fast turn draws more.
 constexpr int Rooms    = 64;                        // For the eyes that are made, one after the other.
 
-using Points = std::array<int16_t, 2 * PointsEach>;
-
-// All that an eye points to.
-struct Made {
-    std::vector<Points> points;
-    std::vector<Contour> contours;
-    std::vector<Ring> rings;
-    std::vector<Stop> stops;
-    EyeDesign design{};
-    Style style = styles::All[0];
-};
-
 const EyeDesign& last_of_pack()
 {
     return baked_designs().back();
@@ -73,15 +61,8 @@ bool pack_only = false;
 
 int put(int room)
 {
-    Made& made    = rooms[room];
-    made          = std::move(making);
-    making        = {};
-    EyeDesign& to = table()[pack_size() + room];
-    to            = made.design;
-    to.name       = "own";
-    to.contours   = made.contours;
-    to.rings      = made.rings;
-    to.stops      = made.stops;
+    rooms[room]                 = finished();
+    table()[pack_size() + room] = rooms[room].design;
     return pack_size() + room;
 }
 
@@ -105,7 +86,7 @@ std::vector<std::array<float, 2>> spread(const Contour& contour)
 }
 
 // A contour through these points, as contours_of() in tools/eyes/bake_eyes.py makes it.
-Contour gather(const std::vector<std::array<float, 2>>& points, Points& to)
+Contour gather(const std::vector<std::array<float, 2>>& points, Made::Points& to)
 {
     double area = 0.0, x = 0.0, y = 0.0;
     for (int k = 0; k < PointsEach; ++k) {
@@ -276,9 +257,20 @@ void finish()
 }
 }  // namespace
 
-int place()
+Made finished()
 {
     finish();
+    Made made     = std::move(making);
+    making        = {};
+    EyeDesign& to = made.design;
+    to.name       = "own";
+    to.contours   = made.contours;
+    to.rings      = made.rings;
+    to.stops      = made.stops;
+    return made;
+}
+int place()
+{
     const int room = next;
     next           = (next + 1) % Rooms;
     // What was shown long ago is no eye of this table any more.
@@ -287,7 +279,6 @@ int place()
 }
 int place_still()
 {
-    finish();
     return put(Rooms);
 }
 

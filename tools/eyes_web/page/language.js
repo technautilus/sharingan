@@ -45,9 +45,12 @@ const Language = (() => {
   return { start, get now() { return now; }, get tag() { return WORDS[now].tag; } };
 })();
 
-// What is no key is a sentence of the build, as "the skin ends at 3 of the way". `refusals` of a language has these with
-// places for what changes in them, and {name} there is the name of a number of a style.
+// What is no key is a sentence of the build. `reasons` of a language has those that say why a pack file is refused. The
+// others are about a style, as "the skin ends at 3 of the way": `refusals` has them with places for what changes in them,
+// and {name} there is the name of a number of a style.
 function sentence(text) {
+  const reason = WORDS[Language.now].reasons[text];
+  if (reason) return reason;
   for (const [its, ours] of Object.entries(WORDS[Language.now].refusals)) {
     const shape = its.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, "(?<$1>.+?)");
     const found = text.match(new RegExp(`^${shape}$`));

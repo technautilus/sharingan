@@ -151,6 +151,34 @@ WORDS.en = {
   // With ?rate in the address.
   rate: "{rate} pictures a second\nlongest gap {gap} ms, {late} over {limit} ms\nready after {ready} ms at most\nin the last {seconds} seconds",
 
+  // The file of a pack: one that a visitor opens, and one of their own eyes.
+  openPack: "Open a pack file",
+  packRefused: "This file cannot be opened. {reason}",
+  packPlace: "Place in the file: {1}",
+  packTooLarge: "It is larger than {most} MB. A pack file is smaller.",
+  packUnread: "The browser could not read it.",
+  packNoIris: "Its iris takes {size} of the screen. No pack of this page has an iris of this size.",
+  packStyle: "A shape of the eye in it breaks a rule. {reason}",
+  packWent: "The page has switched to the pack \"{pack}\", because its iris has the size that this file needs.",
+  packNoTitle: "A pack without a title",
+  packAuthor: "Author: {author}",
+  packLicence: "Licence: {licence}",
+  packEyes: "Eyes: {n}",
+  packCredits: "Credits in the file",
+  manyEyes: "There are more than 200 eyes.",
+  manyOutlines: "The eyes have more than 1000 different outlines.",
+  manyStyles: "The eyes have more than 17 different shapes, that of the pack included.",
+  savePack: "Save a pack file",
+  packTitle: "Title of the pack",
+  yourName: "Author",
+  yourLicence: "Licence",
+  mayBeEmpty: "These three lines may stay empty.",
+  allMyEyes: "All my eyes ({n})",
+  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now, with the character of that pack.",
+  creditsWritten: "These credits are written into the file, because shapes of the eyes come from these drawings:",
+  packNotSaved: "The file cannot be saved. {reason}",
+  packEyeWrong: "The eye \"{eye}\" breaks a rule. {reason}",
+
   // The names of the packs. One without a line here is called as its folder.
   packs: {},
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
@@ -159,4 +187,71 @@ WORDS.en = {
   // refuses a style, by the sentences in tests/eye_style_rules.h. These are English already, too.
   fields: {},
   refusals: {},
+  // Why a pack file is refused, by the sentences of main/apps/app_eyes/engine/pack/: those are for whoever reads its code.
+  reasons: {
+    "the file does not lie at a multiple of 4":
+      "The page has put the file in a wrong place of its memory.",
+    "this is no pack":
+      "It is not a pack file.",
+    "this engine does not read this version":
+      "It was written for another version of the format.",
+    "it needs more words than this engine has":
+      "It needs a newer version of this page.",
+    "a length is not what is there":
+      "It is damaged or cut short: a length in it does not match its content.",
+    "the checksum is another one":
+      "It is damaged: its checksum does not match its content.",
+    "the numbers must go up":
+      "Its parts are in the wrong order, or one is there twice.",
+    "it must be there":
+      "A part that every pack needs is missing.",
+    "this engine does not know it, and it is marked as needed":
+      "It needs a part that this page does not know.",
+    "it has another type than it should have":
+      "A value has another type than the format says.",
+    "it is out of its range":
+      "A number or a length is outside its range.",
+    "there are more than the record sizes says":
+      "It has more of something than it states at its beginning.",
+    "it is no finite number":
+      "A value is not a number.",
+    "it is no UTF-8 text":
+      "A text is not valid UTF-8.",
+    "there is no such outline":
+      "A shape uses an outline that is not in the file.",
+    "it has a word that the pack does not list, or has one twice":
+      "An eye has a kind or a tag that the pack does not list, or has a tag twice.",
+    "the pack does not have so many of them":
+      "An eye uses a shape of the eye or a character that is not in the file.",
+    "it breaks a rule":
+      "A value breaks a rule of the format.",
+    "there must be zeros up to the next multiple of 4":
+      "A gap between two parts is not filled with zeros.",
+    "there is no room for it":
+      "There is not enough memory for it.",
+    "the record sizes says another number of them":
+      "It states another number of shapes of the eye or of characters than it has.",
+    "words have small letters, digits and _, one space between them, none is there twice, and there are 255 kinds and 15 tags at most":
+      "Kinds and tags have small letters, digits and _, each is listed once, and a pack has 255 kinds and 15 tags at most.",
+    "the eye that is shown first is one of the eyes":
+      "The eye that is to be shown first is not in the file.",
+    "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger":
+      "The file name of an eye has small letters, digits and _, and its core goes from the smaller distance to the larger one.",
+    "the stops go from the middle, 0, to the rim, 1, each further out than the last":
+      "The colours of an eye must go from 0 to 1, each further out than the last.",
+    "a contour lies less than 270 from the middle of the eye":
+      "A shape lies too far from the middle of the eye.",
+    "the rings go outward, each by 1 or more":
+      "The rings of an eye must go outward, each further out than the last.",
+    "the third number of an arc says how hard it is pulled: 0.05 to 8":
+      "The bend of a lid must be from 0.05 to 8.",
+    "the iris of the first look is 0.27 to 0.76 of the screen":
+      "The iris must take 27 % to 76 % of the screen.",
+    "the first look has the largest iris, and sizes says how large":
+      "The first shape of the eye must have the largest iris, and the file must state its size.",
+    "only a look with the whole eye has an iris of another size than the first look":
+      "Only a shape with the whole eye may have an iris of another size than the first one.",
+    "an iris is at least half as large as that of the first look":
+      "An iris must be at least half as large as that of the first shape of the eye.",
+  },
 };

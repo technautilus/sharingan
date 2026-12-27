@@ -71,7 +71,7 @@ get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/../../tests" ABSOLUTE)
 set(module -O2 --no-entry -sMODULARIZE=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1
            -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU8,HEAPF32)
 foreach(pack ${packs})
-    add_eye(pack_${pack} ${pack} EYES_STYLES_LIVE)
+    add_eye(pack_${pack} ${pack} pack_api.cpp EYES_STYLES_LIVE)
     set_target_properties(pack_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_link_options(pack_${pack} PRIVATE ${module} -sEXPORT_NAME=pack_${pack} -sFILESYSTEM=0)
 
@@ -104,9 +104,10 @@ file(CONFIGURE OUTPUT "${page}/packs.js" CONTENT "// Written by CMake.\nconst PA
 # What the page says, in every language, with the names of the eyes from the pages of the packs.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 file(GLOB words CONFIGURE_DEPENDS "page/words/*.js")
-file(GLOB of_packs CONFIGURE_DEPENDS "${eyes}/packs/*/README.md" "${eyes}/packs/*/pack.h")
+file(GLOB of_packs CONFIGURE_DEPENDS "${eyes}/packs/*/README.md" "${eyes}/packs/*/pack.h"
+     "${eyes}/packs/*/pack.bin" "${eyes}/CREDITS.md")
 add_custom_command(OUTPUT "${page}/words.js"
     COMMAND Python3::Interpreter "${CMAKE_CURRENT_LIST_DIR}/words.py" "${page}/words.js" ${packs}
-    DEPENDS words.py ../readme_media/eye_list.py ${words} ${of_packs}
+    DEPENDS words.py ../readme_media/eye_list.py ../eyes/write_packs.py ${words} ${of_packs}
     VERBATIM)
 add_custom_target(words ALL DEPENDS "${page}/words.js")
