@@ -82,7 +82,7 @@ bool open_pack()
     }
 #ifdef EYES_CHARACTERS_LIVE
     for (std::size_t i = 0; i < table.characters().size(); ++i)
-        shares[i] = shares_in(table.characters()[i].effects, EYES_TEXT(EYES_EFFECTS));
+        shares[i] = shares_in<Shares>(table.characters()[i].effects, EYES_TEXT(EYES_EFFECTS));
 #endif
     mclog::tagInfo("Irisling", "{} eyes from a pack of {} bytes: a table of {} bytes at {}, in {} us", table.eyes().size(),
                    pack_bytes().size(), table.size(), room, esp_timer_get_time() - begin);

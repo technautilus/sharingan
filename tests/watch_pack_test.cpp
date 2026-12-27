@@ -68,7 +68,7 @@ int main()
     looks.assign(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
     looks[0].upper_rest += 0.05f;
     std::vector<pack::Character> characters(compiled.characters);
-    characters[0].habits.lid_shut += 0.05f;
+    for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
     const Listed glow[]   = {{"Glow", 3}};
     characters[0].effects = glow;
     other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
@@ -91,10 +91,15 @@ int main()
 #ifdef EYES_STYLES_LIVE
     for (const EyeDesign& eye : designs()) {
         assert(&styles::of(eye) == &styles::of(*first) && styles::of(eye).upper_rest == looks[0].upper_rest);
-        assert(&characters::of(eye) == &characters::of(*first) &&
-               characters::of(eye).lid_shut == characters[0].habits.lid_shut);
+        assert(&characters::of(eye) != &characters::built(eye) &&
+               characters::of(eye).lid_shut == characters::built(eye).lid_shut + 0.05f);
+        // Only the character of the pack has got another list. Those of single eyes have the list that they had.
         const Shares& shares = characters::shares_of(eye);
-        const int at         = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
+        if (&characters::built(eye) != &characters::All[0]) {
+            assert(&shares != &characters::built_shares(eye) && shares.share == characters::built_shares(eye).share);
+            continue;
+        }
+        const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
         for (int i = 0; i < names_in(EYES_TEXT(EYES_EFFECTS)); ++i)
             assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0));
     }
