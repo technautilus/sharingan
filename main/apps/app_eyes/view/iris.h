@@ -54,7 +54,8 @@ public:
     void show(const EyeDesign& design, Colours colours = Colours::Spread, bool inward = false);
     // Once for a frame: light is 0..1; the phase of the slow wave of light is 0..1 too. Then update() for both halves,
     // which may run at the same time. In a hurry each half makes only its inner or its outer part new, in turns: for
-    // frames of a fast spin, where nobody sees that a part of the colours is one frame old.
+    // frames of a fast spin, where nobody sees that a part of the colours is one frame old. Not with a wide pupil: see
+    // WideSwell.
     void set(float progress, float light, float phase, bool hurry = false);
     // Before that: black up to this many pixels from the middle, 0..1 of it. This is on top of all colours.
     void swell(float radius, float part)
@@ -161,6 +162,11 @@ private:
     bool _inward     = false;
     int _swell       = 0;  // Steps from the middle up to which it is darker,
     int _swell_part  = 0;  // and how much, 0..256.
+    bool _wide       = false;  // A pupil wider than WideSwell is in the colours that the new ones come over.
+    // The edge of a pupil that opens wider than this goes on by many pixels in a frame, and so do new colours that come
+    // over its black after a key in the middle of that. With half of the tables a frame old, every second row would
+    // show the edge where it was: then there is no hurry. In the changes of the watch the pupil stays smaller.
+    static constexpr int WideSwell = StepsEach * NearRadius;
     int _front       = 0;  // Of the ripples, in steps from the middle.
     int _squeeze     = 0;  // Turns steps beyond the front into steps of the colours that are pressed together there.
     int _depth       = 0;  // Of the front and its waves, 0..256: they die away at the rim.
