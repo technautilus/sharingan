@@ -215,6 +215,7 @@ WORDS.ja = {
     lower_line_in: ["下の線、内", "下まぶたの線の、内側の端での太さ"],
     lower_line: ["下の線、中", "下まぶたの線の、両端の真ん中での太さ"],
     lower_line_out: ["下の線、外", "下まぶたの線の、外側の端での太さ"],
+    lower_line_shut: ["下の線、閉じた目", "目を閉じたとき、下まぶたの線の太さがどれだけ残るか。1 なら全部、0 なら線はない"],
     tip_in: ["内側の先端", "線が内側の端の先へどこまで伸びてとがるか"],
     tip_out: ["外側の先端", "線が外側の端の先へどこまで伸びてとがるか"],
     tip_out_drop: ["先端の下がり", "外側の先端が、上下のまぶたの真ん中よりどれだけ低いか。0 より小さいとはね上がる"],
@@ -257,7 +258,7 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
-    "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot change from eye to eye yet: leave the line out of that style.":
+    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
       "虹彩の大きさは、まだ目ごとには変えられません。パックの大きさのままになります。",
   },
 };
