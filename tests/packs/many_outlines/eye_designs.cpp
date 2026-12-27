@@ -34,7 +34,7 @@ constexpr int16_t tenseigan_12_P1[] = {2137, 0, 1733, -300, 1450, -504, 1174, -6
 constexpr Contour tenseigan_12_Shapes[] = {{tenseigan_12_P0, 116.8964f, -1.570796f, 6, false}, {tenseigan_12_P1, 150.6903f, -1.047198f, 6, false}};
 constexpr Stop tenseigan_12_Stops[] = {{0.0000f, {48, 122, 150}}, {0.1950f, {60, 140, 166}}, {0.2150f, {255, 255, 252}}, {0.3800f, {255, 252, 230}}, {0.5200f, {252, 248, 206}}, {0.6100f, {224, 250, 216}}, {0.7200f, {150, 208, 238}}, {0.8600f, {84, 154, 204}}, {1.0000f, {34, 86, 130}}};
 namespace drawn {
-[[maybe_unused]] constexpr EyeDesign byakugan_11 = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_11_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_11_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign byakugan_11 = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_11_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_11_Stops, 1};
 [[maybe_unused]] constexpr EyeDesign tenseigan_12 = {"转生眼", kind_of("eternal"), true, 0, tenseigan_12_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_12_Stops};
 
 constexpr EyeDesign Designs[] = {EYES_ORDER};

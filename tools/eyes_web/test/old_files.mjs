@@ -62,6 +62,13 @@ for (const [level, kind, white] of [["Tomoe", "tomoe", true], ["Mangekyo", "mang
   const other = Own.read(engine, Saved.replace("Rinnegan", level));
   need(other.kind === kind && other.white === white, `${level} is read as ${other.kind}`);
 }
+// One that its power might not turn: it is read as before, and has a character of its own now that nothing turns.
+{
+  const still = Own.read(engine, Saved.replace('"turns": true', '"turns": false'));
+  need(still.turns === false && JSON.parse(Own.save(still)).turns === false, "an old eye that may not turn is another one");
+  Own.give(engine, still), engine._eye_open(engine._own_place(), 1);
+  need(engine._pack_turns() === 1 && engine._eye_on_finger() !== 0, "an old eye that may not turn is turned by a finger");
+}
 // Saved again, it is a file of today, and the same eye.
 need(JSON.parse(Own.save(eye)).version === 2 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
 // The engine takes it: with its two rings and without a white, as the same drawing in the repository would be.

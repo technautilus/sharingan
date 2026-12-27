@@ -120,7 +120,7 @@ The JSON spelling of a pack is the same content with the names of the table in p
 people, and for comparing two packs; an engine reads bytes.
 
 A field that is *kept* has its number, and is not in a file yet: it stands in the tables below so that nobody else takes
-the number.
+the number. A field that is *gone* was in files once: a reader skips it, and its number is never given again.
 
 ## Units
 
@@ -211,7 +211,7 @@ An eye:
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
-| 17 | turns | u8 | | 1, the default: its power may turn it. |
+| 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
 | 18 | white | u8 | | 1, the default: it has a white. 0: it has none, and if it has two rings or more they go on to the corners of the eye. |
 
 A stop. The first is at 0 and the last at 1, and each is further out than the one before:

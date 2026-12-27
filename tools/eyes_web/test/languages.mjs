@@ -55,6 +55,12 @@ for (const pack of PACKS) {
     for (const line in told[file]) need(get(`who-${line}`).textContent === told[file][line][language], `${language}, ${pack}: ${line} of ${file} is "${get(`who-${line}`).textContent}"`);
     pictures(70), get("edit").click(), pictures(5);
     need(get("who").hidden, `${language}, ${pack}: an eye that was made here is said to be ${file}`);
+    // The hint goes with the tick, and with what the eye does then.
+    for (const turns of get("may-turn").hidden ? [] : [false, true]) {
+      get("turns").checked = turns, get("turns").onchange({ target: get("turns") }), pictures(40);
+      need(turns === (get("drag-does").textContent === WORDS[language].dragDoes) && turns !== get("upright").hidden && turns === get("stands-still").hidden,
+           `${language}, ${pack}: its pattern ${turns ? "may" : "may not"} turn, and of a finger the page says "${get("drag-does").textContent}"`);
+    }
   }
 }
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.

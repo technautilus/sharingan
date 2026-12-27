@@ -720,9 +720,7 @@ void show(int number)
     line("shaken", "weakly " + written(habits.on_shake) + ", then " + written(habits.after_shake) + "; hard " +
                        as_weak(written(habits.on_shake_hard)) + ", then " + as_weak(written(habits.after_shake_hard)));
     line("finger", under_finger(eye, habits));
-    line("turning", habits.turns == 0 ? "nothing turns its pattern"
-                    : eye.turns       ? "its power may turn its pattern"
-                                      : "its power does not turn its pattern");
+    line("turning", habits.turns == 0 ? "nothing turns its pattern" : "its power may turn its pattern");
     if (count > 1)
         line("next eye", change(number, (number + 1) % count) + ", into " + design_file((number + 1) % count));
     line("never", never(number).names.empty() ? "nothing is said" : joined(never(number).names));

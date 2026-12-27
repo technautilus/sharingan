@@ -214,6 +214,8 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
       for (const line of CREDITS.drawings[drawing]) need(file.credits.split("\n").some((one) => one.includes(id) && one.endsWith(line)), `the credits do not say that ${id} is ${line}`);
     }
   }
+  const mixed = PackFile.write(engine, eyes.map((eye, i) => ({ ...eye, turns: i % 2 === 0 })), about, 3, CREDITS).file, own = engine._pack_turns();
+  need(!mixed.fault && mixed.characters === 1 + own && mixed.eyes.every(({ character }, i) => character === (i % 2) * own), "of the eyes that may not turn, each has the one character that says so");
   const plain = { ...eyes[0], shapes: [] };
   need(PackFile.write(engine, [plain], {}, 0, CREDITS).file.licence === "", "the page sets a licence that nobody asked for");
   const rings = (...places) => PackFile.write(engine, [{ ...plain, rings: places.map((at) => [at, 0.03, 0.6]) }], {}, 0, CREDITS).file.fault;
@@ -276,6 +278,22 @@ for (const pack of PACKS) {
     Own.forget(engine), Own.give(engine, taken(place, said));
     need(lives(engine, engine._own_place(), long) === changed, `${pack}: ${file.eyes[place].id} is saved otherwise than it was seen`);
     PackFile.read(engine, good[pack]), engine._file_show(), Own.forget(engine);
+  }
+  // An eye whose pattern may not turn gets a character of its own in the file, which is as its old one in all else.
+  {
+    const place = some.find((at) => (engine._eye_open(at, 7), engine._eye_could_turn()));
+    if (place !== undefined) {
+      const eye = { ...taken(place), turns: false };
+      Own.give(engine, eye);
+      const seen = lives(engine, engine._own_place(), long), { file: said, bytes } = save([eye]);
+      need(!said.fault && said.characters === file.characters + 1 && said.eyes[place].character === file.characters &&
+           said.eyes.every((one, i) => i === place || one.character === file.eyes[i].character), `${pack}: ${file.eyes[place].id} may not turn, and its file says: ${JSON.stringify(said.fault ?? said.eyes)}`);
+      PackFile.read(engine, bytes), engine._file_show(), Own.forget(engine), engine._eye_open(place, 7);
+      need(engine._eye_on_finger() !== 0 && !engine._eye_could_turn(), `${pack}: ${file.eyes[place].id} turns again in its file`);
+      Own.give(engine, taken(place, said));
+      need(lives(engine, engine._own_place(), long) === seen, `${pack}: ${file.eyes[place].id} without a turn is saved otherwise than it was seen`);
+      PackFile.read(engine, good[pack]), engine._file_show(), Own.forget(engine);
+    }
   }
   // A shape of somebody's drawing brings its credits along, behind those of the file, and once.
   const [from, [line]] = Object.entries(CREDITS.drawings)[0], eye = taken(0);

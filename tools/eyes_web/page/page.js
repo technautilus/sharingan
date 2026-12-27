@@ -156,9 +156,10 @@ function step(eyes) {
 
 // What a finger does to an eye, as eye_on_finger() counts it.
 const OnFinger = ["dragDoes", "dragLooks", "dragPushes", "dragNothing"];
+const sayFinger = () => write(get("drag-does"), OnFinger[engine._eye_on_finger()]);
 function show(item) {
   shown = item;
-  write(get("drag-does"), OnFinger[engine._eye_on_finger()]);
+  sayFinger();
   write(get("name"), () => nameOf(item));
   history.replaceState(null, "", item.own || visitor ? `#${pack}` : `#${pack}/${item.file}`);
   // Who it is stands on the page of its pack. An eye that was made here has no line there, and one from a file is somebody else.

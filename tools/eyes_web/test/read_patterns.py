@@ -25,7 +25,7 @@ def read(file):
         "colours": [[at, *colour] for at, colour in line],
         "rings": [[radius / RIM, width / RIM, strength] for radius, width, strength in eye.rings],
         "words": [eye.kind, eye.white, *eye.tags],
-        "stands": [int(eye.upright), int(eye.turns)],
+        "stands": int(eye.upright),
         "round": [value * bake_eyes.SCALE for value in (eye.pupil, *eye.core)],
     }
 

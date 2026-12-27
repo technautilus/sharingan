@@ -30,9 +30,9 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 ## Which way the pattern stands
 
-**What it is.** A finger can turn a pattern, if [the character of the eye](#how-it-behaves) lets it turn. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. A second line, `turns=False`, prevents the power of the eye from turning the pattern in every pack.
+**What it is.** A finger can turn a pattern, if [the character of the eye](#how-it-behaves) lets it turn. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest.
 
-**How.** Two lines in the drawing: [An eye that stands upright](../main/apps/app_eyes/README.md#an-eye-that-stands-upright). The editor has both.
+**How.** One line in the drawing: [An eye that stands upright](../main/apps/app_eyes/README.md#an-eye-that-stands-upright). The editor has it too, and beside it whether the pattern may turn at all, which it writes into the character.
 
 ## The shape of the eye
 

@@ -660,7 +660,6 @@ ELSEWHERE = {
     "the white eye with the dot has the line around the iris": ((IRIS, "const bool bare = _bare.on && whole > 0;", "const bool bare = false;"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || _life.gesturing() || covered(_shown) ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
-    "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
     "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),

@@ -190,6 +190,7 @@ bool fades(float now, float last)
 void keys()
 {
     if (characters::Beside == 0) return;  // Nothing to mix up.
+    if (designs().size() == 1) return;    // A key shows the same eye again: a pack of the editor, for one.
     const int count = int(designs().size());
     int runs = 0, lidded = 0, blinks = 0, fights = 0, glares = 0, powers = 0, back = 0;
     for (int from = 0; from < std::min(count, 6); ++from) {
@@ -312,7 +313,9 @@ void effects_take_the_stare()
         const float dice = effects::clench.tracks[0].keys[0].to.of.from;
         need(most > 0.9f * dice && most <= 1.0f, "and as far as the dice say");
     }
-    need(int(seen.size()) == 1 + characters::Beside, "every character of the pack has an eye that this test can look at");
+    // The only eye of a pack may have a character of its own, and then none has that of the pack.
+    need(int(seen.size()) == 1 + characters::Beside || designs().size() == 1,
+         "every character of the pack has an eye that this test can look at");
 }
 
 }  // namespace

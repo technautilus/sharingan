@@ -66,6 +66,9 @@ def load(file, folder=PATTERNS):
         raise Wrong("there is no such file")
     if re.search(r"^[^#\n]*\blevel=", (folder / f"{file}.py").read_text(encoding="utf-8"), re.MULTILINE):
         raise Wrong("an eye has a kind now, and no level: run tools/eyes/words_for_levels.py")
+    if re.search(r"^[^#\n]*\bturns=", (folder / f"{file}.py").read_text(encoding="utf-8"), re.MULTILINE):
+        raise Wrong("a drawing does not say whether the eye turns: take the line turns= out. Its character says it, with "
+                    "Turns = true or false, and without a word it does not turn")
     if folder == PATTERNS:
         module = importlib.import_module(f"patterns.{file}")
     else:
@@ -105,8 +108,6 @@ def load(file, folder=PATTERNS):
     if type(eye.upright) is not int or not 0 <= eye.upright <= 12:
         raise Wrong("upright is in how many positions it stands as it should: a whole number up to 12, and 0 for an eye "
                     "that stays as the finger leaves it")
-    if type(eye.turns) is not bool:
-        raise Wrong("turns is True or False: whether its power may turn it")
     return eye
 
 
@@ -283,10 +284,9 @@ def bake(files, folder=PATTERNS):
             lines.append(f"constexpr Stop {file}_Stops[] = {{{values}}};")
         rgb = ", ".join(braces(colour) for colour in three(eye.colours))
         # What an eye leaves out is not said, so its line is as long as it was before there was more to say.
-        stands = (eye.upright, eye.turns) != (0, True)
-        more = f", {file}_Stops" if line else ", {}" if stands else ""
-        if stands:
-            more += f", {eye.upright}, {str(eye.turns).lower()}"
+        more = f", {file}_Stops" if line else ", {}" if eye.upright else ""
+        if eye.upright:
+            more += f", {eye.upright}"
         entries.append(f'[[maybe_unused]] constexpr EyeDesign {file} = {{"{eye.name}", {words(eye)}, '
                        f'{f"{file}_Shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_Rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '

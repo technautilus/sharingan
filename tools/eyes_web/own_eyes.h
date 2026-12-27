@@ -81,12 +81,16 @@ std::span<const Contour> piece(int eye, int number);
 void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out);
 void colour(float at, Rgb colour);
 void ring(float radius, float width, float strength);
-// How the pattern stands: the two last lines of EyeDesign. Without this it is free, and its power may turn it.
-void stand(int upright, bool turns);
+// How the pattern stands: the last line of EyeDesign. Without this it is free.
+void stand(int upright);
 // Its style, to be changed until the eye has its place: begin() gives it that of the pack (own_style.h).
 Style& style();
 // It stands for this eye of the file, and behaves as that one does. Without this it has the character of the pack.
 void behave_as(int eye);
+// Its character is that one, but for its number Turns: nothing turns its pattern.
+void stay();
+// Whether the character of an eye lets its pattern turn, stay() aside.
+bool could_turn(int eye);
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
 float shape(int eye, int number, int times, float out, float turn);
@@ -103,6 +107,9 @@ struct Made {
     EyeDesign design{};
     Style style{};
     int behaves_as = -1;  // This eye of the file, or as the pack says.
+    bool stays     = false;
+    bool could     = false;  // What could_turn() says of it, once it has its place.
+    Habits habits{};         // Its own character, if it stays.
 };
 Made finished();
 

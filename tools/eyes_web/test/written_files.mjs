@@ -45,7 +45,7 @@ try {
       const place = engine._own_place(), at = engine._own_outlines(place) >> 2, outlines = [];
       for (let i = 0, from = at + 1; i < engine.HEAPF32[at]; ++i, from += 132)
         outlines.push(Array.from(engine.HEAPF32.subarray(from, from + 132)));
-      const stands = [...engine.HEAPF32.subarray(engine._own_stands(place) >> 2).subarray(0, 2)];
+      const stands = engine._own_stands(place);
       // What was saved is read again as the same eye.
       if (Own.save(Own.read(engine, Own.save(eye))) !== Own.save(eye)) wrong(file, "another eye after saving and opening it");
       if (Own.badFile(engine, file)) wrong(file, `not taken as the name of a file: ${Own.badFile(engine, file)}`);
@@ -77,7 +77,7 @@ try {
     const near = (a, b, by) => a.length === b.length && a.every((value, k) => Math.abs(value - b[k]) <= by);
     if (!near(eye.colours.flatMap(([at, colour]) => [at, ...rgb(colour)]), baked.colours.flat(2), 1e-4)) wrong(file, "other colours");
     if (JSON.stringify([eye.kind, eye.white, ...eye.tags]) !== JSON.stringify(baked.words)) wrong(file, `it is ${baked.words}`);
-    if (!near(stands, baked.stands, 0)) wrong(file, `it stands as ${baked.stands}, and not as ${stands}`);
+    if (stands !== baked.stands) wrong(file, `it stands as ${baked.stands}, and not as ${stands}`);
     // A drawing has them from the inner one to the outer one.
     const rings = [...eye.rings].sort((one, other) => one[0] - other[0]);
     if (!near(rings.flat(), baked.rings.flat(), 0.006)) wrong(file, "other rings");

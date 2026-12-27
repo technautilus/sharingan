@@ -203,7 +203,7 @@ The engine does not open or read most of a pack at run time. The names in the pa
 | What can be changed | Its file, and its line in `pack.h` | What reads it, and when |
 | --- | --- | --- |
 | **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into the `pack.bin` of the packs that name it. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
-| **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it. Whether a pattern turns at all is a matter of the character: `Turns` |
+| **How the pattern stands** (`upright`) | The same drawing | *Move:* `Turntable` lets the eye swing back. Whether a pattern turns at all is a matter of the character: `Turns`. For an eye that does not turn, the list of the effects leaves out those that would turn it |
 | **Shape of the eye** (a style): outline and rest of the lids, shadow | `styles/<name>.h`. `EYES_STYLE` | *Move:* `Life` asks where the lids rest and how far the look may go. *Prepare:* `Lids` makes its edges from the outline. Sheet 2 |
 | ... the white, the line around the iris | The same file | *Prepare:* `Iris` puts both into its tables, beyond the rim. Sheet 1 |
 | ... the size of the iris, how round the ball is | The same file | *Prepare:* `Eyeball` and `EyeRaster`: where each point lies. Sheet 1 |
