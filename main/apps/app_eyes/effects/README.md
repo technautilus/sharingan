@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These four are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -63,6 +63,17 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 - **Which eyes:** all
 - **To have it:** name `Farsight` in the list of a pack, as below. The pack [`byakugan`](../packs/byakugan/README.md) has it.
 - **Its file:** [`farsight.h`](farsight.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `chakra_surge`
+
+<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
+
+The chakra wells up in three waves, each larger and brighter than the one before. At the top the eye holds still for a moment, and then it lets all of it go. How strong the first waves are, and when they come, is never quite the same. The light only rises until the end, so nothing flickers.
+
+- **Which eyes:** all
+- **To have it:** name `ChakraSurge` in the list of a pack, as below
+- **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects
