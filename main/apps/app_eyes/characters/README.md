@@ -12,23 +12,18 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same.
 
-Three more characters belong each to an eye of its own: `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
+Three more characters belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
 
 ## Choose one
 
-Write its name in [`choice.h`](../choice.h), and build and flash the firmware as always:
-
-```c
-#define EYES_CHARACTER sleepy
-```
-
-Or leave the file as it is, and name the character in the command, with a folder of its own for this build. Give the whole line again each time you build there:
+Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:
 
 ```bash
-EXTRA_CXXFLAGS=-DEYES_CHARACTER=sleepy idf.py -B build/sleepy -DIDF_TARGET=esp32s3 build
+idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build
+idf.py -B build/sleepy -p PORT flash
 ```
 
-`idf.py -DEYES_CHARACTER=sleepy build` does not do it: that names a variable of CMake, and the compiler never hears of it.
+The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=` with nothing behind it takes it back. A [pack](../packs/README.md) can name a character too, with a style, the eyes and all else that a watch has.
 
 [Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
 

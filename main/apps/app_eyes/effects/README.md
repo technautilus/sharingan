@@ -28,7 +28,7 @@ These two are in this folder, but the watch does not show them until you say so:
 The eye beats like a heart that you hear in the silence. The whole iris thumps towards you, its pattern is driven outward and its pupil widens; a weaker thump comes right behind, then a pause, and the next beat. It beats two or three times, never quite evenly, and a strong eye has a slow heart. In the Rinnegan each thump runs through all the rings.
 
 - **Which eyes:** all
-- **To have it:** add `Heartbeat` to the list, as below
+- **To have it:** name `Heartbeat` in the list of a pack, as below
 - **Its file:** [`heartbeat.h`](heartbeat.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
@@ -39,25 +39,25 @@ The eye beats like a heart that you hear in the silence. The whole iris thumps t
 The eye clenches with rage. Its iris shrinks until it stands small in the white, and trembles, harder and harder. Then it gives way: the iris springs open, larger than it was, and quivers until it is calm again. How long it holds out is different every time.
 
 - **Which eyes:** all but the Rinnegan, which have no white around their iris
-- **To have it:** add `Clench` to the list, as below
+- **To have it:** name `Clench` in the list of a pack, as below
 - **Its file:** [`clench.h`](clench.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects
 
-One line in [`effects.h`](effects.h) lists the effects that are built. This is the watch as it comes:
+The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
 
 ```cpp
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
 ```
 
-Write the class of an effect at the end to have it too, or take one out that you do not like:
+For other effects, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. Write the class of an effect at the end to have it too, or leave one out that you do not like:
 
 ```cpp
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
 ```
 
-Then build and flash as always. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow` and `heartbeat`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat` and `clench`.
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow` and `heartbeat`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat` and `clench`.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 
@@ -66,10 +66,10 @@ The more effects there are, the less often each of them comes. So often one use 
 | The eyes with tomoe and the Mangekyo | `turn`, `afterimage` and `glow`: 1 in 3 each | those three, `heartbeat` and `clench`: 1 in 5 each |
 | The Rinnegan | `ring_push` and `glow`, in turns | `ring_push`, `glow` and `heartbeat`: 1 in 3 each |
 
-To see one alone on the computer, change the line, and then:
+To see one alone on the computer, also one that no pack names yet:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/gaze_preview effect build/out.rgb itachi clench
+build/eyes_preview/gaze_preview_all_effects effect build/out.rgb itachi clench
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
 ```

@@ -11,8 +11,9 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `model/` | What the eye is and does, without a pixel and without the hardware. |
 | `effects/` | What shows the power of the eye: one file for each effect. |
 | `changes/` | How one eye becomes another: one file for each kind of change. |
-| `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and `choice.h` names the one that is built. |
-| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and `choice.h` names the one that is built. |
+| `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
+| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
+| `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
 | `view/` | The drawing. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
@@ -21,7 +22,7 @@ In `model/`:
 
 | File | What it is |
 | --- | --- |
-| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. The 27 eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
+| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. All eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
 | `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
@@ -67,13 +68,14 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
-| An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects of the list `EYES_EFFECTS` are built, and the eye picks among them. |
-| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes of the list `EYES_CHANGES` are built, and two eyes get the first in it that is theirs. |
-| A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
-| A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
-| A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | One line in [`tools/eyes/order.py`](../../../tools/eyes/order.py). A tool writes `model/eye_designs.cpp` from them. All eyes of the list are built, in its order. |
+| An effect of the power | `effects/<name>.h` | Its `#include` in `effects/effects.h`, and its name in the list `EYES_EFFECTS` of a pack. All effects of that list are built, and the eye picks among them. |
+| A change from one eye to another | `changes/<name>.h` | Its `#include` in `changes/changes.h`, and its name in the list `EYES_CHANGES` of a pack. All changes of that list are built, and two eyes get the first in it that is theirs. |
+| A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. One style is built. |
+| A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. One character is built. |
+| A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `model/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
+| A pack, which is a watch of its own | [`packs/<name>/pack.h`](packs/README.md) | `-DEYES_PACK=<name>` for the build. |
 
-The first four are code of this app. A pattern is a drawing, which a tool turns into code: see [The patterns of the eyes](#the-patterns-of-the-eyes).
+The first four are code of this app. A pattern is a drawing, which a tool turns into code: see [The patterns of the eyes](#the-patterns-of-the-eyes). A pack is neither: it is a list of names of the other five, and [the page of the packs](packs/README.md) says how to make and build one. The watch as it comes is the pack `uchiha`. What stands in its lists is on every watch, so a new part waits in its folder until a pack names it, as most of them do.
 
 ## Effects of the power
 
@@ -123,13 +125,13 @@ If your effect needs something new in the picture, such as a new light or someth
 ### Add an effect
 
 1. Copy `effects/turn.h` to `effects/<name>.h`, rename the class, let `name()` return your name, and make it yours. The previews and the tests call an effect by what `name()` returns, so no two effects may share it. Its numbers stay in this file, as constants with a comment each.
-2. In `effects/effects.h`, add `#include "<name>.h"`, and put the class at the end of the list `EYES_EFFECTS`. This is the one place that knows all effects; nothing else has to change. At the end, because the dice pick an effect by its place: so the existing ones keep theirs.
+2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. Put the class at the end of the list of `eyes_all_effects` in `tools/eyes_preview/CMakeLists.txt` as well: the previews and the tests with all effects are built with that list. At the end, because the dice pick an effect by its place: so the existing ones keep theirs.
 3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours.
 4. Look at it, alone, on any eye that can show it:
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview effect build/out.rgb itachi <name>
+   build/eyes_preview/gaze_preview_all_effects effect build/out.rgb itachi <name>
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
@@ -173,7 +175,7 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
 ### Add a change
 
 1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
-2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into the list `EYES_CHANGES`, before the first one that would take its eyes. The list can also be given to the compiler, and `changes.h` stays as it is: `-DEYES_CHANGES=<Name>` alone makes yours the change between any two eyes.
+2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. Put the class into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` in the same way: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
 3. Look at it, frame by frame, there and back:
 
    ```bash
@@ -183,8 +185,6 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
 
 4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
 5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
-
-A change that is not to be on the watch for everybody has its `#include` in `changes.h`, but not its name in `EYES_CHANGES`. Put the name into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` instead: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
 
 What every change must keep:
 
@@ -196,15 +196,15 @@ What every change must keep:
 
 ## The patterns of the eyes
 
-A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`model/eye_design.h`), and all 27 stand in one table, `model/eye_designs.cpp`.
+A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`model/eye_design.h`), and all of them stand in one table, `model/eye_designs.cpp`.
 
 Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patterns/`](../../../tools/eyes/patterns), and [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes the table from them: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not code of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
 
-[`tools/eyes/order.py`](../../../tools/eyes/order.py) names the eyes of the watch in their order, one line each. Eyes that belong together are neighbours there. A file of `patterns/` that it does not name is not on the watch: `example.py`, the smallest eye, is one.
+The table holds every eye that is drawn, and a pack names those of its watch in their order: `EYES_ORDER` in its `pack.h`. Only they are built into its firmware. In [`packs/uchiha/pack.h`](packs/uchiha/pack.h), the watch as it comes, eyes that belong together are neighbours. A file of `patterns/` that it does not name is not on that watch: `example.py`, the smallest eye, is one.
 
-[The README of `patterns/`](../../../tools/eyes/patterns/README.md) shows every eye there is, says who made it, and how to build a watch with other eyes or in another order.
+[The README of `patterns/`](../../../tools/eyes/patterns/README.md) shows every eye there is, says who made it, and which pack has it.
 
-The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing or the order has changed: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
+The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing has changed, or the order of the watch as it comes: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
 The app takes a new eye as it comes, by what it is and not by its number:
 
@@ -217,7 +217,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
    ```python
-   """The smallest eye: one blade, three times around a pupil. It is not on the watch, as order.py does not name it."""
+   """The smallest eye: one blade, three times around a pupil. The pack `example` has it in its watch."""
 
    from drawing import RED, Eye, path
 
@@ -257,22 +257,22 @@ The app takes a new eye as it comes, by what it is and not by its number:
    build/eyes_tool/bin/python tools/eyes/sketch.py <name> build/<name>.svg      # open it in a browser
    ```
 
-4. Add the name of your file to `ORDER` in `tools/eyes/order.py`, beside the eyes it belongs to.
-5. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`. Commit that file with your two.
+4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`, with your eye in it. Commit that file with yours.
+5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
 6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
-7. Look at it as the watch draws it: at rest, in the changes to and from its two neighbours, and alive.
+7. Look at it as the watch draws it: at rest, in the changes to and from its neighbours, and alive. A build on the computer that names your pack has its eyes in every tool:
 
    ```bash
-   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/eyes_preview build/out <name>              # build/out/eye-08.png, kind-07-08.png, kind-08-09.png and their ways back, for the eighth eye
-   build/eyes_preview/gaze_preview film build/out.rgb <name> 20  # 20 seconds of its life, at half size
+   cmake -S tools/eyes_preview -B build/preview_<pack> -G Ninja -DEYES_PACK=<pack> && cmake --build build/preview_<pack>
+   build/preview_<pack>/eyes_preview build/out <name>              # build/out/eye-02.png, kind-01-02.png, kind-02-03.png and their ways back, for the second eye of the pack
+   build/preview_<pack>/gaze_preview film build/out.rgb <name> 20  # 20 seconds of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
-   The numbers in the names of the pictures are places in `ORDER`. `gaze_preview effect build/out.rgb <name> turn` shows one effect of its power alone: see [Add an effect](#add-an-effect).
-8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. The tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it. The tests that need a certain eye name it. If `eye_cost_test` fails, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
+   The numbers in the names of the pictures are places in `EYES_ORDER`. `gaze_preview effect build/out.rgb <name> turn` in that folder shows one effect of its power alone: see [Add an effect](#add-an-effect).
+8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. `eye_pack_test_eyes_pack_<pack>` goes over the eyes of your pack: each of them lives, is shaken, uses its power, and is reached by the keys. In the watch as it comes, the other tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it; the tests that need a certain eye name it. If `eye_cost_test` fails there, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
 
-What an eye puts into the table is named after its file and stands in lines of its own. So two people who add an eye at different places of the order change different lines, and git merges both. Two eyes at the same place give a conflict in `order.py` and in the table. Do not solve the one in the table by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
+What an eye puts into the table is named after its file and stands in lines of its own, and the order of a watch stands in its pack. So two people who add an eye change different lines, and git merges both. If it does not, do not solve the conflict in the table by hand: take either side, run the tool again and commit what it writes. The table is made from the drawings and from the order of the watch as it comes alone.
 
 ## The shape of the eye
 
@@ -283,19 +283,19 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 ### Make a style
 
 1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
-2. In `choice.h`, write `#define EYES_STYLE <name>`. The watch, the previews and the tests all read this one line.
+2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
    ```bash
-   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview poses build/out.rgb three_tomoe    # the poses of the lids, the look and the light, one picture each
+   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_STYLE=<name> && cmake --build build/preview_<name>
+   build/preview_<name>/gaze_preview poses build/out.rgb three_tomoe    # the poses of the lids, the look and the light, one picture each
    magick -size 466x466 -depth 8 rgb:build/out.rgb build/pose-%02d.png
-   build/eyes_preview/gaze_preview film build/out.rgb three_tomoe 20  # 20 seconds of its life, at half size
+   build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 20  # 20 seconds of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    ```
 
-4. Run `build/eyes_preview/eye_style_test_eyes`. It tests what a style must keep.
-5. Build the firmware as always. It has your style. A larger iris or a wider eye asks for more in every picture: [What a part costs](#what-a-part-costs) says how much more.
+4. Add its name to the list `styles` in `tools/eyes_preview/CMakeLists.txt`, and run `build/eyes_preview/eye_style_test_eyes_style_<name>` in the usual build. It tests what a style must keep.
+5. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_STYLE=<name> build`. It has your style. A larger iris or a wider eye asks for more in every picture: [What a part costs](#what-a-part-costs) says how much more.
 
 A style must keep three things, because the drawing relies on them:
 
@@ -305,7 +305,7 @@ A style must keep three things, because the drawing relies on them:
 
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
-`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` without a change to `choice.h`: so the example always compiles, and you can compare. The styles that wait in the folder are tested too, as `eye_style_test_eyes_style_<name>`: the list `styles` in `tools/eyes_preview/CMakeLists.txt` names them. Your own style can be tried the same way, with `-DEYES_STYLE=<name>` for the compiler.
+`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` in every build on the computer: so the example always compiles, and you can compare. The styles that wait in the folder are tested too, as `eye_style_test_eyes_style_<name>`: the list `styles` in `tools/eyes_preview/CMakeLists.txt` names them.
 
 ## The character of the eye
 
@@ -316,17 +316,17 @@ The character decides, and `model/life.h` acts it out: the life throws the dice 
 ### Make a character
 
 1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers.
-2. In `choice.h`, write `#define EYES_CHARACTER <name>`.
+2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Look at it for a while. Pauses say more than movement:
 
    ```bash
-   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
+   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name> && cmake --build build/preview_<name>
+   build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    ```
 
-4. Run `build/eyes_preview/eye_character_test_eyes`. It tests what a character must keep.
-5. Build the firmware as always. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
+4. Add its name to the list `characters` in `tools/eyes_preview/CMakeLists.txt`, and run `build/eyes_preview/eye_character_test_eyes_character_<name>` in the usual build. It tests what a character must keep.
+5. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
 
 A character must keep this, and the test says which of it yours does not:
 
@@ -339,7 +339,7 @@ A character must keep this, and the test says which of it yours does not:
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
-`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` without a change to `choice.h`. The characters that wait in the folder are tested too, as `eye_character_test_eyes_character_<name>`: the list `characters` in `tools/eyes_preview/CMakeLists.txt` names them. Your own character can be tried the same way, with `-DEYES_CHARACTER=<name>` for the compiler.
+`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` in every build on the computer. The characters that wait in the folder are tested too, as `eye_character_test_eyes_character_<name>`: the list `characters` in `tools/eyes_preview/CMakeLists.txt` names them.
 
 ## What is whose
 
@@ -347,11 +347,11 @@ If you work on one effect, these files are yours:
 
 - `effects/<name>.h`
 - `tests/effects/<name>_test.cpp`
-- your two lines in `effects/effects.h`
+- your line in `effects/effects.h`
 
-If you add a change, `changes/<name>.h`, `tests/changes/<name>_test.cpp` and your two lines in `changes/changes.h` are yours.
+If you add a change, `changes/<name>.h`, `tests/changes/<name>_test.cpp` and your line in `changes/changes.h` are yours.
 
-If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. The lines in `choice.h` say what the watch looks like and how it behaves for everybody: a pull request that adds a style or a character should leave them as they are.
+If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. If you make a pack, its folder `packs/<name>/` is yours. The lines of `packs/uchiha/pack.h` say what the watch is for everybody: a pull request that adds a part or a pack should leave them as they are.
 
 These are the foundation. Many things depend on them, and the look of the eye is tuned in them, so please open an issue before you change them:
 
@@ -361,6 +361,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
 - `changes/change.h`, the five changes of the watch, and their order in the list.
+- `packs/uchiha/pack.h` and `choice.h`: what every watch has, and how a build names its pack.
 
 ## Tests and previews
 
@@ -378,14 +379,15 @@ A picture has 16.8 ms. The heaviest one of the watch as it comes is ready less t
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/eye_cost_test                  # what choice.h, the lists and the order of the eyes say now
+build/eyes_preview/eye_cost_test                  # the watch as it comes: the pack uchiha
+build/eyes_preview/eye_cost_pack_konpeito         # a pack
 build/eyes_preview/eye_cost_style_gentle          # a style that waits in the folder, with the character of the watch
 build/eyes_preview/eye_cost_character_veteran     # a character that waits, with the style of the watch
 build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait too, and a sheet for each scene
 build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes
 ```
 
-For a part of your own, name it in `choice.h`, or put it into its list, and run `eye_cost_test`. You can also leave the files alone and give it to the compiler, in a build folder of its own: `cmake -S tools/eyes_preview -B build/mine -G Ninja -DCMAKE_CXX_FLAGS=-DEYES_STYLE=<name>`, then `cmake --build build/mine --target eye_cost_test`. A run takes about half a minute. Every eye of the build lives for 90 seconds, uses its power for a minute, shows every effect alone that it can show, fights, and changes to both of its neighbours.
+A pack of your own has its sheet by itself: `eye_cost_pack_<name>`. For a style or a character alone, name it in a build folder of its own: `cmake -S tools/eyes_preview -B build/mine -G Ninja -DEYES_STYLE=<name>`, then `cmake --build build/mine --target eye_cost_test` and `build/mine/eye_cost_test`. A run takes about half a minute. Every eye of the build lives for 90 seconds, uses its power for a minute, shows every effect alone that it can show, fights, and changes to both of its neighbours.
 
 **How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
 
@@ -399,7 +401,7 @@ For a part of your own, name it in `choice.h`, or put it into its list, and run 
 
 A count beyond the default is no verdict. It says what to look at on the watch, and belongs into your pull request. Less than 10 % more is not told: another choice throws its dice in another order, and other things happen to meet in one picture.
 
-**When it fails.** Only the default can fail, because everybody gets it: when a part has gone into the default lists, or when the drawing itself asks for more. Make it ask for less, or have it measured on a watch. When a watch has shown that no picture is late, `build/eyes_preview/eye_cost_test write` puts the new numbers into [`tests/cost_measured.txt`](../../../tests/cost_measured.txt); the free memory at its end is written by hand, from the log. Never write them only to make the test pass.
+**When it fails.** Only the default can fail, because everybody gets it: when a part has gone into the lists of the pack `uchiha`, or when the drawing itself asks for more. Make it ask for less, or have it measured on a watch. When a watch has shown that no picture is late, `build/eyes_preview/eye_cost_test write` puts the new numbers into [`tests/cost_measured.txt`](../../../tests/cost_measured.txt); the free memory at its end is written by hand, from the log. Never write them only to make the test pass.
 
 **What it cannot tell:**
 

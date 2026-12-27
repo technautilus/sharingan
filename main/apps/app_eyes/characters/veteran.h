@@ -7,7 +7,7 @@
 // The character of the eye: a cold one that has seen many fights. It is on you, still, and does not let go: it blinks
 // seldom and fast, never half, never slowly, and never loses interest. Now and then it checks a corner, all the way and
 // back at once. What it does by itself is to narrow at you, sometimes with a light in it. It never tears its lids open.
-// Not built unless choice.h names it.
+// Not built unless a pack or the build names it.
 //
 // Two things here are made with numbers that were meant for something else. The glow by itself (Ember...) narrows the
 // lids nearly to the glare, and its light begins at almost nothing: so it is a glare out of the calm. And every stare

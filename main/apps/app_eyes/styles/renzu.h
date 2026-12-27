@@ -5,8 +5,8 @@
  */
 #pragma once
 // The shape of the eye: the lens of a machine. A black white, so no corners are seen: the lens hangs in the dark, and two
-// shutters close it from above and below. It is not built unless choice.h names it. styles/uchiha.h is the style of the
-// watch, and says what every style must keep.
+// shutters close it from above and below. It is not built unless a pack or the build names it. styles/uchiha.h is the
+// style of the watch, and says what every style must keep.
 #include "../model/eye_design.h"
 #include "outline.h"
 

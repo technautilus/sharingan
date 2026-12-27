@@ -25,7 +25,7 @@ These three are not on the watch as it comes. [How to select them](#how-to-selec
 The old pattern whirls into the pupil, as if the eye sucked it in, and a moment later the new one whirls out. That is the power of the eye of Obito and Kakashi, so the change belongs to that eye: you see it on the way to it and away from it. If you press the keys quickly, the patterns stay in the pupil until you stop.
 
 - File: [`kamui.h`](kamui.h)
-- Select it: put `Kamui` before `Rings` in the list.
+- Select it: put `Kamui` before `Rings` in the list of a pack, as below.
 - Made by Yunho Ding, with Claude.
 
 ### Snap
@@ -35,7 +35,7 @@ The old pattern whirls into the pupil, as if the eye sucked it in, and a moment 
 Each of the three blades of the old pattern folds over into a blade of the new one. The pattern turns a little too far and swings back, like a lock that snaps shut. It is the shortest change, and nothing is hidden or smeared into rings. You see it between two Mangekyo with simple patterns of three blades, such as Shin, Naori, Naka, Rai, Baru and Nanashi.
 
 - File: [`snap.h`](snap.h)
-- Select it: put `Snap` before `Rings` in the list.
+- Select it: put `Snap` before `Rings` in the list of a pack, as below.
 - Made by Yunho Ding, with Claude.
 
 ### Dilate
@@ -45,18 +45,18 @@ Each of the three blades of the old pattern folds over into a blade of the new o
 The pupil opens as wide as in the dark, until only a thin ring of the iris is left. When it closes again, the new eye lies around it. The eye hardly turns, and all lines stay sharp. You see it where one of two eyes has a pupil and the other has none, such as Itachi and Sasuke. If you press the keys quickly, the pupil stays open and closes on the last eye.
 
 - File: [`dilate.h`](dilate.h)
-- Select it: put `Dilate` before `Rings` in the list.
+- Select it: put `Dilate` before `Rings` in the list of a pack, as below.
 - Made by Yunho Ding, with Claude.
 
 ## How to select a change
 
-The list is one line in [`changes.h`](changes.h). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch:
+The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
 
 ```cpp
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 ```
 
-With all three it becomes this. Leave out the names that you do not want:
+For other changes, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. With all three it is this. Leave out the names that you do not want:
 
 ```cpp
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
@@ -68,7 +68,7 @@ The last name in the list is also the change between any two eyes that no other 
 #define EYES_CHANGES Dilate
 ```
 
-Then build and flash as always. To see all eight without a watch, and without a change to that line:
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. To see all eight without a watch, and without a pack:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview

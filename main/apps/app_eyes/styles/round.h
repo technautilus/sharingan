@@ -5,7 +5,7 @@
  */
 #pragma once
 // The shape of the eye, an example of a second style: a rounder, wide-awake eye with a warmer white. It is not built
-// unless choice.h names it. styles/uchiha.h is the style of the watch, and says what every style must keep.
+// unless a pack or the build names it. styles/uchiha.h is the style of the watch, and says what every style must keep.
 #include "../model/eye_design.h"
 #include "outline.h"
 

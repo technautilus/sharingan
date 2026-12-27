@@ -7,7 +7,7 @@
 // The character of the eye: a curious, playful one. It has to look at everything: a short peek or a long one, near or
 // as far as the corner, and even while it looks at you it is never still. No two blinks are alike, and hardly anything
 // takes as long as the last time. A tap surprises it: often its lids fly up. It joins in at the least shaking, and
-// does not hold a grudge afterwards. Not built unless choice.h names it.
+// does not hold a grudge afterwards. Not built unless a pack or the build names it.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "character.h"
 

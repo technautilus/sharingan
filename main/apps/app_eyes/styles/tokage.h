@@ -5,8 +5,8 @@
  */
 #pragma once
 // The shape of the eye: that of a reptile, in the manner of dark fantasy. A long slanted almond, no white but a dark
-// skin of the ball, and an iris that fills nearly all of the opening. It is not built unless choice.h names it.
-// styles/uchiha.h is the style of the watch, and says what every style must keep.
+// skin of the ball, and an iris that fills nearly all of the opening. It is not built unless a pack or the build
+// names it. styles/uchiha.h is the style of the watch, and says what every style must keep.
 #include "../model/eye_design.h"
 #include "outline.h"
 

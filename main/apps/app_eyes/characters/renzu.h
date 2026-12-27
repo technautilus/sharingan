@@ -5,7 +5,7 @@
  */
 #pragma once
 // The character of the eye: a machine. Every blink is like the last one, it does not tremble, and its look goes to a point
-// in one straight move and holds it. It is not built unless choice.h names it.
+// in one straight move and holds it. It is not built unless a pack or the build names it.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "character.h"
 

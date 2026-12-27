@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The character of the eye: what it does, how often, and how fast. This is the one that the watch has if nothing else
-// is chosen in choice.h: an eye that rests on you, calm and sure of itself, and now and then does something sudden.
-// To make your own, copy this file, change the numbers and name it in choice.h. characters/restless.h is an example.
+// The character of the eye: what it does, how often, and how fast. This is the one of the watch as it comes, and of
+// every pack that names no other: an eye that rests on you, calm and sure of itself, and now and then does something
+// sudden. To make your own, copy this file, change the numbers and name it in a pack. characters/restless.h shows how.
 //
 // Times are in seconds, and lengths in radii of the iris. "One of so many" and "of a hundred" are what the dice are
 // asked. Where the lids stand is a matter of the shape of the eye (styles/), and what shows the power has its numbers

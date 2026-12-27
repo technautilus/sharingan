@@ -5,8 +5,8 @@
  */
 #pragma once
 // The character of the eye: a lively, trusting one. It looks at you a lot, blinks often and softly, now and then twice, is
-// surprised with wide open lids, and never narrows them for long. It is not built unless choice.h names it.
-// characters/uchiha.h is the character of the watch, and says what the numbers are.
+// surprised with wide open lids, and never narrows them for long. It is not built unless a pack or the
+// build names it. characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "character.h"
 
 namespace eyes::feel {

@@ -10,27 +10,24 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Yunho Ding, with Claude |
 
-Three more styles belong each to an eye of its own: `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
+Three more styles belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
 
 ## Choose one
 
-In [`../choice.h`](../choice.h), write its name, here `cold`, and build the firmware as always:
-
-```c
-#define EYES_STYLE cold
-```
-
-Or leave the file as it is and give the name to one build. It gets a folder of its own, so that your usual build stays what it is:
+Name it when you build, here `cold`. Give that build a folder of its own, so that your usual build stays what it is:
 
 ```bash
-EXTRA_CXXFLAGS=-DEYES_STYLE=cold idf.py -B build/cold -DIDF_TARGET=esp32s3 build
+idf.py -B build/cold -DIDF_TARGET=esp32s3 -DEYES_STYLE=cold build
+idf.py -B build/cold -p PORT flash
 ```
+
+The folder keeps the name until it is given another one, and `-DEYES_STYLE=` with nothing behind it takes it back. A [pack](../packs/README.md) can name a style too, with a character, the eyes and all else that a watch has.
 
 To see it on the computer, without a watch:
 
 ```bash
-cmake -S tools/eyes_preview -B build/preview_cold -G Ninja -DCMAKE_CXX_FLAGS=-DEYES_STYLE=cold
-cmake --build build/preview_cold --target gaze_preview eye_style_test_eyes
+cmake -S tools/eyes_preview -B build/preview_cold -G Ninja -DEYES_STYLE=cold
+cmake --build build/preview_cold --target gaze_preview
 build/preview_cold/gaze_preview film build/out.rgb itachi 20
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
 ```

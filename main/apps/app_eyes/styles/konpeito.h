@@ -5,8 +5,8 @@
  */
 #pragma once
 // The shape of the eye: a large round one in the manner of a romantic comedy, all iris, with a high arched lid and hardly
-// any white. It is not built unless choice.h names it. styles/uchiha.h is the style of the watch, and says what every
-// style must keep.
+// any white. It is not built unless a pack or the build names it. styles/uchiha.h is the style of the watch, and says
+// what every style must keep.
 #include "../model/eye_design.h"
 #include "outline.h"
 

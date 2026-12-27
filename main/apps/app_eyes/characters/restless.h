@@ -5,8 +5,8 @@
  */
 #pragma once
 // The character of the eye, an example of a second one: a restless eye. It blinks often and fast, glances about, never
-// rests on you for long, and jumps at the least shaking. It is not built unless choice.h names it.
-// characters/uchiha.h is the character of the watch, and says what the numbers are.
+// rests on you for long, and jumps at the least shaking. It is not built unless a pack or the build names
+// it. characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "character.h"
 
 namespace eyes::feel {

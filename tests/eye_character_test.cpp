@@ -3,8 +3,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// What every character of the eye must keep (main/apps/app_eyes/characters/). It is built once with the character that
-// choice.h names, and once with the example.
+// What every character of the eye must keep (main/apps/app_eyes/characters/). It is built once with the character of
+// the watch as it comes, once with the example, and once with each of those that wait in the folder.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/model/life.h"
 #include "eye_pictures.h"

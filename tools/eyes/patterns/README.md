@@ -1,28 +1,32 @@
 # The eyes
 
-Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. [`order.py`](../order.py) names the eyes that are on the watch, in the order of the right key. The last line is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own.
+Each file in this folder is one eye: its black shapes, the colours of its iris, its rings and its pupil. A [pack](../../../main/apps/app_eyes/packs/README.md) names the eyes that are on its watch, in the order of the right key. The last one is followed by the first. [Add an eye](../../../main/apps/app_eyes/README.md#add-an-eye) says how to draw one of your own.
 
 ## Choosing the eyes of your watch
 
-The list in `order.py` decides. The default list holds the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The four [new designs](#new-designs) and the three [eyes of other worlds](#eyes-of-other-worlds) are not in it.
+The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The four [new designs](#new-designs) are the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), and each of the three [eyes of other worlds](#eyes-of-other-worlds) has a pack of its own.
 
-- **Which eye comes first:** put its line at the top. The watch shows that eye after it is switched on.
-- **Fewer eyes:** delete the lines of the others. The files can stay.
-- **One more:** add the name of its file, without `.py`.
+For a watch with the eyes that you choose, make a pack. One file with one line is enough, `main/apps/app_eyes/packs/mine/pack.h`:
 
-Then make the table again, and build and flash the watch as always. The first two lines are needed only once:
-
-```bash
-python3 -m venv build/eyes_tool
-build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt
-build/eyes_tool/bin/python tools/eyes/bake_eyes.py
+```c
+#define EYES_ORDER itachi, mikazuki, kaguya
 ```
 
-Keep a list of your own to yourself: it changes the watch for everybody if it goes into a pull request. Some of the tests, and the preview tool `eyes_preview`, look for certain eyes and need the full list. `gaze_preview` works with any.
+- **Which eyes:** every file of this folder can be named, without `.py`.
+- **Which eye comes first:** the first of the line. The watch shows that eye after it is switched on. A second line, `#define EYES_FIRST kaguya`, makes it another one and leaves the order of the keys.
+
+Then build with your pack, in a folder of its own:
+
+```bash
+idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build
+idf.py -B build/mine -p PORT flash
+```
+
+No tool has to run for that. The table of the firmware holds every eye of this folder, and a watch is built with those that its pack names. [The page of the packs](../../../main/apps/app_eyes/packs/README.md) says what else a pack can name, and how to look at it without a watch.
 
 ## New designs
 
-These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: you add them to its list. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
+These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md) is a watch of these four, and a pack of your own can name any of them. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
 
 ### Mikazuki, the crescent moons
 
@@ -31,7 +35,7 @@ These four belong to nobody in the series. They were designed and drawn for this
 Four crescent moons stand back to back around the pupil and hold a small red square between them. The horns all point the same way, so the eye seems to roll even when it rests. In a fast turn the moons run together into a whirl.
 
 - **File:** [`mikazuki.py`](mikazuki.py).
-- **Select it:** put `"mikazuki",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `mikazuki` in the `EYES_ORDER` of a pack of your own.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Kakera, the splinters
@@ -41,7 +45,7 @@ Four crescent moons stand back to back around the pupil and hold a small red squ
 Five splinters of flint point outward from the pupil, with straight edges and hard corners and no curve anywhere. No splinter is even on both sides, so you can tell at rest which way round the eye is.
 
 - **File:** [`kakera.py`](kakera.py).
-- **Select it:** put `"kakera",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `kakera` in the `EYES_ORDER` of a pack of your own.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Juzu, the prayer beads
@@ -51,7 +55,7 @@ Five splinters of flint point outward from the pupil, with straight edges and ha
 Four large beads sit in the gaps of a wide black ring, each with a red gap around it. Four small ones sit on a thin ring closer to the pupil, between the large ones. In a fast turn the beads melt into their rings, and they come apart again as the eye slows down.
 
 - **File:** [`juzu.py`](juzu.py).
-- **Select it:** put `"juzu",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `juzu` in the `EYES_ORDER` of a pack of your own.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Shibori, the shutter
@@ -61,14 +65,14 @@ Four large beads sit in the gaps of a wide black ring, each with a red gap aroun
 Six bowed blades stand open like the shutter of a camera, and leave a red hexagon in the middle with the pupil free in it. Between the blades run red slits, as thin as a hair at the hexagon and wide at the rim. It is the darkest of the four, with the calmest middle.
 
 - **File:** [`shibori.py`](shibori.py).
-- **Select it:** put `"shibori",` into `ORDER` in `order.py` and run `bake_eyes.py`. At the top it is the eye that the watch shows first; after `"kaguya",` it comes after Kaguya's eye.
+- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `shibori` in the `EYES_ORDER` of a pack of your own.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## Eyes of other worlds
 
-These three have nothing to do with the Sharingan. Each is drawn in the manner of another kind of anime, and brings a shape of the eye (a style) and a way to behave (a character) of its own. They are not on the watch: you choose one and build with it.
+These three have nothing to do with the Sharingan. Each is drawn in the manner of another kind of anime, and brings a shape of the eye (a style) and a way to behave (a character) of its own. Each has a pack of its own, and you build with that.
 
-A watch has one style and one character, so with one of these every other eye on it gets the same lids and the same habits. Take the lines of the others out of `ORDER` if you do not want that. The animations show the eye living by itself, at real speed.
+A watch has one style and one character, so each of these packs is a watch of one eye. A pack of your own can put one of them beside other eyes: then they all get the same lids and the same habits. The animations show the eye living by itself, at real speed.
 
 ### Konpeito, the sugar star
 
@@ -79,7 +83,7 @@ A large, soft eye in the manner of a romantic comedy. The iris goes from violet 
 - **Files:** the pattern [`konpeito.py`](konpeito.py), the style [`styles/konpeito.h`](../../../main/apps/app_eyes/styles/konpeito.h) and the character [`characters/konpeito.h`](../../../main/apps/app_eyes/characters/konpeito.h).
 - **The style:** large and round, all iris. The iris takes 56 % of the screen, against 42 % in the style of the watch, and the white is a little rosy.
 - **The character:** trusting and lively. It looks at you a lot, blinks often and softly, and opens its lids wide when something surprises it.
-- **Select it:** put `"konpeito",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE konpeito` and `#define EYES_CHARACTER konpeito`.
+- **Select it:** build with the pack [`konpeito`](../../../main/apps/app_eyes/packs/konpeito/README.md): `idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build`.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Tokage, the lizard
@@ -91,7 +95,7 @@ The eye of a reptile, in the manner of dark fantasy. An upright slit runs from r
 - **Files:** the pattern [`tokage.py`](tokage.py), the style [`styles/tokage.h`](../../../main/apps/app_eyes/styles/tokage.h) and the character [`characters/tokage.h`](../../../main/apps/app_eyes/characters/tokage.h).
 - **The style:** a long slanted almond with sharp corners. The upper and the lower lid are the same shape, turned upside down.
 - **The character:** cold-blooded. It lies in wait, holds you for a long time without a tremble, and then its look is somewhere else at once. It blinks seldom and slowly.
-- **Select it:** put `"tokage",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE tokage` and `#define EYES_CHARACTER tokage`. To leave out the powers that would spin the slit, write `#define EYES_EFFECTS Afterimage, Glow` in [`effects.h`](../../../main/apps/app_eyes/effects/effects.h).
+- **Select it:** build with the pack [`tokage`](../../../main/apps/app_eyes/packs/tokage/README.md): `idf.py -B build/tokage -DIDF_TARGET=esp32s3 -DEYES_PACK=tokage build`. The pack leaves out the powers that would spin the slit.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ### Renzu, the lens
@@ -103,7 +107,7 @@ The lens of a machine. A white core shines in the middle, with rings of cyan and
 - **Files:** the pattern [`renzu.py`](renzu.py), the style [`styles/renzu.h`](../../../main/apps/app_eyes/styles/renzu.h) and the character [`characters/renzu.h`](../../../main/apps/app_eyes/characters/renzu.h).
 - **The style:** a lens that hangs in the dark. It has no white and no corners, and two shutters close it from above and below.
 - **The character:** exact. Every blink is like the last one, it never trembles, and its look goes to a point in one straight move and holds it.
-- **Select it:** put `"renzu",` at the top of `ORDER` in `order.py` and run `bake_eyes.py`. In [`choice.h`](../../../main/apps/app_eyes/choice.h) write `#define EYES_STYLE renzu` and `#define EYES_CHARACTER renzu`.
+- **Select it:** build with the pack [`renzu`](../../../main/apps/app_eyes/packs/renzu/README.md): `idf.py -B build/renzu -DIDF_TARGET=esp32s3 -DEYES_PACK=renzu build`.
 - **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series

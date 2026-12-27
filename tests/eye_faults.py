@@ -33,6 +33,7 @@ RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
+WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -190,7 +191,7 @@ FAULTS = {
     "one streak on the panel is taken for the other": (NIGHT, "Ground(unsigned(Ground::Bled) + streaks - 1)", "Ground::Bled"),
     "the way back to the own pattern goes through the rings": (ETERNAL, "contains(from, to) ? Way::Backward : Way::None", "Way::None"),
     "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
-    "the change for any two eyes is asked first": (CHANGES, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
+    "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
     "a change that fits does not say what it needs": (CHANGES, "change = &how, way = its, needs = asks;", "change = &how, way = its;"),
     "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
 }

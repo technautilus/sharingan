@@ -6,7 +6,7 @@
 #pragma once
 // The character of the eye: a sleepy one. Its lids are heavy. They sink half way and hang there, or shut, and stay shut
 // for a moment as if it had dropped off, and come up again slowly. Its look drifts away and forgets to come back. It
-// seldom stares, seldom uses its power by itself, and a tap has to wake it first. Not built unless choice.h names it.
+// seldom stares, seldom uses its power by itself, and a tap has to wake it first. Not built unless a pack names it.
 //
 // How the lids get heavy: where they rest is a matter of the shape of the eye (styles/), and no character can lower
 // them there. So here a blink is long, most blinks go only half way, and the eye hardly waits for the next one.
