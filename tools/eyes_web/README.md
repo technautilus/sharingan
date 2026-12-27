@@ -6,7 +6,7 @@ It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the pac
 
 ## Open it
 
-**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), and [in Chinese](https://yunho7687.github.io/irisling/?lang=zh).
+**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), also [in Chinese](https://yunho7687.github.io/irisling/?lang=zh) and [in Japanese](https://yunho7687.github.io/irisling/?lang=ja).
 
 **Those of a pull request,** without building anything: each one has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
 
@@ -19,7 +19,7 @@ open build/eyes_web/page/index.html
 
 `-DEYES_WEB_PACKS="kimetsu;chainsaw"` makes a page of these packs only. A link can name a pack and an eye: `index.html#kimetsu/nezuko`. With `?rate` the page says how evenly its pictures come: `index.html?rate`, or `index.html?rate#kimetsu/nezuko`.
 
-**The language.** `?lang=zh` in a link gives the page in Chinese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
+**The language.** `?lang=zh` in a link gives the page in Chinese, `?lang=ja` in Japanese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
 
 ## Make an eye
 
@@ -34,9 +34,9 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 
 ## The words of the page
 
-A language is one file of [`page/words/`](page/words/), and no word stands in the code. To add a language, copy `en.js`, name it by the code of the language, such as `ja.js`, and translate it: the build finds it, and the switch and `?lang=ja` have it.
+A language is one file of [`page/words/`](page/words/), and no word stands in the code. To add a language, copy `en.js`, name it by the code of the language, such as `ko.js`, and translate it: the build finds it, and the switch and `?lang=ko` have it.
 
-- **The eyes and the series** are called as in the list of the README: the build reads the table *In the list of the README* on the page of each pack, through [`eye_list.py`](../readme_media/eye_list.py). That table has English and Chinese; another language shows the English names.
+- **The eyes and the series** are called as in the list of the README: the build reads the table *In the list of the README* on the page of each pack, through [`eye_list.py`](../readme_media/eye_list.py). A language without a column there shows the English names.
 - **The packs** are called by their folder. A language may give one another name, under `packs`.
 - **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
 - **The style:** the names of its numbers and what each of them is come from the table in [`style.h`](../../main/apps/app_eyes/engine/kinds/style.h), and the reasons of a refusal from [`tests/eye_style_rules.h`](../../tests/eye_style_rules.h). Other languages have theirs under `fields` and `refusals`: a new number, or a new sentence of a rule, wants a line there.

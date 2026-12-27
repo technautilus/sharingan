@@ -136,12 +136,17 @@ for (const language of languages) visits[language] = await visit(language);
 const { pictures, hash } = visits.en;
 need(pictures > 300, "the page has hardly drawn");
 // What stays as it is in every language: the name of the project and of its form of pull requests, the switch, and what is typed.
-const Same = new Set(["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb"]);
+const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb", "ONE", "PIECE"];
+const latin = (text) => text.match(/[A-Za-z]{2,}\d?/g) ?? [];
+// Where the pages of the packs have no names in a language, it shows those in English.
+const english = (language) => Object.values(NAMES).flatMap(({ series, eyes }) => [series, ...Object.values(eyes)])
+  .filter((names) => !names[language]).flatMap((names) => latin(names.en));
 for (const language of languages) {
+  const known = new Set([...Same, ...english(language)]);
   need(visits[language].hash === hash, `the pictures in ${language} are not those in English`);
   for (const { step, words } of visits[language].seen) for (const text of words) {
     need(!/\{\w+\}|undefined|\[object/.test(text), `${language}, ${step}: "${text}"`);
-    if (language === "zh") for (const [left] of text.matchAll(/[A-Za-z]{2,}\d?/g)) need(Same.has(left), `${language}, ${step}: "${left}" is left in "${text}"`);
+    if (language !== "en") for (const left of latin(text)) need(known.has(left), `${language}, ${step}: "${left}" is left in "${text}"`);
   }
 }
 for (const from of languages) for (const to of languages) if (from !== to) {
@@ -187,12 +192,13 @@ const heard = new Set();
 for (const [search, last, browser, wanted] of [
   ["?lang=zh", "en", ["en-US"], "zh"], ["?lang=en", "zh", ["zh-CN"], "en"], ["?rate&lang=zh-CN", null, ["en"], "zh"],
   ["", "zh", ["en-US"], "zh"], ["", "en", ["zh-CN"], "en"], ["?lang=xx", "zh", ["en"], "zh"],
-  ["", null, ["zh-TW", "en"], "zh"], ["", null, ["de-DE", "zh-Hans-CN", "en"], "zh"], ["", null, ["de"], "en"], ["", null, [], "en"]]) {
+  ["", null, ["zh-TW", "en"], "zh"], ["", null, ["de-DE", "zh-Hans-CN", "en"], "zh"], ["", null, ["de"], "en"], ["", null, [], "en"],
+  ["?lang=ja", "zh", ["en"], "ja"], ["", null, ["ja-JP", "en"], "ja"], ["", "ja", ["zh-CN"], "ja"]]) {
   const { document, location, get, ask, settle } = openPage(page, {
     search, hash: "#uchiha/itachi", languages: browser, kept: last ? { "irisling.language": last } : {} });
   await settle(() => ask("shown"));
   need(document.documentElement.lang === WORDS[wanted].tag, `${search || "no link"}, last ${last}, browser ${browser}: ${document.documentElement.lang}`);
-  need(get("name").textContent === NAMES.uchiha.eyes.itachi[wanted], `#uchiha/itachi with ${search || "no language"} shows ${get("name").textContent}`);
+  need(get("name").textContent === (NAMES.uchiha.eyes.itachi[wanted] ?? NAMES.uchiha.eyes.itachi.en), `#uchiha/itachi with ${search || "no language"} shows ${get("name").textContent}`);
   if (search.startsWith("?rate")) {
     get("languages").children[0].click();
     need(location.search + location.hash === "?rate&lang=en#uchiha/itachi", `the address has become ${location.search}${location.hash}`);
