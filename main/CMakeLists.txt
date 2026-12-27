@@ -7,6 +7,8 @@ file(GLOB_RECURSE MY_SRCS
     "hal/*.cc"
     "hal/*.cpp"
 )
+# The eyes of the watch come from the file of its pack, below. This table is what the tools write that file from.
+list(FILTER MY_SRCS EXCLUDE REGEX "/app_eyes/packs/eye_designs\\.cpp$")
 
 set(MY_INCS
     "."
@@ -49,6 +51,13 @@ if(eyes_chosen)
     # The build folder remembers a choice: so every build of it says what it builds.
     add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
 endif()
+set(eyes_pack uchiha)
+if(EYES_PACK)
+    set(eyes_pack "${EYES_PACK}")
+endif()
+eyes_pack_file(eyes_file "${eyes_pack}")
+eyes_pack_source("${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp" "${eyes_file}")
+target_sources(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
 # And which of its eyes the measuring firmware measures. See apps/app_eyes/profile.cmake.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/profile.cmake")
 eyes_part(eyes_part_given eyes_part_says)

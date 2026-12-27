@@ -98,7 +98,7 @@ const Editor = (() => {
     canvas.width = canvas.height = 88;
     parent.append(canvas);
     picturize(owner, canvas, () => {
-      Own.give(engine, { level: "Mangekyo", colours: [[0, "#dcdce4"], [1, "#dcdce4"]], shapes: [{ ...alone }], rings: [], pupil: 0, core: [0, 0],
+      Own.give(engine, { kind: "", white: true, tags: [], colours: [[0, "#dcdce4"], [1, "#dcdce4"]], shapes: [{ ...alone }], rings: [], pupil: 0, core: [0, 0],
         upright: 0, turns: true });
       return engine._own_still();
     });

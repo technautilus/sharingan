@@ -1,2 +1,4 @@
 # Not written here: GitHub leaves it out of the languages, and folds it in a pull request.
 web/esptool-js/bundle.js linguist-vendored linguist-generated -text
+# The eyes of a pack as bytes, written by tools/eyes/write_packs.py. A merge never joins two of them: write them again.
+pack.bin binary linguist-generated

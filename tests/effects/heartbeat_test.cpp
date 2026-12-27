@@ -23,13 +23,13 @@ int main()
 {
     Heartbeat heart;
     for (const EyeDesign& eye : designs()) assert(heart.fits(eye));
-    check(heart, eye_of(Level::Tomoe));
-    check(heart, eye_of(Level::Rinnegan, false));
+    check(heart, eye_of(kinds::Tomoe));
+    check(heart, eye_of(kinds::Rinnegan, false));
     int longer = 0, uses = 0;
     float least = 1.0f, most = 0.0f;
     for (const feel::Power& power : feel::Powers) {
         for (uint32_t use = 1; use <= 200; ++use, ++uses) {
-            const Shown shown = show(heart, eye_of(Level::Tomoe), use, power.pace);
+            const Shown shown = show(heart, eye_of(kinds::Tomoe), use, power.pace);
             struct Peak {
                 int at;
                 float high;
@@ -65,7 +65,7 @@ int main()
                 MostBeats, least, most);
     assert(longer > uses / 3 && longer < 2 * uses / 3 && most - least > 0.008f);
     // Cut short, no other thump comes, and what there is sinks back soon.
-    const Shown cut = show(heart, eye_of(Level::Tomoe), 3, 4.6f, 0.05f);
+    const Shown cut = show(heart, eye_of(kinds::Tomoe), 3, 4.6f, 0.05f);
     assert(cut.took() < 0.05f + RiseTime + SinkTime + 2.0f * Refresh);
     std::puts("ok");
 }

@@ -70,11 +70,15 @@ EYE_API const char* shelf_eye(int drawing);
 
 // So many outlines may an eye have, each counted as often as it goes around.
 EYE_API int own_most();
-EYE_API int own_levels();
-EYE_API const char* own_level(int level);
+// The words of the pack: its kinds from the least to the greatest, and its tags.
+EYE_API int own_kinds();
+EYE_API const char* own_kind(int kind);
+EYE_API int own_tags();
+EYE_API const char* own_tag(int tag);
 
-// Makes an eye: own_begin(), then its parts, then own_place() or own_still().
-EYE_API void own_begin(int level, float pupil, float core_in, float core_out);
+// Makes an eye: own_begin(), then its parts, then own_place() or own_still(). `kind` is a place among the kinds, or -1 for
+// none, `white` is 0 for an eye without one, and `tags` has a bit for each tag.
+EYE_API void own_begin(int kind, int white, int tags, float pupil, float core_in, float core_out);
 EYE_API void own_colour(float at, int red, int green, int blue);
 EYE_API float own_shape(int drawing, int piece, int times, float out, float turn);
 EYE_API void own_ring(float radius, float width, float strength);

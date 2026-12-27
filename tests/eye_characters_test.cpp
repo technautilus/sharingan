@@ -5,7 +5,8 @@
  */
 // The characters of single eyes (characters/characters.h). Built for the watch as it comes, which has one character; for
 // a pack whose eyes have a second character with the numbers of the first; for one whose eyes have three characters
-// (tests/packs, tools/eyes_preview/CMakeLists.txt); and for every pack. What must hold:
+// (tests/packs, tools/eyes_preview/CMakeLists.txt), and once more with effects that draw the ball back; and for every
+// pack. What must hold:
 //
 //   - The table of the fields of a character holds against the value: every byte of it is one field, and no other.
 //   - Every character of the build is complete, in its ranges, and has numbers that go together. A file that says seven
@@ -126,12 +127,19 @@ void live(Life& life, int picture)
     life.update(Refresh, true, picture >= KeysFight && picture < KeysWon ? 1.0f : 0.0f);
 }
 
+// The ball and the pattern go to both sides of their rest: a stare brings the ball nearer, and an effect may draw it back.
+// Such a number fades if it comes back towards 0 from its own side.
+bool fades(float now, float last)
+{
+    return now >= std::fmin(last, 0.0f) - 1e-6f && now <= std::fmax(last, 0.0f) + 1e-6f;
+}
+
 // A key in the middle of everything that an eye does: the next eye comes, which has another character.
 void keys()
 {
     if (characters::Beside == 0) return;  // Nothing to mix up.
     const int count = int(designs().size());
-    int runs = 0, lidded = 0, blinks = 0, fights = 0, glares = 0, powers = 0;
+    int runs = 0, lidded = 0, blinks = 0, fights = 0, glares = 0, powers = 0, back = 0;
     for (int from = 0; from < std::min(count, 6); ++from) {
         const int to = (from + 1) % count, third = (from + 2) % count;
         if (&habits_of(from) == &habits_of(to)) continue;
@@ -144,7 +152,7 @@ void keys()
             const bool quiet  = life.quiet();
             if (before.press == 0.0f && at % 5 != 0) continue;
             ++runs, lidded += !quiet, blinks += before.press > 0.0f, fights += life.fighting(), glares += before.glare > 0.5f;
-            powers += life.casting();
+            powers += life.casting(), back += before.near < -0.01f;
             need(&life.habits() == &habits_of(from), "before the key it is the eye that is shown");
             Life next = life;
             next.be(designs()[to]);
@@ -157,8 +165,8 @@ void keys()
                 next.update(Refresh, at % 2 == 0);
                 const Pose pose = next.pose();
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
-                         pose.glare <= last.glare + 1e-6f && pose.near <= last.near + 1e-6f && pose.glow <= last.glow + 1e-6f &&
-                         pose.press <= last.press + 1e-6f && pose.tight <= std::fmax(last.tight, 0.0f) + 1e-6f && pose.turn == 0.0f,
+                         pose.glare <= last.glare + 1e-6f && fades(pose.near, last.near) && pose.glow <= last.glow + 1e-6f &&
+                         pose.press <= last.press + 1e-6f && fades(pose.tight, last.tight) && pose.turn == 0.0f,
                      "after a key what the last eye did only fades");
                 need(picture < int(feel::QuickEnd / Refresh) + 2, "after a key it is gone within feel::QuickEnd");
                 last = pose;
@@ -180,8 +188,12 @@ void keys()
     need(blinks >= 40 && fights >= 20 && glares >= 20 && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
              std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " + std::to_string(runs));
-    std::printf("eye_characters_test: %d keys, %d of them with lids, %d in a blink, %d in a fight, %d in a glare, %d in the power\n",
-                runs, lidded, blinks, fights, glares, powers);
+#ifdef EYES_BALL_DRAWN_BACK
+    need(back >= 20, "the keys of this pack come while an effect draws the ball back, too: " + std::to_string(back));
+#endif
+    std::printf("eye_characters_test: %d keys, %d of them with lids, %d in a blink, %d in a fight, %d in a glare, %d in the power, "
+                "%d with the ball drawn back\n",
+                runs, lidded, blinks, fights, glares, powers, back);
 }
 
 // An effect of the power goes on from where the stare of its eye has brought the ball: so it ends where its description

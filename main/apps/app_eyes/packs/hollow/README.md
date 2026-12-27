@@ -15,7 +15,7 @@ Two eyes in Bleach that have black where others have white.
 
 **A key** opens the pupil until only a thin ring of the iris is left, and closes it in the other eye.
 
-**A tap** is what it has been waiting for. It fires a Cero: light gathers in the eye while the iris is drawn in, and then it is let go. Or the iris clenches with rage to a trembling point, or beats like a heart, or glows. Now and then the whole picture is its negative for a moment afterwards: then the ball is white and the iris blue, for he is the negative of Ichigo.
+**A tap** is what it has been waiting for. It fires a Cero: light gathers in the eye while the iris is drawn in, and then it is let go. Or the iris clenches with rage to a trembling point, or beats like a heart, or glows. Now and then the whole picture is its negative for a moment afterwards: then the ball is white and the iris blue, for he is the negative of Ichigo. It never follows a Cero or a glow, whose light would still be in the picture.
 
 ## What it names
 

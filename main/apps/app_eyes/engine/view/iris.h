@@ -21,8 +21,8 @@ namespace eyes {
  *
  * The tables go on beyond the rim, as far as the corner of the screen. There is the black night, until the eye is seen
  * as a whole: then the white of the eye lies there, painted like a cel: one even tone from a sharp edge at the iris to
- * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. The last eyes
- * have no white and no line: their rings go on to the corners. The colour of the white and the width of the line are
+ * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. An eye
+ * without a white has no line either: its rings go on to the corners. The colour of the white and the width of the line are
  * those of the style that the iris wears.
  *
  * An eye that glows has its halo here too: the light of the iris around it, strongest at the rim and gone within
@@ -152,7 +152,7 @@ private:
     static constexpr int Steps     = StepsEach * 234;
     // With those beyond the rim, up to the corner of the screen. An eye that fills the screen has none to light.
     static constexpr int AllSteps  = feel::Alive ? int(330.0f * StepsEach / feel::Size) + 1 : Steps;
-    static constexpr int LiftStep  = Steps * 11 / 20;  // From here to the rim the last eyes get darker.
+    static constexpr int LiftStep  = Steps * 11 / 20;  // From here to the rim an eye without a white gets darker.
     static constexpr int CoreSteps = StepsEach * NearRadius;
     static constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
     // The steps are those of an eye that fills the screen. On the screen each is feel::Size as wide. So many of them
@@ -220,7 +220,7 @@ private:
     const EyeDesign* _design = nullptr;
     const EyeDesign* _beyond_of = nullptr;
     std::array<uint8_t, AllSteps - Steps + 1> _beyond{};  // How much of the light is there at each step, 0..255.
-    std::array<Rgb, Steps - LiftStep> _lifted{};         // The last eyes without their darker rim.
+    std::array<Rgb, Steps - LiftStep> _lifted{};         // Such an eye without its darker rim.
     Rgb _outside{};           // The colour there,
     Rgb _glowing{};           // that of the halo,
     Rgb _aglow{};             // and a white with all the light of the halo on it.

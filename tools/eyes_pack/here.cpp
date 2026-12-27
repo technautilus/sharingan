@@ -1,0 +1,53 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The eyes of the programs on this computer, the previews and the tests: read from the file of the pack of the build, as
+// the watch reads them. It is read when a program first asks for an eye, which may be before its main() begins.
+#include "apps/app_eyes/pack_file.h"
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+namespace eyes {
+
+namespace {
+
+pack::Table read_here()
+{
+    static std::vector<pack::Eye> room;  // Of a type that lies as the table must.
+    static_assert(alignof(pack::Eye) == pack::RoomAlign);
+    pack::Table table;
+    char why[300];
+    const auto place = [](std::size_t size) {
+        room.resize(size / sizeof(pack::Eye) + 1);
+        return reinterpret_cast<std::byte*>(room.data());
+    };
+    if (!pack::take(pack_bytes(), place, table, why, sizeof why)) {
+        std::fprintf(stderr, "The eyes of this build cannot be shown: %s.\nIn the file pack.bin of the pack. Is it up to "
+                             "date? python3 tools/eyes/write_packs.py writes it.\n", why);
+        std::exit(1);
+    }
+    return table;
+}
+
+}  // namespace
+
+std::span<const EyeDesign> designs()
+{
+    static const pack::Table table = read_here();
+    return table.eyes();
+}
+
+const char* design_file(int index)
+{
+    static const std::vector<std::string> names = [] {
+        std::vector<std::string> all;
+        for (int i = 0; i < names_in(Order); ++i) all.emplace_back(name_in(Order, i));
+        return all;
+    }();
+    return names[std::size_t(index)].c_str();
+}
+
+}  // namespace eyes

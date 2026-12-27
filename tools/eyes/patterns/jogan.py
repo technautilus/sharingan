@@ -1,7 +1,7 @@
 """The Jogan of Boruto: a ring of pale light around a blue pupil, in an eye whose white is dark.
 
 Drawn for this app after the anime. Its iris is small: it takes the inner half of the drawing, and beyond it lies the
-dark ball of the eye. Of an eye of the last level the watch carries the colour at 0.55 on to the corners.
+dark ball of the eye. Of an eye without a white the watch carries the colour at 0.55 on to the corners.
 
 DARK is lighter than the ball that you see: on the watch, with its shade, it is about (96, 92, 88).
 """

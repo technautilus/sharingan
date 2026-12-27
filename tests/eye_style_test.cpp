@@ -127,7 +127,7 @@ void shape()
 // Wherever the eye looks, all of its iris is seen that the lids and the shadow leave free: nothing else cuts it off.
 void aside()
 {
-    PosedEye eye(eye_of(Level::Mangekyo));
+    PosedEye eye(eye_of(kinds::Mangekyo));
     const auto lids = std::make_unique<Lids>();  // The same lids, over the whole screen.
     Eyeball seen;
     Picture picture, ball;
@@ -168,7 +168,7 @@ void aside()
 // However wide the lids open, light ends at the rim of the round screen.
 void round_screen()
 {
-    PosedEye eye(eye_of(Level::Mangekyo));
+    PosedEye eye(eye_of(kinds::Mangekyo));
     Picture picture;
     for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
         eye.draw({.look = {0.0f, y}, .follow = y, .white = 1.0f}, picture);
@@ -213,8 +213,8 @@ void lids_come()
 // round screen, and the screen is never all dark once the eye is open.
 void living()
 {
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan}) {
-        const auto screen = std::make_unique<EyeScreen>(int(&eye_of(level) - designs().data()));
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan}) {
+        const auto screen = std::make_unique<EyeScreen>(int(&eye_of(kind) - designs().data()));
         Picture picture;
         uint32_t now = 0;
         for (int i = 0; i < 900; ++i) {
