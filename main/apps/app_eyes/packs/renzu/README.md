@@ -33,7 +33,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_renzu film build/out.rgb 
 | --- | --- | --- |
 | Pictures late | 5, each by one refresh, in 3 of 8 scenes: in the glow and in the fight | none |
 | Pictures torn | none | none |
-| Least room before the refresh | none, in the glow and in the fight | 0.6 ms |
+| Cost of the heaviest picture | 19.4 ms, in the glow and in the fight | 17.1 ms, in the glow |
 | Fast memory left | 9,635 bytes, the largest piece 5,120 | 19,875 bytes, the largest piece 13,824 |
 | Tables outside the fast memory | none | none |
 

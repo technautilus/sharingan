@@ -33,7 +33,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_tokage film build/out.rgb
 | --- | --- | --- |
 | Pictures late | none | none |
 | Pictures torn | none | none |
-| Least room before the refresh | 0.53 ms, in a glow | 0.6 ms |
+| Cost of the heaviest picture | 17.8 ms, in a fight | 17.1 ms, in the glow |
 | Fast memory left | 15,139 bytes, the largest piece 11,264 | 19,875 bytes, the largest piece 13,824 |
 | Tables outside the fast memory | none | none |
 
