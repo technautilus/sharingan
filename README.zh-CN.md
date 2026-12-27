@@ -36,6 +36,60 @@
 
 眼灵是“引擎 + 包”。引擎负责画，负责让眼睛活起来，可它连鼬是谁都不知道。眼睛长什么样、什么性格、有什么瞳力，都写在包里。换个包，手表就换了一双眼睛。
 
+### 现在有哪些眼睛
+
+到现在为止，画好的眼睛都在这里，一个包一行。以后来了新的，也会排进来。
+
+<!-- The list of the eyes, made by `python3 tools/readme_media/make_media.py list`: do not change it here. -->
+<table>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
+    <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="uchiha 包里的眼睛"></td>
+    <td>一勾玉、二勾玉、三勾玉、鼬、佐助、佐助（永恒）、佐良娜、富岳、止水、带土和卡卡西、信、治里、南贺、雷、巴鲁、无名、因陀罗、泉奈、斑、斑（永恒）、长门和斑、佐助（轮回眼）、桃式、桃式（金色）、浦式、浦式（蓝色）、辉夜</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
+    <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="byakugan 包里的眼睛"></td>
+    <td>白眼、白眼（发动）、转生眼、净眼</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
+    <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="naruto 包里的眼睛"></td>
+    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（九尾加仙人模式）</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="orochimaru 包里的眼睛"></td>
+    <td>大蛇丸</td>
+  </tr>
+  <tr>
+    <td><b>死神</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
+    <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="espada 包里的眼睛"></td>
+    <td>乌尔奇奥拉、葛力姆乔</td>
+  </tr>
+  <tr>
+    <td><b>死神</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
+    <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="hollow 包里的眼睛"></td>
+    <td>虚化一护、乌尔奇奥拉（第二阶段）</td>
+  </tr>
+  <tr>
+    <td><b>电锯人</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
+    <td width="400"><img src="docs/images/eyes/chainsaw.png" width="58" alt="chainsaw 包里的眼睛"></td>
+    <td>玛奇玛</td>
+  </tr>
+  <tr>
+    <td><b>鬼灭之刃</b><br><a href="main/apps/app_eyes/packs/kimetsu/README.md">kimetsu</a></td>
+    <td width="400"><img src="docs/images/eyes/kimetsu.png" width="250" alt="kimetsu 包里的眼睛"></td>
+    <td>炭治郎、祢豆子、炼狱、无惨</td>
+  </tr>
+  <tr>
+    <td><b>海贼王</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="grandline 包里的眼睛"></td>
+    <td>鹰眼米霍克</td>
+  </tr>
+</table>
+<!-- The end of the list. -->
+
 ## 怎么玩
 
 <table align="center">

@@ -36,6 +36,60 @@ The Sharingan is what you get first: [27 eyes](main/apps/app_eyes/packs/uchiha/R
 
 Irisling is an engine with packs. The engine draws an eye and keeps it alive, but it has never heard of Itachi. A pack tells it what the eye looks like, how it behaves and what its power is. Put in another pack, and the watch has other eyes.
 
+### All the eyes so far
+
+Everybody who is here by now, pack by pack. When a new eye arrives, it joins the list.
+
+<!-- The list of the eyes, made by `python3 tools/readme_media/make_media.py list`: do not change it here. -->
+<table>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
+    <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="The eyes of the pack uchiha"></td>
+    <td>One tomoe, Two tomoe, Three tomoe, Itachi, Sasuke, Sasuke (Eternal), Sarada, Fugaku, Shisui, Obito and Kakashi, Shin, Naori, Naka, Rai, Baru, Nanashi, Indra, Izuna, Madara, Madara (Eternal), Nagato and Madara, Sasuke (Rinnegan), Momoshiki, Momoshiki (gold), Urashiki, Urashiki (blue), Kaguya</td>
+  </tr>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
+    <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="The eyes of the pack byakugan"></td>
+    <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
+  </tr>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
+    <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="The eyes of the pack naruto"></td>
+    <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Nine-Tails and Sage Mode)</td>
+  </tr>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="The eyes of the pack orochimaru"></td>
+    <td>Orochimaru</td>
+  </tr>
+  <tr>
+    <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
+    <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="The eyes of the pack espada"></td>
+    <td>Ulquiorra, Grimmjow</td>
+  </tr>
+  <tr>
+    <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
+    <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="The eyes of the pack hollow"></td>
+    <td>Ichigo's Hollow, Ulquiorra (second release)</td>
+  </tr>
+  <tr>
+    <td><b>Chainsaw Man</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
+    <td width="400"><img src="docs/images/eyes/chainsaw.png" width="58" alt="The eyes of the pack chainsaw"></td>
+    <td>Makima</td>
+  </tr>
+  <tr>
+    <td><b>Demon Slayer</b><br><a href="main/apps/app_eyes/packs/kimetsu/README.md">kimetsu</a></td>
+    <td width="400"><img src="docs/images/eyes/kimetsu.png" width="250" alt="The eyes of the pack kimetsu"></td>
+    <td>Tanjiro, Nezuko, Rengoku, Muzan</td>
+  </tr>
+  <tr>
+    <td><b>One Piece</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="The eyes of the pack grandline"></td>
+    <td>Mihawk</td>
+  </tr>
+</table>
+<!-- The end of the list. -->
+
 ## Play with it
 
 <table align="center">
