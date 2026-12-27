@@ -23,8 +23,7 @@
 
 namespace eyes {
 
-inline constexpr float IrisRadius = Radius * feel::Size;
-inline constexpr int Sub          = Lids::Sub;
+inline constexpr int Sub = Lids::Sub;
 
 // The rows of the edges in a column, in pixels.
 struct Rows {
@@ -55,8 +54,8 @@ struct Dressed {
 };
 
 // How far from the middle of the screen the rim of a tall iris comes when an eye of the style looks so far and is so
-// near, with all of its height and at its own size: in parts of the way to the edge of the round screen. The pose of a ball is a parameter,
-// so that a build without a tall iris does not have to compile this.
+// near, with all of its height and at its own size: in parts of the way to the edge of the round screen. The pose of a
+// ball is a parameter, so that a build without a tall iris does not have to compile this.
 template <typename Posed>
 float tall_rim(const Style& style, float x, float y, float near)
 {
@@ -70,7 +69,7 @@ float tall_rim(const Style& style, float x, float y, float near)
     for (int i = 0; i < 64; ++i) {
         const float angle       = 2.0f * 3.14159265f * float(i) / 64.0f;
         const Eyeball::Place at = ball.project(std::cos(angle), std::sin(angle));
-        furthest                = std::max(furthest, std::hypot(at.x, at.y) * feel::Size);
+        furthest                = std::max(furthest, std::hypot(at.x, at.y) * pattern_size());
     }
     return furthest;
 }
@@ -89,7 +88,7 @@ void style_well_shaped(const Style& style, Need need)
     const Outline& o = style.shape;
     // Both corners lie on the round screen, and the inner one is at the left. Lengths count in radii of the iris of the
     // style, which can be smaller than that of the pack.
-    const float size = feel::Size * (1.0f + styles::larger(style));
+    const float size = pattern_size() * (1.0f + styles::larger(style));
     need(o.inner_x < 0.0f && o.outer_x > 0.0f,
          "the inner corner of Shape lies at the left of the middle, and the outer one at the right.");
     const float inner = std::hypot(o.inner_x, o.inner_y) * size,
@@ -115,7 +114,7 @@ void style_well_shaped(const Style& style, Need need)
         Eyeball::Pose pose{x, y, near};
         enlarge(pose, styles::larger(style));
         ball.set(pose);
-        const float edge = (std::fabs(ball.middleX()) + ball.wide()) * feel::Size;
+        const float edge = (std::fabs(ball.middleX()) + ball.wide()) * pattern_size();
         need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
                                said(edge) +
                                " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
@@ -140,6 +139,7 @@ void style_well_shaped(const Style& style, Need need)
     // without them.
     lids->set({});
     assert(lids->wide());
+    const float IrisRadius = Radius * pattern_size();
     for (int x = int(Radius - IrisRadius) + 1; x < int(Radius + IrisRadius); ++x) {
         const float across = x + 0.5f - Radius, high = std::sqrt(IrisRadius * IrisRadius - across * across);
         const Rows at = rows(*lids, x);

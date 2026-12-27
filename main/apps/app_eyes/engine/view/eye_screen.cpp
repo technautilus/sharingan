@@ -29,14 +29,14 @@ int own_contours(const EyeDesign& design)
 }
 
 // The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
-// middle they are EyeRaster::IrisFrom and IrisTo.
+// middle they are EyeRaster::irisFrom() and irisTo().
 std::pair<int, int> columns(const Eyeball::Pose& look, const Lids& whose)
 {
     Eyeball ball;
     ball.wear(whose);
     ball.set(look);
     const float middle = ball.middleX(), wide = ball.wide();
-    const auto column = [](float at) { return int(Radius + at * (Radius * feel::Size)); };
+    const auto column = [](float at) { return int(Radius + at * (Radius * pattern_size())); };
     return {column(middle - wide), column(middle + wide) + 1};  // Lids::set() keeps them on the screen.
 }
 
@@ -192,7 +192,7 @@ void EyeScreen::move(float seconds)
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
     _arc  = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _fast = !_figure->resting() && std::fabs(_arc) >= EyeRaster::TurnArc;
+    _fast             = !_figure->resting() && std::fabs(_arc) >= EyeRaster::turnArc();
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
