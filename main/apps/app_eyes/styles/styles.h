@@ -133,11 +133,34 @@ inline constexpr Wearers Worn_by = wearers(EYES_TEXT(EYES_STYLES), Order);
 inline constexpr Wearers Worn_by{};
 #endif
 EYES_WORN_WELL(Worn_by, Beside, "EYES_STYLES", "style");
-// The tables of the iris are made for one size of it. Until the engine can change that from eye to eye, a pack has
-// one size: a style of a single eye leaves the line IrisSize out, and has that of the pack.
-static_assert(std::all_of(All.begin(), All.end(), [](const Style& one) { return one.iris_size == All[0].iris_size; }),
-              "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot "
-              "change from eye to eye yet: leave the line out of that style.");
+// The round pattern of a pack has one size, that of the pack's style: the tables of the iris, its rows and its fast
+// spin are made for it. A style of a single eye may say a size of its own, IrisSize: then the whole eye draws to that
+// size when its white comes (engine/model/sized.h). What the engine can draw of that is said beside the table of
+// fields (engine/kinds/style.h), for a pack that is built and for one that is read from a file alike. Here is what the
+// build tells a pack that asks for more.
+static_assert(All[0].iris_size >= PackSizeLeast,
+              "The style that EYES_STYLE names has an IrisSize below 0.27. The round pattern has the size of that "
+              "style, and a smaller one has no room for the edges of its shapes: make it 0.27 or more.");
+static_assert(All[0].iris_size <= PackSizeMost,
+              "The style that EYES_STYLE names has an IrisSize above 0.76. The round pattern has the size of that "
+              "style, and the light around a larger one would not end before the corner of the screen: make it 0.76 "
+              "or less.");
+constexpr bool sizes_are(SizeOf what)
+{
+    return std::any_of(All.begin(), All.end(), [what](const Style& one) { return size_of(All[0], one) == what; });
+}
+static_assert(!sizes_are(SizeOf::Larger),
+              "A style of EYES_STYLES has a larger IrisSize than the style of the pack. The pattern has the size of the "
+              "pack's style, and a single eye can be smaller than it, not larger: give the largest IrisSize to the "
+              "style that EYES_STYLE names, and the smaller ones to the styles of EYES_STYLES.");
+static_assert(!sizes_are(SizeOf::Small),
+              "A style of EYES_STYLES has an IrisSize of less than 0.6 of that of the style of the pack. A single eye "
+              "can be as small as 0.6 of the pattern, which stands alone at the size of the pack until the first "
+              "blink: make that IrisSize larger, or the IrisSize of the style that EYES_STYLE names smaller.");
+static_assert(!sizes_are(SizeOf::NoWhite),
+              "A style of EYES_STYLES without the whole eye (WholeEye = false) has an IrisSize of its own. Only a whole "
+              "eye has a size of its own, as it draws to it when its white comes: leave the line IrisSize out of that "
+              "style.");
 
 // The style of an eye of the build. An eye that is not one of designs() has that of the pack.
 inline const Style& of(const EyeDesign& eye)
