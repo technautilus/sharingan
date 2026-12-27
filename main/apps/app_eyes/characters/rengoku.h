@@ -83,9 +83,17 @@ inline constexpr int CastOf         = 3;
 inline constexpr float CastAgain    = 0.15f;
 
 // The fight. He fights at the lightest shaking of the four, fast and far, and stays awake for long afterwards. On the
-// train he held five cars.
-inline constexpr float FightFrom  = 0.08f;
-inline constexpr float FightUntil = 0.04f;
+// train he held five cars. Each blow is seen in his lids and in the ball. He is never knocked out: `AsWeak` says so,
+// because a line that this file leaves out is that of Tanjiro, whose character is that of the pack.
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr float FightFrom   = 0.08f;
+inline constexpr float FightUntil  = 0.04f;
+inline constexpr float FightReach  = 2.4f;
+inline constexpr float FightLids   = 0.22f;
+inline constexpr float FightBall   = 0.08f;
+inline constexpr int FightHome     = 0;
 inline constexpr float LockFrom   = 0.07f;
 inline constexpr float LockTo     = 0.22f;
 inline constexpr float FightNear  = 0.80f;
