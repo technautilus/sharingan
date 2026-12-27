@@ -465,7 +465,7 @@ inline constexpr Values ALook = [] {
 
 /**
  * @brief A character as a file has it: its numbers, and the two lists that are beside them (engine/kinds/listed.h,
- * habits.h). An empty list of effects is every effect that the engine has.
+ * habits.h). An empty list of effects is no effect.
  */
 struct Character {
     Habits habits{};
@@ -503,7 +503,8 @@ inline constexpr Values AListed    = [] {
 }();
 inline constexpr Values ANever = values<Character::Word>("never", NeverFields);
 
-// Its numbers are those of the engine, and the lists come after them.
+// Its numbers are those of the engine, and the two lists are among them: a file has its fields in the order of their
+// numbers.
 inline constexpr auto CharacterFields = [] {
     constexpr auto numbers = fields_of(HabitFields);
     std::array<Field, numbers.size() + 2> all{};
@@ -519,7 +520,7 @@ inline constexpr auto CharacterFields = [] {
                                0.0f,
                                float(MostListed),
                                offsetof(Character, effects),
-                               "What its power shows, and how often each: none here is every effect",
+                               "What its power shows, and how often each: without one it shows nothing",
                                &AListed,
                                1,
                                &Sizes::listed};
@@ -537,6 +538,7 @@ inline constexpr auto CharacterFields = [] {
                                &ANever,
                                1,
                                &Sizes::never};
+    std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
     return all;
 }();
 inline constexpr Values ACharacter = values<Character>("character", CharacterFields);

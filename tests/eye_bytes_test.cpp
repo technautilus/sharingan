@@ -88,8 +88,10 @@ void same_character(const Character& its, const Habits& b, const characters::Lis
     const Habits& a = its.habits;
     need(std::equal(its.effects.begin(), its.effects.end(), lists.effects.begin(), lists.effects.end(),
                     [](const Listed& one, const Listed& other) {
-                        return one.effect == other.effect && one.share == other.share && one.closes_of == other.closes_of;
-                    }), which + ": its list of effects");
+                        return one.effect == other.effect && one.share == other.share &&
+                               one.closes_of == other.closes_of;
+                    }),
+         which + ": its list of effects");
     std::vector<std::string_view> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back(word);
@@ -114,7 +116,8 @@ void same_parts(const Pack<Kept>& pack)
     need(looks.size() == styles::All.size() && characters.size() == characters::All.size(), "all looks and characters are there");
     for (std::size_t i = 0; i < looks.size(); ++i) same_look(looks[i], styles::All[i], "the look " + std::to_string(i));
     for (std::size_t i = 0; i < characters.size(); ++i)
-        same_character(characters[i], characters::All[i], characters::AllLists[i], "the character " + std::to_string(i));
+        same_character(characters[i], characters::All[i], characters::AllLists[i],
+                       "the character " + std::to_string(i));
     need(pack.sizes.looks == looks.size() && pack.sizes.characters == characters.size() &&
              same(pack.sizes.iris, std::max_element(looks.begin(), looks.end(), [](const Style& a, const Style& b) {
                                        return a.iris_size < b.iris_size;
@@ -125,7 +128,8 @@ void same_parts(const Pack<Kept>& pack)
         for (std::size_t i = 0; i < eyes.size(); ++i) {
             same_look(looks[eyes[i].look], styles::of(designs()[i]), std::string(eyes[i].id) + ", its look");
             same_character(characters[eyes[i].character], characters::built(designs()[i]),
-                           characters::AllLists[characters::place_of(designs()[i])], std::string(eyes[i].id) + ", its character");
+                           characters::AllLists[characters::place_of(designs()[i])],
+                           std::string(eyes[i].id) + ", its character");
         }
     }
 }

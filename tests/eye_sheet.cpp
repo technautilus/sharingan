@@ -20,7 +20,7 @@
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
 // lines check.py finds two packs that have one character under two names.
 //
-// eye_sheet_own_lists idle tries out which numbers count for nothing: see Idle.
+// eye_sheet_given_characters idle tries out which numbers count for nothing: see Idle.
 //
 // The pack is read once before choice.h reads it: only here can be told what a pack leaves out from what it says.
 #ifdef EYES_PACK
@@ -562,6 +562,7 @@ struct Idle {
     bool (*never)(const Habits&);
     void (*stop)(Habits&);     // Makes it never happen.
     std::string_view numbers;  // As a file writes them.
+    void (*start)(Habits&) = [](Habits&) {};  // Makes it happen, where the character of the watch does not do it.
 };
 constexpr float NoJump = 100.0f;  // Further than any look goes.
 constexpr Idle Idles[] = {
@@ -582,6 +583,22 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
+    {[](const Habits& h) { return h.on_shake != Shake::Fight && h.on_shake_hard != Shake::Fight; },
+     [](Habits& h) { h.on_shake = Shake::Disturbed, h.on_shake_hard = Shake::AsWeak; },
+     "LockFrom, LockTo, FightNear, FightReach, FightLids, FightBall, FightHome"},
+    {[](const Habits& h) { return h.on_shake != Shake::Rocked && h.on_shake_hard == Shake::AsWeak; },
+     [](Habits& h) { h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak; }, "HardFrom",
+     [](Habits& h) { h.on_shake_hard = Shake::Unmoved; }},
+    {[](const Habits& h) { return h.after_shake != After::Glare; },
+     [](Habits& h) { h.after_shake = After::Blink; }, "GlarePace, GlareFrom, GlareTo, AlertTime, GlareGlow"},
+    {[](const Habits& h) { return h.after_shake != After::Gaze && h.after_shake != After::Sleep; },
+     [](Habits& h) { h.after_shake = After::Blink; }, "AfterFrom, AfterTo",
+     [](Habits& h) { h.after_shake = After::Sleep; }},
+    {[](const Habits& h) { return h.turns != 0; }, [](Habits& h) { h.turns = 1; },
+     "OnFinger, FingerPace, FingerBack, FingerFar, FingerTight, FingerBlinks, FingerCasts",
+     [](Habits& h) { h.turns = 0; }},
+    {[](const Habits& h) { return h.on_finger == Finger::Nothing; }, [](Habits& h) { h.turns = 0, h.on_finger = Finger::Nothing; },
+     "FingerPace, FingerFar", [](Habits& h) { h.turns = 0; }},
 };
 bool idle(const EyeDesign& eye, std::string_view name)
 {
@@ -607,7 +624,8 @@ const HabitField& field_of(std::string_view name)
     std::printf("no number is called %s\n", std::string(name).c_str());
     std::exit(2);
 }
-// Ten minutes of the first eye with this character: left alone, tapped now and then, and shaken now and then.
+// Ten minutes of the first eye with this character: left alone, touched now and then by a finger that moves, tapped now
+// and then, and shaken now and then.
 std::vector<Pose> life_with(const Habits& habits)
 {
     constexpr float Refresh = 0.016822f;
@@ -617,6 +635,9 @@ std::vector<Pose> life_with(const Habits& habits)
     std::vector<Pose> poses;
     for (int picture = 0; picture < 36000; ++picture) {
         if (picture > 24000 && picture % 700 == 0) life.cast();
+        // For two seconds, and after a third of one it is more than a tap.
+        const int held = picture > 18000 && picture < 24000 ? picture % 900 : 900;
+        life.touch({held < 120, held >= 20 && held < 120, {float(held), 60.0f}});
         life.update(Refresh, true, picture > 30000 && picture % 1500 < 120 ? 1.0f : 0.0f);
         poses.push_back(life.pose());
     }
@@ -626,27 +647,31 @@ int idle_is_idle()
 {
     // Where the build has one character, the life has its numbers as constants, and nobody can change them.
     if (characters::Beside == 0) return std::puts("This build has one character: nothing to try"), 2;
+    if (!characters::Answers || characters::AllTurn)
+        return std::puts("Every eye of this build fights, or turns under a finger: not all can be tried"), 2;
     int tried = 0, wrong = 0, moved = 0;
     for (const Idle& one : Idles) {
         Habits calm = characters::All[0];
         one.stop(calm);
-        const std::vector<Pose> usual = life_with(calm), lively = life_with(characters::All[0]);
+        Habits busy = characters::All[0];
+        one.start(busy);
+        const std::vector<Pose> usual = life_with(calm), lively = life_with(busy);
         for (int i = 0; i < names_in(one.numbers); ++i) {
             const std::string_view name = name_in(one.numbers, i);
             const HabitField& field     = field_of(name);
-            // To both ends of its range, here where it is to count for nothing, and in the usual character.
+            // To both ends of its range, here where it is to count for nothing, and where the thing happens.
             bool counts = false;
             for (const float end : {field.least, field.greatest}) {
                 const auto with = [&](Habits habits) {
                     auto* const at   = reinterpret_cast<unsigned char*>(&habits) + field.place;
                     const auto whole = uint32_t(end);
-                    std::memcpy(at, field.type == HabitField::Type::Count ? static_cast<const void*>(&whole) : &end, 4);
+                    std::memcpy(at, field.type == HabitField::Type::Number ? static_cast<const void*>(&end) : &whole, 4);
                     return life_with(habits);
                 };
                 ++tried;
                 if (with(calm) != usual && ++wrong)
                     std::printf("%s counts, and is called idle\n", std::string(name).c_str());
-                counts = counts || with(characters::All[0]) != lively;
+                counts = counts || with(busy) != lively;
             }
             moved += counts;
             if (!counts)
@@ -654,7 +679,7 @@ int idle_is_idle()
                             std::string(name).c_str());
         }
     }
-    std::printf("%d tried, %d wrong, %d numbers that count in the usual character\n", tried, wrong, moved);
+    std::printf("%d tried, %d wrong, %d numbers that count where the thing happens\n", tried, wrong, moved);
     return wrong > 0;
 }
 

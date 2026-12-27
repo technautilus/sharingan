@@ -7,10 +7,13 @@
 // from, each of their lines is sound, and FORMAT.md beside them says the same.
 #include "apps/app_eyes/engine/pack/fields.h"
 #include "apps/app_eyes/engine/view/eye_figure.h"
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -132,13 +135,17 @@ void tables_are_whole()
 template <typename Value, typename One>
 void made_of(const Values& values, std::span<const One> lines)
 {
-    // A character has its two lists besides, behind the numbers of the engine.
+    // A character has its two lists besides, among the numbers of the engine: the numbers go up.
     const std::size_t lists = std::is_same_v<Value, Character> ? 2 : 0;
-    need(values.size == sizeof(Value) && values.fields.size() == lines.size() + lists, std::string("as many fields of the value ") + values.name);
-    for (std::size_t i = lines.size(); i < values.fields.size(); ++i) need(values.fields[i].type == Type::List, "and the lists");
+    need(values.size == sizeof(Value) && values.fields.size() == lines.size() + lists,
+         std::string("as many fields of the value ") + values.name);
+    std::vector<Field> fields;
+    std::copy_if(values.fields.begin(), values.fields.end(), std::back_inserter(fields),
+                 [](const Field& field) { return field.type != Type::List; });
+    need(fields.size() == lines.size(), "and the lists");
     const Value own{};
     for (std::size_t i = 0; i < lines.size(); ++i) {
-        const Field& field = values.fields[i];
+        const Field& field      = fields[i];
         const std::string which = std::string(values.name) + "." + field.name;
         need(field.number == lines[i].number && std::string_view(field.name) == lines[i].name && field.place == lines[i].place &&
                  int(bytes(field)) == lines[i].size() && field.begins, which + " is the line of the engine");
@@ -191,10 +198,27 @@ void page_says_the_same(const char* file)
     }
     const auto& records = Records<Eye>;
     // Of a character the page has the two lists, as the numbers are in the file of the engine.
-    static constexpr Values TheLists = values<Character>("character", std::span(CharacterFields).last(2));
-    const std::vector<const Values*> all = {&records[0].values, &records[1].values, &records[2].values, &records[3].values,
-                                            &records[4].values, &AnEye<Eye>,        &AStop,             &AContour, &ARing,
-                                            &records[5].values, &records[6].values, &TheLists,    &AListed, &ANever};
+    static constexpr auto Lists = [] {
+        std::array<Field, 2> lists{};
+        std::copy_if(CharacterFields.begin(), CharacterFields.end(), lists.begin(),
+                     [](const Field& field) { return field.type == Type::List; });
+        return lists;
+    }();
+    static constexpr Values TheLists     = values<Character>("character", Lists);
+    const std::vector<const Values*> all = {&records[0].values,
+                                            &records[1].values,
+                                            &records[2].values,
+                                            &records[3].values,
+                                            &records[4].values,
+                                            &AnEye<Eye>,
+                                            &AStop,
+                                            &AContour,
+                                            &ARing,
+                                            &records[5].values,
+                                            &records[6].values,
+                                            &TheLists,
+                                            &AListed,
+                                            &ANever};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
@@ -227,7 +251,7 @@ int main()
     made_of<Style>(ALook, std::span<const StyleField>(StyleFields));
     made_of<Character>(ACharacter, std::span<const HabitField>(HabitFields));
     page_says_the_same(PACK_PAGE);
-    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() +
-                  LookFields.size() + CharacterFields.size() + ListedFields.size() + NeverFields.size());
+    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
+                  CharacterFields.size() + ListedFields.size() + NeverFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);
 }
