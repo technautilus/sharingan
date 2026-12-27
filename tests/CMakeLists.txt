@@ -50,13 +50,17 @@ endforeach()
 target_compile_definitions(eye_words_test_few PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=glows" WORDS_FEW)
 target_compile_definitions(eye_words_test_none PRIVATE EYES_KINDS= EYES_TAGS= WORDS_NONE)
 # And eyes that have none of the words of their build: what asks for a word is for none of them.
+# All have the character of the pack: a stare that is as short as that of shisui, and has no effect after it, is over within
+# one picture, and the test asks whether it is there.
 add_small_test(eye_strangers_test "${repo}/main/apps/app_eyes/packs/eye_designs.cpp")
-target_compile_definitions(eye_strangers_test PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=sings" EYES_EFFECTS=Blood)
+target_compile_definitions(eye_strangers_test PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=sings" EYES_EFFECTS=Blood
+                           EYES_CHARACTER=uchiha)
 add_executable(eye_strangers_test_taken eye_strangers_test.cpp "${repo}/main/apps/app_eyes/packs/eye_designs.cpp")
 target_compile_features(eye_strangers_test_taken PRIVATE cxx_std_20)
 target_compile_options(eye_strangers_test_taken PRIVATE -Wall -Wextra)
 target_include_directories(eye_strangers_test_taken PRIVATE "${repo}/main")
-target_compile_definitions(eye_strangers_test_taken PRIVATE EYES_EFFECTS=Blood STRANGERS_TAKEN)
+target_compile_definitions(eye_strangers_test_taken PRIVATE EYES_EFFECTS=Blood EYES_CHARACTER=uchiha
+                           STRANGERS_TAKEN)
 add_test(NAME eye_strangers_test_taken COMMAND eye_strangers_test_taken)
 # A pack that is taken from a file gives every word its number, whatever the lists of the build are. With all changes that
 # ask for a word.
