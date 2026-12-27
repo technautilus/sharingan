@@ -154,7 +154,7 @@ public:
         Pose pose{.look   = {_look.x + _tiny.x, _look.y + _tiny.y},
                   .upper  = open + (1.0f - open) * shut,
                   .lower  = std::max(_lower.value, 0.0f),
-                  .glare  = _glare.value,
+                  .glare  = std::max(_glare.value, 0.0f),
                   .follow = _follow.value,
                   .white  = _white,
                   .press  = _style->press_most * shut * shut,
