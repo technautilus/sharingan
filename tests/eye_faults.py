@@ -41,6 +41,8 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
+CHANGE = "engine/kinds/change.h"
+SURFACE, KINDLE, BLOOM = ([f"-DEYES_CHANGES={own},Rings"] for own in ("Surface,Bloom", "Kindle,Bloom", "Bloom"))
 LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
@@ -500,6 +502,11 @@ ELSEWHERE = {
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
     "a tap is taken behind lids that the shaking has shut": ((LIFE, " || hides(_answering)", ""), SHAKEN_TEST, SHAKEN),
     "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
+    "a fight goes no further than the look of the calm eye": ((LIFE, "between(0.85f, 1.0f) * reach()", "between(0.85f, 1.0f)"), SHAKEN_TEST, SHAKEN),
+    "a wide fight takes the iris off the screen": ((LIFE, "return std::min(_habits->fight_reach, room / widest);", "return _habits->fight_reach;"), SHAKEN_TEST, SHAKEN),
+    "the lids do not answer a blow": ((LIFE, "const float shut  = _habits->fight_lids * hard;", "const float shut  = 0.0f;"), SHAKEN_TEST, SHAKEN),
+    "the ball stays near after a blow": ((LIFE, "                add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);\n", ""), SHAKEN_TEST, SHAKEN),
+    "a fight never comes back to the middle": ((LIFE, "_habits->fight_home > 0 && off", "false && off"), SHAKEN_TEST, SHAKEN),
     "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
@@ -530,6 +537,7 @@ ELSEWHERE = {
     "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
     "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
     "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "a build has room for sixteen effects and no more": ((LISTED, "Built > 0 ? Built : 1;", "Built > 16 ? 16 : Built > 0 ? Built : 1;"), "eye_lists_test", OWN_LISTS),
     "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "a blink comes on top of a lid that an effect lowers": ((POSE, "leans > blink ? leans : blink", "leans > 0.0f ? leans + blink : blink"), "eye_leaning_test", LEANING),
     "an effect opens a lid wider than this eye can": ((POSE, "(stands - wide) * leans", "stands * leans"), "eye_leaning_test", LEANING),
@@ -588,6 +596,17 @@ ELSEWHERE = {
     "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
     "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
+    "a shape that is to come out where it stands comes from the middle": ((FIGURE, "shape.hole || new_stay ? place.radius", "shape.hole ? place.radius"), "changes/surface_test", SURFACE),
+    "a shape that is to sink where it stands goes to the middle": ((FIGURE, "shape.hole || old_stay ? shape.from.radius", "shape.hole ? shape.from.radius"), "changes/surface_test", SURFACE),
+    "shapes turn into each other in a change in which each stays in its place": ((FIGURE, "apart && !same", "false"), "changes/surface_test", SURFACE),
+    "the light comes back at one blow after a key in the dark": ((SCREEN, "std::max(dark, _dark - seconds / feel::DarkTime)", "dark"), "changes/kindle_test", KINDLE),
+    "what is left of a spin holds up a change without a turn": ((FIGURE, "_change.turn <= 0.0f || _angle", "_angle"), "changes/bloom_test", BLOOM),
+    "the old shapes turn into the new ones where they are to sink": ((FIGURE, "= change.in_place || sinks;", "= change.in_place;"), "changes/bloom_test", BLOOM),
+    "the old shapes that are to sink go into the middle": ((FIGURE, "(sinks && !backward), new", "false, new"), "changes/bloom_test", BLOOM),
+    "the shapes that are to come out where they stand come from the middle on the way back": ((FIGURE, "(sinks && backward);\n    const bool apart", "false;\n    const bool apart"), "changes/bloom_test", BLOOM),
+    "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
+    "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
+    "the piece in which shapes sink does not lie in a mirror on the way back": ((CHANGE, "        back.sink     = sink.mirrored();\n", ""), "eye_changes_test", BLOOM),
     "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
     "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
     "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
@@ -664,7 +683,10 @@ def attempt(name):
         return name, "CANNOT BE MADE: the code has changed"
     (app / file).write_text(text.replace(old, new))
 
-    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main",
+    # The tests of the engine ask for an eye of a kind and not for somebody: so all eyes have one character, as in
+    # tools/eyes_preview/CMakeLists.txt.
+    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", "-DEYES_CHARACTER=uchiha",
+             f"-I{copy}/main", f"-I{ROOT}/main",
              *(f"-D{given}" for given, _ in build), *(elsewhere[2] if elsewhere else [])]
 
     def found(test, objects):

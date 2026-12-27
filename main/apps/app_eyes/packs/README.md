@@ -11,7 +11,8 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
-| [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
+| [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
+| [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
 | [`nova`](nova/README.md) | A compass rose in a violet iris. A tap brings two glints of light. | 1 | Yes, in time |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
@@ -44,6 +45,7 @@ cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build buil
 build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 20       # the eye tanjiro, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
 build/eyes_preview/eye_pack_test_kimetsu                                         # what every pack must keep
+build/eyes_preview/eye_sheet_pack_kimetsu                                        # what each eye does, and what the pack left out
 build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
@@ -131,7 +133,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    python3 tools/eyes/write_packs.py <name>
    ```
 
-   That is `pack.bin`: the eyes of the pack as bytes, with the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h` or these lines change: a test says when it is out of date.
+   That is `pack.bin`: the eyes of the pack as bytes, with their styles, their characters, the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h`, a style or a character that it names, or these lines change: a test says when it is out of date.
 5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
 7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
@@ -267,9 +269,9 @@ A key that brings the next eye ends what the last one does, and the next one beg
 
 A file is named once, with all the eyes that have it, and there is room for 16 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
 
-`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
+`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are. Only in the watch as it comes all eyes get it.
 
-**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 408 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code: nothing is paid. A pack with characters for single eyes, as the watch as it comes, reads them from memory: 480 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than in the last measuring run of the watch as it comes. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 
@@ -287,6 +289,20 @@ Four more tests are built for it. `eye_change_test_<name>` compares every fast c
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## The sheet of an eye
+
+`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what a finger does, and the change to the next eye. It also says how far the iris goes in a look and in a fight, in pixels of the watch. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
+
+After the sheets it says what it has found, one line each:
+
+| The line begins with | It means |
+| --- | --- |
+| `refused:` | The pack is not finished. It names no character or no style, a character names an effect that the pack does not build, or two characters are the same in every number and have the same effects. |
+| `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. |
+| `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
+
+`python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is no part of the check of a pull request yet, because `chainsaw` and `kimetsu` have no character of their own.
 
 ## Heavy scenes at 30
 

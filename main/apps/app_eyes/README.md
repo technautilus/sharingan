@@ -326,11 +326,13 @@ A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/vie
 4. Run `ctest --test-dir build/eyes_preview -R '_<name>|all_changes' --output-on-failure`. `eye_changes_test_<name>` tests in a second what a change must keep, and says which of its numbers is wrong. The others compare thousands of pictures of all eyes with all changes, and take some minutes. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
 5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
 
-Three things that the numbers do not say at once:
+Five things that the numbers do not say at once:
 
 - The way back is the way there in a mirror. So let its pieces lie evenly around the middle of the way, or see that it looks right both ways.
 - `pull` draws the shapes together only while the eye spins fast, and never before `morph` has begun. Shapes that are to wait in the pupil need the piece `rings` or `guests` for that.
 - `swell` opens the pupil from the radius `pupil` on, in pixels: that of the eyes that the change is for. It darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
+- With `turn = 0` the eye does not turn. `pull` and `flare` then do nothing, as both follow the speed of the spin. With `in_place` each shape grows out of nothing where it stands, and sinks back there. `changes/surface.h` has both. With `sink` only the shapes of the lesser eye do so, in that piece of the way, and those of the greater one come out of the pupil in `morph`: `changes/bloom.h`.
+- `dark` takes the light from the iris in the piece `darkened`. In the full dark one eye can become another without being seen: `changes/kindle.h`. The white and the lids are gone after the first three pictures of any change.
 
 What every change must keep:
 
@@ -657,6 +659,19 @@ inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
 inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
 ```
+
+**A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.
+
+| Number | What it does |
+| --- | --- |
+| `FightReach` | The look goes so many times as far as in the calm eye, up to the edge of the screen. 2 to 2.5 suits an eye with a `LookWide` of 0.36 |
+| `FightLids` | The lids come together by this part with each jump and fly open again. 0.2 is a flinch, 0.5 half a blink |
+| `FightBall` | The ball comes nearer by this part with each jump |
+| `FightHome` | Of a hundred jumps from a point aside so many go back to the middle: the eye holds on to you and is thrown off again and again |
+
+![An Uchiha, Rengoku and Tanjiro, shaken as hard, the last two before and after](../../../docs/images/fight-round.gif)
+
+Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
 
 A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 

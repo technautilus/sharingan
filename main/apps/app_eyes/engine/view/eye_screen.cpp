@@ -153,7 +153,15 @@ void EyeScreen::move(float seconds)
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? change.pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _flare) * glareLight(_pose), _breath, hurry);
+    float light = _light * (1.0f + _flare) * glareLight(_pose);
+    // Only in a build with such a change. A key in the middle of the dark begins another change: the light then comes
+    // back softly, not from one picture to the next.
+    if constexpr (changes::Roster::Darkens) {
+        const float dark = changing ? change.dark * change.around(change.darkened, _figure->way()) : 0.0f;
+        _dark            = std::max(dark, _dark - seconds / feel::DarkTime);
+        light *= 1.0f - _dark;
+    }
+    _iris->set(spread, light, _breath, hurry);
     clock.to(_times[0].pose);
 }
 

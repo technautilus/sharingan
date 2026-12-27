@@ -71,7 +71,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`, which is `uchiha` today.
 
-**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. Most changes still turn every pattern ([issue 9](https://github.com/yunho7687/irisling/issues/9)): `NewPupil` does not.
+**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. Most changes still turn every pattern ([issue 9](https://github.com/yunho7687/irisling/issues/9)): `NewPupil`, `Surface`, `Bloom` and `Kindle` do not.
 
 ## The map
 
@@ -124,12 +124,13 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
 | `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack | CMake, Ninja, zlib, a C++20 compiler | Minutes: 7 to build and 7 to run on 4 cores |
+| `python3 tools/check.py sheets` | Every pack has a character and a style, and no two characters are the same. Names each number that nobody has chosen | The same | A minute |
 | `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, and the same contributors, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
 | `python3 tools/check.py page` | The living page draws the pictures that the tests look at, and says everything in each of its languages | Emscripten, Node | Minutes |
 | `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py soak` | The six long tests of the watch compile | ESP-IDF v5.5.5 | Many minutes |
-| `python3 tools/check.py` | All of it. Names what it left out for want of a tool | | About ten minutes on 12 cores |
+| `python3 tools/check.py` | All of it but the sheets, which refuse two packs until these have characters. Names what it left out for want of a tool | | About ten minutes on 12 cores |
 
 `CHECK_JOBS=3 python3 tools/check.py <part>` keeps to 3 jobs at a time. Do that on a computer on which somebody works.
 
@@ -179,7 +180,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
 4. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
 5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h` run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
-6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file, which is in work, will name the fields and the words by these numbers.*
+6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file names the fields by these numbers, and will name the words of a description by theirs.*
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*

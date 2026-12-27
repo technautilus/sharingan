@@ -62,6 +62,7 @@ inline constexpr float SmearLeft = 0.3f;
 // At full speed the shapes draw together and the iris lights up. Both follow the speed this fast.
 inline constexpr float FullSpeed  = 16.0f;
 inline constexpr float StrainTime = 0.05f;
+inline constexpr float DarkTime   = 0.08f;  // Seconds in which the light comes back at the soonest after a dark change.
 
 // The ripples of an eye without a white. The front runs from the pupil to the rim, where it dies away with its waves.
 inline constexpr float Reach      = 236.0f;  // Just beyond the rim: what is pushed out is gone there.
