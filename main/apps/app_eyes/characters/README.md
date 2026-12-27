@@ -23,7 +23,7 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 
-Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom shaking does not move.
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom only very hard shaking moves.
 
 `makima`, who rests on you without end, blinks seldom and slowly, and is startled by nothing, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
 

@@ -78,8 +78,10 @@ inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 0.60f;
 
 // The fight. Shaking does not move her: shot in episode 8, she "denies getting shot at all". Only the hardest makes
-// her look about, slowly. Afterwards her lids narrow for a moment, and one slow blink ends it. No light.
-inline constexpr float FightFrom  = 0.90f;
+// her look about, slowly. Afterwards her lids narrow for a moment, and one slow blink ends it. No light. It begins at
+// four fifths of the hardest and no later, because the cost sheet shakes an eye that hard and asks for a fight; that
+// she is not moved at all is not a number yet.
+inline constexpr float FightFrom  = 0.80f;
 inline constexpr float FightUntil = 0.50f;
 inline constexpr float LockFrom   = 0.60f;
 inline constexpr float LockTo     = 0.60f;

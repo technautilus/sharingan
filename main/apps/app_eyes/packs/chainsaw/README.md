@@ -37,7 +37,7 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 | The signature | Not built. A tap shows one of the three effects of the pack. | An effect of her own. |
 | The effects that the profile calls wrong | `Glow`, `Heartbeat` and `Negative` are still the list of the pack. | The same. |
 | A finger | Turns the eye, which nobody can see in rings. | An answer of its own in a character. |
-| Shaking | She fights only when the watch is shaken as hard as it can be, and slowly. | "Unmoved" as an answer in a character. |
+| Shaking | She fights only when the watch is shaken very hard, from four fifths of the hardest, and slowly. The cost sheet shakes an eye that hard and asks for a fight. | "Unmoved" as an answer in a character. |
 | The third of a smile | Not there. | A gesture of the lids. |
 
 ## What it names
@@ -65,7 +65,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,578 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 16,892 pixels in one picture, 72 % more than the heaviest measured picture of the watch as it comes, and its halo has 10 % more pixels. It draws no outline at all, and its tables take 1,854 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,417 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 17,217 pixels in one picture, 75 % more than the heaviest measured picture of the watch as it comes, and its halo has 5 % more pixels. It draws no outline at all, and its tables take 1,858 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the design comes from
 

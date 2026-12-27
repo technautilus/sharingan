@@ -101,7 +101,7 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | The signatures | Not built. A tap shows one of the four effects of the pack, in every eye. | An effect for each, and a list of effects for single eyes. |
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
 | A finger | Turns every eye; Tanjiro's and Nezuko's swing back, Muzan's snaps back. | An answer of its own in a character. |
-| Shaking | Every eye fights. Each begins at another strength: Rengoku at once, Tanjiro soon, Nezuko late, Muzan only at the hardest. | Answers in a character: unmoved, asleep, the eye that shuts, the white eye. |
+| Shaking | Every eye fights. Each begins at another strength: Rengoku at once, Tanjiro soon, Nezuko late, Muzan only from four fifths of the hardest, which is where the cost sheet shakes an eye and asks for a fight. | Answers in a character: unmoved, asleep, the eye that shuts, the white eye. |
 | From one eye to the next | `Rings`, which spins the old pattern. These are four people, not one eye that awakens. | A choice after a look at the films of `NewPupil`. |
 
 ## What it names
@@ -133,7 +133,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The iris is larger than that of the watch as it comes, so at rest a picture lights 62,082 pixels, 62 % more than a picture of the watch as it comes that is alike. Its lids dim 17,685 pixels in one picture, 80 % more than the heaviest measured picture of the watch as it comes, and its halo has 38 % more pixels. Its tables take 5,586 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The iris is larger than that of the watch as it comes, so at rest a picture lights 62,290 pixels, 63 % more than a picture of the watch as it comes that is alike. Its lids dim 17,710 pixels in one picture, 80 % more than the heaviest measured picture of the watch as it comes, and its halo has 40 % more pixels. Its tables take 5,590 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the designs come from
 

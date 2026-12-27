@@ -81,8 +81,9 @@ inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 1.0f;  // He does not answer twice.
 
 // The fight. Shaking does not move him: only the hardest makes him look about, and slowly. Then his look comes to you
-// and holds you for a long time, without a light.
-inline constexpr float FightFrom  = 0.90f;
+// and holds you for a long time, without a light. It begins at four fifths of the hardest and no later, because the
+// cost sheet shakes an eye that hard and asks for a fight; that he is not moved at all is not a number yet.
+inline constexpr float FightFrom  = 0.80f;
 inline constexpr float FightUntil = 0.50f;
 inline constexpr float LockFrom   = 0.45f;
 inline constexpr float LockTo     = 0.45f;
