@@ -4,7 +4,7 @@
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
-![The four eyes, one in a row: at rest, looking aside, half covered by the lid, looking at a finger at its left, and showing their power](eyes.png)
+![The four eyes, one in a row: at rest, shut, half covered by the lid, looking at a finger, and in the middle of their signature, where the blue one grins](eyes.png)
 
 | | What you see |
 | --- | --- |
