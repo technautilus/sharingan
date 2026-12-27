@@ -37,10 +37,12 @@ EYE_API int cost_begin(int eye)
     for (const int way : {-1, 1})
         plays.push_back({Scene::Kind::Change, way < 0 ? eye : (eye - 1 + eyes) % eyes, way, {}, {}});
     plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
+    // An eye without an effect that it can show has no power, as in the test.
+    const std::size_t before = plays.size();
     const Effects effects;
     for (int effect = 0; effect < Effects::Count; ++effect)
         if (effects.shows(effect, designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
-    plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
+    if (plays.size() > before) plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
     plays.push_back({Scene::Kind::Alive, eye, 0, {}, {}});
     return int(plays.size());
 }
@@ -56,7 +58,7 @@ EYE_API int cost_seconds(int scene)
 }
 
 // Plays one of them. The test ends the program if a scene goes by without what it is about. That is no mistake of an eye
-// in a file, whose character may never fight: the page goes on, and the sheet has the pictures up to there.
+// in a file, whose character may never use its power: the page goes on, and the sheet has the pictures up to there.
 EYE_API void cost_play(int scene)
 {
     Play play(plays[scene]);

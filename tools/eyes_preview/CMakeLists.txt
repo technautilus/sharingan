@@ -89,7 +89,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles eyes_given_characters
+    eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles eyes_given_characters
     eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers
     eyes_gestures eyes_one_character eyes_leaning
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
@@ -206,13 +206,14 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 target_compile_definitions(eyes_tall PUBLIC EYES_PACK=../../../../tests/packs/tall)
 target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned_tall)
 # And two with characters for single eyes, in the same way. In same_characters every second eye has a character of its
-# own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
-# of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
-# eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
-# they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
-# shaken some eyes answer to shaking with something else than a fight, and in fingers three do not let a finger turn
-# their pattern. In gestures three nod or shine by themselves, with the effects of
-# tests/eye_leaning.h. In own_changes four name their own change into the next eye.
+# own with the numbers of the first. In three_characters the eyes have three characters in turn:
+# tests/eye_curious_turning.h, which is that of the pack, veteran, and tests/eye_short_temper.h, which says a few things
+# and has all else of the pack. What such an eye is, eyes_short_temper has as the one character of all its eyes, and an
+# eye with the first, eyes_curious_turning. In own_lists seven characters say which effects they have, and nothing else.
+# And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In shaken some eyes answer to
+# shaking with something else than a fight, and in fingers three do not let a finger turn their pattern. In gestures
+# three nod or shine by themselves, with the effects of tests/eye_leaning.h. In own_changes four name their own change
+# into the next eye.
 foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
@@ -220,6 +221,7 @@ target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_T
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
 # The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
 target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
+target_compile_definitions(eyes_curious_turning PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_turning)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
 # The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
@@ -631,15 +633,13 @@ add_eye_test(eye_turns_test eyes eye_turns_test)
 add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
-foreach(library one_character same_characters three_characters short_temper given_styles
+foreach(library one_character same_characters three_characters curious_turning short_temper given_styles
         given_characters)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
-foreach(character curious veteran)
-    add_eye_test(eye_styles_test_${character} eyes_character_${character} eye_styles_test)
-endforeach()
+add_eye_test(eye_styles_test_veteran eyes_character_veteran eye_styles_test)
 add_same_films(eye_characters_same eye_styles_test_one_character eye_styles_test_same_characters)
-add_same_films(eye_characters_alike_curious eye_styles_test_curious eye_styles_test_three_characters 0 3)
+add_same_films(eye_characters_alike_curious eye_styles_test_curious_turning eye_styles_test_three_characters 0 3)
 add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_test_three_characters 1 3)
 add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
 # And what comes from a file while the program runs is as good as what the compiler had.

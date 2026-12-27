@@ -126,6 +126,8 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    const turns = engine._eye_on_finger() === 0;
+    get("stands-still").hidden = turns, get("upright").hidden = get("may-turn").hidden = !turns;
     get("upright").replaceChildren();
     slider(get("upright"), "upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
@@ -274,8 +276,8 @@ const Editor = (() => {
 
   // Every control here is made from the table of the engine. What is not in one of these groups is under More: so a new
   // number is there without a line in this file.
-  const Groups = [["groupWhite", /^(white|rim_line)$/], ["groupShadow", /^shadow_/], ["groupSkin", /^skin/],
-                  ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
+  const Groups = [["groupIris", /^iris_/], ["groupWhite", /^(white|rim_line)$/], ["groupShadow", /^shadow_/],
+                  ["groupSkin", /^skin/], ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
   const Poses = { rest: "poseRest", wide: "poseWide", glare: "poseGlare", shut: "poseShut" };
   // A skin is one tone as far as the rim of the screen: how it fades is not for this page yet.
   const SkinTo = 8, Skin = { colour: "skin", ends: ["skin_full", "skin_end"] };
