@@ -410,9 +410,10 @@ function(add_profile_test name library)
     target_compile_definitions(${name} PRIVATE ${ARGN})
     add_test(NAME ${name} COMMAND ${name} "${CMAKE_CURRENT_BINARY_DIR}/${name}.log")
 endfunction()
-# An effect of its own that glows is played as often as the glow.
-add_profile_test(eye_profile_test_espada eyes_pack_espada)
-# Few eyes in several styles: all are measured, and the log names the style of each.
+# Few eyes in several styles: all are measured, and the log names the style of each. An effect of a pack that glows is
+# played as often as the glow.
+add_profile_test(eye_profile_test_espada eyes_pack_espada
+                 "PICKED=\"ulquiorra*:ulquiorra ulquiorra_segunda:ulquiorra_segunda\"")
 add_profile_test(eye_profile_test_grandline eyes_pack_grandline
                  "PICKED=\"mihawk*:hawk imu_shadow:imu_shadow imu:imu\"")
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
@@ -450,10 +451,10 @@ set(round_and_skins "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_ski
 add_profile_test(eye_profile_test_two_skins eyes_two_skins "PICKED=\"${round_and_skins}\"")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 1 5 "three_tomoe:round itachi:eye_skinned sasuke:eye_all_skin")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 5 7 "sasuke:eye_all_skin sasuke_eternal*:round sarada:round")
-add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round indra:round")
 add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball\"")
 add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
-add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
+add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball indra:uchiha madara:cold")
 add_profile_test(eye_profile_test_drawn eyes_drawn "PICKED=\"tanjiro*:eye_drawn nezuko:eye_drawn_unlined sasuke_eternal:eye_drawn\"")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 # A pack of four eyes, which have a style each: every one of them is measured.
