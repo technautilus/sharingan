@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_lists eyes_given_shaken eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
+    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
     eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -136,7 +136,7 @@ endforeach()
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
-        eyes_two_lines eyes_two_skins)
+        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -221,8 +221,8 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles, three_characters, own_lists or shaken.
-foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken)
+# three_styles, three_characters, own_lists, shaken or tall.
+foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
@@ -241,7 +241,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers many_outlines other_tags)
+    own_lists own_changes standing bare shaken fingers many_outlines other_tags tall)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -272,6 +272,7 @@ set(eyes_of_eyes_given_characters test_three_characters)
 set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
+set(eyes_of_eyes_given_tall test_tall)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -587,6 +588,10 @@ add_eye_test(eye_change_test_tall eyes_tall eye_change_test)
 add_eye_test(effect_effects_test_tall eyes_tall effects/effects_test)
 add_eye_test(eye_styles_test_tall eyes_tall eye_styles_test)
 add_same_films(eye_tall_same_pattern eye_styles_test_skinned eye_styles_test_tall 0 3)
+# And given while the program runs. The pattern of this pack has 0.44 of the screen: so has the build that is given it.
+target_compile_definitions(eyes_given_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
+add_eye_test(eye_styles_test_given_tall eyes_given_tall eye_styles_test)
+add_same_films(eye_tall_given eye_styles_test_tall eye_styles_test_given_tall)
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_characters_test eyes eye_characters_test)
 foreach(pack ${packs})
