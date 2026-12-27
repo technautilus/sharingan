@@ -89,8 +89,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond eyes_shaken eyes_leaning eyes_many_outlines
-    eyes_scrambled eyes_other_tags eyes_own_lists eyes_bare
+    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_live eyes_beyond eyes_shaken eyes_leaning
+    eyes_many_outlines eyes_scrambled eyes_other_tags eyes_own_lists eyes_bare
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     set(eyes_from "${repo}/tools/eyes_pack/here.cpp")
@@ -204,6 +204,8 @@ target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../t
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
+# The watch as it comes, which is given its characters while it runs: those of the file of the pack three_characters.
+target_compile_definitions(eyes_live PUBLIC EYES_CHARACTERS_LIVE)
 # The watch as it comes, with its words from a file: the same words as in a build that has them in an order that makes no
 # sense, and the tags in another order than the build, with one more. Both show what the watch as it comes shows.
 target_compile_definitions(eyes_scrambled PUBLIC "EYES_KINDS=rinnegan, tomoe, eternal, mangekyo" "EYES_TAGS=kamui, bleeds"
@@ -247,6 +249,7 @@ target_include_directories(pack_write_standing PRIVATE "${eyes}/packs")
 # And so are those of many_outlines.
 target_compile_definitions(pack_write_many_outlines PRIVATE EYES_TABLE="tests/packs/many_outlines/eye_designs.cpp")
 target_include_directories(pack_write_many_outlines PRIVATE "${eyes}/packs")
+set(eyes_of_eyes_live test_three_characters)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -511,7 +514,7 @@ add_eye_test(eye_characters_test_shaken eyes_shaken eye_characters_test)
 add_eye_test(eye_shaken_test eyes_shaken eye_shaken_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
-foreach(library same_characters three_characters short_temper)
+foreach(library same_characters three_characters short_temper live)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
 foreach(character curious veteran)
@@ -521,6 +524,8 @@ add_same_films(eye_characters_same eye_styles_test eye_styles_test_same_characte
 add_same_films(eye_characters_alike_curious eye_styles_test_curious eye_styles_test_three_characters 0 3)
 add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_test_three_characters 1 3)
 add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
+# And characters that come from a file while the program runs are as good as those of the compiler.
+add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_test_live)
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)

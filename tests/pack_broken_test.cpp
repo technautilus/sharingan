@@ -6,7 +6,7 @@
 // Packs that are not as they should be (engine/pack/check.h). What an engine need not know is skipped, and the eyes are
 // the same. What is broken is refused, with the record and the field named, and nothing beyond the end of the file is
 // read: this test is built with the address sanitizer.
-#include "apps/app_eyes/engine/pack/reader.h"
+#include "apps/app_eyes/engine/pack/table.h"
 #include "tools/eyes_pack/compiled.h"
 #include "pack_tree.h"
 #include <cmath>
@@ -341,6 +341,33 @@ void looks_and_characters()
     need(tried.pack.looks.looks[1].upper_rest == 0.25f && tried.pack.characters.characters[1].lid_shut == 0.5f &&
              tried.pack.eyes.eyes[1].look == 1 && tried.pack.eyes.eyes[2].character == 1 && tried.pack.eyes.eyes[0].look == 0,
          "and each eye has its own");
+
+    // The table that an engine draws from says the same, for its own eyes only.
+    std::unique_ptr<std::byte[]> room;
+    const auto place = [&](std::size_t size) {
+        room = std::make_unique<std::byte[]>(size);
+        return room.get();
+    };
+    const auto filled = [&](const Tried& from) {
+        Table table;
+        need(!table.fill(from.bytes, place), "a table is filled");
+        return table;
+    };
+    const Table table = filled(tried);
+    const auto eyes   = table.eyes();
+    need(table.looks().size() == 2 && table.characters().size() == 2, "a table has all looks and characters");
+    for (std::size_t i = 0; i < eyes.size(); ++i)
+        need(table.look(eyes[i]) == &table.looks()[i == 1] && table.character(eyes[i]) == &table.characters()[i == 2],
+             "and knows what each eye wears");
+    need(table.look(eyes[1])->upper_rest == 0.25f && table.character(eyes[2])->lid_shut == 0.5f, "with its numbers");
+    need(table.iris() == table.looks()[0].iris_size && table.about().title == "t" && table.about().licence == "l" &&
+             table.about().tool == "tests", "a table says what the file is, and how large its iris is");
+    const EyeDesign copy = eyes[0];
+    need(!table.look(copy) && !table.look(eyes.data()[eyes.size()]) && !table.look(eyes.data()[-1]) && !table.character(copy),
+         "an eye that is not of the table wears nothing of it");
+    const Table bare = filled(Tried(eyes_last().bytes()));
+    need(bare.looks().empty() && bare.iris() == 0.0f && !bare.look(bare.eyes()[1]) && !bare.character(bare.eyes()[1]),
+         "without looks and characters no eye has one");
 
     refused("a look that the pack does not have", [](File& f) { f.eye(1).at(11).data[0] = 1; }, Wrong::Place, 5, "look");
     refused("a character that the pack does not have", [](File& f) { f.eye(1).at(12).data[0] = 1; }, Wrong::Place, 5, "character");
