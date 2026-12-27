@@ -262,7 +262,7 @@ constexpr Reach limits(Channel channel)
         case Channel::Near:
             return {-0.5f, 0.3f};  // Half as large, and by three tenths larger.
         case Channel::Tight:
-            return {-0.2f, 0.2f};  // Up to here the drawing is right to a fifth of a pixel.
+            return {-0.2f, 0.2f};  // Up to here the drawing is right to a quarter of a pixel.
         case Channel::Turn:
             break;
     }

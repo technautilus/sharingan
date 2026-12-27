@@ -87,7 +87,7 @@ list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libra
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_same_styles eyes_three_styles
-        eyes_bright_ball eyes_same_characters eyes_three_characters eyes_short_temper
+        eyes_bright_ball eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
     if(library STREQUAL "eyes_standing")
@@ -133,6 +133,9 @@ target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,
 target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
 # And a character that no part of the app has: see tests/eye_never_stares.h.
 target_compile_definitions(eyes_never_stares PUBLIC EYES_CHARACTER=../../../../tests/eye_never_stares)
+# And an effect that no pack has, which takes a number of the pose further than it can be drawn: see tests/eye_beyond.h.
+target_compile_definitions(eyes_beyond PUBLIC EYES_EFFECTS=Beyond)
+target_compile_options(eyes_beyond PUBLIC "SHELL:-include \"${repo}/tests/eye_beyond.h\"")
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
@@ -291,6 +294,8 @@ add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper ey
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
+# What is drawn is held within what the drawing can follow.
+add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 # Eyes that stand upright, and those that their power may not turn.
 add_eye_test(eye_upright_test eyes_standing eye_upright_test)
 add_eye_test(eye_pack_test_standing eyes_standing eye_pack_test)

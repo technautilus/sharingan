@@ -151,7 +151,7 @@ inline constexpr float TinyJump = 0.012f;
 }  // namespace eyes::feel
 ```
 
-Every number of a character can be written so, under the name that it has in [`characters/uchiha.h`](../characters/uchiha.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. What neither the file nor the character of the pack says is the number of the watch as it comes. The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
+Every number of a character can be written so, under the name that it has in [`characters/uchiha.h`](../characters/uchiha.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. `StareTight` is 0.1 at most: the stare draws the pattern together by that much, and an effect of the power has the rest of the 0.2 that can be drawn. What neither the file nor the character of the pack says is the number of the watch as it comes. The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
 
 A key that brings the next eye ends what the last one does, and the next one begins anew with its own numbers. An effect of the power goes on from the stare of its eye, and goes back at the pace of that eye.
 
