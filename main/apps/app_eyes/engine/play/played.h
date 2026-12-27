@@ -33,9 +33,10 @@ public:
     {
         return _described->name;
     }
-    bool fits(const EyeDesign&) const override
+    bool fits(const EyeDesign& eye) const override
     {
-        return true;
+        const Fits& fits = _described->fits;
+        return (!fits.shapes || !eye.contours.empty()) && (!fits.white || eye.level != Level::Rinnegan);
     }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override

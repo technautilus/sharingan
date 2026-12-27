@@ -175,6 +175,31 @@ void two_tracks()
     });
 }
 
+// Which eyes can show an effect: every eye, only one with shapes, only one with a white around its iris, or both.
+constexpr play::Effect ForShapes = {
+    .name = "shapes", .fits = {.shapes = true}, .tracks = {AfterimageDescribed.tracks[0]}};
+constexpr play::Effect ForWhites = {
+    .name = "whites", .fits = {.white = true}, .tracks = {AfterimageDescribed.tracks[0]}};
+constexpr play::Effect ForBoth = {
+    .name = "both", .fits = {.shapes = true, .white = true}, .tracks = {AfterimageDescribed.tracks[0]}};
+
+void which_eyes()
+{
+    const play::PlayedAs<HeartbeatDescribed> every;
+    const play::PlayedAs<ForShapes> shapes;
+    const play::PlayedAs<ForWhites> whites;
+    const play::PlayedAs<ForBoth> both;
+    EyeDesign copy        = eye_of(Level::Tomoe);
+    copy.contours         = {};
+    const EyeDesign& bare = copy;  // No such eye is on the watch: a white, and nothing in its iris.
+    for (const EyeDesign* eye : {&eye_of(Level::Tomoe), &eye_of(Level::Mangekyo), &eye_of(Level::Eternal), &bare,
+                                 &eye_of(Level::Rinnegan), &eye_of(Level::Rinnegan, false)}) {
+        const bool shaped = !eye->contours.empty(), white = eye->level != Level::Rinnegan;
+        assert(every.fits(*eye) && shapes.fits(*eye) == shaped && whites.fits(*eye) == white);
+        assert(both.fits(*eye) == (shaped && white));
+    }
+}
+
 // What the compiler refuses: a description that the player could not carry out, or that would never end.
 constexpr play::Track with(play::Track track, void (*change)(play::Track&))
 {
@@ -218,6 +243,7 @@ int main()
 {
     as_their_classes();
     two_tracks();
+    which_eyes();
     // What every effect keeps, for the two as descriptions too.
     play::PlayedAs<AfterimageDescribed> afterimage;
     play::PlayedAs<HeartbeatDescribed> heartbeat;

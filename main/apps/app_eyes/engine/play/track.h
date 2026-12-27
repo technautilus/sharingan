@@ -140,9 +140,16 @@ struct Track {
     After after              = {};
 };
 
-// An effect of the power, as its description. It fits every eye: none says yet which eyes it is for.
+// Which eyes can show it. Nothing said: every eye.
+struct Fits {
+    bool shapes = false;  // Only an eye with shapes: rings alone would not be seen to turn.
+    bool white  = false;  // Only an eye with a white around its iris: the rings of the last eyes go on to the corners.
+};
+
+// An effect of the power, as its description.
 struct Effect {
     const char* name               = nullptr;  // For films and tests: no two effects share it.
+    Fits fits                      = {};
     List<Track, MostTracks> tracks = {};
 };
 
