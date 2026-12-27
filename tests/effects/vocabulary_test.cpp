@@ -53,7 +53,7 @@ void keeps(const char* list, const char* kept)
 
 int main()
 {
-    keeps<Channel>("Channel", "0:Split 1:Glow 2:Near 3:Tight 4:Turn 5:Upper 6:Lower 7:LookX 8:LookY");
+    keeps<Channel>("Channel", "0:Split 1:Glow 2:Near 3:Tight 4:Turn 5:Upper 6:Lower 7:LookX 8:LookY 9:Smile 10:Slant");
     keeps<Mix>("Mix", "0:Add 1:Most 2:Step");
     keeps<Per>("Per", "0:Second 1:Pace 2:Key");
     keeps<Cut>("Cut", "0:Rest 1:Finish");
