@@ -2,7 +2,7 @@
 
 The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Make it yours* copies the eye that you see and opens the editor.
 
-It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
+It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. One option of the build is for the page alone: with `EYES_STYLES_LIVE` ([`styles/styles.h`](../../main/apps/app_eyes/styles/styles.h)) an eye can be given a style while it runs, where a watch has the styles that its pack names. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
 
 ## Open it
 
@@ -21,13 +21,32 @@ open build/eyes_web/page/index.html
 
 **The language.** `?lang=zh` in a link gives the page in Chinese, `?lang=ja` in Japanese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
 
+## Shake the eye
+
+| | What it does | Strength for the eye |
+| --- | --- | --- |
+| Press *Shake* briefly | Shakes weakly, until the eye has fought for a moment | about 0.25 |
+| Hold *Shake*, or the space bar on it | Grows from 0.3 seconds on, is at the hardest after 1.5 seconds, and stays there until you let go | up to about 0.95 |
+| *Use the motion sensor*, on a phone | You shake the phone itself | what the sensor says |
+
+The button fills with blue as the strength grows, from 0 to 1. This is the number that the life of the eye gets on the watch, and it comes from the same class, [`shaking.h`](../../main/apps/app_eyes/engine/model/shaking.h): the button stands for a hand that moves the watch to and fro four times a second, with 0.8 to 3 g. How hard a real hand shakes has not been measured.
+
+![Tanjiro's eye on the page, twice: on the left the button Shake is filled to a quarter, on the right nearly full](../../docs/images/shaking.png)
+
+The browser gives the motion sensor only to a page with an `https` address, and an iPhone asks its owner first. So the button for it is there on a phone at the published address, and not on a computer or in a page that is opened from the disk. The page keeps nothing of what the sensor says and sends it nowhere. While a finger lies on the eye, or while the eye still turns after a key, shaking does nothing, as on the watch.
+
 ## Make an eye
 
 - **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings, and how the eye stands. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle. *Upright* says in how many positions the pattern stands as it should: turned by a finger, it swings back to the nearest one. A slit wants it, and [an eye that stands upright](../../main/apps/app_eyes/README.md#an-eye-that-stands-upright) says more.
-- **What you see:** every change is shown as the watch goes from one eye to another. The lids, the white, the character and the power are those of the pack that is chosen above the eye: choose another pack, and your eye looks out of that one.
+- **The eye around it:** the lids, the white, the shadow, the line around the iris, a line along the lids and a skin. Drag the points on the picture: the two corners, and the middle of each lid as it lies at rest, wide open, in the glare and shut. The controls are made from the table of the styles in the engine ([`engine/kinds/style.h`](../../main/apps/app_eyes/engine/kinds/style.h)), with its names and its limits, so a new number is there by itself. What a build would refuse is refused here in the same words. The size of the iris is that of the pack: it cannot change from eye to eye yet. A skin is one tone up to the rim, and is still slow on the watch.
+- **What you see:** every change is shown as the watch goes from one eye to another. What you have not changed around the eye is as in the pack that is chosen above it, and so are the character and the power: choose another pack, and your eye looks out of that one.
 - **On a watch:** the cost sheet of [`tests/eye_cost_test.cpp`](../../tests/eye_cost_test.cpp), counted beside the page. It plays the scenes of the test with your eye, as on a watch that has it alone, and sets the largest counts beside those of the watch as it comes, which has been measured. The first words come soon, and the whole sheet takes half a minute or more.
-- **Save** writes a small JSON file, and **Open** reads it. This form is a **trial**: a later version of the page may not read it. This one still reads the files of the version before it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
-- **For a pull request** gives the two files that the repository wants of a new eye: its drawing, `tools/eyes/patterns/<name>.py`, and a pack with this eye alone, `packs/<name>/pack.h`. Put them into your copy and run `tools/eyes/bake_eyes.py`. [Add an eye](../../main/apps/app_eyes/README.md#add-an-eye) says what is left to do.
+- **Save** writes a small JSON file, and **Open** reads it, in the pack in which it was made. This form is a **trial**: a later version of the page may not read it. This one still reads the files of the two versions before it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
+- **For a pull request** gives the files that the repository wants of a new eye: its drawing, `tools/eyes/patterns/<name>.py`, and a pack with this eye alone, `packs/<name>/pack.h`. If you have changed what is around it, there is a third one, `styles/<name>.h`: it says only what is not as in the style of the pack, and the pack names it ([a style for single eyes](../../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes)). The `pack.h` still has the style, the character and the effects of the pack in which the eye was made. Replace them with those of your eye: [the profile of an eye](../../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye). Put them into your copy and run `tools/eyes/bake_eyes.py`. [Add an eye](../../main/apps/app_eyes/README.md#add-an-eye) says what is left to do.
+
+![The page with the editor: on the left an eye with skin and a dark line along its lids, on the right the controls for the eye around the iris, with four points to drag on a small picture of it](../../docs/images/editor-style.png)
+
+*A trial made in the editor: rounder lids, a line along them and a skin, around the iris of Nezuko. It is an example of the controls, not a drawing of the character.*
 
 A shape of your own cannot be drawn here: that is a file of [`tools/eyes/patterns/`](../eyes/patterns/README.md).
 
@@ -37,6 +56,7 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 
 - **The packs, the eyes and the series** are called as the page of each pack says: the build reads its table *In the list of the README*, through [`eye_list.py`](../readme_media/eye_list.py). A new pack needs nothing in `page/words/`. A name that the table leaves out, and a language without a column there, show the English name; `test/languages.mjs` says in a line which names are missing, and does not fail for them. It fails for a word of the page itself that a language does not have, or has in English.
 - **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
+- **The style:** the names of its numbers and what each of them is come from the table in [`style.h`](../../main/apps/app_eyes/engine/kinds/style.h), and the reasons of a refusal from [`tests/eye_style_rules.h`](../../tests/eye_style_rules.h). Other languages have theirs under `fields` and `refusals`: a new number, or a new sentence of a rule, wants a line there.
 - **The files for a pull request** are the same in every language.
 
 `test/languages.mjs` finds a word that is missing in one language, and one that the page does not change with the language.
@@ -45,19 +65,22 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 
 | File | What it is |
 | --- | --- |
-| `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, picture. Any other front end can use them too. |
+| `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, motion sensor, picture. Any other front end can use them too. |
 | `engine.h` | The files of the engine that these functions need. [`../eyes_preview/engine.cmake`](../eyes_preview/engine.cmake) says where the engine lies and which files it has. |
 | `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
+| `own_style.h`, `own_style.cpp` | The style of an eye that is made in the page: the table of the engine for the controls, what the build and its tests would refuse ([`tests/eye_style_rules.h`](../../tests/eye_style_rules.h)), and the picture with the points. |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
 | `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. `language.js` puts the words into the page. |
 | `words.py` | Writes the words of all languages and the names of the packs and the eyes into one file of the page. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
+| `test/styles.mjs` | Shows that styles which can change draw what the ordinary build draws: every pack is compiled with the option and without it, and the pictures of the scene are the same, bit for bit. Then it changes every number of a style in each pack, has the editor write the file, compiles that, and compares the pictures again. |
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
+| `test/shaking.mjs` | Presses the button for the shaking briefly and for long, with the finger and with the keys, and shakes a phone: how hard the eye is shaken has to be what the table above says. |
 | `test/old_files.mjs` | Opens an eye that was saved with an older version of the page, and files that are no eye. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
 | `test/languages.mjs` | Visits the page in every language, in a browser that is only as large as the test needs (`test/small_browser.mjs`): every picture has to be the same, and every word another. |
 
-`python3 tools/check.py page` builds all of it and runs the four tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
+`python3 tools/check.py page` builds all of it and runs the tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
 
 ## Publish it
 

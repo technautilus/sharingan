@@ -9,8 +9,12 @@ const canvas = get("eye"), context = canvas.getContext("2d", { alpha: false });
 const LeastMs = 13;
 const SmallMs = 6;         // So much of the time of a picture is for the small pictures.
 const LongestStep = 0.05;  // Seconds: after a pause the eye goes on where it was.
+const Weak = 0.8, Hard = 3;  // The hand that shakes the watch, in g: a short press, and the button held for so long:
+const HardMs = 1500;       // it grows from
+const ShortMs = 300;       // here on.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
-const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns.
+const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns. From
+const FightMs = 900;       // then on it is shaken for this long, and not again: the eye finds you and glares.
 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
@@ -48,14 +52,18 @@ const placed = new Map();  // Which eye that was made is at a place.
 
 const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
 let made = [];
+let unread = [];  // What no eye can be made of here, as it was: another pack or another version may read it.
 
 function keep() {
-  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+  try { localStorage.setItem(Kept, `[${[...made.map(Own.save), ...unread].join(",")}]`); } catch { /* Then they live as long as the page. */ }
 }
 function remember() {
-  try {
-    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
-  } catch { /* What another version has kept is no eye here. */ }
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
+  for (const eye of kept) {
+    const text = JSON.stringify(eye);
+    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+  }
 }
 
 const nameOf = (item) => item.own ? item.own.name || word("noName") : eyeName(item.file);
@@ -86,7 +94,7 @@ async function open(name, wanted) {
   const own = shown?.own;
   shown = null;
   list();
-  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
@@ -194,24 +202,66 @@ function touch(now) {
   else engine._eye_touch(finger ? 1 : 0, finger?.x ?? 0, finger?.y ?? 0, Math.round(now));
 }
 
-const shake = { from: 0, held: false, on: false };
+// from: the click, fight: the first of the fight after it. force: of the hand, in g. shown: how full the buttons are.
+const shake = { from: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
 function hold(held) {
-  if (held && !shake.held) shake.from = performance.now();
+  if (held && !shake.held) shake.from = performance.now(), shake.fight = 0, shake.force = Weak;
   shake.held = held;
 }
 get("shake").addEventListener("pointerdown", () => hold(true));
+get("shake").addEventListener("contextmenu", (event) => event.preventDefault());  // A long press on a phone asks for it.
+for (const kind of ["keydown", "keyup"])
+  get("shake").addEventListener(kind, (event) => {
+    if (event.key === " ") event.preventDefault(), hold(kind === "keydown");
+  });
 for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListener(end, () => hold(false));
 get("shake").addEventListener("click", (event) => {
-  if (event.detail === 0) hold(true), hold(false);  // By the keyboard.
+  if (event.detail === 0) hold(true), hold(false);  // By the Enter key, or by a program that reads the page aloud.
 });
 function shaking(now) {
   const time = now - shake.from;
-  const on = shake.held || (shake.from > 0 && (time < ShakeMs || (time < ShakeMostMs && !engine._eye_fights())));
-  if (on === shake.on) return;
-  shake.on = on;
-  get("watch").classList.toggle("shaken", on);
-  engine._eye_shake(on ? 1 : 0);
+  if (engine._eye_fights()) shake.fight ||= now;
+  const more = shake.fight ? now - shake.fight < FightMs : time < ShakeMostMs;
+  const on = shake.held || (shake.from > 0 && (time < ShakeMs || more));
+  if (shake.held) shake.force = Weak + (Hard - Weak) * Math.min(Math.max((time - ShortMs) / (HardMs - ShortMs), 0), 1);
+  engine._eye_shake(on ? shake.force : 0);
+  if (on !== shake.on) get("watch").classList.toggle("shaken", shake.on = on);
 }
+// The buttons are filled as far as the number says that the eye gets. It falls between two strokes: they fall slower.
+function showShaking(seconds) {
+  const shown = Math.max(engine._eye_shaken(), shake.shown - 1.5 * seconds, 0);
+  if (shown !== shake.shown) get("stage").style.setProperty("--hard", (shake.shown = shown).toFixed(2));
+}
+
+// The motion sensor of a phone. The page asks for it only when the visitor wants it, and hides the button where there is
+// none. What it says goes to the engine as the sensor of the watch does there. Which axis is which does not matter: one
+// stroke is compared with the next.
+const sensor = { on: false, heard: false };
+get("sensor").parentElement.hidden = !(window.isSecureContext && "DeviceMotionEvent" in window && matchMedia("(any-pointer: coarse)").matches);
+function feel({ accelerationIncludingGravity: force, rotationRate: turn }) {
+  if (typeof force?.x !== "number") return;
+  const G = 9.81;
+  sensor.heard = true;
+  engine?._eye_feel(force.x / G, force.y / G, force.z / G, turn?.alpha ?? 0, turn?.beta ?? 0, turn?.gamma ?? 0);
+}
+function useSensor(on, says) {
+  sensor.on = on;
+  if (on) window.addEventListener("devicemotion", feel);
+  else window.removeEventListener("devicemotion", feel), engine?._eye_feel(0, 0, 1, 0, 0, 0);
+  write(get("sensor").querySelector("span"), on ? "sensorOff" : "sensorOn");
+  write(get("sensor-says"), says || (() => ""));
+}
+get("sensor").addEventListener("click", async () => {
+  if (sensor.on) return useSensor(false);
+  let allowed = "granted";
+  try { allowed = await DeviceMotionEvent.requestPermission?.() ?? allowed; } catch { allowed = "denied"; }
+  if (allowed !== "granted") return useSensor(false, "sensorRefused");
+  sensor.heard = false;
+  useSensor(true, "sensorShake");
+  setTimeout(() => {
+    if (sensor.on && !sensor.heard) useSensor(false, "noSensor"), get("sensor").hidden = true;
+  }, 1500);
+});
 
 get("before").addEventListener("click", () => step(-1));
 get("after").addEventListener("click", () => step(1));
@@ -240,6 +290,7 @@ function frame(now) {
   shaking(now);
   Editor.frame();
   engine._eye_draw(seconds);
+  showShaking(seconds);
   const at = engine._eye_rgba();
   image.data.set(engine.HEAPU8.subarray(at, at + image.data.length));
   context.putImageData(image, 0, 0);

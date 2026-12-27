@@ -534,6 +534,10 @@ bool idle(const EyeDesign& eye, std::string_view name)
 {
     // An eye that is free never swings back: engine/model/turntable.h.
     if (name == "UprightPace") return eye.upright == 0;
+    // The lower lid has no line that could give way: engine/view/lid_line.cpp.
+    const Style& style = styles::of(eye);
+    if (name == "LowerLineShut")
+        return std::max({style.lower_line_in, style.lower_line, style.lower_line_out}) == 0.0f;
     for (const Idle& one : Idles)
         if (one.never(characters::of(eye)) && place_in(one.numbers, name) >= 0) return true;
     return false;

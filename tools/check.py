@@ -139,10 +139,15 @@ def readme():
         sys.exit("The commands of docs/PREVIEW.md draw no eye.")
 
 
+# The packs that have a profile of every eye: a new eye of theirs needs one too. The others get theirs one by one.
+PROFILED = ("uchiha",)
+
+
 def folders():
     """The engine of the eye knows nothing of its content, every link of the pages leads somewhere, and the tool that
-    compares two builds finds the objects that belong together."""
+    compares two builds finds the objects that belong together. The packs of PROFILED say who each of their eyes is."""
     run(sys.executable, "tests/folders_test.py")
+    run(sys.executable, "tests/profiles_test.py", *PROFILED)
     run(sys.executable, "tests/links_test.py")
     run(sys.executable, "tools/compare_objects_test.py")
 
@@ -178,10 +183,13 @@ def page():
         sys.exit("The page needs Emscripten (emcc): see tools/eyes_web/README.md.")
     run("emcmake", "cmake", "-S", "tools/eyes_web", "-B", OUT / "web", "-G", "Ninja")
     run("cmake", "--build", OUT / "web")
-    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja")
+    run("node", "tools/eyes_web/test/styles.mjs", "write", OUT / "web/page", OUT / "written")
+    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja", f"-DEYES_WEB_WRITTEN={OUT / 'written'}")
     run("cmake", "--build", OUT / "web_here")
     run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
+    run("node", "tools/eyes_web/test/styles.mjs", "compare", OUT / "web/page", OUT / "web_here")
     run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
+    run("node", "tools/eyes_web/test/shaking.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
     run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")

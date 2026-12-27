@@ -122,6 +122,67 @@ inline void add(int16_t* cover, int from, int to, int height, Touch touch)
     cell(last, height - done, to & (Sub - 1));
 }
 
+// The same for a row of the screen. `touched` gets a bit for each cell that changes: the first cell of a word is its
+// highest bit.
+[[gnu::noinline]] void cross_far(int16_t* cover, uint32_t* touched, int from, int to, int height)
+{
+    add<ScreenSize>(cover, from, to, height, [touched](int first, int last) {
+        for (int x = first; x <= last; ++x) touched[x >> 5] |= 0x80000000u >> (x & 31);
+    });
+}
+
+// The same for a part that lies on the screen, in more than one pixel. Here each cell is written once, and the sums are
+// those of add() to the last bit.
+[[gnu::noinline]] void cross_some(int16_t* cover, uint32_t* touched, int from, int to, int height)
+{
+    if (from > to) std::swap(from, to);
+    const int x = from >> SubBits, bit = x & 31, before = from & (Sub - 1), after = to & (Sub - 1);
+    int more           = (to >> SubBits) - x;
+    const int per_step = height * 65536 / (to - from);
+    int sum            = (Sub - before) * per_step + (1 << 15);
+    int done           = sum >> 16;
+    int right          = done * ((before + Sub) >> PlaceBit);  // What a pixel gives to the cell after it.
+    cover += x;
+    touched += x >> 5;
+    *cover += done * Places - right;
+    ++cover;
+    if (more > 1) {
+        int bits = bit + more + 2;  // From the highest one of the first word on.
+        *touched |= ~0u >> bit & (bits < 32 ? ~(~0u >> bits) : ~0u);
+        while ((bits -= 32) > 0) [[unlikely]]
+            *++touched |= bits < 32 ? ~(~0u >> bits) : ~0u;
+        do {
+            sum += per_step * Sub;
+            const int until = sum >> 16;
+            const int each  = (until - done) * (Places / 2);
+            *cover++ += right + each;
+            right = each;
+            done  = until;
+        } while (--more > 1);
+    } else {
+        *touched |= 0xE0000000u >> bit;
+        if (bit >= 30) [[unlikely]]
+            touched[1] |= 0xE0000000u << (32 - bit);
+    }
+    const int rest = height - done, beyond = rest * (after >> PlaceBit);
+    cover[0] += right + rest * Places - beyond;
+    cover[1] += beyond;
+}
+// And for every part on the screen: most lie in one pixel.
+[[gnu::always_inline]] inline void cross(int16_t* cover, uint32_t* touched, int one, int other, int height)
+{
+    if (unsigned(one ^ other) >= unsigned(Sub)) return cross_some(cover, touched, one, other, height);
+    const int x         = one >> SubBits;
+    int16_t* const cell = cover + x;
+    const int right     = height * (((one & (Sub - 1)) + (other & (Sub - 1))) >> PlaceBit);
+    cell[0] += height * Places - right;
+    cell[1] += right;
+    touched += x >> 5;
+    touched[0] |= 0xC0000000u >> (x & 31);
+    if ((x & 31) == 31) [[unlikely]]
+        touched[1] |= 0x80000000u;
+}
+
 // All rows of an edge from (x0, y0) to (x1, y1) that lie in 0..rows.
 template <typename Row>
 inline void each_row(int x0, int y0, int x1, int y1, int rows, bool hole, Row use)
@@ -207,12 +268,16 @@ EyeRaster::Seen::Run EyeRaster::Seen::flat(int x, int y) const
 EyeRaster::Seen::Run EyeRaster::Seen::Run::after(int blocks) const
 {
     if (blocks <= 0) return *this;
+    const auto times      = [](int count, int32_t number) { return int64_t(count) * number; };
     constexpr int Further = StepBits - Bits, Down = GrowBits - StepBits, Fine = BendBits - GrowBits;
-    // As many times as there are ways to pick one, two, three and four of the blocks.
-    const int64_t n = blocks, pairs = n * (n - 1) / 2, threes = pairs * (n - 2) / 3, fours = threes * (n - 3) / 4;
-    return {int32_t(square + ((n * step + ((pairs * grow + ((threes * bend + fours * more) >> Fine)) >> Down)) >> Further)),
-            int32_t(step + ((n * grow + ((pairs * bend + threes * more) >> Fine)) >> Down)),
-            int32_t(grow + ((n * bend + pairs * more) >> Fine)), int32_t(bend + n * more), more};
+    // As many times as there are ways to pick one, two, three and four of the blocks. They fit into 32 bits, as a row
+    // has no more blocks than this.
+    static_assert(ScreenSize / Block <= 128);
+    const int n = blocks, pairs = n * (n - 1) / 2, threes = pairs * (n - 2) / 3, fours = threes * (n - 3) / 4;
+    const int64_t grown = times(pairs, grow) + ((times(threes, bend) + times(fours, more)) >> Fine);
+    return {int32_t(square + ((times(n, step) + (grown >> Down)) >> Further)),
+            int32_t(step + ((times(n, grow) + ((times(pairs, bend) + times(threes, more)) >> Fine)) >> Down)),
+            int32_t(grow + ((times(n, bend) + times(pairs, more)) >> Fine)), int32_t(bend + times(n, more)), more};
 }
 
 // The columns of a row in which the flat disc lies within a squared distance: none of them is further out.
@@ -230,11 +295,18 @@ void EyeRaster::Seen::within(int y, float square, int& from, int& to) const
     to   = std::min(to, int(centre + reach - 0.5f));
 }
 
-float EyeRaster::seenAt(int x, int y) const
+float EyeRaster::seenAt(int x, int y, int from) const
 {
     const Seen::Row& inside = _seen.rows[y];
-    const int32_t square    = x >= inside.from && x < inside.to ? inside.run.at(x - inside.from) : _seen.flat(x, y).square;
-    return square * (1.0f / (1 << Seen::Bits));
+    constexpr float Unit    = 1.0f / (1 << Seen::Bits);
+    if (x < inside.from || x >= inside.to) return _seen.flat(x, y).square * Unit;
+    // Nor does it begin before the lid ends, or where nothing can be red.
+    if (_opening) from = std::max<int>(from, _opening->from(y));
+    from          = std::min(std::max({from, int(inside.from), _seen.core_left}), x);
+    int block     = (from - inside.from) / Seen::Block;
+    Seen::Run run = inside.run.after(block);
+    for (; block < (x - inside.from) / Seen::Block; ++block) run.on();
+    return (run.square + (x - inside.from) % Seen::Block * run.each()) * Unit;
 }
 
 // The ball in its new position: the form of the turned disc, and the rows and columns of the iris.
@@ -968,131 +1040,255 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
     }
 }
 
+// Under the edge of a shape a pixel keeps a part of its light. The cover is 1..31 of 32 parts.
+inline uint16_t under_edge(uint16_t pixel, int cover)
+{
+    return dim(pixel, 32 - cover);
+}
+
+// The cover of every edge in a band, row by row. The edges and the pixels have a function each, and what is rare has
+// more of them: so the processor has a register for nearly every number in the loops that go over all of them.
+[[gnu::noinline]] void EyeRaster::crossRows(int top, int rows, int half)
+{
+    constexpr int Cells = ScreenSize + 2, Right = ScreenSize * Sub;
+    Outlines& work                       = _work->outlines;
+    const EyeFigure::Point* const points = work.points.data();
+    int16_t* const covers                = work.cover[half][0].data();
+    uint32_t* const marks                = _touched[half][0].data();
+    static_assert(sizeof(work.cover[0][0]) == Cells * sizeof(int16_t) &&
+                  sizeof(_touched[0][0]) == Words * sizeof(uint32_t));
+    const uint16_t* edge       = work.edges.data() + _first[top / HalfRows];
+    const uint16_t* const last = work.edges.data() + _first[top / HalfRows + 1];
+    const int above = top * Sub, limit = rows * Sub;
+    for (; edge != last; ++edge) {
+        const int k               = *edge;
+        const EyeFigure::Point *a = &points[k], *b = a;  // The upper end, and the lower one.
+        a += k % PointsEach == 0 ? PointsEach - 1 : -1;
+        int sign = _hole[k / PointsEach] ? -1 : 0;  // All bits of it, to turn a number round.
+        if (a->y > b->y) std::swap(a, b), sign = ~sign;
+        const int upper = a->y - above, lower = b->y - above;
+        const int from = std::max(upper, 0), to = std::min(lower, limit);
+        if (from >= to) continue;
+        const int x0 = a->x, x1 = b->x;
+        if (unsigned(x0) > unsigned(Right) || unsigned(x1) > unsigned(Right)) [[unlikely]] {
+            each_row(x0, upper, x1, lower, rows, sign != 0, [&](int row, int x0, int x1, int height) {
+                cross_far(covers + row * Cells, marks + row * Words, x0, x1, height);
+            });
+            continue;
+        }
+        // The same steps as in each_row().
+        const int row     = from >> SubBits;
+        int16_t* cover    = covers + row * Cells;
+        uint32_t* touched = marks + row * Words;
+        if ((lower - 1) >> SubBits == upper >> SubBits) {
+            cross(cover, touched, x0, x1, ((to - from) ^ sign) - sign);
+            continue;
+        }
+        const int slope = (x1 - x0) * 4096 / (lower - upper);
+        int place       = x0 * 4096 + slope * (from - upper);
+        int left = to - from, step = Sub - (from & (Sub - 1));
+        do {
+            step             = std::min(step, left);
+            const int before = place;
+            place += slope * step;
+            cross(cover, touched, before >> 12, place >> 12, (step ^ sign) - sign);
+            cover += Cells;
+            touched += Words;
+            left -= step;
+            step = Sub;
+        } while (left > 0);
+    }
+}
+
+// The highest column of the marks: no cell has it.
+constexpr int EndMark = (ScreenSize + 2 + 31) / 32 * 32 - 1;
+static_assert(EndMark > ScreenSize + 2);
+
+// Where the shapes lie in a row, and what is not simply black there.
+struct EyeRaster::Laid {
+    int y;
+    // What lies under all of a shape. It is a number of the row, or the compiler would make a call of memset() of every
+    // two pixels of it.
+    uint16_t black;
+    // The columns that are drawn, and those among them in which the part of the shapes that stays red may be: if there
+    // is none, both of these are `end`.
+    int first, end;
+    int red_from, red_to;
+    // The block of the row that was asked for last, and the run from there on: the next pixel is mostly in it too.
+    int block = -1;
+    Seen::Run run{};
+    // A span between two edges goes on from the pixel before it, the last one of an edge: 1, and 0 for a pixel alone.
+    // The run that has come into a block from the one before it may be another by a hair than the one asked for there.
+    int after = 0;
+};
+
+// The pixels of a row from x on and before `to` under one cover, wherever they lie.
+[[gnu::noinline]] void EyeRaster::layAny(uint16_t* line, int x, int to, int cover, Laid& laid, const Iris& iris) const
+{
+    const auto black = [&](int x, int to) {
+        if (cover >= 32)
+            go_on(line, x, to, laid.black, laid.black);
+        else
+            for (; x < to; ++x) line[x] = under_edge(line[x], cover);
+    };
+    const int start = x;
+    x               = std::max(x, laid.first);
+    to              = std::min(to, laid.end);
+    // Near the middle the shapes are not black.
+    const int red_from = std::max(x, laid.red_from), red_to = std::min(to, laid.red_to);
+    if (red_from >= red_to) return black(x, to);
+    black(x, red_from);
+    const int y           = laid.y;
+    const uint16_t* core0 = iris.core(y, 0);
+    const uint16_t* core1 = iris.core(y, 1);
+    const auto red        = [&](int at, uint16_t under) {
+        line[at] = cover >= 32 ? under : blend(line[at], under, 32 - cover);
+    };
+    if (_plain) {
+        const int dy = y - Middle, height = dy * dy + dy;
+        for (int at = red_from; at < red_to; ++at) {
+            const int side = at < Middle ? Middle - 1 - at : at - Middle;
+            red(at, (side & 1 ? core1 : core0)[(side * side + side + height) >> Iris::CoreShift]);
+        }
+    } else {
+        // Where each pixel is in the round pattern, as for the iris itself.
+        const Seen::Row& inside = _seen.rows[y];
+        const int in_at         = std::clamp<int>(inside.from, red_from, red_to);
+        const int in_stop       = std::clamp<int>(inside.to, in_at, red_to);
+        black(red_from, in_at);
+        const int first = std::max({start - laid.after, laid.first, laid.red_from, int(inside.from)});
+        const int block = (std::min(first, in_at) - inside.from) / Seen::Block;
+        if (in_at < in_stop && block != laid.block) laid.block = block, laid.run = inside.run.after(block);
+        Seen::Run run = laid.run;
+        if ((in_at - inside.from) / Seen::Block != block) run.on();
+        int part       = (in_at - inside.from) % Seen::Block;
+        int32_t each   = run.each();
+        int32_t square = run.square + part * each;
+        for (int at = in_at; at < in_stop; ++at) {
+            int32_t distance = square >> Seen::Bits;
+            distance &= ~(distance >> 31);
+            const int place = distance >> Iris::CoreShift;
+            red(at, place < Iris::CoreCount ? (at & 1 ? core1 : core0)[place] : 0);
+            square += each;
+            if (++part == Seen::Block) {
+                run.on();
+                part = 0, square = run.square, each = run.each();
+            }
+        }
+        black(in_stop, red_to);
+    }
+    black(red_to, to);
+}
+
+// Lays the shapes over a row and leaves its cover empty. Its first mark lies in this word, and behind the last one it
+// has a mark that is none.
+[[gnu::noinline]] void EyeRaster::layRow(uint16_t* line, int word, uint32_t* touched, int16_t* sums, int shift,
+                                         Laid& laid, const Iris& iris) const
+{
+    // The columns that are simply black: first those before the red ones, then those behind them.
+    int from = laid.first, to = laid.red_from;
+    const uint16_t black = laid.black;
+    // The cover changes only in the columns that an edge has touched, and they come in runs, mostly of a few: the
+    // pixels that the edge crosses. Between two runs it stays as it is.
+    int x = from, sum = 1 << (shift - 1), cover = 0;
+    touched += word;
+    for (int column = word * 32;; column += 32) {
+        uint32_t bits = *touched;
+        *touched++    = 0;
+        for (int at = column; bits != 0;) {
+            const int gap = std::countl_zero(bits);
+            bits <<= gap;
+            const int count = std::countl_one(bits);
+            bits            = bits << (count - 1) << 1;
+            at += gap;
+            const int next = at + count;
+            if (((at - from) | (to - next)) < 0) [[unlikely]] {
+                laid.after = 1;
+                if (cover > 0) layAny(line, x, at, cover, laid, iris);
+                if (at == EndMark) return;
+                laid.after = 0;
+                x          = at;
+                if (at >= laid.red_to) from = laid.red_to, to = laid.end;
+                if (at < from || next > to) {
+                    for (; at < next; ++at) {
+                        sum += sums[at];
+                        sums[at] = 0;
+                        cover    = std::clamp(sum >> shift, 0, 32);
+                        if (cover > 0) layAny(line, at, at + 1, cover, laid, iris);
+                    }
+                    x = std::max(at, from);
+                    continue;
+                }
+            }
+            if (cover >= 32) {
+                // Most of these are a pixel or two along the edge of a shape: too short for go_on().
+                for (; x < at; ++x) line[x] = black;
+            } else if (cover > 0 && at > x) [[unlikely]] {
+                layAny(line, x, at, cover, laid, iris);
+            }
+            // The work for every pixel of an edge.
+            uint16_t* pixel = line + at;
+            int16_t* change = sums + at;
+            for (int left = count; left > 0; --left, ++pixel, ++change) {
+                sum += *change;
+                *change = 0;
+                cover   = sum >> shift;
+                if (unsigned(cover - 1) < 31) [[likely]] {
+                    *pixel = under_edge(*pixel, cover);
+                } else if (cover > 0) {
+                    *pixel = black;
+                }
+            }
+            x = at = next;
+        }
+    }
+}
+
 void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
 {
-    PartClock clock;
-    Outlines& work = _work->outlines;
-    auto& touched  = _touched[half];
     const int band = top / HalfRows;
-    for (int i = _first[band]; i < _first[band + 1]; ++i) {
-        const int k    = work.edges[i];
-        const int j    = k % PointsEach == 0 ? k + PointsEach - 1 : k - 1;
-        const auto a   = work.points[j];
-        const auto b   = work.points[k];
-        const int from = top * Sub;
-        each_row(a.x, a.y - from, b.x, b.y - from, rows, _hole[k / PointsEach],
-                 [&](int row, int x0, int x1, int height) {
-                     uint32_t* bits = touched[row].data();
-                     add<ScreenSize>(work.cover[half][row].data(), x0, x1, height, [bits](int first, int last) {
-                         for (int x = first; x <= last; ++x) bits[x >> 5] |= 1u << (x & 31);
-                     });
-                 });
-    }
-
+    // An eye without shapes, and what lies above and below them.
+    if (_first[band] == _first[band + 1]) return;
+    PartClock clock;
+    crossRows(top, rows, half);
     clock.to(_times[half].edges);
 
     // From a sum to 0..32.
     const int shift = std::countr_zero(unsigned(Full / 32)) + (_copies == 2 ? 1 : 0);
-    const int round = 1 << (shift - 1);
     static_assert(MaxCopies == 2);
     const int core_radius = iris.coreRadius();
     const Seen& seen      = _seen;
     for (int row = 0; row < rows; ++row) {
-        const int y           = top + row;
-        const int dy          = y - Middle;
-        const int height      = dy * dy + dy;
-        const int part        = _half_width[y];
+        uint32_t* const touched = _touched[half][row].data();
+        int word                = 0;
+        while (word < Words && touched[word] == 0) ++word;
+        if (word == Words) continue;
+        touched[Words - 1] |= 1;  // The mark behind the last one, in the column EndMark.
+        const int y             = top + row;
         const Seen::Row& inside = seen.rows[y];
-        const bool iris_here    = inside.to > inside.from;
-        int first             = _plain ? Middle - part : iris_here ? std::max<int>(inside.from - 1, left) : 0;
-        int end               = _plain ? Middle + part : iris_here ? std::min<int>(inside.to + 1, left + width) : 0;
+        Laid laid{.y = y, .black = 0, .first = 0, .end = 0, .red_from = 0, .red_to = 0};
+        if (_plain) {
+            const int part = _half_width[y];
+            laid.first = Middle - part, laid.end = Middle + part;
+        } else if (inside.to > inside.from) {
+            laid.first = std::max<int>(inside.from - 1, left), laid.end = std::min<int>(inside.to + 1, left + width);
+        }
         // Nothing where a lid is: the lids only take light away at their edges.
-        if (_opening) first = std::max<int>(first, _opening->from(y)), end = std::min<int>(end, _opening->to(y));
+        if (_opening)
+            laid.first = std::max<int>(laid.first, _opening->from(y)),
+            laid.end   = std::min<int>(laid.end, _opening->to(y));
         // The columns in which the part of the shapes that stays red may be.
         int red_from = 0, red_to = 0;
-        if (_plain) {
+        if (core_radius > 0 && _plain) {
             const int inner = width_within(y, core_radius * core_radius);
             red_from = Middle - inner, red_to = Middle + inner;
         } else if (core_radius > 0 && y >= seen.core_top && y < seen.core_bottom) {
             red_from = seen.core_left, red_to = seen.core_right;
         }
-        const uint16_t* core0 = iris.core(y, 0);
-        const uint16_t* core1 = iris.core(y, 1);
-        uint16_t* const line  = pixels + row * width - left;
-        int16_t* sums         = work.cover[half][row].data();
-
-        const auto black = [&](int x, int to, int cover) {
-            if (x >= to) return;
-            if (cover >= 32) {
-                // Along the edge of a shape most of these are one pixel or two, and in the firmware a memset is a
-                // call of a function, however little it fills: see go_on().
-                if (to - x <= 2) {
-                    line[x] = line[to - 1] = 0;
-                    return;
-                }
-                std::memset(line + x, 0, (to - x) * sizeof(uint16_t));
-                return;
-            }
-            for (; x < to; ++x) line[x] = dim(line[x], 32 - cover);
-        };
-        // For every change of the cover along a row, which is every pixel of an edge: so it is no function of its own.
-        const auto lay = [&](int x, int to, int cover) __attribute__((always_inline)) {
-            x  = std::max(x, first);
-            to = std::min(to, end);
-            if (red_from >= red_to || to <= red_from || x >= red_to) {
-                black(x, to, cover);
-                return;
-            }
-            // Near the middle the shapes are not black.
-            black(x, std::min(to, red_from), cover);
-            int at         = std::max(x, red_from);
-            const int stop = std::min(to, red_to);
-            if (_plain) {
-                for (; at < stop; ++at) {
-                    const int side       = at < Middle ? Middle - 1 - at : at - Middle;
-                    const uint16_t under = (side & 1 ? core1 : core0)[(side * side + side + height) >> Iris::CoreShift];
-                    line[at]             = cover >= 32 ? under : blend(line[at], under, 32 - cover);
-                }
-            } else {
-                // Where each pixel is in the round pattern, as for the iris itself.
-                const int in_at = std::clamp<int>(inside.from, at, stop), in_stop = std::clamp<int>(inside.to, in_at, stop);
-                black(at, in_at, cover);
-                Seen::Run run  = inside.run.after((in_at - inside.from) / Seen::Block);
-                int part       = (in_at - inside.from) % Seen::Block;
-                int32_t each   = run.each();
-                int32_t square = run.square + part * each;
-                for (at = in_at; at < in_stop; ++at) {
-                    int32_t distance = square >> Seen::Bits;
-                    distance &= ~(distance >> 31);
-                    const uint16_t under =
-                        distance < Iris::CoreCount << Iris::CoreShift ? (at & 1 ? core1 : core0)[distance >> Iris::CoreShift] : 0;
-                    line[at] = cover >= 32 ? under : blend(line[at], under, 32 - cover);
-                    square += each;
-                    if (++part == Seen::Block) {
-                        run.on();
-                        part = 0, square = run.square, each = run.each();
-                    }
-                }
-                black(in_stop, stop, cover);
-            }
-            black(std::max(x, red_to), to, cover);
-        };
-
-        int x = 0, sum = 0, cover = 0;
-        for (int word = 0; word < Words; ++word) {
-            uint32_t bits = touched[row][word];
-            if (bits == 0) continue;
-            touched[row][word] = 0;
-            for (; bits != 0; bits &= bits - 1) {
-                const int at = word * 32 + std::countr_zero(bits);
-                if (cover > 0 && at > x) lay(x, at, cover);
-                x = at;
-                sum += sums[at];
-                sums[at] = 0;
-                cover    = std::min((sum + round) >> shift, 32);
-            }
-        }
-        if (cover > 0) lay(x, ScreenSize, cover);
+        red_from = std::max(red_from, laid.first), red_to = std::min(red_to, laid.end);
+        laid.red_from = red_from < red_to ? red_from : laid.end;
+        laid.red_to   = red_from < red_to ? red_to : laid.end;
+        layRow(pixels + row * width - left, word, touched, _work->outlines.cover[half][row].data(), shift, laid, iris);
     }
     clock.to(_times[half].lay);
 }

@@ -38,10 +38,15 @@ EYE_API void eye_go(int eye, int direction);
 EYE_API int eye_formed();
 // The finger, in pixels of the screen and milliseconds: every time that it moves, and once for a picture in any case.
 EYE_API void eye_touch(int down, int x, int y, uint32_t now);
-// A hand begins to shake the watch, or stops. As on the watch, this does nothing while the eye is in use: while a finger
-// or a key turns it. eye_fights() says whether the eye has begun to fight.
-EYE_API void eye_shake(int shaking);
+// A hand shakes the watch to and fro with this force from now on, in g, and stops with 0. As on the watch, this does
+// nothing while the eye is in use: while a finger or a key turns it. eye_fights() says whether the eye has begun to fight.
+EYE_API void eye_shake(float force);
 EYE_API int eye_fights();
+// Or a real sensor feels it, as that of a phone does: its force with the weight, in g, and how it turns, in degrees per
+// second. It holds until the next call. A hand of eye_shake() goes before it.
+EYE_API void eye_feel(float x, float y, float z, float turn_x, float turn_y, float turn_z);
+// How hard the eye finds the last picture was shaken, 0..1: the number that its life gets.
+EYE_API float eye_shaken();
 
 // The next picture, so many seconds after the last one. It stays where it is until the next call.
 EYE_API void eye_draw(float seconds);
@@ -84,15 +89,30 @@ EYE_API float own_shape(int drawing, int piece, int times, float out, float turn
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright (0: free), and whether its power may turn it (0 or 1).
 EYE_API void own_stand(int upright, int turns);
+// Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
+// three as it has, as a file of styles/ writes them.
+EYE_API void own_style(int field, float first, float second, float third);
+// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for nothing.
+// Only what is so in every pack (0), or all of it (1).
+EYE_API const char* own_style_wrong(int all);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
 // A small picture of it, as eye_still().
 EYE_API const uint8_t* own_still();
+// The same eye with its lids as they lie on one of their arcs, by the number of that field.
+EYE_API const uint8_t* own_posed(int arc);
 // The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes around,
 // whether it is a hole, and its points.
 EYE_API const float* own_outlines(int eye);
 // The two numbers of own_stand(), as an eye has them.
 EYE_API const float* own_stands(int eye);
+
+// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of the
+// style of the pack itself (-1): texts of an array and of an object of JavaScript, see own_style.h.
+EYE_API const char* style_fields();
+EYE_API const char* style_numbers(int eye);
+// The files of styles/ that there are, with commas between them.
+EYE_API const char* style_files();
 
 // What this pack names, for a pack with one eye: its style, its character, those of its effects that the eye can show,
 // and the change that takes every pair.
