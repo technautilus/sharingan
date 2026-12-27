@@ -162,7 +162,7 @@ the number.
 | 11 | never | u16 | The most words of one character for what it never does. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 17 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
 records add their own fields here (tracks of an effect).
 
 ### kinds (3)
