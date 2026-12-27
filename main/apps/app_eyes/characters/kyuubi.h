@@ -84,14 +84,18 @@ inline constexpr float GlareTo     = 4.0f;
 inline constexpr float AlertTime   = 20.0f;
 inline constexpr float GlareGlow   = 0.0f;
 
-// How far his lids go with a face that an effect gives them. He is angry with all of his lid, never worries and never
-// laughs; a lower lid that comes up half way is a sneer.
+// How far his lids go with a face. He is angry with all of his lid, never worries and never laughs; a lower lid that
+// comes up half way is a sneer.
 inline constexpr float SmileMost = 0.5f;
 inline constexpr float LaughMost = 0.0f;
 inline constexpr float WorryMost = 0.0f;
 inline constexpr float AngerMost = 1.0f;
+// He is angry by a half all the time, and wholly from the first jump of a fight until the glare after it is over.
+inline constexpr float RestSlant  = 0.5f;
+inline constexpr float FightSlant = 1.0f;
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.
 inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};
+inline constexpr Listed Gestures[] = {{"none"}};  // The grin after the shaking is that of Naruto himself.
 
 }  // namespace eyes::feel

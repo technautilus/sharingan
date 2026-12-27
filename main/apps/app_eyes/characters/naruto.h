@@ -134,10 +134,11 @@ inline constexpr int BlinkAfterPower = 2;
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye answers,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
 // He gets dizzy: the look swims, then a spiral turns in his eye. Shaken hard he is knocked out for a moment, with an X.
-// No cold look at the end: he blinks it away, and is himself again.
+// No cold look at the end: he blinks it away, grins, and is himself again. By itself the grin does not come.
 inline constexpr Shake OnShake     = Shake::Dizzy;
 inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Blink;
+inline constexpr After AfterShake  = After::Gesture;
+inline constexpr Listed Gestures[] = {{"Grin"}};
 inline constexpr Sign Daze         = Sign::Spiral;
 inline constexpr Sign KnockOut     = Sign::Cross;
 inline constexpr float HardFrom    = 0.72f;
