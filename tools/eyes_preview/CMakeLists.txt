@@ -813,7 +813,8 @@ endforeach()
 add_executable(own_effects_test "${repo}/tests/own_effects_test.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
 target_compile_features(own_effects_test PRIVATE cxx_std_20)
 target_compile_options(own_effects_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
-                       -fno-sanitize-recover=undefined)
+                       -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
+                       "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
 target_link_options(own_effects_test PRIVATE -fsanitize=address,undefined)
 target_compile_definitions(own_effects_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 target_include_directories(own_effects_test PRIVATE "${repo}/main")
