@@ -54,7 +54,7 @@ struct Pose {
     float tight  = 0.0f;  // and its pattern is drawn together by this part: it has seen you.
     float split  = 0.0f;  // The pattern is seen twice, so many radians apart.
     float turn   = 0.0f;  // The pattern turns by itself by this angle in this picture, in radians, clockwise.
-    float glow   = 0.0f;  // The eye glows, 0..1: its iris is lighter and hotter, and a halo lies around its lids.
+    float glow   = 0.0f;  // The eye glows, 0..1: its iris is lighter and hotter, and its halo lies around it.
     Zone negative{0.0f, 0.0f};  // In this ring the picture is its negative: the night is lit, and what was light is dark.
     Flow blood{0.0f, 0.0f};     // The eye bleeds: blood hangs from its lower lid and runs down into the night.
     bool operator==(const Pose&) const = default;

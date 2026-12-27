@@ -1354,7 +1354,7 @@ void screen()
         assert((std::fabs(turned) < 1e-3f || std::fabs(std::fabs(turned) - Whole) < 1e-3f) && white() > 0.0);
         assert(std::fabs(std::remainder(screen.figure().turned() - lay, Whole)) < 1e-3f);
         assert(turned != 0.0f ? fastest > 3.0f : twice > 20 || glow > 0.7f);
-        if (glow > 0.7f) assert(lit > 1.12 * plain);
+        if (glow > 0.7f) assert(lit > 1.05 * plain);
         turns = turns || turned != 0.0f, parts = parts || twice > 0, glows = glows || glow > 0.0f;
         for (int i = 0; i < int(feel::CastAgain / Refresh) + 8; ++i) next();
         assert(!screen.life().casting());

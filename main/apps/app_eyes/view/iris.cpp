@@ -221,6 +221,13 @@ void Iris::lookBeyond()
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
     _outside   = _ringed ? design.middle : feel::White;
+    _glowing   = heated(design.middle, int(256.0f * feel::GlowHeat));
+    // Light on a white adds to it: each of red, green and blue goes as much of the way that is left to its most as
+    // the light has of it. A white is so light that this alone would hardly show the colour of the halo: so it takes
+    // some of that colour, too.
+    const auto lit = [](int white, int light) { return uint8_t(white + (255 - white) * light / 255); };
+    const Rgb lighter{lit(_outside.r, _glowing.r), lit(_outside.g, _glowing.g), lit(_outside.b, _glowing.b)};
+    _aglow = mixed(lighter, _glowing, int(256.0f * feel::HaloTint));
     const Onward onward(design);
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
@@ -385,11 +392,12 @@ void Iris::update(int half)
     // Beyond the rim. A white is one even tone from its edge at the iris on, and does not breathe with the iris: so
     // it stays as it is until its light changes. Rings that go on from the iris must breathe with it; where the
     // tables end, their colour goes on without them.
-    const float amount = _light * (_ringed ? _shine : _pale) * (whole * (1.0f / 256.0f));
-    // A white that glows comes and goes through tones between the colours of the panel. With the nearest colour for
-    // each, its tint would change from one tone to the next: so then it has the pattern of thresholds, too.
-    const bool glowing = !_ringed && _pale != 1.0f;
-    const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of, glowing} : Beyond{};
+    const float amount = _light * (whole * (1.0f / 256.0f));
+    // The halo of an eye that glows is the square of what is left of its way, from the rim on. A white takes the
+    // colour of the iris from it, through tones between the colours of the panel: with the nearest colour for each,
+    // its tint would change from one tone to the next, so then all of it has the pattern of thresholds, too.
+    const int halo     = _ringed ? 0 : _halo;
+    const Beyond now   = whole > 0 ? Beyond{amount, _beyond_of, halo} : Beyond{};
     const bool same    = !_ringed && now == _written[half];
     if (!outer && whole == 0 && !same) {
         // The night comes back at once, also in a hurry: the round pattern alone is drawn with these tables, and
@@ -403,12 +411,15 @@ void Iris::update(int half)
     if (outer && !same) _written[half] = now;
     if (outer && whole > 0 && !same) {
         uint32_t piece = uint32_t(256.0f * amount);
-        even           = !_ringed && !glowing;
+        even           = !_ringed && halo == 0;
         for (int s = Steps; s < AllSteps; ++s) {
-            const int i = s - Steps;
+            const int i = s - Steps, left = std::max(HaloSteps - i, 0);
             if (_ringed && i % LightEach == 0) {
-                const float turn = _phase - (s / StepsEach) * (WaveLag / Radius);
-                piece            = uint32_t(256.0f * amount * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
+                // Rings are as much lighter in the halo as those in the iris are, where it begins.
+                const float way   = left * (1.0f / HaloSteps);
+                const float shine = 1.0f + (_shine - 1.0f) * way * way;
+                const float turn  = _phase - (s / StepsEach) * (WaveLag / Radius);
+                piece = uint32_t(256.0f * amount * shine * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
                 if (stands(outer_stands, Pieces + i / LightEach, piece)) {
                     s      = std::min(s + LightEach, AllSteps) - 1;
                     far.at = std::max(far.at, end(s, FarShift, FarCount));
@@ -418,8 +429,10 @@ void Iris::update(int half)
             const int far_end = end(s, FarShift, FarCount);
             if (far_end <= far.at) continue;
             gain = piece * _beyond[i] >> 8;
-            write(far, far_end, _outside);
-            if (!_ringed && _beyond[i] == 255) break;  // The edge is done: all the rest is the same.
+            const int lit = halo * left * left / (HaloSteps * HaloSteps);
+            write(far, far_end, lit > 0 ? mixed(_outside, _aglow, lit) : _outside);
+            // The edge is done, and the halo: all the rest is the same.
+            if (!_ringed && _beyond[i] == 255 && (halo == 0 || left == 0)) break;
         }
         gain = piece;
         write(far, FarCount, _outside);

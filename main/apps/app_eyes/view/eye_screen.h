@@ -53,8 +53,8 @@ public:
     void leave();
 
     // All that makes a picture of a pose of the life: how the ball stands, the lids before it, the light around the
-    // iris, the halo around the lids of an eye that glows, the blood below them, and what is turned into its
-    // negative. Without the lids only the flat round pattern is drawn.
+    // iris, the halo of an eye that glows, the blood below the lids, and what is turned into its negative. Without the
+    // lids only the flat round pattern is drawn.
     static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
                     Tears& tears, Inversion& inversion);
     // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.

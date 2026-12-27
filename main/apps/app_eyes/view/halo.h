@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../model/eye_design.h"
+#include "eyeball.h"
 #include "lids.h"
 #include <array>
 #include <cstdint>
@@ -12,11 +13,14 @@
 namespace eyes {
 
 /**
- * @brief The halo: the light that lies around an eye that glows, in the night beyond its lids.
+ * @brief The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them.
  *
- * It is brightest at the lids and fades out within feel::HaloReach pixels. It begins well below the tone of the eye:
- * so the edge of a lid is as clean a line as it is without the halo. Where the eye is narrow there is less of it,
- * and it does not reach as far; a shut eye has none. Around a corner it goes on for a little.
+ * The halo is the light of the iris around it, strongest at the rim and gone within feel::HaloReach radii. Most of it
+ * lies on the eye, where Iris has it. This is what goes on past a lid: there it is as strong as the halo is at that
+ * place, by the distance from the middle of the iris, and so it is brightest where a lid stands before the iris and
+ * has gone before the corners. From the lid on it fades out within feel::HaloBeyond pixels, sooner where it is weak.
+ * It begins well below the tone of the eye: so the edge of a lid is as clean a line as it is without the halo. Where
+ * the eye is narrow there is less of it; a shut eye has none. It ends at the rim of the round screen.
  *
  * It is light in the black, so it needs no mixing: a pixel is one look into a table of tones. It follows each lid
  * column by column: how far a pixel is from the lid is taken along its column, and made shorter where the lid is
@@ -24,8 +28,9 @@ namespace eyes {
  */
 class Halo {
 public:
-    // Once for a picture, when the lids have their pose: so much of the light, 0..1, in this colour.
-    void set(const Lids& lids, float light, Rgb colour);
+    // Once for a picture, when the lids have their pose: so much of the light, 0..1, in this colour, around the iris
+    // of a ball that looks like this.
+    void set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& look);
     // Whether any of it lies in these rows.
     bool in(int top, int rows) const
     {
@@ -39,8 +44,10 @@ private:
     static constexpr int Steps    = 64;  // Tones from the lid to where the light ends,
     static constexpr int Before   = 4;   // and the first of them again, for the pixels that the edge of a lid runs through.
     static constexpr int BandRows = 8;   // The rows of one call of draw().
+    static constexpr int Piece    = 8;   // Columns from one place where the distance from the iris is asked to the next,
+    static constexpr int Far      = 16;  // and steps in a pixel of that distance.
     static constexpr int Tone     = 256;  // Parts of a tone,
-    static constexpr int PerStep  = int(Tone * Steps / feel::HaloReach + 0.5f);  // and so many in a pixel across the light.
+    static constexpr int PerStep  = int(Tone * Steps / feel::HaloBeyond + 0.5f);  // and so many in a pixel across the light.
     // What a column needs to know of a lid that crosses it, by how much of a step along the column is a step across
     // the edge there, 0..Lids::Sub: the watch is slow at dividing, so it is done here, once.
     struct Slope {
@@ -88,6 +95,7 @@ private:
     // What the columns are made for.
     const Lids* _lids = nullptr;
     uint32_t _made    = 0;
+    Eyeball::Pose _look{};
 };
 
 }  // namespace eyes

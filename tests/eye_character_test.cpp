@@ -195,27 +195,30 @@ void shaken()
 }
 
 // Every kind of eye, drawn while it lives, is shaken and uses its power: nothing is drawn outside the round screen,
-// and the screen is never all dark once the eye is open.
+// and the screen is never all dark once the eye is open. With every seed it lives another life, and a pixel beyond
+// the rim comes rarely: so with a few of them. (With the second one, a halo that did not end at the rim was found.)
 void drawn()
 {
-    for (const Level level : Levels) {
-        const auto screen = std::make_unique<EyeScreen>(int(&eye_of(level) - designs().data()));
-        Picture picture;
-        uint32_t now = 0;
-        for (int i = 0; i < 900; ++i) {
-            const bool finger = i >= 500 && i < 504;  // A tap.
-            screen->shake(i >= 300 && i < 400 ? 0.8f : 0.0f);
-            screen->touch(finger, 233, 300, now += 17);
-            draw(*screen, picture);
-            int lit = 0;
-            for (int y = 0; y < ScreenSize; ++y) {
-                for (int x = 0; x < ScreenSize; ++x) {
-                    const bool on = picture[y * ScreenSize + x] != 0;
-                    lit += on;
-                    if (on) assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
+    for (const uint32_t seed : {f::LifeSeed, 15838u, 1u, 2u}) {
+        for (const Level level : Levels) {
+            const auto screen = std::make_unique<EyeScreen>(int(&eye_of(level) - designs().data()), seed);
+            Picture picture;
+            uint32_t now = 0;
+            for (int i = 0; i < 900; ++i) {
+                const bool finger = i >= 500 && i < 504;  // A tap.
+                screen->shake(i >= 300 && i < 400 ? 0.8f : 0.0f);
+                screen->touch(finger, 233, 300, now += 17);
+                draw(*screen, picture);
+                int lit = 0;
+                for (int y = 0; y < ScreenSize; ++y) {
+                    for (int x = 0; x < ScreenSize; ++x) {
+                        const bool on = picture[y * ScreenSize + x] != 0;
+                        lit += on;
+                        if (on) assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
+                    }
                 }
+                if (i > 60 && screen->life().pose().upper < 0.9f) assert(lit > 1000);
             }
-            if (i > 60 && screen->life().pose().upper < 0.9f) assert(lit > 1000);
         }
     }
     std::puts("every kind of eye is drawn with it");

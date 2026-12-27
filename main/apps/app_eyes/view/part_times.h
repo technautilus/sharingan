@@ -30,7 +30,7 @@ struct PartTimes {
     uint32_t edges    = 0;  // Or the cover of the rows from the edges,
     uint32_t lay      = 0;  // and the pixels under it.
     uint32_t lids     = 0;  // What the lids and their shadow take away,
-    uint32_t halo     = 0;  // the light around an eye that glows,
+    uint32_t halo     = 0;  // the halo of an eye that glows, where it lies in the night,
     uint32_t blood    = 0;  // the blood below one that bleeds,
     uint32_t negative = 0;  // and the part of all that which is turned into its negative.
 

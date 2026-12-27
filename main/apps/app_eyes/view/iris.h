@@ -24,6 +24,9 @@ namespace eyes {
  * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. The last eyes
  * have no white and no line: their rings go on to the corners.
  *
+ * An eye that glows has its halo here too: the light of the iris around it, strongest at the rim and gone within
+ * feel::HaloReach radii. A white takes the colour of the iris from it, and rings are lighter in it, as the iris is.
+ *
  * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
  * and writes each result to all the places of the tables that lie at that distance.
  *
@@ -61,25 +64,34 @@ public:
     }
     // Before that, too: how much of the eye beyond the rim is lit, 0..1.
     void whole(float part);
-    // And how much the eye glows, 0..1. The iris is lighter, and whiter where it is brightest, as if it were hot. A
-    // white around it is lighter too, but less; rings that go on from the iris are as light as those in it.
+    // And how much the eye glows, 0..1. The iris is lighter, and whiter where it is brightest, as if it were hot, and
+    // its halo lies around it.
     void glow(float part)
     {
         part   = std::clamp(part, 0.0f, 1.0f);
         _heat  = int(256.0f * feel::GlowHeat * part);
         _shine = 1.0f + feel::GlowLight * part;
-        _pale  = 1.0f + feel::GlowWhite * part;
+        _halo  = int(256.0f * feel::HaloLight * part);
     }
     void update(int half);
-    // With a white: beyond the rim and its edge of a pixel all is of this one tone, and needs no look into a table.
+    // With a white: beyond the rim all is of one tone from some distance on, and needs no look into a table.
     bool even() const
     {
         return _whole > 0 && !_ringed;
     }
-    // The colour that the eye has beyond the rim, once whole() has lit it there.
-    Rgb outside() const
+    // That distance, squared, in pixels of the screen: where the black line around the iris and the edge of the white
+    // end, or the halo of an eye that glows.
+    static constexpr float RimEnd = (Radius * feel::Size + 3.0f) * (Radius * feel::Size + 3.0f);
+    float evenFrom() const
     {
-        return _outside;
+        constexpr float HaloEnd = Radius * feel::Size * (1.0f + feel::HaloReach) + 1.0f;
+        return _halo > 0 ? HaloEnd * HaloEnd : RimEnd;
+    }
+    // The colour of the halo: that of the iris where it is brightest, as hot as it glows. It is known once whole()
+    // has lit the eye beyond the rim.
+    Rgb glowing() const
+    {
+        return _glowing;
     }
     // The colour where the tables end, for the pixels of one row as base() has them: it goes on from there.
     uint16_t beyond(int row, int column) const
@@ -129,6 +141,8 @@ private:
     // The steps are those of an eye that fills the screen. On the screen each is feel::Size as wide. So many of them
     // lie within NearRadius there, in whole pieces of the light.
     static constexpr int NearSteps = std::min((int(CoreSteps / feel::Size) + LightEach) / LightEach * LightEach, Steps);
+    static constexpr int HaloSteps = int(feel::HaloReach * Steps);  // From the rim to where the halo ends.
+    static_assert((!feel::Alive || Steps + HaloSteps < AllSteps) && int64_t(HaloSteps) * HaloSteps * 256 < INT32_MAX);
 
     struct Tints {
         std::array<Rgb, Steps> base;
@@ -185,19 +199,21 @@ private:
     const EyeDesign* _beyond_of = nullptr;
     std::array<uint8_t, AllSteps - Steps + 1> _beyond{};  // How much of the light is there at each step, 0..255.
     std::array<Rgb, Steps - LiftStep> _lifted{};         // The last eyes without their darker rim.
-    Rgb _outside{};           // The colour there.
+    Rgb _outside{};           // The colour there,
+    Rgb _glowing{};           // that of the halo,
+    Rgb _aglow{};             // and a white with all the light of the halo on it.
     bool _ringed = false;     // Rings go on there: no white.
     int _whole   = 0;         // 0..256.
-    // The glow: so much whiter where the iris is brightest, 0..256; so many times the light in the iris, and so many
-    // times that of a white around it.
+    // The glow: so much whiter where the iris is brightest, 0..256; so many times the light in the iris; and at the
+    // rim a white is so much of the way to the colour of the halo, 0..256.
     int _heat    = 0;
     float _shine = 1.0f;
-    float _pale  = 1.0f;
-    // What each half has written beyond the rim: so much light, of this eye.
+    int _halo    = 0;
+    // What each half has written beyond the rim: so much light, of this eye, with so much of a halo on its white.
     struct Beyond {
         float amount = 0.0f;
         const EyeDesign* of = nullptr;
-        bool glowing = false;
+        int halo = 0;
         bool operator==(const Beyond&) const = default;
     };
     std::array<Beyond, Halves> _written{Beyond{-1.0f}, Beyond{-1.0f}};  // Nothing yet.

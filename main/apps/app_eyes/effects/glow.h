@@ -14,8 +14,9 @@ namespace eyes {
  * @brief The eye glows. The light comes up fast, stays for a moment, and goes out slowly, the more slowly the
  * stronger the eye is.
  *
- * It only says how much the eye glows. Iris makes the iris lighter and hotter for it, and Halo puts the light
- * around the lids: so a glow costs what that halo costs, in every picture in which something of it is left.
+ * It only says how much the eye glows. Iris makes the iris lighter and hotter for it and lays its halo around it,
+ * and Halo puts what goes on past the lids into the night: so a glow costs what that halo costs, in every picture in
+ * which something of it is left.
  */
 class Glow final : public Effect {
 public:

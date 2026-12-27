@@ -886,14 +886,12 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
     constexpr int Near  = Iris::NearRadius * Iris::NearRadius;
     constexpr int Block = Seen::Block;
     static_assert(int64_t(Near) << Seen::Bits < INT32_MAX);
-    // The iris ends here, with its black line and the edge of the white, which is all one colour further out; and the
-    // tables of colours end here.
-    constexpr float IrisEnd   = (Radius * feel::Size + 3.0f) * (Radius * feel::Size + 3.0f);
+    // The tables of colours end here. A white is all one colour from nearer on.
     constexpr float TablesEnd = float(Iris::MostSquare - 2 * (1 << Iris::FarShift));
-    static_assert(IrisEnd < TablesEnd);
     const Seen& seen = _seen;
     const Lids* lids = _opening;
     const bool even  = iris.even();
+    const float plain_from = std::min(iris.evenFrom(), TablesEnd);
     for (int row = 0; row < rows; ++row) {
         const int y               = top + row;
         const Seen::Row& inside   = seen.rows[y];
@@ -917,13 +915,21 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         // The pixels whose colour is asked. Further out the colour at the end of the tables goes on.
         if (_whole && (even || seen.far)) {
             const int lit_from = from, lit_to = to;
-            seen.within(y, even ? IrisEnd : TablesEnd, from, to);
+            seen.within(y, even ? plain_from : TablesEnd, from, to);
             from = std::min(from, lit_to), to = std::max(to, from);
             go_on(line, lit_from, from, iris.beyond(y, 0), iris.beyond(y, 1));
             go_on(line, to, lit_to, iris.beyond(y, 0), iris.beyond(y, 1));
             if (from >= to) continue;
         }
-        const int in_from = std::clamp<int>(inside.from, from, to), in_to = std::clamp<int>(inside.to, in_from, to);
+        // The halo of an eye that glows lies further out than the rim and its line. Those are asked as they are
+        // without it, from the same pixel on: so they keep their places in the tables, to the pixel.
+        int rim_from = from;
+        if (even && plain_from > Iris::RimEnd) {
+            int rim_to = to;
+            seen.within(y, Iris::RimEnd, rim_from, rim_to);
+            rim_from = std::min(rim_from, to);
+        }
+        const int in_from = std::clamp<int>(inside.from, rim_from, to), in_to = std::clamp<int>(inside.to, in_from, to);
         const std::array<const uint16_t*, 2> base = {iris.base(y, 0), iris.base(y, 1)};
         // The pixels from x on and before end, of a run that stands at the pixel `start`: at most a block before x.
         const auto span = [&](int start, int x, int end, Seen::Run&& run) {
@@ -949,7 +955,8 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
             start += whole * Block;
             if (start < end) some(start, end);
         };
-        if (from < in_from) span(from, from, in_from, seen.flat(from, y));
+        if (from < rim_from) span(from, from, rim_from, seen.flat(from, y));
+        if (rim_from < in_from) span(rim_from, rim_from, in_from, seen.flat(rim_from, y));
         if (in_from < in_to) {
             const int blocks = (in_from - inside.from) / Block;
             span(inside.from + blocks * Block, in_from, in_to, inside.run.after(blocks));

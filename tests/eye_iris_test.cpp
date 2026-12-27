@@ -53,9 +53,9 @@ bool same(const Iris& a, const Iris& b)
             if (a.beyond(row, column) != b.beyond(row, column)) return false;
         }
     }
-    const Rgb one = a.outside(), other = b.outside();
-    return a.coreRadius() == b.coreRadius() && a.even() == b.even() && one.r == other.r && one.g == other.g &&
-           one.b == other.b;
+    const Rgb one = a.glowing(), other = b.glowing();
+    return a.coreRadius() == b.coreRadius() && a.even() == b.even() && a.evenFrom() == b.evenFrom() &&
+           one.r == other.r && one.g == other.g && one.b == other.b;
 }
 
 // A life of an iris that the watch could not give it: every way to change it, in any order.

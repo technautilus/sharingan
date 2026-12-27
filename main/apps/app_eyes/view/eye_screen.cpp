@@ -129,13 +129,14 @@ void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& 
         lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, whole ? 0 : EyeRaster::IrisFrom,
                  whole ? ScreenSize : EyeRaster::IrisTo);
     }
-    raster.look({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lidded ? &lids : nullptr, whole);
+    const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+    raster.look(look, lidded ? &lids : nullptr, whole);
     // The glare makes the iris lighter, not the white.
     iris.whole(whole ? pose.white / glareLight(pose) : 0.0f);
-    // The glow is in the iris, in what lies around it, and in the night around the lids: there it has the colour of
-    // the eye at its lids, and is gone with it.
+    // The glow is in the iris and in the halo around it, which has its colour: on the eye, and in the night beyond
+    // the lids, where it is gone with the eye.
     iris.glow(lidded ? pose.glow : 0.0f);
-    halo.set(lids, whole ? pose.glow * pose.white : 0.0f, iris.outside());
+    halo.set(lids, whole ? pose.glow * pose.white : 0.0f, iris.glowing(), look);
     // Only a whole eye bleeds: the blood hangs from its lower lid, which is there from corner to corner.
     tears.set(lids, whole ? pose.blood : Flow{});
     inversion.set(lidded ? pose.negative : Zone{});
