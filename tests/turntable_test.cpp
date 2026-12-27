@@ -530,12 +530,207 @@ void following()
     }
 }
 
+// A disc that stands upright in some positions, and where it is: what the finger has turned goes on from there.
+struct Upright {
+    int ways;
+    float pace;
+    float frame = Frame;
+    Turntable wheel{true};
+    uint32_t now = 1000;
+    float at     = 0.0f;  // The angle of the disc.
+    float last   = 0.0f;  // Its speed in the picture before.
+    float jump   = 0.0f;  // The most that the speed has changed from one picture to the next with no finger there.
+    int taps     = 0;
+    float angle = 0.0f;  // Of the finger.
+
+    static constexpr float Frame = 0.0168f;
+
+    Upright(int ways, float pace, float frame = Frame) : ways(ways), pace(pace), frame(frame)
+    {
+        tick(false);
+    }
+    float whole() const
+    {
+        return 2 * Pi / ways;
+    }
+    // How far it is from the upright position nearest to it.
+    float aslant() const
+    {
+        return std::remainder(at, whole());
+    }
+    void tick(bool down)
+    {
+        now += uint32_t(frame * 1000.0f + 0.5f);
+        taps += wheel.touch(down, int(std::lround(233 + 150 * std::cos(angle))),
+                            int(std::lround(233 + 150 * std::sin(angle))), now);
+        at += wheel.advance(frame, {ways, pace, std::remainder(at, 2 * Pi)});
+        if (!down) jump = std::fmax(jump, std::fabs(wheel.speed() - last));
+        last = wheel.speed();
+    }
+    // The finger turns it by this angle and lifts: from a stop, or with a flick at the end.
+    void turn(float way, float flick = 0.0f)
+    {
+        constexpr int Pictures = 40;
+        for (int i = 0; i < Pictures; ++i) tick(true), angle += way / Pictures;
+        for (int i = 0; i < 25; ++i) tick(true);
+        for (float t = 0.0f; flick != 0.0f && t < 0.12f; t += frame) angle += flick * frame, tick(true);
+        last = wheel.speed();
+        jump = 0.0f;
+    }
+    // Until it rests: the seconds that it took. Before that it is never said to be quiet.
+    float settle()
+    {
+        float time = 0.0f;
+        do {
+            tick(false), time += frame;
+            assert(time < 8.0f && (std::fabs(aslant()) < 0.003f || !wheel.quiet()));
+            // It never stops on its way.
+            assert(std::fabs(aslant()) < 0.003f || time < 0.08f || wheel.speed() != 0.0f);
+        } while (!wheel.free());
+        return time;
+    }
+};
+
+// Let go, it swings to the upright position nearest to where it was going, whatever it was doing: it ends exactly
+// there, runs past it once at most as far as an eye sees, and nothing jerks.
+void upright()
+{
+    using namespace eyes;
+    constexpr float Seen = 0.01f;  // Two pixels at the rim.
+    float longest = 0.0f, furthest = 0.0f;
+    for (const float frame : {Upright::Frame, 2 * Upright::Frame}) {
+        for (const int ways : {1, 2, 4}) {
+            for (const float pace : {3.0f, 6.0f, 12.0f}) {
+                for (int i = -12; i <= 12; ++i) {
+                    Upright disc(ways, pace, frame);
+                    const float way = i * disc.whole() / 24.5f;  // Up to half way to the next.
+                    disc.turn(way);
+                    assert(near(disc.at, way, 0.02f) && disc.wheel.speed() == 0.0f);
+                    const float from = disc.at;
+                    const bool set   = std::fabs(from) < 0.002f;
+                    float past = 0.0f, time = 0.0f, near_at = 0.0f, first = 0.0f;
+                    int passes = 0, side = 0;
+                    do {
+                        disc.tick(false), time += frame;
+                        if (first == 0.0f) first = disc.jump;
+                        const float beyond = from < 0.0f ? disc.at : -disc.at;
+                        past               = std::fmax(past, beyond);
+                        const int now      = beyond > Seen ? 1 : beyond < -Seen ? -1 : 0;
+                        if (now != 0) passes += side != 0 && now != side, side = now;
+                        if (std::fabs(beyond) > 0.05f) near_at = time;
+                        assert(time < 8.0f);
+                    } while (!disc.wheel.free());
+                    assert(std::fabs(disc.at) < 1e-5f && passes <= 1);
+                    assert(past <= std::fabs(from) * 0.06f + 0.002f);
+                    // It is a muscle and no spring that was held: the speed comes in softly.
+                    const float full = std::fabs(from) * pace * pace * frame;
+                    assert(set || (first <= 0.15f * full && disc.jump <= full + 0.02f));
+                    if (pace == 6.0f && ways == 2) longest = std::fmax(longest, near_at), furthest = std::fmax(furthest, past);
+                }
+            }
+        }
+    }
+    std::printf("a quarter turn aslant at a pace of 6: upright in %.2f s, %.0f degrees past it\n", longest,
+                furthest * 180 / Pi);
+    assert(longest < 1.2f);
+
+    int onward = 0;
+    // After a flick it runs as a free one does until it is slow, and it does not stop on its way before it is there.
+    for (const int ways : {1, 2, 4}) {
+        for (const float flick : {-14.0f, -5.0f, -2.0f, 2.0f, 3.0f, 8.0f, 20.0f}) {
+            for (int tenths = 0; tenths < 16; ++tenths) {
+                const float way = tenths * 0.1f;
+                Upright disc(ways, 6.0f), free(0, 6.0f);
+                disc.turn(way, flick), free.turn(way, flick);
+                // The first pictures after the finger: it may only be lost for a moment.
+                for (int i = 0; i < 4; ++i) {
+                    disc.tick(false), free.tick(false);
+                    assert(disc.at == free.at && disc.wheel.speed() == free.wheel.speed());
+                }
+                while (std::fabs(free.wheel.speed()) > feel::UprightCatch) {
+                    assert(disc.at == free.at);
+                    disc.tick(false), free.tick(false);
+                }
+                const float caught = disc.at, speed = disc.wheel.speed();
+                const float past = std::copysign(disc.aslant(), disc.aslant() * speed);
+                disc.settle();
+                // Nearly half way to the next and still going there, it goes on to that one.
+                if (std::fabs(speed) > 2.0f && past > disc.whole() / 2 - 0.3f)
+                    assert((disc.at - caught) * speed > 0.0f), ++onward;
+                assert(std::fabs(disc.aslant()) < 1e-5f);
+                // To the nearest from where it was heading: never further than half way round to it and that lead.
+                assert(std::fabs(disc.at - caught) < disc.whole() / 2 + feel::UprightCatch * 0.25f);
+                assert(disc.jump < 1.0f);
+            }
+        }
+    }
+    assert(onward > 10);
+    {  // A finger takes it in the middle of its way: that is a hand and no tap. It holds it, and turns it on.
+        Upright disc(2, 6.0f);
+        disc.turn(1.2f);
+        while (std::fabs(disc.at) > 0.6f) disc.tick(false);
+        assert(disc.wheel.speed() < -1.0f);
+        const float held = disc.at;
+        for (int i = 0; i < 4; ++i) disc.tick(true);
+        assert(disc.at == held && !disc.wheel.quiet());
+        for (int i = 0; i < 4; ++i) disc.tick(false);
+        assert(disc.taps == 0 && !disc.wheel.quiet());
+        disc.settle();
+        disc.turn(1.0f);
+        assert(near(disc.at, 1.0f, 0.02f));
+        // Also in its first pictures, when it has no speed yet, or hardly any.
+        for (int pictures = 3; pictures < 9; ++pictures) {
+            disc.settle();
+            disc.turn(1.0f);
+            for (int i = 0; i < pictures; ++i) disc.tick(false);
+            for (int i = 0; i < 4; ++i) disc.tick(true);
+            for (int i = 0; i < 8; ++i) disc.tick(false);
+            assert(disc.taps == 0);
+        }
+        disc.settle();
+    }
+    {  // A finger that the panel loses for a moment still holds it.
+        Upright disc(1, 20.0f);
+        disc.turn(1.5f);
+        const float held = disc.at;
+        for (int i = 0; i < 20; ++i) disc.tick(i % 4 == 3), assert(near(disc.at, held, 1e-6f));
+    }
+    {  // A tap is a tap, and the little that the disc goes with it is not aslant.
+        Upright disc(2, 6.0f);
+        disc.tick(true);
+        disc.angle += 5.0f / 150.0f;
+        disc.tick(true), disc.tick(true);
+        assert(disc.at != 0.0f);
+        for (int i = 0; i < 40; ++i) disc.tick(false), assert(disc.wheel.quiet());
+        assert(disc.taps == 1 && std::fabs(disc.at) < 1e-5f && disc.wheel.free());
+    }
+    {  // A key takes over where it stands and the speed that it has: there is no way back any more.
+        Upright disc(2, 6.0f);
+        disc.turn(1.2f);
+        for (int i = 0; i < 20; ++i) disc.tick(false);
+        assert(disc.wheel.speed() != 0.0f);
+        disc.wheel.stop();
+        disc.at = 0.0f;
+        assert(disc.wheel.quiet());
+        disc.tick(false);
+        assert(disc.at == 0.0f && disc.wheel.free());
+    }
+    {  // Its power turns it: then nothing pulls at it, and it is said to be quiet.
+        Upright disc(2, 6.0f);
+        disc.at   = 1.0f;
+        disc.ways = 0;
+        disc.tick(false);
+        assert(disc.at == 1.0f && disc.wheel.free());
+    }
+}
+
 }  // namespace
 
 int main()
 {
     basics(false);
     basics(true);
+    upright();
     speeds();
     circles();
     following();
