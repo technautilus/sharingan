@@ -30,19 +30,29 @@ for (const pack of packs) {
       engine._eye_draw(Refresh);
     }
   };
-  // How the bar lies, in degrees from the horizontal: all the dark that hangs together with the middle of the picture.
-  // An eye may look a little aside, so it is measured around its own middle, and the line around the iris is no part.
+  // How the bar lies, in degrees from the horizontal. The eye may look aside, as far as a finger, so the bar is looked for
+  // in the whole picture: it is the largest dark piece that has its own middle in it, as the line around the iris has not,
+  // and that does not reach the edge of the picture, as the dark around the eye does.
   const lies = () => {
     const from = engine._eye_picture() >> 1, pixels = new Uint16Array(engine.HEAPU8.buffer, from * 2, size * size);
-    const start = Math.floor(middle) * (size + 1), seen = new Set(pixels[start] === 0 ? [start] : []);
-    let x1 = 0, y1 = 0, xx = 0, yy = 0, xy = 0;
-    for (const at of seen) {
-      const x = at % size - middle, y = Math.floor(at / size) - middle;
-      x1 += x, y1 += y, xx += x * x, yy += y * y, xy += x * y;
-      for (const next of [at - 1, at + 1, at - size, at + size]) if (pixels[next] === 0) seen.add(next);
+    const done = new Uint8Array(size * size);
+    let most = 0, angle = NaN;
+    for (let start = 0; start < pixels.length; ++start) {
+      if (pixels[start] !== 0 || done[start]) continue;
+      const piece = [start];
+      let edge = false, x1 = 0, y1 = 0, xx = 0, yy = 0, xy = 0;
+      done[start] = 1;
+      for (const at of piece) {
+        const x = at % size, y = Math.floor(at / size);
+        x1 += x, y1 += y, xx += x * x, yy += y * y, xy += x * y;
+        if (x === 0 || y === 0 || x === size - 1 || y === size - 1) { edge = true; continue; }
+        for (const next of [at - 1, at + 1, at - size, at + size]) if (pixels[next] === 0 && !done[next]) done[next] = 1, piece.push(next);
+      }
+      const n = piece.length, inside = pixels[Math.round(y1 / n) * size + Math.round(x1 / n)] === 0;
+      if (edge || !inside || n <= most) continue;
+      most = n, angle = Math.atan2(2 * (xy - x1 * y1 / n), xx - x1 * x1 / n - yy + y1 * y1 / n) * 90 / Math.PI;
     }
-    const n = seen.size;
-    return Math.atan2(2 * (xy - x1 * y1 / n), xx - x1 * x1 / n - yy + y1 * y1 / n) * 90 / Math.PI;
+    return angle;
   };
   const turned = (more) => {
     engine._eye_open(make(more), Seed), now = 0;
@@ -61,7 +71,8 @@ for (const pack of packs) {
   const turns = engine._pack_turns() === 1;
   if (!turns) {
     const angles = turned({ upright: 0 });
-    if (!angles.every((angle) => Math.abs(angle) <= 1))
+    // A ball that looks aside shows its bar aslant by a degree or two. A finger that turned it would turn it by all of Turn.
+    if (!angles.every((angle) => Math.abs(angle) <= 3))
       wrong(`${pack}: no pattern turns there, and the bar lies at ${angles.join(", ")} degrees before, under and after a finger`);
   }
   for (const [upright, ends] of turns ? [[0, Turn], [2, 0], [12, 30]] : []) {

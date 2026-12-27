@@ -1,33 +1,118 @@
-# grandline: the hawk eyes of One Piece
+# grandline: two eyes that rule the sea of One Piece
 
-![A long, narrow eye with a bold black ring in a golden iris: it looks aside, blinks in an instant, and after a tap its ring draws together and it thrusts at you with a flash](preview.gif)
+![A long, narrow eye with bold black lids on dark skin and two black rings in a golden iris: it checks both corners with one jump each, rests, and after a tap its lids narrow, it waits, and is there with one thrust](preview.gif)
 
-Hawk Eyes: Dracule Mihawk, the best swordsman of the world. The eye is a long slit that rises to the outer corner. The upper lid is nearly one straight line and lies just above the pupil; under the iris you see white. In the golden iris are a small pupil and two bold black rings: one half way out, and one that is the rim.
+**Hawk Eyes, Dracule Mihawk,** the best swordsman of the world. The eye is a long slit that rises to the outer corner, with a heavy black line around it, on skin that lies in the shadow of his hat. The upper lid is nearly one straight line and lies just above the pupil; under the iris you see white. In the golden iris are a small pupil and two bold black rings: one half way out, and one that is the rim.
 
-![The eye four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](eyes.png)
+**Imu,** who sits on the throne that must be empty. A key first shows a shadow with an eye: red, with a pale ring and a small mark in it, and only two triangles of white. One more key, and you have seen the face: an eye that is yellow from corner to corner, with amber and red in it and a bold black line between two colours, as on the cover of volume 116.
 
-*From left to right: at rest, half covered, looking at a finger, and in a cast.*
+![A red eye in the dark, which looks aside; then a key, and it is a yellow one with amber and red in it, on red skin](keys.gif)
 
-There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py).
+![The three eyes, one in each row: at rest, half covered by the lid, under a finger, and in a cast](eyes.png)
+
+*From left to right: at rest, half covered, under a finger, and in a cast.*
+
+| Eye | Its shape | Its character |
+| --- | --- | --- |
+| [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py) | [`hawk`](../../styles/hawk.h), the style of the pack | [`hawk`](../../characters/hawk.h) |
+| [`imu_shadow`](../../../../../tools/eyes/patterns/imu_shadow.py) | [`imu_shadow`](../../styles/imu_shadow.h): short lids, no line and no skin | [`imu`](../../characters/imu.h) |
+| [`imu`](../../../../../tools/eyes/patterns/imu.py) | [`imu`](../../styles/imu.h): heavier lids, and a ball that is yellow where others are white | [`imu`](../../characters/imu.h) |
 
 ## What it does
 
-- **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
-- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment: not after a strike or a glow, whose light would still be in the picture.
-- **Under a finger** the pattern does not turn. The eye looks at the finger and goes with it.
-- **Shake it:** its look jumps from point to point. Then it has found you, and glares.
+- **Mihawk, left alone,** rests on you, up to about half a minute without a blink. A blink is over before you are sure of it, but for the slow one after shaking. When he looks aside, he is there with one jump. Now and then you bore him: his look drifts off, his lid sinks to the middle of the pupil, and then he is back on you with one jump.
+- **Imu, left alone,** is calm. Every ten to fifteen seconds the look sweeps slowly to the side and back, like a searchlight. A blink is slow and whole. Between them the eye is quite still, for six seconds at most. About once a minute the eye begins to come nearer by itself, lids and all, and goes back before it has got far.
+- **Tap Mihawk:** his lids narrow, and he waits, sometimes less than a second, sometimes two. Then the eye is there with **one thrust**, and rests as if nothing had been.
+- **Tap Imu:** for a moment nothing seems to happen. The eye **closes in**, slowly, for about three seconds: the iris grows, its rings widen, and the lids give way, so that the whole eye seems nearer. Then it goes back.
+- **A key between Mihawk and Imu:** his two rings sink into the iris, and the eye of Imu grows out of his pupil until nothing of him is left. On the way back it draws together into the pupil.
+- **A key between the two eyes of Imu:** the light of the shadow goes out, and in the dark the face lights up. Nothing turns at any key.
+- **Shake it:** nothing, weakly or hard. The eye looks at you and does not move, and a thrust or a closing in that has begun goes on to its end. When the shaking is over, one slow blink follows.
+- **Put a finger on Mihawk:** his look follows it without haste, a little behind it. When the finger leaves, he looks at you again. A finger that stays ends his thrust.
+- **Put a finger on Imu:** the eye goes on with what it does, and does not look at the finger.
+- **With all three** the pattern does not turn. It draws together a little, so that you see that the watch has felt the finger.
+
+Each eye shows one effect and no other: the thrust is Mihawk's, and the closing in is Imu's.
+
+![Mihawk, the shadow of Imu and Imu, tapped at the same moment: Mihawk's eye comes forward once, quickly, and the other two come nearer slowly, with lids that open](tap.gif)
+
+## Profiles
+
+Who the three eyes are, from sources that were opened on 27 December 2026. The profiles say how the eyes should behave. [What it does](#what-it-does) describes what the pack does today, and *Not possible yet* what is left.
+
+The chapters and episodes were read as the wiki and reviews tell them. The scenes themselves were not watched, and no picture of them was seen, apart from the stills after which the eyes were drawn.
+
+### Hawk Eyes, `mihawk`
+
+| | |
+| --- | --- |
+| Who | The strongest swordsman of the world, as the anime shows him, with yellow eyes (the manga has red ones): "stoic, serious, and solitary", bored by those who are weaker, and quick to honour one who is not. [1] |
+| Signature | One clean cut. The eye takes your measure and does not move, then there is a single thrust, then it rests as if nothing had been. It never strikes twice. It stands for the ship that falls into two halves [2], for the one slash that ends the duel with Zoro [3] and for the frozen wave that he cuts in two [4]. |
+| Turning | By itself: no. With its power: no. At a key: no. His rings are the eye of a hawk, and no source shows them move. |
+| Habits | A "grim and dead-eyed stare" [1], held very long, on one point. He seldom looks aside, and then with one jump, as his eyes follow a target that others lose [4]. Now and then he loses interest: he looks away while everybody else looks at Whitebeard [5], and does so slowly and with a lid that sinks to the middle of the pupil, which is a conclusion from "an almost bored gloom" [6]. A blink is rare and over at once. This is taken from the bird and not from him: see *Not known*. |
+| A tap | Does not startle him: he shows hardly any surprise [1]. The lids narrow a little while he measures the distance, as he measures the one to Whitebeard [7], and then comes the cut. How long he waits differs; the cut is always one. |
+| A finger | Does not turn him. His look follows the finger without haste, as he follows Luffy through the crowd [4]. That he would do so with a finger is a conclusion. |
+| Shaking | Weakly: unmoved, he takes "most developments in stride" [1]. Hard: unmoved as well. Later one cut is to end it: see *Not possible yet*. No fight with jumps, no dizziness. |
+| Effects | `HawkStrike`: the cut, the only one. It is a movement, and has no light. One effect is enough for him, as he strikes once and never twice. |
+| Never | Trembling, haste, two strokes in a row, wide lids, a glow. `RingWave` goes: it was made for the rings of the drawing, and nothing in the story moves them. `Clench` goes: it is rage held back, and he shows none. `Glow` and the light by itself go: no source shows his eyes shining. `Negative` goes: it belongs to Itachi. The change `Rings` goes, as it spins the pattern. |
+| Not known | How he blinks. A hawk hardly uses its lids for that and has a third one, which sweeps across the eye [8]; the very fast blink is made after it. It is a choice from his name, and not from a scene. Whether he ever looks startled for more than a moment: Zoro, who does not step back with a knife in his chest, surprises him [3]. |
+| Not possible yet | A cut across the whole screen, which would show the signature better than a thrust of the iris. Shaking that ends in his cut: today a slow blink ends it. The third eyelid. |
+
+**Sources.** [1] [Dracule Mihawk](https://onepiece.fandom.com/wiki/Dracule_Mihawk), One Piece Wiki, on his looks and his personality. [2] [Chapter 49](https://onepiece.fandom.com/wiki/Chapter_49) and [episode 23](https://onepiece.fandom.com/wiki/Episode_23). [3] [Chapter 51](https://onepiece.fandom.com/wiki/Chapter_51), [chapter 52](https://onepiece.fandom.com/wiki/Chapter_52) and [episode 24](https://onepiece.fandom.com/wiki/Episode_24). [4] [Chapter 561](https://onepiece.fandom.com/wiki/Chapter_561) and [episode 470](https://onepiece.fandom.com/wiki/Episode_470). [5] [Chapter 563](https://onepiece.fandom.com/wiki/Chapter_563), page 2. [6] [Looper](https://www.looper.com/1388538/one-piece-dracule-mihawk-strongest-swordsman-world-guide), on the actor of the series with real people. [7] [Chapter 553](https://onepiece.fandom.com/wiki/Chapter_553) and [episode 463](https://onepiece.fandom.com/wiki/Episode_463). [8] [Bird vision](https://en.wikipedia.org/wiki/Bird_vision) and [Nictitating membrane](https://en.wikipedia.org/wiki/Nictitating_membrane), Wikipedia.
+
+### The shadow on the throne, `imu_shadow`
+
+| | |
+| --- | --- |
+| Who | Imu before anybody has seen the face: the secret ruler of the world, a black figure of which only the red eyes are seen. [1] "Calm and equanimous", polite, and used to being obeyed. [1] |
+| Signature | The dark comes nearer. The eye rests, then changes, and closes in on you slowly and without a stop, until it is too near; then it is back where it was. It stands for the scene with Sabo: the eyes "morph", a third circle seems to grow around the pupil, and in the end Imu is "just a pair of eyes encroaching the darkness". [2] |
+| Turning | By itself: no. With its power: no. At a key: no. No source shows the ring turn. |
+| Habits | Stillness. Imu stays still among flowers and butterflies [1] and sits on the throne [3] while the Five Elders bow down to the floor [1]. The look rests on you, and every ten to fifteen seconds it sweeps slowly to the side and back, like a searchlight, as somebody looks who has time. It makes no small jumps. Few blinks, slow and whole. Now and then, by itself, the eye comes a little nearer and goes back: a small part of the signature. The sweep, the blinks and this are conclusions from the calm and from the scene with Sabo. How often the sweep comes is a choice for the watch, without a source: if nothing moved for longer than about six seconds, the watch would look as if it had stopped. |
+| A tap | No start and no haste. A short rest, in which nothing happens, and then the eye closes in. The mood is that of the scene with Cobra: Imu answers him politely, and has already decided. [4] |
+| A finger | Nothing while it is there: the eye does not turn and does not look at the finger. When it leaves, one slow blink is to answer the touch: see *Not possible yet*. A conclusion from Imu's rank, without a source. |
+| Shaking | Weakly: unmoved. Hard: unmoved as well. When Rocks broke into the Room of Flowers, Imu "barely reacted". [1] [5] The one thing that shakes Imu is the Haki of Joy Boy [8], and a hand that shakes the watch is not that. |
+| Effects | `Loom`: the closing in, made for Imu. It has no light. |
+| Never | Lids that fly open, a jump, a quick blink, a fight, trembling, blood. `HawkStrike` goes: it is Mihawk's. `RingWave` goes: a blast of Haki does go out from Imu [6], but no source shows it in the eye. `Clench` goes: the anger that a source shows is at the memory of Joy Boy, and there Imu calls out the name and holds nothing back [7]. `Negative` goes: it belongs to Itachi. |
+| Not known | How Imu blinks. Whether the ring moves, apart from the third circle. Whether the eyes shine: in the still from the anime after which the eye was drawn they are the only light in the figure, but no text says that they flare up. So `Glow` and the light by itself go, and the red stays as bright as it is. |
+| Not possible yet | Corners that move apart when the eye comes nearer: today the lids open and the corners stay, so the eye grows in height and not in length. A red that is quite steady: the light of every iris breathes a little. A further ring that appears during an effect. A second eye beside the first. The slow blink when the finger leaves. |
+
+**Sources.** [1] [Imu](https://onepiece.fandom.com/wiki/Imu), One Piece Wiki, on looks, personality and abilities. [2] [The Library of Ohara on chapter 1085](https://thelibraryofohara.com/2023/06/04/chapter-secrets-chapter-1085-in-depth-analysis). [3] [Chapter 908](https://onepiece.fandom.com/wiki/Chapter_908) and [episode 889](https://onepiece.fandom.com/wiki/Episode_889). [4] [Chapter 1085](https://onepiece.fandom.com/wiki/Chapter_1085) and [episode 1119](https://onepiece.fandom.com/wiki/Episode_1119). [5] [Chapter 1155](https://onepiece.fandom.com/wiki/Chapter_1155). [6] [Chapter 1150](https://onepiece.fandom.com/wiki/Chapter_1150). [7] [Chapter 1181](https://onepiece.fandom.com/wiki/Chapter_1181). [8] [Chapter 1122](https://onepiece.fandom.com/wiki/Chapter_1122).
+
+### Imu, seen, `imu`
+
+The same person as `imu_shadow`, now with a face. Both share one character and one signature.
+
+| | |
+| --- | --- |
+| Who | Imu in the first transformation, half devil, with red skin and rings of red and yellow in the eyes, as on the cover of volume 116: the same calm ruler, who now fights in person. [1] [2] |
+| Signature | The closing in, as with the shadow. That it is the same movement is a conclusion: it is the same person. At a key there is something more: your eye becomes Imu's. Whoever Imu possesses gets Imu's eyes [1] [3], so the eye that was there is taken over from its pupil outwards, without a turn, and Imu looks out of it. That is `Bloom`. From the shadow to the face it is `Kindle`: the light goes out, and then the face is seen. That this is how the face appears is a choice, without a source. |
+| Turning | By itself: no. With its power: no. At a key: no. |
+| Habits | As the shadow: calm, a slow sweep of the look, few slow blinks. In a fight Imu "rarely displays strong emotion and simply focuses on attacking". [1] |
+| A tap | As the shadow: a rest, then the eye closes in. The lids take no part. |
+| A finger | Nothing while it is there, as with the shadow, and a slow blink is to follow when it leaves: see *Not possible yet*. A conclusion, without a source. |
+| Shaking | Weakly: unmoved. Hard: unmoved. Asked by Zoro, who stands before Imu ready to fight, whether this is a Knight of God, Imu gives no answer. [4] |
+| Effects | `Loom`, as with the shadow. |
+| Never | What is wrong for the shadow is wrong here. A cut too: Imu does cut, before anybody sees it [4], but in this pack the cut is Mihawk's, and with Imu there would be nothing to see. No glow: no source for this form shows the eyes shining. No blood from the eye: Imu coughs up blood on arriving in the castle of Elbaph [2], but the eye does not bleed. |
+| Not known | How Imu blinks. Whether the rings move. What Imu does when touched. |
+| Not possible yet | The ring of black flames with sixteen eyes behind the head [1]. The slow blink when the finger leaves. |
+
+**Sources.** [1] [Imu](https://onepiece.fandom.com/wiki/Imu), One Piece Wiki. [2] [Chapter 1179](https://onepiece.fandom.com/wiki/Chapter_1179) and [volume 116](https://onepiece.fandom.com/wiki/Volume_116). [3] [Chapter 1149](https://onepiece.fandom.com/wiki/Chapter_1149). [4] [Chapter 1180](https://onepiece.fandom.com/wiki/Chapter_1180).
 
 ## What is missing
 
-The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: this style has neither a [line along the lids nor a skin](../../README.md#make-a-style) yet, which a style can have now, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
+- The slit of light across the iris of Mihawk, and the white dot in the red of Imu: an eye has no highlights yet.
+- The second line below the lower lid of Mihawk, and the lashes of Imu.
+- The grey white in the corner of Imu's eye, beside the yellow: the ball of an eye has one colour.
+- The shadow of Imu is smaller than it should be, as this eye is nearly all iris. A style can now give a single eye a smaller iris than the pack has. With a larger one for the pack, and smaller ones for the other two eyes, the shadow could grow. That is not done yet.
+- A cut of Mihawk's black blade across the screen.
 
 ## What it names
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/hawk.h`](../../styles/hawk.h). The iris takes 40 % of the screen, against 42 % in the watch as it comes. |
-| Its character | [`characters/hawk.h`](../../characters/hawk.h) |
-| What its power shows | `HawkStrike, RingWave, Clench, Glow, Negative`. [`HawkStrike`](../../effects/hawk_strike.h) was made for this eye, and [`RingWave`](../../effects/README.md#ring_wave) for an eye with rings and a white, as this one is. |
+| The shape of the eye | [`styles/hawk.h`](../../styles/hawk.h). The iris takes 40 % of the screen, against 42 % in the watch as it comes. For single eyes: [`styles/imu.h`](../../styles/imu.h) and [`styles/imu_shadow.h`](../../styles/imu_shadow.h). |
+| Its character | [`characters/hawk.h`](../../characters/hawk.h). For both eyes of Imu: [`characters/imu.h`](../../characters/imu.h). |
+| What its power shows | `HawkStrike, Loom`. [`HawkStrike`](../../effects/README.md#hawk_strike) is on the list of Mihawk's character, and [`Loom`](../../effects/README.md#loom) on that of Imu's. Each was made for its eye. |
+| How one eye turns into the next | `Bloom, Kindle`. [`Bloom`](../../changes/README.md#bloom) is between Mihawk and Imu, and [`Kindle`](../../changes/README.md#kindle) between the two eyes of Imu. |
 
 ## Build it
 
@@ -41,7 +126,7 @@ Without a watch:
 ```bash
 cmake -S tools/eyes_preview -B build/preview_grandline -G Ninja -DEYES_PACK=grandline
 cmake --build build/preview_grandline --target gaze_preview
-build/preview_grandline/gaze_preview film build/out.rgb mihawk 20
+build/preview_grandline/gaze_preview film build/out.rgb imu 20
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
 ```
 
@@ -49,18 +134,21 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## Measured on the watch
 
-**No.** Nobody has seen this pack on a watch yet, so nobody knows whether its pictures are in time. What the cost sheet counts on the computer, `eye_cost_pack_grandline`:
+**No.** Nobody has seen this pack on a watch yet, so nobody knows whether its pictures are in time. The skin is what may be too dear. It fills the round screen, in every picture in which the eye is seen as a whole, and what that costs on the watch is still being worked on. What the cost sheet counts on the computer:
 
-| The largest in one picture | This pack | The watch as it comes | |
-| --- | --- | --- | --- |
-| Lit pixels | 55,150 | 89,831 | 61 % |
-| Pixels filled with colour | 62,680 | 90,755 | 69 % |
-| Outlines drawn | 4 | 30 | 13 % |
-| Pixels dimmed by the lids | 6,874 | 9,837 | 70 % |
-| Pixels of the halo in the night | 14,709 | 14,032 | 105 % |
-| Tables in the fast memory | 130,570 bytes | 131,328 bytes | 99 % |
+| The largest in one picture | This pack | The default |
+| --- | --- | --- |
+| Strips sent, in ten pictures | 233 | 205 |
+| Lit rows | 466 | 297 |
+| Lit pixels | 164,394 | 89,831 |
+| Pixels filled with colour | 75,200 | 90,755 |
+| Pixels of the skin | 164,324 | 0 |
+| Outlines drawn | 2 | 30 |
+| Pixels dimmed by the lids | 9,103 | 9,837 |
+| Pixels of the halo in the night | 0 | 14,032 |
+| Tables in the fast memory, in bytes | 135,206 | 131,328 |
 
-So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
+So the eyes themselves ask for less than those of the default. The skin lights the whole screen, which is 83 % more pixels than the default lights in any picture. The line along the lids is black and lights nothing.
 
 ## In the list of the README
 
@@ -68,6 +156,8 @@ So it asks for less than the watch as it comes in nearly everything. It asks for
 | --- | --- | --- | --- |
 | The pack | Grandline | 海贼王 | ONE PIECE |
 | `mihawk` | Mihawk | 鹰眼米霍克 | ジュラキュール・ミホーク |
+| `imu_shadow` | The shadow of Imu | 伊姆的影子 | イムの影 |
+| `imu` | Imu | 伊姆 | イム |
 
 ## Made by
 

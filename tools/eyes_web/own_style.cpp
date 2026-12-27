@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string_view>
+#include <utility>
 
 namespace eyes::own {
 
@@ -37,13 +38,35 @@ const Said& said_of(const StyleField& field)
     return Outlined;
 }
 
-// What the page cannot change, and what it says of that; nothing for all the rest. A style for single eyes can have an
-// iris of its own size (engine/model/sized.h). For the page, the engine would have to be built for every size: once
-// styles::Sized begins with "Live ||", this can go.
-std::string_view fixed(const StyleField& field)
+// How small and how large a field can be. A single eye can be smaller than the pattern of its pack, and not larger: so the
+// size of the iris has a range of its own in each pack (size_of() in engine/kinds/style.h).
+std::pair<float, float> range(const StyleField& field)
 {
-    if (field.place != offsetof(Style, iris_size)) return "";
-    return "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.";
+    const float pack = pack_style().iris_size;
+    if (field.place == offsetof(Style, iris_size)) return {styles::OwnSizeLeast * pack, pack};
+    return {field.least, field.greatest};
+}
+
+// The faces of the lids (faced() in engine/kinds/outline.h) are not on the page. They follow the lids at rest.
+bool of_a_face(const StyleField& field)
+{
+    return field.place >= offsetof(Style, shape) + offsetof(Outline, smile_lower) &&
+           field.place < offsetof(Style, shape) + sizeof(Outline);
+}
+
+// The outline was another one before. A face that was made from that one is made anew, and one that the style gave stays.
+void follow(Outline& now, const Outline& before)
+{
+    Outline bare       = before;
+    const auto nothing = [](auto&... part) { ((part = {}), ...); };
+    nothing(bare.smile_lower, bare.smile_shut, bare.worried_upper, bare.angry_upper, bare.smile_corners, bare.worried_corners);
+    const Outline made = faced(bare);
+    const auto anew    = [&](auto... parts) {
+        ((std::memcmp(&(before.*parts), &(made.*parts), sizeof(made.*parts)) == 0 ? void(now.*parts = {}) : void()), ...);
+    };
+    anew(&Outline::smile_lower, &Outline::smile_shut, &Outline::worried_upper, &Outline::angry_upper,
+         &Outline::smile_corners, &Outline::worried_corners);
+    now = faced(now);
 }
 
 // The shortest number that gives this value when it is read.
@@ -75,6 +98,7 @@ std::string fields()
                          *Units[] = {"none", "iris", "screen", "part", "times", "colour"};
     std::string all;
     for (const StyleField& field : StyleFields) {
+        if (of_a_face(field)) continue;
         const Said& said     = said_of(field);
         const auto quoted    = [](std::string_view text) { return "\"" + std::string(text) + "\""; };
         const float one      = said.read(1.0f);
@@ -86,9 +110,8 @@ std::string fields()
         all += (all.empty() ? "" : ",\n") + ("{\"number\": " + std::to_string(field.number)) + ", \"name\": " +
                quoted(field.name) + ", \"file\": " + quoted(said.name) + ", \"type\": " + quoted(Types[int(field.type)]) +
                ", \"unit\": " + quoted(one != 1.0f ? "pixels" : Units[int(field.unit)]) + ", \"least\": " +
-               in_a_file(field.least) + ", \"greatest\": " + in_a_file(field.greatest) + ", \"pull\": [" +
-               in_a_file(PullLeast) + ", " + in_a_file(PullMost) + "], \"fixed\": " + quoted(fixed(field)) +
-               ", \"text\": " + quoted(field.text) + "}";
+               in_a_file(range(field).first) + ", \"greatest\": " + in_a_file(range(field).second) + ", \"pull\": [" +
+               in_a_file(PullLeast) + ", " + in_a_file(PullMost) + "], \"text\": " + quoted(field.text) + "}";
     }
     return "[" + all + "]";
 }
@@ -97,6 +120,7 @@ std::string numbers(const Style& style)
 {
     std::string all;
     for (const StyleField& field : StyleFields) {
+        if (of_a_face(field)) continue;
         const auto value = values(style, field);
         const Said& said = said_of(field);
         std::string text;
@@ -117,6 +141,7 @@ std::string numbers(const Style& style)
 
 void write(Style& style, int number, const std::array<float, 3>& as_written)
 {
+    const Outline before = style.shape;
     for (const StyleField& field : StyleFields) {
         if (field.number != number) continue;
         auto* to = reinterpret_cast<unsigned char*>(&style) + field.place;
@@ -129,10 +154,11 @@ void write(Style& style, int number, const std::array<float, 3>& as_written)
             else
                 std::memcpy(to + i * sizeof(float), &value, sizeof(float));
         }
+        if (field.place < offsetof(Style, shape) + sizeof(Outline)) follow(style.shape, before);
     }
 }
 
-std::string wrong(const Style& style, bool all)
+std::string wrong(const Style& style, bool all, const Style& pack)
 {
     std::string first;
     const auto need = [&](bool kept, const std::string& words) {
@@ -140,10 +166,23 @@ std::string wrong(const Style& style, bool all)
     };
     style_in_ranges(style, need);
     if (!all || !first.empty()) return first;
-    for (const StyleField& field : StyleFields)
-        need(fixed(field).empty() || values(style, field) == values(styles::All[0], field), std::string(fixed(field)));
+    const auto size   = styles::size_of(pack, style);
+    need(size != styles::SizeOf::Larger, "IrisSize is " + said(style.iris_size) + ", and the style of the pack has " +
+                                             said(pack.iris_size) + ". A single eye can be smaller than its pack, not larger.");
+    need(size != styles::SizeOf::Small, "IrisSize is " + said(style.iris_size) + ". A single eye can be as small as " +
+                                            said(styles::OwnSizeLeast * pack.iris_size) + " in this pack, not smaller.");
+    need(size != styles::SizeOf::NoWhite, "without WholeEye an eye cannot have an IrisSize of its own.");
     if (first.empty()) style_well_shaped(style, need);
     return first;
+}
+
+Style drawable(Style style)
+{
+    const Style& pack = pack_style();
+    const auto size   = styles::size_of(pack, style);
+    if (size == styles::SizeOf::Small) style.iris_size = styles::OwnSizeLeast * pack.iris_size;
+    if (size == styles::SizeOf::Larger || size == styles::SizeOf::NoWhite) style.iris_size = pack.iris_size;
+    return style;
 }
 
 void posed(int eye, int arc, std::vector<uint16_t>& picture)

@@ -7,9 +7,13 @@
 // from, each of their lines is sound, and FORMAT.md beside them says the same.
 #include "apps/app_eyes/engine/pack/fields.h"
 #include "apps/app_eyes/engine/view/eye_figure.h"
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -53,11 +57,11 @@ void sound(const Values& values)
         need(field.number > last, which + ": the numbers go up, and none is there twice");
         last = field.number;
         need(names.insert(field.name).second, which + ": no two fields have one name");
-        need(field.text[0] != 0, which + " has a line of text");
+        need(field.begins ? !field.text : field.text[0] != 0, which + " has a line of text, here or in the engine");
         need(field.least <= field.greatest, which + " has a range");
         const bool numbers = size_of(field.type) > 0 && field.type != Type::Row;
         need((field.count > 0) == numbers, which + ": numbers are counted by the table, and all else in the file");
-        if (numbers) need(field.own >= field.least && field.own <= field.greatest, which + ": its default is in its range");
+        if (numbers && !field.begins) need(field.own >= field.least && field.own <= field.greatest, which + ": its default is in its range");
         const bool fits = field.held == Held::Same     ? numbers
                           : field.held == Held::Word   ? numbers && field.count == 1 && field.greatest <= 255
                           : field.held == Held::Words  ? field.type == Type::Text
@@ -71,6 +75,8 @@ void sound(const Values& values)
              which + ": `sizes` says how many there may be of a list and of a row");
         need((field.words != nullptr) == (field.held == Held::Word || field.held == Held::Words),
              which + ": a word says of which list it is, and nothing else does");
+        need(!field.within || (field.type == Type::F32 && field.count == 1), which + ": `sizes` can say its greatest");
+        need(!field.place_in || (field.type == Type::U16 && field.count == 1), which + ": a place in a list is one number");
         need(!field.most_in_all || field.of->counts, which + ": what is counted in all says for how many it counts");
         need(field.place + bytes(field) <= values.size, which + " lies in its value");
         for (std::size_t i = 0; i < bytes(field); ++i)
@@ -124,6 +130,40 @@ void tables_are_whole()
     static_assert(pack::MostShapes == EyeFigure::MaxShapes);
 }
 
+// The tables of a look and of a character are made of those of the engine: every line of them is there, with the numbers of
+// the same bytes. Those know every member, as the members of both values are made of the same lines.
+template <typename Value, typename One>
+void made_of(const Values& values, std::span<const One> lines)
+{
+    // A character has its two lists besides, among the numbers of the engine: the numbers go up.
+    const std::size_t lists = std::is_same_v<Value, Character> ? 2 : 0;
+    need(values.size == sizeof(Value) && values.fields.size() == lines.size() + lists,
+         std::string("as many fields of the value ") + values.name);
+    std::vector<Field> fields;
+    std::copy_if(values.fields.begin(), values.fields.end(), std::back_inserter(fields),
+                 [](const Field& field) { return field.type != Type::List; });
+    need(fields.size() == lines.size(), "and the lists");
+    const Value own{};
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const Field& field      = fields[i];
+        const std::string which = std::string(values.name) + "." + field.name;
+        need(field.number == lines[i].number && std::string_view(field.name) == lines[i].name && field.place == lines[i].place &&
+                 int(bytes(field)) == lines[i].size() && field.begins, which + " is the line of the engine");
+        need(field.least == lines[i].least && field.greatest == lines[i].greatest, which + " has its range");
+        if constexpr (std::is_same_v<One, HabitField>)
+            need((field.type == Type::F32) == (lines[i].type == HabitField::Type::Number), which + ": what is counted is whole in the file");
+        for (int k = 0; k < field.count; ++k) {
+            const char* const at = reinterpret_cast<const char*>(&own) + field.place + std::size_t(k) * size_of(field.type);
+            float number;
+            uint32_t whole;
+            if (field.type == Type::F32) std::memcpy(&number, at, 4);
+            else if (field.type == Type::U32) std::memcpy(&whole, at, 4), number = float(whole);
+            else number = float(uint8_t(*at));
+            need(number >= field.least && number <= field.greatest, which + ": what the value begins with is in its range");
+        }
+    }
+}
+
 std::string type_in_words(const Field& field)
 {
     static const std::map<Type, std::string> Names = {
@@ -133,7 +173,8 @@ std::string type_in_words(const Field& field)
 }
 
 // The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an eye, a
-// stop, a contour and a ring, in this order. Each line is as this engine has it, or its type is *kept*.
+// stop, a contour, a ring, looks and characters, in this order. Each line is as this engine has it, or its type is *kept*.
+// The page has no table of a look and of a character: it names the files that have them.
 void page_says_the_same(const char* file)
 {
     std::ifstream page(file);
@@ -156,8 +197,28 @@ void page_says_the_same(const char* file)
         }
     }
     const auto& records = Records<Eye>;
-    const std::vector<const Values*> all = {&records[0].values, &records[1].values, &records[2].values, &records[3].values,
-                                            &records[4].values, &AnEye<Eye>,        &AStop,             &AContour, &ARing};
+    // Of a character the page has the two lists, as the numbers are in the file of the engine.
+    static constexpr auto Lists = [] {
+        std::array<Field, 2> lists{};
+        std::copy_if(CharacterFields.begin(), CharacterFields.end(), lists.begin(),
+                     [](const Field& field) { return field.type == Type::List; });
+        return lists;
+    }();
+    static constexpr Values TheLists     = values<Character>("character", Lists);
+    const std::vector<const Values*> all = {&records[0].values,
+                                            &records[1].values,
+                                            &records[2].values,
+                                            &records[3].values,
+                                            &records[4].values,
+                                            &AnEye<Eye>,
+                                            &AStop,
+                                            &AContour,
+                                            &ARing,
+                                            &records[5].values,
+                                            &records[6].values,
+                                            &TheLists,
+                                            &AListed,
+                                            &ANever};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
@@ -187,7 +248,10 @@ int main()
     for (std::size_t i = 0; i < Records<Eye>.size(); ++i)
         need(Records<Eye>[i].kind == Records<EyeDesign>[i].kind, "the engine and the tools read the same records");
     tables_are_whole();
+    made_of<Style>(ALook, std::span<const StyleField>(StyleFields));
+    made_of<Character>(ACharacter, std::span<const HabitField>(HabitFields));
     page_says_the_same(PACK_PAGE);
-    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size());
+    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
+                  CharacterFields.size() + ListedFields.size() + NeverFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);
 }

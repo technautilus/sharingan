@@ -29,7 +29,7 @@ inline constexpr float UpperWide   = 0.00f;  // The stare.
 inline constexpr float LowerWide   = 0.00f;
 inline constexpr float UpperAlert  = 0.15f;  // In a fight, and for a while after it.
 inline constexpr float LowerAlert  = 0.37f;
-inline constexpr float UpperBored  = 0.27f;  // When it has lost interest.
+inline constexpr float UpperBored  = 0.39f;  // When it has lost interest: down to the middle of the pupil.
 inline constexpr float LowerBored  = 0.44f;
 inline constexpr float LidFollow   = 0.45f;  // The lids go this part of the way up and down with the look.
 inline constexpr float LowerFollow = 0.20f;
@@ -50,6 +50,24 @@ inline constexpr float FightDown = 0.44f;
 // One colour of the panel: red and blue in steps of 8, green in steps of 4.
 inline constexpr Rgb White     = {224, 228, 240};
 inline constexpr float RimLine = 4.5f;  // Pixels of the black line around the iris.
+
+// The line along the lids, as the anime draws it: heavy and black all around the slit.
+inline constexpr Rgb LidLine        = {0, 0, 0};
+inline constexpr float UpperLineIn  = 0.05f;
+inline constexpr float UpperLine    = 0.09f;
+inline constexpr float UpperLineOut = 0.10f;
+inline constexpr float LowerLineIn  = 0.04f;
+inline constexpr float LowerLine    = 0.06f;
+inline constexpr float LowerLineOut = 0.07f;
+inline constexpr float TipIn        = 0.08f;
+inline constexpr float TipOut       = 0.08f;
+inline constexpr float TipOutDrop   = 0.00f;
+
+// The skin of his face in the shadow of his hat: one tone to the rim of the screen, which the eye nearly reaches.
+inline constexpr Rgb Skin       = {128, 76, 80};
+inline constexpr float SkinFull = 8.00f;
+inline constexpr float SkinEnd  = 8.00f;
+
 inline constexpr bool WholeEye = true;
 
 // The ball behind the iris: as in uchiha.h.

@@ -129,15 +129,15 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
     if (all.size() <= 4) {
         for (int i = 0; i < int(all.size()); ++i) measured.push_back(i);
     } else {
-        for (const std::string name : {"sasuke_eternal", "nagato"})
+        for (const std::string name : {"sasuke_eternal", "nagato", "indra"})
             for (int i = 0; i < int(all.size()); ++i)
                 if (name == eyes::design_file(i)) measured.push_back(i);
-        assert(measured.size() == 2);
+        assert(measured.size() == 3);
     }
     often = measured[0];
 #endif
     // Of these no two uses are the same: the fight, and what glows.
-    const std::set<std::string> heavy{"fight", "glow", "cero", "hawk_strike", "chakra_surge"};
+    const std::set<std::string> heavy{"fight", "glow", "cero", "chakra_surge", "tide", "omen"};
     std::vector<std::pair<int, std::string>> scenes;
     const Effects effects;
     for (const int eye : measured) {

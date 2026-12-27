@@ -4,7 +4,7 @@
 
 Firmware for the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) that draws a living eye on the round screen of the watch. It consists of an engine and of packs of eyes.
 
-<p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks, glances aside, opens wide, and its pattern turns once around"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks, glances aside, its pattern turns once around, and the picture becomes its negative for a moment"></p>
 
 - The watch draws each picture when it is shown, 59 pictures a second. It uses no stored pictures or videos.
 - The eye blinks, looks around and reacts to the keys, to touch and to shaking.
@@ -49,27 +49,32 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="The eyes of the pack byakugan"></td>
-    <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
+    <td>Byakugan (Hinata), Activated Byakugan (Neji), Tenseigan (Toneri), Jōgan (Boruto)</td>
+  </tr>
+  <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="The eyes of the pack gaara"></td>
+    <td>Gaara</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="The eyes of the pack naruto"></td>
-    <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Nine-Tails and Sage Mode)</td>
+    <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Six Paths Sage Mode)</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="The eyes of the pack orochimaru"></td>
-    <td>Orochimaru</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="The eyes of the pack orochimaru"></td>
+    <td>Orochimaru, Sakura</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="The eyes of the pack espada"></td>
-    <td>Ulquiorra, Grimmjow</td>
+    <td>Ulquiorra, Ulquiorra (second release)</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="The eyes of the pack hollow"></td>
-    <td>Ichigo's Hollow, Ulquiorra (second release)</td>
+    <td>Ichigo's Hollow, Grimmjow</td>
   </tr>
   <tr>
     <td><b>Chainsaw Man</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
@@ -83,8 +88,8 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   </tr>
   <tr>
     <td><b>One Piece</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="The eyes of the pack grandline"></td>
-    <td>Mihawk</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="The eyes of the pack grandline"></td>
+    <td>Mihawk, The shadow of Imu, Imu</td>
   </tr>
   <tr>
     <td><b>Original designs</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>

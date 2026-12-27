@@ -10,5 +10,9 @@
 namespace eyes::feel {
 
 inline constexpr Listed Effects[] = {{"RingPush"}, {"Glow"}};
+// It glows neither by itself nor after a fight, but its power does.
+inline constexpr int EmberOf              = 0;
+inline constexpr float GlareGlow          = 0.0f;
+inline constexpr std::string_view Never[] = {"light"};
 
 }  // namespace eyes::feel

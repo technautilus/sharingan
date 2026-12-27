@@ -114,7 +114,7 @@ inline constexpr float PaceVaries   = 0.12f;   // The eye is this part faster or
 inline constexpr float CastEvery    = 150.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;       // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;   // A tap counts again so long after the power has been used.
-inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 4;       // One time in so many a second effect follows the first.
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.19f;  // From here on the eye fights,

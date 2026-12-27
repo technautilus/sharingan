@@ -126,6 +126,12 @@ inline constexpr float LockFrom   = 0.10f;  // The look stays locked on a point 
 inline constexpr float LockTo     = 0.35f;  // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
 inline constexpr float FightNear = 0.55f;
+// For an eye that is hardly longer than its iris there are four numbers more, as such a fight is hardly seen in it. This
+// one is long, and needs none of them.
+inline constexpr float FightReach   = 1.0f;  // The look goes so many times as far as in the calm eye.
+inline constexpr float FightLids    = 0.0f;  // With each jump the lids come together by this part,
+inline constexpr float FightBall    = 0.0f;  // and the ball comes nearer by this part.
+inline constexpr uint32_t FightHome = 0;     // Of a hundred jumps so many go back to the middle.
 inline constexpr float GlarePace = 8.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
@@ -149,6 +155,11 @@ inline constexpr float HardFrom    = 0.60f;          // It would be hard when so
 inline constexpr After AfterShake  = After::Glare;
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
+// Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
+inline constexpr Sign Daze       = Sign::Spiral;  // this one turns while it is dizzy,
+inline constexpr float SpinPace  = 1.7f;          // so many times in a second at most,
+inline constexpr Sign KnockOut   = Sign::Cross;   // and this one stands there when it is knocked out,
+inline constexpr float KnockHeld = 0.9f;          // for so long.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -177,5 +188,8 @@ inline constexpr Listed Gestures[]  = {{"none"}};
 
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};
+
+// Its change into the next eye: none of its own. The pack says it by the kinds of the two eyes.
+inline constexpr Named Changes[] = {{"none"}};
 
 }  // namespace eyes::feel

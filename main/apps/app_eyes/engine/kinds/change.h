@@ -82,6 +82,18 @@ struct Change {
     Colours colours = Colours::Spread;
     Span spread;  // The new colours go from the middle to the rim in this piece.
 
+    // Each shape grows out of nothing where it stands, and sinks back there. None turns into another one: only one that
+    // both eyes have in the same place stays. Without this a shape comes from the nearest old one, or from the middle.
+    bool in_place = false;
+    // Only the shapes of the lesser eye do so, and in this piece. Those of the greater one come out of the middle in
+    // `morph`. Backward the greater ones go into the middle, and the lesser ones come out where they stand.
+    Span sink{0.0f, 0.0f};
+
+    // The iris gets darker by this part in this piece of the way, 1 is black. It takes `dissolve` to get there, and to
+    // get back. What lies around the iris keeps its light.
+    float dark = 0.0f;
+    Span darkened{0.0f, 0.0f};
+
     // The radius of the pupil that begins to swell, in pixels: that of the eyes that the change is for. Only for `swell`.
     float pupil = 0.0f;
 
@@ -95,7 +107,22 @@ struct Change {
         back.swollen = swollen.mirrored();
         back.guests  = guests.mirrored();
         back.spread  = spread.mirrored();
+        back.darkened = darkened.mirrored();
+        back.sink     = sink.mirrored();
         return back;
+    }
+    // Without its turn it would be another change: it spins into rings, or its shapes swing on their way.
+    constexpr bool lives_by_its_turn() const
+    {
+        return smear > 0.0f || swing != 0.0f;
+    }
+    // The same for eyes that do not turn.
+    constexpr Change unturned() const
+    {
+        Change still = *this;
+        still.turn   = 0.0f;
+        still.bounce = 0.0f;
+        return still;
     }
     // How much there is of something that is complete in a piece of the way, 0..1.
     constexpr float around(Span piece, float way) const
@@ -108,12 +135,18 @@ struct Change {
     // The way up to which the outlines are still the old ones.
     constexpr float begun() const
     {
-        return guests.to > guests.from ? std::min(morph.from, guests.from) : morph.from;
+        const float first = sinks() ? std::min(morph.from, sink.from) : morph.from;
+        return guests.to > guests.from ? std::min(first, guests.from) : first;
+    }
+    constexpr bool sinks() const
+    {
+        return sink.to > sink.from;
     }
     // The way from which nothing changes any more but the spin.
     constexpr float formed() const
     {
-        return std::max({morph.to, smear > 0.0f ? rings.to + dissolve : 0.0f, guests.to, spread.to});
+        return std::max({morph.to, smear > 0.0f ? rings.to + dissolve : 0.0f, guests.to, spread.to,
+                         sinks() ? sink.to : 0.0f, dark > 0.0f ? darkened.to + dissolve : 0.0f});
     }
 };
 

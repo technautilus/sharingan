@@ -49,7 +49,8 @@ inline std::string outside(const Habits& habits)
 inline std::string broken(const Habits& habits, float picture)
 {
     if (habits.glance_of + habits.away_of + habits.stare_of + habits.ember_of + habits.gesture_of > 90)
-        return "GlanceOf, AwayOf, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks";
+        return "GlanceOf, AwayOf, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on "
+               "you and blinks";
     if (habits.quick_of + habits.slow_of + habits.half_of > 100) return "QuickOf, SlowOf and HalfOf are 100 together at most";
     if (habits.brief_of + habits.long_of > 100) return "BriefOf and LongOf are 100 together at most";
     if (habits.open_of + habits.still_of > 100) return "OpenOf and StillOf are 100 together at most";
@@ -59,6 +60,8 @@ inline std::string broken(const Habits& habits, float picture)
         return "FightUntil is less than FightFrom, or a fight would begin and end in every picture";
     if (habits.after_from > habits.after_to) return "AfterFrom is AfterTo at most";
     if (habits.on_shake == Shake::AsWeak) return "OnShake names an answer: AsWeak is only for OnShakeHard";
+    if (habits.on_shake == Shake::KnockedOut) return "OnShake names an answer: KnockedOut is only for OnShakeHard";
+    if (habits.on_shake_hard == Shake::KnockedOut && habits.knock_out == Sign::None) return "KnockOut names a sign";
     return {};
 }
 
