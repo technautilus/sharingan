@@ -126,7 +126,7 @@ public:
         const int8_t second = follows ? one(first) : None;
         if (second != None) add(second);
         // What closes it: the first that throws its number.
-        const bool glows = first == Glows || second == Glows;
+        const bool glows = Glows != None && (first == Glows || second == Glows);
         for (int8_t i = 0; i < Count; ++i) {
             const int of = (*this)[i].closes();
             if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;

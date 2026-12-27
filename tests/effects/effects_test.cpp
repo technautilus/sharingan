@@ -106,7 +106,12 @@ int main()
                 continue;
             }
             const float share = left / of * plain;
-            if (share >= Enough) assert(closed[i] > 0.5f * share && closed[i] < 2.0f * share);
+            if (share >= Enough)
+                need(closed[i] > 0.5f * share && closed[i] < 2.0f * share,
+                     std::string(eye.name) + " closes its power with " + effects[i].name() + " " +
+                         std::to_string(closed[i]) + " times in " + std::to_string(uses) + " uses, and should about " +
+                         std::to_string(int(share)) + " times: its closes() says one time in " + std::to_string(of) +
+                         ", and it is left out after a glow.");
             left -= left / of;
         }
         // All that it can show come up, about as often as each other.
