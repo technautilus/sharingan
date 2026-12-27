@@ -18,7 +18,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/clench_test", "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
 # with these.
@@ -28,6 +28,7 @@ FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhy
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
+CLENCH = "effects/clench.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 PLAYED = "engine/play/played.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
@@ -84,6 +85,12 @@ FAULTS = {
     "a turn that is cut short stays where it is": (PLAYED, "if (settles(track)) return;  // Also before its first picture: it goes all the way.", "if (settles(track)) return end();"),
     "the last step of a value is not in the picture": (PLAYED, "if (!_on && steps(track)) _on = _last = true;", ""),
     "a value on the other side of rest ends with a jump": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
+    "the iris springs open no larger than it was": (CLENCH, ".to = {.times = -0.75f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the iris does not quiver": (CLENCH, ".to = {.times = 0.35f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the tremble does not get harder": (CLENCH, ".to = {.times = 0.20f, .other_way = 2}", ".to = {.times = 1.00f, .other_way = 2}"),
+    "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
+    "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
+    "the last eyes clench": (CLENCH, "{.shapes = true, .white = true}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
