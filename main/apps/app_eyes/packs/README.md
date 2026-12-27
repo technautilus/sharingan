@@ -1,6 +1,6 @@
 # The packs
 
-A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it. [What you can make your own](../../../../docs/MAKE-IT-YOUR-OWN.md) says what each of these things is, and [How a pack plugs into this](../../../../docs/ARCHITECTURE.md#how-a-pack-plugs-into-this) which part of the engine reads it.
+A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it, and with `pack.bin`, its eyes as bytes, which a tool writes from the names. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it. [What you can make your own](../../../../docs/MAKE-IT-YOUR-OWN.md) says what each of these things is, and [How a pack plugs into this](../../../../docs/ARCHITECTURE.md#how-a-pack-plugs-into-this) which part of the engine reads it.
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
@@ -68,16 +68,47 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
+   | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
+   | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
-3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
-4. Look at it: film every eye of it, and read its cost sheet.
-5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
+3. In `README.md` beside it, write the first line, `# <name>: ` and the title of your pack, and the part "Made by": who made it, and its licence. Then write the file of the pack, and commit it with the others:
 
-Every eye that is drawn is in the table of the firmware already, and a watch is built with those that its pack names: the others take no room in it. So a pack of eyes that exist needs no tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
+   ```bash
+   python3 tools/eyes/write_packs.py <name>
+   ```
+
+   That is `pack.bin`: the eyes of the pack as bytes, with the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h` or these lines change: a test says when it is out of date.
+4. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
+5. Look at it: film every eye of it, and read its cost sheet.
+6. Write the rest of `README.md`: what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
+
+Every eye that is drawn is in the table of the eyes already, and `pack.bin` has those that the pack names: the others take no room in a watch. So a pack of eyes that exist needs no drawing tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 
 A pack cannot bring code. A new effect is a file in `effects/`, a new change one in `changes/`, a new shape one in `styles/` and a new character one in `characters/`: [the guide of the app](../README.md#what-you-can-add) says how to make each. The pack then names it.
+
+## The words of a pack
+
+What an eye is says its drawing, in words that the pack lists:
+
+```c
+#define EYES_KINDS calm, wild
+#define EYES_TAGS glows
+```
+
+```python
+EYE = Eye(name="...", kind="wild", tags=["glows"], ...)
+```
+
+The engine knows none of these words. A kind is its place in the list: a greater one has a later line of `Powers` in the character, and a change between two eyes runs from the lesser one to the greater one. An eye beyond the fourth kind pays as the last line says. A tag is a yes or no that an effect or a change may ask for.
+
+An effect or a change may also ask for a word that your pack does not list, since it is made for every pack. That is no fault. No eye is of such a kind, and no eye carries such a tag: neither an eye without a kind, nor one with every tag that there is. So such an effect is never shown, and such a change never taken.
+
+A pack may have no kinds and no tags at all, with the two lines empty: `#define EYES_KINDS` and nothing behind it. If it has kinds, each of its eyes needs one of them. `eye_pack_test_<name>` and `python tools/eyes/bake_eyes.py --check` say which eye has a word that its pack does not list.
+
+A drawing from before there were these words says `level="Mangekyo"`. `python3 tools/eyes/words_for_levels.py` rewrites such drawings, and `bake_eyes.py` then makes the table.
 
 ## A style for single eyes
 
@@ -184,9 +215,9 @@ The test cannot say whether the pictures of a pack are ready in time. A refresh 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
 - Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.
 
-The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure other eyes of such a pack, build a part of it, as below, with at most four eyes.
+The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the eyes that its line `EYES_MEASURED` names, or in its first and its last eye without that line.
 
-If the eyes of such a larger pack have several styles (`EYES_STYLES`), it is measured in one eye of each style instead, that of the pack among them: a line along the lids or a skin costs time in every picture, and only an eye that has it can show that. Of each style it is one of the two eyes of the series, or else the eye with the most outlines, and the first of them if several have as many. The outlines are only a guess at which eye is the heaviest to draw. The `SCENES` line of the log names the eyes that were measured and the style of each, by its file:
+If the eyes of such a larger pack have several styles (`EYES_STYLES`), it is measured in one eye of each style instead, that of the pack among them: a line along the lids or a skin costs time in every picture, and only an eye that has it can show that. Of each style it is the eye that `EYES_MEASURED` names, or else the eye with the most outlines, and the first of them if several have as many. The outlines are only a guess at which eye is the heaviest to draw. The `SCENES` line of the log names the eyes that were measured and the style of each, by its file:
 
 ```text
 SCENES in 3 of 27 eyes: 佐助 · 永恒 (style round), 宇智波鼬 (style eye_skinned), 宇智波佐助 (style eye_all_skin)
@@ -200,14 +231,14 @@ Measured means one run of the measuring firmware on one watch. It lets the eyes 
 
 ### A pack that is too large for one run
 
-A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The glow and the fight of the first eye count three times. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
+A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge`, `hawk_strike` and `twinkle`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
 
 ```bash
 idf.py -B build/byakugan_measure_1_2 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_TO=2 build
 idf.py -B build/byakugan_measure_3_4 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_FROM=3 build
 ```
 
-`STOPWATCH_EYES_PROFILE_FROM` is the first eye that is measured and `STOPWATCH_EYES_PROFILE_TO` the last one, by their places in `EYES_ORDER`, where the first is 1. One without the other goes from the first eye, or to the last. A number that the pack does not have stops the build. The first eye has the most scenes, so split a pack of four after its second. A part with at most four eyes is measured in each of them. A larger one is chosen from as a whole pack is: in one eye of each style that its own eyes have, or in two eyes if they have one style.
+`STOPWATCH_EYES_PROFILE_FROM` is the first eye that is measured and `STOPWATCH_EYES_PROFILE_TO` the last one, by their places in `EYES_ORDER`, where the first is 1. One without the other goes from the first eye, or to the last. A number that the pack does not have stops the build. The first eye has the most scenes, so split a pack of four after its second. A part with at most four eyes is measured in each of them. A larger one is chosen from as a whole pack is: in one eye of each style that its own eyes have, or, if they have one style, in the eyes of `EYES_MEASURED` that lie in it, or in its first and its last eye.
 
 The log of a part begins with a `PART` line, which says which eyes of how many are measured, and its `STACK` and `ALL` lines end with the same numbers. A log without them is that of a whole pack. To join the logs of all parts:
 

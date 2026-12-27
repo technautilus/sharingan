@@ -18,7 +18,7 @@ inline constexpr std::string_view Order = EYES_TEXT(EYES_ORDER);
 inline constexpr int FileLetters = 31;  // Of the name of a file, as tools/eyes/bake_eyes.py allows them.
 using FileName = std::array<char, FileLetters + 1>;
 
-// How many names a list has, as the compiler writes it out: "itachi, sasuke" has two.
+// How many names a list has, as the compiler writes it out: "one, two" has two.
 constexpr int names_in(std::string_view list)
 {
     int count = list.empty() ? 0 : 1;
@@ -52,5 +52,20 @@ static_assert(FirstEye >= 0, "EYES_FIRST names an eye that EYES_ORDER does not h
 #else
 inline constexpr int FirstEye = 0;
 #endif
+
+// The eyes in which the measuring firmware plays the scenes of the power, if a pack has too many to play them in all: the
+// heaviest to draw first. A pack may leave this out: then its first and its last eye are measured.
+#ifdef EYES_MEASURED
+inline constexpr std::string_view MeasuredEyes = EYES_TEXT(EYES_MEASURED);
+#else
+inline constexpr std::string_view MeasuredEyes = "";
+#endif
+constexpr bool all_in(std::string_view list, std::string_view names)
+{
+    for (int i = 0; i < names_in(names); ++i)
+        if (place_in(list, name_in(names, i)) < 0) return false;
+    return true;
+}
+static_assert(all_in(Order, MeasuredEyes), "EYES_MEASURED names an eye that EYES_ORDER does not have");
 
 }  // namespace eyes

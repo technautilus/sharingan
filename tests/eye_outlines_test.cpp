@@ -312,7 +312,7 @@ int by_a_hair(PosedEye& it, const Life::Pose& pose)
 int main()
 {
     // An eye whose shapes keep a red ring near the middle, and the same one without it.
-    EyeDesign red = eye_of(Level::Mangekyo);
+    EyeDesign red = eye_of(kinds::Mangekyo);
     red.pupil = 0.0f, red.core_in = 30.0f, red.core_out = 90.0f;
     EyeDesign black = red;
     black.core_out  = 0.0f;

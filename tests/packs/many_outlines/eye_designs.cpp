@@ -3,15 +3,20 @@
  *
  * SPDX-License-Identifier: MIT
  */
-#pragma once
 // Two eyes with many outlines: the woken Byakugan and the Tenseigan of the pack byakugan as they were before 8ab6e10,
 // with 11 and 12 of them. A watch has measured those: their glow left room for 0.25 ms more. The outlines are what
-// tools/eyes/bake_eyes.py wrote then, and no drawing of today gives them.
-#include "../../../main/apps/app_eyes/engine/model/eye_design.h"
+// tools/eyes/bake_eyes.py wrote then, and no drawing of today gives them. The rest is as in packs/eye_designs.cpp, whose
+// place this table takes: tools/eyes_preview/CMakeLists.txt.
+// clang-format off
+#include "../engine/model/eye_design.h"
+#include "../engine/model/eye_order.h"
+#include "../engine/model/words.h"
+#include <algorithm>
 
 namespace eyes {
 
-// clang-format off
+namespace {
+
 constexpr int16_t byakugan_11_P0[] = {-2167, -2684, -1704, -2588, -1364, -2489, -1042, -2369, -738, -2231, -454, -2077, -191, -1908, 44, -1724, 249, -1528, 428, -1325, 582, -1114, 711, -898, 803, -676, 870, -452, 913, -227, 931, 0, 913, 227, 870, 452, 803, 676, 711, 898, 582, 1114, 428, 1325, 249, 1528, 44, 1724, -191, 1908, -454, 2077, -738, 2231, -1042, 2369, -1364, 2489, -1704, 2588, -2167, 2684, -2110, 2976, -1621, 2896, -1264, 2807, -922, 2696, -596, 2566, -288, 2418, -4, 2250, 253, 2065, 488, 1869, 701, 1661, 880, 1440, 1031, 1212, 1160, 978, 1260, 738, 1326, 494, 1368, 248, 1389, 0, 1368, -248, 1326, -494, 1260, -738, 1160, -978, 1031, -1212, 880, -1440, 701, -1661, 488, -1869, 253, -2065, -4, -2250, -288, -2418, -596, -2566, -922, -2696, -1264, -2807, -1621, -2896, -2110, -2976};
 constexpr int16_t byakugan_11_P2[] = {550, -2557, 274, -2533, 38, -2511, -237, -2479, -512, -2447, -788, -2415, -711, -2127, 162, -2228, 230, -1937, -675, -1891, -617, -1599, 288, -1645, 339, -1335, -353, -1349, -314, -1053, 378, -1039, 437, 15, -997, -100, -1002, 198, 432, 314, 417, 606, -488, 470, -513, 767, 392, 904, 220, 1981, -687, 1906, -757, 2196, 151, 2271, 74, 2553, -638, 2440, -1350, 2327, -1437, 2612, -1185, 2652, -933, 2692, -680, 2732, -428, 2772, -175, 2812, 35, 2844, 288, 2876, 376, 2591, 78, 2553, 155, 2271, 325, 2282, 394, 1992, 224, 1981, 396, 904, 868, 981, 893, 684, 421, 607, 436, 314, 1148, 384, 1154, 86, 441, 16, 382, -1039, 852, -1020, 813, -1316, 343, -1335, 292, -1645, 1036, -1662, 977, -1954, 234, -1938, 166, -2229, 904, -2293, 827, -2581};
 constexpr int16_t byakugan_11_P3[] = {-191, -2414, -854, -2245, -781, -1956, -191, -2106, -124, -1797, -1079, -1622, -1025, -1329, -70, -1504, 24, -746, -725, -624, -705, -327, 44, -448, 53, -158, -456, -107, -456, 191, 53, 140, 43, 462, -218, 471, -238, 769, 23, 760, -66, 1354, -155, 1948, -890, 1784, -958, 2074, -224, 2239, -306, 2542, -1149, 2293, -1237, 2578, -855, 2691, -474, 2804, -111, 2911, 271, 3023, 359, 2738, -302, 2544, -220, 2239, 212, 2335, 280, 2045, -152, 1949, -62, 1354, 27, 760, 619, 730, 1211, 700, 1231, 403, 639, 432, 47, 462, 57, 140, 646, 70, 1235, 0, 1234, -298, 646, -228, 57, -158, 47, -449, 717, -568, 698, -866, 28, -746, -66, -1505, 478, -1605, 1022, -1704, 968, -1998, 424, -1898, -120, -1798, -187, -2107, 547, -2294, 474, -2583};
@@ -28,8 +33,34 @@ constexpr int16_t tenseigan_12_P0[] = {4020, 0, 3147, -574, 2441, -1002, 1774, -
 constexpr int16_t tenseigan_12_P1[] = {2137, 0, 1733, -300, 1450, -504, 1174, -698, 903, -882, 637, -1057, 378, -1221, 123, -1376, -125, -1521, -367, -1657, -604, -1783, -835, -1901, -1061, -2009, -1281, -2108, -1495, -2199, -1704, -2280, -1900, -2351, -2104, -2105, -1908, -2038, -1698, -1958, -1481, -1870, -1258, -1771, -1029, -1664, -793, -1546, -551, -1418, -303, -1280, -48, -1131, 213, -972, 480, -803, 754, -623, 1034, -432, 1320, -231, 1638, 0, 1320, 231, 1034, 432, 754, 623, 480, 803, 213, 972, -48, 1131, -303, 1280, -551, 1418, -793, 1546, -1029, 1664, -1258, 1771, -1481, 1870, -1698, 1958, -1908, 2038, -2104, 2105, -1900, 2351, -1704, 2280, -1495, 2199, -1281, 2108, -1061, 2009, -835, 1901, -604, 1783, -367, 1657, -125, 1521, 123, 1376, 378, 1221, 637, 1057, 903, 882, 1174, 698, 1450, 504, 1733, 300};
 constexpr Contour tenseigan_12_Shapes[] = {{tenseigan_12_P0, 116.8964f, -1.570796f, 6, false}, {tenseigan_12_P1, 150.6903f, -1.047198f, 6, false}};
 constexpr Stop tenseigan_12_Stops[] = {{0.0000f, {48, 122, 150}}, {0.1950f, {60, 140, 166}}, {0.2150f, {255, 255, 252}}, {0.3800f, {255, 252, 230}}, {0.5200f, {252, 248, 206}}, {0.6100f, {224, 250, 216}}, {0.7200f, {150, 208, 238}}, {0.8600f, {84, 154, 204}}, {1.0000f, {34, 86, 130}}};
-constexpr EyeDesign byakugan_11 = {"白眼 · 开", Level::Tomoe, byakugan_11_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_11_Stops, 1, true};
-constexpr EyeDesign tenseigan_12 = {"转生眼", Level::Eternal, tenseigan_12_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_12_Stops};
-// clang-format on
+namespace drawn {
+[[maybe_unused]] constexpr EyeDesign byakugan_11 = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_11_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_11_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign tenseigan_12 = {"转生眼", kind_of("eternal"), true, 0, tenseigan_12_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_12_Stops};
+
+constexpr EyeDesign Designs[] = {EYES_ORDER};
+}  // namespace drawn
+
+// The names of the files are letters in a table of their own, and no texts beside those of the eyes: so a firmware
+// that never asks for them is linked without them.
+constexpr auto Files = [] {
+    std::array<FileName, names_in(Order)> files{};
+    for (int i = 0; i < int(files.size()); ++i) {
+        const std::string_view name = name_in(Order, i);
+        std::copy(name.begin(), name.end(), files[i].begin());
+    }
+    return files;
+}();
+
+}  // namespace
+
+std::span<const EyeDesign> designs()
+{
+    return drawn::Designs;
+}
+
+const char* design_file(int index)
+{
+    return Files[index].data();
+}
 
 }  // namespace eyes

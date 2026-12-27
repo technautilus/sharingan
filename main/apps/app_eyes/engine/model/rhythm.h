@@ -20,7 +20,7 @@ class Rhythm {
 public:
     static constexpr uint32_t Refresh = 16822;  // From one refresh of the panel to the next.
     // Pictures that take a little longer than a refresh are late only now and then: one in six at this limit. The
-    // slowest changes, to and from the last Eternal Mangekyo, are just below it for a few pictures. Above it the slower
+    // slowest changes, to and from the heaviest eye, are just below it for a few pictures. Above it the slower
     // rhythm looks better.
     static constexpr uint32_t TooMuch = Refresh * 7 / 6;
     static constexpr int MaxSteps     = 3;  // Refreshes that the movement goes on at once.

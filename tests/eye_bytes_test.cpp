@@ -1,0 +1,205 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack. With a
+// file behind its name it also asks whether that file, the pack.bin of the pack, holds the eyes of this build.
+#include "apps/app_eyes/engine/pack/json.h"
+#include "apps/app_eyes/engine/pack/reader.h"
+#include "eye_pictures.h"
+#include "tools/eyes_pack/compiled.h"
+#include <fstream>
+#include <iterator>
+#include <memory>
+
+using namespace eyes;
+using namespace eyes::pack;
+
+namespace {
+
+bool same(float a, float b)
+{
+    return std::memcmp(&a, &b, sizeof a) == 0;
+}
+bool same(const Rgb& a, const Rgb& b)
+{
+    return a.r == b.r && a.g == b.g && a.b == b.b;
+}
+
+// By its members, and not by the tables that it was written and read with.
+void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
+{
+    need(std::string_view(a.name) == b.name, which + ": its name");
+    need(a.kind == b.kind && a.white == b.white && a.tags == b.tags, which + ": its kind, its white and its tags");
+    need(same(a.inner, b.inner) && same(a.middle, b.middle) && same(a.outer, b.outer), which + ": its colours");
+    need(same(a.pupil, b.pupil) && same(a.core_in, b.core_in) && same(a.core_out, b.core_out), which + ": its pupil and its core");
+    need(a.upright == b.upright && a.turns == b.turns, which + ": how it stands");
+    need(a.contours.size() == b.contours.size() && a.rings.size() == b.rings.size() && a.stops.size() == b.stops.size(),
+         which + ": as many shapes, rings and stops");
+    for (std::size_t i = 0; i < a.contours.size(); ++i) {
+        const Contour &one = a.contours[i], &other = b.contours[i];
+        need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
+                 one.hole == other.hole && std::equal(one.points, one.points + 2 * PointsEach, other.points),
+             which + ": its contour " + std::to_string(i));
+    }
+    for (std::size_t i = 0; i < a.rings.size(); ++i)
+        need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
+                 same(a.rings[i].strength, b.rings[i].strength), which + ": its ring " + std::to_string(i));
+    for (std::size_t i = 0; i < a.stops.size(); ++i)
+        need(same(a.stops[i].at, b.stops[i].at) && same(a.stops[i].colour, b.stops[i].colour),
+             which + ": its stop " + std::to_string(i));
+}
+
+// The engine finds out by the place of the points whether one eye has the outline of another.
+std::vector<int> shared(const std::vector<const EyeDesign*>& eyes)
+{
+    std::vector<const int16_t*> seen;
+    std::vector<int> found;
+    for (const EyeDesign* eye : eyes)
+        for (const Contour& contour : eye->contours) {
+            const auto at = std::find(seen.begin(), seen.end(), contour.points);
+            found.push_back(int(at - seen.begin()));
+            if (at == seen.end()) seen.push_back(contour.points);
+        }
+    return found;
+}
+
+// A room as an app gives it, and not a byte more: so the address sanitizer sees whoever writes beyond it.
+struct Room {
+    std::unique_ptr<std::byte[]> all;
+    std::size_t size = 0;
+
+    explicit Room(std::size_t size) : all(new std::byte[size]), size(size) {}
+    std::span<std::byte> span()
+    {
+        return {all.get(), size};
+    }
+};
+
+template <typename Kept>
+void there_and_back(const std::vector<uint8_t>& bytes, const Compiled& from)
+{
+    std::size_t needs = 0;
+    const Fault fault = check<Kept>(bytes, &needs);
+    char text[200];
+    tell(fault, text, sizeof text);
+    need(!fault, std::string("the pack is sound: ") + text);
+    Room room(needs), small(needs - 1);
+    Pack<Kept> pack;
+    need(read(bytes, small.span(), pack).what == Wrong::Room, "a room that is too small is refused");
+    need(!read(bytes, room.span(), pack), "the pack is read");
+
+    const auto& eyes = pack.eyes.eyes;
+    need(eyes.size() == from.eyes.size() && pack.eyes.first == FirstEye, "all eyes are there, and the first is the first");
+    std::vector<const EyeDesign*> before, after;
+    for (std::size_t i = 0; i < eyes.size(); ++i) {
+        const std::string which(from.eyes[i].id);
+        if constexpr (std::is_same_v<Kept, Eye>) {
+            need(eyes[i].id == from.eyes[i].id, which + ": what it is known by");
+            need(eyes[i].look == from.eyes[i].look && eyes[i].character == from.eyes[i].character,
+                 which + ": its style and its character");
+            after.push_back(&eyes[i].design);
+        } else {
+            after.push_back(&eyes[i]);
+        }
+        before.push_back(&from.eyes[i].design);
+        same_eye(*before.back(), *after.back(), which);
+    }
+    need(shared(before) == shared(after), "eyes that have an outline together have it together in the bytes too");
+    need(pack.about.title == from.pack.about.title && pack.about.credits == from.pack.about.credits &&
+             pack.about.author.empty(), "the texts about the pack");
+    if constexpr (std::is_same_v<Kept, EyeDesign>)
+        std::printf("%zu eyes, %zu outlines: %zu bytes, and a room of %zu bytes here\n", eyes.size(),
+                    pack.outlines.points.size() / NumbersEach, bytes.size(), needs);
+    else need(write(pack) == bytes, "what was read is written as the same bytes");
+}
+
+void as_text(const std::vector<uint8_t>& bytes, const Compiled& from)
+{
+    const std::string text = to_json(bytes);
+    std::string wrong;
+    const auto again = from_json(text, wrong);
+    need(again.has_value(), "the JSON of a pack is read: " + wrong);
+    need(*again == bytes, "a pack as JSON and back is the same bytes");
+    for (const Eye& eye : from.eyes)
+        need(text.find('"' + std::string(eye.design.name) + '"') != std::string::npos, "the JSON has the names of the eyes");
+
+    // The same text as somebody else may write it: letters by their numbers, other spaces, and fields in another order.
+    std::string other = text;
+    const auto change = [&](const std::string& what, const std::string& to) {
+        const auto at = other.find(what);
+        need(at != std::string::npos, "the JSON has " + what);
+        other.replace(at, what.size(), to);
+    };
+    change("写轮眼", "\\u5199\\u8f6e\\u773C");
+    change("\"title\": ", "\t\"title\"\r\n:");
+    change("\n    \"author\": \"\",", "");
+    change("\n    \"tool\": \"\"", "\n    \"tool\": \"\", \"author\": \"\"");
+    need(from_json(other, wrong) == bytes, "a text that is written in another way is the same pack: " + wrong);
+
+    const auto refused = [&](const std::string& what, const std::string& to, const std::string& why) {
+        other = text, wrong.clear();
+        change(what, to);
+        need(!from_json(other, wrong) && wrong.find(why) != std::string::npos, "it says what is wrong: " + why + ", and not " + wrong);
+    };
+    refused("\"title\"", "\"titel\"", "about has no field titel");
+    refused("\"title\"", "\"author\"", "about has the field author twice");
+    refused("\"sizes\"", "\"size\"", "a pack has no record size");
+    refused("\"first\": ", "\"first\": 7000", "fits");
+    refused("\"colours\": [", "\"colours\": [1, ", "colours has another number of numbers");
+    refused("\"colours\": [", "\"colours\": [x", "there must be a number");
+    refused("\n}\n", "\n}}", "there is more behind the pack");
+    // A text that ends anywhere is refused, and nothing beyond its end is read.
+    for (std::size_t end = 0; end + 2 < text.size(); end += text.size() / 500 + 1) {
+        const std::vector<char> cut(text.begin(), text.begin() + long(end));
+        need(!from_json({cut.data(), cut.size()}, wrong), "a text that is cut short is refused");
+    }
+}
+
+// The eyes of the programs on this computer come from a file (tools/eyes_pack/here.cpp): they are those of the table.
+void shown(const Compiled& from)
+{
+    need(designs().size() == from.eyes.size(), "designs() has all eyes");
+    std::vector<const EyeDesign*> compiled, read;
+    for (std::size_t i = 0; i < from.eyes.size(); ++i) {
+        compiled.push_back(&from.eyes[i].design), read.push_back(&designs()[i]);
+        same_eye(*compiled.back(), *read.back(), std::string(from.eyes[i].id) + " in designs()");
+        need(from.eyes[i].id == design_file(int(i)), "design_file() has the names of the files");
+    }
+    need(shared(compiled) == shared(read), "eyes that have an outline together have it together in designs() too");
+}
+
+// The file of the pack in the repository is what tools/eyes/write_packs.py makes of the pack as it is now: its eyes, the
+// first of them, and the style and the character of each. The texts are taken from the file, as only that tool knows them.
+void the_file(const char* name)
+{
+    std::ifstream file(name, std::ios::binary);
+    const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    const std::string again = std::string(name) + ": run tools/eyes/write_packs.py, and commit what it writes";
+    need(!bytes.empty(), "there is no " + again);
+    std::size_t needs = 0;
+    const Fault fault = check<Eye>(bytes, &needs);
+    char text[200];
+    tell(fault, text, sizeof text);
+    need(!fault, std::string(text) + ", in " + again);
+    Room room(needs);
+    Pack<Eye> pack;
+    need(!read(bytes, room.span(), pack), "the file is read");
+    const Compiled now(pack.about);
+    need(write(now.pack) == bytes, "the pack is another one than in " + again);
+    need(!pack.about.title.empty() && !pack.about.tool.empty(), "the file has a title, and says what wrote it");
+}
+
+}  // namespace
+
+int main(int count, char** arguments)
+{
+    if (count > 1) the_file(arguments[1]);
+    const Compiled from({.title = "写轮眼 · Ōtsutsuki", .author = {}, .licence = {}, .credits = "somebody\nand somebody else"});
+    const std::vector<uint8_t> bytes = write(from.pack);
+    shown(from);
+    there_and_back<EyeDesign>(bytes, from);
+    there_and_back<Eye>(bytes, from);
+    as_text(bytes, from);
+}

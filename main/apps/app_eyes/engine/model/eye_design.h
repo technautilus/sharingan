@@ -42,14 +42,15 @@ struct Stop {
     Rgb colour;
 };
 
-enum class Level : uint8_t { Tomoe, Mangekyo, Eternal, Rinnegan };
-
 /**
  * @brief One eye: what is round belongs to the iris and is a function of the distance from the middle only.
  */
 struct EyeDesign {
     const char* name;  // For the films and the tests: the watch shows no names.
-    Level level;
+    // What the eye is, in the words of its pack: engine/model/words.h makes these three out of them.
+    uint8_t kind;   // Its place among the kinds of the pack, from the least to the greatest, or NoKind.
+    bool white;     // Without one its rings go on to the corners, if it has two or more.
+    uint16_t tags;  // A bit for each tag that it carries.
     std::span<const Contour> contours;
     Rgb inner, middle, outer;  // The iris.
     std::span<const Ring> rings;

@@ -19,7 +19,7 @@ flowchart LR
     subgraph content["Content: what this watch shows"]
         pack["a pack<br/>packs/name/pack.h"]
         shelves["shelves<br/>styles, characters,<br/>effects, changes"]
-        eyes["the table of the eyes<br/>packs/eye_designs.cpp"]
+        eyes["the eyes of the pack<br/>packs/name/pack.bin"]
         pack -- names --> shelves
         pack -- names --> eyes
     end
@@ -187,12 +187,12 @@ flowchart TD
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
-    choice --> order["packs/eye_designs.cpp<br/>the eyes that are named"]
+    packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>the eyes that are named"]
     draw["tools/eyes/patterns/*.py<br/>drawings"] -- "bake_eyes.py, by hand,<br/>before the build" --> order
     lids & habits & powers & ways & order --> fw(["one firmware"])
 ```
 
-The engine does not open or read a pack at run time. The names in the pack decide which files the compiler sees, and the numbers of those files become part of the program. This is fast, but another pack needs another build. A pack as a file that a watch can load is [in work](#the-roadmap).
+The engine does not open or read most of a pack at run time. The names in the pack decide which files the compiler sees, and the numbers of those files become part of the program. This is fast, but another pack needs another build. Only the eyes are data: the build puts the file `pack.bin` of the pack into the firmware as it is, and the app checks and reads it when it is first opened. [`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) describes this file. A whole pack as a file that a watch can load is [still to come](#the-roadmap).
 
 ### What can be changed, and which step reads it
 
@@ -200,7 +200,7 @@ The engine does not open or read a pack at run time. The names in the pack decid
 
 | What can be changed | Its file, and its line in `pack.h` | What reads it, and when |
 | --- | --- | --- |
-| **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into `packs/eye_designs.cpp`. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
+| **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into the `pack.bin` of the packs that name it. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
 | **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it |
 | **Shape of the eye** (a style): outline and rest of the lids, shadow | `styles/<name>.h`. `EYES_STYLE` | *Move:* `Life` asks where the lids rest and how far the look may go. *Prepare:* `Lids` makes its edges from the outline. Sheet 2 |
 | ... the white, the line around the iris | The same file | *Prepare:* `Iris` puts both into its tables, beyond the rim. Sheet 1 |
@@ -219,7 +219,7 @@ The engine does not open or read a pack at run time. The names in the pack decid
 
 [The guide](../main/apps/app_eyes/README.md#the-parts) lists every file in `engine/` with one line each. The names on this page are classes. A class is in the file of its name: `EyeScreen` is in `engine/view/eye_screen.h`.
 
-The engine includes only itself, standard C++ and `choice.h`. Two files are seams to the chip: `engine/view/fast_memory.h` and `engine/view/part_times.h`. On a computer they do nothing. `tests/folders_test.py` checks this. The engine is meant for eyes of any series, with these exceptions: it asks for the kind of an eye in the four kinds of Naruto (`Level`), and `effects/blood.h` and `changes/kamui.h` name eyes. The test lists the exceptions. They will be removed when packs have kinds of their own, which is in work.
+The engine includes only itself, standard C++ and `choice.h`. Two files are seams to the chip: `engine/view/fast_memory.h` and `engine/view/part_times.h`. On a computer they do nothing. `tests/folders_test.py` checks this. The engine is for eyes of any series, and names no eye and no series: the test checks this too. The kinds of the eyes and their tags are words of the pack, `EYES_KINDS` and `EYES_TAGS`. See [The words of a pack](../main/apps/app_eyes/packs/README.md#the-words-of-a-pack).
 
 ## The actor
 
@@ -263,11 +263,11 @@ All styles of a pack have one size of the iris today, because the tables have a 
 
 ## The table of the eyes
 
-An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes as the path of an SVG file, colours, rings, pupil. `tools/eyes/bake_eyes.py` turns all drawings into one C++ file, `packs/eye_designs.cpp`. Each shape becomes an outline of exactly 64 points, stored once with the number of times it is repeated around the middle.
+An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes as the path of an SVG file, colours, rings, pupil. `tools/eyes/bake_eyes.py` turns all drawings into one C++ file, `packs/eye_designs.cpp`. Each shape becomes an outline of exactly 64 points, stored once with the number of times it is repeated around the middle. From this table the tool then writes the eyes of each pack into its file, `packs/<name>/pack.bin`, and that is what a build shows. The table itself is not in the firmware.
 
 - **Why always 64 points:** any shape can turn into any other, point by point. A **change** between two eyes works this way.
 - **Why the table is in the repository** and not made in each build: building the firmware needs no Python libraries, and all builds have the same outlines.
-- **What it costs:** only the eyes that the pack names are built in.
+- **What it costs:** only the eyes that the pack names are in its file, and so in the firmware.
 
 ## Changes between eyes
 
@@ -334,9 +334,9 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | **Kinds and tags:** a pack names its own kinds of eyes in place of the four of Naruto (`Level`). **Eyes from bytes:** the engine reads eyes from a pack file and not only from compiled tables. **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
-| **To come** | The lists of effects and changes, the characters and the controls as data too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
+| **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary
 

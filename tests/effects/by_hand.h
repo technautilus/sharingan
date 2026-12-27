@@ -27,7 +27,7 @@ public:
     }
     bool fits(const EyeDesign& eye) const override
     {
-        return !eye.contours.empty() && eye.level != Level::Rinnegan;
+        return !eye.contours.empty() && eye.white;
     }
     Times plan(const Cue& cue, Dice& dice) override
     {
@@ -170,7 +170,7 @@ public:
     }
     bool fits(const EyeDesign& eye) const override
     {
-        return eye.level == Level::Rinnegan;
+        return !eye.white;
     }
     Times plan(const Cue& cue, Dice& dice) override
     {

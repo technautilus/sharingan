@@ -6,6 +6,7 @@
 #pragma once
 #include "../engine/model/feel.h"
 #include "../engine/kinds/change.h"
+#include "../engine/model/words.h"
 #include <algorithm>
 
 namespace eyes::changes {
@@ -31,7 +32,7 @@ struct Snap {
     static constexpr Needs Asks = Needs::Nothing;
     static bool blades(const EyeDesign& eye)
     {
-        return eye.level == Level::Mangekyo && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
+        return is_kind(eye, kind_of("mangekyo")) && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
                std::all_of(eye.contours.begin(), eye.contours.end(),
                            [](const Contour& shape) { return shape.repeat == 3 && !shape.hole; });
     }

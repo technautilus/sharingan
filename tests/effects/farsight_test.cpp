@@ -18,7 +18,7 @@ void way()
     for (const feel::Power& power : feel::Powers) {
         float longest = 0.0f, nearest = 0.0f;
         for (uint32_t seed = 1; seed <= 200; ++seed) {
-            const Shown shown = show(farsight, eye_of(Level::Tomoe), seed, power.pace);
+            const Shown shown = show(farsight, eye_of(kinds::Tomoe), seed, power.pace);
             float near        = 0.0f;
             int pulls         = 0;
             bool moves        = false;
@@ -44,9 +44,9 @@ void way()
 
 int main()
 {
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan}) {
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan}) {
         Farsight farsight;
-        check(farsight, eye_of(level));
+        check(farsight, eye_of(kind));
     }
     way();
     std::printf("the far sight is right\n");

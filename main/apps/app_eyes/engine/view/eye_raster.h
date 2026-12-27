@@ -226,8 +226,8 @@ private:
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
     const Fast<Shades> _shades = make_fast<Shades>();
-    // The rings of the shapes that stay, before the blur: all of them while the outlines wait for their change, and the
-    // person's own ones while a brother's part joins them. Then only the others and the blur are made anew.
+    // The rings of the shapes that stay, before the blur: all of them while the outlines wait for their change, and those
+    // that the eye had before while others join them. Then only the others and the blur are made anew.
     using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
     const Fast<Cells> _cells = make_slow<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
