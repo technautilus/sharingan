@@ -201,7 +201,7 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
     {number, #name, StyleField::Type::Point, StyleField::Unit::Iris, -4.0f, 4.0f,                                      \
      uint16_t(offsetof(Style, shape) + offsetof(Outline, name##_x)), text},
 #define EYES_ARC(number, name, text)                                                                                  \
-    {number, #name, StyleField::Type::Arc, StyleField::Unit::Iris, -8.0f, 8.0f,                                        \
+    {number, #name, StyleField::Type::Arc, StyleField::Unit::Iris, -16.0f, 16.0f,                                      \
      uint16_t(offsetof(Style, shape) + offsetof(Outline, name)), text},
     EYES_CORNER(1, inner, "The corner of the eye at the left of the screen, from where the iris rests")
     EYES_CORNER(2, outer, "The corner at the right")

@@ -135,14 +135,15 @@ foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
 # Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
-# a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: that of the
-# watch, cold, and tests/eye_bright_ball.h, which eyes_bright_ball has as the one style of all its eyes. See
-# tests/packs. The paths are from packs/ and from styles/.
+# a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: gentle, which
+# is that of the pack, cold, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
+# such an eye is, eyes_bright_ball has as the one style of all its eyes. See tests/packs. The paths are from packs/
+# and from styles/.
 foreach(pack same_styles three_styles)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_styles PUBLIC EYES_STYLES_OF_THE_TEST)
-target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_bright_ball)
+target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_gentle_bright_ball)
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -239,12 +240,14 @@ foreach(pack ${packs})
 endforeach()
 add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
 add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
+add_eye_test(eye_styles_test_gentle eyes_style_gentle eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
 # A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.
 # A pack whose eyes have a second style with the numbers of the first shows the pictures and lives the life of the
 # watch as it comes. And an eye of the pack with three styles is the eye of a pack whose only style is its own: the
-# eyes at the places 1, 4, 7, ... of that pack are cold, and those at 2, 5, 8, ... have the bright ball.
+# eyes at the places 0, 3, 6, ... of that pack are gentle, those at 1, 4, 7, ... are cold, and those at 2, 5, 8, ...
+# have the bright ball.
 function(add_same_films name one other)
     add_test(NAME ${name}
              COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:${one}> -DOTHER=$<TARGET_FILE:${other}> "-DSAY=films;${ARGN}"
@@ -253,6 +256,7 @@ endfunction()
 if(NOT eyes_chosen)
     add_same_films(eye_styles_same eye_styles_test eye_styles_test_same_styles)
 endif()
+add_same_films(eye_styles_alike_gentle eye_styles_test_gentle eye_styles_test_three_styles 0 3)
 add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 1 3)
 add_same_films(eye_styles_alike_bright_ball eye_styles_test_bright_ball eye_styles_test_three_styles 2 3)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.

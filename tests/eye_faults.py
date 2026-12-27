@@ -41,6 +41,29 @@ STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
+STYLES = "styles/styles.h"
+# The styles of single eyes are looked for in the pack of the tests that has three of them, as in
+# tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
+# bright ball, beside a build whose only style is theirs.
+STYLES_TEST = "eye_styles_test"
+THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
+BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
+BRIGHT_EYES = ["films", "2", "3"]
+STYLE_FAULTS = {
+    "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
+    "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
+    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
+    "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
+    "the drawing never puts on the style of the next eye": (SCREEN, "    if (!_lidded) _iris->wear(_life);\n", ""),
+    "the drawing puts on the next style under lids that are seen": (SCREEN, "if (!_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
+    "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
+    "lids that put on another style stand as they stood": (LIDS_H, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stood was of the other one.\n", ""),
+    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
+    "every eye has the white of the pack": (IRIS, "_outside   = _ringed ? design.middle : white();", "_outside   = _ringed ? design.middle : styles::All[0].white;"),
+    "the ball behind the lids is that of the pack": (RASTER, "if (_opening) seen.ball.wear(*_opening);", ""),
+    "the ball of the halo is that of the pack": (HALO, "    ball.wear(lids);\n", ""),
+    "the lids are told of the ball of the pack": (SCREEN, "    ball.wear(whose);\n", ""),
+}
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
     "a bounce that is too large": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.25f"),
@@ -231,7 +254,7 @@ FAULTS = {
 
 
 def attempt(name):
-    file, old, new, *build = FAULTS[name]
+    file, old, new, *build = FAULTS.get(name) or STYLE_FAULTS[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -263,12 +286,31 @@ def attempt(name):
                 return f"found by {test}"
         return "NOT FOUND"
 
-    result = search()
+    def built(extra, name):
+        objects = []
+        for source in SOURCES:
+            objects.append(f"{copy}/{name}_{Path(source).name}.o")
+            subprocess.run(["c++", *flags, *extra, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
+        program = f"{copy}/{name}"
+        subprocess.run(["c++", *flags, *extra, f"{copy}/tests/{STYLES_TEST}.cpp", *objects, "-o", program], check=True)
+        return program
+
+    def search_styles():
+        pack = built(THREE_STYLES, "three_styles")
+        if subprocess.run([pack], capture_output=True).returncode != 0:
+            return f"found by {STYLES_TEST}"
+        alone = built(BRIGHT_BALL, "bright_ball")
+        films = [subprocess.run([program, *BRIGHT_EYES], capture_output=True) for program in (pack, alone)]
+        if any(film.returncode != 0 or not film.stdout for film in films) or films[0].stdout != films[1].stdout:
+            return "found by eye_styles_alike_bright_ball"
+        return "NOT FOUND"
+
+    result = search_styles() if name in STYLE_FAULTS else search()
     shutil.rmtree(copy)
     return name, result
 
 
-names = sys.argv[1:] or list(FAULTS)
+names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):

@@ -341,13 +341,15 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 A **style** is what the eye looks like around its pattern: the outline between its two corners, where the lids stand when it is calm, alert, bored or glaring, the shadow under the upper lid, the colour of the white, the size of the iris, how far the look goes, and the ball behind the iris. All of it is numbers in one file. `styles/uchiha.h` is the style of the watch: a long, low, slanted eye, measured from a picture of Itachi's. `styles/round.h` is an example of another one. [The styles](styles/README.md) shows all that there are, with a picture of each.
 
+A pack has one style, and may give single eyes another: [A style for single eyes](packs/README.md#a-style-for-single-eyes). In the code a style is one value, `eyes::Style` ([`styles/style.h`](styles/style.h)): plain numbers, each with a line in the table `StyleFields` that says its number, its name, its type, its unit, the least and the greatest that it may be, and what it is. Lengths are parts of the radius of the iris or of the screen, never pixels. The lids, the ball, the iris and the life each wear one style (`Styled`, [`styles/styles.h`](styles/styles.h)) and read its numbers as `_style->upper_rest`. No part reads a number from a file of `styles/`.
+
 The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
 ### Make a style
 
-1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
+1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
@@ -397,6 +399,8 @@ inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lo
 - A black line is no line here: the night is black already.
 - "In" is always the corner at the left of the screen, also in an outline that `mirrored()` has turned into a right eye: exchange the numbers of the two corners there by hand.
 - What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes about 1.3 KB more of the fast memory, in the table `lids`. Have a pack with a line measured on a watch before you say that it is in time.
+
+**A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`styles/style.h`](styles/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
 `WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
 
@@ -491,6 +495,7 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | An effect | `gaze_preview_all_effects effect` | `effect_<name>_test`, if it has a file in `tests/effects/` | `eye_cost_all_effects` |
 | A change | `gaze_preview_change_<name>` | `eye_changes_test_<name>` | `eye_cost_change_<name>` |
 | A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
+| The styles of single eyes | `gaze_preview_pack_<name>` | `eye_styles_test_<name>`, and `eye_styles_same` and `eye_styles_alike_*`, which compare what two builds draw | `eye_cost_pack_<name>` |
 | A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
 | A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
@@ -535,6 +540,7 @@ A count beyond the default is no verdict. It says what to look at on the watch, 
 - What is not a count: making the lids and the halo anew, which one core does alone while the other waits, and how evenly the two cores share the rest.
 - What else needs the fast memory: code that lies in it, fixed variables, stacks, and how it is cut into pieces.
 - What nobody played: a finger that turns the pattern, keys pressed fast one after the other, and the rare meeting that the dice of these scenes did not bring.
+- Numbers that are read from memory. A build with one style has them written into its code. A pack with [styles for single eyes](packs/README.md#a-style-for-single-eyes) reads them as variables in the lids, the ball, the iris and the life: the counts are the same, and the code is not. Only a watch can say what that costs, and it has to measure such a pack itself.
 
 **When nothing should change.** A change of the code that is not to touch the drawing can be shown without a watch: build the firmware before and after it, in the same folder, and compare the objects.
 
@@ -558,7 +564,7 @@ For each scene the `POWER` line says how many pictures were late or torn and how
 
 **When a picture is late.** A picture is late when its first strip is not ready in time for its refresh: 0.6 ms before that refresh ends, or sooner by what the strips of the picture before it fell behind the line that the panel is reading. It is then shown one refresh later. `late` counts those pictures, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `spare` is how much later the first strip of a picture could have been ready.
 
-**What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures, the keys and the finger. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
+**What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures: the keys, the finger, and the main loop of the firmware, whose part of it is `loop`. That loop sleeps until its next tick before every turn, which is up to a millisecond. A picture that is due sooner than that asks it to go on at once (`Hal::skipLoopRest()`), and it does so up to 30 times in a row. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
 
 **The room.** `bears` in the `ROOM` line is how much more work every picture of the scene could take without a late one, in steps of 0.25 ms up to 4 ms. It is calculated from the pictures of the scene, in `model/room.h`, and it is careful: it holds wherever in a picture the work is added. This is the room of the watch: what is added to the watch as it comes must leave 0.5 ms of it in every scene. `lag` says how many refreshes after the reading line of its own refresh had passed them the first and the last strip of a picture were written: both between 0 and 1 in a picture that is whole.
 

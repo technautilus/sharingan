@@ -9,7 +9,8 @@
 //
 //   - The table of the fields of a style holds against the value: every byte of it is one field, and no other.
 //   - Every style of the build is complete and in its ranges, and a file that says four things changes four.
-//   - Each eye is drawn with its own style: its lids, its white, and its line around the iris.
+//   - Each eye is drawn with its own style: its lids, its white, and its line around the iris. Lids that put on
+//     another style are made anew.
 //   - A key takes one eye to the next in every moment of a fight, a glare, a blink and a stare: no lid is ever drawn
 //     with the numbers of the other eye, and the old pose only fades until the lids are gone.
 //
@@ -128,7 +129,11 @@ void styles_are_complete()
     // The three styles of tests/packs/three_styles: the second has other lids, and the third says four things only.
     need(styles::Beside == 2, "the pack of the test names two styles beside its own");
     const Style &pack = styles::All[0], &cold = styles::All[1], &bright = styles::All[2];
-    need(cold.shape.outer_y != pack.shape.outer_y && cold.shadow_out != pack.shadow_out, "the second style has its own lids");
+    need(std::memcmp(&cold.shape, &pack.shape, sizeof(Outline)) != 0 && cold.look_wide != pack.look_wide,
+         "the second style has its own lids, and looks as far as it says");
+    const Style own{};
+    need(std::memcmp(&pack.shape, &own.shape, sizeof(Outline)) != 0 && pack.look_wide != own.look_wide,
+         "the style of the pack of the test is not the engine's own: what a style leaves out is seen to be the pack's");
     for (const StyleField& field : StyleFields) {
         const bool same = std::memcmp(reinterpret_cast<const char*>(&bright) + field.place,
                                       reinterpret_cast<const char*>(&pack) + field.place, field.size()) == 0;
@@ -316,6 +321,35 @@ void lids_are_never_of_the_other_eye()
                 with_lids, fights, glares, blinks, stares);
 }
 
+// Lids that stand in a pose, and then put on a style with another outline: they are made anew for the same pose, and
+// stand where lids stand that never had another style.
+void lids_are_made_anew()
+{
+    const int count = int(designs().size());
+    for (int eye = 0; eye < count; ++eye) {
+        const int other = (eye + 1) % count;
+        if (std::memcmp(&style_of(eye).shape, &style_of(other).shape, sizeof(Outline)) == 0) continue;
+        const Lids::Pose pose{style_of(other).upper_rest, style_of(other).lower_rest, 0.0f, 0.0f};
+        auto lids = make_slow<Lids>(), fresh = make_slow<Lids>();
+        lids->wear(designs()[eye]);
+        lids->set(pose);
+        lids->wear(designs()[other]);
+        lids->set(pose);
+        fresh->wear(designs()[other]);
+        fresh->set(pose);
+        bool moved = false;
+        for (int x = 0; x < ScreenSize; x += 5) {
+            need(lids->at(x).upper == fresh->at(x).upper && lids->at(x).lower == fresh->at(x).lower && lids->at(x).shade == fresh->at(x).shade,
+                 "lids that put on another style are made anew, also for the pose in which they stand");
+        }
+        lids->wear(designs()[eye]);
+        lids->set(pose);
+        for (int x = 0; x < ScreenSize; x += 5) moved = moved || lids->at(x).upper != fresh->at(x).upper;
+        need(moved, "two styles with two outlines have their lids in two places");
+        return;
+    }
+}
+
 // A number for many bytes: another one if a single bit differs.
 struct Sum {
     uint64_t value = 1469598103934665603ull;
@@ -358,6 +392,14 @@ void films(int first, int every, bool key)
                 shown.next();
             }
         }
+        // A picture that the film has not: the eye looks into a corner under its lids before its white is there.
+        // Then the lids are made only for the columns in which the ball shows the iris.
+        PosedEye posed(eye);
+        Pose aside;
+        aside.look  = {style_of(eye).look_wide, 0.0f};
+        aside.upper = style_of(eye).upper_rest, aside.lower = style_of(eye).lower_rest;
+        posed.draw(aside, picture);
+        pictures.add(picture.data(), picture.size() * sizeof(picture[0]));
         // The life alone, for two minutes: it rests, is shaken now and then, and is asked for its power.
         Life life;
         life.be(designs()[eye]);
@@ -386,6 +428,7 @@ int main(int count, char** arguments)
     table_holds();
     styles_are_complete();
     each_eye_has_its_style();
+    lids_are_made_anew();
     lids_are_never_of_the_other_eye();
     std::printf("eye_styles_test: %d styles for %d eyes\n", 1 + styles::Beside, int(designs().size()));
     return 0;

@@ -173,6 +173,8 @@ struct PosedEye {
     {
         figure.show(design, 1, changes::Rings::How);
         for (int i = 0; i < 400; ++i) figure.update(Refresh);
+        // In the style of this eye: the lids, the ball and the halo take it from the iris when they are posed.
+        iris->wear(design);
         iris->show(design);
     }
     // What a strip of the picture is that pose() has posed last.
