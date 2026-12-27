@@ -1,6 +1,6 @@
 # uchiha: Sharingan, the watch as it comes
 
-<p align="center"><img src="../../../../../docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
+<p align="center"><img src="../../../../../docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, turns its pattern once around, becomes its negative for a moment and rests again"></p>
 
 The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first tomoe to the eye of Kaguya, in a long, low, slanted eye that rests on you, calm and sure of itself. This is the pack of every build that names no other.
 
@@ -21,7 +21,7 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
   </tr>
   <tr>
     <td align="center"><img src="../../../../../docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a soft red light around its iris"><br>A tap: the eye glows</td>
-    <td align="center"><img src="../../../../../docs/images/negative.gif" width="240" alt="Shisui's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
+    <td align="center"><img src="../../../../../docs/images/negative.gif" width="240" alt="Itachi's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
     <td align="center"><img src="../../../../../docs/images/blood.gif" width="240" alt="Blood runs in two streaks from the lower lid of Sasuke's Eternal Mangekyo to the edge of the screen"><br>Sometimes in three of the eyes: blood</td>
   </tr>
 </table>
@@ -30,13 +30,13 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
 
 **A finger.** Slide round the middle, and the eye turns like a heavy turntable. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
 
-**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next.
+**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next. How often each of it comes depends on whose eye it is: [ten eyes have a character of their own](#ten-eyes-with-a-character-of-their-own).
 
-**Its power.** When you tap, and now and then by itself, the eye looks straight at you. Its lids stay about as they were, or narrow, or, seldom, open wide. Then something shows its power: the pattern turns once around, or is seen twice for a moment, or the eye glows. In the Rinnegan the rings draw together and are pushed out. Sometimes a second one of these follows.
+**Its power.** When you tap, and now and then by itself, the eye looks straight at you. Its lids stay about as they were, or narrow, or, seldom, open wide. Then something shows its power: the pattern turns once around, or is seen twice for a moment, or the eye glows. In the Rinnegan the rings draw together and are pushed out. Sometimes a second one of these follows. An eye with a character of its own shows only what is on its list.
 
-When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
+When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward: of the ten, only Itachi's, and there every second time. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
 
-**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows.
+**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. Not everybody does: Itachi, Sasuke with the eternal eye and Madara with his fight only when the shaking is hard, and Obito and Kakashi, Nagato and Kaguya are not moved at all.
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
 
@@ -46,11 +46,27 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 | --- | --- |
 | The shape of the eye | [`uchiha`](../../styles/README.md): measured from a picture of Itachi's eye. |
 | Its character | [`uchiha`](../../characters/README.md): it rests on you, and now and then does something sudden. |
+| Characters of single eyes | Ten: [see below](#ten-eyes-with-a-character-of-their-own). |
 | What its power shows | `Turn, Afterimage, RingPush, Glow, Negative, Blood`: [the effects](../../effects/README.md). |
 | How one eye turns into another | `Ripples, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
 | The eyes | [The 27 eyes of the series](../../../../../tools/eyes/patterns/README.md#the-eyes-of-the-series), and the watch begins with the first tomoe. |
 
 This is the watch of everybody: please open an issue before you change a line of [`pack.h`](pack.h). No other pack takes anything from it.
+
+## Ten eyes with a character of their own
+
+| Eye | Its character |
+| --- | --- |
+| `itachi` | `itachi` |
+| `one_tomoe`, `two_tomoe`, `three_tomoe` | `sasuke_boy`, `sasuke_team`, `sasuke_leaving`: Sasuke at three ages |
+| `sasuke_eternal` | `sasuke_eternal` |
+| `shisui` | `shisui` |
+| `obito_kakashi` | `kakashi` |
+| `madara_eternal` | `madara` |
+| `nagato` | `nagato` |
+| `kaguya` | `kaguya` |
+
+[The characters](../../characters/README.md#for-the-eyes-of-the-pack-uchiha) says what each of them is like, which effects are its own, and what it cannot do yet. The other 17 eyes have the character `uchiha`, and every effect of the pack that they can show. A build with `-DEYES_CHARACTER=<name>` has that one character in all 27.
 
 ## Build it
 
@@ -63,7 +79,9 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Yes.** In the measuring run of the firmware no picture of this pack is late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
+**Not since ten of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 2 % more now than in that run.
+
+In that run no picture of this pack was late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
 ## In the list of the README
 
@@ -100,7 +118,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for ten of them**, as far as numbers can say it: [ten eyes with a character of their own](#ten-eyes-with-a-character-of-their-own). The other 17 eyes still share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 

@@ -269,9 +269,9 @@ A key that brings the next eye ends what the last one does, and the next one beg
 
 A file is named once, with all the eyes that have it, and there is room for 16 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
 
-`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
+`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are. Only in the watch as it comes all eyes get it.
 
-**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 408 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code: nothing is paid. A pack with characters for single eyes, as the watch as it comes, reads them from memory: 448 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than in the last measuring run of the watch as it comes. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 
