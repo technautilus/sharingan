@@ -43,7 +43,7 @@ inline constexpr float ShadowDeep =
     0.30f;  // Radii that it reaches below the lid where it is deepest: none in the corners.
 inline constexpr float ShadowOut =
     0.00f;  // Its edge turns this part of the way further towards the outer corner than the lid.
-inline constexpr float ShadowLight = 0.60f;  // It leaves this much of the light.
+inline constexpr float ShadowLight = 0.72f;  // It leaves this much of the light.
 
 // How far the look goes.
 inline constexpr float LookWide = 0.72f;  // As far to a side as it goes: there the iris is in the corner.
@@ -60,7 +60,7 @@ inline constexpr float FightDown = 0.38f;
 // It must be one colour of the panel, in the middle between its neighbours: red and blue in
 // steps of 8, green in steps of 4. So it has no pattern of thresholds, and its tint stays when the light changes a
 // little.
-inline constexpr Rgb White     = {224, 228, 224};
+inline constexpr Rgb White     = {240, 244, 240};
 inline constexpr float RimLine = 4.5f;  // Pixels of the clean black line around the iris, when the white is there.
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
@@ -75,5 +75,23 @@ inline constexpr float BallBowl  = -0.10f;
 inline constexpr float BallMost  = 0.82f;   // The sine of the angle that the ball turns at most.
 inline constexpr float PressMost = 0.030f;  // A shut lid presses the ball flat by this part,
 inline constexpr float PressDrop = 1.2f;    // and pushes it down by so many times that.
+
+// A clean line all around, a little heavier above, as the frames have it.
+inline constexpr Rgb LidLine        = {16, 16, 16};
+inline constexpr float UpperLineIn  = 0.04f;  // At the inner corner,
+inline constexpr float UpperLine    = 0.07f;  // half way between the corners,
+inline constexpr float UpperLineOut = 0.09f;  // and at the outer corner.
+inline constexpr float LowerLineIn  = 0.03f;
+inline constexpr float LowerLine    = 0.03f;
+inline constexpr float LowerLineOut = 0.04f;
+inline constexpr float TipIn        = 0.00f;
+inline constexpr float TipOut       = 0.07f;  // The point ends before the rim of the screen.
+inline constexpr float TipOutDrop   = 0.00f;
+
+// His skin is chalk. The white of the eye is the lighter one. It is one tone up to the rim of the screen: a skin that
+// fades costs more time.
+inline constexpr Rgb Skin       = {224, 224, 216};
+inline constexpr float SkinFull = 8.00f;
+inline constexpr float SkinEnd  = 8.00f;
 
 }  // namespace eyes::feel

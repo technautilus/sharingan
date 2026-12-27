@@ -19,6 +19,7 @@ struct Seen {
     float lit;    // The part of the iris that is not black,
     float outer;  // and the same of its half that is further from the middle.
     bool changing;
+    float turned;  // The angle of the whole eye.
 };
 
 struct Press {
@@ -47,7 +48,8 @@ inline std::vector<Seen> film(int from, const std::vector<Press>& presses, int p
             }
         }
         const EyeFigure& figure = screen->figure();
-        all.push_back({figure.way(), figure.smear(), float(lit) / count, float(outer_lit) / outer, figure.changing()});
+        all.push_back({figure.way(), figure.smear(), float(lit) / count, float(outer_lit) / outer, figure.changing(),
+                       figure.turned()});
     }
     assert(screen->current() == (presses.empty() ? from : presses.back().eye));
     return all;

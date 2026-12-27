@@ -1,0 +1,76 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// Madara with the eyes of his brother: he looks down on you, and enjoys a fight.
+// The profile is in packs/uchiha/README.md. What is not said here is as in the character of the pack.
+#include "../engine/kinds/character.h"
+
+namespace eyes::feel {
+
+// It is a Sharingan: the pattern turns under a finger and at a key, and with the power where an effect says so.
+inline constexpr bool Turns = true;
+
+// Long, slow looks. When he stares, it is from pleasure.
+inline constexpr int GlanceOf = 10;
+inline constexpr int AwayOf   = 14;
+inline constexpr int StareOf  = 16;
+
+// Few, slow blinks.
+inline constexpr float LidShut   = 0.12f;
+inline constexpr float LidOpen   = 0.38f;
+inline constexpr float HoldFrom  = 4.2f;
+inline constexpr float HoldTo    = 8.5f;
+inline constexpr int TwiceOf     = 1000;
+inline constexpr int QuickOf     = 0;
+inline constexpr int SlowOf      = 55;
+inline constexpr int HalfOf      = 6;
+inline constexpr int BriefOf     = 0;
+inline constexpr int LongOf      = 28;
+inline constexpr float LongTo    = 14.0f;
+inline constexpr int LongTwiceOf = 1000;
+
+// He takes his time.
+inline constexpr float JumpLeast    = 0.05f;
+inline constexpr float JumpEach     = 0.075f;
+inline constexpr float BlinkDip     = 0.3f;
+inline constexpr float SideLockFrom = 1.0f;
+inline constexpr float SideLockTo   = 2.2f;
+inline constexpr float TinyJump     = 0.01f;
+inline constexpr float AwayFrom     = 1.4f;
+inline constexpr float AwayTo       = 2.4f;
+
+// The stare: the lids do not fly up, they rise slowly, and the whole eye comes heavily towards you.
+inline constexpr float SnapPace   = 4.0f;
+inline constexpr float StareFrom  = 1.6f;
+inline constexpr float StareTo    = 2.4f;
+inline constexpr float StareNear  = 0.09f;
+inline constexpr float StareTight = 0.0f;
+inline constexpr float SettlePace = 3.5f;
+
+// The power: he lets you wait, and the lids rise nearly every time.
+inline constexpr Power Powers[] = {
+    {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}};
+inline constexpr float CastHoldFrom = 0.9f;
+inline constexpr float CastHoldTo   = 1.5f;
+inline constexpr int OpenOf         = 88;
+inline constexpr int StillOf        = 12;
+inline constexpr float OpenLeast    = 0.8f;
+
+// Weak shaking leaves him cold. In a hard one he strikes heavily, and glows with pleasure for a long time after it.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr float LockFrom    = 0.24f;
+inline constexpr float LockTo      = 0.5f;
+inline constexpr float FightNear   = 0.85f;
+inline constexpr float GlarePace   = 4.0f;
+inline constexpr float GlareFrom   = 2.2f;
+inline constexpr float GlareTo     = 3.4f;
+inline constexpr float GlareGlow   = 1.0f;
+
+// The glow is his Susanoo.
+inline constexpr Listed Effects[] = {{"Glow", 4}, {"Turn"}};
+
+}  // namespace eyes::feel

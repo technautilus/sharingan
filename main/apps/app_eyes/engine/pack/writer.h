@@ -161,6 +161,11 @@ inline Sizes sizes_of(const Pack<Eye>& pack)
                                const std::byte* const place = static_cast<const std::byte*>(value) + field.place;
                                if (field.type == Type::Row)
                                    most(field.most, reinterpret_cast<const std::span<const int16_t>*>(place)->size() / field.each);
+                               if (field.within) {
+                                   float one;
+                                   std::memcpy(&one, place, sizeof one);
+                                   sizes.*field.within = std::max(sizes.*field.within, one);
+                               }
                                if (field.held != Held::List) continue;
                                const auto [first, count] = field.of->get(place);
                                most(field.most, count);

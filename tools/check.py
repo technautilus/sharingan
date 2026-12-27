@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs on this computer what GitHub runs for every pull request (.github/workflows/check.yml).
 
-    python3 tools/check.py                    everything; what needs a tool that is not there is left out, and named
+    python3 tools/check.py                    everything; what needs a tool that is not there is named
     python3 tools/check.py tests drawings     only these parts
 
 What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler, and the page with the living eye
@@ -52,6 +52,43 @@ def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
     build_tests()
     run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
+    # What a test has to say to the maker of a pack is no failure, and ctest shows nothing of a test that has passed.
+    test = ""
+    for line in (TESTS / "Testing/Temporary/LastTest.log").read_text(encoding="utf-8", errors="replace").splitlines():
+        if named := re.fullmatch(r"\d+/\d+ Test: (\S+)", line):
+            test = named[1]
+        elif line.startswith("NOTICE: "):
+            print(f"{test}: {line.removeprefix('NOTICE: ')}", flush=True)
+
+
+def sheets():
+    """Every eye has a character and a style that somebody has chosen for it: see tests/eye_sheet.cpp."""
+    (TESTS / "CMakeCache.txt").unlink(missing_ok=True)
+    run("cmake", "-S", "tests", "-B", TESTS, "-G", "Ninja")
+    packs = sorted(file.parent.name for file in PACKS.glob("*/pack.h"))
+    programs = {pack: "eye_sheet" if pack == WATCH else f"eye_sheet_pack_{pack}" for pack in packs}
+    run("cmake", "--build", TESTS, "--target", *programs.values())
+    refused, files = [], {}
+    for pack, program in programs.items():
+        command = [TESTS / "eyes_preview" / program]
+        found = subprocess.run([*command, "found"], stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        print(found.stdout, flush=True)
+        if found.returncode not in (0, 1):
+            sys.exit(f"{program} ended with {found.returncode}.")
+        if found.returncode:
+            refused.append(pack)
+        numbers = subprocess.run([*command, "numbers"], check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        for line in numbers.stdout.splitlines():
+            file, _, of_file = line.partition(" ")
+            files.setdefault(of_file, {}).setdefault(file, pack)
+    # A character that is the same in two packs is one file, which both name.
+    for same in files.values():
+        if len(same) > 1:
+            print("refused: " + " and ".join(f"{file} (of {pack})" for file, pack in same.items())
+                  + " are the same in every number and have the same effects. Keep one of the files, and name it in both packs.")
+            refused += [pack for pack in same.values() if pack not in refused]
+    if refused:
+        sys.exit("Not finished: " + ", ".join(refused) + ". The lines that begin with refused: say what to write.")
 
 
 def previews():
@@ -110,7 +147,7 @@ def readme():
 
 
 # The packs that have a profile of every eye: a new eye of theirs needs one too. The others get theirs one by one.
-PROFILED = ("uchiha",)
+PROFILED = ("byakugan", "espada", "gaara", "grandline", "hollow", "orochimaru", "uchiha")
 
 
 def folders():
@@ -162,6 +199,7 @@ def page():
     run("node", "tools/eyes_web/test/shaking.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
+    run("node", "tools/eyes_web/test/pack_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")
 
 
@@ -229,7 +267,7 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (folders, tests, previews, readme, site, drawings, page, firmware, soak)}
+PARTS = {part.__name__: part for part in (folders, tests, sheets, previews, readme, site, drawings, page, firmware, soak)}
 NEEDS = {"page": (emscripten_is_there, "Emscripten"),
          "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
          "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}

@@ -9,7 +9,7 @@
 
 namespace eyes::feel {
 
-inline constexpr bool Turns           = false;
+inline constexpr bool Turns          = false;
 inline constexpr int BlinkBefore     = 0;
 inline constexpr int AsideBefore     = 4;
 inline constexpr int BlinkAfterPower = 3;

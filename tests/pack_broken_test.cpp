@@ -6,7 +6,7 @@
 // Packs that are not as they should be (engine/pack/check.h). What an engine need not know is skipped, and the eyes are
 // the same. What is broken is refused, with the record and the field named, and nothing beyond the end of the file is
 // read: this test is built with the address sanitizer.
-#include "apps/app_eyes/engine/pack/reader.h"
+#include "apps/app_eyes/engine/pack/table.h"
 #include "tools/eyes_pack/compiled.h"
 #include "pack_tree.h"
 #include <cmath>
@@ -77,6 +77,16 @@ std::string eyes_of(const Bytes& bytes)
     return {made.begin(), made.end()};
 }
 
+// The sound pack without looks and characters: its eyes are the last of it.
+File eyes_last()
+{
+    File file(sound());
+    file.records.resize(5);
+    file.at(2).at(7).data = {0, 0}, file.at(2).at(8).data = {0, 0};
+    file.at(2).at(9).f32(0.0f);
+    return file;
+}
+
 int refusals = 0;
 
 void refused(const std::string& name, const Bytes& bytes, Wrong what, int record = 0, const char* field = nullptr)
@@ -103,7 +113,7 @@ void what_is_new_is_skipped()
     need(File(sound()).bytes() == sound(), "the test puts a pack together as the writer does");
 
     // A record of a later version.
-    for (const int kind : {6, 9, 40000}) {
+    for (const int kind : {8, 9, 40000}) {
         File file(sound());
         tree::Record record{kind, 0, {{{1, tree::U8, 3, {1, 2, 3}, {}}}}};
         auto at = file.records.begin();
@@ -124,12 +134,15 @@ void what_is_new_is_skipped()
         {60000, tree::I32, 1, Bytes(4, 255), {}}};
     for (const tree::Field& field : news) {
         File file(sound());
-        const std::function<void(tree::Value&)> into = [&](tree::Value& value) {
+        const std::function<void(tree::Value&, int)> into = [&](tree::Value& value, int from) {
             for (tree::Field& one : value.fields)
-                for (tree::Value& inner : one.values) into(inner);
-            value.insert(field);
+                for (tree::Value& inner : one.values) into(inner, from);
+            tree::Field here = field;
+            here.number      = std::min(field.number + from, 60000);
+            value.insert(here);
         };
-        for (tree::Record& record : file.records) into(record.value);
+        // A look and a character know more numbers than an eye.
+        for (tree::Record& record : file.records) into(record.value, record.kind == 6 || record.kind == 7 ? 200 : 0);
         need(eyes_of(file.bytes()) == eyes, "a field that is not known is skipped, in every value");
     }
     // A field that is left out has its default.
@@ -148,6 +161,29 @@ void what_is_new_is_skipped()
             if (eye.at(list).values.empty()) eye.drop(list);
     }
     need(eyes_of(file.bytes()) == eyes, "what is left out has its default");
+    // A look or a character that says nothing is that of the engine.
+    file = File(sound());
+    file.at(6).at(1).values[0].fields.clear(), file.at(7).at(1).values[0].fields.clear();
+    const Tried empty(file.bytes());
+    need(!empty.fault, "a look that says nothing is one: " + said(empty.fault));
+    const Style style{};
+    const Habits habits{};
+    const auto in = [](const Values& table, const void* a, const void* b) {
+        for (const Field& field : table.fields)
+            if (field.count > 0 &&
+                std::memcmp(static_cast<const char*>(a) + field.place, static_cast<const char*>(b) + field.place,
+                            size_of(field.type) * field.count) != 0)
+                return false;
+        return true;
+    };
+    need(in(ALook, &empty.pack.looks.looks[0], &style) &&
+             in(ACharacter, &empty.pack.characters.characters[0], &habits) &&
+             empty.pack.characters.characters[0].effects.empty() && empty.pack.characters.characters[0].never.empty(),
+         "a number that a look or a character leaves out is that of the engine");
+    // Both records may be missing: then all eyes have what the engine has.
+    const Tried without(eyes_last().bytes());
+    need(!without.fault && without.pack.looks.looks.empty() && without.pack.characters.characters.empty(),
+         "a pack need not have looks and characters: " + said(without.fault));
     file = File(sound());
     file.records.erase(file.records.begin());
     need(eyes_of(file.bytes()) == eyes, "a pack need not say who made it");
@@ -183,7 +219,7 @@ void heads()
     refused("another checksum", with(12, 1, 4), Wrong::Checksum);
     refused("another byte", with(100, 0xEE, 1), Wrong::Checksum);
     refused("words that this engine does not have", with(16, 1, 4), Wrong::Vocabulary);
-    refused("more records than there are", with(20, 6, 4), Wrong::Length);
+    refused("more records than there are", with(20, 8, 4), Wrong::Length);
     refused("fewer records than there are", with(20, 4, 4), Wrong::Missing, 5);
     // The points of the outlines are read where they lie.
     std::vector<uint32_t> words(sound().size() / 4 + 1);
@@ -199,10 +235,10 @@ void parts()
     };
     constexpr float NaN = std::numeric_limits<float>::quiet_NaN(), Inf = std::numeric_limits<float>::infinity();
     refused("a pack without sizes", [](File& f) { f.records.erase(f.records.begin() + 1); }, Wrong::Missing, 2);
-    refused("a pack without eyes", [](File& f) { f.records.pop_back(); }, Wrong::Missing, 5);
+    refused("a pack without eyes", [](File& f) { f.records.erase(f.records.begin() + 4); }, Wrong::Missing, 5);
     refused("eyes without outlines", [](File& f) { f.records.erase(f.records.begin() + 3); }, Wrong::Outline, 5, "outline");
     refused("records in another order", [](File& f) { std::swap(f.records[0], f.records[1]); }, Wrong::Order, 1);
-    refused("a record that is there twice", [](File& f) { f.records.push_back(f.records[4]); }, Wrong::Order, 5);
+    refused("a record that is there twice", [](File& f) { f.records.insert(f.records.begin() + 5, f.records[4]); }, Wrong::Order, 5);
     refused("an empty list of eyes", [](File& f) { f.at(5).at(2).values.clear(); }, Wrong::Range, 5, "eyes");
     refused("no list of eyes", [](File& f) { f.at(5).drop(2); }, Wrong::Missing, 5, "eyes");
     refused("a first eye that is not there", [](File& f) { f.at(5).at(1).data[0] = 100; }, Wrong::Rule, 5);
@@ -283,6 +319,175 @@ void parts()
     refused("the number 0", [](File& f) { f.eye(0).fields[0].number = 0; }, Wrong::Order, 5);
 }
 
+// The two lists of a character: its effects, and what it never does.
+void lists()
+{
+    const auto text = [](int number, const std::string& said) {
+        return tree::Field{number, tree::Text, 0, Bytes(said.begin(), said.end()), {}};
+    };
+    const auto small = [](int number, int value) {
+        return tree::Field{number, tree::U16, 1, {uint8_t(value), uint8_t(value >> 8)}, {}};
+    };
+    // The first character with this list of effects, and with one word for what it never does.
+    const auto with = [&](std::vector<tree::Value> effects) {
+        return [=](File& f) {
+            tree::Value& its    = f.at(7).at(1).values[0];
+            f.at(2).at(10).data = {uint8_t(effects.size()), 0}, f.at(2).at(11).data = {1, 0};
+            its.at(150).values = effects, its.at(151).values = {{{text(1, "looks away")}}};
+        };
+    };
+    const tree::Value glow{{text(1, "Glow"), small(2, 3)}}, last{{text(1, "Negative"), small(3, 5)}},
+        every{{text(1, "every")}}, none{{text(1, "none")}};
+    File file(sound());
+    with({glow, last})(file);
+    const Tried tried(file.bytes());
+    need(!tried.fault, "a character with two lists is sound: " + said(tried.fault));
+    const Character& its = tried.pack.characters.characters[0];
+    need(its.effects.size() == 2 && its.effects[0].effect == "Glow" && its.effects[0].share == 3 &&
+             its.effects[0].closes_of == 0 && its.effects[1].effect == "Negative" && its.effects[1].share == 1 &&
+             its.effects[1].closes_of == 5 && its.never.size() == 1 && its.never[0].word == "looks away",
+         "and has what they say, and what an effect leaves out is 1 and 0");
+    // What the engine makes of it. An effect that it does not have is not shown, and without a list there is none.
+    const auto shares = shares_in<SharesOf<2>>(its.effects, "Turn, Glow");
+    need(shares.share[0] == 0 && shares.share[1] == 3 && !shares.every, "an effect has its place in the build");
+    const auto nothing = shares_in<SharesOf<2>>({}, "Turn, Glow");
+    need(!nothing.every && nothing.share[0] == 0 && nothing.share[1] == 0, "without a list a character has no effect");
+    for (const tree::Value& alone : {every, none}) {
+        with({alone})(file = File(sound()));
+        need(!Tried(file.bytes()).fault, "every and none are lists");
+        refused("one of them in front of an effect", with({alone, glow}), Wrong::Rule, 7);
+        refused("one of them behind an effect", with({glow, last, alone}), Wrong::Rule, 7);
+    }
+    refused("an effect without a name", with({{{small(2, 3)}}}), Wrong::Missing, 7, "effect");
+    refused("an effect with an empty name", with({{{text(1, "")}}}), Wrong::Range, 7, "effect");
+    refused("an effect that never comes", with({{{text(1, "Glow"), small(2, 0)}}}), Wrong::Range, 7, "share");
+    refused("an effect that comes too often", with({{{text(1, "Glow"), small(2, 101)}}}), Wrong::Range, 7, "share");
+    refused("an effect that closes too seldom", with({{{text(1, "Glow"), small(3, 256)}}}), Wrong::Range, 7,
+            "closes_of");
+    refused(
+        "more effects than sizes says", [&](File& f) { with({glow, last})(f), f.at(2).at(10).data[0] = 1; },
+        Wrong::Sizes, 7, "effects");
+    refused(
+        "more words than sizes says", [&](File& f) { with({glow})(f), f.at(2).at(11).data[0] = 0; }, Wrong::Sizes, 7,
+        "never");
+    refused("a sizes with too many of them", [](File& f) { f.at(2).at(10).data[0] = 33; }, Wrong::Range, 2, "listed");
+}
+
+// The records of the looks and of the characters.
+void looks_and_characters()
+{
+    constexpr float NaN = std::numeric_limits<float>::quiet_NaN();
+    const auto two = [](File& f) {
+        for (const int kind : {6, 7}) {
+            auto& all = f.at(kind).at(1).values;
+            all.push_back(all[0]);
+            f.at(2).at(kind + 1).data[0] = 2;
+        }
+    };
+    const auto look = [](int field, float value, std::size_t which = 0) {
+        return [=](File& f) { f.at(6).at(1).values[0].at(field).f32(value, which); };
+    };
+    const auto character = [](int field, float value) {
+        return [=](File& f) { f.at(7).at(1).values[0].at(field).f32(value); };
+    };
+    File file(sound());
+    two(file);
+    file.at(6).at(1).values[1].at(11).f32(0.25f), file.at(7).at(1).values[1].at(21).f32(0.5f);
+    file.eye(1).at(11).data[0] = 1, file.eye(2).at(12).data[0] = 1;
+    const Tried tried(file.bytes());
+    need(!tried.fault, "a pack with two looks and two characters is sound: " + said(tried.fault));
+    need(tried.pack.looks.looks[1].upper_rest == 0.25f && tried.pack.characters.characters[1].habits.lid_shut == 0.5f &&
+             tried.pack.eyes.eyes[1].look == 1 && tried.pack.eyes.eyes[2].character == 1 &&
+             tried.pack.eyes.eyes[0].look == 0,
+         "and each eye has its own");
+
+    // The table that an engine draws from says the same, for its own eyes only.
+    std::unique_ptr<std::byte[]> room;
+    const auto place = [&](std::size_t size) {
+        room = std::make_unique<std::byte[]>(size);
+        return room.get();
+    };
+    const auto filled = [&](const Tried& from) {
+        Table table;
+        need(!table.fill(from.bytes, place), "a table is filled");
+        return table;
+    };
+    const Table table = filled(tried);
+    const auto eyes   = table.eyes();
+    need(table.looks().size() == 2 && table.characters().size() == 2, "a table has all looks and characters");
+    for (std::size_t i = 0; i < eyes.size(); ++i)
+        need(table.look(eyes[i]) == &table.looks()[i == 1] && table.character(eyes[i]) == &table.characters()[i == 2],
+             "and knows what each eye wears");
+    need(table.look(eyes[1])->upper_rest == 0.25f && table.character(eyes[2])->habits.lid_shut == 0.5f,
+         "with its numbers");
+    need(table.iris() == table.looks()[0].iris_size && table.about().title == "t" && table.about().licence == "l" &&
+             table.about().tool == "tests", "a table says what the file is, and how large its iris is");
+    const EyeDesign copy = eyes[0];
+    need(!table.look(copy) && !table.look(eyes.data()[eyes.size()]) && !table.look(eyes.data()[-1]) && !table.character(copy),
+         "an eye that is not of the table wears nothing of it");
+    const Table bare = filled(Tried(eyes_last().bytes()));
+    need(bare.looks().empty() && bare.iris() == 0.0f && !bare.look(bare.eyes()[1]) && !bare.character(bare.eyes()[1]),
+         "without looks and characters no eye has one");
+
+    refused("a look that the pack does not have", [](File& f) { f.eye(1).at(11).data[0] = 1; }, Wrong::Place, 5, "look");
+    refused("a character that the pack does not have", [](File& f) { f.eye(1).at(12).data[0] = 1; }, Wrong::Place, 5, "character");
+    refused("a third look of two", [&](File& f) { two(f), f.eye(1).at(11).data[0] = 2; }, Wrong::Place, 5, "look");
+    refused("a look, and no looks", [] { File f = eyes_last(); f.eye(1).at(11).data[0] = 1; return f.bytes(); }(), Wrong::Place, 5, "look");
+    refused("a look more than an engine takes", [](File& f) { f.eye(1).at(11).data[0] = 17; }, Wrong::Range, 5, "look");
+    refused("more looks than sizes says", [&](File& f) { two(f), f.at(2).at(7).data[0] = 1; }, Wrong::Sizes, 6, "looks");
+    refused("fewer looks than sizes says", [](File& f) { f.at(2).at(7).data[0] = 2; }, Wrong::Sizes, 6);
+    refused("no looks, and sizes says one", [](File& f) { f.records.erase(f.records.begin() + 5); }, Wrong::Sizes, 6);
+    refused("more characters than sizes says", [&](File& f) { two(f), f.at(2).at(8).data[0] = 1; }, Wrong::Sizes, 7, "characters");
+    refused("fewer characters than sizes says", [](File& f) { f.at(2).at(8).data[0] = 2; }, Wrong::Sizes, 7);
+    refused("no characters, and sizes says one", [](File& f) { f.records.pop_back(); }, Wrong::Sizes, 7);
+    refused("an empty list of looks", [](File& f) { f.at(6).at(1).values.clear(); }, Wrong::Range, 6, "looks");
+    refused("no list of characters", [](File& f) { f.at(7).drop(1); }, Wrong::Missing, 7, "characters");
+    refused("eighteen looks", [](File& f) { f.at(2).at(7).data[0] = 18; }, Wrong::Range, 2, "looks");
+
+    refused("an iris that is larger than sizes says", [&](File& f) { look(10, 0.6f)(f); }, Wrong::Sizes, 6, "iris_size");
+    refused("an iris that no engine draws", [&](File& f) { look(10, 0.77f)(f), f.at(2).at(9).f32(0.76f); }, Wrong::Range, 6, "iris_size");
+    refused("a sizes with such an iris", [](File& f) { f.at(2).at(9).f32(0.77f); }, Wrong::Range, 2, "iris");
+    file = File(sound());
+    look(10, 0.76f)(file), file.at(2).at(9).f32(0.76f);
+    need(!Tried(file.bytes()).fault, "an iris may be 0.76 of the screen");
+    // The first look with an iris, sizes as it says, and a second look with another one.
+    const auto irises = [&](float first, float second, bool whole = true) {
+        return [=](File& f) {
+            two(f);
+            auto& looks = f.at(6).at(1).values;
+            looks[0].at(10).f32(first), f.at(2).at(9).f32(first), looks[1].at(10).f32(second);
+            looks[1].at(30).data[0] = whole;
+        };
+    };
+    const auto sound_with = [&](float first, float second, bool whole = true) {
+        File f(sound());
+        irises(first, second, whole)(f);
+        return !Tried(f.bytes()).fault;
+    };
+    need(sound_with(0.27f, 0.27f), "the iris of the pack may be 0.27 of the screen");
+    need(sound_with(0.6f, 0.36f), "that of a single eye may be 0.6 of it");
+    need(sound_with(0.42f, 0.42f, false), "and without the whole eye as large as that of the pack");
+    refused("a pack with too small an iris", irises(0.26f, 0.26f), Wrong::Rule, 6);
+    refused("an eye with less than 0.6 of the iris", irises(0.6f, 0.359f), Wrong::Rule, 6);
+    refused("a smaller iris without the whole eye", irises(0.6f, 0.5f, false), Wrong::Rule, 6);
+    refused("an eye with a larger iris than that of the pack", irises(0.4f, 0.5f), Wrong::Sizes, 6, "iris_size");
+    refused("such an eye, and sizes knows it", [&](File& f) { irises(0.4f, 0.5f)(f), f.at(2).at(9).f32(0.5f); }, Wrong::Rule, 6);
+    refused("a sizes with a larger iris than there is", [](File& f) { f.at(2).at(9).f32(0.7f); }, Wrong::Rule, 6);
+    lists();
+    refused("a corner that is no number", look(1, NaN, 1), Wrong::Finite, 6, "inner");
+    refused("a corner that is far away", look(2, 4.5f), Wrong::Range, 6, "outer");
+    refused("an arc that nothing pulls", look(9, 0.0f, 2), Wrong::Rule, 6);
+    refused("an arc that is pulled too hard", look(3, 9.0f, 2), Wrong::Rule, 6);
+    refused("a lid beyond its way", look(11, 1.0f), Wrong::Range, 6, "upper_rest");
+    refused("a flag that is two", [](File& f) { f.at(6).at(1).values[0].at(30).data[0] = 2; }, Wrong::Range, 6, "whole_eye");
+    refused("a colour with one number", [](File& f) { f.at(6).at(1).values[0].at(29) = {29, tree::U8, 1, {9}, {}}; }, Wrong::Type, 6, "white");
+    refused("a time that is no number", character(21, NaN), Wrong::Finite, 7, "lid_shut");
+    refused("a time below zero", character(22, -1.0f), Wrong::Range, 7, "lid_held");
+    refused("more than ninety of a hundred", [](File& f) { f.at(7).at(1).values[0].at(17).data[0] = 91; }, Wrong::Range, 7, "glance_of");
+    refused("a count of four bytes", [](File& f) { f.at(7).at(1).values[0].at(17).data[3] = 1; }, Wrong::Range, 7, "glance_of");
+    refused("a power without a pace", character(3, 0.0f), Wrong::Range, 7, "power_1_pace");
+}
+
 // Where a length of the file is: every one of them, one too short and one too long, and as long as can be.
 void lengths()
 {
@@ -307,7 +512,7 @@ void lengths()
         }
     };
     std::size_t at = 24;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 7; ++i) {
         all.push_back({at + 4, 4});
         at += 8;
         value(at);
@@ -334,7 +539,7 @@ void lengths()
 // can find it, and the first byte beyond is not the file's any more.
 void ends()
 {
-    File file(sound());
+    File file = eyes_last();
     // The last eye of the last record has something of every type at its end, most of it unknown to the engine.
     tree::Value& last = file.at(5).at(2).values.back();
     last.insert({30, tree::Row, 0, Bytes(12, 1), {}});
@@ -342,7 +547,7 @@ void ends()
     last.insert({32, tree::List, 0, {}, {{{{1, tree::U32, 2, Bytes(8, 1), {}}}}, {{{1, tree::U8, 4, Bytes(4, 1), {}}}}}});
     last.insert({33, tree::F32, 3, Bytes(12, 1), {}});
     const Bytes all = file.bytes();
-    need(eyes_of(all) == eyes_of(sound()), "it is a sound pack as a whole");
+    need(eyes_of(all) == eyes_of(eyes_last().bytes()), "it is a sound pack as a whole");
 
     struct Around {
         std::size_t begin, end;
@@ -380,7 +585,7 @@ void ends()
     // The last values of the file, one that the engine knows and one that it skips, are as long as can be or have no
     // length, and one more thing is in them than there is.
     file.at(5).at(2).values.back().fields.pop_back();  // Then the unknown list is the last thing of all.
-    const Bytes to_skip = file.bytes(), &to_read = sound();
+    const Bytes to_skip = file.bytes(), to_read = eyes_last().bytes();
     const std::size_t skipped_last = to_skip.size() - 12;  // The second value of that list: its head, and one field.
     const std::size_t eye = [&] {
         std::size_t at = record + 8 + 4 + 8 + 4 + 4;  // The head of the record's value, its field 1, and the head of field 2.
@@ -400,7 +605,7 @@ void ends()
         refused("a last eye with a wrong length", one, Wrong::Length, 5);
     }
     // A record that nobody counted.
-    file = File(sound());
+    file = eyes_last();
     file.records.push_back({9, 0, {}});
     Bytes more = file.bytes();
     tree::set(more, 20, 5, 4);
@@ -473,6 +678,7 @@ int main()
     what_is_new_is_skipped();
     heads();
     parts();
+    looks_and_characters();
     lengths();
     ends();
     std::printf("%d packs refused, each with its reason\n", refusals);

@@ -58,6 +58,60 @@ The eye does not spin. Its pupil flows from the old form into the new one where 
 - Select it: put `NewPupil` before `Rings` in the list of a pack, or alone if all of its eyes are such eyes.
 - Made by Yunho Ding, with Claude.
 
+### Surface
+
+<img src="../../../../docs/images/changes/surface.gif" width="200" alt="An oval pupil and a wreath of short hairs come out of a pale eye where they stand, and sink back into it">
+
+The pattern comes out of the iris where it stands, quickly, and sinks back into it. The eye does not turn. It is made for two eyes of one kind, one without a pattern and one with it, such as a Byakugan at rest and in use.
+
+- File: [`surface.h`](surface.h)
+- Select it: put `Surface` into the list of a pack, before a change that is for all eyes of one kind.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+### Bloom
+
+<img src="../../../../docs/images/changes/bloom.gif" width="200" alt="A wreath of short hairs sinks into a pale eye where it stands, and a flower with a blue iris grows out of the pupil. Then the flower draws together into the pupil, and the wreath comes out again">
+
+The old pattern sinks into the iris where it stands. Then the new colours and shapes grow out of the pupil, in about a second. Going back they draw together into it, and the old pattern comes out again. The eye does not turn. It is made for two eyes of different kinds, such as the Tenseigan that grows out of a Byakugan. No shape turns into another one.
+
+- File: [`bloom.h`](bloom.h)
+- Select it: put `Bloom` into the list of a pack, or alone or last: then it is also the change between any two eyes that no other one takes.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+### Kindle
+
+<img src="../../../../docs/images/changes/kindle.gif" width="200" alt="A pale eye goes dark, and in the dark a ring of light around a blue pupil lights up, and back">
+
+The light of the iris goes out, and the next eye lights up in the dark. The eye does not turn, and no shape is seen to move. It is made for an eye without a white, such as the Jogan. If you press the keys quickly, the light comes back softly before it goes out again.
+
+- File: [`kindle.h`](kindle.h)
+- Select it: put `Kindle` first in the list of a pack.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+## Changes for an eye that does not turn
+
+The turning of the pattern is a trait of the Sharingan. Whether an eye turns is said by its character: `Turns` ([The finger, and who turns](../README.md#the-finger-and-who-turns)). If one of two eyes does not turn, nothing turns between them, whatever the pack names. What still spins from a finger or from the change before stops when the key is pressed.
+
+<img src="../../../../docs/images/changes/without-a-turn.gif" width="380" alt="The same keys in the pack kimetsu, on two screens: on the left each eye spins into rings and the next one comes out of them, on the right the pupil opens as wide as the iris and closes on the next eye, and nothing turns">
+
+*The same keys with the eyes of the pack `kimetsu`, and `Rings` as the only change of the list. On the left the eyes turn. On the right they do not, as their characters say.*
+
+| Change | Between two eyes of which one does not turn |
+| --- | --- |
+| `NewPupil`, `Surface`, `Bloom`, `Kindle` | As always: they have no turn |
+| `Dilate`, `Tomoe`, `Kamui`, `Snap` | The same without the turn |
+| `Rings`, `Awakening`, `Ripples`, `Eternal` | Never. They live by their turn: they spin into rings, or their shapes swing on their way. The next name in the list is asked |
+
+If the last name of the list is one of those that live by their turn, such eyes get `Dilate` without its turn in its place. The test of the pack and its sheet then say that the pack names no change for them. For a pack in which no eye turns, name only changes that need no turn. The last one must fit every pair of eyes that is left. `Bloom` and `Dilate` do:
+
+```cpp
+#define EYES_CHANGES Kindle, Surface, Bloom
+```
+
+## An eye that names its own change
+
+A character may name the change for its eye: `inline constexpr Named Changes[] = {{"Kindle"}};`. It goes before the list of the pack, and it does not matter then for which eyes the change is meant. [The guide](../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first.
+
 ## How to select a change
 
 The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):

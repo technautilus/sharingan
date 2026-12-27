@@ -4,16 +4,49 @@
 
 The eye of Makima in *Chainsaw Man*: a small dark pupil, two rings of red in a gold iris, and a dark outline. The lids are long and calm, and the upper one lies over the top of the iris, so the eye gives nothing away.
 
-A watch has one eye with this pack. It lives, takes a tap, a finger and shaking like every eye, and a key shows the same eye again.
+A watch has one eye with this pack. It rests on you and hardly moves, blinks seldom and slowly, and neither a tap nor shaking startles it: the [profile](#profiles) says who she is. A key shows the same eye again.
+
+## Profiles
+
+Who this eye is, and how it should behave, in the form of [the page of the packs](../README.md). The sources were opened on 27 December 2026; they retell the series, and no episode was watched for this. A sentence that says *mine* is a conclusion of the maker and stands in no source.
+
+**The pack does only a part of this yet.** The eye has her habits: how it blinks, where it looks, how it takes a tap, and that shaking does not move it. Her signature is not built, a finger does not make the rings draw in for as long as it stays, and a tap still shows the effects of the pack, which the profile calls wrong for her. [What is still missing](#what-is-still-missing) lists it.
+
+### Makima, `makima`
+
+| | |
+| --- | --- |
+| Who | A gentle superior with nothing gentle behind it: "a Machiavellian manipulator who desires above all else to control the world", who "uses her intimidating but gentle façade to hide her true nature". [1] She treats people as dogs. [1] |
+| Signature | The grip. The rings draw in around the pupil in three even presses, each held; then she holds, and lets go slowly. Neither the lids nor the ball move, and there is no light. It stands for the ritual of episode 9: far away her enemies die "one by one" while she makes signs with her hands, with an "extremely stoic and calm demeanor". [2] |
+| Turning | By itself: no. With its power: no. At a key: no. Her pattern is rings, so a turn could not be seen in it. |
+| Habits | She rests on you for six to twelve seconds and longer, and is never the first to look away. Few blinks, slow and whole. Once in a minute or two the lower lid arches up a little, a third of a smile, and never as an answer to anything: the gentle face. That she blinks seldom is mine, from "usually quiet and stoic". [2] |
+| A tap | Does not startle her. The lids do not move, and after half a second the grip comes, the same every time. |
+| A finger | Her look goes with the finger, slowly, and does not let it go; the rings draw in a little for as long as it stays. She watches everybody: she is "using rats and crows to spy on enemies". [1] How the eye shows it is mine. |
+| Shaking | Weakly and hard: unmoved, and one slow blink when it ends. Shot in episode 8, "she denies getting shot at all". [3] |
+| Effects | The grip, and nothing else. |
+| Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`: no source has her eyes shine, and a heartbeat shows a feeling. Surprise, wide lids, quick or double blinks, glances about, a glare, dizziness, an X. |
+| Not known | How she blinks. A scene in which she is surprised, frightened or knocked down. |
+| Not possible yet | The grip itself, as an effect of her own. Rings that close one after the other. The third of a smile. |
+
+**Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power). [3] [List of Chainsaw Man episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Wikipedia.
+
+## What is still missing
+
+| | Today | Waits for |
+| --- | --- | --- |
+| The signature | Not built. A tap shows one of the three effects of the pack. | An effect of her own. |
+| The effects that the profile calls wrong | `Glow`, `Heartbeat` and `Negative` are still the list of the pack. | The same. |
+| A finger | Her look goes with the finger, but the rings draw in only at the press. | A number for a pattern that stays drawn in. |
+| The third of a smile | Not there. | A gesture of the lids. |
 
 ## What it names
 
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/makima.h`](../../styles/makima.h): long and low, with an upper lid that covers the top of the iris. The iris takes 46 % of the screen. |
-| Its character | None yet: she rests and blinks like nobody, and her power shows nothing. Her character is [in work](https://github.com/yunho7687/irisling/issues/9). |
+| Its character | [`makima`](../../characters/makima.h), as the [profile](#profiles) says. |
 | What its power shows | `Glow, Heartbeat, Negative`. The eye is colours alone, so it has no shape that could turn or be seen twice. |
-| How one eye turns into another | `Rings`, for a key that shows the same eye again. |
+| How one eye turns into another | `Bloom`, for a key that shows the same eye again: the lids open wide and the rings stand still. `Dilate` would open her pupil as in surprise, and `Kindle` take the light from her eye. Neither is hers. |
 | The eyes | [`makima`](../../../../../tools/eyes/patterns/makima.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
 
 ## What is not certain
@@ -31,7 +64,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,578 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 16,892 pixels in one picture, 72 % more than the heaviest measured picture of the watch as it comes, and its halo has 10 % more pixels. It draws no outline at all, and its tables take 1,854 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,417 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 17,217 pixels in one picture, 75 % more than the heaviest measured picture of the watch as it comes, and its halo has 5 % more pixels. It draws no outline at all, and its tables take 1,858 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the design comes from
 

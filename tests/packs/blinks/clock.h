@@ -9,8 +9,8 @@
 
 namespace eyes::feel {
 
-inline constexpr float BlinkEvery  = 4.0f;
-inline constexpr float BlinkSpread = 0.05f;
+inline constexpr float BlinkEvery    = 4.0f;
+inline constexpr float BlinkSpread   = 0.05f;
 inline constexpr int BlinkBefore     = 0;
 inline constexpr int BlinkAfterPower = 0;
 

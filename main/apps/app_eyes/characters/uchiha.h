@@ -119,16 +119,16 @@ inline constexpr int CastOf         = 2;      // and then one of so many stares 
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
 inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of three
-// so many end in a blink.
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
 inline constexpr int BlinkBefore     = 1;
 inline constexpr int AsideBefore     = 1;
 inline constexpr int BlinkAfterPower = 2;
 // All that it does ends in a blink, and none comes like a clock.
-inline constexpr int BlinkOf         = 100;   // Of a hundred rests,
-inline constexpr int BlinkEnds       = 100;   // and of a hundred stares, glows and glares.
-inline constexpr float BlinkEvery    = 0.0f;  // Above 0: once in this time, and at none of those,
-inline constexpr float BlinkSpread   = 0.0f;  // so much sooner or later at most.
+inline constexpr int BlinkOf       = 100;   // Of a hundred rests,
+inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery  = 0.0f;  // Above 0: once in this time, and at none of those,
+inline constexpr float BlinkSpread = 0.0f;  // so much sooner or later at most.
 // After a tap it does not let you wait, and its look jumps to you.
 inline constexpr float TapWaitFrom = 0.0f;
 inline constexpr float TapWaitTo   = 0.0f;
@@ -144,6 +144,12 @@ inline constexpr float LockFrom   = 0.10f;  // The look stays locked on a point 
 inline constexpr float LockTo     = 0.35f;  // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
 inline constexpr float FightNear = 0.55f;
+// For an eye that is hardly longer than its iris there are four numbers more, as such a fight is hardly seen in it. This
+// one is long, and needs none of them.
+inline constexpr float FightReach   = 1.0f;  // The look goes so many times as far as in the calm eye.
+inline constexpr float FightLids    = 0.0f;  // With each jump the lids come together by this part,
+inline constexpr float FightBall    = 0.0f;  // and the ball comes nearer by this part.
+inline constexpr uint32_t FightHome = 0;     // Of a hundred jumps so many go back to the middle.
 inline constexpr float GlarePace = 8.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
@@ -167,6 +173,11 @@ inline constexpr float HardFrom    = 0.60f;          // It would be hard when so
 inline constexpr After AfterShake  = After::Glare;
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
+// Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
+inline constexpr Sign Daze       = Sign::Spiral;  // this one turns while it is dizzy,
+inline constexpr float SpinPace  = 1.7f;          // so many times in a second at most,
+inline constexpr Sign KnockOut   = Sign::Cross;   // and this one stands there when it is knocked out,
+inline constexpr float KnockHeld = 0.9f;          // for so long.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -195,5 +206,8 @@ inline constexpr Listed Gestures[]  = {{"none"}};
 
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};
+
+// Its change into the next eye: none of its own. The pack says it by the kinds of the two eyes.
+inline constexpr Named Changes[] = {{"none"}};
 
 }  // namespace eyes::feel

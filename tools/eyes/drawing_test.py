@@ -189,7 +189,7 @@ EYE = Eye(name="one", {}
     assert listed("EYES_KINDS")[0] == "tomoe" and len(listed("EYES_KINDS")) == 4
     # What a pack leaves out is that of nobody, and not that of the watch as it comes.
     assert listed("EYES_KINDS", "kimetsu") == ["low", "middle", "high", "highest"]
-    assert listed("EYES_CHARACTER", "kimetsu") == ["plain"] and listed("EYES_TAGS", "kimetsu") == []
+    assert listed("EYES_CHARACTER", "kimetsu") == ["tanjiro"] and listed("EYES_TAGS", "kimetsu") == []
 
 
 def from_levels():

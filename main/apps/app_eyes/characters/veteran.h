@@ -119,8 +119,8 @@ inline constexpr int CastOf         = 1;      // and then every stare goes on to
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
 inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of three
-// so many end in a blink.
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
 inline constexpr int BlinkBefore     = 1;
 inline constexpr int AsideBefore     = 1;
 inline constexpr int BlinkAfterPower = 2;

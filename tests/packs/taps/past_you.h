@@ -9,7 +9,7 @@
 
 namespace eyes::feel {
 
-inline constexpr bool Turns          = false;
+inline constexpr bool Turns         = false;
 inline constexpr Finger OnFinger    = Finger::Nothing;
 inline constexpr float HomeX        = 0.6f;
 inline constexpr float HomeY        = -0.4f;

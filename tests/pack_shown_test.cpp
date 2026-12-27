@@ -48,13 +48,14 @@ struct Lying {
         std::memcpy(words.data(), from.data(), from.size());
         bytes = {reinterpret_cast<const uint8_t*>(words.data()), from.size()};
     }
-    bool taken(bool space = true)
+    bool taken(bool space = true, bool any = false)
     {
         const auto place = [&](std::size_t size) {
             room = std::make_unique<pack::Eye[]>(size / sizeof(pack::Eye) + 1);
             return space ? reinterpret_cast<std::byte*>(room.get()) : nullptr;
         };
-        return pack::take(bytes, place, shown, why, sizeof why);
+        return any ? pack::take_any(bytes, place, shown, why, sizeof why)
+                   : pack::take(bytes, place, shown, why, sizeof why);
     }
 };
 
@@ -68,12 +69,18 @@ void refused()
 {
     Lying good(own());
     need(good.taken() && int(designs().size()) == names_in(Order) && shown.first() == FirstEye, "the file of the build is shown");
+    const WordLists words = words_taken();
+    need(words.kinds == shown.words().kinds && words.kinds.data() == shown.words().kinds.data() &&
+             words.tags == shown.words().tags,
+         "the words are those of the file");
     const EyeDesign* const before = designs().data();
     const auto left = [&](const Bytes& bytes, const char* why, bool space = true) {
         Lying bad(bytes);
         need(!bad.taken(space), std::string("a file is not taken: ") + why);
         need(std::string_view(bad.why).find(why) != std::string_view::npos, std::string("it says ") + why + ", and not " + bad.why);
         need(designs().data() == before && int(designs().size()) == names_in(Order), "the eyes that were there are left");
+        need(words_taken().kinds.data() == words.kinds.data() && words_taken().tags.data() == words.tags.data(),
+             "and so are the words");
     };
     left({}, "a length is not what is there");
     left(Bytes(4096, 0xFF), "this is no pack");  // A place of the flash that nobody has written.
@@ -82,10 +89,6 @@ void refused()
     left(broken, "the checksum is another one");
     left(own(), "there is no room for it", false);
     tree::File file(own());
-    file.at(3).at(2).data = {'g', 'l', 'o', 'w', 's'};
-    for (tree::Value& eye : file.at(5).at(2).values) eye.drop(4);
-    left(file.bytes(), "another pack");
-    file = tree::File(own());
     file.at(5).at(2).values.pop_back();
     left(file.bytes(), "another pack");
     // And the eyes are still drawn from.
@@ -93,6 +96,63 @@ void refused()
     const auto screen = std::make_unique<EyeScreen>(shown.first());
     for (int i = 0; i < 100; ++i) draw(*screen, picture);
     need(std::count_if(picture.begin(), picture.end(), [](uint16_t pixel) { return pixel != 0; }) > 1000, "the eye is seen");
+}
+
+// A file with other words than the build, and with fewer eyes.
+void other_words()
+{
+    const int blood = [] {
+        const Effects effects;
+        for (int i = 0; i < Effects::Count; ++i)
+            if (std::string_view(effects[i].name()) == "blood") return i;
+        return -1;
+    }();
+    need(blood >= 0, "this test has an effect that asks for a tag");
+    const auto bleeding = [&] {
+        const Effects effects;
+        std::string names;
+        for (const EyeDesign& eye : designs())
+            if (effects[blood].fits(eye)) names += std::string(eye.name) + " ";
+        return names;
+    };
+    Lying good(own());
+    need(good.taken(), "the file of the build is shown");
+    const std::string before = bleeding();
+    need(!before.empty(), "some eyes of the build bleed");
+    // The word of the tag is another one: nobody bleeds, whatever number it has.
+    const auto text = [](std::string_view from) { return std::vector<uint8_t>(from.begin(), from.end()); };
+    tree::File file(own());
+    const auto change = [&](const char* from, const char* to) {
+        int found = 0;
+        for (tree::Value& eye : file.at(5).at(2).values)
+            for (tree::Field& field : eye.fields)
+                if (field.number == 4 && field.data == text(from)) field.data = text(to), ++found;
+        return found;
+    };
+    file.at(3).at(2).data = text("sings kamui");
+    need(change("bleeds", "sings") > 0, "the file has eyes with the tag");
+    Lying strange(file.bytes());
+    need(strange.taken(), std::string("a file with other words is taken: ") + strange.why);
+    need(bleeding().empty(), "a tag that the build does not know is nobody's");
+    // The word is the same, and has another number.
+    file.at(3).at(2).data = text("sings kamui bleeds");
+    change("sings", "bleeds");
+    Lying moved(file.bytes());
+    need(moved.taken() && bleeding() == before, "the same eyes bleed when the tag has another number");
+    // Fewer eyes: only for whoever takes any number of them.
+    file.at(5).at(2).values.resize(4), file.at(5).drop(1);
+    Lying few(file.bytes());
+    need(!few.taken() && std::string_view(few.why).find("it has 4 eyes, and not 27") != std::string_view::npos,
+         few.why);
+    need(few.taken(true, true) && designs().size() == 4 && shown.first() == 0,
+         std::string("any number of eyes is taken: ") + few.why);
+    Picture picture;
+    const auto screen = std::make_unique<EyeScreen>(0);
+    for (int i = 0; i < 60; ++i) {
+        if (i % 12 == 11) screen->step(1);
+        draw(*screen, picture);
+    }
+    need(std::count_if(picture.begin(), picture.end(), [](uint16_t pixel) { return pixel != 0; }) > 1000, "and drawn");
 }
 
 struct Dice {
@@ -226,5 +286,6 @@ void drawn(int packs)
 int main(int count, char** arguments)
 {
     refused();
+    other_words();
     drawn(count > 1 ? std::atoi(arguments[1]) : 24);
 }
