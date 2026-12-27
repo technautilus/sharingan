@@ -19,6 +19,7 @@
 #include "snap.h"
 #include "surface.h"
 #include "tomoe.h"
+#include "waves.h"
 #include <array>
 
 // The changes that are built, in the order in which they are asked, are a list of the pack of the build: EYES_CHANGES

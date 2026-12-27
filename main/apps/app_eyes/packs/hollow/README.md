@@ -21,7 +21,7 @@ Two eyes in Bleach with a small iris and a sharp corner, each in a face of its o
 
 **A finger** does not turn the pattern of either eye. The Hollow's look is under it at once. Grimmjow's follows it as a cat's does, and tears itself away when it goes.
 
-**Shaken weakly,** Grimmjow warns you: he looks at you and does not move, and then his lids narrow for some seconds. The Hollow jumps about at once. **Shaken hard,** both fight with angry lids. The Hollow jumps wildly, and laughs when it is over, also after weak shaking. Grimmjow holds each point for longer, and glares for four to six seconds.
+**Shaken weakly,** Grimmjow warns you: he looks at you and does not move, and then his lids narrow for some seconds. The Hollow laughs for as long as it lasts. **Shaken hard,** both fight with angry lids. The Hollow jumps wildly, and laughs when it is over. Grimmjow holds each point for longer, and glares for four to six seconds.
 
 ## Profiles
 
@@ -41,7 +41,7 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Effects | The laugh, as above. A black Getsuga, one dark cut across the eye, as the blow that ends some of his laughs: [4] it was his before it was Ichigo's. [9] In their duel his is white, [7] and black is what can be seen on a white face. |
 | Never | Rest, a long calm look, a slow blink, fear, dizziness, an X. No `Heartbeat`, no `Glow`: no source. No `Clench`: it is rage held back, and he holds nothing back. No `Negative`: he is Ichigo's opposite in black and white, [7] so it would have a reason, but the negative stands for Tsukuyomi here. No `Cero`: the sources that were found give one to the horned Hollow only. [3] |
 | Not known | How he blinks. Whether he fires a Cero in this form anywhere. |
-| Not possible yet | A laugh while he is shaken weakly: today he jumps about, and laughs when it is over. A look that runs ahead of the finger: today it is under it at once. A dark cut across the eye. |
+| Not possible yet | A look that runs ahead of the finger: today it is under it at once. A dark cut across the eye. |
 
 **Sources.** [1] The riddle of the king and the horse, chapter 220, pages 11 to 13, and "I guess you could say I'm his instincts", episode 234, both on [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ichigo's Inner Hollow". [2] The same page; "that power" is from chapter 112, page 2, and "I decline" has no chapter there. [3] Episode 271, as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Ichigo-Dies-Orihime-the-Cry-of-Sorrow). [4] Episode 59 (chapters 164 to 167), [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Conclusion-of-the-Death-Match-White-Pride-and-Black-Desire). [5] Episode 39, [Weeb the People](https://weebthepeople.home.blog/2020/02/08/bleach-recap-2020-episode-39-the-battle-within/). [6] Episode 113, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Prelude-to-the-Apocalypse-The-Arrancar-s-Attack). [7] Episode 124, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Collision-Black-Bankai-and-White-Bankai). [8] Episode 59, [Weeb the People](https://weebthepeople.home.blog/2020/02/28/bleach-recap-2020-episode-59-ichigo-vs-byakuya-the-battle-concludes/). [9] Episode 59, [krunk4ever](https://www.krunk4ever.com/blog/2005/12/07/bleach-episode-59/).
 
@@ -103,11 +103,11 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_hollow`, says aga
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 170,580 | 89,072 | **92 % more** |
+| Lit pixels | 170,580 | 89,071 | **92 % more** |
 | Lit rows | 466 | 299 | **56 % more** |
 | Strips sent in ten pictures | 195 | 205 | 5 % less |
 | Pixels of the halo in the night | 0 | 13,664 | none |
-| Pixels dimmed by the lids | 5,479 | 9,831 | 44 % less |
+| Pixels dimmed by the lids | 5,479 | 9,819 | 44 % less |
 | Pixels filled with colour | 48,271 | 92,290 | 48 % less |
 | Outlines | 0 | 30 | none |
 | Fast memory of its tables | 132,336 bytes | 131,372 bytes | 1 % more |

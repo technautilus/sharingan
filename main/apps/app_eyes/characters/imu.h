@@ -100,6 +100,8 @@ inline constexpr int FollowOf        = 0;
 // blinks once, slowly.
 inline constexpr Shake OnShake    = Shake::Unmoved;
 inline constexpr After AfterShake = After::SlowBlink;
+// After hard shaking too: the cut of the hawk is not Imu's.
+inline constexpr After AfterShakeHard = After::AsWeak;
 
 // Nothing turns its pattern: no finger, no power and no change. It takes no notice of a finger, and goes on with what
 // it does.

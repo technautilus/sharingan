@@ -24,23 +24,29 @@ inline constexpr float AwayTo       = 0.9f;
 inline constexpr float AwayHeldFrom = 1.0f;
 inline constexpr float AwayHeldTo   = 2.6f;
 
-// Ordinary blinks, and often lids that only sink a little.
+// Ordinary blinks.
 inline constexpr float HoldFrom = 2.8f;
 inline constexpr float HoldTo   = 6.0f;
-inline constexpr int TwiceOf    = 40;
-inline constexpr int QuickOf    = 10;
-inline constexpr int SlowOf     = 14;
-inline constexpr int HalfOf     = 24;
-inline constexpr float HalfFrom = 0.25f;
-inline constexpr float HalfTo   = 0.45f;
-inline constexpr int BriefOf    = 6;
-inline constexpr int LongOf     = 8;
+// She looks at you from under a lid that is a little lowered, also when you tap her: the look is distrustful. It goes
+// up with the power, and sinks again right after it.
+inline constexpr float Droop     = 0.16f;
+inline constexpr float LiftAtTap = 0.0f;
+inline constexpr float AlertTime = 0.0f;
+inline constexpr int TwiceOf     = 40;
+inline constexpr int QuickOf     = 10;
+inline constexpr int SlowOf      = 14;
+inline constexpr int BriefOf     = 6;
+inline constexpr int LongOf      = 8;
 
 // A short, distrustful look, and then one slow turn.
 inline constexpr Power Powers[] = {
     {0.20f, 0.00f, 2.4f, true}, {0.20f, 0.00f, 2.4f, true}, {0.20f, 0.00f, 2.4f, true}, {0.20f, 0.00f, 2.4f, true}};
 inline constexpr float CastHoldFrom = 0.35f;
 inline constexpr float CastHoldTo   = 0.6f;
+// It holds you: no blink and no look aside before it, and nothing follows it.
+inline constexpr int BlinkBefore    = 0;
+inline constexpr int AsideBefore    = 0;
+inline constexpr int FollowOf       = 0;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 0;
 inline constexpr float NarrowWeak   = 0.6f;

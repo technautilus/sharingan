@@ -27,8 +27,14 @@ inline constexpr float BlinkDip     = 0.0f;
 inline constexpr float TinyJump     = 0.01f;
 
 // Quick, whole blinks with long pauses between them: he does not want to miss anything.
-inline constexpr float HoldFrom  = 5.0f;
-inline constexpr float HoldTo    = 9.5f;
+inline constexpr float HoldFrom = 5.0f;
+inline constexpr float HoldTo   = 9.5f;
+// His upper lid is a little low all the time, also with his power and in a fight.
+inline constexpr float Droop       = 0.12f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+inline constexpr float LiftInFight = 0.0f;
+inline constexpr float AlertTime   = 0.0f;
 inline constexpr int TwiceOf     = 1000;
 inline constexpr int QuickOf     = 80;
 inline constexpr int SlowOf      = 0;
@@ -43,6 +49,9 @@ inline constexpr Power Powers[] = {
     {0.30f, 0.00f, 7.5f, false}, {0.30f, 0.00f, 7.5f, false}, {0.30f, 0.00f, 7.5f, false}, {0.30f, 0.00f, 7.5f, false}};
 inline constexpr float CastHoldFrom = 1.5f;
 inline constexpr float CastHoldTo   = 2.3f;
+// The look stays on you: no blink and no look aside before it.
+inline constexpr int BlinkBefore    = 0;
+inline constexpr int AsideBefore    = 0;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 0;
 inline constexpr float NarrowWeak   = 1.0f;

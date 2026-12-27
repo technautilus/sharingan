@@ -15,6 +15,21 @@
 
 using namespace eyes;
 
+// A key takes such rings to the next eye by waves, as it does the others without a white, and nothing turns on the way.
+void waves()
+{
+    for (const EyeDesign& from : designs()) {
+        for (const EyeDesign& to : designs()) {
+            if (&from == &to || (from.white && to.white)) continue;
+            const Change& change  = changes::between(from, to).change;
+            const std::string way = std::string(from.name) + " to " + to.name;
+            need(change.colours == Colours::Ripples, way + ": by waves");
+            need(characters::both_turn(from, to) || (change.turn == 0.0f && change.swing == 0.0f),
+                 way + ": nothing turns if one of them does not");
+        }
+    }
+}
+
 constexpr const char* Rings[] = {"nagato", "momoshiki", "momoshiki_gold", "urashiki_blue"};
 
 int main()
@@ -22,6 +37,7 @@ int main()
     constexpr float Around = 1.5f;  // So far the finger goes, in radians.
     constexpr int Pictures = 60;
     int number             = 0;
+    waves();
     for (const EyeDesign& eye : designs()) {
         const std::string who = eye.name;
         const bool turns =

@@ -49,11 +49,13 @@ struct Watch {
     {
         return std::remainder(screen->figure().turned(), 2.0f * 3.14159265f / designs()[screen->current()].upright);
     }
-    // Until it stands. As long as it does not, only the pattern is seen: no lid is there and none comes.
+    // Until it stands. As long as it does not, only the pattern is seen: no lid is there and none comes. A finger that
+    // only rested may have left it as good as upright: it is brought there exactly when the finger cannot come back any
+    // more (LostMs), and it is watched for longer than that.
     void stands()
     {
         int i = 0;
-        for (int upright = 0; upright < 3; ++i) {
+        for (int upright = 0; upright < 12; ++i) {
             next();
             assert(i < 400);
             const bool aside = std::fabs(aslant()) > 0.003f;

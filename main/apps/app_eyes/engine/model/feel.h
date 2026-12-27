@@ -37,6 +37,8 @@ inline constexpr bool Circles   = true;    // Small circles beside the middle tu
 // the screen, the finger has taken the look as far as it goes: an eye that is hardly longer than its iris moves enough
 // to be seen.
 inline constexpr float FingerRim = 0.6f;
+// A tap this near to the middle is on you: there is no other place to look at.
+inline constexpr float TapMiddle = 0.15f;
 
 // An eye that stands upright (EyeDesign::upright) swings back when the finger has gone. The pace of it is that of the
 // eye. The three to turn first if it feels wrong: Catch, Bounce and Ease, in this order.
@@ -144,6 +146,8 @@ inline constexpr float RockBack = 0.16f;  // With every nod it comes up so far a
 inline constexpr float RockDown = 1.0f;   // and the two take this long.
 inline constexpr float RockUp   = 0.6f;
 inline constexpr float RockPace = 5.0f;
+inline constexpr float AgainFrom = 0.10f;  // Gestures while it is shaken: so long it only looks at you between two.
+inline constexpr float AgainTo   = 0.45f;
 inline constexpr float ShutIn   = 0.45f;  // Shut: the lids take so long to shut. Nobody is frightened here.
 inline constexpr float ShutOn   = 2.0f;   // They stay shut so long after the end,
 inline constexpr float ShutOpen = 0.70f;  // and open in this time.

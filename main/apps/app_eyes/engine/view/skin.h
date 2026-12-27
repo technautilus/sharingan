@@ -89,10 +89,32 @@ public:
     void glow(const Lids& lids, const Halo& halo, int top, int rows, int left, int width, uint16_t* pixels) const;
     void soften(const Lids& lids, int top, int rows, int left, int width, uint16_t* pixels) const;
 
+    // For each piece of the line along the lids: before the row `from` and from `to` on there is only skin, and from
+    // `eye_from` on and before `eye_to` none.
+    struct Near {
+        int16_t from, eye_from, eye_to, to;
+    };
+    const Near& near(int piece) const
+    {
+        return _near[piece];
+    }
+    // So many columns on each side of the middle have its full tone in all of these rows, as far as they are skin
+    // alone: the one below, by the pattern of thresholds.
+    int full(int top, int end) const;
+    uint16_t full(int place) const
+    {
+        return _tones[place][0];
+    }
+
 private:
     // So many numbers there are for a strip before the night: that and its negative, and each choice of the streaks.
     static constexpr unsigned Kinds = unsigned(bled((1u << Tears::Streaks) - 1));
-    static_assert(Kinds * (Steps + 1) <= 255, "a number for a strip is a byte");
+
+public:
+    static constexpr unsigned Numbers = Kinds * (Steps + 1);  // None of ground() is larger.
+    static_assert(Numbers <= 255, "a number for a strip is a byte");
+
+private:
     static constexpr int Fades = 128;  // Tones on the way into the night, evenly over the square of the distance.
 
     // Columns from the middle of the screen, in the rows as far above it as below: to where the full tone ends, and to
@@ -103,11 +125,6 @@ private:
     std::array<std::array<uint16_t, Fades + 1>, 4> _tones{};
     // Those of the halo on the full tone, for a patch that has no other one: then each pixel of it is one look, too.
     std::array<std::array<uint16_t, Halo::Before + Halo::Steps>, 4> _over{};
-    // For each piece of the line along the lids: before the row `from` and from `to` on there is only skin, and from
-    // `eye_from` on and before `eye_to` none.
-    struct Near {
-        int16_t from, eye_from, eye_to, to;
-    };
     std::array<Near, (ScreenSize + LidLine::Piece - 1) / LidLine::Piece> _near{};
     const Lids* _lids = nullptr;  // What they are made from.
     uint32_t _made    = 0;

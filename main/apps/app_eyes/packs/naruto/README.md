@@ -152,6 +152,7 @@ The engine cannot draw these yet, so the four eyes are without them:
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | What each does by itself | `naruto`: `Cheer`. `kyuubi`: `Sneer`. `sennin`: `DeepBreath`. `rikudo_sennin`: `Notice`. [They](../../effects/README.md#cheer) came with this pack too. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil), for every two eyes. It came with this pack. |
+| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | The eyes | `naruto, kyuubi, sennin, rikudo_sennin`. The watch begins with the first. |
 
 ## Build it
@@ -173,22 +174,27 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**No.** Its tests pass on the computer, and nobody has measured it on a watch: not before it had a line and a skin, and not with them. Its cost sheet, `build/eyes_preview/eye_cost_pack_naruto`, says what to look at there:
+**Measured** on 28 December 2026, at commit 1d02d90f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. All of it ran at 59 pictures a second. No picture was late or torn in its 14 scenes. The heaviest took 17.91 ms, in Naruto's `ChakraSurge`. There, and in `Sense` of Six Paths Sage Mode, no room was left at all: with one step more of work, 0.25 ms, a picture would have been late. In `Gather` of the sage with his orange paint every picture could have borne 0.75 ms more, and in all other scenes 2 ms or more. 15,667 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
+
+A pack should have half a millisecond at least. So its heavy scenes have 30 pictures a second since then (`EYES_AT_30`), and all else 59. In that way it is **not measured** yet.
+
+Its cost sheet, `build/eyes_preview/eye_cost_pack_naruto`, says what is heavy:
 
 | The largest in one picture | This pack | The watch as it comes |
 | --- | --- | --- |
 | Pixels filled with colour | 57,127 | 92,290 |
-| Lit pixels | 170,580 | 89,072 |
+| Lit pixels | 170,580 | 89,071 |
 | Rows with light in them | 466 | 299 |
-| Strips sent in ten pictures | 242 | 205 |
-| Pixels dimmed by the lids | 9,689 | 9,831 |
+| Strips sent in ten pictures | 246 | 205 |
+| Pixels dimmed by the lids | 9,689 | 9,819 |
 | Pixels of the line along the lids | 27,118 | 0 |
-| Pixels of the skin | 161,591 | 0 |
+| Pixels of the skin | 161,569 | 0 |
+| Pixels of the paint on it, with the sage | 23,959 | 0 |
 | Pixels of the halo in the night | 12,670 | 13,664 |
 | Outlines drawn | 6 | 30 |
 | Fast memory for the tables | 137,040 bytes | 131,372 bytes |
 
-The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is `Grin` in the eye of Naruto himself, the largest halo is that of `ChakraSurge` in the same eye, and the longest line is that of the sage in `Gather`: these three and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
+The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is `Grin` in the eye of Naruto himself, the largest halo is that of `ChakraSurge` in the same eye, and the longest line is that of the sage in `Gather`. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
 **If the line is too slow on the watch,** make it narrower, and you need not ask: two thirds of these widths keep the look. Below half of them it is lost. If only one eye can keep its full width, let it be the sage.
 

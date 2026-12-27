@@ -52,13 +52,29 @@ struct SharesOf {
     std::array<uint8_t, Room> share{};                  // 0: the character does not have it.
     std::array<uint8_t, Room> closes_of{};              // 0: as the effect says itself.
     bool every = false;                                 // The character says no list of its own.
+#ifdef EYES_CHARACTERS_LIVE
+    // Its signature: see signature_in(). Any other build knows it from the list itself, and only if one of its eyes
+    // asks for it (characters::signature_of).
+    int8_t first = -1;
+#endif
 };
 using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
+
+// The place of the signature in EYES_EFFECTS: the first name of a list. -1: the list is "every" or "none", or the pack
+// does not build that effect.
+constexpr int8_t signature_in(std::span<const Listed> list, std::string_view built)
+{
+    if (list.empty() || list[0].effect == EveryEffect || list[0].effect == NoEffect) return -1;
+    return int8_t(place_in(built, list[0].effect));
+}
 
 template <typename Numbers>
 constexpr Numbers shares_in(std::span<const Listed> list, std::string_view built)
 {
     Numbers all;
+#ifdef EYES_CHARACTERS_LIVE
+    all.first = signature_in(list, built);
+#endif
     if (list.size() == 1 && list[0].effect == EveryEffect) {
         all.every = true;
         for (int i = 0; i < names_in(built) && i < Numbers::Room; ++i) all.share[i] = 1;

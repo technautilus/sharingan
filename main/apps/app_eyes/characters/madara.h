@@ -31,6 +31,9 @@ inline constexpr int BriefOf     = 0;
 inline constexpr int LongOf      = 28;
 inline constexpr float LongTo    = 14.0f;
 inline constexpr int LongTwiceOf = 1000;
+// He looks down on you: the upper lid is half lowered. After his power it stays up for a moment and sinks again.
+inline constexpr float Droop     = 0.35f;
+inline constexpr float AlertTime = 3.0f;
 
 // He takes his time.
 inline constexpr float JumpLeast    = 0.05f;
@@ -50,14 +53,21 @@ inline constexpr float StareNear  = 0.09f;
 inline constexpr float StareTight = 0.0f;
 inline constexpr float SettlePace = 3.5f;
 
-// The power: he lets you wait, and the lids rise nearly every time.
+// The power: the lids rise nearly every time.
 inline constexpr Power Powers[] = {
     {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}, {0.85f, 0.00f, 2.6f, false}};
-inline constexpr float CastHoldFrom = 0.9f;
-inline constexpr float CastHoldTo   = 1.5f;
+inline constexpr float CastHoldFrom = 0.7f;
+inline constexpr float CastHoldTo   = 1.1f;
 inline constexpr int OpenOf         = 88;
 inline constexpr int StillOf        = 12;
 inline constexpr float OpenLeast    = 0.8f;
+// First nothing: he measures you from under the lid that hangs. Then it rises. One blow has to be enough: nothing
+// follows.
+inline constexpr float TapWaitFrom = 0.5f;
+inline constexpr float TapWaitTo   = 0.9f;
+inline constexpr int BlinkBefore   = 0;
+inline constexpr int AsideBefore   = 0;
+inline constexpr int FollowOf      = 0;
 
 // Weak shaking leaves him cold: he blinks once when it is over. In a hard one he strikes heavily, and glows with
 // pleasure for a long time after it.

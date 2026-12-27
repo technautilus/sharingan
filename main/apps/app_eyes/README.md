@@ -587,7 +587,8 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
 - In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
-- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories. No watch has measured it yet.
+- What it costs: time in every picture, most of it at the edges, and little for the area. Measured on 28 December 2026, both cores together: skin, line, fold and the wide shade of Muzan took 7.0 to 9.1 ms of a picture, and without the shade 3.1 to 3.7. Skin, line and the orange of `sennin` took 6.5 ms. **A wide shade beside a fold is too much for 59 pictures a second:** calm pictures of Muzan came late, so his is switched off. That of `sennin` was in time.
+- A strip with nothing but skin and paint is sent again only when the lids move. The sheet counts the pixels: "pixels painted on the skin". Paint takes no fast memory: its tables, 4.5 KB, and its code lie in the other memories.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 
@@ -695,9 +696,9 @@ A character must keep this, and the test says which of it yours does not:
 
 | Line | Names |
 | --- | --- |
-| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern. `Gesture`: it looks at you and makes its [gestures](#gestures), one after another: a laugh, for example |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example. `Power`: it uses its power, and shows its signature |
 | `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
@@ -710,6 +711,31 @@ inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shut
 inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
 inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+**An eye that makes gestures while it is shaken** has `Shake::Gesture`, for `OnShake`, for `OnShakeHard` or for both, and a list [`Gestures`](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what `AfterShake` says. If hard shaking has another answer, that comes at once.
+
+![The Hollow in Ichigo twice: shaken weakly on the left he laughs again and again, into one corner and into the other, and shaken hard on the right he fights and laughs once when it is over](../../../docs/images/gesture-while-shaken.gif)
+
+The Hollow of the pack [`hollow`](packs/hollow/README.md) says it. *Left, shaken weakly; right, shaken hard.*
+
+```cpp
+inline constexpr Shake OnShake        = Shake::Gesture;  // He likes it, and laughs.
+inline constexpr Shake OnShakeHard    = Shake::Fight;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::Gesture;  // Then he laughs once, when it is over.
+```
+
+**An eye that answers with its power** has `After::Power`, for `AfterShake`, for `AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows the first name of its list `Effects`, alone, also if a tap mostly shows another. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if `Effects` is `every` or `none`, if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
+
+![Mihawk, shaken weakly and then hard: after the weak shaking he blinks slowly, after the hard one his lids narrow and the iris thrusts forward once](../../../docs/images/power-after-shaking.gif)
+
+Mihawk of the pack [`grandline`](packs/grandline/README.md) says it for hard shaking.
+
+```cpp
+inline constexpr Shake OnShake        = Shake::Unmoved;    // Nothing moves him.
+inline constexpr After AfterShake     = After::SlowBlink;  // After weak shaking one slow blink,
+inline constexpr After AfterShakeHard = After::Power;      // after hard shaking his one cut.
 ```
 
 **A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.
@@ -826,6 +852,7 @@ An eye that says nothing answers a tap at once: its look jumps to you, and its p
 inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
 inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
 inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr float TapLook     = 0.0f;   // Above 0 it looks to the place of the tap first, so far of the way.
 inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
 inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
 inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
@@ -835,6 +862,11 @@ inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 
 
 - `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
 - A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- `TapLook` above 0: the look jumps to the place of the tap, stays there for a moment, or for as long as the eye lets you wait, and then comes to you with the power. 1 is as far as the eye looks at most, and a finger that is more than half way to the rim takes it there. There is no blink and no look aside before the power then. A tap in the middle is on you, and changes nothing.
+
+  <img src="../../../docs/images/character-tap-place.gif" width="466" alt="The same eye twice, tapped at the same two places, above on the right and below on the left. The left one looks at you. The right one looks to the place of the tap first, and then at you">
+
+  *The eye `two_tomoe` twice, tapped at the same two places: the grey spot is the finger. On the left without `TapLook`, on the right with 0.8.*
 - An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
 - `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
 
@@ -905,7 +937,25 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 `Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
 
-- When the eye has answered a tap, with an effect or without one, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- At a tap, with its power and in a fight the lid goes up, also if the power shows no effect. After the power and after a glare it stays up for `AlertTime` seconds, where `UpperAlert` of the style says, and then sinks again, in about two seconds.
+- How far it goes up are three numbers of the character, from 0 to 1. 1 is all the way, and what an eye has that leaves them out. 0 leaves the lid where it hangs:
+
+| Number | When |
+| --- | --- |
+| `LiftAtTap` | From a tap until the first effect of the power begins |
+| `LiftAtPower` | While effects show the power, and for `AlertTime` after it. A power that comes by itself has this number from its beginning |
+| `LiftInFight` | In a fight, and in the glare after it |
+
+```cpp
+// kakashi: half asleep, whatever happens.
+inline constexpr float Droop       = 0.4f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+```
+
+- They say how much of `Droop` goes away. What the power itself does to the lids comes on top: `OpenOf` opens them from there, and the lids narrow from there.
+- A lid that is up already does not sink at a tap.
+- A lid that swims because the eye is dizzy, and one that springs open (`SpringOpen`), do that as before.
 - A stare opens the eye as before. When it loses interest, the lid never goes up for that.
 - With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 
@@ -923,11 +973,11 @@ inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many sec
 inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
 ```
 
-- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and with `OnShake = Shake::Gesture` or the same for `OnShakeHard` one after another for as long as it is shaken. It lets the last one end. `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
 - The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
 - The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
 - A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
-- A tap, a key, a finger or shaking ends it. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
+- A tap, a key, a finger or shaking ends it, unless the answer to the shaking is a gesture itself. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
 - A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.
 
 #### Its own change into the next eye

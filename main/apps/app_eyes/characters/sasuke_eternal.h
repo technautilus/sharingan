@@ -43,10 +43,13 @@ inline constexpr Power Powers[] = {
     {0.10f, 0.00f, 3.4f, false}, {0.10f, 0.00f, 3.4f, false}, {0.10f, 0.00f, 3.4f, false}, {0.10f, 0.00f, 3.4f, false}};
 inline constexpr float CastHoldFrom = 0.7f;
 inline constexpr float CastHoldTo   = 1.0f;
-inline constexpr int OpenOf         = 0;
-inline constexpr int StillOf        = 100;
-inline constexpr float StillMost    = 0.05f;
-inline constexpr float StillHold    = 1.0f;
+// No blink and no look aside comes before it.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+inline constexpr int OpenOf      = 0;
+inline constexpr int StillOf     = 100;
+inline constexpr float StillMost = 0.05f;
+inline constexpr float StillHold = 1.0f;
 
 // Weak shaking does not move him. In a hard one he fights with few, exact jumps. Then he blinks once, and rests.
 inline constexpr Shake OnShake     = Shake::Unmoved;

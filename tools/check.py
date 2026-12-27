@@ -270,8 +270,9 @@ def drawing_calls(objects):
         if len(files) != 1:
             sys.exit(f"{objects} has {len(files)} objects engine/view/{name}.cpp.obj, and not one.")
         for (section, _), (_, _, refers, _) in sections(files[0]).items():
-            # What draws lies in the fast memory, or is a part of draw() that the compiler has taken out of it.
-            if section.startswith(".iram1") or "4draw" in section:
+            # What draws lies in the fast memory, or is a part of draw() that the compiler has taken out of it. The paint
+            # has none of that memory, and draws with other functions too.
+            if section.startswith(".iram1") or "4draw" in section or "5Paint" in section:
                 found |= {f"{name}.cpp: {called}" for _, _, called, _ in refers if called in ("memcpy", "memmove", "memset")}
     return sorted(found)
 

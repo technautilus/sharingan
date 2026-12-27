@@ -21,8 +21,9 @@ using namespace eyes;
 
 namespace {
 
-constexpr const char* Names[] = {"itachi", "shisui", "izuna",  "nagato", "sasuke", "one_tomoe",
-                                 "madara", "sarada", "fugaku", "shin",   "naori",  "naka"};
+constexpr const char* Names[] = {"itachi",    "shisui", "izuna",         "nagato", "sasuke",
+                                 "one_tomoe", "madara", "sarada",        "fugaku", "shin",
+                                 "naori",     "naka",   "obito_kakashi", "rai",    "baru"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -431,6 +432,126 @@ void glares()
     std::puts("glares: a glare after hard shaking, and a slow blink after weak");
 }
 
+// When the shaking is over it answers with its power: once, and with its signature, whatever a tap mostly shows.
+struct Answer {
+    float begins  = 0.0f;                  // Seconds until its power begins, or 0 if it does not.
+    bool negative = false, glows = false;  // What was seen of it,
+    int blinks = 0;                        // and how often the eye was shut before it.
+};
+Answer answer_of(Watched& eye, float seconds)
+{
+    Answer seen;
+    const int blinks = eye.blinks;
+    for (float time = 0.0f; time < seconds; time += Refresh) {
+        eye.step();
+        if (eye.life.casting() && seen.begins == 0.0f) seen.begins = time + Refresh;
+        if (seen.begins == 0.0f) seen.blinks = eye.blinks - blinks;
+        seen.negative |= eye.pose.negative.to > 0.0f, seen.glows |= eye.pose.glow > 0.0f;
+    }
+    return seen;
+}
+void strikes()
+{
+    for (uint32_t seed = 1; seed < 25; ++seed) {
+        const std::string which = " (dice " + std::to_string(seed) + ")";
+        Watched weak(Names[12], seed);
+        weak.settle();
+        weak.live(3.0f, 0.3f);
+        const Answer calm = answer_of(weak, 2.0f);
+        need(calm.begins == 0.0f && calm.blinks == 1, "after weak shaking it blinks and shows no power" + which);
+
+        Watched eye(Names[12], seed);
+        eye.settle();
+        eye.live(3.0f, 1.0f);
+        assert(!eye.life.casting() && eye.life.answering());
+        const Answer hard = answer_of(eye, 1.0f);
+        need(hard.begins > 0.15f && hard.begins < 0.6f && hard.blinks == 0,
+             "after hard shaking its power comes, without a blink before it" + which);
+        float time = 0.0f;
+        bool shown = hard.negative;
+        for (; eye.life.casting(); time += Refresh) {
+            eye.step(), shown |= eye.pose.negative.to > 0.0f;
+            need(eye.pose.glow == 0.0f && time < 20.0f, "it shows its signature and nothing else" + which);
+        }
+        need(shown, "it shows its signature" + which);
+        need(!answer_of(eye, 2.0f).negative, "and shows it once" + which);
+
+        // Shaken again before it has begun, it bears that too, and answers when all of it is over.
+        Watched twice(Names[12], seed);
+        twice.settle();
+        twice.live(3.0f, 1.0f);
+        twice.live(0.1f);
+        for (int i = 0; i < 300; ++i)
+            twice.step(0.3f), need(!twice.life.casting(), "it does not answer while it is shaken" + which);
+        need(answer_of(twice, 2.0f).begins > 0.0f, "but when that is over" + which);
+
+        // A tap in this moment is a tap, and the answer does not come after it.
+        Watched tapped(Names[12], seed);
+        tapped.settle();
+        tapped.live(3.0f, 1.0f);
+        tapped.live(0.1f);
+        assert(!tapped.life.casting());
+        need(tapped.life.cast(), "a tap is taken before the answer" + which);
+        tapped.step();
+        need(tapped.life.casting(), "and at once" + which);
+        while (tapped.life.casting()) tapped.step();
+        need(answer_of(tapped, 1.0f).begins == 0.0f, "one power for both" + which);
+
+        // A finger and a key drop it.
+        for (const bool key : {false, true}) {
+            Watched held(Names[12], seed);
+            held.settle();
+            held.live(3.0f, 1.0f);
+            held.live(0.1f);
+            for (int i = 0; i < 60; ++i) held.step(0.0f, false);
+            assert(held.life.quiet());
+            if (key) held.life.be(designs()[eye_named(Names[12])]);
+            while (!held.life.awake()) held.step(), need(!held.life.casting(), "a key and a finger drop it" + which);
+            need(answer_of(held, 1.0f).begins == 0.0f, "and it does not come later" + which);
+        }
+
+        // So does a finger that it looks at.
+        Watched looks(Names[12], seed);
+        looks.settle();
+        looks.live(3.0f, 1.0f);
+        looks.live(0.1f);
+        looks.life.touch({true, true, {0.8f, 0.0f}});
+        looks.live(1.0f);
+        need(!looks.life.casting() && looks.pose.look.x > 0.4f * looks.style.look_wide,
+             "it looks at a finger and does not answer" + which);
+        looks.life.touch({});
+        need(!answer_of(looks, 6.0f).negative, "nor when the finger has gone" + which);
+
+        // It has only just used its power: a blink, and not the same once more.
+        Watched used(Names[12], seed);
+        used.settle();
+        used.live(2.0f, 1.0f);
+        while (!used.life.cast()) used.step(1.0f);
+        used.step(1.0f);
+        while (used.life.casting()) used.step(1.0f);
+        const Answer again = answer_of(used, 1.5f);
+        need(again.begins == 0.0f && again.blinks == 1, "it does not use its power twice in a row" + which);
+
+        // The same after a fight, however weak it was.
+        Watched back(Names[13], seed);
+        back.settle();
+        back.live(2.0f, 0.3f);
+        assert(back.life.fighting());
+        const Answer after = answer_of(back, 4.0f);
+        need(after.begins > 0.0f && after.begins < 2.5f && after.blinks == 0 && after.glows,
+             "after a fight its power comes" + which);
+
+        // A character without an effect has no power to answer with.
+        Watched none(Names[14], seed);
+        none.settle();
+        none.live(3.0f, 1.0f);
+        const Answer nothing = answer_of(none, 1.5f);
+        need(nothing.begins == 0.0f && nothing.blinks == 1, "without a signature it blinks" + which);
+    }
+    std::puts(
+        "strikes: hard shaking ends with its signature, once, and nothing keeps a tap, a key or a finger waiting");
+}
+
 // An eye whose pattern does not turn looks at a finger. But a sign goes behind a blink first, whenever the finger comes.
 void under_a_finger()
 {
@@ -641,6 +762,7 @@ int main()
     springs();
     gathers();
     glares();
+    strikes();
     under_a_finger();
     on_screen();
     hand();

@@ -77,8 +77,8 @@ A shade beside the ring is not missing. A style can have one ([A shade and a fol
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 243 | 205 | **19 % more** |
 | Lit rows | 466 | 299 | **56 % more** |
-| Lit pixels | 170,227 | 89,072 | **91 % more** |
-| Pixels dimmed by the lids | 10,427 | 9,831 | **6 % more** |
+| Lit pixels | 170,227 | 89,071 | **91 % more** |
+| Pixels dimmed by the lids | 10,427 | 9,819 | **6 % more** |
 | Pixels of the line along the lids | 29,080 | none | new |
 | Pixels of the skin | 127,608 | none | new |
 | Pixels filled with colour | 57,176 | 92,290 | 38 % less |
