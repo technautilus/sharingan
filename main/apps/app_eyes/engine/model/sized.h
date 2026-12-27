@@ -21,11 +21,11 @@
 namespace eyes {
 
 // The size of the round pattern: the part of the screen that the iris of the pack takes. Whoever draws asks here and
-// not for feel::Size. In a build it is that constant. In one that is given its styles while it runs it is a value: that
-// of the style of the pack that is given, and all that is made for a size has room for every size that a pack may have.
-// A number inside a function that follows from the size begins with EYES_FROM_SIZE. In a build it is a constant for the
-// compiler of the watch, which makes the same code of it as before.
-#ifdef EYES_STYLES_LIVE
+// not for feel::Size. In a build it is that constant. In one that is given packs of any size while it runs
+// (EYES_ANY_SIZE, styles.h) it is a value: that of the style of the pack that is given, and all that is made for a size
+// has room for every size that a pack may have. A number inside a function that follows from the size begins with
+// EYES_FROM_SIZE. In a build it is a constant for the compiler of the watch, which makes the same code of it as before.
+#ifdef EYES_ANY_SIZE
 #define EYES_FROM_SIZE const
 inline float pattern_size()
 {
@@ -39,7 +39,11 @@ constexpr float pattern_size()
 }
 #endif
 // The smallest and the largest size that this build can come to draw the pattern in.
-inline constexpr bool AnySize       = styles::Live && feel::Alive;
+#ifdef EYES_ANY_SIZE
+inline constexpr bool AnySize = feel::Alive;
+#else
+inline constexpr bool AnySize = false;
+#endif
 inline constexpr float SmallestSize = AnySize ? styles::PackSizeLeast : feel::Size;
 inline constexpr float LargestSize  = AnySize ? styles::PackSizeMost : feel::Size;
 
