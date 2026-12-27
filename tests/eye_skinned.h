@@ -15,4 +15,14 @@ inline constexpr Rgb Skin       = {232, 180, 144};
 inline constexpr float SkinFull = 1.70f;
 inline constexpr float SkinEnd  = 2.10f;
 
+// The lids, the shadow and the white of the watch as it comes: tests/eye_sizes_test.cpp has its limits from them.
+inline constexpr float UpperAlert  = 0.14f;
+inline constexpr float LowerAlert  = 0.36f;
+inline constexpr float UpperBored  = 0.31f;
+inline constexpr float LowerBored  = 0.46f;
+inline constexpr float ShadowOut   = 0.20f;
+inline constexpr float ShadowLight = 0.75f;
+inline constexpr Rgb White         = {192, 192, 208};
+inline constexpr float RimLine     = 4.5f;
+
 }  // namespace eyes::feel

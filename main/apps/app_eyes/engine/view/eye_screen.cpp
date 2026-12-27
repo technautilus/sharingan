@@ -67,6 +67,7 @@ void EyeScreen::show(int direction)
                                                           : true;
     const Change& change     = possible ? kind.change : changes::Roster::plain();
     const bool backward      = possible && kind.backward;
+    if constexpr (!characters::AllTurn) _wheel.turns(characters::of(to).turns);
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
 }
@@ -111,6 +112,10 @@ void EyeScreen::move(float seconds)
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.be(eye);
+    if constexpr (!characters::AllTurn) {
+        const auto [x, y] = _wheel.place();
+        _life.touch({_wheel.touched(), _wheel.held(), {x, y}});
+    }
     _life.update(seconds, idle(), _shaken);
     _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
@@ -148,7 +153,15 @@ void EyeScreen::move(float seconds)
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? change.pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _flare) * glareLight(_pose), _breath, hurry);
+    float light = _light * (1.0f + _flare) * glareLight(_pose);
+    // Only in a build with such a change. A key in the middle of the dark begins another change: the light then comes
+    // back softly, not from one picture to the next.
+    if constexpr (changes::Roster::Darkens) {
+        const float dark = changing ? change.dark * change.around(change.darkened, _figure->way()) : 0.0f;
+        _dark            = std::max(dark, _dark - seconds / feel::DarkTime);
+        light *= 1.0f - _dark;
+    }
+    _iris->set(spread, light, _breath, hurry);
     clock.to(_times[0].pose);
 }
 
@@ -163,7 +176,7 @@ void EyeScreen::pose()
 
 void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
 {
-    // The glare makes the iris lighter, not the white.
+    // The glare may make the iris lighter, not the white.
     iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);
@@ -186,7 +199,7 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
-        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow};
+        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant};
         enlarge(stand, look.larger);
         lids.set(stand, from, to);
     }
