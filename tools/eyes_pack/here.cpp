@@ -7,6 +7,7 @@
 // the watch reads them. It is read when a program first asks for an eye, which may be before its main() begins.
 #include "apps/app_eyes/characters/characters.h"
 #include "apps/app_eyes/pack_file.h"
+#include "apps/app_eyes/styles/styles.h"
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -45,8 +46,15 @@ std::span<const EyeDesign> designs()
 {
     return here().eyes();
 }
+// In a build that takes its styles and its characters from the file, too: for the tests.
+#ifdef EYES_STYLES_LIVE
+const Style& styles::given(const EyeDesign& eye)
+{
+    const Style* const its = here().look(eye);
+    return its ? *its : built(eye);
+}
+#endif
 #ifdef EYES_CHARACTERS_LIVE
-// In a build that takes its characters from the file, too: for the tests.
 const Habits& characters::given(const EyeDesign& eye)
 {
     const Habits* const its = here().character(eye);
