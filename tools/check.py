@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs on this computer what GitHub runs for every pull request (.github/workflows/check.yml).
 
-    python3 tools/check.py                    everything but the sheets; what needs a tool that is not there is named
+    python3 tools/check.py                    everything; what needs a tool that is not there is named
     python3 tools/check.py tests drawings     only these parts
 
 What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler, and the page with the living eye
@@ -264,9 +264,6 @@ NEEDS = {"page": (emscripten_is_there, "Emscripten"),
          "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
          "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}
 
-# These run only when they are named. The sheets refuse chainsaw and kimetsu until their eyes have characters (issue 9).
-WHEN_NAMED = ("sheets",)
-
 
 def main():
     names = sys.argv[1:]
@@ -274,7 +271,7 @@ def main():
         sys.exit(f"{__doc__}\nThere is no part {', '.join(unknown)}. The parts are:\n"
                  + "\n".join(f"    {name:10}{part.__doc__}" for name, part in PARTS.items()))
     left_out = [] if names else [name for name, (is_there, _) in NEEDS.items() if not is_there()]
-    for name in names or [name for name in PARTS if name not in left_out and name not in WHEN_NAMED]:
+    for name in names or [name for name in PARTS if name not in left_out]:
         print(f"\n== {name}: {PARTS[name].__doc__}", flush=True)
         try:
             PARTS[name]()
@@ -283,8 +280,6 @@ def main():
     print("\nAll of it passed.")
     for name in left_out:
         print(f"Not checked: {name}. It needs {NEEDS[name][1]}.")
-    for name in WHEN_NAMED if not names else ():
-        print(f"Not checked: {name}. It runs only when it is named: python3 tools/check.py {name}")
 
 
 if __name__ == "__main__":
