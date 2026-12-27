@@ -10,6 +10,7 @@
 #include "track.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
 
 namespace eyes::play {
@@ -134,7 +135,7 @@ private:
         {
             _next = _count;
             if (track.cut == Cut::Finish) return;
-            if (_to != 0.0f) _to = 0.0f, _pace = pace(track.cut_pace);
+            if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;
             // Cut short before anything of it was seen: there is nothing to end.
             if (_value.value == 0.0f) _on = false;
         }
@@ -143,9 +144,11 @@ private:
             if (!_on) return;
             _time += seconds;
             if (_next < _count && _time > _keys[_next].at) take(track);
-            if (_to != 0.0f && _time > _until) _to = 0.0f, _pace = _back;
+            if (_time > _until) _to = 0.0f, _pace = _back, _until = Never;
             _value.go(_to, _pace, seconds);
-            if (_to == 0.0f && _next == _count && _value.value < track.gone) _value.set(0.0f), _on = false;
+            // A value that came fast and goes on slowly swings a little past its rest: it may be below zero.
+            if (_to == 0.0f && _until == Never && _next == _count && std::fabs(_value.value) < track.gone)
+                _value.set(0.0f), _on = false;
         }
         bool over() const
         {
@@ -158,7 +161,7 @@ private:
             if (after.per == Per::Key) {
                 return _next < _count ? std::max(_end - _time, 0.0f) + after.left / _unit : after.left_gone / _pace;
             }
-            const float last = _next < _count ? _end : _to != 0.0f ? _until : _time;
+            const float last = _next < _count ? _end : _until != Never ? _until : _time;
             return std::max(last - _time, 0.0f) + after.left;
         }
         void show(const Track& track, Pose& pose) const

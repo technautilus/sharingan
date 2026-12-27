@@ -169,6 +169,58 @@ void numbers_of_the_character()
     });
 }
 
+// A key that sends the value to rest and is held changes only its pace after that: as two keys would. The value comes
+// back so fast that it swings past its rest when it is slowed down, and that is not its end.
+constexpr play::Effect let_go(play::List<play::Key, play::MostKeys> keys)
+{
+    return {.name   = "let go",
+            .tracks = {{.keys     = keys,
+                        .outs     = {{play::Channel::Tight}},
+                        .cut_pace = 9.0f,
+                        .gone     = 0.0005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Key Gather = {.to = {.times = 0.12f}, .pace = 3.5f};
+constexpr play::Range Rest = {0.0f, 0.0f};
+constexpr play::Effect LetGoHeld =
+    let_go({Gather, {.at = {1.5f}, .to = {.of = Rest}, .pace = 40.0f, .held = 0.125f, .back = 7.0f}});
+constexpr play::Effect LetGoKeys = let_go(
+    {Gather, {.at = {1.5f}, .to = {.of = Rest}, .pace = 40.0f}, {.at = {1.625f}, .to = {.of = Rest}, .pace = 7.0f}});
+void held_at_rest()
+{
+    play::PlayedAs<LetGoHeld> held;
+    play::PlayedAs<LetGoKeys> keys;
+    uses("held at rest", [&](uint32_t seed, float pace, float step, int stop_at) {
+        // A cut while it is held is not what the two keys do: see below.
+        if (stop_at * step > 1.5f && stop_at * step < 1.75f) return 0;
+        return beside(keys, held, seed, pace, step, stop_at);
+    });
+    // Alone, and cut short while it is held: then it goes on at the pace of the cut at once.
+    for (const int stop_at : {-1, 92}) {
+        Dice dice(1);
+        held.plan({eye_of(Level::Tomoe), 5.6f}, dice), held.begin();
+        Soft by_hand;
+        float time = 0.0f, least = 0.0f;
+        for (int picture = 0;; ++picture) {
+            if (picture == stop_at) assert(time > 1.5f && time < 1.625f), held.stop();
+            time += Refresh, held.update(Refresh);
+            const bool cut = stop_at >= 0 && picture >= stop_at;
+            by_hand.go(time > 1.5f ? 0.0f : 0.12f,
+                       cut             ? 9.0f
+                       : time > 1.625f ? 7.0f
+                       : time > 1.5f   ? 40.0f
+                                       : 3.5f,
+                       Refresh);
+            if (held.over()) break;
+            Pose pose;
+            held.show(pose);
+            assert(same(pose.tight, by_hand.value));
+            least = std::min(least, pose.tight);
+        }
+        assert(std::fabs(by_hand.value) < 0.0005f && least < -0.001f);
+    }
+}
+
 // Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
 constexpr play::Effect for_eyes(play::Fits fits)
 {
@@ -245,6 +297,7 @@ int main()
     as_their_classes();
     two_tracks();
     numbers_of_the_character();
+    held_at_rest();
     which_eyes();
     std::puts("ok");
 }

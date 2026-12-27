@@ -123,7 +123,7 @@ struct Key {
     float pace   = 1.0f;  // at this pace, per second or in paces of the eye.
     Per pace_per = Per::Second;
     float held   = 0.0f;  // Above zero: so many seconds after its moment the value goes back to rest,
-    Pace back    = 0.0f;  // at this pace, per second.
+    Pace back    = 0.0f;  // at this pace, per second. A key that sends it to rest goes on there at this pace.
 };
 
 // A number of the pose gets so many times the value.
