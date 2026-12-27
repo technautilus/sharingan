@@ -213,7 +213,7 @@ inline std::size_t place_of(const EyeDesign& eye)
 }
 inline const Habits& of(const EyeDesign& eye)
 {
-    return All[place_of(eye)];
+    return All[Beside > 0 ? place_of(eye) : 0];
 }
 // What the character of an eye shows of its power.
 inline const Shares& shares_of(const EyeDesign& eye)
