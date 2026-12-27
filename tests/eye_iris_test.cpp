@@ -5,13 +5,16 @@
  */
 // The iris leaves the pieces of its colours alone that would come out as they stand in its tables. Two irises get the
 // same calls here, and one of them forgets before every picture what stands in its tables, so that it writes all of
-// them: after every picture the tables of both must be the same. And an eye at rest must leave most pieces alone.
+// them: after every picture the tables of both must be the same. A third one makes its tables in the jobs that the
+// two cores of the watch share, in an order that the dice throw: it must have the same tables, too. And an eye at
+// rest must leave most pieces alone.
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_iris_test
 #undef NDEBUG
 #include "../main/apps/app_eyes/model/dice.h"
 #include "../main/apps/app_eyes/view/iris.h"
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -61,8 +64,8 @@ bool same(const Iris& a, const Iris& b)
 // A life of an iris that the watch could not give it: every way to change it, in any order.
 void twins(uint32_t seed, int pictures, long& left, long& all)
 {
-    const auto kept = std::make_unique<Iris>(), fresh = std::make_unique<Iris>();
-    Dice dice(seed);
+    const auto kept = std::make_unique<Iris>(), fresh = std::make_unique<Iris>(), shared = std::make_unique<Iris>();
+    Dice dice(seed), order(seed + 1000);
     Wandering light, whole, glow, swell, part;
     float progress = 1.0f, pace = 0.0f, phase = dice.between(0.0f, 1.0f);
     int hurry = 0;
@@ -71,7 +74,7 @@ void twins(uint32_t seed, int pictures, long& left, long& all)
             const EyeDesign& design = designs()[dice.next() % designs().size()];
             const Colours colours   = dice.next() % 2 != 0 ? Colours::Ripples : Colours::Spread;
             const bool inward       = dice.next() % 2 != 0;
-            kept->show(design, colours, inward), fresh->show(design, colours, inward);
+            for (Iris* iris : {kept.get(), fresh.get(), shared.get()}) iris->show(design, colours, inward);
             // Sometimes the colours wait where they began, and sometimes they are there at once.
             progress = dice.next() % 6 == 0 ? 1.0f : 0.0f;
             pace     = dice.next() % 4 == 0 ? 0.0f : dice.between(0.01f, 0.2f);
@@ -88,7 +91,7 @@ void twins(uint32_t seed, int pictures, long& left, long& all)
         const float much = part.next(dice, 0.0f, 1.0f, true);
         // The white goes and comes back between two pictures, or is gone for one.
         const bool gone = dice.next() % 20 == 0, shut = dice.next() % 20 == 0;
-        for (Iris* iris : {kept.get(), fresh.get()}) {
+        for (Iris* iris : {kept.get(), fresh.get(), shared.get()}) {
             if (gone) iris->whole(0.0f);
             iris->whole(shut ? 0.0f : white);
             iris->glow(hot);
@@ -101,6 +104,18 @@ void twins(uint32_t seed, int pictures, long& left, long& all)
         if (!same(*kept, *fresh)) {
             std::printf("seed %u, picture %d: an iris that keeps its pieces has other colours than one that writes all\n",
                         unsigned(seed), i);
+            assert(false);
+        }
+        // The jobs of a picture, as two cores may come to them: every order is possible.
+        std::array<int, Iris::Jobs> jobs{};
+        for (int job = 0; job < Iris::Jobs; ++job) {
+            const int at = int(order.next() % uint32_t(job + 1));
+            jobs[job]    = jobs[at], jobs[at] = job;
+        }
+        for (const int job : jobs) shared->make(job);
+        if (!same(*kept, *shared) || kept->written() != shared->written()) {
+            std::printf("seed %u, picture %d: an iris that is made in jobs (%d %d %d %d) has other colours\n",
+                        unsigned(seed), i, jobs[0], jobs[1], jobs[2], jobs[3]);
             assert(false);
         }
         left += fresh->written() - kept->written();
@@ -183,8 +198,10 @@ int main()
     for (uint32_t seed = 1; seed <= 48; ++seed) twins(seed, 700, left, all);
     // The test must have had both: pieces that were left alone, and pieces that had to be written.
     assert(left > all / 10 && left < all * 9 / 10);
-    std::printf("an iris that keeps its pieces left %ld of %ld alone and had the colours of one that writes all\n", left,
-                all);
+    std::printf(
+        "an iris that keeps its pieces left %ld of %ld alone and had the colours of one that writes all, and of "
+        "one that is made in jobs in any order\n",
+        left, all);
 
     Rest worst;
     for (const EyeDesign& design : designs()) {
