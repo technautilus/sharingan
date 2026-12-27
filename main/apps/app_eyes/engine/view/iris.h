@@ -7,6 +7,7 @@
 #include "../kinds/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "../model/pose.h"
 #include "../model/sized.h"
 #include <algorithm>
 #include <array>
@@ -93,6 +94,17 @@ public:
         _heat  = int(256.0f * feel::GlowHeat * part);
         _shine = 1.0f + feel::GlowLight * part;
         _halo  = int(256.0f * feel::HaloLight * part);
+    }
+    // And how much of its light the iris has lost, 0..1: that of all of it, and that of the part over which the dark
+    // has run from the pupil, 1 up to the rim. Only in a build with an effect that does it: Effects::Dims.
+    void darken(float dim, float dark)
+    {
+        // Rings that go on beyond the iris have no rim at which the dark could stop.
+        if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;
+        const int night = dark > 0.0f ? int(dark * (Steps + DuskSteps)) : 0;
+        if (night != _night) _made = {};
+        _night = night;
+        _shade = 1.0f - dim;
     }
     void update(int half)
     {
@@ -305,6 +317,12 @@ private:
     float arrived(int step) const;
     // The colours of a step as they are now, without the light.
     Rgb base(int step) const;
+    // The dark that runs over the iris: up to this step, and softly so over the last of them.
+    static constexpr int DuskSteps = 64;
+    static_assert(256 % DuskSteps == 0);
+    int _night   = 0;
+    float _shade = 1.0f;  // Of the light of the iris this part is left.
+    Rgb darkened(int step, const Rgb& colour) const;
     Rgb swollen(int step, const Rgb& colour) const;  // With the black of a pupil that swells.
     Rgb core(int step) const;
 };

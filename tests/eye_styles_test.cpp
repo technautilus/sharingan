@@ -107,13 +107,16 @@ void table_holds()
         need(field.least <= field.greatest && field.text[0] != 0, std::string(field.name) + " has a range and a line of text");
         for (int byte = 0; byte < field.size(); ++byte) ++fields[field.place + byte];
     }
-    // A colour is three bytes. The one after it is a flag, or it is empty, and then 0 in every style.
+    // A colour is three bytes, and a flag is one. Up to the next four bytes there is a flag after them, or they are
+    // empty, and then 0 in every style.
     for (const StyleField& field : StyleFields) {
-        const int after = field.place + field.size();
-        if (field.type != StyleField::Type::Colour || fields[after] != 0) continue;
-        ++fields[after];
-        for (const Style& style : styles::All)
-            need(reinterpret_cast<const char*>(&style)[after] == 0, std::string("nothing lies behind the colour ") + field.name);
+        if (field.type != StyleField::Type::Colour && field.type != StyleField::Type::Flag) continue;
+        for (int after = field.place + field.size(); after % 4 != 0 && fields[after] == 0; ++after) {
+            ++fields[after];
+            for (const Style& style : styles::All)
+                need(reinterpret_cast<const char*>(&style)[after] == 0,
+                     std::string("nothing lies behind ") + field.name);
+        }
     }
     for (std::size_t byte = 0; byte < fields.size(); ++byte)
         need(fields[byte] == 1, "every byte of a style is one field of its table, and no other: byte " + std::to_string(byte) +

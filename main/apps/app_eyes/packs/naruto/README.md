@@ -174,9 +174,9 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**Measured** on 28 December 2026, at commit 1d02d90f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. All of it ran at 59 pictures a second. No picture was late or torn in its 14 scenes. The heaviest took 17.91 ms, in Naruto's `ChakraSurge`. There, and in `Sense` of Six Paths Sage Mode, no room was left at all: with one step more of work, 0.25 ms, a picture would have been late. In `Gather` of the sage with his orange paint every picture could have borne 0.75 ms more, and in all other scenes 2 ms or more. 15,667 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
+**Measured** on 28 December 2026, at commit a543b8e4, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its 14 scenes. The heaviest took 18.55 ms, in Naruto's `ChakraSurge`. The least room was left with the sage and his orange paint: in `Gather` every picture could have borne 1.75 ms more work, and in his fight 2 ms. In all other scenes it was 3.25 ms or more. 15,667 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
 
-A pack should have half a millisecond at least. So its heavy scenes have 30 pictures a second since then (`EYES_AT_30`), and all else 59. In that way it is **not measured** yet.
+**Why its heavy scenes have 30 pictures a second.** On the same day, at commit 1d02d90f, all of it ran at 59. Nothing was late, but `ChakraSurge` and `Sense` left no room at all: with one step more of work, 0.25 ms, a picture would have been late.
 
 Its cost sheet, `build/eyes_preview/eye_cost_pack_naruto`, says what is heavy:
 

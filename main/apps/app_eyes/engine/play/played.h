@@ -247,6 +247,10 @@ protected:
                     return &Pose::tight;
                 case Channel::Turn:
                     return &Pose::turn;
+                case Channel::Dim:
+                    return &Pose::dim;
+                case Channel::Dark:
+                    return &Pose::dark;
                 default:
                     return nullptr;
             }
@@ -421,6 +425,7 @@ public:
         return play::fits(Described, eye, _tags);
     }
     static constexpr bool Leans = leans(Described);
+    static constexpr bool Dims  = dims(Described);
     bool glows() const override
     {
         constexpr bool Glows = play::glows(Described);
