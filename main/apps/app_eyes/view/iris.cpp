@@ -168,6 +168,7 @@ void Iris::show(const EyeDesign& design, Colours colours, bool inward)
     // What is on the screen now. From the rim inwards, as pressed colours are read from steps nearer to the middle.
     for (int s = Steps - 1; s >= 0; --s) _from.base[s] = s < _swell ? swollen(s, base(s)) : base(s);
     for (int s = 0; s < CoreSteps; ++s) _from.core[s] = core(s);
+    _wide    = _swell > WideSwell || (_wide && _progress < 1.0f);
     _swell   = 0;  // It is in those colours now.
     ++_shown;
     _design  = &design;
@@ -260,7 +261,7 @@ void Iris::set(float progress, float light, float phase, bool hurry)
     _progress = progress;
     _light    = light;
     _phase    = phase;
-    _hurry    = hurry;
+    _hurry    = hurry && _swell <= WideSwell && !(_wide && progress < 1.0f);
     // Where the front of the ripples is. The colours beyond it are those of the whole eye, pressed together.
     constexpr int Reach = int(feel::Reach) * StepsEach;
     _front              = int(feel::front(progress, _inward) * StepsEach);

@@ -11,6 +11,33 @@
 using namespace eyes;
 using changes::Dilate;
 
+namespace {
+
+// The most pixels in a picture that are far from the rows above and below, while those two agree: where the even and
+// the odd rows show the edge of the pupil at different places. The second key comes five pictures after the first.
+int combed(int from, int to, int then)
+{
+    const auto screen = std::make_unique<EyeScreen>(from);
+    Picture picture;
+    for (int i = 0; i < 100; ++i) screen->update(Refresh);
+    int most = 0;
+    for (int i = 0; i < 30; ++i) {
+        if (i == 0) screen->step(to - from);
+        if (i == 5) screen->step(then - to);
+        draw(*screen, picture);
+        int count = 0;
+        for (int at = ScreenSize; at < ScreenSize * (ScreenSize - 1); ++at) {
+            const int above = brightness(picture[at - ScreenSize]), below = brightness(picture[at + ScreenSize]);
+            const int here = brightness(picture[at]);
+            count += std::abs(above - below) < 12 && std::abs(here - above) > 40 && std::abs(here - below) > 40;
+        }
+        most = std::max(most, count);
+    }
+    return most;
+}
+
+}  // namespace
+
 int main()
 {
     assert(gets("itachi", "sasuke", Dilate::How) && gets("indra", "izuna", Dilate::How));
@@ -38,5 +65,12 @@ int main()
     const auto quick = film(izuna, {{0, madara}, {7, izuna}});
     for (int i = 7; i < 16; ++i) assert(quick[i].lit < quick[6].lit + 0.03f);
     assert(!quick.back().changing);
+
+    // The pupil has one edge, not one for the even rows and one for the odd ones: also when it opens in the middle of
+    // another change, and when another change comes while it is open.
+    const int most = std::max(combed(eye_named("three_tomoe"), itachi, sasuke),
+                              combed(eye_named("fugaku"), eye_named("shisui"), eye_named("obito_kakashi")));
+    std::printf("at most %d pixels are apart from the rows beside them\n", most);
+    assert(most < 500);
     std::puts("ok");
 }

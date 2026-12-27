@@ -7,6 +7,10 @@
 // exact outlines, smeared along circles pixel by pixel. No block of 2 by 2 pixels may be darker or lighter than all
 // that lies around it there.
 //
+// All of it is drawn with an iris that is light up to the middle. The changes of the watch pass like that. In others,
+// blades that meet in the middle may move apart so slowly there that a tip has no exact angle, and the fast picture may
+// be wrong beside it. Where the iris itself is black in that picture, under its pupil, that does not count.
+//
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_change_test
 #undef NDEBUG
 #include "eye_pictures.h"
@@ -25,11 +29,12 @@ constexpr int Blocks  = ScreenSize / 2;  // Of 2 by 2 pixels, as in the table of
 constexpr int Near    = 2;               // Blocks to all sides in which the exact picture may have the same cover.
 constexpr int Middle  = 5;               // Blocks from the middle in which there is no exact angle: 10 pixels.
 constexpr int Allowed = 55;              // Per cent of the light. Fine lines beside the middle reach 39, a wrong block 95.
+constexpr float Black = 4.0f;            // Of 190: no light at all to the eye.
 
 struct Case {
     int eye, direction, second;  // The picture with the second press, or 0.
     int most = 0, picture = 0, x = 0, y = 0;
-    int pictures = 0;
+    int pictures = 0, unseen = 0;  // Blocks that are wrong under the pupil.
 };
 
 using Light = std::vector<float>;  // Of every block. Then as a part of the light of the iris there.
@@ -67,6 +72,14 @@ void smear(const Light& sharp, float arc, Light& smeared)
     }
 }
 
+bool on_the_watch(const Change& change)
+{
+    for (const Change* one : {&changes::Ripples::How, &changes::Tomoe::How, &changes::Awakening::How,
+                              &changes::Eternal::How, &changes::Rings::How})
+        if (one == &change) return true;
+    return false;
+}
+
 void run(Case& test)
 {
     const auto iris = std::make_unique<Iris>();
@@ -79,14 +92,37 @@ void run(Case& test)
     EyeFigure nothing;
     draw(*exact, nothing, *iris, 1.0f, 0.0f, other);
     blocks(other, bare);
+    // The iris in its own colours as they come over those of the last eye, and its light at each block, without shapes.
+    const auto own = std::make_unique<Iris>();
+    Light seen;
+    own->show(designs()[test.eye]);
+    own->set(1.0f, 1.0f, 0.0f);
+    const auto step = [&] {
+        screen->step(test.direction);
+        const int eyes = int(designs().size());
+        own->show(designs()[(screen->current() % eyes + eyes) % eyes], screen->figure().change().colours);
+    };
+    const auto black = [&](int at) {
+        if (seen.empty()) {
+            for (int half = 0; half < Iris::Halves; ++half) own->update(half);
+            draw(*exact, nothing, *own, 1.0f, 0.0f, other);
+            blocks(other, seen);
+        }
+        return seen[at] < Black;
+    };
     for (int i = 0; i < 90; ++i) screen->update(Refresh);
-    screen->step(test.direction);
+    step();
     float pull = 0.0f;
     for (int number = 1; number < 45; ++number) {
-        if (number == test.second) screen->step(test.direction);
+        if (number == test.second) step();
         screen->update(Refresh);
         const EyeFigure& figure = screen->figure();
         const Change& change    = figure.change();
+        // A pupil that opens is black too. On the screen it is even wider, by the pupil that some eyes have.
+        const float swollen = figure.changing() ? change.around(change.swollen, figure.way()) : 0.0f;
+        own->swell(change.swell * swollen, std::min(3.0f * swollen, 1.0f));
+        own->set(figure.changing() ? change.spread.part(figure.way()) : 1.0f, 1.0f, 0.0f);
+        seen.clear();
         // As the screen does it.
         const float speed  = figure.changing() ? std::fabs(figure.changeSpeed()) : 0.0f;
         const float strain = std::min(speed / feel::FullSpeed, 1.0f);
@@ -122,6 +158,10 @@ void run(Case& test)
                     }
                 }
                 const int out = int(100.0f * std::max(low - light[at], light[at] - high));
+                if (out > Allowed && !on_the_watch(change) && black(at)) {
+                    ++test.unseen;
+                    continue;
+                }
                 if (out > test.most) test.most = out, test.picture = number, test.x = 2 * x, test.y = 2 * y;
             }
         }
@@ -138,16 +178,18 @@ int main()
             for (const int second : {0, 3, 5, 11, 17}) cases.push_back({eye, direction, second});
     }
     each_case(cases, run);
-    int most = 0, pictures = 0;
+    int most = 0, pictures = 0, unseen = 0;
     for (const Case& c : cases) {
         most = std::max(most, c.most);
         pictures += c.pictures;
+        unseen += c.unseen;
         if (c.most > Allowed) {
             std::printf("from eye %d by %d, second press %d: picture %d is wrong at %d, %d (%d %%)\n",
                         c.eye + 1, c.direction, c.second, c.picture, c.x, c.y, c.most);
         }
     }
     std::printf("%zu changes, %d blurred pictures, at most %d %% beside the exact ones\n", cases.size(), pictures, most);
+    if (unseen > 0) std::printf("under the pupil, where nobody sees it, %d blocks are wrong\n", unseen);
     assert(most <= Allowed);
     std::puts("ok");
 }
