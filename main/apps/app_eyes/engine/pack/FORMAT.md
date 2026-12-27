@@ -277,7 +277,7 @@ A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 179:
+These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 181:
 
 | Field | What |
 |---|---|

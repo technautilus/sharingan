@@ -88,6 +88,7 @@ public:
     // eye can show it. A tap has a place, as that of a finger below: some eyes look there first.
     bool cast(int8_t effect = Effects::None, Look place = {0.0f, 0.0f})
     {
+        come(_alone);
         if (!feel::Alive || _fight || casting() || hides(_answering) || _since_cast < _habits->cast_again) return false;
         _asked = true;
         _wish  = effect;
@@ -108,6 +109,7 @@ public:
     };
     void touch(const Touch& finger)
     {
+        if (finger.on) come(_alone);
         take(_finger, finger);
     }
 
@@ -130,6 +132,7 @@ public:
             if (_ending) return;
         }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
+        if (_shaken >= _habits->fight_from) come(_alone);
         answer(_answering, seconds);
         mind(_finger, seconds);
         if (_count == 0 || (_asked && !changing(_answering))) plan();
@@ -143,6 +146,7 @@ public:
         _since_stare += seconds;
         _since_ember += seconds;
         _since_cast += seconds;
+        pass(_alone, seconds);
         wait(_gesture, seconds);
         for (float left = seconds; left > 0.0f;) {
             const Step& step = _steps[_at];
@@ -363,6 +367,12 @@ private:
     // Where the tap was that asked for it. In a build in which no eye looks there, there is nothing of it.
     struct Nowhere {};
     [[no_unique_address]] std::conditional_t<characters::LooksThere, Look, Nowhere> _tapped{};
+    // How long nobody has touched the watch. In a build in which no eye gets bored by that, there is nothing of it.
+    struct Never {};
+    struct Alone {
+        float time = 0.0f;
+    };
+    [[no_unique_address]] std::conditional_t<characters::Bored, Alone, Never> _alone{};
     int8_t _shown    = Effects::None;  // The effect that showed it first the last time.
     float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
     float _narrow    = 0.0f;   // or narrow so far on the way to the glare: also when it glows by itself.
@@ -1628,7 +1638,7 @@ private:
         const bool awake = _alert > 0.0f;
         uint8_t what     = 0;
         const uint32_t dice = next() % 100;
-        const uint32_t glances = _habits->glance_of, wanders = glances + _habits->away_of;
+        const uint32_t glances = _habits->glance_of, wanders = glances + bored(_alone);
         const uint32_t stares = wanders + _habits->stare_of;
         const uint32_t glows = stares + _habits->ember_of;
         if (dice < glances) what = 1;                                           // A glance.
@@ -1796,6 +1806,32 @@ private:
         }
         if (program.count > 0) add(Act::Lock, group.held);
         _last = 3;
+    }
+    // Somebody has come, and time goes by without anybody.
+    static void come(Never&)
+    {
+    }
+    static void come(Alone& my)
+    {
+        my.time = 0.0f;
+    }
+    static void pass(Never&, float)
+    {
+    }
+    static void pass(Alone& my, float seconds)
+    {
+        my.time += seconds;
+    }
+    // Of a hundred times it loses interest so often: more and more when nobody comes, up to AwayMost.
+    uint32_t bored(const Never&) const
+    {
+        return _habits->away_of;
+    }
+    uint32_t bored(const Alone& my) const
+    {
+        const uint32_t least = _habits->away_of, most = _habits->away_most;
+        if (most <= least) return least;
+        return least + uint32_t((most - least) * std::min(my.time / _habits->bored_after, 1.0f) + 0.5f);
     }
     static void mark(Nowhere&, Look)
     {

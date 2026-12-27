@@ -356,6 +356,15 @@ constexpr bool one_looks_there()
 }
 inline constexpr bool LooksThere = Live || one_looks_there();
 
+// Whether some eye of the build gets bored when nobody comes. If not, the build does not count that time.
+constexpr bool one_is_bored()
+{
+    for (const Habits& habits : All)
+        if (habits.away_most > habits.away_of) return true;
+    return false;
+}
+inline constexpr bool Bored = Live || one_is_bored();
+
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
 inline constexpr beside::Wearers Worn_by = beside::wearers(EYES_TEXT(EYES_CHARACTERS), Order);
