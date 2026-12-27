@@ -242,6 +242,7 @@ void EyeRaster::stand()
 {
     constexpr float IrisRadius = Radius * feel::Size;
     Seen& seen = _seen;
+    if (_opening) seen.ball.wear(*_opening);  // Without lids the eye looks straight ahead, whatever its ball is like.
     seen.ball.set(_pose);
     const Eyeball::Form f = seen.ball.form();
     seen.xx = f.xx, seen.xy = f.xy, seen.yy = f.yy;

@@ -45,17 +45,19 @@ namespace eyes {
  * sensor, and all its times and points come from a seed. A key or a finger ends everything within feel::QuickEnd,
  * from where it is and without a jump; the white goes out with it. The next rest begins anew.
  */
-class Life {
+class Life : public Styled {
 public:
     using Look = eyes::Look;
     using Pose = eyes::Pose;
 
     explicit Life(uint32_t seed = feel::LifeSeed) : _dice(seed) {}
 
-    // Which eye it is: its kind says what its power costs it, and the eye itself what can show it.
+    // Which eye it is: its kind says what its power costs it, the eye itself what can show it, and its style where
+    // its lids stand and how far it looks.
     void be(const EyeDesign& eye)
     {
         _eye = &eye;
+        wear(eye);
     }
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
     // feel::CastAgain after that, nor in a fight: false then, and nothing happens. The films and the tests may ask
@@ -147,7 +149,7 @@ public:
                   .glare  = _glare.value,
                   .follow = _follow.value,
                   .white  = _white,
-                  .press  = feel::PressMost * shut * shut,
+                  .press  = _style->press_most * shut * shut,
                   .near   = _near.value,
                   .tight  = _tight.value,
                   .glow   = _glow.value};
@@ -177,12 +179,12 @@ public:
     // A point in one of eight directions, every eighth of a turn from the right, clockwise: so much of the way to
     // where the look of a fight ends there.
     static constexpr int Points = 8;
-    static Look point(int eighth, float part)
+    Look point(int eighth, float part) const
     {
         constexpr float H = 0.70710678f;
         constexpr std::array<Look, Points> Ways = {{{1, 0}, {H, H}, {0, 1}, {-H, H}, {-1, 0}, {-H, -H}, {0, -1}, {H, -H}}};
         const Look way = Ways[eighth];
-        return {feel::LookWide * part * way.x, (way.y > 0.0f ? feel::FightDown : feel::FightUp) * part * way.y};
+        return {_style->look_wide * part * way.x, (way.y > 0.0f ? _style->fight_down : _style->fight_up) * part * way.y};
     }
     // How long a jump of the look takes.
     static float jumpTime(Look from, Look to)
@@ -283,6 +285,7 @@ private:
     {
         Life fresh(_dice.state());
         fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
+        fresh.wear(*this);
         *this = fresh;
     }
 
@@ -352,23 +355,23 @@ private:
         const bool alert = _alert > 0.0f;
         switch (lid) {
         case Lid::Calm:
-            _upper_to = alert ? feel::UpperAlert : feel::UpperRest, _lower_to = alert ? feel::LowerAlert : feel::LowerRest;
+            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = 0.0f;
             break;
         case Lid::Wide:
-            _upper_to = feel::UpperWide, _lower_to = feel::LowerWide, _glare_to = 0.0f;
+            _upper_to = _style->upper_wide, _lower_to = _style->lower_wide, _glare_to = 0.0f;
             break;
         case Lid::Alert:
-            _upper_to = feel::UpperAlert, _lower_to = feel::LowerAlert, _glare_to = 0.0f;
+            _upper_to = _style->upper_alert, _lower_to = _style->lower_alert, _glare_to = 0.0f;
             break;
         case Lid::Bored:
-            _upper_to = feel::UpperBored, _lower_to = feel::LowerBored, _glare_to = 0.0f;
+            _upper_to = _style->upper_bored, _lower_to = _style->lower_bored, _glare_to = 0.0f;
             break;
         case Lid::Glare:
-            _upper_to = feel::UpperRest, _lower_to = feel::LowerRest, _glare_to = 1.0f;
+            _upper_to = _style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;
             break;
         case Lid::Narrow:
-            _upper_to = alert ? feel::UpperAlert : feel::UpperRest, _lower_to = alert ? feel::LowerAlert : feel::LowerRest;
+            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = _narrow;
             break;
         case Lid::Stare:
@@ -377,9 +380,9 @@ private:
             // lid is tense: it comes back up.
             const feel::Power& power = feel::Powers[int(_eye->level)];
             const float left         = 1.0f - power.open * _open;
-            const float upper = alert ? feel::UpperAlert : feel::UpperRest, lower = alert ? feel::LowerAlert : feel::LowerRest;
-            _upper_to = feel::UpperWide + (upper - feel::UpperWide) * left;
-            _lower_to = feel::LowerWide + (lower - feel::LowerWide) * left;
+            const float upper = alert ? _style->upper_alert : _style->upper_rest, lower = alert ? _style->lower_alert : _style->lower_rest;
+            _upper_to = _style->upper_wide + (upper - _style->upper_wide) * left;
+            _lower_to = _style->lower_wide + (lower - _style->lower_wide) * left;
             if (lid == Lid::Strain) _lower_to += (lower - _lower_to) * power.strain;
             _glare_to = _narrow;  // Or they narrow instead.
             break;
@@ -488,7 +491,7 @@ private:
     Look aside(int side, float part)
     {
         const Look to = point(side > 0 ? 0 : Points / 2, part);
-        return {to.x, between(-0.5f * feel::LookUp, 0.5f * feel::LookDown) * part};
+        return {to.x, between(-0.5f * _style->look_up, 0.5f * _style->look_down) * part};
     }
 
     // What the eye does next.
@@ -587,7 +590,7 @@ private:
             break;
         case 2: {
             const int side = next() & 1 ? 1 : -1;
-            const Look to  = {side * feel::LookWide * between(0.35f, 0.6f), feel::LookDown * between(0.3f, 0.7f)};
+            const Look to  = {side * _style->look_wide * between(0.35f, 0.6f), _style->look_down * between(0.3f, 0.7f)};
             lids(Lid::Bored, feel::SettlePace);
             add(Act::Away, between(feel::AwayFrom, feel::AwayTo), to);
             add(Act::Wait, between(feel::AwayHeldFrom, feel::AwayHeldTo));

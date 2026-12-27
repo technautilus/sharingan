@@ -22,7 +22,8 @@ namespace eyes {
  * The tables go on beyond the rim, as far as the corner of the screen. There is the black night, until the eye is seen
  * as a whole: then the white of the eye lies there, painted like a cel: one even tone from a sharp edge at the iris to
  * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. The last eyes
- * have no white and no line: their rings go on to the corners.
+ * have no white and no line: their rings go on to the corners. The colour of the white and the width of the line are
+ * those of the style that the iris wears.
  *
  * An eye that glows has its halo here too: the light of the iris around it, strongest at the rim and gone within
  * feel::HaloReach radii. A white takes the colour of the iris from it, and rings are lighter in it, as the iris is.
@@ -34,7 +35,7 @@ namespace eyes {
  * behind it, and presses the old colours against the rim. The new rings stay where the front has passed. Backward
  * the front runs in, and the new colours come in from the rim behind it.
  */
-class Iris {
+class Iris : public Styled {
 public:
     // The squared distance is the index: finer near the middle, where rings are small.
     static constexpr int NearRadius = 64;

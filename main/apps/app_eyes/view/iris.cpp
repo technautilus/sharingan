@@ -33,6 +33,13 @@ float inside(float distance, float radius)
     return std::clamp((radius - distance) * feel::Size + 0.5f, 0.0f, 1.0f);
 }
 
+// How much light a distance has where the eye is seen as a whole: all of it, up to the black line around the iris.
+// The line is so wide, in parts of the radius of the screen.
+uint16_t lined(float distance, float line)
+{
+    return uint16_t(256.0f * inside(distance, Radius - line * Radius / feel::Size));
+}
+
 struct Light {
     float r, g, b;
 };
@@ -107,7 +114,7 @@ Iris::Iris()
     // The rim is dark whatever the colours do: it is not pressed together with them.
     for (int s = RimStep; s < Steps; ++s) {
         _rim[s - RimStep]  = uint16_t(256.0f * (1.0f - smooth((distance(s) - RimFrom) / (RimTo - RimFrom))));
-        _line[s - RimStep] = uint16_t(256.0f * inside(distance(s), Radius - feel::RimLine / feel::Size));
+        _line[s - RimStep] = lined(distance(s), _style->rim_line);
     }
     // The front is a black line. Behind it the waves get weaker, and the last one ends where the table does.
     for (int i = 0; i < EdgeSteps; ++i) _dark[i] = uint16_t(256 * (i + 1) / (EdgeSteps + 1));
@@ -236,7 +243,10 @@ void Iris::lookBeyond()
     ++_shown;
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
-    _outside   = _ringed ? design.middle : feel::White;
+    // The white and the black line around the iris are those of the style that the iris wears now.
+    if (renewed())
+        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);
+    _outside   = _ringed ? design.middle : white();
     _glowing   = heated(design.middle, int(256.0f * feel::GlowHeat));
     // Light on a white adds to it: each of red, green and blue goes as much of the way that is left to its most as
     // the light has of it. A white is so light that this alone would hardly show the colour of the halo: so it takes

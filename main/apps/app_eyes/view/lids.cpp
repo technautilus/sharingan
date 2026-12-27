@@ -17,7 +17,6 @@ namespace {
 constexpr float IrisRadius = Radius * feel::Size;
 constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
 constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
-constexpr int Shade        = int(32.0f * feel::ShadowLight + 0.5f);  // Of 32 parts of the light, in the shadow.
 
 // An arc between the corners of the outline, ready to be asked for many columns.
 struct Curve {
@@ -76,7 +75,7 @@ void Lids::set(const Pose& pose, int from, int to)
     _from      = from;
     _to        = to;
 
-    const Outline& o  = feel::Shape;
+    const Outline& o  = _style->shape;
     const float glare = std::clamp(pose.glare, 0.0f, 1.0f);
     // A lid knows three shapes: wide open, as it rests, and shut. Its number says how far it is from the first to the
     // second, or from the second to the third.
@@ -87,21 +86,21 @@ void Lids::set(const Pose& pose, int from, int to)
         lid = std::clamp(lid, 0.0f, 1.0f);
         return lid <= rest ? Way{lid / rest, 0.0f} : Way{1.0f, (lid - rest) / (1.0f - rest)};
     };
-    const Way up = way(pose.upper, feel::UpperRest);
-    Way low      = way(pose.lower, feel::LowerRest);
+    const Way up = way(pose.upper, _style->upper_rest);
+    Way low      = way(pose.lower, _style->lower_rest);
     // The upper lid does the closing. The lower one comes up to meet it at the end of its way.
     low.closed = std::max(low.closed, smooth((up.closed - 0.6f) / 0.4f));
     // The glare narrows the lids as they rest.
     const Arc upper = o.wide_upper.to(o.rest_upper.to(o.glare_upper, glare), up.rested)
-                          .lower(feel::LidFollow * pose.down)
+                          .lower(_style->lid_follow * pose.down)
                           .to(o.shut, up.closed);
     const Arc lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested)
-                          .lower(feel::LowerFollow * pose.down)
+                          .lower(_style->lower_follow * pose.down)
                           .to(o.shut, low.closed);
     // The shadow ends at an arc of its own, between the same corners. It turns a little nearer to the outer corner
     // than the lid, so that the shadow is about as deep on both sides of the iris.
-    Arc shadow = upper.lower(feel::ShadowDeep);
-    shadow.x += feel::ShadowOut * (o.outer_x - shadow.x);
+    Arc shadow = upper.lower(_style->shadow_deep);
+    shadow.x += _style->shadow_out * (o.outer_x - shadow.x);
     const Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
     const int over = int(Over * up.closed * low.closed);
 
@@ -210,6 +209,7 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
 {
     const Band& band = _bands[top / BandRows];
     const int end    = top + rows;
+    const int tone   = int(32.0f * _style->shadow_light + 0.5f);  // Of 32 parts of the light, in the shadow.
     // First the columns at the left of the place where a lid turns back, then those at the right of it, and none twice.
     const int from = std::max(left, _from), to = std::min(left + width, _to);
     const int left_from = std::max<int>(band.left_from, from), left_to = std::min<int>(band.left_to, to);
@@ -225,7 +225,7 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
             pixel += (y - top) * width;
             for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
                 if (y >= zones.shade_from && y < shade_to) {
-                    *pixel = dim(*pixel, Shade);
+                    *pixel = dim(*pixel, tone);
                     continue;
                 }
                 if (y >= zones.clear_from && y < zones.clear_to) {
@@ -240,7 +240,7 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
                 const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
                 const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
                 const int shaded = std::clamp((shade - middle) * edge.up / Sub + Sub / 2, 0, Sub);
-                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2 * (32 * Sub - (32 - Shade) * shaded) >> 11;
+                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2 * (32 * Sub - (32 - tone) * shaded) >> 11;
                 if (part < 32) *pixel = dim(*pixel, uint32_t(part));
             }
         }
