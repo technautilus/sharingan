@@ -624,7 +624,7 @@ void power()
         assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
         // Only now and then, of the times without a glow. And blood only in an eye that has Amaterasu, of the times
         // that the negative leaves to it.
-        assert(dark > 40 && kind.closed > dark / (3 * Negative::Of) && kind.closed < 2 * dark / Negative::Of);
+        assert(dark > 40 && kind.closed > dark / (3 * effects::negative.closes_of) && kind.closed < 2 * dark / effects::negative.closes_of);
         if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * Blood::Of) && kind.bled < 2 * dark / Blood::Of);
         else assert(kind.bled == 0);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);

@@ -17,16 +17,8 @@ using play::Motion;
 
 namespace {
 
-// The negative and the blood as descriptions, with the numbers of their classes. They stand here until they take the
-// place of those classes in effects/.
-constexpr play::Effect NegativeDescribed = {
-    .name      = "negative",
-    .closes_of = Negative::Of,
-    .moves     = {.motion = Motion::Burst,
-                  .out    = Negative::OutTime,
-                  .held   = {Negative::HeldFrom, Negative::HeldTo},
-                  .back   = Negative::BackTime},
-};
+// The blood as a description, with the numbers of its class. It stands here until it takes the place of that class in
+// effects/.
 constexpr play::Effect BloodDescribed = {
     .name      = "blood",
     .closes_of = Blood::Of,
@@ -143,7 +135,7 @@ constexpr play::Effect with(play::Effect effect, void (*change)(play::Effect&))
 }
 constexpr const play::Effect& Good = BloodDescribed;
 constexpr float Never              = std::numeric_limits<float>::infinity();
-static_assert(play::sound(Good) && play::sound(NegativeDescribed));
+static_assert(play::sound(Good) && play::sound(effects::negative));
 static_assert(play::sound(LongBurst) && play::sound(SlowFlow));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.name = ""; })));
 static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.motion = Motion::None; })));
@@ -164,18 +156,14 @@ static_assert(!play::sound(with(Good, [](play::Effect& effect) {
 
 int main()
 {
-    Negative negative;
     Blood blood;
-    play::PlayedAs<NegativeDescribed> negative_played;
     play::PlayedAs<BloodDescribed> blood_played;
-    as_its_class(negative, negative_played);
     as_its_class(blood, blood_played);
     play::PlayedAs<LongBurst> long_burst;
     play::PlayedAs<SlowFlow> slow_flow;
     as_its_numbers(long_burst, LongBurst.moves);
     as_its_numbers(slow_flow, SlowFlow.moves);
     // What every effect keeps, with these numbers too.
-    check(negative_played, eye_of(Level::Tomoe));
     check(blood_played, eye_of(Level::Tomoe));
     check(long_burst, eye_of(Level::Tomoe));
     check(slow_flow, eye_of(Level::Tomoe));
