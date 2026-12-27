@@ -229,8 +229,6 @@ FAULTS = {
     "lids that move far from the inner corner are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && (place > 8 || asked == _asked[place]);"),
     "lids that get other columns are left as they stand": (LIDS, "bool stand = from == _from && to == _to;", "bool stand = true;"),
     "lids that stand are made anew all the same": (LIDS, "    if (stand) return;\n", ""),
-    "two black pixels at the edge of a shape: the second one keeps its light": (RASTER, "line[x] = line[to - 1] = 0;", "line[x] = 0;"),
-    "three black pixels at the edge of a shape: the middle one keeps its light": (RASTER, "if (to - x <= 2) {", "if (to - x <= 3) {"),
     "the negative has the full light": (INVERSION, "    return (pair >> 1 & 0x6F7B6F7Bu) | (pair << 15 & 0x80008000u);", "    return pair;"),
     "the negative loses a bit of its green": (INVERSION, "(pair << 15 & 0x80008000u)", "(pair << 15 & 0x00000000u)"),
     "the negative goes on beyond its ring": (INVERSION, "const int last    = std::min(int(Middle + outer + 0.5f), left + width);", "const int last    = left + width;"),
@@ -429,6 +427,30 @@ ELSEWHERE = {
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
+# The ways through the drawing of the outlines, each with its own fault: tests/eye_outlines_test.cpp goes all of them.
+ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, old, new in (
+    ("the outline of a hole fills it", "int sign = _hole[k / PointsEach] ? -1 : 0;", "int sign = 0;"),
+    ("an edge that goes up counts as one that goes down", "std::swap(a, b), sign = ~sign;", "std::swap(a, b);"),
+    ("an edge in one pixel forgets the pixel behind it", "    cell[1] += right;\n    touched += x >> 5;", "    touched += x >> 5;"),
+    ("the mark behind the last pixel of a word is lost", "    if ((x & 31) == 31) [[unlikely]]\n        touched[1] |= 0x80000000u;\n", ""),
+    ("an edge in two pixels has its marks in one word only", "        if (bit >= 30) [[unlikely]]\n            touched[1] |= 0xE0000000u << (32 - bit);\n", ""),
+    ("an edge through many pixels has its marks in one word only", "        while ((bits -= 32) > 0) [[unlikely]]\n            *++touched |= bits < 32 ? ~(~0u >> bits) : ~0u;\n", ""),
+    ("an edge through many pixels ends a pixel too soon", "int bits = bit + more + 2;", "int bits = bit + more + 1;"),
+    ("an edge through many pixels loses what a pixel gives to the next", "*cover++ += right + each;", "*cover++ += each;"),
+    ("an edge that leaves the screen at one end is drawn as one on it", "unsigned(x0) > unsigned(Right) || unsigned(x1) > unsigned(Right)", "unsigned(x0) > unsigned(Right)"),
+    ("an edge that comes from the band above begins at its own end", "slope * (from - upper);", "0;"),
+    ("a shape begins before the lid ends", "x = std::max(at, from);", "x = at;"),
+    ("an edge in the red middle is black", "int from = laid.first, to = laid.red_from;", "int from = laid.first, to = laid.end;"),
+    ("a shape ends where the red middle begins", "                if (cover > 0) layAny(line, x, at, cover, laid, iris);\n                if (at == EndMark)", "                if (at == EndMark)"),
+    ("the red middle has the colours of the first block of the row", "block != laid.block)", "laid.block < 0)"),
+    ("a row that is covered in part is lit between two edges", "            } else if (cover > 0 && at > x) [[unlikely]] {\n                layAny(line, x, at, cover, laid, iris);\n            }", "            }"),
+    ("an edge keeps its cover for the next strip", "                *change = 0;\n", ""),
+    ("an edge under a lid keeps its cover for the next strip", "                        sums[at] = 0;\n", ""),
+    ("a pixel that is all covered keeps its light", "                    *pixel = black;\n", ""),
+    ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
+    ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
+    ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
+)})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
 # ones are one more #include each.
 ONCE = "#pragma once\n"
