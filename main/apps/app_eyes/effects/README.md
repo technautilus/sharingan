@@ -21,6 +21,12 @@ All of these were made by Yunho Ding.
 
 These are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
+### `twinkle`
+
+The iris glows twice. The first glint is faint and short. The second brings the iris a little nearer, spreads its pattern and fades slowly. A touch between them cancels the second.
+
+Any eye can show it. Name `Twinkle` in the list of a pack, as in [`nova`](../packs/nova/README.md). [`twinkle.h`](twinkle.h) gives the light and the movement one track.
+
 ### `heartbeat`
 
 <img src="../../../../docs/images/heartbeat.gif" width="260" alt="Three tomoe: the iris thumps twice, a strong beat and a weaker one, pauses, and does it again">
