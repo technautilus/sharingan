@@ -124,6 +124,19 @@ The skin fills the round screen, so all of its rows are lit, and a blink sends m
 | `ulquiorra` | Ulquiorra | 乌尔奇奥拉 | ウルキオラ・シファー |
 | `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） | ウルキオラ・シファー（刀剣解放第二階層） |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `ulquiorra` | Signature | Its lids take no part in anything. With its power, light gathers in the iris and is let go, and the lids stay where they are. | 它的眼睑对什么都没有反应。发动力量时，光在虹膜里聚集，再放出去，眼睑始终不动。 | まぶたは何にも反応しません。力を使うと虹彩に光が集まって放たれますが、まぶたはそのままです。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `ulquiorra_segunda` | Signature | Its lids sink part of the way, hang there and come back. Its power is dark: the iris draws far back until it is a small point. | 眼睑下沉一段，停住，再回来。它的力量是暗的：虹膜向深处退去，直到只剩一个小点。 | まぶたが途中まで下がって止まり、また戻ります。力は暗く、虹彩が小さな点になるまで奥へ退きます。 |
+| | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+
 ## Made by
 
 Yunho Ding, with Claude. The shapes were drawn for this pack after what the anime shows, and no picture was copied. MIT licence for the code and the drawings. The characters belong to Bleach by Tite Kubo: this is a fan project, neither affiliated with nor endorsed by the rights holders.
