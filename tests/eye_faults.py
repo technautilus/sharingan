@@ -18,7 +18,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
                  "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
@@ -32,7 +32,7 @@ TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/e
 CLENCH = "effects/clench.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
-HEARTBEAT, RING_PUSH = "effects/heartbeat.h", "effects/ring_push.h"
+HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
 ROOM = "model/room.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
@@ -248,6 +248,10 @@ FAULTS = {
     "an upright eye that is aslant is said to be quiet": (TURNTABLE, "_speed == 0.0f && !_aslant)", "_speed == 0.0f)"),
     "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs &&", " &&"),
     "a tap on an upright eye sets it aslant": (TURNTABLE, "aside(stands, turned + _behind)", "aside(stands, turned)"),
+    "the pushes of a ring wave do not get weaker": (RING_WAVE, ".times = 0.52f, .like = 0", ".times = 1.00f, .like = 0"),
+    "a ring wave brings the ball nearer": (RING_WAVE, "play::Channel::Tight, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n", "play::Channel::Near, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n"),
+    "a ring wave goes further than the drawing is right": (RING_WAVE, "{.times = -0.17f,", "{.times = -0.26f,"),
+    "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,

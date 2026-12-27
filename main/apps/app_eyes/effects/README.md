@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These two are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These three are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -43,6 +43,17 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Its file:** [`clench.h`](clench.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `ring_wave`
+
+<img src="../../../../docs/images/ring_wave.gif" width="260" alt="Three tomoe on a thin ring: they draw together slowly around the pupil, then are driven outwards three times, each time less, and settle; the rim of the iris stands still">
+
+The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
+
+- **Which eyes:** all. Shapes move as the rings do.
+- **To have it:** name `RingWave` in the list of a pack, as below
+- **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
@@ -57,7 +68,7 @@ For other effects, make a pack of your own. One line is enough, in `packs/mine/p
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
 ```
 
-Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow` and `heartbeat`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat` and `clench`.
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow`, `heartbeat` and `ring_wave`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat`, `clench` and `ring_wave`.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 
