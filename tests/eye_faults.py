@@ -198,7 +198,7 @@ FAULTS = {
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
-    "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
+    "the glare and the glow add up": (SCREEN_H, "pose.bright * (1.0f - pose.glow)", "pose.bright"),
     "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
@@ -374,7 +374,7 @@ FAULTS = {
     "a finger that stops the way home is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "false;"),
     "a finger that comes before the way home begins is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "_speed != 0.0f;"),
     "an upright eye that is aslant is said to be quiet": (TURNTABLE, "_speed == 0.0f && !_aslant)", "_speed == 0.0f)"),
-    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs &&", " &&"),
+    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs);", ");"),
     "a tap on an upright eye sets it aslant": (TURNTABLE, "aside(stands, turned + _behind)", "aside(stands, turned)"),
     "the pushes of a ring wave do not get weaker": (RING_WAVE, ".times = 0.52f, .like = 0", ".times = 1.00f, .like = 0"),
     "a ring wave brings the ball nearer": (RING_WAVE, "play::Channel::Tight, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n", "play::Channel::Near, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n"),
@@ -445,7 +445,7 @@ CHARACTER_FAULTS = {
     "the player takes the pace back from the pack": (PLAYED, "return _habits->settle_pace;", "return characters::All[0].settle_pace;"),
     "two fields of a character have one number": (HABITS, "number(18, uint32_t, away_of", "number(17, uint32_t, away_of"),
     "the table of a character looks for a power at another place": (HABITS, "(kind - 1) * sizeof(Power)", "(kind / 2) * sizeof(Power)"),
-    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
+    "a character of the pack is out of its range": (HABITS, "StareTight, 0.0f, Part, 0.0f, 0.1f", "StareTight, 0.0f, Part, 0.0f, 0.04f"),
 }
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
@@ -454,6 +454,11 @@ STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
+BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
+SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
+SHAKEN_TEST = "eye_shaken_test"
+FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
+FINGER_TEST = "eye_finger_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -474,6 +479,27 @@ STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "an eye that nobody has said anything about fights": ((LIFE, "now == Shake::Fight) return fight();", "now == Shake::Fight || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
+    "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
+    "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(my.now == Shake::Unmoved && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
+    "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
+    "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
+    "nobody sees at once that a finger is there": ((LIFE, "counts ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
+    "an iris that is pushed goes to the finger": ((LIFE, "now == Act::Go && _habits->on_finger == Finger::Push", "false"), FINGER_TEST, FINGERS),
+    "the look stays where the finger left it": ((LIFE, "if (went) my.goes = false;", "if (went) return;"), FINGER_TEST, FINGERS),
+    "a finger moves an eye that does not mind it": ((LIFE, "_habits->on_finger != Finger::Nothing;", "true;"), FINGER_TEST, FINGERS),
+    "no power comes when the finger has gone": ((LIFE, "if (left && my.hand && _habits->finger_casts) cast();", ""), FINGER_TEST, FINGERS),
+    "no blink comes when the finger has gone": ((LIFE, "if (_habits->finger_blinks) blink();", ""), FINGER_TEST, FINGERS),
+    "a second tap ends the power": ((LIFE, "(my.now.hand || !casting())", "true"), FINGER_TEST, FINGERS),
+    "the power turns a pattern that does not turn": ((EFFECTS, "(characters::AllTurn || !effect.turns() || characters::of(eye).turns)", "true"), FINGER_TEST, FINGERS),
+    "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
+    "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
+    "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
+    "a tap is taken behind lids that the shaking has shut": ((LIFE, " || hides(_answering)", ""), SHAKEN_TEST, SHAKEN),
+    "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
+    "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
+    "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
@@ -489,7 +515,13 @@ ELSEWHERE = {
     "a part measures eyes that are not in it": ((PROFILE, "one_of_each(ProfilePart::First, count, _eyes)", "one_of_each(0, count, _eyes)"), "eye_profile_test", STYLES_REST),
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
-    "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "the watch as it comes takes a number from nobody": (("characters/uchiha.h", "inline constexpr float HoldFrom ", "inline constexpr float Holds "), CHARACTERS_TEST, []),
+    "nobody stares": ((HABITS, "StareOf, 0, Hundred", "StareOf, 8, Hundred"), CHARACTERS_TEST, []),
+    "the iris lights up when the lids narrow, whoever it is": ((LIFE, "_habits->glare_light * pose.glare", "0.3f * pose.glare"), "eye_characters_test", BARE),
+    "nobody has every effect": (("engine/kinds/habits.h", "Effects[] = {{NoEffect}}", "Effects[] = {{EveryEffect}}"), CHARACTERS_TEST, []),
+    "a pack without a character has that of the watch as it comes": (("packs/left_out.h", "EYES_CHARACTER plain", "EYES_CHARACTER uchiha"), CHARACTERS_TEST, BARE),
+    "a pack without a style has that of the watch as it comes": (("packs/left_out.h", "EYES_STYLE plain", "EYES_STYLE uchiha"), CHARACTERS_TEST, BARE),
+    "a pack without effects has one": (("packs/left_out.h", "#define EYES_EFFECTS\n", "#define EYES_EFFECTS Glow\n"), CHARACTERS_TEST, BARE),
     "an eye has the list of effects of the pack": ((CHARACTERS, "Share[Beside > 0 ? place_of(eye) : 0]", "Share[0]"), "eye_lists_test", OWN_LISTS),
     "an eye shows what is not on its list": ((EFFECTS, "characters::shares_of(eye).share[which] > 0 && ", ""), "eye_lists_test", OWN_LISTS),
     "all effects of a list come equally often": ((EFFECTS, "shares += given.share[i];", "shares += 1;"), "eye_lists_test", OWN_LISTS),
@@ -549,7 +581,7 @@ ELSEWHERE = {
     "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
     "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
     "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
-    "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
+    "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.0f, Part, 0.0f, 0.1f", "StareTight, 0.0f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # The ways through the drawing of the outlines, each with its own fault: tests/eye_outlines_test.cpp goes all of them.
 ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, old, new in (

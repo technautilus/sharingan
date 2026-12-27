@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The character of the eye: what it does, how often, and how fast. This is the one of the watch as it comes, and of
-// every pack that names no other: an eye that rests on you, calm and sure of itself, and now and then does something
-// sudden. To make your own, copy this file, change the numbers and name it in a pack. characters/restless.h shows how.
+// The character of the eye: what it does, how often, and how fast. This is the one of the watch as it comes: an
+// eye that rests on you, calm and sure of itself, and now and then does something sudden. A pack that names no character
+// has plain.h. To make your own, copy this file, change the numbers and name it in a pack. characters/restless.h shows how.
 //
 // Times are in seconds, and lengths in radii of the iris. "One of so many" and "of a hundred" are what the dice are
 // asked. Where the lids stand is a matter of the shape of the eye (styles/), and what shows the power has its numbers
@@ -130,9 +130,29 @@ inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
+// engine/kinds/answers.h.
+inline constexpr bool Turns        = true;
+inline constexpr Finger OnFinger   = Finger::Look;  // All of this is only for an eye whose pattern does not turn:
+inline constexpr float FingerPace  = 14.0f;         // how fast it goes with the finger,
+inline constexpr float FingerBack  = 8.0f;          // how fast it comes back,
+inline constexpr float FingerFar   = 0.9f;          // how far it goes at most, as a part of how far it looks,
+inline constexpr float FingerTight = 0.015f;        // how much its pattern draws together,
+inline constexpr bool FingerBlinks = false;         // and what it does when the finger has gone.
+inline constexpr bool FingerCasts  = false;
+
+// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.
+inline constexpr float HardFrom    = 0.60f;          // It would be hard when so much of it has got to the eye.
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
+inline constexpr float AfterTo     = 3.5f;  // to so long.
+
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
 inline constexpr float GlareGlow     = 0.60f;  // In the glare it glows so much.
+inline constexpr float GlareLight    = 0.30f;  // And without a glow too the iris is so much lighter when the lids narrow.
 inline constexpr float EmberEvery    = 60.0f;  // By itself not more often than this,
 inline constexpr float EmberFrom     = 0.45f;  // so much,
 inline constexpr float EmberTo       = 0.75f;
@@ -145,5 +165,8 @@ inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the 
 // Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
 inline constexpr float UprightPace = 6.0f;
+
+// Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

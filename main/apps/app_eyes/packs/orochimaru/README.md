@@ -10,9 +10,9 @@ Tap it, and the snake strikes: the eye draws back, slowly, and then it is before
 
 The violet marks around his eye are not here: the watch draws nothing on the skin.
 
-![The eye at rest, half shut, looking to its outer corner, turning under a finger, and showing its power](eyes.png)
+![The eye at rest, half shut, looking to its outer corner, looking at a finger, and showing its power](eyes.png)
 
-At rest, half shut, looking to its outer corner, turning under a finger, and showing its power.
+At rest, half shut, looking to its outer corner, looking at a finger, and showing its power.
 
 A watch has one eye with this pack. It lives, takes a tap, a finger and shaking like every eye, and a key shows the same eye again: its pattern spins once around and settles.
 

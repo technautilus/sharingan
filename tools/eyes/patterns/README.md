@@ -53,7 +53,7 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 ### Bleach
 
-![Ulquiorra and Grimmjow, at rest, half covered, turned by a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+![Ulquiorra and Grimmjow, at rest, half covered, looking at a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
 
 ![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
@@ -66,7 +66,7 @@ The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/R
 
 ### One Piece
 
-![The hawk eye of Mihawk four times: at rest, half covered by the lid, under a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
+![The hawk eye of Mihawk four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
 **[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
 
@@ -84,7 +84,7 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ## The eyes of Naruto Uzumaki
 
-![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, turning, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
+![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, looking at a finger, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
 `naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
 

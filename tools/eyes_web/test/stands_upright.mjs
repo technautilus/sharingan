@@ -1,5 +1,6 @@
 // What the editor says of how an eye stands is what the eye does: a finger turns it a little and goes, and it
-// swings back upright, or stays aslant if it is free. And its power turns it only if it may.
+// swings back upright, or stays aslant if it is free. And its power turns it only if it may. In a pack whose character
+// does not let a pattern turn, a finger never does.
 //
 //   node tools/eyes_web/test/stands_upright.mjs <folder of the page>
 import { readdirSync } from "node:fs";
@@ -29,16 +30,19 @@ for (const pack of packs) {
       engine._eye_draw(Refresh);
     }
   };
-  // How the bar lies: the angle of the dark pixels in the middle of the iris, in degrees from the horizontal.
+  // How the bar lies, in degrees from the horizontal: all the dark that hangs together with the middle of the picture.
+  // An eye may look a little aside, so it is measured around its own middle, and the line around the iris is no part.
   const lies = () => {
     const from = engine._eye_picture() >> 1, pixels = new Uint16Array(engine.HEAPU8.buffer, from * 2, size * size);
-    const far = middle * engine._eye_iris() * 0.8;
-    let xx = 0, yy = 0, xy = 0;
-    for (let y = -far | 0; y < far; ++y) for (let x = -far | 0; x < far; ++x) {
-      if (x * x + y * y > far * far || pixels[(middle + y) * size + middle + x] !== 0) continue;
-      xx += x * x, yy += y * y, xy += x * y;
+    const start = Math.floor(middle) * (size + 1), seen = new Set(pixels[start] === 0 ? [start] : []);
+    let x1 = 0, y1 = 0, xx = 0, yy = 0, xy = 0;
+    for (const at of seen) {
+      const x = at % size - middle, y = Math.floor(at / size) - middle;
+      x1 += x, y1 += y, xx += x * x, yy += y * y, xy += x * y;
+      for (const next of [at - 1, at + 1, at - size, at + size]) if (pixels[next] === 0) seen.add(next);
     }
-    return Math.atan2(2 * xy, xx - yy) * 90 / Math.PI;
+    const n = seen.size;
+    return Math.atan2(2 * (xy - x1 * y1 / n), xx - x1 * x1 / n - yy + y1 * y1 / n) * 90 / Math.PI;
   };
   const turned = (more) => {
     engine._eye_open(make(more), Seed), now = 0;
@@ -54,7 +58,13 @@ for (const pack of packs) {
     return [before, held, lies()].map((angle) => Math.round(angle));
   };
   // The angles before, under the finger and after it.
-  for (const [upright, ends] of [[0, Turn], [2, 0], [12, 30]]) {
+  const turns = engine._pack_turns() === 1;
+  if (!turns) {
+    const angles = turned({ upright: 0 });
+    if (!angles.every((angle) => Math.abs(angle) <= 1))
+      wrong(`${pack}: no pattern turns there, and the bar lies at ${angles.join(", ")} degrees before, under and after a finger`);
+  }
+  for (const [upright, ends] of turns ? [[0, Turn], [2, 0], [12, 30]] : []) {
     const angles = turned({ upright });
     if (!angles.every((angle, i) => Math.abs(angle - [0, Turn, ends][i]) <= 1))
       wrong(`${pack}: with upright=${upright} the bar lies at ${angles.join(", ")} degrees, and not at 0, ${Turn}, ${ends}`);

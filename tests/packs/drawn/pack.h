@@ -10,3 +10,6 @@
 #define EYES_STYLES  (../../../../tests/eye_drawn, tanjiro, sasuke_eternal)
 #define EYES_EFFECTS Afterimage, Glow, Negative
 #define EYES_ORDER   tanjiro, nezuko, sasuke_eternal
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

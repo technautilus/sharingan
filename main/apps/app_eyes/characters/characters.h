@@ -150,6 +150,30 @@ constexpr std::array<std::string_view, sizeof...(place)> all_not_built(std::inde
 inline constexpr std::array<std::string_view, 1 + Beside> NotBuilt =
     all_not_built(std::make_index_sequence<1 + Beside>{});
 
+// Whether some eye of the build answers to shaking with something else than a fight and its glare. If not, the build
+// has nothing of the other answers (engine/model/life.h).
+constexpr bool only_fights(const Habits& habits)
+{
+    return habits.on_shake == Shake::Fight && habits.after_shake == After::Glare &&
+           (habits.on_shake_hard == Shake::AsWeak || habits.on_shake_hard == Shake::Fight);
+}
+constexpr bool only_fight()
+{
+    for (const Habits& habits : All)
+        if (!only_fights(habits)) return false;
+    return true;
+}
+inline constexpr bool Answers = !only_fight();
+// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
+// else.
+constexpr bool all_turn()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns) return false;
+    return true;
+}
+inline constexpr bool AllTurn = all_turn();
+
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
 inline constexpr beside::Wearers Worn_by = beside::wearers(EYES_TEXT(EYES_CHARACTERS), Order);
