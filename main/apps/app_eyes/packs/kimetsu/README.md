@@ -46,7 +46,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**No.** The firmware compiles with it without a warning, and its tests pass on the computer; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The iris is larger than that of the watch as it comes, so at rest a picture lights 62,082 pixels, 62 % more than a picture of the watch as it comes that is alike. Its lids dim 17,685 pixels in one picture, 80 % more than the heaviest measured picture of the watch as it comes, and its halo has 38 % more pixels. Its tables take 5,578 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The iris is larger than that of the watch as it comes, so at rest a picture lights 62,082 pixels, 62 % more than a picture of the watch as it comes that is alike. Its lids dim 17,685 pixels in one picture, 80 % more than the heaviest measured picture of the watch as it comes, and its halo has 38 % more pixels. Its tables take 5,578 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the designs come from
 
