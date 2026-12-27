@@ -272,7 +272,7 @@ same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_ey
 | 1 | characters | list | The character of the pack, and then those that single eyes have: at least one. |
 
 A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a number is an f32, a count (`uint32_t`) a u32,
-and a flag a u8. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
+a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
 These numbers of a character are kept (issue 9):
