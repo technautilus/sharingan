@@ -94,7 +94,7 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ## Orochimaru and Sakura
 
-![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides and opens wide; its pupil draws together, and the iris thumps once](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
+![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides, opens wide, looks aside once more and back; its lids narrow, its pupil draws together, and the iris thumps once](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
 
 These two are of the series too, and have no power of the eye. The pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md) has both, each with lids, a skin and habits of its own.
 
