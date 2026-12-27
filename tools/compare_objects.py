@@ -11,6 +11,10 @@ and names for the debugger do not count. Both must be built in the same folder o
 A function or a constant that only has another name is the same on the watch: such an object is told apart, as "renamed
 only", and does not count as one that differs.
 
+Two objects belong together if they have the same path. One that is gone and one that is new belong together too if they
+have the same file name, and no other one that is gone or new has it: the file has moved. They are told as "moved", and
+compared as all others. If there are more of that name, the tool says so and does not guess: they stay gone and new.
+
     python3 tools/compare_objects.py build/before.bin build/irisling.bin
 
 With two linked images of the firmware (build/irisling.bin) it compares what the watch is flashed with, segment by
@@ -161,6 +165,26 @@ def compare_images(before, after):
     return 1 if real else 0
 
 
+def together(before, after):
+    """The objects of two builds that belong together, by their paths: (the old one or None, the new one or None). And a
+    line for each file name that would fit more than once, with the paths that it is about."""
+    pairs = [(path, path) for path in before & after]
+    names = {}
+    for side, paths in enumerate((before - after, after - before)):
+        for path in sorted(paths):
+            names.setdefault(path.rsplit("/", 1)[-1], ([], []))[side].append(path)
+    unclear = []
+    for name, (gone, new) in sorted(names.items()):
+        if len(gone) == len(new) == 1:
+            pairs.append((gone[0], new[0]))
+            continue
+        pairs += [(path, None) for path in gone] + [(None, path) for path in new]
+        if gone and new:
+            unclear.append((gone + new, f"{name}: {len(gone)} of this name are gone and {len(new)} are new, so nothing says which has "
+                           "moved where: they are not compared"))
+    return sorted(pairs, key=lambda pair: pair[1] or pair[0]), unclear
+
+
 def main():
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
@@ -171,29 +195,42 @@ def main():
                 sys.exit(f"{file} is not an image of the firmware")
         return compare_images(*files)
     folders, only = [Path(folder) for folder in sys.argv[1:3]], sys.argv[3] if len(sys.argv) == 4 else ""
-    before, after = ({str(file.relative_to(folder)): file for file in folder.rglob("*.obj") if only in str(file.relative_to(folder))}
-                     for folder in folders)
-    if not before or not after:
-        print(f"No objects in {folders[0] if not before else folders[1]}")
-        return 2
-    differ = only_names = 0
-    for path in sorted(before.keys() | after.keys()):
-        old, new = (sections(files[path]) if path in files else {} for files in (before, after))
+    before, after = ({file.relative_to(folder).as_posix(): file for file in folder.rglob("*.obj")} for folder in folders)
+    pairs, unclear = together(before.keys(), after.keys())
+    pairs = [pair for pair in pairs if any(only in path for path in pair if path)]
+    for side, folder in enumerate(folders):
+        if not any(pair[side] for pair in pairs):
+            print(f"No objects in {folder}")
+            return 2
+    differ = only_names = moved = 0
+    for was, path in pairs:
+        old, new = (sections(files[path]) if path else {} for files, path in ((before, was), (after, path)))
         lines, renamed = compare(old, new)
-        if not lines and path in before and path in after:
+        name = (path or was).split(".dir/")[-1]
+        if was and path and was != path:
+            moved += 1
+            name += f" (moved, it was {was.split('.dir/')[-1]})"
+        elif not was or not path:
+            name += " (new)" if path else " (gone)"
+        if not lines and was and path:
             if renamed:
                 only_names += 1
-                print(f"{path.split('.dir/')[-1]}: renamed only ({renamed} sections)")
+                print(f"{name}: renamed only ({renamed} sections)")
+            elif was != path:
+                print(f"{name}: the same")
             continue
         differ += 1
         sizes = [sum(size for _, size, *_ in found.values()) for found in (old, new)]
-        there = "" if path in before and path in after else " (new)" if path in after else " (gone)"
-        print(f"{path.split('.dir/')[-1]}{there}: {sizes[0]:,} -> {sizes[1]:,} bytes ({sizes[1] - sizes[0]:+,})")
+        print(f"{name}: {sizes[0]:,} -> {sizes[1]:,} bytes ({sizes[1] - sizes[0]:+,})")
         print("\n".join(lines))
         if renamed:
             print(f"    {renamed} more sections: renamed only")
-    print(f"{differ} of {len(before.keys() | after.keys())} objects differ"
-          + (f", and {only_names} more have only other names" if only_names else ""))
+    for paths, line in unclear:
+        if any(only in path for path in paths):
+            print(line)
+    print(f"{differ} of {len(pairs)} objects differ"
+          + (f", and {only_names} more have only other names" if only_names else "")
+          + (f"; {moved} have moved" if moved else ""))
     return 1 if differ else 0
 
 

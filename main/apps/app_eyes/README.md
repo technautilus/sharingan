@@ -598,7 +598,7 @@ python3 tools/compare_objects.py build/objects-before build/esp-idf/main
 
 It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/engine/view/`, to see only those.
 
-A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
+A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. A file that has moved to another folder is told as "moved", and compared with what it was, if no other file of its name has moved too. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
 
 ## On the watch
 
