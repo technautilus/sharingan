@@ -161,6 +161,25 @@ The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Got
 | `rengoku` | Rengoku | 炼狱 | 煉獄杏寿郎 |
 | `muzan` | Muzan | 无惨 | 鬼舞辻無惨 |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `tanjiro` | Signature | It rests on you for four to eight seconds. When it looks aside, it soon comes back to you. | 它注视你四到八秒。看向别处时，很快又回到你身上。 | 四秒から八秒あなたを見つめます。よそを見ても、すぐあなたに戻ります。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | It fights: its look jumps from point to point. When it is hard, the eye is white with a small dot for a moment first. At the end it narrows its lids. | 它会战斗：视线从一点跳到另一点。用力摇晃时，眼睛会先有一瞬变成全白，只剩一个小点。最后它眯起眼睛。 | 戦い始め、視線が点から点へ跳びます。強く揺さぶると、その前に一瞬、目が真っ白になり小さな点だけが残ります。最後に目を細めます。 |
+| `nezuko` | Signature | Its look drifts off, and it blinks slowly, often only half way. A tap opens its lids all the way. | 视线会飘走，眨眼很慢，常常只眨到一半。点一下，眼睛就完全睁开。 | 視線がふらりと離れ、まばたきはゆっくりで、途中までしか閉じないこともよくあります。タップすると目を大きく見開きます。 |
+| | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
+| | Shaken | Light shaking rocks it: the lids sink further and further. When it is hard, it fights. After both it sleeps for some seconds. | 轻轻摇晃会把它哄困：眼睑越沉越低。用力摇晃时它会战斗。两种情况之后，它都会睡几秒。 | 軽く揺さぶると、あやされるようにまぶたが下がっていきます。強く揺さぶると戦います。どちらのあとも、数秒眠ります。 |
+| `rengoku` | Signature | It looks straight at you, jumps far aside and is back at once. Now and then it glows by itself. | 它直视你，视线远远跳开，又立刻回来。偶尔会自己发光。 | まっすぐあなたを見て、遠くへ視線を跳ばし、すぐに戻ります。ときどきひとりでに光ります。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | The lightest shaking is enough to make it fight. Then it narrows its lids and shines. | 最轻的摇晃就足以让它战斗。停下后，它眯起眼睛并发光。 | ごく軽く揺さぶるだけで戦い始めます。収まると目を細めて光ります。 |
+| `muzan` | Signature | It looks past you and comes back to you, always after the same time, like a clock. | 它看向你身旁，再回到你身上，每次间隔都一样，像钟表。 | あなたの横へ目をやっては戻ります。間隔はいつも同じで、時計のようです。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, it shuts until that is over. Then it looks at you for a long time. | 轻轻摇晃时它不动。用力摇晃时，它闭上眼睛，直到停下。之后它会久久地看着你。 | 軽く揺さぶっても動きません。強く揺さぶると、収まるまで目を閉じます。そのあと、長くあなたを見つめます。 |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence.
