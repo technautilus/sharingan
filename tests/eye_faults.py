@@ -434,6 +434,7 @@ CHARACTER_FAULTS = {
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
+GESTURES = ["-DEYES_PACK=../../../../tests/packs/gestures", "-include", "../tests/eye_leaning.h"]
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
@@ -441,6 +442,7 @@ SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
+GESTURE_TEST = "eye_gesture_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -464,6 +466,12 @@ ELSEWHERE = {
     "an eye that nobody has said anything about fights": ((LIFE, "now == Shake::Fight) return fight();", "now == Shake::Fight || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(my.now == Shake::Unmoved && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
+    "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return _effects.left();", "        my.on = false;\n        return 0.0f;"), GESTURE_TEST, GESTURES),
+    "gestures come one after the other": ((LIFE, "!my.on && my.since >= _habits->gesture_every;", "!my.on;"), GESTURE_TEST, GESTURES),
+    "a gesture that glows is no heavy scene": ((LIFE, " || lit(_gesture)) return true;", ") return true;"), GESTURE_TEST, GESTURES),
+    "each gesture comes as often as the others": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "fits(i, eye) && given.share[i] > 0 ? 1u : 0u;"), GESTURE_TEST, GESTURES),
+    "a gesture turns a pattern that does not turn": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "uint32_t(given.share[i]);"), GESTURE_TEST, GESTURES),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
@@ -482,7 +490,7 @@ ELSEWHERE = {
     "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
     "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
-    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
+    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || _life.gesturing() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
@@ -547,7 +555,7 @@ ELSEWHERE = {
     "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
     "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
     "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
-    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f) return true;", "_won) return true;"), "eye_at_30_test", AT_30),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_at_30_test", AT_30),
     "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
     "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
     "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),
