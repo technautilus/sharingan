@@ -181,7 +181,7 @@ flowchart TD
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
     def["packs/left_out.h<br/>补充省略的行，不属于任何人"] --> choice
-    choice --> lids["styles/kimetsu.h"]
+    choice --> lids["styles/tanjiro.h"]
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>效果的清单"]
     choice --> ways["changes/changes.h<br/>变化的清单"]
