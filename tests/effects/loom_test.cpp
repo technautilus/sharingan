@@ -44,12 +44,38 @@ void looms()
     assert(show(loom, eye, 5, 3.8f, 2.0f).took() < 2.0f + 0.9f);  // Cut short, it is soon gone.
 }
 
+// The lids give way as the ball comes nearer, both by the same part, and never close. Afterwards they are where they
+// were.
+void lids()
+{
+    static_assert(Loom::Leans);
+    Loom loom;
+    Dice dice(7u);
+    loom.plan({eye_of(kinds::Eternal), 3.8f}, dice);
+    loom.begin();
+    float least = 0.0f;
+    for (loom.update(Refresh); !loom.over(); loom.update(Refresh)) {
+        Pose pose;
+        Lean lean;
+        loom.show(pose), loom.lean(lean);
+        assert(lean.upper == lean.lower && lean.upper <= 0.0f && lean.upper >= -1.0f);
+        assert(std::fabs(lean.upper * 0.27f + pose.near) < 1e-5f);
+        assert(lean.look_x == 0.0f && lean.look_y == 0.0f);  // The look stays on you.
+        least = std::min(least, lean.upper);
+    }
+    assert(least < -0.7f);
+    Lean after;
+    loom.lean(after);
+    assert(after == Lean{});
+}
+
 }  // namespace
 
 int main()
 {
     Loom loom;
-    for (const Level level : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan})
-        check(loom, eye_of(level));
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan})
+        check(loom, eye_of(kind));
     looms();
+    lids();
 }

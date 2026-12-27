@@ -20,9 +20,9 @@ inline constexpr Outline Shape = {-1.31f, 0.32f, 1.33f, -0.38f,
                                   {0.10f, 1.10f, 0.90f}};
 // clang-format on
 
-// Nothing tears its lids open: wide, they stand as at rest.
-inline constexpr float UpperWide  = 0.19f;
-inline constexpr float LowerWide  = 0.40f;
+// So far the lids give way when the eye comes nearer: as if all of it had grown.
+inline constexpr float UpperWide  = 0.11f;
+inline constexpr float LowerWide  = 0.22f;
 inline constexpr float ShadowDeep = 0.09f;
 
 // It hardly looks aside.

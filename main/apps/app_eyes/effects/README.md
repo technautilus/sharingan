@@ -104,7 +104,7 @@ One clean cut. The eye is there with one thrust, stands still for a moment, and 
 
 ### `loom`
 
-Something comes nearer in the dark. The eye grows, slowly and without a stop, for about three seconds, and its rings widen with it. Then it goes back to where it was. It has no light, and it begins so slowly that you see late that it moves.
+Something comes nearer in the dark. The eye grows, slowly and without a stop, for about three seconds: its rings widen, and its lids give way as far as they do in the style of the eye. Then it goes back to where it was. It has no light, and it begins so slowly that you see late that it moves.
 
 - **Which eyes:** all
 - **To have it:** name `Loom` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it for Imu, and its page shows it.
