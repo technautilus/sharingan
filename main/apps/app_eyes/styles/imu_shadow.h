@@ -28,7 +28,7 @@ inline constexpr float ShadowDeep = 0.09f;
 // It hardly looks aside.
 inline constexpr float LookWide  = 0.30f;
 inline constexpr float LookUp    = 0.10f;
-inline constexpr float LookDown  = 0.12f;
+inline constexpr float LookDown  = 0.24f;  // It looks down at those who kneel.
 inline constexpr float FightUp   = 0.20f;
 inline constexpr float FightDown = 0.22f;
 
