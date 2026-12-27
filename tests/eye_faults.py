@@ -443,6 +443,8 @@ SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
 GESTURE_TEST = "eye_gesture_test"
+BLINKS = ["-DEYES_PACK=../../../../tests/packs/blinks"]
+BLINKS_TEST = "eye_blinks_test"
 TAPS = ["-DEYES_PACK=../../../../tests/packs/taps"]
 TAP_TEST = "eye_tap_test"
 DROOPING = ["-DEYES_CHARACTER=../../../../tests/eye_drooping"]
@@ -481,13 +483,21 @@ ELSEWHERE = {
     "a tap does not wake a lid that hangs": ((LIFE, "if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);", ""), DROOP_TEST, DROOPING),
     "an eye that loses interest lifts the lid that hangs": ((LIFE, "if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));", ""), DROOP_TEST, DROOPING),
     "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
+    "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
+    "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),
+    "an eye that blinks like a clock blinks after a rest too": ((LIFE, "_habits->blink_every == 0.0f && (of >= 100", "(of >= 100"), BLINKS_TEST, BLINKS),
+    "every rest ends in a blink": ((LIFE, "if (!blinks(_habits->blink_of)) break;", ""), BLINKS_TEST, BLINKS),
+    "every glare ends in a blink": ((LIFE, "_alert = _habits->alert_time + 4.0f;\n        if (blinks(_habits->blink_ends)) blink();", "_alert = _habits->alert_time + 4.0f;\n        blink();"), BLINKS_TEST, BLINKS),
+    "every stare ends in a blink": ((LIFE, "add(Act::Wait, between(0.6f, 1.0f));\n            if (blinks(_habits->blink_ends)) blink();", "add(Act::Wait, between(0.6f, 1.0f));\n            blink();"), BLINKS_TEST, BLINKS),
+    "every glow ends in a blink": ((LIFE, "_habits->ember_out_to));\n            if (blinks(_habits->blink_ends)) blink();", "_habits->ember_out_to));\n            blink();"), BLINKS_TEST, BLINKS),
+    "the lids of an eye that does not blink stay where they are": ((LIFE, "        lids(Lid::Calm, _habits->settle_pace);\n        return false;", "        return false;"), BLINKS_TEST, BLINKS),
     "a tap lets nobody wait": ((LIFE, "add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));", ""), TAP_TEST, TAPS),
     "an eye that lets you wait and turns does not show that it has felt you": ((LIFE, "const bool shows  = counts || waited;", "const bool shows  = counts;"), TAP_TEST, TAPS),
     "the look jumps to you for the power of an eye that takes its time": ((LIFE, "if (_habits->tap_comes > 0.0f)", "if (false)"), TAP_TEST, TAPS),
     "a power begins with a blink as often as before": ((LIFE, "before >= 4 - _habits->aside_before - _habits->blink_before", "before == 2"), TAP_TEST, TAPS),
     "a power begins with a look aside as often as before": ((LIFE, "before >= 4 - _habits->aside_before;", "before == 3;"), TAP_TEST, TAPS),
-    "a power ends in a blink that nobody asked for": ((LIFE, "if (blinks > 0 && (tired || (dice >> 8) % 3 >= 3 - blinks)) blink();", "if (tired || (dice >> 8) % 3 != 0) blink();"), TAP_TEST, TAPS),
-    "tired lids stay down without a blink": ((LIFE, "if (blinks == 0 && tired) lids(Lid::Calm, _habits->settle_pace);", ""), TAP_TEST, TAPS),
+    "a power ends in a blink that nobody asked for": ((LIFE, "if (last > 0 && (tired || (dice >> 8) % 3 >= 3 - last)) blink();", "if (tired || (dice >> 8) % 3 != 0) blink();"), TAP_TEST, TAPS),
+    "tired lids stay down without a blink": ((LIFE, "if (last == 0 && tired) lids(Lid::Calm, _habits->settle_pace);", ""), TAP_TEST, TAPS),
     "an eye that looks past you stays on you after its power": ((LIFE, "if (elsewhere() && !(_look == home())) jump(_look, home());", ""), TAP_TEST, TAPS),
     "an eye that looks past you glances about": ((LIFE, "        if (elsewhere()) {", "        if (false) {"), TAP_TEST, TAPS),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),

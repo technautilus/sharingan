@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drooping eyes_drawn_back eyes_beyond eyes_leaning eyes_many_outlines eyes_scrambled
-    eyes_other_tags eyes_own_lists eyes_bare eyes_shaken eyes_fingers eyes_gestures eyes_taps
+    eyes_other_tags eyes_own_lists eyes_bare eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     set(eyes_from "${repo}/tools/eyes_pack/here.cpp")
@@ -196,8 +196,8 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
 # shaken four eyes answer to shaking with something else than a fight, and in fingers three do not let a finger turn
 # their pattern. In gestures three nod or shine by themselves, with the effects of tests/eye_leaning.h. In taps four
-# take a tap each in another way, and one of them looks past you.
-foreach(pack same_characters three_characters own_lists bare shaken fingers gestures taps)
+# take a tap each in another way, and one of them looks past you. In blinks four blink each in another way.
+foreach(pack same_characters three_characters own_lists bare shaken fingers gestures taps blinks)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -226,7 +226,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles two_lines two_skins drawn six_eyes same_characters three_characters own_lists
-    standing many_outlines bare shaken fingers gestures taps)
+    standing many_outlines bare shaken fingers gestures taps blinks)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -285,7 +285,7 @@ endif()
 # gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_three_sizes those of the pack
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
 # gaze_preview_fingers shows those that do not turn under a finger.
-foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_taps eyes_drooping eyes_three_sizes eyes_small eyes_smallest
+foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_drooping eyes_three_sizes eyes_small eyes_smallest
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -545,6 +545,9 @@ add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
+# When it blinks.
+add_eye_test(eye_blinks_test eyes_blinks eye_blinks_test)
+add_eye_test(eye_characters_test_blinks eyes_blinks eye_characters_test)
 add_eye_test(eye_characters_test_gestures eyes_gestures eye_characters_test)
 add_eye_test(effect_effects_test_leaning eyes_leaning effects/effects_test)
 add_eye_test(eye_bounds_test_sizes eyes_beyond_sizes eye_bounds_test)

@@ -97,8 +97,10 @@ void living()
         "in ten minutes it blinks %d times or more, and looks at you, or where its look rests, for %.0f%% of the time "
         "or more\n",
         fewest, 100.0f * least);
-    // An eye that does not blink is a picture. And this one is looking at you.
-    need(fewest >= 20, "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
+    // An eye that does not blink is a picture, unless its character says so. And this one is looking at you.
+    const bool never = f::BlinkOf == 0 && f::BlinkEvery == 0.0f;
+    need(never || fewest >= 20,
+         "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
     need(least >= 0.5f,
          "it looks at you, or where HomeX and HomeY say, for half of its time or more. GlanceOf and AwayOf say how "
          "often it does not, "
@@ -228,7 +230,7 @@ void shaken()
         const Pose pose = life.pose();
         assert(sound(pose) && !life.fighting());
         glare   = std::max(glare, pose.glare), glow = std::max(glow, pose.glow);
-        blinked = glare > 0.9f && shut(pose);
+        blinked = glare > 0.9f && (shut(pose) || (f::BlinkEnds < 100 && pose.glare < 0.05f));
     }
     need(blinked,
          "after a fight it glares, and a blink ends that within twelve seconds: GlareFrom, GlareTo and GlarePace.");
