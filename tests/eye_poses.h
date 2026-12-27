@@ -19,7 +19,6 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
     constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     const Style& style    = styles::of(eye);
     const Habits& habits  = characters::of(eye);
-    const float Lights    = habits.glare_light;  // In the glare its iris is so much lighter.
     const float U = style.upper_rest, L = style.lower_rest;
     // The looks are those of an eye that looks far. One that does not goes to the end of its own way.
     const float side = style.look_wide * habits.side_to;
