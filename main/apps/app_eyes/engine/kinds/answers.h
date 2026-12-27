@@ -23,6 +23,8 @@ enum class Shake : uint32_t {
                      // stands in the place of the pattern and turns (Daze), and slows down when the shaking is over.
     KnockedOut = 7,  // Only for hard shaking: for a moment the eye goes out and shows another sign (KnockOut). Then it
                      // goes on as in weak shaking, and that does not happen again for some seconds.
+    Gesture = 8,     // It looks at you and makes its gestures (the list Gestures), one after another: a laugh, for one.
+                     // Without any that it can show it only looks at you.
 };
 
 // When it is over.

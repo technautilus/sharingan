@@ -249,8 +249,8 @@ For example the Hollow in Ichigo.
 | Never rests | `HoldFrom` 0.4 to 0.8, `HoldTo` 1.5 to 2.5, `TinyJump` 0.05 to 0.08 | `hollow_ichigo` |
 | Is suddenly there, close and wide open | `StareOf` 20 to 30, `StareEvery` 5 to 10, `StareNear` 0.04 to 0.06, `SnapPace` 80 to 110 | `hollow_ichigo` |
 | Shakes with laughter | `Effects` with `Laugh` | `hollow_ichigo` |
-| Shaken: jumps at once, and into the corners | `OnShake` `Shake::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
-| Laughs while it is shaken | *Not possible yet:* a gesture comes when it is over, with `After::Gesture` | |
+| Shaken hard: jumps at once, and into the corners | `OnShakeHard` `Shake::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
+| Laughs for as long as it is shaken weakly | `OnShake` `Shake::Gesture` with a list `Gestures`, `OnShakeHard` `Shake::Fight` | `hollow_ichigo` |
 
 **Rather not:** a regular rhythm, rest, soft lids.
 

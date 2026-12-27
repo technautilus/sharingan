@@ -79,7 +79,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs), and [an answer of its own to a tap](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests).
 
-**Not yet:** a slit that narrows, a smile at rest, a laugh while it is shaken, and some more: [issue 105](https://github.com/yunho7687/irisling/issues/105) has the list. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
+**Not yet:** a slit that narrows, a smile at rest, a look to the place of a tap, and some more: [issue 105](https://github.com/yunho7687/irisling/issues/105) has the list. For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
