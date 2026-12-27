@@ -43,7 +43,7 @@ void named()
 
 // If the pack has kinds, every eye is of one of them: the price of its power and its place among the others hang on that.
 // Its tags are looked at by tools/eyes/bake_eyes.py --check, which can still read the words.
-void kinds()
+void of_a_kind()
 {
     if (names_in(KindWords) == 0) return;
     for (int eye = 0; eye < int(designs().size()); ++eye)
@@ -164,6 +164,7 @@ void living()
 int main()
 {
     named();
+    of_a_kind();
     used();
     keys();
     living();
