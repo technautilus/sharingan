@@ -76,7 +76,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 16,255 pixels. No more than 72,194 pixels are filled with colour, 22 % less than in that picture. It draws no outline at all. Its tables take 6,442 bytes more of the fast memory, of which the watch has 28,463 left, and the code of the line and the skin takes about 6.5 KB more. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 16,255 pixels. No more than 72,194 pixels are filled with colour, 22 % less than in that picture. It draws no outline at all. Its tables take 6,442 bytes more of the fast memory, of which the watch has 28,431 left, and the code of the line and the skin takes about 6.5 KB more. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the design comes from
 

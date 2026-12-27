@@ -508,11 +508,11 @@ was built with.
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
   file, and makes its tables for the size of the iris that the file says. One run on a
-  watch, with the default pack and three of its eyes (28 December 2026, 428ed5fb), had no picture torn or late. Another
+  watch, with the default pack and three of its eyes (28 December 2026, 19962ec3), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
   does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
-  built with. This has not run on a watch yet.
+  built with. The run named above played the effects of the file, too.
 - **Nobody plays the changes of a file yet.** Every engine checks them, and shows those that it was built with.
 - **Changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. But a change that the build does not have is not shown, whatever the file says.
