@@ -421,6 +421,11 @@ public:
         constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
         return Glows;
     }
+    bool turns() const override
+    {
+        constexpr bool Turns = turned_by(Described.tracks) > Tremble;
+        return Turns;
+    }
 
 private:
     static inline constinit uint16_t _tags = asked_in(TagWords, Words);

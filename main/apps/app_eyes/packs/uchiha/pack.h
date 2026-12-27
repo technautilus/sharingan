@@ -9,7 +9,8 @@
 // A pack is a list of names, and nothing else: which shape the eye has, how it behaves, what its power shows, how one
 // eye turns into another, and which eyes there are. ../README.md says how to make one of your own.
 //
-// Every line here stands in #ifndef, which no other pack needs: what another pack leaves out is taken from this one.
+// Every line here stands in #ifndef, which no other pack needs: the packs of the tests take from this file what they do
+// not say themselves.
 
 // The shape of the eye: a file of styles/.
 #ifndef EYES_STYLE
@@ -19,6 +20,15 @@
 // Its character, what it does and how often: a file of characters/.
 #ifndef EYES_CHARACTER
 #define EYES_CHARACTER uchiha
+// Ten of its eyes are somebody with a character of their own, which says what differs from that one: (a file of
+// characters/, the eye). A pack of the tests that names a character or its eyes does not get them, and a build that names
+// one character has it in all eyes.
+#if !defined(EYES_CHARACTERS) && !defined(EYES_ORDER) && !defined(EYES_BUILD_CHARACTER)
+#define EYES_CHARACTERS                                                                                                \
+    (itachi, itachi), (sasuke_boy, one_tomoe), (sasuke_team, two_tomoe), (sasuke_leaving, three_tomoe),                \
+    (sasuke_eternal, sasuke_eternal), (shisui, shisui), (kakashi, obito_kakashi), (madara, madara_eternal),            \
+    (nagato, nagato), (kaguya, kaguya)
+#endif
 #endif
 
 // What its power shows: classes of effects/, in the order in which the dice pick them.

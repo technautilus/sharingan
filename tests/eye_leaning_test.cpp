@@ -90,16 +90,18 @@ void the_life_follows()
             need(near(life.pose().upper, before.upper), who + "and it is over without a jump");
 
             for (float time = 0.0f; time < 12.0f; time += Refresh) life.update(Refresh, true);
-            float aside = 0.0f, up = 0.0f, lower = 0.0f;
+            float aside = 0.0f, up = 0.0f, lower = 0.0f, open = 1.0f;
             use(life, measures, [&](const Pose& pose, float) {
                 smooth(pose);
                 aside = std::max(aside, std::fabs(pose.look.x)), lower = std::max(lower, pose.lower);
+                open = std::min(open, pose.lower);
                 up = std::max(up, std::fabs(pose.look.y));
             });
             need(aside > 0.55f * style.look_wide, who + "it looks aside, " + std::to_string(aside));
             need(up > 0.0f, who + "and one value moves the look both ways");
-            need(lower > style.lower_rest + 0.3f * (1.0f - style.lower_rest),
-                 who + "while its lower lid rises, " + std::to_string(lower));
+            // For its power a character may open the lid first: it rises from there.
+            need(lower > open + 0.3f * (1.0f - open),
+                 who + "while its lower lid rises, from " + std::to_string(open) + " to " + std::to_string(lower));
         }
     }
 }

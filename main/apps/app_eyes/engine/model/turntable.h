@@ -8,6 +8,7 @@
 #include "feel.h"
 #include "finger_speed.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -100,6 +101,27 @@ public:
         return tap;
     }
 
+    // Whether the hand turns the disc. If not, it still tells a tap from a hand, and where the finger is.
+    void turns(bool may)
+    {
+        _fixed = !may;
+        if (_fixed) _follows = _catching = false, _behind = _lead = 0.0f;
+    }
+    // A finger is on the glass. One that the panel loses for a moment still is.
+    bool touched() const
+    {
+        return _ready && (_down || (_known && _now - _up_time < LostMs));
+    }
+    // And it is no tap any more.
+    bool held() const
+    {
+        return _ready && _down && !mayTap();
+    }
+    // Where it was seen last, from the middle, in parts of the way to the rim.
+    std::array<float, 2> place() const
+    {
+        return {float(_x - Middle) / Middle, float(_y - Middle) / Middle};
+    }
     // A finger that is on the glass now does nothing until it lifts.
     void ignore()
     {
@@ -110,8 +132,8 @@ public:
     // The angle that the disc turns in this time, clockwise.
     float advance(float seconds, const Standing& stands = {})
     {
-        const bool swings  = stands.ways > 0 && !_down && !_lifted && _behind == 0.0f && _now - _up_time >= LostMs &&
-                             (_swings || std::fabs(_speed) <= feel::UprightCatch);
+        const bool free    = _fixed || (!_down && !_lifted && _behind == 0.0f && _now - _up_time >= LostMs);
+        const bool swings  = stands.ways > 0 && free && (_swings || std::fabs(_speed) <= feel::UprightCatch);
         const float turned = swings ? swing(seconds, stands) : run(seconds);
         if (!swings) _swings = false;
         // What a tap has moved the disc by goes back by itself, and is not aslant.
@@ -139,9 +161,11 @@ public:
         return _lifted || (_down && !_tapped && _now - _down_time <= TapMs);
     }
     // No hand turns the disc or holds it, and it neither runs nor has a way back to go. A finger that may still be only
-    // a tap is no hand, and the little that the disc went with it does not count.
+    // a tap is no hand, and the little that the disc went with it does not count. On a disc that no hand turns, none
+    // is.
     bool quiet() const
     {
+        if (_fixed) return _speed == 0.0f && !_aslant;
         return _ready && (mayTap() || (!_down && _speed == 0.0f && !_aslant));
     }
     // Something else goes on with the speed of the disc, and with where it stands.
@@ -166,6 +190,7 @@ private:
     static constexpr float SwingStep = 0.004f;  // Seconds, at most: the swing is counted in steps.
 
     bool _grip;
+    bool _fixed    = false;  // No hand turns it.
     bool _ready    = false;  // A finger that is there when the app opens must be lifted first.
     bool _down     = false;
     bool _known    = false;  // The last finger was a real one.
@@ -314,11 +339,11 @@ private:
         _x                 = x;
         _y                 = y;
         _way += turned;
-        _behind += turned;
+        if (!_fixed) _behind += turned;
         sample(now);
         const int dx = x - _first_x, dy = y - _first_y;
         const int square = dx * dx + dy * dy;
-        if (!_follows && square > ShakePx * ShakePx) _follows = _catching = true;
+        if (!_fixed && !_follows && square > ShakePx * ShakePx) _follows = _catching = true;
         if (square > TapPx * TapPx) _tapped = true;
     }
 
