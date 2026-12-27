@@ -287,11 +287,11 @@ flowchart TD
 
 | 内存 | 大小 | 用途 |
 | --- | --- | --- |
-| **快内存**，在芯片里面 | 总共 512 KB。测量默认包时大约还剩 20 KB | `make_fast()`：最内层循环要读的表，还有另一个核心上那个任务的栈。`FAST_CODE`：最内层循环的代码本身 |
+| **快内存**，在芯片里面 | 总共 512 KB。测量默认包时还剩 28 KB | `make_fast()`：最内层循环要读的表，还有另一个核心上那个任务的栈。`FAST_CODE`：最内层循环的代码本身 |
 | PSRAM，单独的一块芯片 | 8 MB | `make_slow()`：其他一切，包括 `EyeScreen` 对象自己 |
 | 时钟的内存（RTC） | 8 KB | 不使用。SDK 会把它当作“内部内存”分配，但它慢好几倍 |
 
-表放错内存时，程序仍能运行，但会变慢。所以应用打开时在日志里写一行：`fast memory left: …, largest piece …, parts outside: none`。最后必须是 `none`。眼线让眼皮的表多占 1.3 KB，肤色自己要 1.5 KB，两者的代码合起来再多 2.5 KB。
+表放错内存时，程序仍能运行，但会变慢。所以应用打开时在日志里写一行：`fast memory left: …, largest piece …, parts outside: none`。最后必须是 `none`。眼线让眼皮的表多占 2 KB，肤色自己要 3 KB，两者的代码合起来再多 6.7 KB。构建固件时会统计全部占用，剩余不足 8 KB 就给出警告：[Too little fast memory](PERFORMANCE.md#too-little-fast-memory)（英文）。
 
 ## 速度的测量
 

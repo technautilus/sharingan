@@ -291,11 +291,11 @@ Three memories are available. The names in the code decide which one is used:
 
 | Memory | Size | Who gets it |
 | --- | --- | --- |
-| **Fast memory**, inside the chip | 512 KB for everything, about 20 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
+| **Fast memory**, inside the chip | 512 KB for everything, 28 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
 | PSRAM, a chip of its own | 8 MB | `make_slow()`: everything else, including the screen object itself |
 | Memory of the clock (RTC) | 8 KB | Not to be used. The SDK allocates it as "internal", and it is several times slower |
 
-A table in the wrong memory still works, but slowly. So the app writes one line into the log when it opens: `fast memory left: …, largest piece …, parts outside: none`. It must end with `none`. A lid line adds 1.3 KB to the table of the lids, a skin takes 1.5 KB of its own, and the code of both 2.5 KB more.
+A table in the wrong memory still works, but slowly. So the app writes one line into the log when it opens: `fast memory left: …, largest piece …, parts outside: none`. It must end with `none`. A lid line adds 2 KB to the table of the lids, a skin takes 3 KB of its own, and the code of both 6.7 KB more. The build counts all of it, and warns if less than 8 KB stay free: [Too little fast memory](PERFORMANCE.md#too-little-fast-memory).
 
 ## How speed is measured
 
