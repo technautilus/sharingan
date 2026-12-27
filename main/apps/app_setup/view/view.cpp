@@ -569,9 +569,6 @@ bool SettingsView::drawWifi(PageBuilder& page, Canvas& canvas)
             detail   = _wifi_status.apSsid;
             address  = _wifi_status.apUrl;
             break;
-        case Hal::WifiMode::BadgeAp:
-            headline = "Badge AP active";
-            break;
         case Hal::WifiMode::Error:
             headline = "Wi-Fi error";
             detail   = _wifi_status.message;

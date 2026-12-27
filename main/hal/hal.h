@@ -255,8 +255,6 @@ private:
     void fs_init();
     void wifi_init();
     void wifi_tick();
-    void wifi_enter_badge_ap();
-    void wifi_exit_badge_ap();
 };
 
 Hal& GetHAL();
