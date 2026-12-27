@@ -157,7 +157,7 @@ An effect stands for something in a story. Name one in a pack if it means someth
 
 [Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.
 
-Which effects of its pack an eye shows, and how often each, is on [the list of its character](../README.md#the-effects-of-a-character). An effect that asks for a tag in its `fits`, as `blood` does, is besides shown only by the eyes that carry the tag.
+A pack has one list for all its eyes, and the character of an eye can name those that are its own: [The effects of a character](../README.md#the-effects-of-a-character). An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag.
 
 ## Choose your effects
 

@@ -41,19 +41,24 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
+LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
+KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
+ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
+TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES = "styles/styles.h"
+STYLE_KIND = "engine/kinds/style.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
+BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -70,7 +75,7 @@ STYLE_FAULTS = {
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if ((styles::Beside > 0 || styles::Live) && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
     "lids that put on another style stand as they stood": (LIDS, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
-    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
+    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) {", "    if (false)\n        for (int s = RimStep; s < Steps; ++s) {"),
     "every eye has the white of the pack": (IRIS, "_outside   = _ringed ? design.middle : white();", "_outside   = _ringed ? design.middle : styles::All[0].white;"),
     "the ball behind the lids is that of the pack": (RASTER, "if (_opening) seen.ball.wear(*_opening);", ""),
     "the ball of the halo is that of the pack": (HALO, "    ball.wear(lids);\n", ""),
@@ -158,7 +163,7 @@ FAULTS = {
     "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
     "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),
     "a track that is cut short counts on from where it was": (PLAYED, "            _time = std::max(_time, _end);\n", ""),
-    "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? _tracks[i - 1].last() : 0.0f", "0.0f"),
+    "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? playing()[i - 1].last() : 0.0f", "0.0f"),
     "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
     "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
     "an effect for eyes without a white is shown by all": (TRACK, "eye.white == (those.white > 0)", "eye.white >= (those.white > 0)"),
@@ -194,6 +199,11 @@ FAULTS = {
     "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
+    "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
+    "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
+    "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
+    "the edge of the shadow does not go on from row to row": (LIDS, ", shaded -= Sub * up)", ")", STEEP),
+    "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
@@ -230,8 +240,6 @@ FAULTS = {
     "lids that move far from the inner corner are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && (place > 8 || asked == _asked[place]);"),
     "lids that get other columns are left as they stand": (LIDS, "bool stand = from == _from && to == _to;", "bool stand = true;"),
     "lids that stand are made anew all the same": (LIDS, "    if (stand) return;\n", ""),
-    "two black pixels at the edge of a shape: the second one keeps its light": (RASTER, "line[x] = line[to - 1] = 0;", "line[x] = 0;"),
-    "three black pixels at the edge of a shape: the middle one keeps its light": (RASTER, "if (to - x <= 2) {", "if (to - x <= 3) {"),
     "the negative has the full light": (INVERSION, "    return (pair >> 1 & 0x6F7B6F7Bu) | (pair << 15 & 0x80008000u);", "    return pair;"),
     "the negative loses a bit of its green": (INVERSION, "(pair << 15 & 0x80008000u)", "(pair << 15 & 0x00000000u)"),
     "the negative goes on beyond its ring": (INVERSION, "const int last    = std::min(int(Middle + outer + 0.5f), left + width);", "const int last    = left + width;"),
@@ -287,8 +295,13 @@ FAULTS = {
     "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
     "a column that the end of a streak has left first is forgotten": (TEARS, "            made.whole_from =\n", "            if (bottom > top && top < (Middle + reach(x)) * Sub) made.whole_from =\n", STEEP),
     "light between the lids goes on beyond the rim of the round screen": (LIDS, "if constexpr (RimCuts) {", "if constexpr (false) {", STEEP),
-    "the line lies over the edge of the eye": (LINE, "                    line -= std::min(part(middle - eye.upper", "                    line -= 0 * std::min(part(middle - eye.upper", LINED),
-    "the line goes on beyond the rim of the round screen": (LINE, "std::max({first - up, top, ScreenSize / 2 - high});", "std::max({first - up, top, 0});", LINED),
+    "the line lies over the edge of the eye": (LINE, "line -= std::min(inside((middle - eye.upper)", "line -= 0 * std::min(inside((middle - eye.upper)", LINED),
+    "the line goes on beyond the rim of the round screen": (LINE, "std::min({last + down + 1, end, ScreenSize / 2 + rim});", "std::min({last + down + 1, end, ScreenSize});", TWO_LINES),
+    "the line of an open eye lies over the edge of the eye": (LINE, "add(pixel, inside(above) - inside(under));", "add(pixel, below ? inside(above) : inside(above) - 0 * inside(under));", LINED),
+    "the line of an open eye goes on beyond the rim of the round screen": (LINE, "if (round) y =", "if (false) y =", LINED),
+    "two lines that meet are drawn one by one": (LINE, "if (std::max(opens, ends) <= closes && opens <= begins) here.between", "here.between", LINED),
+    "the lower line begins a strip too late": (LINE, "if (end > here.between) side(", "if (top > here.between + 8) side(", LINED),
+    "the line is full one row too far": (LINE, "wholes = last - soft_end - (first + soft + 1)", "wholes = last - soft_end + 1 - (first + soft + 1)", LINED),
     "the line gets thinner where a lid is steep": (LINE, "return std::min(quick_root(1.0f + slope * slope), MostSteep);", "return std::min(1.0f + 0.0f * slope, MostSteep);", LINED),
     "the line has one width from corner to corner": (LINE, "return middle + ((side < 0.0f ? in : out) - middle) * side * side;", "return middle + 0.0f * (in + out) * side;", LINED),
     "lids that have met still have two lines": (LINE, "const bool met    = here.upper > here.lower;", "const bool met    = false;", LINED),
@@ -298,6 +311,10 @@ FAULTS = {
     "a strip with the line in it is taken for night": (SCREEN, " || lids.lineIn(top, rows)", "", LINED),
     "the halo begins at the lid, under the line": (HALO, "lids.outer(", "lids.at(", LINED),
     "the blood hangs from the lid, over the line": (TEARS, "lids.outer(x).lower", "lids.at(x).lower", LINED),
+    "the lower line stays as wide in a shut eye": (LINE, "1.0f - (1.0f - style.lower_line_shut) *", "1.0f - 0.0f *", TWO_LINES),
+    "the lower line gives way from the rest of the eye on": (LINE, "std::clamp(2.0f * closed - 1.0f, 0.0f, 1.0f)", "std::clamp(closed, 0.0f, 1.0f)", TWO_LINES),
+    "the point of the lower line stays as wide in a shut eye": (LINE, "style.upper_line_out, out, slopes", "style.upper_line_out, style.lower_line_out, slopes", TWO_LINES),
+    "the lower line gives way in a glare": (LIDS, "LidLine::share(*_style, up.closed)", "LidLine::share(*_style, std::max(up.closed, glare))", TWO_LINES),
     "the edges of the line cross before its point": (LINE, "if (top_bend - bottom_bend > most) {", "if (false && most > 0.0f) {", LINED),
     "lids that stand keep the line of the eye before": (LIDS, "        if constexpr (styles::Lined) _line.forget();\n    }\n    if (pose", "    }\n    if (pose", TWO_LINES),
     "an eye without a line ends where the line of the eye before did": (LINE, "        _places = {};", "", TWO_LINES),
@@ -309,9 +326,28 @@ FAULTS = {
     "the first picture of an eye has the night for its skin": (SKIN, "another && _step > 0 ? 0 :", "another ? 0 :", TWO_SKINS),
     "the skin of the next eye comes in the picture after the last one went": (SKIN, "another && _step > 0 ? 0 : _changed ? _step", "another && _step > 0 ? 0 : _changed && !another ? _step", TWO_SKINS),
     "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
-    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone", "tone", SKINNED),
-    "the halo is lost in the skin": (SKIN, "            if (halo) {", "            if (false) {", SKINNED),
-    "the skin does not fade": (SKIN, "return square <= _from ? 0", "return square <= 1 << 30 ? 0", SKINNED),
+    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(full, uint32_t(Sub - taken) >> 1) : full", "full", SKINNED),
+    "the skin lies over an edge that is clear of the others": (SKIN, "sum(*pixel, dimmed(tones[y & 1], part))", "tones[y & 1]", SKINNED),
+    "a pixel at an edge has the tone of the skin in the other rows": (SKIN, "dimmed(tones[y & 1], part)", "dimmed(tones[~y & 1], part)", ALL_SKIN),
+    "the skin beside an edge has the tones of the other rows": (SKIN, "const uint16_t one = tones[first & 1], other = tones[~first & 1];", "const uint16_t one = tones[~first & 1], other = tones[first & 1];", ALL_SKIN),
+    "of an odd number of rows beside an edge the last one has no skin": (SKIN, "if (last > first && ((last - first) & 1)) *pixel = one;", "", ALL_SKIN),
+    "a skin that fades is taken for one in a single tone at an edge": (SKIN, " || top < Half - full || end > Half + full) return false;", ") return false;", SKINNED),
+    "lids that nearly meet are taken for two edges clear of each other": (SKIN, "if (near.eye_from >= near.eye_to || ", "if (", TWO_LINED_SKINS),
+    "the skin below the eye has the edge of the lid above it": (LIDS_H, "return below ? _line.slant(column, true, here.lower, next.lower, lid.down)", "return below ? _line.slant(column, true, here.upper, next.upper, lid.down)", ALL_SKIN),
+    "the skin ends at the lid and not at its line": (LINE_H, "if (here.lower <= here.upper) return {from", "if (here.lower <= here.upper + 32000) return {from", SKINNED),
+    "a colour that is full runs over into the next one": (SKIN_H, "if (((a ^ b ^ all) & 0x10820) == 0) return", "if (((a ^ b ^ all) & 0x10800) == 0) return", ALL_SKIN),
+    "the halo is lost in a skin of one tone": (SKIN, "*pixel = tone[light >> 8], std::swap(tone, next);", "std::swap(tone, next);", ALL_SKIN),
+    "the halo beside the lids is lost in a skin that fades": (SKIN, "*pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);", "std::swap(tone, next);", SKINNED),
+    "the halo beside the lids has the tones of the other rows": (SKIN, "tones[2 * (y & 1) + (x & 1)][Halo::Before]", "tones[2 * (~y & 1) + (x & 1)][Halo::Before]", ALL_SKIN),
+    "the halo takes the skin away": (SKIN, "sum(halo._tones[place][i], _tones[place][0])", "halo._tones[place][i]", ALL_SKIN),
+    "the halo lies on a skin that was lighter": (SCREEN, ", _skin->over(*_halo);", ";", ALL_SKIN),
+    "the halo is laid on the edge of the eye as on its skin": (SKIN, "eye_from = std::clamp(row(middle - soft + 1), y, until);", "eye_from = std::clamp(row(middle + soft), y, until);", ALL_SKIN),
+    "the skin is laid over the edge of a lid that comes nearer": (SKIN, "(std::min(one.upper, other.upper) >> 6) - up", "(std::min(one.upper, other.upper) >> 6) + up", SKINNED),
+    "the skin stays where the lids stood": (SKIN, "_lids == &lids && _made == lids.made() && !another", "_lids == &lids && !another", SKINNED),
+    "a lid that is steep takes no more of the skin than a flat one": (SKIN, "steps[across] = uint16_t((Sub / 2 * Sub + across - 1) / across)", "steps[across] = uint16_t(Sub / 2)", SKINNED),
+    "the halo is laid on the edge below the eye as on its skin": (SKIN, "eye_to = std::clamp(row(middle + soft), y, until);", "eye_to = std::clamp(row(middle - soft), y, until);", ALL_SKIN),
+    "the halo is laid on the point of the eye as on its skin": (SKIN, "eye_from = std::clamp(here.from, y, until), ", "eye_from = std::clamp(here.to, y, until), ", TWO_LINED_SKINS),
+    "the skin does not fade": (SKIN, "square <= from ? 0", "square <= 1 << 30 ? 0", SKINNED),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -330,6 +366,47 @@ FAULTS = {
     "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# The sizes of single eyes: eye_sizes_test looks for these in the pack of the tests whose eyes have three sizes, as in
+# tools/eyes_preview/CMakeLists.txt.
+SIZED = "engine/model/sized.h"
+THREE_SIZES = ("EYES_PACK=../../../../tests/packs/three_sizes", ["eye_sizes_test"])
+GROWS = "pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);"
+TELLS = "if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);"
+FAULTS.update({
+    "a single eye may be larger than the pattern": (STYLE_KIND, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
+    "a single eye may be as small as it likes": (STYLE_KIND, "if (one.iris_size < OwnSizeLeast * pack.iris_size - 0.0005f) return SizeOf::Small;", "", THREE_SIZES),
+    "a single eye may be half as large as its pack": (STYLE_KIND, "OwnSizeLeast = 0.6f;", "OwnSizeLeast = 0.5f;", THREE_SIZES),
+    "a size at the least as it is written is refused": (STYLE_KIND, "OwnSizeLeast * pack.iris_size - 0.0005f)", "OwnSizeLeast * pack.iris_size)", THREE_SIZES),
+    "an eye without a white may have a size of its own": (STYLE_KIND, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
+    "the style of a pack may be as small as it likes": (STYLE_KIND, "return pack.iris_size >= PackSizeLeast && pack.iris_size", "return pack.iris_size", THREE_SIZES),
+    "the style of a pack may be as large as it likes": (STYLE_KIND, " && pack.iris_size <= PackSizeMost;", ";", THREE_SIZES),
+    "the table of fields allows a larger iris than the engine draws": (STYLE_KIND, "EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,", "EYES_AS_WRITTEN, Screen, 0.15f, 1.00f,", THREE_SIZES),
+    "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
+    "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
+    "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
+    "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),
+    "the drawing takes the size from the white and not from the pose": (SCREEN, "styles::larger(lids.style()) * pose.sized", "styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)", THREE_SIZES),
+    "the pattern alone has the size of its style": (SCREEN, TELLS, "enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
+    "an eye without lids draws to its size": (SCREEN, "if (whole) enlarge(look,", "enlarge(look,", THREE_SIZES),
+    "the life does not say how much of its size an eye has": (LIFE, "        size_with_white(pose);\n", "", THREE_SIZES),
+    "an eye has its size with the first bit of its white": (SIZED, GROWS, "pose.sized = pose.white > 0.0f ? 1.0f : 0.0f;", THREE_SIZES),
+    "an eye shrinks for as long as its white comes": (SIZED, GROWS, "pose.sized = pose.white;", THREE_SIZES),
+    "at a key an eye keeps its size until its white has gone": (LIFE, "            end_size(pose, part);\n", "", THREE_SIZES),
+    "at a key an eye has the size of the pattern at once": (SIZED, "pose.sized *= left;", "pose.sized = 0.0f;", THREE_SIZES),
+    "a ball takes no size": (BALL, "if constexpr (styles::Sized) _size *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "a pressing lid pushes a small ball down as far as a large one": (BALL, "if constexpr (styles::Sized) _drop *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "the lids are not told the size of the eye": (SCREEN, "        enlarge(stand, look.larger);\n", "", THREE_SIZES),
+    "the lids of a small eye are those of the pattern": (LIDS, "line->grow(1.0f + pose.larger);", "line->grow(1.0f);", THREE_SIZES),
+    "the upper lid of a small eye throws the shadow of a large one": (LIDS, "{&upper_line, &lower_line, &shade_line}) line->grow", "{&upper_line, &lower_line}) line->grow", THREE_SIZES),
+    "the line along the lids of a small eye is as heavy as the pattern's": (LIDS, "            enlarge(slopes, pose.larger);\n", "", THREE_SIZES),
+    "the line of a small eye is made for the corners of the pattern": (LINE, "    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;\n", "", THREE_SIZES),
+    "the line of a small eye has the widths of the pattern's": (LINE, "&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,\n          &Style::lower_line_out, &Style::tip_in", "&Style::tip_in", THREE_SIZES),
+    "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
+    "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * feel::Size;", THREE_SIZES),
+    "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
+    "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
+    "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
+})
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
 CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
@@ -356,6 +433,8 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
+SHAKEN_TEST = "eye_shaken_test"
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
@@ -371,6 +450,7 @@ SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids iz
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
+AT_30 = ["-DEYES_AT_30=Heavy"]
 # With all changes that ask for a word, and with the words of the build in an order that makes no sense.
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
@@ -378,6 +458,16 @@ STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "an eye that nobody has said anything about fights": ((LIFE, "now == Shake::Fight) return fight();", "now == Shake::Fight || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
+    "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
+    "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(my.now == Shake::Unmoved && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
+    "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
+    "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
+    "a tap is taken behind lids that the shaking has shut": ((LIFE, " || hides(_answering)", ""), SHAKEN_TEST, SHAKEN),
+    "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
+    "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
+    "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
@@ -434,6 +524,11 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
+    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
+    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f) return true;", "_won) return true;"), "eye_at_30_test", AT_30),
+    "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
     "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
     "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),
     "nobody is told the words of the pack that is taken": ((TAKE_WORDS, "    taken::lists = lists;\n", ""), "eye_taken_test", SCRAMBLED),
@@ -444,8 +539,35 @@ ELSEWHERE = {
     "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
     "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
+    "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
+    "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
+    "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
+# The ways through the drawing of the outlines, each with its own fault: tests/eye_outlines_test.cpp goes all of them.
+ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, old, new in (
+    ("the outline of a hole fills it", "int sign = _hole[k / PointsEach] ? -1 : 0;", "int sign = 0;"),
+    ("an edge that goes up counts as one that goes down", "std::swap(a, b), sign = ~sign;", "std::swap(a, b);"),
+    ("an edge in one pixel forgets the pixel behind it", "    cell[1] += right;\n    touched += x >> 5;", "    touched += x >> 5;"),
+    ("the mark behind the last pixel of a word is lost", "    if ((x & 31) == 31) [[unlikely]]\n        touched[1] |= 0x80000000u;\n", ""),
+    ("an edge in two pixels has its marks in one word only", "        if (bit >= 30) [[unlikely]]\n            touched[1] |= 0xE0000000u << (32 - bit);\n", ""),
+    ("an edge through many pixels has its marks in one word only", "        while ((bits -= 32) > 0) [[unlikely]]\n            *++touched |= bits < 32 ? ~(~0u >> bits) : ~0u;\n", ""),
+    ("an edge through many pixels ends a pixel too soon", "int bits = bit + more + 2;", "int bits = bit + more + 1;"),
+    ("an edge through many pixels loses what a pixel gives to the next", "*cover++ += right + each;", "*cover++ += each;"),
+    ("an edge that leaves the screen at one end is drawn as one on it", "unsigned(x0) > unsigned(Right) || unsigned(x1) > unsigned(Right)", "unsigned(x0) > unsigned(Right)"),
+    ("an edge that comes from the band above begins at its own end", "slope * (from - upper);", "0;"),
+    ("a shape begins before the lid ends", "x = std::max(at, from);", "x = at;"),
+    ("an edge in the red middle is black", "int from = laid.first, to = laid.red_from;", "int from = laid.first, to = laid.end;"),
+    ("a shape ends where the red middle begins", "                if (cover > 0) layAny(line, x, at, cover, laid, iris);\n                if (at == EndMark)", "                if (at == EndMark)"),
+    ("the red middle has the colours of the first block of the row", "block != laid.block)", "laid.block < 0)"),
+    ("a row that is covered in part is lit between two edges", "            } else if (cover > 0 && at > x) [[unlikely]] {\n                layAny(line, x, at, cover, laid, iris);\n            }", "            }"),
+    ("an edge keeps its cover for the next strip", "                *change = 0;\n", ""),
+    ("an edge under a lid keeps its cover for the next strip", "                        sums[at] = 0;\n", ""),
+    ("a pixel that is all covered keeps its light", "                    *pixel = black;\n", ""),
+    ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
+    ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
+    ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
+)})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
 # ones are one more #include each.
 ONCE = "#pragma once\n"

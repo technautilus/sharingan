@@ -83,6 +83,38 @@ void slower()
     assert(watch.rhythm.refreshes() == 1);
 }
 
+// A scene at 30: from its first picture to its last each has two refreshes, whether it is much work or little, and none
+// is torn or late, up to nearly two refreshes of work. The same scene without that is late, and with the strips far
+// behind the reading line it tears.
+void at_30()
+{
+    int late = 0, torn = 0;
+    for (const int before : {4000, 6000, 9000}) {
+        for (int strip = 300; before + 30 * strip <= 31000; strip += 20) {
+            for (const bool at_30 : {false, true}) {
+                Watch watch;
+                watch.run(20, {});
+                watch.reset();
+                const Work heavy{.before = before, .strip = strip, .at_30 = at_30}, light{.at_30 = at_30};
+                for (int i = 0; i < 60; ++i) watch.picture(i % 20 == 19 ? light : heavy);
+                if (!at_30) {
+                    late += watch.late, torn += watch.torn;
+                    continue;
+                }
+                assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.rhythm.refreshes() == 2);
+                assert(watch.steps == 120 && watch.least == 2 && watch.most == 2);
+                // Behind it the pictures come in every refresh again.
+                watch.reset();
+                watch.run(40, {});
+                assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.rhythm.refreshes() == 1);
+                assert(watch.steps == 40);
+            }
+        }
+    }
+    std::printf("heavy scenes at 30: even and whole; the same at 59: %d late and %d torn\n", late, torn);
+    assert(late > 100);
+}
+
 // Something holds the work up once: the picture itself may be torn, and the next ones are in step again.
 void stalls()
 {
@@ -315,6 +347,7 @@ int main()
     counting();
     steady();
     slower();
+    at_30();
     stalls();
     behind();
     night();

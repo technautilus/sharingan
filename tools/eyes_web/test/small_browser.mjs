@@ -9,12 +9,12 @@ import { createContext, runInContext } from "node:vm";
 const Alone = new Set(["meta", "link", "input"]);  // Elements without an end.
 const entities = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace("&larr;", "←").replace("&rarr;", "→");
 
-export function openPage(folder, { search = "", hash = "", kept = {}, languages = ["en"], painted = () => {} }) {
+export function openPage(folder, { search = "", hash = "", kept = {}, languages = ["en"], painted = () => {}, motion = null }) {
   let now = 1000, frame = null;
   const timers = new Map(), workers = [], require = createRequire(import.meta.url);
 
   class Element {
-    childNodes = []; attributes = {}; listeners = {}; dataset = {}; style = {}; parentElement = null;
+    childNodes = []; attributes = {}; listeners = {}; dataset = {}; style = { setProperty(name, value) { this[name] = value; } }; parentElement = null;
     hidden = false; disabled = false; title = ""; placeholder = ""; value = ""; checked = false; open = false; className = ""; type = "";
     constructor(tag) { this.tag = tag; }
     get children() { return this.childNodes.filter((one) => one instanceof Element); }
@@ -60,6 +60,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     querySelector(tag) { return this.everything.find((one) => one.tag === tag) ?? null; }
     closest() { return null; }
     addEventListener(kind, use) { (this.listeners[kind] ??= []).push(use); }
+    removeEventListener(kind, use) { this.listeners[kind] = this.listeners[kind]?.filter((one) => one !== use); }
     send(kind, event = {}) {
       const whole = { target: this, timeStamp: now, button: 0, buttons: 1, detail: 1, preventDefault() {}, stopPropagation() {}, ...event };
       for (const use of [...this.listeners[kind] ?? [], ...this[`on${kind}`] ? [this[`on${kind}`]] : []]) use.call(this, whole);
@@ -113,6 +114,8 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     clearTimeout: (id) => { if (timers.has(id)) timers.get(id).use = null; },
     Worker: class { constructor() { workers.push(this); } postMessage() {} terminate() {} },
   });
+  // `motion` is the DeviceMotionEvent of a phone. Without it this is a computer with a mouse: its browser has the event, too.
+  Object.assign(window, { isSecureContext: true, matchMedia: () => ({ matches: !!motion }), DeviceMotionEvent: motion ?? class {} });
   // It keeps what is asked of it only by name: a window is no plain object.
   window.addEventListener = window.addEventListener.bind(window);
   const context = createContext(window);

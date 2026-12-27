@@ -110,18 +110,23 @@ inline constexpr int CastOf         = 1;      // and then one of so many stares 
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
-// Shaking does not move him: only the hardest that there is starts a fight, and then he glides and does not jump. A
-// slow blink as his answer is not possible yet.
-inline constexpr float FightFrom  = 1.0f;  // From here on the eye fights,
-inline constexpr float FightUntil = 0.5f;  // until the shaking is weaker than this.
-inline constexpr float LockFrom   = 0.4f;  // The look stays locked on a point this long when the shaking is hardest,
-inline constexpr float LockTo     = 0.8f;  // and this long when it is weakest.
+// He does not fight: shaking does not move him, and a slow blink is all that he has for it afterwards. That his lids
+// spring open once when it is hard is not possible yet.
+inline constexpr float FightFrom  = 0.15f;  // From here on the eye takes the watch as shaken,
+inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
+inline constexpr float LockFrom   = 0.4f;   // The look stays locked on a point this long when the shaking is hardest,
+inline constexpr float LockTo     = 0.8f;   // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
 inline constexpr float FightNear = 0.25f;
 inline constexpr float GlarePace = 3.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 2.5f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 4.5f;
 inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
+
+// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake  = After::SlowBlink;
 
 // No light, neither in the glare after a fight nor by itself: nothing in his story shows one in his eyes.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
