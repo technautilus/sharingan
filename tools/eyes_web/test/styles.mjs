@@ -56,6 +56,9 @@ function dressed(engine, odd) {
   // An iris that is clearly smaller than that of the pack.
   Own.restyle(engine, eye, [["whole_eye", true], ["iris_size", Own.round(Own.table(engine).pack.iris_size * (odd ? 0.65 : 0.8), 3)]]);
   need(!Own.wrong(engine, eye), `a smaller iris is refused: ${Own.wrong(engine, eye)}`);
+  // And that is higher than wide, as much as an iris can be.
+  Own.restyle(engine, eye, [["iris_tall", 1.4]]);
+  need(!Own.wrong(engine, eye), `a tall iris is refused: ${Own.wrong(engine, eye)}`);
   // A skin that is seen: up to the rim, or fading before it.
   Own.restyle(engine, eye, [["skin_full", odd ? 1.5 : 8], ["skin_end", odd ? 2.2 : 8]]);
   need(!Own.wrong(engine, eye), `a skin is refused: ${Own.wrong(engine, eye)}`);

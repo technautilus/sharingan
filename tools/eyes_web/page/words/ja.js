@@ -13,6 +13,9 @@ WORDS.ja = {
   tapDoes: "瞳力を発動",
   drag: "ドラッグ",
   dragDoes: "模様を回す",
+  dragLooks: "指を目で追う",
+  dragPushes: "虹彩を押す",
+  dragNothing: "指を見ない",
   keysDo: "次の目へ",
   shake: "振る",
   shakeDoes: "長押しで強くなります",
@@ -65,6 +68,7 @@ WORDS.ja = {
   uprightOne: "1 方向",
   uprightWays: "{n} 方向",
   mayTurn: "瞳力の発動で回ってもよい",
+  standsStill: "この目の性格では、模様は回りません。描いたとおりの向きで止まっています。",
 
   around: "模様のまわりの目",
   posedEye: "このまぶたのときの目",
@@ -77,6 +81,7 @@ WORDS.ja = {
   upperBend: "上まぶたの弧",
   lowerBend: "下まぶたの弧",
   bend: "弧の曲がり",
+  groupIris: "虹彩",
   groupWhite: "白目",
   groupShadow: "影",
   groupSkin: "肌",
@@ -266,6 +271,7 @@ WORDS.ja = {
     skin: ["肌の色", "まぶたとアイラインの外側の肌。黒なら肌はなく、闇だけになる"],
     skin_full: ["肌の範囲", "画面の中心から、本来の肌の色が続くところまで"],
     skin_end: ["肌の終わり", "肌はそこから暗くなり、ここで闇になる。0 なら肌はない"],
+    iris_tall: ["虹彩の高さ", "目全体が見えるとき、虹彩の高さは幅の何倍か。1 より大きいと縦長の楕円になる"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
@@ -284,6 +290,8 @@ WORDS.ja = {
       "「肌の終わり」は「肌の範囲」より内側にできません。",
     "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":
       "いちばん遠くを見ても、虹彩は画面の中に収めてください。中心から画面の端までを 1 とすると、ふちは今 {a} まで来ます。「虹彩の大きさ」か「左右の視線」を小さくしてください。",
+    "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
+      "どこを見ても、縦長の虹彩は丸い画面の中に収めてください。中心から画面の端までを 1 とすると、横に {a}、下に {b} 目を向けたとき、ふちは {c} まで来ます。「虹彩の高さ」「虹彩の大きさ」「戦い、上」「戦い、下」のどれかを小さくしてください。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
       "見開いたとき、上まぶたが虹彩にかからないようにしてください。「見開く」の上まぶたを上げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":

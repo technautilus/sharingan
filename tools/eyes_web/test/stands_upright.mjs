@@ -3,6 +3,7 @@
 // does not let a pattern turn, a finger never does.
 //
 //   node tools/eyes_web/test/stands_upright.mjs <folder of the page>
+import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, resolve } from "node:path";
@@ -11,6 +12,7 @@ const page = resolve(process.argv[2]), require = createRequire(import.meta.url),
 const Refresh = 0.016822, Seed = 2463534242, Turn = 24;  // Degrees.
 let faults = 0;
 const wrong = (what) => { console.log(what); ++faults; };
+const need = (kept, what) => { if (!kept) wrong(what); };
 
 const packs = readdirSync(page).filter((file) => /^pack_\w+\.js$/.test(file)).map((file) => basename(file, ".js").slice(5));
 for (const pack of packs) {
@@ -79,6 +81,18 @@ for (const pack of packs) {
     const angles = turned({ upright });
     if (!angles.every((angle, i) => Math.abs(angle - [0, Turn, ends][i]) <= 1))
       wrong(`${pack}: with upright=${upright} the bar lies at ${angles.join(", ")} degrees, and not at 0, ${Turn}, ${ends}`);
+  }
+  need(turns === (engine._eye_on_finger() === 0), `${pack}: an eye that is made there ${turns ? "turns" : "does not turn"}, and the page says otherwise`);
+  // An eye of which the page says more than that it does not look at the finger is seen to answer it.
+  for (let eye = 0; eye < engine._eye_count(); ++eye) {
+    const lives = (finger) => {
+      const all = createHash("sha256");
+      engine._eye_open(eye, Seed), now = 0, run(3);
+      run(1, (time) => finger ? [middle + 60 + 90 * time, middle + 40 - 90 * time] : null);
+      return all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * size * size)).digest("hex");
+    };
+    const answers = lives(true) !== lives(false);
+    need(engine._eye_on_finger() === 3 || answers, `${pack}: ${engine.UTF8ToString(engine._eye_name(eye))} does not answer a finger, and the page says that it does`);
   }
   const powers = (turns) => Own.powers(engine, make({ turns }));
   const free = powers(true), still = powers(false);

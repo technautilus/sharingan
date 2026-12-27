@@ -175,6 +175,12 @@ float eye_shaken()
     return hand.strength();
 }
 
+int eye_on_finger()
+{
+    const Habits& habits = characters::of(designs()[screen->current()]);
+    return habits.turns ? 0 : 1 + int(habits.on_finger);
+}
+
 int eye_fights()
 {
     return screen->life().answering();
