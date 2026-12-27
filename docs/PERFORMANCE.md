@@ -65,7 +65,7 @@ What [the profile of the eye](DEVELOPMENT.md#the-character-of-an-eye) asks for s
 
 Change one thing, and look at [the cost sheet](#without-a-watch) before you ask for a run.
 
-**5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. Today the engine does this by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`; the log counts those pictures as `slow=`). A word with which a pack asks for it is in work.
+**5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. A pack asks for it with one line in its `pack.h`: `#define EYES_AT_30 Heavy`. [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) says which scenes that are. No watch has measured it yet. Without the line the engine does it by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`). The log counts the pictures at this pace as `slow=`.
 
 **6. Only then the code.** See [What is still open](#what-is-still-open). Read [the traps](#traps) first.
 
@@ -218,7 +218,7 @@ Ask in an issue before you begin one of these: somebody may be at it.
 
 | What | What it might bring | What speaks against it |
 | --- | --- | --- |
-| **The even 30** for heavy scenes | Ends lateness and tears in scenes up to about 30 ms a picture. Pictures up to 23 ms have been measured at this pace, heavier ones only simulated | Movement in those scenes is less smooth. In work |
+| **The even 30** for heavy scenes | Ends lateness and tears in scenes up to about 30 ms a picture. Pictures up to 23 ms have been measured at this pace, heavier ones only simulated | Movement in those scenes is less smooth. `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) |
 | **The light on a skin** | It asks for the edge of the eye through a small function that lies in the flash, about 800 times a picture. Counted, both cores, for 灶门祢豆子 in a glow: 3.6 to 2.3 ms | A repair is written, and no watch has measured it |
 | **Each core sorts the outlines of its own half** (branch `outlines/sort`, `d5ab7c2`) | Counted: 0.13 to 0.17 ms in a fight, 0.33 ms in the heaviest afterimage, nothing in a glow at rest | Finished and parked: too little for a run of its own |
 | **Keep the edges of an eye that rests** | Part of `edges`, which is about 2 ms in 佐助 · 永恒 | Needs fast memory, and brings nothing while the eye moves |
