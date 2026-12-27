@@ -103,6 +103,8 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
 
 **Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
 
+**On the living page.** Three sentences for a visitor can stand on the page of the pack too: the signature, what the eye never does, and how it takes being shaken, in English, Chinese and Japanese. They say what the eye does today, and not what the profile wishes. [`example`](example/README.md#on-the-living-page) has the form.
+
 [From a source to a number](../../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes on from here to the file of her character.
 
 ## Make a pack

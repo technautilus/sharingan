@@ -364,6 +364,7 @@ for (const language of languages) {
   const names = PackFile.read(engines[other], good[other]).eyes.map(({ id }) => known(id)[language] ?? known(id).en);
   const row = () => get("eyes").children.map(({ title }) => title);
   need(row().join() === names.join(), `${language}: the row has ${row()}, and the file ${names}`);
+  need(get("who").hidden, `${language}: the page says who the eye of a stranger is`);
   need(names.includes(get("name").textContent) && get("edit").textContent === words.changeEye, `${language}: the eye of a file is called ${get("name").textContent}, or cannot be changed`);
   pictures(30);
   if (names.length > 1) get("after").click(), pictures(30), need(names.includes(get("name").textContent), `${language}: the next eye is none of the file`);

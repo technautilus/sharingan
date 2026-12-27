@@ -36,6 +36,25 @@ for (const language of languages) {
 // which is told here and is no fault.
 for (const pack of PACKS) for (const [language, names] of Object.entries(NAMES[pack].missing))
   if (names.length) console.log(`packs/${pack}/README.md has no name in ${language} for ${names.join(", ")}. The page shows the English name, or for an eye without a line the name of its file.`);
+// Who the eyes are stands there too. An eye of a pack has it under its name, in every language; one that was made here has not.
+for (const pack of PACKS) {
+  const { told, eyes } = NAMES[pack], [file] = Object.keys(told);
+  for (const eye in told) {
+    need(eye in eyes, `words.js says who ${eye} is, and ${pack} has no such eye`);
+    for (const line of ["signature", "never", "shaken"]) for (const language of languages)
+      need(told[eye][line]?.[language] && languages.every((other) => other === language || told[eye][line][other] !== told[eye][line][language]),
+           `packs/${pack}/README.md does not say in ${language} what is ${line} of ${eye}`);
+  }
+  for (const language of languages) {
+    const { get, ask, settle, pictures } = openPage(page, { search: `?lang=${language}`, hash: `#${pack}/${file ?? ""}` });
+    await settle(() => ask("shown"));
+    need(get("who").hidden === !file, `${language}, ${pack}: the page ${file ? "does not say" : "says"} who the eye is`);
+    if (!file) continue;
+    for (const line in told[file]) need(get(`who-${line}`).textContent === told[file][line][language], `${language}, ${pack}: ${line} of ${file} is "${get(`who-${line}`).textContent}"`);
+    pictures(70), get("edit").click(), pictures(5);
+    need(get("who").hidden, `${language}, ${pack}: an eye that was made here is said to be ${file}`);
+  }
+}
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.
 for (const file of ["own.js", "packfile.js", "cost.js", "editor.js", "page.js", "visitor.js"])
   for (const [, key] of readFileSync(join(page, file), "utf8").matchAll(/"([a-z]+[A-Z]\w*)"/g))

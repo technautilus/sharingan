@@ -8,6 +8,9 @@ the languages that its table has. The list in the README is made from the same t
 Whoever makes a pack writes that table and nothing here. A name that it leaves out is no mistake: the page shows the
 English one, and `missing` tells the test which these are.
 
+From the same page it has who the eyes are, under "On the living page": in one sentence each what makes an eye known, what
+it never does, and how it takes being shaken. A pack without that table, or an eye without a line in it, has none.
+
 From the file of each pack, pack.bin, it has the size of the iris and the words: by these the page finds the pack in
 which the file of a visitor can be shown. It has the credits of the drawings, for a file that the page writes. And it has
 the name that each drawing has in such a file, from the table that tools/eyes/bake_eyes.py writes.
@@ -51,6 +54,28 @@ def said_by(pack):
     return {"iris": struct.unpack("<f", found[2, 9])[0], "kinds": found[3, 1].decode(), "tags": found[3, 2].decode()}
 
 
+TOLD = "On the living page"
+WHAT = {"Signature": "signature", "Never": "never", "Shaken": "shaken"}  # The lines of an eye, and their names in the page.
+
+
+def told(pack, files):
+    """Who the eyes of a pack are: for the file of an eye each of WHAT, in each language."""
+    text = (PACKS / pack / "README.md").read_text(encoding="utf-8")
+    part = re.search(rf"^## {TOLD}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    rows = [[cell.strip() for cell in row.strip().strip("|").split("|")]
+            for row in (part[1].splitlines() if part else ()) if row.startswith("|")][2:]
+    found, file = {}, ""
+    for row in rows:
+        file = row[0].strip("`") or file
+        if file not in files or len(row) != 2 + len(LANGUAGES) or row[1] not in WHAT or not all(row[2:]) or WHAT[row[1]] in found.get(file, {}):
+            sys.exit(f"packs/{pack}/README.md, {TOLD}: each line has an eye of the pack, one of {', '.join(WHAT)}, and a "
+                     f"sentence in {len(LANGUAGES)} languages, and not {row}")
+        found.setdefault(file, {})[WHAT[row[1]]] = dict(zip(LANGUAGES, row[2:]))
+    if short := [file for file, lines in found.items() if len(lines) < len(WHAT)]:
+        sys.exit(f"packs/{pack}/README.md, {TOLD}: {', '.join(short)} has not all of {', '.join(WHAT)}")
+    return found
+
+
 def drawings():
     """Each drawing that is from somebody else's, with what its licence asks to be passed on, as write_packs.py has it."""
     files = sorted(file.stem for file in (HERE.parent / "eyes/patterns").glob("*.py"))
@@ -69,7 +94,8 @@ def main():
     named = {name: {"called": dict(zip(LANGUAGES, pack.called)), "series": dict(zip(LANGUAGES, pack.series)),
                     "eyes": {eye.file: dict(zip(LANGUAGES, eye.names)) for eye in pack.eyes},
                     "missing": {language: pack.english[column] + pack.nameless
-                                for language, column in zip(LANGUAGES, COLUMNS)}, **said_by(name)}
+                                for language, column in zip(LANGUAGES, COLUMNS)},
+                    "told": told(name, [eye.file for eye in pack.eyes]), **said_by(name)}
              for name, pack in packs.items()}
     # A language that the tables do not know comes after those.
     files = sorted((HERE / "page/words").glob("*.js"), key=lambda file: ((*LANGUAGES, file.stem).index(file.stem), file.stem))
