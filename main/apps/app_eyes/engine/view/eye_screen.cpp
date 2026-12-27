@@ -31,9 +31,10 @@ int own_contours(const EyeDesign& design)
 
 // The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
 // middle they are EyeRaster::IrisFrom and IrisTo.
-std::pair<int, int> columns(const Eyeball::Pose& look)
+std::pair<int, int> columns(const Eyeball::Pose& look, const Lids& whose)
 {
     Eyeball ball;
+    ball.wear(whose);
     ball.set(look);
     const float middle = ball.middleX(), wide = ball.wide();
     const auto column = [](float at) { return int(Radius + at * (Radius * feel::Size)); };
@@ -42,9 +43,10 @@ std::pair<int, int> columns(const Eyeball::Pose& look)
 
 // Before the first blink the light is in the iris only. In a style without anything beside the iris this is so for
 // ever.
-bool whole_eye(const Life::Pose& pose, bool lidded)
+template <typename Whose>
+bool whole_eye(const Life::Pose& pose, bool lidded, const Whose& whose)
 {
-    return feel::WholeEye && lidded && pose.white > 0.0f;
+    return whose.style().whole_eye && lidded && pose.white > 0.0f;
 }
 
 }  // namespace
@@ -101,18 +103,24 @@ void EyeScreen::move(float seconds)
 
     PartClock clock;
     _figure->update(seconds);
-    // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
-    // that brings it back itself.
     const EyeDesign& eye = designs()[_index];
+    // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
+    // that brings it back itself. How fast is a matter of its character.
     const float turned =
-        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, eye.upright_pace, _figure->turnedByHand()});
+        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, _life.habits().upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.be(eye);
     _life.update(seconds, idle(), _shaken);
-    _pose   = _life.pose();
+    _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
+    // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without
+    // lids: so the lids of the last eye are never seen with the numbers of this one, and those of this one stand
+    // where they belong when they come. The iris is told first, before its tables are made, and the lids take it
+    // from there. With one style in the build there is nothing to put on, and the constant says so before the compiler
+    // reads the rest: the code of the watch as it comes stays, to the byte, what was measured.
+    if (styles::Beside > 0 && !_lidded) _iris->wear(_life);
     // The hand turns the pattern, and with its power the eye turns it by itself.
     const float own = seconds > 0.0f ? _pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
@@ -149,6 +157,7 @@ void EyeScreen::pose()
 {
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
+    if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f);
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -156,7 +165,7 @@ void EyeScreen::pose()
 void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
 {
     // The glare makes the iris lighter, not the white.
-    iris.whole(whole_eye(pose, lidded) ? pose.white / glareLight(pose) : 0.0f);
+    iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);
 }
@@ -166,12 +175,15 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
 {
     // Without the whole eye the lids need no more than the columns in which the iris is seen, also when the eye looks
     // aside.
-    const bool whole = whole_eye(pose, lidded);
+    lids.wear(iris);
+    const bool whole = whole_eye(pose, lidded, lids);
     const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
     if (lidded) {
-        const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look);
+        const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
         lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
     }
+    // What lies beside the iris is lit with the white: so is the line along the lids.
+    if constexpr (styles::Lined) lids.light(whole ? pose.white : 0.0f);
     raster.look(look, lidded ? &lids : nullptr, whole);
     // The halo has the colour of the iris: on the eye, and in the night beyond the lids, where it is gone with the
     // eye.
@@ -199,7 +211,7 @@ Ground EyeScreen::ground(int strip, bool lidded, const Lids& lids, const EyeRast
     const int top  = strip * EyeRaster::StripRows;
     const int rows = std::min(EyeRaster::StripRows, ScreenSize - top);
     if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;
-    if (!lids.covers(top, rows) || halo.in(top, rows)) return Ground::None;
+    if (!lids.covers(top, rows) || lids.lineIn(top, rows) || halo.in(top, rows)) return Ground::None;
     const bool plain = inversion.misses(top, rows);
     if (tears.in(top, rows)) {
         // Blood that only runs through a strip of the night stands in it. Where it hangs from the lid, or where a
@@ -229,9 +241,14 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     else std::memset(first, 0, sizeof(uint16_t) * rows * width);
     PartClock clock;
     if (lit) _lids->draw(top, rows, left, width, first);
+    _lids->drawLine(top, rows, left, width, first);
     clock.to(_times[half].lids);
     _halo->draw(top, rows, left, width, first);
     clock.to(_times[half].halo);
+    if constexpr (styles::Skinned) {
+        _skin->draw(*_lids, _halo->in(top, rows), top, rows, left, width, first);
+        clock.to(_times[half].skin);
+    }
     _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);
     _inversion.draw(top, rows, left, width, first);

@@ -6,24 +6,35 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 
 ## The parts
 
-| Folder | What it holds |
-| --- | --- |
-| `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
-| `effects/` | What shows the power of the eye: one file for each effect. |
-| `changes/` | How one eye becomes another: one file for each kind of change. |
-| `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
-| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
-| `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
-| `engine/view/` | The drawing. |
-| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
-| `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
-| `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
+The app has three places, as a game has an engine and its maps:
+
+- **The engine**, `engine/`, draws an eye and makes it live. It names no eye, no look and no character, and it knows nothing of the chip but for its fast memory and its clock.
+- **The content** is what a watch shows: the shelves `styles/`, `characters/`, `effects/` and `changes/`, where each part is a file of its own, and `packs/`, which name the parts of a watch. What you add goes here.
+- **The front end** is the app on the watch: the files that lie beside these folders. It gives the engine the keys, the finger and the shaking, and gives the panel its pictures.
+
+`choice.h` is the one door between the engine and the content: what the pack of a build names comes in there. [`tests/folders_test.py`](../../../tests/folders_test.py) keeps it so. A few places in the engine still know the four kinds of eye of Naruto, and one effect and one change still name eyes: the test lists them, and no new one gets past it.
+
+| Place | Where | What it holds |
+| --- | --- | --- |
+| Engine | `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
+| | `engine/view/` | The drawing. |
+| | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
+| | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h`, and `outline.h` for a style. `mirror.h` makes the right eye of a style. |
+| | `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
+| Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
+| | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |
+| | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
+| | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
+| | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
+| Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
+| | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
 In `engine/model/`:
 
 | File | What it is |
 | --- | --- |
-| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. All eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
+| `eye_design.h` | An eye: its shapes, colours and rings. The eyes themselves are content: `packs/eye_designs.cpp`. |
+| `eye_order.h` | The eyes of the pack, in their order, and the first one. |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
 | `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
@@ -43,7 +54,9 @@ In `engine/view/`:
 | `eye_raster` | Fills the shapes, pixel by pixel. |
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
-| `halo` | The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them. |
+| `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
+| `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
+| `halo` | The halo of an eye that glows, where it lies beyond the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
@@ -68,14 +81,14 @@ The lids work the same way. A lid follows the look, and comes nearer to it for e
 
 ## What you can add
 
-Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.
+Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's. All of them are content: nothing that you add goes into `engine/`.
 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | Its `#include` in `effects/effects.h`, and its name in the list `EYES_EFFECTS` of a pack. All effects of that list are built, and the eye picks among them. |
 | A change from one eye to another | `changes/<name>.h` | Its `#include` in `changes/changes.h`, and its name in the list `EYES_CHANGES` of a pack. All changes of that list are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. One style is built. |
-| A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. One character is built. |
+| A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. A pack has one for all its eyes, and may give single eyes another. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `packs/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
 | A pack, which is a watch of its own | [`packs/<name>/pack.h`](packs/README.md) | `-DEYES_PACK=<name>` for the build. |
 
@@ -115,8 +128,8 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | In the pose | What it means |
 | --- | --- |
 | `turn` | The pattern turns by itself by this angle, in radians, in this picture. More than 0.028 is a movement that is blurred, and the shapes are drawn twice for it, as for `split`. |
-| `split` | The pattern is seen twice, this many radians apart. |
-| `near`, `tight` | The ball comes nearer by this part, and its pattern draws together around the pupil by this part. Below zero the ball goes back, and the pattern widens. Keep `tight` within 0.2: further out the pattern is no longer where it should be, by a pixel at 0.33, and the pupil looks squashed. The life sets both for the stare already (`StareNear`, `StareTight`): an effect adds to that, and takes away what it added. |
+| `split` | The pattern is seen twice, this many radians apart, up to 1. |
+| `near`, `tight` | The ball comes nearer by this part, and its pattern draws together around the pupil by this part. Below zero the ball goes back, and the pattern widens. `near` is drawn from -0.5 to 0.5 and `tight` from -0.2 to 0.2, whatever the pose says: further out the pattern would not be where it should be, by a pixel at 0.33. The life sets both for the stare already (`StareNear`, `StareTight`): an effect adds to that, and takes away what it added. |
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and its halo lies around it. |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
@@ -157,14 +170,15 @@ using Glow = play::PlayedAs<effects::glow>;
 | `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
 | A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
 | A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. A target may lie below zero: below zero `Tight` drives the pattern outwards. |
-| A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` or `StareTight` takes what the stare has done off a target, or off the part that an out gives, and `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. |
-| `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Such a key is the only one of its track, and no other track follows it. |
+| A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` on an out that adds to `Near`, or `StareTight` on one that adds to `Tight`, takes off what the stare has done, so with it the number comes to `times`. The dice then give a part of the way from where the stare is to there. `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. A target can name the stare too (`.to = {.times = …, .less = …}`), as in the push of the rings: then the dice give the whole of the way, with the stare in it. That is only for a track with one out, which adds the value itself. In a new description the out names the stare. |
+| `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 2 tracks. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, which takes steps only. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`; steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
-| `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). |
+| `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2 and `Turn` by 12.6 radians to each side, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 **`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
@@ -367,12 +381,11 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Three lines of a drawing say how it stands, and each may be left out:
+A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out:
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `upright_pace` | 1 to 20 | 6 | How fast it swings back. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that. |
 | `turns` | `True`, `False` | `True` | Whether its power may turn the pattern. With `False` an effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
 A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
@@ -397,11 +410,13 @@ Under the finger such an eye is as heavy as any other. After a flick it runs as 
 
 Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
 
-How the way back feels is the same for all eyes, but for the pace: the numbers are in `engine/model/feel.h`, `UprightCatch` and those below it.
+How fast it swings back is a matter of its [character](characters/README.md): `UprightPace`, from 1 to 20 and 6 without a word. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that. All else of the way back is the same for all eyes: the numbers are in `engine/model/feel.h`, `UprightCatch` and those below it.
 
 ## The shape of the eye
 
 A **style** is what the eye looks like around its pattern: the outline between its two corners, where the lids stand when it is calm, alert, bored or glaring, the shadow under the upper lid, the colour of the white, the size of the iris, how far the look goes, and the ball behind the iris. All of it is numbers in one file. `styles/uchiha.h` is the style of the watch: a long, low, slanted eye, measured from a picture of Itachi's. `styles/round.h` is an example of another one. [The styles](styles/README.md) shows all that there are, with a picture of each.
+
+A pack has one style, and may give single eyes another: [A style for single eyes](packs/README.md#a-style-for-single-eyes). In the code a style is one value, `eyes::Style` ([`engine/kinds/style.h`](engine/kinds/style.h)): plain numbers, each with a line in the table `StyleFields` that says its number, its name, its type, its unit, the least and the greatest that it may be, and what it is. Lengths are parts of the radius of the iris or of the screen, never pixels. The lids, the ball, the iris and the life each wear one style (the line `EYES_WEARS_A_STYLE` in their class, [`styles/styles.h`](styles/styles.h)) and read its numbers as `_style->upper_rest`. No part reads a number from a file of `styles/`.
 
 The outline is made of arcs (`engine/kinds/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
 
@@ -411,7 +426,7 @@ An arc leaves each corner towards its point and never reaches it. Its middle lie
 
 The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
-1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
+1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
@@ -431,12 +446,54 @@ A style must keep these things, because the drawing relies on them, or because t
 
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
-- The white is one colour of the panel: red and blue in steps of 8, green in steps of 4.
+- The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
-`WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
+A lid may meet its corner as steeply as you like, so an eye can be round: a ball, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
+
+**A line along the lids.** The lids are black before the black night, so an eye is only as sharply drawn as its white. A style can give the lids a line of one colour. Copy this into your style and change the numbers; what you leave out is 0, and with all widths at 0 there is no line:
+
+```cpp
+inline constexpr Rgb LidLine        = {200, 88, 104};  // One colour of the panel: red and blue in steps of 8, green in steps of 4.
+inline constexpr float UpperLineIn  = 0.00f;  // How wide it is along the upper lid, in radii of the iris: at the inner corner,
+inline constexpr float UpperLine    = 0.08f;  // half way between the corners,
+inline constexpr float UpperLineOut = 0.11f;  // and at the outer corner. Between them the width goes in one curve.
+inline constexpr float LowerLineIn  = 0.00f;  // The same for the lower lid.
+inline constexpr float LowerLine    = 0.02f;
+inline constexpr float LowerLineOut = 0.03f;
+inline constexpr float TipIn        = 0.00f;  // It runs out to a point so far beyond the inner corner,
+inline constexpr float TipOut       = 0.20f;  // and so far beyond the outer one. 0: as far as it is wide there.
+inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lower: higher, with a number below zero.
+```
+
+- The line lies outside the opening. It takes nothing from the eye, and it moves with the lids. A width of 0 at one place beside a wider one thins out to nothing there.
+- Shut, the two lines are one, as wide as both together, from point to point. So an eye with a line is still seen when it blinks.
+- A point goes on in the direction half way between its two lids: straight outwards from an open eye, and along the lid from a shut one.
+- The line ends at the rim of the round screen. For a point that is to be seen whole, leave room between the corner and the rim: `IrisSize` × (the corner's distance from the middle + `TipOut`) below 1.
+- It is lit with the white: it comes with the first blink, goes out after a key, and `WholeEye = false` has none. A glow begins at its outer edge, and blood hangs from it.
+- A black line is no line in the night, which is black already. Around an eye with a skin, below, it is the line of a drawing.
+- "In" is always the corner at the left of the screen, also in an outline that `mirrored()` has turned into a right eye: exchange the numbers of the two corners there by hand.
+- What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes about 2 KB more of the fast memory: 1.3 KB in the table `lids`, and the rest for its code. Have a pack with a line measured on a watch before you say that it is in time.
+
+**A skin around the eye.** Beyond the lids there is the night. A style can put a colour there: a round patch about the middle of the screen, which has its full tone at first and then fades into the night. Copy this into your style:
+
+```cpp
+inline constexpr Rgb Skin       = {232, 188, 160};  // One colour of the panel, as LidLine. It need not be the colour of a skin.
+inline constexpr float SkinFull = 1.40f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
+inline constexpr float SkinEnd  = 2.00f;  // and from here on there is the night. 0: no skin.
+```
+
+- The patch stands still, and the lids move over it. So its size does not follow the opening: it can end before the corners of a long eye, which then lies half in the night. Shut, the eye is all skin, with the line of the lids if there is one.
+- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, it fills the round screen in one tone.
+- It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
+- The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
+- What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes about another 3 KB of the fast memory: 1.5 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
+**A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
+
+`WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no line along its lids, no skin around it, and no halo when it glows, and it does not bleed.
 
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
@@ -448,9 +505,11 @@ A **character** is what the eye does, how often, and how fast: how long it rests
 
 The character decides, and `engine/model/life.h` acts it out: the life throws the dice that the character names, and the body follows with the paces that it names. So a character has no code. What it cannot change is what belongs to the watch: before its first blink the eye is only a round pattern, and nobody can guess the moment (`FirstFrom` and `FirstTo` in `engine/model/feel.h`); a key or a finger ends whatever it does at once; and where the lids stand is a matter of the style.
 
+A pack has one character, and may give single eyes another: [A character for single eyes](packs/README.md#a-character-for-single-eyes). In the code a character is one value, `eyes::Habits` ([`engine/kinds/habits.h`](engine/kinds/habits.h)): plain numbers, each with a line in the table `HabitFields` that says its number, its name, its type, its unit, the least and the greatest that it may be, and what it is. The life has one (the line `EYES_HAS_A_CHARACTER` in its class, [`characters/characters.h`](characters/characters.h)) and reads its numbers as `_habits->hold_from`; an effect gets it with its cue. No part reads a number from a file of `characters/`.
+
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers.
+1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Look at it for a while. Pauses say more than movement:
 
@@ -469,12 +528,14 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 
 A character must keep this, and the test says which of it yours does not:
 
-- Its numbers are ones that the life can use: no time below zero, no dice without a side, shares of a hundred that add up to a hundred or less, parts of a way between none and all of it.
+- Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
 - A tap makes every kind of eye use its power, and a key ends that at once.
 - Shaken, it fights; then it finds you, glares, and a blink ends it.
 - Every pose that it takes is one that the drawing can draw.
+
+**A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
@@ -498,7 +559,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 - `engine/model/life.h`, `engine/model/feel.h`, `engine/model/pose.h`: the acting, and what belongs to no style and no character.
 - `styles/uchiha.h` and `engine/kinds/outline.h`: the look of the watch as it is.
-- `characters/uchiha.h` and `engine/kinds/character.h`: the way the watch behaves as it is.
+- `characters/uchiha.h`, `engine/kinds/character.h` and `engine/kinds/habits.h`: the way the watch behaves as it is, and what a character is made of.
 - `engine/view/`: the drawing, which is tuned for speed.
 - `engine/kinds/effect.h` and the rules in `Effects::pick()`.
 - `engine/play/`: what a description of an effect is made of, and the player that carries every one of them out.
@@ -531,10 +592,13 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | An effect | `gaze_preview_all_effects effect` | `effect_<name>_test`, if it has a file in `tests/effects/` | `eye_cost_all_effects` |
 | A change | `gaze_preview_change_<name>` | `eye_changes_test_<name>` | `eye_cost_change_<name>` |
 | A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
+| The styles of single eyes | `gaze_preview_pack_<name>` | `eye_styles_test_<name>`, and `eye_styles_same` and `eye_styles_alike_*`, which compare what two builds draw | `eye_cost_pack_<name>` |
 | A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
 | A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
+
+`python3 tools/check.py folders` compiles nothing and takes a second. It looks whether the engine still knows nothing of the content ([The parts](#the-parts)), and whether every link of these pages leads somewhere.
 
 `python3 tests/eye_faults.py` puts one fault after the other into a copy of the code and looks whether a test finds it. It takes a long time; give it the names of single faults to try only those.
 
@@ -575,6 +639,7 @@ A count beyond the default is no verdict. It says what to look at on the watch, 
 - What is not a count: making the lids and the halo anew, which one core does alone while the other waits, and how evenly the two cores share the rest.
 - What else needs the fast memory: code that lies in it, fixed variables, stacks, and how it is cut into pieces.
 - What nobody played: a finger that turns the pattern, keys pressed fast one after the other, and the rare meeting that the dice of these scenes did not bring.
+- Numbers that are read from memory. A build with one style has them written into its code. A pack with [styles for single eyes](packs/README.md#a-style-for-single-eyes) reads them as variables in the lids, the ball, the iris and the life: the counts are the same, and the code is not. Only a watch can say what that costs, and it has to measure such a pack itself.
 
 **When nothing should change.** A change of the code that is not to touch the drawing can be shown without a watch: build the firmware before and after it, in the same folder, and compare the objects.
 
@@ -586,11 +651,11 @@ python3 tools/compare_objects.py build/objects-before build/esp-idf/main
 
 It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/engine/view/`, to see only those.
 
-A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
+A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. A file that has moved to another folder is told as "moved", and compared with what it was, if no other file of its name has moved too. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port. A run may take 300 seconds. A pack that needs more is measured in two runs, with `-DSTOPWATCH_EYES_PROFILE_FROM` and `-DSTOPWATCH_EYES_PROFILE_TO`: see [A pack that is too large for one run](packs/README.md#a-pack-that-is-too-large-for-one-run).
 
 At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A `SCENES` line names the eyes. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
 
@@ -608,7 +673,7 @@ The chip has no instruction that divides two floating-point numbers either: a di
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `engine/view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
-The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
+The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. A style with a line along its lids or with a skin adds to what lies there: 1.3 KB to the table `lids`, and 1.5 KB as a piece of its own, `skin`. Their code lies in the fast memory too: a pack with both had 2.5 KB less of it for that, before any table. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 
 The chip has a third memory: 8 KB that belong to its clock (RTC). The SDK counts them as internal, and hands them out without a word when the fast memory has no piece that is large enough. They are several times slower. The stack of the task on the other core once lay there, and that core took one and a half times as long for all that it did: in a measuring run of 200 seconds, 42 pictures came late. So that task is made before the picture, while the fast memory is at its emptiest; `make_fast()` gives such a piece back, and takes the other memory; and nothing in the memory of the clock counts as fast.
 

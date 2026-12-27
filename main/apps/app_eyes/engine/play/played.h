@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
+#include EYES_FILE(../../characters, characters)
 #include "../kinds/effect.h"
 #include "../model/feel.h"
 #include "../model/soft.h"
@@ -93,8 +95,11 @@ protected:
     ~Played() = default;  // Nobody owns an effect through this.
 
 private:
-    // One track of the description, in this use of the power.
+    // One track of the description, in this use of the power. The eye that uses it has a character, which some numbers of
+    // a description name.
     class Playing {
+        EYES_HAS_A_CHARACTER
+
     public:
         // Lays out the keys of all beats from this moment on, and says when the lids let go and when another effect may
         // follow.
@@ -109,6 +114,7 @@ private:
                 const float length = pick(time.times, time.varies);
                 return time.per == Per::Pace ? length / cue.pace : length;
             };
+            behave_as(cue.habits);
             const Beats& beats = track.beats;
             const int times    = beats.from == beats.to
                                      ? beats.from
@@ -237,22 +243,22 @@ private:
             }
             return &Pose::turn;
         }
-        // What the character of this build has under a name.
-        static constexpr float number(Character named)
+        // What the character of the eye has under a name.
+        float number(Character named) const
         {
             switch (named) {
                 case Character::StareNear:
-                    return feel::StareNear;
+                    return _habits->stare_near;
                 case Character::StareTight:
-                    return feel::StareTight;
+                    return _habits->stare_tight;
                 case Character::SettlePace:
-                    return feel::SettlePace;
+                    return _habits->settle_pace;
                 case Character::None:
                     break;
             }
             return 0.0f;
         }
-        static constexpr float pace(const Pace& pace)
+        float pace(const Pace& pace) const
         {
             return pace.named == Character::None ? pace.number : number(pace.named);
         }

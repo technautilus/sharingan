@@ -38,14 +38,14 @@ try {
     const same = Own.from(engine, drawing, `Same "${drawing}"\n\\ 眼`), moved = Own.from(engine, drawing, `Moved ${drawing}`);
     moved.shapes.forEach((shape, i) => { shape.out = i % 2 ? 0.07 : -0.12, shape.turn = 25 + 10 * i; });
     moved.rings.push([0.61, 0.03, 0.5]);
-    Object.assign(moved, { upright: (same.upright + 3) % (Own.MostUpright + 1), turns: !same.turns, pace: 7.5 });
+    Object.assign(moved, { upright: (same.upright + 3) % (Own.MostUpright + 1), turns: !same.turns });
     if (moved.colours.every(([at]) => at !== 0.2)) moved.colours.push([0.2, "#123456"]), moved.colours.sort((a, b) => a[0] - b[0]);
     for (const [file, eye] of [[`a_${drawing}`.slice(0, 31), same], [`b_${drawing}`.slice(0, 31), moved]]) {
       Own.give(engine, eye);
       const place = engine._own_place(), at = engine._own_outlines(place) >> 2, outlines = [];
       for (let i = 0, from = at + 1; i < engine.HEAPF32[at]; ++i, from += 132)
         outlines.push(Array.from(engine.HEAPF32.subarray(from, from + 132)));
-      const stands = [...engine.HEAPF32.subarray(engine._own_stands(place) >> 2).subarray(0, 3)];
+      const stands = [...engine.HEAPF32.subarray(engine._own_stands(place) >> 2).subarray(0, 2)];
       // What was saved is read again as the same eye.
       if (Own.save(Own.read(engine, Own.save(eye))) !== Own.save(eye)) wrong(file, "another eye after saving and opening it");
       if (!Own.goodFile(engine, file)) wrong(file, "not taken as the name of a file");

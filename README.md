@@ -140,7 +140,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | Folder | What it holds |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | The eye: the app that the launcher calls Irisling. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | The eye: the app that the launcher calls Irisling. `engine/` draws an eye and makes it live, and names none. `packs/`, `styles/`, `characters/`, `effects/` and `changes/` are the content: what a watch shows. The files beside them are the front end of the watch. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
 | `main/apps/app_launcher/`, `app_setup/`, `common/` | The launcher, Settings, and what the apps share. |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |
 | [`main/assets/`](main/assets/README.md) | Fonts, icons and the startup sound. |

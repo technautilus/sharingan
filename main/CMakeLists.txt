@@ -49,6 +49,14 @@ if(eyes_chosen)
     # The build folder remembers a choice: so every build of it says what it builds.
     add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
 endif()
+# And which of its eyes the measuring firmware measures. See apps/app_eyes/profile.cmake.
+include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/profile.cmake")
+eyes_part(eyes_part_given eyes_part_says)
+if(eyes_part_given)
+    message(STATUS "${eyes_part_says}")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_part_given})
+    add_custom_target(eyes_part ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_part_says}" VERBATIM)
+endif()
 
 if(CONFIG_STOPWATCH_LAUNCHER_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_LAUNCHER_PROFILE=1)

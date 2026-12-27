@@ -6,9 +6,10 @@
 #pragma once
 #include "../../choice.h"
 #include "eye_design.h"
-// The shape of the eye and its character, as the pack of this build names them.
-#include EYES_FILE(../../styles, EYES_STYLE)
-#include EYES_FILE(../../characters, EYES_CHARACTER)
+// The shape of the eye and its character, as the pack of this build names them, one for each eye or one for all: the
+// styles (styles/styles.h) and the characters (characters/characters.h).
+#include EYES_FILE(../../characters, characters)
+#include EYES_FILE(../../styles, styles)
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -93,7 +94,7 @@ inline constexpr bool Alive        = false;  // Off: the iris fills the screen, 
 inline constexpr bool Alive        = true;
 #endif
 inline constexpr uint32_t LifeSeed = 2463534242u;  // The same seed gives the same times and points again.
-inline constexpr float Size        = Alive ? IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
+inline constexpr float Size        = Alive ? feel::IrisSize : 1.0f;  // Always the same, so that nothing announces a blink.
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
 inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open.

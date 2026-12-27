@@ -1,0 +1,169 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// What the measuring firmware plays, on the computer: profile.h with the real eyes, and a clock that this test turns
+// on. It is built for a whole pack and for its parts (STOPWATCH_EYES_PROFILE_FROM and _TO), and asks each of them for
+// exactly its share of the changes and of the scenes: so the logs of the parts together are that of the whole pack.
+// The times in such a log mean nothing here: nothing is drawn, and only a watch can measure.
+#undef NDEBUG
+#include "../main/apps/app_eyes/engine/view/eye_screen.h"
+// From here on only: the library of the eyes is built without it.
+#define STOPWATCH_EYES_PROFILE 1
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat"  // On the chip an uint32_t is an unsigned long.
+#include "../main/apps/app_eyes/profile.h"
+#pragma GCC diagnostic pop
+#include <algorithm>
+#include <cassert>
+#include <cstdio>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+using eyes::Effects;
+using eyes::EyeScreen;
+using eyes::ProfilePart;
+
+namespace {
+
+constexpr int Refresh = 16822;  // Microseconds.
+constexpr int Longest = 300;    // Seconds that a run on the watch may take.
+
+using Changes = std::vector<std::pair<int, int>>;
+struct Log {
+    std::vector<std::string> lines;
+    Changes changes;  // The eyes before and after each slow key.
+    int seconds = 0;
+};
+
+// As AppEyes does it, but for the drawing: every picture is in time.
+Log run(const char* file)
+{
+    assert(std::freopen(file, "w", stdout));
+    Log log;
+    if (ProfilePart::Given) ProfilePart::tell();
+    auto screen  = std::make_unique<EyeScreen>(ProfilePart::Given ? ProfilePart::First : eyes::FirstEye);
+    auto profile = std::make_unique<eyes::Profile>();
+    // The last lines are told once, and then the meter does nothing more: a second is enough to see that.
+    for (int after = 0; after < 60; chip_time += Refresh) {
+        const uint32_t now = uint32_t(chip_time / 1000);
+        assert(now < 1000u * 1000u);  // It comes to an end.
+        profile->entered();
+        const int from = screen->current(), key = profile->step(now);
+        screen->step(key);
+        if (key != 0 && int(log.changes.size()) < 2 * ProfilePart::Count) log.changes.push_back({from, screen->current()});
+        const long before = std::ftell(stdout);
+        profile->done(now, 1234);
+        if (after > 0) ++after;
+        if (std::ftell(stdout) != before) {
+            assert(after == 0);
+            after       = 1;
+            log.seconds = int(now / 1000);
+        }
+        int x = 0, y = 0;
+        const bool down = profile->finger(now, x, y);
+        screen->touch(down, x, y, now);
+        screen->shake(0.0f);  // The watch lies still, unless the meter shakes it.
+        profile->power(now, *screen);
+        profile->frame(uint32_t(chip_time));
+        screen->move(Refresh / 1e6f);
+        screen->pose();
+        profile->prepared();
+        eyes::Meter::Shown shown;
+        shown.steps = shown.rhythm = 1;
+        shown.start                = uint32_t(chip_time);
+        shown.left                 = Refresh;
+        profile->finish(shown);
+    }
+    std::fflush(stdout);
+    std::ifstream said(file);
+    for (std::string line; std::getline(said, line);) log.lines.push_back(line);
+    return log;
+}
+
+// "POWER <eye> <effect>[ (<time>)]" for each scene of a run of the whole pack, and which eye it is.
+std::vector<std::pair<int, std::string>> scenes_of_all()
+{
+    const auto all = eyes::designs();
+    std::vector<int> measured;
+    if (all.size() <= 4) {
+        for (int i = 0; i < int(all.size()); ++i) measured.push_back(i);
+    } else {
+        for (const std::string name : {"佐助 · 永恒", "长门 · 斑"})
+            for (int i = 0; i < int(all.size()); ++i)
+                if (name == all[i].name) measured.push_back(i);
+    }
+    std::vector<std::pair<int, std::string>> scenes;
+    const Effects effects;
+    for (const int eye : measured) {
+        const auto play = [&](const std::string& what) {
+            const int times = eye == measured[0] && (what == "glow" || what == "fight") ? 3 : 1;
+            for (int i = 1; i <= times; ++i)
+                scenes.push_back({eye, std::string("POWER ") + all[eye].name + " " + what +
+                                           (i > 1 ? " (" + std::to_string(i) + ")" : "")});
+        };
+        for (int i = 0; i < Effects::Count; ++i)
+            if (effects[i].fits(all[eye])) play(effects[i].name());
+        play("fight");
+    }
+    return scenes;
+}
+
+}  // namespace
+
+int main(int count, char** arguments)
+{
+    assert(count == 2);  // The file that gets the log.
+    const Log log  = run(arguments[1]);
+    const int eyes = int(eyes::designs().size());
+
+    // Its share of the scenes, in the order of the whole run, as often as there.
+    std::vector<std::string> expected, played;
+    for (const auto& [eye, scene] : scenes_of_all())
+        if (eye >= ProfilePart::First && eye <= ProfilePart::Last) expected.push_back(scene);
+    for (const std::string& line : log.lines)
+        if (line.starts_with("POWER ")) played.push_back(line.substr(0, line.find(": frames=")));
+    for (const auto& scene : played) std::fprintf(stderr, "%s\n", scene.c_str());
+    assert(!expected.empty() && played == expected);
+
+    // Its share of the changes: from each of its eyes to the next one of the pack, and all of them back again. A whole
+    // run begins with the eye of the watch.
+    const int first = ProfilePart::Given ? ProfilePart::First : eyes::FirstEye;
+    Changes forward, back;
+    for (int i = 0; i < ProfilePart::Count; ++i) {
+        const int from = (first + i) % eyes, to = (from + 1) % eyes;
+        forward.push_back({from, to});
+        back.insert(back.begin(), {to, from});
+    }
+    forward.insert(forward.end(), back.begin(), back.end());
+    assert(log.changes == forward);
+
+    // A log of a part says so at its beginning and in the lines that sum it up, and that of a whole pack does not.
+    const auto lines_with = [&](const std::string& words) {
+        return std::count_if(log.lines.begin(), log.lines.end(),
+                             [&](const std::string& line) { return line.find(words) != std::string::npos; });
+    };
+    const auto sums = [&](const std::string& begin) {
+        std::vector<std::string> found;
+        for (const std::string& line : log.lines)
+            if (line.starts_with(begin)) found.push_back(line);
+        assert(found.size() == 1);
+        return found[0];
+    };
+    const std::string only =
+        ", only the eyes " + std::to_string(ProfilePart::First + 1) + " to " + std::to_string(ProfilePart::Last + 1);
+    for (const char* line : {"STACK ", "ALL "}) assert(sums(line).ends_with(only) == ProfilePart::Given);
+    assert(lines_with("only the eyes") == (ProfilePart::Given ? 3 : 0));
+    if (ProfilePart::Given) {
+        assert(log.lines[0].starts_with("PART only the eyes " + std::to_string(ProfilePart::First + 1) + " to " +
+                                        std::to_string(ProfilePart::Last + 1) + " of " + std::to_string(eyes) + " of the pack "));
+        assert(log.seconds < Longest);
+    }
+    std::fprintf(stderr, "%d of %d eyes, %d scenes, about %d seconds on a watch\n", ProfilePart::Count, eyes,
+                 int(played.size()), log.seconds);
+    return 0;
+}

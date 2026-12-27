@@ -142,4 +142,8 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
 
+// Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
+// gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
+inline constexpr float UprightPace = 6.0f;
+
 }  // namespace eyes::feel

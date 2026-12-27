@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
+#include EYES_FILE(../../characters, characters)
 #include "../model/dice.h"
 #include "../model/eye_design.h"
 #include "../model/pose.h"
@@ -14,6 +16,8 @@ namespace eyes {
 struct Cue {
     const EyeDesign& eye;
     float pace;  // How fast this eye does things this time, per second: the stronger the eye, the more slowly.
+    // The character of the eye: how it stares before the power, and how fast it goes back to rest after it.
+    const Habits& habits = characters::of(eye);
 };
 
 // How long an effect takes, in seconds from its beginning.
@@ -24,7 +28,7 @@ struct Times {
 
 /**
  * @brief One thing that shows the power of the eye: its pattern turns by itself, or is seen twice, or its rings are
- * pushed out. Each is one file in this folder, with its own numbers, and effects.h lists them all.
+ * pushed out. Each is one file in effects/, with its own numbers, and effects.h lists them all.
  *
  * An effect knows nothing of the others, of the lids, or of when the eye uses its power: the life decides that, and
  * effects.h decides which effect it is this time. The life tells an effect that it will be used, lets it begin, and

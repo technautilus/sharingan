@@ -156,7 +156,7 @@ void calm()
         if (step > 0.025f) {
             ++moving, jumped += step;
         } else {
-            if (moving > 0) assert(moving * Refresh <= Life::jumpTime({0.0f, 0.0f}, {jumped, 0.0f}) + 2.0f * Refresh);
+            if (moving > 0) assert(moving * Refresh <= Life().jumpTime({0.0f, 0.0f}, {jumped, 0.0f}) + 2.0f * Refresh);
             if (step > 0.0f && step < feel::TinyJump * 1.2f && far(now) < 0.1f) ++tiny;
             longest = std::max(longest, moving), moving = 0, jumped = 0.0f;
         }
@@ -199,7 +199,7 @@ void calm()
     std::printf("    the lid of a blink is down for %.2f..%.2f s, and %d blinks are only half; %.1f..%.1f s from one to the "
                 "next\n", quickest, slowest, halves, soonest, latest);
     assert(quickest < 0.12f && slowest > 0.26f && halves >= 3 && halves < blinks / 4 && soonest < 1.6f && latest > 6.0f);
-    assert(longest <= int(Life::jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
+    assert(longest <= int(Life().jumpTime({-feel::LookWide, 0.0f}, {feel::LookWide, 0.0f}) / Refresh) + 2);
     assert(blinks >= 60 && blinks <= 220 && glances >= 30 && stares >= 4 && tiny >= 200 && dips >= 1);
     assert(embers >= 2 && embers <= 8);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.
@@ -906,7 +906,8 @@ void standing()
     for (int i = 0; i < 4000; ++i) {
         // Steps of every size, from far less than a step of a pixel to a part of a blink: one lid, both, the glare
         // or the look. Now and then other columns, as before the first blink, or only another first or last one.
-        const float step = std::pow(10.0f, dice.between(-8.0f, -1.0f)) * (dice.next() % 2 != 0 ? 1.0f : -1.0f);
+        const float size = std::pow(10.0f, dice.between(-8.0f, -1.0f));
+        const float step = dice.next() % 2 != 0 ? size : -size;
         const uint32_t which = dice.next() % 5;
         if (which == 0 || which == 4) pose.upper = std::clamp(pose.upper + step, 0.0f, 1.0f);
         if (which == 1 || which == 4) pose.lower = std::clamp(pose.lower + step, 0.0f, 1.0f);

@@ -172,10 +172,11 @@ public:
     {
         return eye.level == Level::Rinnegan;
     }
-    Times plan(const Cue&, Dice& dice) override
+    Times plan(const Cue& cue, Dice& dice) override
     {
+        _habits         = &cue.habits;
         _gather         = LetGo.at.times * dice.between(LetGo.at.varies.from, LetGo.at.varies.to);
-        _push           = Push.to.times * dice.between(Push.to.of.from, Push.to.of.to) - feel::StareNear;
+        _push           = Push.to.times * dice.between(Push.to.of.from, Push.to.of.to) - _habits->stare_near;
         const float all = _gather + Push.held + Out.after.left;
         return {all, all};
     }
@@ -192,9 +193,9 @@ public:
         if (_time < 0.0f) return;
         _time += seconds;
         const bool gathers = _time <= _gather, pushes = !gathers && _time <= _gather + Push.held;
-        const float pace = gathers ? Gather.pace : pushes ? Push.pace : feel::SettlePace;
+        const float pace = gathers ? Gather.pace : pushes ? Push.pace : _habits->settle_pace;
         _near.go(pushes ? _push : 0.0f, pace, seconds);
-        _tight.go(gathers ? Gather.to.times - feel::StareTight : 0.0f, pace, seconds);
+        _tight.go(gathers ? Gather.to.times - _habits->stare_tight : 0.0f, pace, seconds);
         // Back, and nothing left of it that could be seen.
         if (!gathers && !pushes && std::fabs(_near.value) < Out.gone && std::fabs(_tight.value) < Out.gone) {
             _near.set(0.0f), _tight.set(0.0f);
@@ -216,6 +217,7 @@ public:
     }
 
 private:
+    const Habits* _habits = nullptr;  // Of the eye that uses it.
     float _gather = 0.0f;   // This time: it draws together for so long,
     float _push   = 0.0f;   // and is pushed out by so much more than the stare brings the ball nearer.
     float _time   = -1.0f;  // Seconds since it began, below zero when it is over.

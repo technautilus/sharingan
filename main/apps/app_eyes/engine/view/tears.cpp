@@ -6,6 +6,7 @@
 #include "tears.h"
 #include "fast_math.h"
 #include "fast_memory.h"
+#include "skin.h"
 #include <algorithm>
 #include <cmath>
 
@@ -57,7 +58,7 @@ void Tears::set(const Lids& lids, Flow blood)
     // The blood along the lid is this thick now, and so much of it has run off, from the lid downwards.
     const float band_from = thin * welled(blood.from), band_to = thin * welled(blood.to);
     // The row below which a column is dark, and a line of the night under it.
-    const auto lid = [&](int x) { return float(lids.at(x).lower) + LidLine * Sub; };
+    const auto lid = [&](int x) { return float(lids.outer(x).lower) + LidLine * Sub; };
 
     _first = ScreenSize, _last = 0, _hung = 0;
     // A column gets its blood, as far as the round screen goes.
@@ -129,11 +130,14 @@ void Tears::set(const Lids& lids, Flow blood)
         for (int x = span.from; x < span.to; ++x) {
             const float top    = std::max(lid(x), shape.tail + dome(x));
             const float bottom = std::max(lid(x) + band_to, shape.head - dome(x));
+            // Its end leaves the round screen in the outermost column first. That column is empty then, and still the
+            // streak does not run through all of the rows there.
+            made.whole_from =
+                std::max<int16_t>(made.whole_from, int16_t(std::min((int(top) + Lids::Sub - 1) >> 6, ScreenSize)));
             if (!put(x, top, bottom)) continue;
             const Column& column = _columns[x - From];
             made.first           = std::min<int16_t>(made.first, column.top >> 6);
             made.last            = std::max<int16_t>(made.last, (column.bottom + Lids::Sub - 1) >> 6);
-            made.whole_from      = std::max<int16_t>(made.whole_from, int16_t((int(top) + Lids::Sub - 1) >> 6));
             made.whole_to        = std::min<int16_t>(made.whole_to, int16_t(int(bottom) >> 6));
         }
         // A head that is beyond the rim in all of its columns ends nowhere on the screen.
@@ -190,7 +194,11 @@ FAST_CODE void Tears::paint(int top, int rows, int left, int width, uint16_t* pi
                 // A pixel that an edge of the blood runs through has as much of the colour as lies in it.
                 const int part =
                     std::min<int>(column.bottom, (y + 1) * Lids::Sub) - std::max<int>(column.top, y * Lids::Sub);
-                *pixel = Tones[part];
+                // The rest of it is what lies there: the night, or the skin.
+                if constexpr (styles::Skinned)
+                    *pixel = sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1));
+                else
+                    *pixel = Tones[part];
             }
         }
     }

@@ -1,0 +1,63 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// Whether a character is in the ranges of its table (engine/kinds/habits.h), and keeps what several of its numbers must keep
+// together. The ranges are a loop over the table: no field is named there, and one that the table gets is checked
+// without a line more.
+#pragma once
+#include "../main/apps/app_eyes/engine/kinds/habits.h"
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+namespace eyes {
+
+// A field of a character, as a number.
+inline float number_in(const Habits& habits, const HabitField& field)
+{
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&habits) + field.place;
+    if (field.type == HabitField::Type::Flag) return *bytes;
+    if (field.type == HabitField::Type::Count) {
+        uint32_t count;
+        std::memcpy(&count, bytes, sizeof(count));
+        return float(count);
+    }
+    float number;
+    std::memcpy(&number, bytes, sizeof(number));
+    return number;
+}
+
+// The first field of a character that is outside its range, in words. Nothing if all of them are inside.
+inline std::string outside(const Habits& habits)
+{
+    for (const HabitField& field : HabitFields) {
+        const float number = number_in(habits, field);
+        if (number >= field.least && number <= field.greatest) continue;  // A number that is none is outside.
+        char text[160];
+        std::snprintf(text, sizeof(text), "%s (field %d) is %g, and may be %g to %g", field.name, int(field.number),
+                      double(number), double(field.least), double(field.greatest));
+        return text;
+    }
+    return {};
+}
+
+// What the life relies on beyond the ranges: the first thing that does not hold, in words, or nothing. `picture` is the
+// time of one, in seconds.
+inline std::string broken(const Habits& habits, float picture)
+{
+    if (habits.glance_of + habits.away_of + habits.stare_of + habits.ember_of > 90)
+        return "GlanceOf, AwayOf, StareOf and EmberOf are 90 together at most: the other times it rests on you and blinks";
+    if (habits.quick_of + habits.slow_of + habits.half_of > 100) return "QuickOf, SlowOf and HalfOf are 100 together at most";
+    if (habits.brief_of + habits.long_of > 100) return "BriefOf and LongOf are 100 together at most";
+    if (habits.open_of + habits.still_of > 100) return "OpenOf and StillOf are 100 together at most";
+    if (habits.lid_held * std::min({habits.quick_from, habits.slow_from, 1.0f - habits.blink_varies}) < picture)
+        return "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom";
+    if (habits.fight_until >= habits.fight_from)
+        return "FightUntil is less than FightFrom, or a fight would begin and end in every picture";
+    return {};
+}
+
+}  // namespace eyes

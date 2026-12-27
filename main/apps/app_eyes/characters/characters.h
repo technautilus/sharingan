@@ -1,0 +1,213 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// The characters of a build, as its pack names them (choice.h): one for all its eyes, and beside it those that single
+// eyes have.
+//
+//     #define EYES_CHARACTER restless                         the character of the pack: a file of this folder
+//     #define EYES_CHARACTERS (sleepy, itachi), (veteran, madara, shisui)
+//                                                             and beside it: (a file, the eyes that have it), ...
+//
+// An eye that the second line does not name has the character of the pack. A file says what it changes: what it leaves
+// out is as in the character of the pack, and what that leaves out is the engine's own number (habits.h). Each file is
+// read once, and from then on the build holds complete values and nothing else: characters::All, and for each eye its
+// place there. The life has one of them (EYES_HAS_A_CHARACTER, below).
+#include "../choice.h"
+#include "../engine/beside.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/model/eye_order.h"
+#include "../engine/kinds/character.h"
+#include "../engine/kinds/habits.h"
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+#include <utility>
+
+#ifdef EYES_CHARACTERS
+#define EYES_CHARACTER_SLOTS EYES_COUNT(EYES_CHARACTERS)
+#else
+#define EYES_CHARACTER_SLOTS 0
+#endif
+#if EYES_CHARACTER_SLOTS > 16
+#error "EYES_CHARACTERS names more than 16 characters: a pack has room for so many beside its own."
+#endif
+
+// Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
+#define EYES_HABIT_PLACE(number, type, name, Name, own, unit, least, greatest, text) &Name,
+#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, EYES_HABITS(EYES_HABIT_PLACE)})
+
+namespace eyes::characters {
+#define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
+using Written = std::array<const void*, 1 EYES_HABITS(EYES_ONE)>;
+#undef EYES_ONE
+// Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
+// while it compiles.
+constexpr bool same_places(const Written& one, const Written& other)
+{
+    for (std::size_t i = 0; i < one.size(); ++i) {
+        if (one[i] != other[i]) return false;
+    }
+    return true;
+}
+}  // namespace eyes::characters
+
+// The character of the pack. Its file is written in the namespace eyes::feel, as every part of the shelf is, and is
+// read here into one of its own that lies inside that of the engine's numbers.
+#define feel characters::pack
+#include EYES_FILE(., EYES_CHARACTER)
+#undef feel
+
+namespace eyes::characters {
+namespace pack {
+// For a name that is asked with its namespace, as feel::GlanceOf is: what the file leaves out is the engine's.
+using namespace eyes::characters;
+inline constexpr Habits Whole   = EYES_HABITS_HERE;
+inline constexpr Written Places = EYES_HABIT_PLACES;
+}  // namespace pack
+// The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
+// has.
+template <int place>
+inline constexpr Habits Slot = pack::Whole;
+}  // namespace eyes::characters
+
+#define EYES_SLOT 1
+#include "slot.h"
+#define EYES_SLOT 2
+#include "slot.h"
+#define EYES_SLOT 3
+#include "slot.h"
+#define EYES_SLOT 4
+#include "slot.h"
+#define EYES_SLOT 5
+#include "slot.h"
+#define EYES_SLOT 6
+#include "slot.h"
+#define EYES_SLOT 7
+#include "slot.h"
+#define EYES_SLOT 8
+#include "slot.h"
+#define EYES_SLOT 9
+#include "slot.h"
+#define EYES_SLOT 10
+#include "slot.h"
+#define EYES_SLOT 11
+#include "slot.h"
+#define EYES_SLOT 12
+#include "slot.h"
+#define EYES_SLOT 13
+#include "slot.h"
+#define EYES_SLOT 14
+#include "slot.h"
+#define EYES_SLOT 15
+#include "slot.h"
+#define EYES_SLOT 16
+#include "slot.h"
+
+namespace eyes {
+
+namespace characters {
+
+inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack names beside its own.
+// All of them, complete: that of the pack first.
+template <std::size_t... place>
+constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>)
+{
+    return {{Slot<int(place)>...}};
+}
+inline constexpr std::array<Habits, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
+
+// Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
+#ifdef EYES_CHARACTERS
+inline constexpr beside::Wearers Worn_by = beside::wearers(EYES_TEXT(EYES_CHARACTERS), Order);
+#else
+inline constexpr beside::Wearers Worn_by{};
+#endif
+EYES_WORN_WELL(Worn_by, Beside, "EYES_CHARACTERS", "character");
+
+// The character of an eye of the build. An eye that is not one of designs() has that of the pack.
+inline const Habits& of(const EyeDesign& eye)
+{
+    const auto eyes = designs();
+    const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
+    const std::size_t place = (at - first) / sizeof(EyeDesign);
+    return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
+}
+
+}  // namespace characters
+
+}  // namespace eyes
+
+/**
+ * @brief Who has a character: the life, and an effect while it plays. Its class begins with the line
+ * EYES_HAS_A_CHARACTER. From then on it reads the numbers as _habits->glance_of, and never from a file of characters/.
+ *
+ * As with the styles (EYES_WEARS_A_STYLE in styles/styles.h), a build with one character has them as constants: who has
+ * it holds nothing, and every number is folded into the code as if it were written there. A build whose eyes have
+ * characters of their own holds a pointer. This is the only place that knows which of the two a build is. And it is a
+ * line in the class and not a class to inherit from, for the reason that is written there.
+ *
+ * What the line gives:
+ *   behave_as(whose)   takes on the character of an eye, that of somebody else who has one, or a character itself.
+ *   habits()           the character that it has.
+ *   behaves_as(eye)    whether that is the character of this eye.
+ *   _habits            the pointer to it, for the class itself.
+ */
+#if EYES_CHARACTER_SLOTS == 0
+#define EYES_HAS_A_CHARACTER                                                                                           \
+public:                                                                                                                \
+    template <typename Whose>                                                                                          \
+    static constexpr void behave_as(const Whose&)                                                                      \
+    {                                                                                                                  \
+    }                                                                                                                  \
+    static constexpr const ::eyes::Habits& habits()                                                                    \
+    {                                                                                                                  \
+        return *_habits;                                                                                               \
+    }                                                                                                                  \
+    static constexpr bool behaves_as(const ::eyes::EyeDesign&)                                                         \
+    {                                                                                                                  \
+        return true;                                                                                                   \
+    }                                                                                                                  \
+                                                                                                                       \
+private:                                                                                                               \
+    static constexpr const ::eyes::Habits* _habits = &::eyes::characters::All[0];
+#else
+#define EYES_HAS_A_CHARACTER                                                                                           \
+public:                                                                                                                \
+    void behave_as(const ::eyes::EyeDesign& eye)                                                                       \
+    {                                                                                                                  \
+        _habits = &::eyes::characters::of(eye);                                                                        \
+    }                                                                                                                  \
+    void behave_as(const ::eyes::Habits& habits)                                                                       \
+    {                                                                                                                  \
+        _habits = &habits;                                                                                             \
+    }                                                                                                                  \
+    template <typename Whose>                                                                                          \
+    void behave_as(const Whose& other)                                                                                 \
+    {                                                                                                                  \
+        _habits = &other.habits();                                                                                     \
+    }                                                                                                                  \
+    const ::eyes::Habits& habits() const                                                                               \
+    {                                                                                                                  \
+        return *_habits;                                                                                               \
+    }                                                                                                                  \
+    bool behaves_as(const ::eyes::EyeDesign& eye) const                                                                \
+    {                                                                                                                  \
+        return _habits == &::eyes::characters::of(eye);                                                                \
+    }                                                                                                                  \
+                                                                                                                       \
+private:                                                                                                               \
+    const ::eyes::Habits* _habits = &::eyes::characters::All[0];
+#endif
+
+namespace eyes {
+
+// The numbers of the character of the pack by their names, as the tests and the previews ask for them: feel::GlanceOf.
+namespace feel {
+using namespace characters::pack;
+}
+
+}  // namespace eyes

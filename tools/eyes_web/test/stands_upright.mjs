@@ -65,11 +65,11 @@ for (const pack of packs) {
 }
 // The file of an eye from before there were these lines: it is free.
 const engine = await require(join(page, `pack_${packs[0]}.js`))();
-const { upright, turns, pace, ...old } = JSON.parse(Own.save(Own.from(engine, "sennin", "old")));
+const { upright, turns, ...old } = JSON.parse(Own.save(Own.from(engine, "sennin", "old")));
 const read = Own.read(engine, JSON.stringify(old));
-if (upright !== 2 || turns !== false || pace !== 6) wrong("sennin does not stand as its drawing says");
-if (read.upright !== 0 || read.turns !== true || read.pace !== 6) wrong("an old file is not read as an eye that is free");
-for (const bad of [{ upright: 13 }, { upright: 1.5 }, { turns: 1 }, { pace: 0 }]) {
+if (upright !== 2 || turns !== false) wrong("sennin does not stand as its drawing says");
+if (read.upright !== 0 || read.turns !== true) wrong("an old file is not read as an eye that is free");
+for (const bad of [{ upright: 13 }, { upright: 1.5 }, { turns: 1 }]) {
   let refused = false;
   try { Own.read(engine, JSON.stringify({ ...old, ...bad })); } catch { refused = true; }
   if (!refused) wrong(`a file with ${JSON.stringify(bad)} is taken`);
