@@ -275,7 +275,7 @@ An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes 
 
 ## Changes between eyes
 
-A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: how far the eye spins, when the outlines begin to become the new ones, how strong the blur is, what the colours do. It also says for which two eyes it is. The first change in `EYES_CHANGES` that fits the two is used. The last fits every pair. The way back is the same change, run backward.
+A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: how far the eye spins, when the outlines begin to become the new ones, how strong the blur is, what the colours do. It also says for which two eyes it is. The first change in `EYES_CHANGES` that fits the two is used. The last fits every pair. The way back is the same change, run backward. If one of the two eyes does not turn (`Turns` of its character), the changes that live by their turn are passed over, and the others run without it.
 
 ## Lids, line and skin
 

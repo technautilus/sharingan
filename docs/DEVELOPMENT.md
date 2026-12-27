@@ -79,7 +79,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
 | Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
 | The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
-| The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn. `NewPupil` has no turn, and `Dilate` a small one of 60 degrees |
+| The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn: it never gets this change, also if its pack names it |
 | A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `GlareLight` and `EmberOf` in the character | The Uchiha | Eyes whose power is no light: leave them out |
 
 A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).

@@ -301,7 +301,7 @@ A change is four things (`changes/tomoe.h` is the smallest one, and says so):
 | `between(from, to, asked)` | Whether it is the change between these two eyes, and which way it runs then. `asked` has the numbers of `Words` in the pack that is shown: ask `is_kind(from, asked.kind)` or `has_tags(from, asked.tags)`. A change without words leaves out the name of the third one. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
-`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes. If the character of one of the two eyes does not say `Turns = true`, a change with a `smear` or a `swing` is passed over, and any other runs with `turn` and `bounce` at 0. So look at a new change without its turn too.
 
 A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
@@ -677,7 +677,7 @@ A character that says nothing is `Disturbed` and blinks once: a fight is a trait
 
 *The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
 
-`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
 An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
 

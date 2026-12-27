@@ -13,6 +13,7 @@
 #include "../main/apps/app_eyes/engine/model/eye_order.h"
 #include "../main/apps/app_eyes/engine/model/words.h"
 #include "eye_pictures.h"
+#include "eye_unfit.h"
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -128,10 +129,13 @@ void used()
     std::array<bool, Roster::Count> taken{};
     for (const EyeDesign& from : all) {
         for (const EyeDesign& to : all) {
-            const Change& change = Roster::pick(from, to).change;
-            for (int i = 0; i < Roster::Count; ++i) taken[i] = taken[i] || Roster::All[i] == &change;
+            const int place = Roster::place(changes::between(from, to).change);
+            if (place >= 0) taken[place] = true;
         }
     }
+    // Not a fault: the eyes have a change all the same. But it is not one that the pack has chosen. tools/check.py
+    // shows this line at the end of the tests.
+    if (const std::string found = without_a_change(); !found.empty()) std::printf("NOTICE: %s\n", found.c_str());
     int idle = 0;
     for (int i = 0; i < Roster::Count; ++i) idle += !taken[i];
     if (idle > 0) std::printf("carried for nothing: %d of the %d changes, which no two eyes of the pack get\n", idle, Roster::Count);
@@ -153,28 +157,34 @@ int lit(const Picture& picture)
 }
 
 // The right key goes through all eyes and comes back to the first, and the left key goes the same way back. Every
-// change on the way ends, with its eye at rest. With one eye the key shows that eye again.
+// change on the way ends, with its eye at rest. With one eye the key shows that eye again. If one of the two eyes does
+// not turn, nothing turns on the way.
 void keys()
 {
     const int count   = int(designs().size());
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     Picture picture;
     int pictures = 0;
-    const auto rests = [&](int eye) {
+    const auto rests = [&](int eye, bool turns) {
         constexpr int Longest = 600;  // Ten seconds: no change takes a third of that.
         int i = 0;
         for (; i < Longest && (i < 30 || !screen->figure().resting()); ++i, ++pictures) {
             draw(*screen, picture);
             if (i % 5 == 0) lit(picture);
+            need(
+                turns || (screen->figure().turned() == 0.0f && screen->figure().speed() == 0.0f),
+                std::string("the change to the eye ") + design_file(eye) + " turns, and one of the two eyes does not.");
         }
         need(i < Longest && screen->current() == eye,
              std::string("the change to the eye ") + design_file(eye) + " does not come to rest.");
     };
-    rests(FirstEye);
+    rests(FirstEye, true);
     for (const int direction : {1, -1}) {
         for (int step = 1; step <= count; ++step) {
+            const EyeDesign& from = designs()[screen->current()];
             screen->step(direction);
-            rests(((FirstEye + direction * step) % count + count) % count);
+            rests(((FirstEye + direction * step) % count + count) % count,
+                  characters::both_turn(from, designs()[screen->current()]));
         }
     }
     std::printf("the keys go through the eyes and back: %d pictures\n", pictures);

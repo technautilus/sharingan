@@ -52,6 +52,13 @@ def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
     build_tests()
     run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
+    # What a test has to say to the maker of a pack is no failure, and ctest shows nothing of a test that has passed.
+    test = ""
+    for line in (TESTS / "Testing/Temporary/LastTest.log").read_text(encoding="utf-8", errors="replace").splitlines():
+        if named := re.fullmatch(r"\d+/\d+ Test: (\S+)", line):
+            test = named[1]
+        elif line.startswith("NOTICE: "):
+            print(f"{test}: {line.removeprefix('NOTICE: ')}", flush=True)
 
 
 def sheets():

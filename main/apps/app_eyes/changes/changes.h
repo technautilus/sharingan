@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../characters/characters.h"
 #include "../choice.h"
 #include "awakening.h"
 #include "bloom.h"
@@ -63,31 +64,62 @@ struct List {
     // Whether one of them makes the iris dark.
     static constexpr bool Darkens = ((Kinds::How.dark > 0.0f) || ...);
 
-    // The last of the list: what is taken when a change does not find on the screen what it needs.
-    static const Change& plain()
+    // Whether eyes that do not turn can get a change that the list does not name: the last one lives by its turn.
+    static constexpr bool Falls = All[Count - 1]->lives_by_its_turn();
+    // The place in the list of a change that it gave, with its turn or without. -1 if the list does not name it.
+    static int place(const Change& change)
     {
-        return *All[Count - 1];
+        for (int i = 0; i < Count; ++i)
+            if (&change == All[i] || &change == &Unturned[i]) return i;
+        return -1;
     }
-    // The change between two eyes.
-    static Pick pick(const EyeDesign& from, const EyeDesign& to)
+
+    // The last of the list: what is taken when a change does not find on the screen what it needs. If that lives by its
+    // turn, eyes that do not turn get the pupil that opens and closes: it goes between any two eyes.
+    static const Change& plain(bool turns = true)
     {
-        const Change* change = All[Count - 1];
+        if (turns) return *All[Count - 1];
+        return Falls ? Pupil : Unturned[Count - 1];
+    }
+    // The change between two eyes. If one of them does not turn, nothing does: the changes that live by their turn are
+    // passed over, and the others run without it.
+    static Pick pick(const EyeDesign& from, const EyeDesign& to, bool turns = true)
+    {
+        return turns ? choose<true>(from, to) : choose<false>(from, to);
+    }
+    // The same, known when the code is compiled: a build in which all eyes turn has nothing of the other half.
+    template <bool turns>
+    static Pick choose(const EyeDesign& from, const EyeDesign& to)
+    {
+        const Change* change = &plain(turns);
         Way way              = Way::Forward;
         Needs needs          = Needs::Nothing;
+        int at               = 0;  // In the order of the list, one after the other.
         const auto is        = [&](const Change& how, Way its, Needs asks) {
-            if (its == Way::None) return false;
-            change = &how, way = its, needs = asks;
+            const int place = at++;
+            if (its == Way::None || (!turns && how.lives_by_its_turn())) return false;
+            change = turns ? &how : &Unturned[place], way = its, needs = asks;
             return true;
         };
-        int at = 0;  // In the order of the list, one after the other.
-        if (!(is(Kinds::How, Kinds::between(from, to, _numbers[at++]), Kinds::Asks) || ...)) way = upward(from, to);
+        if (!(is(Kinds::How, Kinds::between(from, to, _numbers[at]), Kinds::Asks) || ...)) way = upward(from, to);
         return {*change, way == Way::Backward, needs};
     }
 
 private:
+    static constexpr std::array<Change, Count> Unturned         = {Kinds::How.unturned()...};
+    static constexpr Change Pupil                               = Dilate::How.unturned();
     static inline constinit std::array<Numbers, Count> _numbers = {asked_in(BuildWords, Kinds::Words)...};
 };
 
 using Roster = List<EYES_CHANGES>;
+
+// The change between two eyes of the build, by the list of its pack and by what the characters of the two say.
+inline Pick between(const EyeDesign& from, const EyeDesign& to)
+{
+    if constexpr (characters::AllTurn)
+        return Roster::choose<true>(from, to);
+    else
+        return Roster::pick(from, to, characters::both_turn(from, to));
+}
 
 }  // namespace eyes::changes
