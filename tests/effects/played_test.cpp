@@ -169,15 +169,32 @@ constexpr play::Effect NearNamed    = on_top({.times = 0.12f, .less = Character:
 constexpr play::Effect NearWritten  = on_top({.times = 0.12f - feel::StareNear}, feel::SettlePace);
 constexpr play::Effect TightNamed   = on_top({.times = 0.16f, .less = Character::StareTight}, Character::SettlePace);
 constexpr play::Effect TightWritten = on_top({.times = 0.16f - feel::StareTight}, feel::SettlePace);
+// Two numbers of the pose that get the same value, each less what the stare has done to it.
+constexpr play::Effect both_less(play::Out near, play::Out tight)
+{
+    return {.name   = "each less its stare",
+            .tracks = {{.keys     = {{.to = {.of = {0.8f, 1.0f}}, .pace = 3.0f, .held = 0.5f, .back = 9.0f}},
+                        .outs     = {near, tight},
+                        .cut_pace = 20.0f,
+                        .gone     = 0.005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Effect OutsNamed   = both_less({Channel::Near, Mix::Add, -0.25f, Character::StareNear},
+                                               {Channel::Tight, Mix::Add, 0.165f, Character::StareTight});
+constexpr play::Effect OutsWritten = both_less({Channel::Near, Mix::Add, -0.25f - feel::StareNear},
+                                               {Channel::Tight, Mix::Add, 0.165f - feel::StareTight});
 void numbers_of_the_character()
 {
+    play::PlayedAs<OutsNamed> outs;
+    play::PlayedAs<OutsWritten> outs_written;
     play::PlayedAs<NearNamed> near;
     play::PlayedAs<NearWritten> near_written;
     play::PlayedAs<TightNamed> tight;
     play::PlayedAs<TightWritten> tight_written;
     uses("names of the character", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(near_written, near, seed, pace, step, stop_at) +
-               beside(tight_written, tight, seed, pace, step, stop_at);
+               beside(tight_written, tight, seed, pace, step, stop_at) +
+               beside(outs_written, outs, seed, pace, step, stop_at);
     });
 }
 
@@ -482,12 +499,13 @@ static_assert(!play::sound(with(Good,
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].pace = 0.0f; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.like = 0; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].held = 0.1f; })));
-// A name of the character in the wrong place: a pace that is none, a target that is a pace, a rest that is none, and
-// a target that may lie on the side of rest where the stare has done nothing.
+// A name of the character in the wrong place: a pace that is none, a target or a part that is a pace, a rest that is
+// none, and a target that may lie on the side of rest where the stare has done nothing.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; })));
 static_assert(!play::sound(with(Good,
                                 [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].to.less = Character::StareNear; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs.items[0].less = Character::SettlePace; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) {
     track.keys.items[0].to.less = Character::StareNear, track.keys.items[0].to.other_way = 2;
 })));

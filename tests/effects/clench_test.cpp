@@ -18,10 +18,11 @@ constexpr float Sharp = 0.010f / feel::Size / feel::Shutter;
 // What the description of the clench says: one track is how hard it clenches, and one the tremble.
 constexpr const play::Track& Grip = effects::clench.tracks[0];
 constexpr const play::Track& Jerk = effects::clench.tracks[1];
-constexpr float Small             = -Grip.outs[0].times;    // The iris gets this part smaller at most,
-constexpr float Tight             = Grip.outs[1].times;     // and its pattern is drawn together by this part.
-constexpr float Opens             = Grip.keys[1].at.times;  // It springs open, times 1 / the pace of the eye.
-constexpr float Shake             = Jerk.outs[0].times;     // The last jerk goes to so many radians.
+// The iris gets this part smaller at most, from where the stare has brought it, and its pattern is drawn together.
+constexpr float Small = -Grip.outs[0].times + feel::StareNear;
+constexpr float Tight = Grip.outs[1].times - feel::StareTight;
+constexpr float Opens = Grip.keys[1].at.times;  // It springs open, times 1 / the pace of the eye.
+constexpr float Shake = Jerk.outs[0].times;     // The last jerk goes to so many radians.
 
 // The iris only gets smaller, and trembles more and more; then it springs open, larger than it was, and quivers. The
 // pattern lies as it lay after that, and no picture on the way needs its shapes twice.
@@ -106,6 +107,7 @@ int main()
     assert(clench.fits(eye) && clench.fits(eye_of(Level::Mangekyo)) && clench.fits(eye_of(Level::Eternal)));
     assert(!clench.fits(eye_of(Level::Rinnegan)) && !clench.fits(eye_of(Level::Rinnegan, false)));
     // The drawing is right to a fifth of a pixel until the pattern is drawn together by this part, with the stare.
+    static_assert(Grip.outs[0].less == play::Character::StareNear && Grip.outs[1].less == play::Character::StareTight);
     assert(Tight + feel::StareTight <= 0.2f);
     // It has trembled when it springs open.
     assert(Jerk.keys[Jerk.keys.count - 1].at.times < Opens);

@@ -40,9 +40,10 @@ inline constexpr play::Effect clench = {
                  .to = {.times = 0.0f}, .pace = 4.0f, .pace_per = play::Per::Pace},
             },
             // The iris gets a quarter smaller at most, and its pattern is drawn together. The stare has brought the
-            // ball nearer and drawn its pattern together already: this is what is missing. The drawing is right to a
-            // fifth of a pixel up to 0.2 of `Tight`, with the stare, and not beyond.
-            .outs     = {{play::Channel::Near, play::Mix::Add, -0.275f}, {play::Channel::Tight, play::Mix::Add, 0.12f}},
+            // ball nearer and drawn its pattern together already: less that. The drawing is right to a fifth of a
+            // pixel up to 0.2 of `Tight`, with the stare, and not beyond.
+            .outs     = {{play::Channel::Near, play::Mix::Add, -0.25f, play::Character::StareNear},
+                         {play::Channel::Tight, play::Mix::Add, 0.165f, play::Character::StareTight}},
             .cut      = play::Cut::Rest,
             .cut_pace = 20.0f,   // Cut short, it lets go at this pace, without a spring.
             .gone     = 0.005f,  // A fifth of a pixel at the rim of the iris.

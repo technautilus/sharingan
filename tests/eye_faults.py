@@ -92,6 +92,7 @@ FAULTS = {
     "the tremble does not get harder": (CLENCH, ".to = {.times = 0.20f, .other_way = 2}", ".to = {.times = 1.00f, .other_way = 2}"),
     "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
     "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
+    "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
     "the last eyes clench": (CLENCH, "{.shapes = true, .greatest = Level::Eternal}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),

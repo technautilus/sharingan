@@ -208,14 +208,14 @@ private:
         void show(const Track& track, Pose& pose) const
         {
             for (const Out& out : track.outs) {
-                float& number = pose.*place(out.channel);
+                float& number     = pose.*place(out.channel);
+                const float times = out.times - Playing::number(out.less);
                 if (out.mix == Mix::Step) {
-                    const float step = out.times * (_value.value - _before);
+                    const float step = times * (_value.value - _before);
                     number += step;
                     continue;
                 }
-                number = out.mix == Mix::Most ? std::max(number, out.times * _value.value)
-                                              : number + out.times * _value.value;
+                number = out.mix == Mix::Most ? std::max(number, times * _value.value) : number + times * _value.value;
             }
         }
 

@@ -146,6 +146,7 @@ struct Out {
     Channel channel = Channel::Glow;
     Mix mix         = Mix::Add;
     float times     = 1.0f;
+    Character less  = Character::None;  // Taken off `times`: with the stare, the value 1 comes to `times`.
 };
 
 // What a track says about its time, counted from its last key: from when that one is there, if it is held, and else
@@ -275,7 +276,7 @@ constexpr bool sound(const Track& track)
     }
     // A turn is a step: the value itself, added in every picture, would turn on and on.
     for (const Out& out : track.outs)
-        if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;
+        if ((out.channel == Channel::Turn && out.mix != Mix::Step) || out.less == Character::SettlePace) return false;
     // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
     // is then is no rest, so only its steps may be seen.
     if (settles(track)) {
