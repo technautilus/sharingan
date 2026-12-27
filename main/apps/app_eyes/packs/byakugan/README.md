@@ -63,19 +63,29 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**No.** Nobody has seen this pack on a watch yet. Its cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says that it asks for more than the watch as it comes, and where to look first:
+**Measured once, and changed since.** In a run of the measuring firmware on 27 December 2026, at commit 8c976d9, no picture was late or torn in the 23 scenes that were played. The run ended before the fight of the Jōgan. For most scenes it left much room, but the lines of two eyes took too much of it. This much more work every picture could have borne; a pack should have half a millisecond at least:
+
+| | Far sight, heartbeat | Glow | Negative | Fight | Heaviest picture |
+| --- | --- | --- | --- | --- | --- |
+| `byakugan` | 4 ms or more | 2.25 ms | 4 ms or more | 2.25 ms | 16.2 ms |
+| `byakugan_active` | 4 ms or more | **0.25 ms** | 1.5 ms | 1 ms | 18.0 ms |
+| `tenseigan` | 4 ms or more | **0.25 ms** | 4 ms or more | 1 ms | 17.6 ms |
+| `jogan` | 4 ms or more | 3 ms | 3 ms | not played | 15.6 ms |
+
+So the lines were made lighter. The flower of the Tenseigan is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63. **No watch has measured that yet.** The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack asks for now:
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Pixels from the table of the fast spin, when the Byakugan is activated | 57,384 | 30,100 | 91 % more |
 | Pixels of the halo, when the Tenseigan glows | 21,941 | 14,032 | 56 % more |
 | Pixels dimmed by the lids | 12,002 | 9,837 | 22 % more |
-| Lit pixels, in the power of the activated Byakugan | 102,638 | 89,831 | 14 % more |
+| Lit pixels, in the power of the activated Byakugan | 102,910 | 89,831 | 15 % more |
 | Pixels filled with colour | 98,890 | 90,755 | 9 % more |
-| Outlines, when the Tenseigan comes out of the rings | 24 | 30 | 20 % less |
-| Bytes of the fast memory, for all tables | 139,028 | 131,328 | 7,700 more, of 19,875 that are free |
+| Outlines, when the Byakugan is activated | 12 | 30 | 60 % less |
+| Edges of the outlines in the strips, when the Tenseigan comes out of the rings | 1,220 | 2,612 | 53 % less |
+| Bytes of the fast memory, for all tables | 139,028 | 131,328 | 7,700 more |
 
-Most of it comes from the large iris. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+Most of what is more comes from the large iris. In that run 19,983 bytes of the fast memory were left, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Made by
 
