@@ -498,7 +498,7 @@ const Editor = (() => {
       write(get("file-wrong"), "onePower");
     const style = Own.style(engine, eye, file);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current(), Cost.heavy())],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
       line.className = "line";
@@ -563,13 +563,16 @@ const Editor = (() => {
     go(next, -1), list();
   });
 
-  return { follow, frame };
+  // The files are on the screen, and one of them says something else now.
+  const retell = () => { if (get("files").open) drawTexts(); };
+
+  return { follow, frame, retell };
 })();
 
 // The cost sheet of the eye in the editor, counted beside the page in a worker: half a minute of work, and the first
 // words come after a second or two.
 const Cost = (() => {
-  let worker = null, timer = 0, run = 0;
+  let worker = null, timer = 0, run = 0, heavy = false;
 
   // This is the whole worker. It is made of the text of its parts, as a page from the disk may not load one from a file.
   function work(make, Own) {
@@ -599,6 +602,7 @@ const Cost = (() => {
   // An eye that is still being changed is not worth a sheet.
   function ask() {
     stop();
+    heavy = false;
     get("cost").classList.add("old");
     write(get("verdict"), "counting");
     timer = setTimeout(start, 900, run);
@@ -621,6 +625,7 @@ const Cost = (() => {
   function tell({ failed, part, beyond, counts }) {
     if (failed) return console.error(failed), write(get("verdict"), "notCounted");
     get("cost").classList.remove("old");
+    if (beyond.length && !heavy) heavy = true, Editor.retell();  // The pack of this eye says so, too.
     const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
     write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
     get("verdict").className = beyond.length ? "heavy" : "";
@@ -639,5 +644,5 @@ const Cost = (() => {
     get("cost").replaceChildren(...rows([...counts].sort((a, b) => b.share - a.share).slice(0, 3)));
     get("sheet").replaceChildren(...rows(counts));
   }
-  return { ask, stop };
+  return { ask, stop, heavy: () => heavy };
 })();
