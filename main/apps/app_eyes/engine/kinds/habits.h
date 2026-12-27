@@ -195,11 +195,23 @@
            "How fast an eye that stands upright swings back to that when the finger has gone")                         \
     number(102, float, glare_light, GlareLight, 0.0f, Part, 0.0f, 0.5f,                                                \
            "The iris is lighter by this part when the lids are narrowed all the way to the glare")                     \
-    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
+    number(103, float, home_x, HomeX, 0.0f, Part, -1.0f, 1.0f,                                                         \
+           "Its look rests this part of the way to the right corner, or below 0 to the left one. 0: on you")           \
+    number(104, float, home_y, HomeY, 0.0f, Part, -1.0f, 1.0f,                                                         \
+           "It rests this part of the way down that it can look, or below 0 up. 0: on you")                            \
+    number(105, float, blink_every, BlinkEvery, 0.0f, Seconds, 0.0f, 600.0f,                                           \
+           "Above 0 it blinks like a clock, once in this time, and at no rest, stare or glow")                         \
+    number(106, float, blink_spread, BlinkSpread, 0.0f, Seconds, 0.0f, 60.0f,                                          \
+           "Such a blink comes so much sooner or later at most")                                                       \
+    number(107, uint32_t, blink_of, BlinkOf, 100, Hundred, 0, 100,                                                     \
+           "Of a hundred times that it has rested on you, so many end in a blink. 0: none, for one who does not blink")\
+    number(108, uint32_t, blink_ends, BlinkEnds, 100, Hundred, 0, 100,                                                 \
+           "Of a hundred stares, glows and glares so many end in a blink")                                             \
+    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 6,                                              \
            "What it does while the watch is shaken: answers.h")                                                        \
-    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \
+    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 7,                                        \
            "What it does from the moment the shaking has been hard for a while, until it is over")                     \
-    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 4,                                            \
+    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 6,                                            \
            "What it does when the shaking is over")                                                                    \
     number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
            "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
@@ -214,7 +226,51 @@
     number(118, float, fight_ball, FightBall, 0.0f, Part, 0.0f, 0.2f,                                                  \
            "With each jump of a fight the ball comes nearer by this part, and is back when the look has stopped")      \
     number(119, uint32_t, fight_home, FightHome, 0, Hundred, 0, 100,                                                   \
-           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you") \
+           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you")       \
+    number(120, Sign, daze, Daze, Sign::Spiral, Choice, 0, 3,                                                          \
+           "Dizzy: what turns in the place of the pattern, or nothing: answers.h")                                     \
+    number(121, Sign, knock_out, KnockOut, Sign::Cross, Choice, 0, 3,                                                  \
+           "Knocked out: what stands in the place of the pattern for a moment")                                        \
+    number(122, float, knock_held, KnockHeld, 0.9f, Seconds, 0.1f, 5.0f,                                               \
+           "Knocked out: it stands there for so long")                                                                 \
+    number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
+           "Dizzy: it turns so many times in a second at most")                                                        \
+    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 6,                                  \
+           "What it does when the shaking is over and has been hard")                                                  \
+    number(125, float, spring_open, SpringOpen, 0.0f, Part, 0.0f, 1.0f,                                                \
+           "When the shaking becomes hard the lids spring open once, so far on the way to wide open")                  \
+    number(126, float, spring_held, SpringHeld, 0.35f, Seconds, 0.05f, 5.0f,                                           \
+           "They stay so for so long, and come back")                                                                  \
+    number(127, float, blow_tight, BlowTight, 0.0f, Part, -0.2f, 0.2f,                                                 \
+           "Unmoved, but shaken hard: each blow draws the pattern in by this part, or pushes it out if below 0")       \
+    number(128, float, blow_gathers, BlowGathers, 0.0f, Part, 0.0f, 1.0f,                                              \
+           "This part of it stays, blow after blow, until the shaking is over")                                        \
+    number(129, float, fight_slant, FightSlant, 0.0f, Part, -1.0f, 1.0f,                                               \
+           "In a fight, and until that has ended, the lids are angry by this part of AngerMost, or below 0 worried")   \
+    number(130, float, shaken_slant, ShakenSlant, 0.0f, Part, -1.0f, 1.0f,                                             \
+           "The same while shaking makes it dizzy or disturbs it, and until that has ended")                           \
+    number(131, float, rest_slant, RestSlant, 0.0f, Part, -1.0f, 1.0f,                                                 \
+           "The same at any other time")                                                                               \
+    number(140, float, tap_wait_from, TapWaitFrom, 0.0f, Seconds, 0.0f, 3.0f,                                          \
+           "After a tap it does nothing yet for so long or longer: it only shows that it has felt you")                \
+    number(141, float, tap_wait_to, TapWaitTo, 0.0f, Seconds, 0.0f, 3.0f,                                              \
+           "It lets you wait so long at most")                                                                         \
+    number(142, float, tap_comes, TapComes, 0.0f, Seconds, 0.0f, 3.0f,                                                 \
+           "For its power the look comes to you in this time, softly. 0: it jumps")                                    \
+    number(143, uint32_t, blink_before, BlinkBefore, 0, None, 0, 4,                                                    \
+           "Of four uses of its power so many begin with a blink")                                                     \
+    number(144, uint32_t, aside_before, AsideBefore, 0, None, 0, 4,                                                    \
+           "Of four uses of its power so many begin with a look aside")                                                \
+    number(145, uint32_t, blink_after_power, BlinkAfterPower, 3, None, 0, 3,                                           \
+           "Of three uses of its power so many end in a blink. One that tires it always does, unless this is 0")       \
+    number(146, uint32_t, gesture_of, GestureOf, 0, Hundred, 0, 90,                                                    \
+           "Of a hundred times it does one of its gestures: the list Gestures")                                        \
+    number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \
+           "It makes no gesture more often than this")                                                                 \
+    number(148, float, droop, Droop, 0.0f, Part, 0.0f, 0.6f,                                                           \
+           "At rest its upper lid hangs so far on the way to shut. Its power and a fight take it up, for AlertTime")   \
+    number(149, uint32_t, follow_of, FollowOf, 0, OneOf, 0, 1000,                                                      \
+           "One time in so many a second effect follows the first. 0: never")                                          \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
     number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
@@ -230,7 +286,15 @@
     number(166, uint32_t, finger_blinks, FingerBlinks, 0, None, 0, 1,                                                  \
            "It blinks when the finger has gone")                                                                       \
     number(167, uint32_t, finger_casts, FingerCasts, 0, None, 0, 1,                                                    \
-           "It uses its power when a finger has gone that was more than a tap")
+           "It uses its power when a finger has gone that was more than a tap")                                        \
+    number(170, float, smile_most, SmileMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "An effect that smiles with the lids takes this eye so far at most: 0 is an eye that never smiles")         \
+    number(171, float, worry_most, WorryMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "One that lets the lids worry takes it so far")                                                             \
+    number(172, float, anger_most, AngerMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "And one that makes them angry so far")                                                                     \
+    number(173, float, laugh_most, LaughMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "While it smiles and its lids are shut, they bend up so far: 0 is an eye that never laughs")
 
 namespace eyes {
 
@@ -249,7 +313,12 @@ inline constexpr Power Powers[] = {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) inline constexpr type Name = own;
 EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
+// What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The
+// engine does not read them.
+inline constexpr std::string_view Never[] = {""};
 inline constexpr Listed Effects[] = {{NoEffect}};  // Of its power: listed.h. No number: it lies beside the value.
+inline constexpr Listed Gestures[] = {{NoEffect}};  // What it does by itself now and then, in the same way.
+inline constexpr Named Changes[]  = {{NoChange}};  // Into the next eye, in the same way.
 
 template <std::size_t count>
 constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])
@@ -340,6 +409,10 @@ constexpr HabitField::Type type_of(Shake)
     return HabitField::Type::Choice;
 }
 constexpr HabitField::Type type_of(After)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(Sign)
 {
     return HabitField::Type::Choice;
 }

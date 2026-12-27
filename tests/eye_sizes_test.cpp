@@ -24,11 +24,15 @@
 //
 //     eye_sizes_test pictures <file> <first> <each>
 //     eye_sizes_test alike    <file> <first> <each>
+//     eye_sizes_test sums <first> <each>
 //
 // The first writes posed pictures of the eye at a place, and of every <each>th from there, into a file. The second
 // draws the same pictures and says how near they are to those of the file. An eye of the pack with three sizes is the
 // eye of a pack whose only style is its own, as near as a pattern that is drawn smaller on its ball is to one that
 // was made for that size: the tests eye_sizes_alike_* compare the two builds (tests/alike_pictures.cmake).
+//
+// The third says each of these pictures as a number: the build that is given the styles of that pack while it runs
+// draws the same ones to the pixel, also the blood (tests/same_output.cmake).
 //
 // With EYES_SAY in the environment the test prints what it measured of each eye.
 #include "eye_pictures.h"
@@ -123,19 +127,22 @@ void a_build_holds_what_it_needs()
     need(styles::larger(styles::All[0]) == 0.0f && styles::iris_radius(styles::All[0]) == Radius * feel::Size,
          "the style of the pack has the size of the pattern");
     constexpr std::size_t Number = sizeof(float);
+    // The height of a tall iris is one number more in the pose of the ball and in that of the life, in a build that has
+    // one (eye_tall_test).
+    constexpr std::size_t Tall = styles::Tall ? Number : 0;
     if (!styles::Sized) {
-        need(sizeof(Eyeball::Pose) == 5 * Number && sizeof(Lids::Pose) == 6 * Number && sizeof(LidSlopes) == 6 * Number,
+        need(sizeof(Eyeball::Pose) == 5 * Number + Tall && sizeof(Lids::Pose) == 6 * Number && sizeof(LidSlopes) == 6 * Number,
              "with one size in the build no pose holds a number for a size");
-        need(sizeof(Pose) == 20 * Number, "and neither does the pose of the life");
+        need(sizeof(Pose) == 20 * Number + Tall, "and neither does the pose of the life");
         need(std::is_empty_v<SizeNumber>, "with one size in the build a number for a size is nothing at all");
         for (const Style& style : styles::All)
             need(styles::larger(style) == 0.0f && styles::iris_radius(style) == Radius * feel::Size,
                  "with one size in the build every eye has the radius of the pattern, as a constant");
     } else {
-        need(sizeof(Eyeball::Pose) == 6 * Number && sizeof(Lids::Pose) == 7 * Number && sizeof(LidSlopes) == 7 * Number,
+        need(sizeof(Eyeball::Pose) == 6 * Number + Tall && sizeof(Lids::Pose) == 7 * Number && sizeof(LidSlopes) == 7 * Number,
              "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as "
              "one number");
-        need(sizeof(Pose) == 21 * Number, "and so has the pose of the life: how much of its own size the eye has");
+        need(sizeof(Pose) == 21 * Number + Tall, "and so has the pose of the life: how much of its own size the eye has");
         for (const Style& style : styles::All) {
             need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
                  "the iris of a style has the radius that it has in a build whose only style it is");
@@ -298,7 +305,7 @@ Measured measure(int eye)
     posed.draw(bleeds, picture);
     for (auto& side : is.streak) side[0] = float(ScreenSize), side[1] = -float(ScreenSize);
     for (int x = 0; x < ScreenSize; ++x) {
-        const int below = posed.lids->outer(x).lower / Sub + int(0.5f * radius);
+        const int below = posed.lids->outer(x).lower / Sub + int(0.4f * radius);
         for (int y = std::max(below, 0); y < ScreenSize; ++y) {
             const Rgb pixel = colour(picture[y * ScreenSize + x]);
             if (pixel.r < 100 || pixel.r > 140 || pixel.g > 24 || pixel.b > 24) continue;
@@ -312,7 +319,8 @@ Measured measure(int eye)
     posed.draw(rest, picture);
     const uint16_t* const row = &picture[int(Middle) * ScreenSize];
     int x = int(Middle + radius + 12.0f);
-    need(colour(row[x]).b > 150, std::string("beside the iris of ") + design_file(eye) + " lies its white");
+    need(colour(row[x]).b > style.white.b * 3 / 5,
+         std::string("beside the iris of ") + design_file(eye) + " lies its white");
     while (x > int(Middle) && colour(row[x]).b > 40) --x;  // The white, and the pixel that its edge runs through.
     for (; x > int(Middle) && colour(row[x]).r < 64; --x) ++is.rim;
     return is;
@@ -479,17 +487,22 @@ void the_drawing_reads_the_size_of_the_pose()
         const Style& style = *one.style;
         PosedEye posed(one.eye);
         posed.sized_as_posed = true;
-        const float pattern  = (style.shape.outer_x - style.shape.inner_x) * Radius * feel::Size;
+        // From corner to corner, as far as the corners are on the screen: at the size of the pattern those of an eye
+        // whose iris is small on a ball like that of the others lie beyond it.
+        const auto expected = [&](float part) {
+            const float radius = Radius * feel::Size * (1.0f + styles::larger(style) * part);
+            return std::min(style.shape.outer_x * radius, Radius) - std::max(style.shape.inner_x * radius, -Radius);
+        };
         const std::string of = std::string("the eye of ") + design_file(one.eye);
         for (const float white : {0.02f, 0.5f, 1.0f}) {
             for (const float part : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
                 Pose pose{.upper = style.upper_rest, .lower = style.lower_rest, .white = white};
                 say_size(pose, part);
                 posed.pose(pose);
-                need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
-                     of + " has as much of its own size as its pose says, whatever its white: with " + std::to_string(part) +
-                         " of the size and " + std::to_string(white) + " of the white it is " + std::to_string(wide(posed)) +
-                         " pixels from corner to corner");
+                need(std::fabs(wide(posed) - expected(part)) < 2.5f,
+                     of + " has as much of its own size as its pose says, whatever its white: with " +
+                         std::to_string(part) + " of the size and " + std::to_string(white) + " of the white it is " +
+                         std::to_string(wide(posed)) + " pixels from corner to corner");
             }
         }
         // A pose that is written by hand has the size that the life gives an eye with its white.
@@ -497,7 +510,7 @@ void the_drawing_reads_the_size_of_the_pose()
         for (const float white : {0.01f, 0.5f * feel::SizeIn, feel::SizeIn, 1.0f}) {
             posed.pose({.upper = style.upper_rest, .lower = style.lower_rest, .white = white});
             const float part = std::min(white / feel::SizeIn, 1.0f);
-            need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
+            need(std::fabs(wide(posed) - expected(part)) < 2.5f,
                  of + " has drawn to its size when feel::SizeIn of its white is there, and evenly until then");
         }
     }
@@ -558,15 +571,18 @@ void the_panel_shows_the_picture()
         Picture whole;
         uint32_t now = 0;
         bool sized   = false;
-        for (int i = 0; i < 520; ++i) {
-            // A fight lights the eye at once, a rest follows, and a key brings the next eye.
+        int key      = 420;
+        for (int i = 0; i < key + 100; ++i) {
+            // A fight lights the eye at once, a rest follows, and a key brings the next eye. An eye that shaking does
+            // not move gets its white with its first blink, and the key waits for that.
             screen.shake(i >= 90 && i < 120 ? 1.0f : 0.0f);
-            if (i == 420) screen.step(1);
+            if (i == key && !sized && key < 1200) key += 60;
+            if (i == key) screen.step(1);
             screen.touch(false, 233, 233, now += 17);
             panel.show(screen, whole);
             need(panel.wrong(whole).empty(), std::string("the panel shows the picture of ") + design_file(one.eye) +
                                                  " in every strip: picture " + std::to_string(i));
-            sized = sized || (screen.life().pose().white >= 1.0f && i < 420);
+            sized = sized || (screen.life().pose().white >= 1.0f && i < key);
         }
         need(sized, "the eye was a whole eye in the test of the panel");
         need(panel.seams == 0, "no strip of the panel changes without being sent anew");
@@ -712,6 +728,16 @@ int alike(const char* path, int first, int each)
     return 0;
 }
 
+int sums(int first, int each)
+{
+    pictures(first, each, [](int eye, int pose, const Picture& picture) {
+        uint64_t sum = 14695981039346656037ull;
+        for (const uint16_t pixel : picture) sum = (sum ^ pixel) * 1099511628211ull;
+        std::printf("%s %d %016llx\n", design_file(eye), pose, static_cast<unsigned long long>(sum));
+    });
+    return 0;
+}
+
 }  // namespace
 
 int main(int count, char** arguments)
@@ -720,6 +746,8 @@ int main(int count, char** arguments)
         return write(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
     if (count == 5 && std::string_view(arguments[1]) == "alike")
         return alike(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
+    if (count == 4 && std::string_view(arguments[1]) == "sums")
+        return sums(std::atoi(arguments[2]), std::max(std::atoi(arguments[3]), 1));
     a_pack_may_ask();
     a_build_holds_what_it_needs();
     if (styles::Sized) {

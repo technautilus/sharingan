@@ -55,6 +55,7 @@ In `engine/view/`:
 | `eye_figure` | The shapes of an eye, how they turn, and how one eye becomes another. |
 | `eye_raster` | Fills the shapes, pixel by pixel. |
 | `iris` | The colours, which depend only on the distance from the middle. |
+| `signs.h` | What stands in the place of the pattern of a dizzy eye: a spiral, an X, or a dot in a white eye. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
 | `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
@@ -145,7 +146,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and its halo lies around it. |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
-| `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
+| `look`, `upper`, `lower`, `glare`, `smile`, `slant` | Where the eye looks, how its lids stand and which face they make. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
@@ -186,15 +187,15 @@ using Glow = play::PlayedAs<effects::glow>;
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 4 tracks. While it plays, it takes the memory of the tracks that it has. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, and for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`. Steps are for `Turn` alone, and it takes nothing else. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, and for the faces of the lids `Smile` and `Slant`. Steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, and the lids and the look from -1 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, and `Smile` from 0 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 <a name="the-lids-and-the-look"></a>
 
-**The lids and the look.** What tells two eyes apart is less how the iris swells than what the lids and the look do meanwhile. Four numbers move them. They count in the style of the eye, so one description fits a wide eye and a narrow one:
+**The lids and the look.** What tells two eyes apart is less how the iris swells than what the lids and the look do meanwhile. Six numbers move them. They count in the style of the eye, so one description fits a wide eye and a narrow one:
 
 <img src="../../../docs/images/lids-in-a-track.gif" width="360" alt="On the left an eye nods off: its upper lid sinks in two steps, its look sinks with it, and it starts up with wide lids. On the right a slit eye looks aside while its lids narrow from both sides, and looks back at you">
 
@@ -206,6 +207,8 @@ using Glow = play::PlayedAs<effects::glow>;
 | `Lower`, the lower lid | Where it stands | Shut: it has a much shorter way | As wide open as this eye can be |
 | `LookX`, the look to the side | Where the eye looks | As far to the right as it looks | As far to the left |
 | `LookY`, the look up and down | Where the eye looks | As far down as it looks | As far up |
+| `Smile`, the lower lid in a smile | No smile | As far as this character smiles | There is none |
+| `Slant`, the upper lid turned | Neither | As angry as this character gets | As worried as it gets |
 
 ```cpp
 // The upper lid sinks in two steps, hangs, and starts up.
@@ -219,6 +222,8 @@ using Glow = play::PlayedAs<effects::glow>;
 - A lid stands where the character has put it for the power. If your effect does all of it, let the character do nothing: `StillOf = 100` and `StillMost = 0` leave the lids at rest.
 - The lids go up and down with the look by themselves, as always. `LookY` needs no `Upper` for that.
 - A blink and a lowered lid do not add up. The one that shuts the lid further counts.
+- **A face is a part of what the character allows.** Who says nothing has no face, so the same effect makes one eye smile and leaves the next one as it is: [How far a face goes](#how-far-a-face-goes). An effect that has only a face is no power for an eye without one: leave it off the list of that character.
+- `Smile` with `Upper` at 1 is a laugh with shut eyes. Only the line along the lids shows it.
 - The look comes to you before the power begins, so an effect that begins with a look aside takes it there itself.
 - They cost the watch what a blink and a glance cost.
 
@@ -280,7 +285,7 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. If the character says `FollowOf`, one time in so many a second one follows when the first is over: with 4, as the character of the watch has it, one time in four. A character that does not say it shows one at a time. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
 
 An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the eyes with the tag `bleeds`: those that have Amaterasu, the black flames that cost an eye its blood, Itachi's and the two of Sasuke.
 
@@ -299,9 +304,10 @@ A change is four things (`changes/tomoe.h` is the smallest one, and says so):
 | `How` | The numbers of the change, a `Change` (`engine/kinds/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
 | `Words` | The words of the pack that it asks for: `{.kind = "wild"}` for eyes of this kind, `{.tags = "glows"}` for those with this tag, or `{}` for none. The kind is one of `EYES_KINDS`, and the tags are of `EYES_TAGS`: the test of a pack that names the change fails for a word that it does not list. |
 | `between(from, to, asked)` | Whether it is the change between these two eyes, and which way it runs then. `asked` has the numbers of `Words` in the pack that is shown: ask `is_kind(from, asked.kind)` or `has_tags(from, asked.tags)`. A change without words leaves out the name of the third one. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
+| `can(from, to)` | Only for a change that needs something of the shapes of both eyes, as `Snap` needs three blades: whether they have it. An [eye that names the change for itself](#its-own-change-into-the-next-eye) is not asked for its kind or its tags, but for this. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
-`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes. If the character of one of the two eyes does not say `Turns = true`, a change with a `smear` or a `swing` is passed over, and any other runs with `turn` and `bounce` at 0. So look at a new change without its turn too.
 
 A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
@@ -505,7 +511,7 @@ A style must keep these things, because the drawing relies on them, or because t
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
 - The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
-- The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
+- The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1. A tall iris, below, also at its furthest looks up and down.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
@@ -567,9 +573,9 @@ A pose has two numbers for them (`engine/model/pose.h`):
 | `smile` with shut lids | Shut, the lids meet in an arc that bends up: the eye laughs. Only the line along the lids shows it. **A style without a line shows nothing then:** the eye is black, as in a blink. |
 
 - **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
-- **Nothing uses them yet.** The life of the eye leaves both numbers at 0, and neither a character nor an effect can say them. That is the next step.
-- **How far an eye goes** belongs to its character, and the engine sets no limit. Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
-- In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
+- **An effect moves them**, with `Smile` and `Slant` in a track: see [The lids and the look](#the-lids-and-the-look). The life of the eye leaves both numbers at 0 by itself.
+- **How far an eye goes** belongs to its character: `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`, see [How far a face goes](#how-far-a-face-goes). Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
+- In a low, narrow eye there is little room for a bow. There the lower lid comes nearer to the upper one, and both corners sink a little: the eye is a narrow crescent in a whole smile. A style that gives the corners of its smile itself keeps them.
 
 If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
 
@@ -590,6 +596,22 @@ inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
 The editor of the living page does not show the faces yet. They follow the lids that you drag there.
 
 Give an arc of a face a pull that is not much more than twice that of the same lid at rest, or the lid swings back on its way.
+
+**A tall iris.** The iris of many drawn eyes is an upright oval that both lids touch. A style says how many times as high as wide its iris is: 1 is round, and 1.4 is the most. [`tests/eye_tall.h`](../../../tests/eye_tall.h) is a file with this one line:
+
+```cpp
+inline constexpr float IrisTall = 1.25f;  // The iris of the whole eye is so many times as high as wide.
+```
+
+- It is the ball that is stretched from above, about the middle of the iris, and all that is drawn on it with it: the pattern with its pupil, the light on it, and the black line around it. From side to side nothing changes: the iris is as wide as `IrisSize` says.
+- So what lies across gets thicker, and what stands upright does not. A ring of the pattern and the black line `RimLine` are 1.25 times as wide above and below as at the sides. Look at a still before you give such an eye fine rings.
+- The lids stand where the style puts them. The engine does not move them for a tall iris, which reaches 1.25 radii up and down from its middle: lids that leave a round iris free cut this one. That is the look of such an eye, and the numbers of the lids are yours to set for it.
+- The look up and down counts in half heights of the iris, as the look aside counts in half widths. An eye that looks 0.3 down moves its iris 1.25 times as far as a round one: `LookUp`, `LookDown`, `FightUp` and `FightDown` reach that much further.
+- The iris must stay on the round screen, and a tall one leaves it sooner. `eye_style_test_<name>` tries the furthest looks aside, up and down with the nearest stare, and says which number to make smaller.
+- The pattern alone is round: before the first blink, while it turns from one eye to the next, and with `WholeEye = false`. An eye draws to its height behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), as an eye with [a size of its own](packs/README.md#a-smaller-eye) draws to its size. So the open eye is not seen to stretch. A key takes the white away within three pictures, and the height goes with it by even steps.
+- A pack can say it in the style of all its eyes, or in a [style for single eyes](packs/README.md#a-tall-iris).
+- What it costs. A build with one style that is not tall is byte for byte what it was; a pack with styles for single eyes holds 4 bytes more for each style. With a tall iris, the drawing is asked for more where the iris is. For the eye of the tests at 1.25, and at 1.4 in brackets: up to 7 % (12 %) more edges of the outlines in the strips, 11 % (18 %) more pixels that the outlines run through, 24 % (32 %) more pixels looked up in the colour tables where the lids leave the iris free, a halo of up to 18 % (21 %) more pixels, and a red middle that is larger by the height. No more pixels are lit, since the lids hold what is lit. The ball of a tall iris is drawn as a ball is that a lid presses flat, only the other way: no way of drawing is new, and the pattern alone, which has a short way of its own, stays round.
+- An afterimage draws every outline twice. For the eye of the watch with the most edges that has no room when its iris is tall and the eye is also as near as an effect may bring it: its outlines are drawn once then, as the engine does with every eye that has too many edges for two copies.
 
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
@@ -630,8 +652,8 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 A character must keep this, and the test says which of it yours does not:
 
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
-- It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
-- It looks at you: for half of its time or more.
+- It blinks: twenty times in ten minutes at the least, unless `BlinkOf` and `BlinkEvery` are both 0. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
+- It looks at you, or where `HomeX` and `HomeY` say: for half of its time or more.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
@@ -640,9 +662,10 @@ A character must keep this, and the test says which of it yours does not:
 
 | Line | Names |
 | --- | --- |
-| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over |
-| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
+| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example |
+| `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
 
@@ -669,7 +692,54 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 
 Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
 
-A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
+**An eye that does not fight** can still show that the shaking has become hard. All four numbers are off by default.
+
+| Number | What it does |
+| --- | --- |
+| `SpringOpen` | The lids spring open once, this part of the way from their rest to wide open. They do so for every answer but `Fight`, `Shut` and `Dizzy` |
+| `SpringHeld` | They stay open for so many seconds, and come back. 0.35 |
+| `BlowTight` | Only `Unmoved`: with each blow the pattern draws in by this part and is let go again, while the look stays on you. 0.08 to 0.12 is seen well. Below 0 the blow pushes the pattern out. 0.2 is the most, in either direction |
+| `BlowGathers` | This part of it stays, blow after blow, until the shaking is over. At 0.25 the pattern is drawn in as far as it goes after some two seconds |
+
+![Three eyes that are shaken hard: the lids of the first spring open once, the rings of the second are drawn in further with each blow, the pattern of the third is drawn in and let go with each blow](../../../docs/images/spring-and-blows.gif)
+
+The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`; the second has 0.09 and 0.25 for the blows, the third 0.12 and 0. They are an example, and not the characters that these eyes have. A blow is as long as a stop in a fight, `LockFrom` to `LockTo`, and never shorter than 0.26 seconds: the engine sets this beat. The single strokes of the hand cannot be told apart when the shaking is as hard as can be.
+
+**The lids can slant** while the watch is shaken: down to the inner corner in anger, up in worry. All three numbers are 0 by default, and the lids stay level.
+
+| Number | What it does |
+| --- | --- |
+| `FightSlant` | How far they slant in a fight. 1 is as angry as `AngerMost` of this character says, -1 as worried as `WorryMost` says. It comes with the first jump and stays through the glare, until the eye has answered |
+| `ShakenSlant` | The same for an eye that is `Dizzy` or `Disturbed` |
+| `RestSlant` | The same when nothing happens, for an eye that is always a little angry or worried |
+
+![Three eyes that are shaken for the same time: the lids of the first are a little angry at rest and wholly in the fight, those of the second are worried while it is dizzy, and the third fights with angry lids and then grins](../../../docs/images/slant-and-grin.gif)
+
+The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and `AfterShake = After::Gesture`. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
+
+**A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
+
+| Line | What it says |
+| --- | --- |
+| `Daze` | What turns in the eye while it is `Dizzy`: `Sign::Spiral`, which is the default, or `Sign::None` for a look that swims and nothing else |
+| `KnockOut` | What stands in the eye while it is `KnockedOut`: `Sign::Cross`, an X, which is the default, or `Sign::Pinpoint`, where the whole eye is white with a small dot |
+| `KnockHeld` | It stands there for so many seconds. 0.9 |
+| `SpinPace` | The spiral turns so many times in a second at most. 1.7 |
+
+![Naruto's eye shaken weakly and hard, Nova and Tanjiro shaken hard](../../../docs/images/dizzy.gif)
+
+Shaken weakly, Naruto's look swims. Shaken hard, a spiral turns in his eye and in Nova, both are knocked out for a moment with an X, and the spiral slows down when the shaking is over. Tanjiro fights, and is gone for half a second. The lines for the first:
+
+```cpp
+inline constexpr Shake OnShake     = Shake::Dizzy;
+inline constexpr Shake OnShakeHard = Shake::KnockedOut;
+inline constexpr After AfterShake  = After::Blink;
+inline constexpr float HardFrom    = 0.72f;  // The spiral stands in the eye from 0.38 on: it needs its time before the X.
+```
+
+An eye is knocked out only after what it did before has been seen for 0.7 seconds, and not again within three seconds. While a sign is there a key, a tap and a finger work as ever: a key turns the sign into the next eye, a finger has the pattern back in less than half a second, and a tap waits for a blink that has begun, less than half a second. Not every eye suits a sign: an X makes a proud character ridiculous. The page of the pack says why an eye has one. In an eye whose rings go on to the corners the spiral and the X stand among the rings, and the dot in an eye of one colour.
+
+A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. The tests refuse a file that says how its eye fights and does not name `OnShake`, and a pack whose character does not name it. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. Only an eye whose pattern [does not turn](#the-finger-and-who-turns) finishes its answer first, and then looks at the finger. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
 #### The finger, and who turns
 
@@ -677,7 +747,7 @@ A character that says nothing is `Disturbed` and blinks once: a fight is a trait
 
 *The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
 
-`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
 An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
 
@@ -699,6 +769,47 @@ inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
 
 A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
 
+#### The answer to a tap, and where the look rests
+
+<img src="../../../docs/images/character-tap.gif" width="466" alt="The same eye twice, tapped once at the same time. The left one glows at once. The right one looks past you, lets you wait, brings its look to you slowly, and glows then">
+
+*The same eye twice, tapped once at the same time. The left one has the character of the watch. The right one looks past you, lets you wait, and comes when it likes.*
+
+An eye that says nothing answers a tap at once: its look jumps to you, and its power comes. These numbers change that:
+
+```cpp
+inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
+inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
+inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
+inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
+inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
+inline constexpr float HomeX = 0.6f;         // Where its look rests: so far to the right, or below 0 to the left,
+inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 0 and 0 is on you.
+```
+
+- `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
+- A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
+- `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
+
+#### How far a face goes
+
+<img src="../../../docs/images/faces-in-a-track.gif" width="466" alt="The same effect in two eyes: the left one smiles wholly, laughs with shut lids, worries and gets angry; the right one smiles by a third, laughs as much, worries a little and never gets angry">
+
+*One effect of the tests, from [`tests/eye_faces.h`](../../../tests/eye_faces.h), in two characters. The left one goes all of the way with each face. The right one has the numbers below. It is a trial, and not how these two characters behave.*
+
+An effect can let the lids smile, worry or be angry. How far this eye goes with each of them is a trait, so the character says it:
+
+```cpp
+inline constexpr float SmileMost = 0.35f;  // It smiles by a third at most,
+inline constexpr float LaughMost = 1.0f;   // and laughs with shut eyes.
+inline constexpr float WorryMost = 0.5f;   // It worries by a half,
+inline constexpr float AngerMost = 0.0f;   // and never gets angry.
+```
+
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
+
 #### The effects of a character
 
 <img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
@@ -713,13 +824,103 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 
 - The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
 - The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1.
-- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. `{{"every"}}` and `{{"none"}}` have no signature.
+- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
 - `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
+
+#### When it blinks
+
+<img src="../../../docs/images/character-blinks.gif" width="466" alt="Two eyes side by side: the left one blinks every four seconds, the right one never">
+
+*The left eye blinks like a clock, every four seconds. The right one never blinks.*
+
+An eye that says nothing blinks when it has rested on you, and after a stare, a glow or a glare. How long it rests is thrown by the dice, so its blinks are never regular. How fast a single blink is, is said by `QuickOf`, `SlowOf`, `HalfOf` and the numbers beside them. These four say when one comes:
+
+```cpp
+inline constexpr int BlinkOf       = 100;   // Of a hundred rests so many end in a blink,
+inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery  = 0.0f;  // Above 0 it blinks like a clock instead: once in so many seconds,
+inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at most.
+```
+
+- **Seldom.** Lower `BlinkOf`, or let the rests take longer with `HoldFrom` and `HoldTo`.
+- **Like a clock.** The beat goes on, whatever the eye does. A blink that would come into its power or a fight is left out, and the next one is on the beat again.
+- **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. The first blink stays, because it opens the eye. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
+- When something ends without a blink, the lids go back to their rest by themselves.
+
+#### A lid that hangs
+
+<img src="../../../docs/images/character-droop.gif" width="466" alt="The same eye twice. The upper lid of the right one hangs over the pupil. At a tap both light up and the right lid goes up. Some seconds later it sinks again">
+
+*The same eye twice, tapped once at the same time. The right one has `Droop` 0.45.*
+
+`Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
+
+- When the eye has used its power, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- A stare opens the eye as before. When it loses interest, the lid never goes up for that.
+- With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
+
+#### Gestures
+
+<img src="../../../docs/images/character-gestures.gif" width="466" alt="Two eyes side by side, and nobody touches them: the lid of the left one sinks in two steps, and the eye starts up wide open; the lid of the right one sinks a little and comes back slowly">
+
+*Two eyes of the tests, and nobody touches them. The left one nods off and starts up. The lid of the right one sinks and comes back slowly.*
+
+A gesture is something small that an eye does by itself, without a tap: a nod, a twitch, a look at the floor. It is an effect like any other, a file in `effects/`, and it can move the lids and the look (`Upper`, `Lower`, `LookX`, `LookY` in [`engine/play/track.h`](engine/play/track.h)). The list `Gestures` in the file of a character says which ones are its own:
+
+```cpp
+inline constexpr int GestureOf      = 10;     // Of a hundred things that it does next, so many are a gesture.
+inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many seconds after the last one.
+inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
+```
+
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
+- The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
+- A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
+- A tap, a key, a finger or shaking ends it. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
+- A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.
+
+#### Its own change into the next eye
+
+How two eyes turn into each other is said by the pack, in the list `EYES_CHANGES`. A character may name another change for its eye:
+
+```cpp
+inline constexpr Named Changes[] = {{"Kindle"}};
+```
+
+- The names are those of `EYES_CHANGES`, so the change is built. With more than one the first that the two eyes can have is taken.
+- Of two eyes the lesser one is asked first and then the other: the one of the lesser kind, or that stands first in the list of the eyes. So the way back is what was seen, in a mirror. If neither names one that they can have, the list of the pack decides as before.
+- A change that an eye names is taken whether it is meant for such eyes or not. `Kindle` is for an eye without a white, and an eye with a white can name it. Only what a change cannot be drawn without is still asked for: three blades for `Snap`, one shape in each eye for `NewPupil`, the shapes of the one in the other for `Eternal`.
+- If one of the two eyes does not turn, a change that lives by its turn is passed over also if it is named, and any other runs without it: [Changes for an eye that does not turn](changes/README.md#changes-for-an-eye-that-does-not-turn).
+- `{{"none"}}` is no change of its own, for an eye that would else have that of the character of its pack.
+
+A name that the pack does not build is left out, and `eye_pack_test_<name>` and the sheet of the eye say which. The list costs a picture nothing: it is read once for a key.
+
+#### What it never does
+
+What an eye never does says as much about it as its signature. The list `Never` in the file of its character holds that:
+
+```cpp
+inline constexpr std::string_view Never[] = {"stares", "tires", "Negative"};
+```
+
+| The word | It holds if |
+| --- | --- |
+| The name of an effect | its power never shows it |
+| The name of a change | it does not turn into the next eye or the one before it in this way, nor they into it |
+| `light` | it glows neither by itself, nor after a fight, nor with an effect |
+| `stares` | it never stares by itself. The look before its power does not count |
+| `looks away` | it does not lose interest |
+| `tires` | its lids do not sink after its power |
+| `power by itself` | it uses its power only when it is tapped |
+| `turns` | no finger turns its pattern, and neither its power nor a change does: its character says `Turns = false` |
+
+The watch does not read the list. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) compares it with the numbers and lets the eye live for ten minutes. If the eye does one of these things it says `refused`, and which line to write. A sentence for which there is no word, such as that somebody never looks down, belongs into the profile, and nothing checks it.
 
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 
@@ -844,9 +1045,11 @@ A function or a constant that only got another name is told as "renamed only", a
 
 `idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port. A run may take 300 seconds. A pack that needs more is measured in two runs, with `-DSTOPWATCH_EYES_PROFILE_FROM` and `-DSTOPWATCH_EYES_PROFILE_TO`: see [A pack that is too large for one run](packs/README.md#a-pack-that-is-too-large-for-one-run).
 
-At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in the two that its pack names in `EYES_MEASURED`: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one without a white. A pack with more than four eyes in several styles is measured in one eye of each style: see [Measured, or not](packs/README.md#measured-or-not). A `SCENES` line names the eyes, and their styles where there are several. Of the first eye the fight and each effect that glows are played three times, because no two uses of these are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
+At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in the three that its pack names in `EYES_MEASURED`: 佐助 · 永恒, the heaviest to draw, 长门 · 斑, one without a white, and 大筒木因陀罗, one that fights as soon as the watch is shaken. A pack with more than four eyes in several styles is measured in one eye of each style: see [Measured, or not](packs/README.md#measured-or-not). A `SCENES` line names the eyes, and their styles where there are several. Of the first eye the fight and each effect that glows are played three times, because no two uses of these are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
 
 For each scene the `POWER` line says how many pictures were late or torn and how much work they were, the `PARTS` lines say where the time of a picture went and how many of its strips were sent, and the `ROOM` line says how near the scene came to a late picture. The three `MOST` lines are the pictures of the scene that cost the most, and `NEAR` is the one that came nearest to being late, each with its parts.
+
+**How hard a hand shakes.** While somebody shakes the watch, this firmware writes a `SHAKEN` line for each second, and one when it is over: the least, the mean and the largest strength, 0 to 1, and in `got` how much of the shaking has got to the eye. `FightFrom` is a mark on the strength, `HardFrom` one on `got`. The run shakes the eye by itself and writes no such line. So wait for the `ALL` line at the end of the run, and shake then: the eye stays open. A picture may be late for a line that is written, so shaking during the run spoils its numbers.
 
 **When a picture is late.** A picture is late when its first strip is not ready in time for its refresh: 0.6 ms before that refresh ends, or sooner by what the strips of the picture before it fell behind the line that the panel is reading. It is then shown one refresh later. `late` counts those pictures, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `spare` is how much later the first strip of a picture could have been ready.
 

@@ -15,6 +15,11 @@
 #define EYES_EFFECTS Glow, Heartbeat, Negative
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
-#define EYES_CHANGES Rings
+// Nothing moves in her eye then: a key does not startle her.
+#define EYES_CHANGES Bloom
+
+// The skin lights the whole screen, and the light of a power lies on all of it: the heavy scenes have 30 pictures a
+// second, one after two refreshes of the panel.
+#define EYES_AT_30 Heavy
 
 #define EYES_ORDER makima

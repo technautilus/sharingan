@@ -28,6 +28,11 @@ struct Eternal {
     static constexpr Needs Asks = Needs::Own;
     // It asks for no word of the pack.
     static constexpr AskedWords Words = {};
+    // Also an eye that names it needs the shapes of the other one in its own.
+    static bool can(const EyeDesign&, const EyeDesign&)
+    {
+        return false;
+    }
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return contains(to, from) ? Way::Forward : contains(from, to) ? Way::Backward : Way::None;

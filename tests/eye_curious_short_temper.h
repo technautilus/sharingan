@@ -14,7 +14,7 @@
 #define SettlePace SettlePaceOfCurious
 #define EmberOf EmberOfOfCurious
 #define Powers PowersOfCurious
-#include "../main/apps/app_eyes/characters/curious.h"
+#include "eye_curious_turning.h"
 #undef GlanceOf
 #undef StareEvery
 #undef StareNear

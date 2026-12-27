@@ -6,22 +6,34 @@
 #pragma once
 #include "../choice.h"
 #include "afterimage.h"
+#include "beam.h"
 #include "blood.h"
 #include "cero.h"
 #include "chakra_surge.h"
 #include "clench.h"
 #include "../engine/kinds/effect.h"
 #include "farsight.h"
+#include "gather.h"
 #include "glow.h"
+#include "grin.h"
 #include "hawk_strike.h"
 #include "heartbeat.h"
 #include "killing_intent.h"
+#include "laugh.h"
+#include "loom.h"
 #include "negative.h"
+#include "omen.h"
+#include "outbreak.h"
+#include "pounce.h"
+#include "recede.h"
 #include "ring_push.h"
 #include "ring_wave.h"
 #include "sand_coffin.h"
+#include "sense.h"
 #include "single_blow.h"
+#include "soft_beats.h"
 #include "strike.h"
+#include "tide.h"
 #include "turn.h"
 #include "twinkle.h"
 #include <array>
@@ -47,12 +59,13 @@ inline constexpr bool one_leans<std::tuple<Kinds...>> = (Kinds::Leans || ...);
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show and that its character has on
  * its list, as often as the list says (engine/kinds/listed.h). Not the same as the last time, if there is another, but
- * for one with a greater share than others. One time in FollowOf another one follows it. They never run on top of each
- * other, but for those that belong together: an effect that joins another one begins with it, and never comes alone in
- * an eye that shows both: see Effect::joins(). And now and then an effect that closes the power comes at the very end:
- * each of them that the eye shows throws the dice for it, in their order here, and says itself how often it comes, if
- * the character does not: see Effect::closes(). Not after an effect that glows, of which a tenth is still in the
- * picture when the next one begins: the two would be seen at once, in the heaviest picture that there is.
+ * for one with a greater share than others. One time in so many another one follows it: FollowOf of the character. They
+ * never run on top of each other, but for those that belong together: an effect that joins another one begins with it,
+ * and never comes alone in an eye that shows both: see Effect::joins(). And now and then an effect that closes the
+ * power comes at the very end: each of them that the eye shows throws the dice for it, in their order here, and says
+ * itself how often it comes, if the character does not: see Effect::closes(). Not after an effect that glows, of which
+ * a tenth is still in the picture when the next one begins: the two would be seen at once, in the heaviest picture that
+ * there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
@@ -61,9 +74,8 @@ class Effects {
 public:
     using Roster = std::tuple<EYES_EFFECTS>;
 
-    static constexpr int Count    = std::tuple_size_v<Roster>;
-    static constexpr int8_t None  = -1;
-    static constexpr int FollowOf = 4;  // One of so many times a second effect follows the first.
+    static constexpr int Count   = std::tuple_size_v<Roster>;
+    static constexpr int8_t None = -1;
 
     // What one use of the power shows, in the order in which it begins. An effect begins when all before it are
     // over, or together with the one before it.
@@ -83,7 +95,9 @@ public:
     // Looks the words up that the effects ask for: once for a pack, see take_words.h.
     static void take_words(const WordLists& lists)
     {
-        [&]<typename... Kinds>(const std::tuple<Kinds...>*) { (take<Kinds>(lists), ...); }(static_cast<const Roster*>(nullptr));
+        [&]<typename... Kinds>(const std::tuple<Kinds...>*) {
+            (take<Kinds>(lists), ...);
+        }(static_cast<const Roster*>(nullptr));
     }
 
     Effect& operator[](int which)
@@ -144,7 +158,7 @@ public:
         // One of those, but not `avoid`: the dice say which, if there is a choice, each as often as its share says.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
-            int count = 0;
+            int count       = 0;
             uint32_t shares = 0;
             for (int8_t i = 0; i < Count; ++i)
                 if (i != avoid && begins(i)) can[count++] = i, shares += given.share[i];
@@ -169,7 +183,8 @@ public:
         if (first == None) first = one(None);  // It has no other: the same again.
         if (first != None) {
             add(first);
-            const bool follows  = dice.next() % FollowOf == 0;
+            const uint32_t of   = characters::of(eye).follow_of;
+            const bool follows  = of > 0 && dice.next() % of == 0;
             const int8_t second = follows ? one(first) : None;
             if (second != None) add(second);
         }
@@ -183,6 +198,22 @@ public:
             break;
         }
         return program;
+    }
+
+    // One of the gestures of this eye, each as often as the list of its character says, or None if there is none that
+    // it can show.
+    int8_t gesture(const EyeDesign& eye, Dice& dice) const
+    {
+        const Shares& given = characters::moves_of(eye);
+        const auto share    = [&](int8_t i) { return fits(i, eye) ? uint32_t(given.share[i]) : 0u; };
+        uint32_t shares     = 0;
+        int8_t which        = None;
+        for (int8_t i = 0; i < Count; ++i)
+            if (share(i) > 0) shares += share(i), which = i;
+        if (which == None || shares == share(which)) return which;
+        uint32_t at = dice.next() % shares;
+        for (which = 0; at >= share(which); ++which) at -= share(which);
+        return which;
     }
 
     void begin(int which)

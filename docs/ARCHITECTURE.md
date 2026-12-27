@@ -263,7 +263,7 @@ A pack names one style for all its eyes with `EYES_STYLE`, and others for single
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
-The round pattern of all eyes of a pack has one size, because its tables have a fixed size. A style for single eyes can say a smaller iris: the whole eye is then drawn smaller, from its first blink on ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)).
+The round pattern of all eyes of a pack has one size, because its tables have a fixed size. A style for single eyes can say a smaller iris: the whole eye is then drawn smaller, from its first blink on ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)). A style can also say that its iris is a tall oval: the ball of the whole eye is stretched from above, and the pattern alone stays round ([A tall iris](../main/apps/app_eyes/packs/README.md#a-tall-iris)).
 
 ## The table of the eyes
 
@@ -275,7 +275,7 @@ An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes 
 
 ## Changes between eyes
 
-A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: how far the eye spins, when the outlines begin to become the new ones, how strong the blur is, what the colours do. It also says for which two eyes it is. The first change in `EYES_CHANGES` that fits the two is used. The last fits every pair. The way back is the same change, run backward.
+A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: how far the eye spins, when the outlines begin to become the new ones, how strong the blur is, what the colours do. It also says for which two eyes it is. The first change in `EYES_CHANGES` that fits the two is used. The last fits every pair. The way back is the same change, run backward. If one of the two eyes does not turn (`Turns` of its character), the changes that live by their turn are passed over, and the others run without it.
 
 ## Lids, line and skin
 
@@ -338,8 +338,8 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | Irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** gestures, and an answer of its own to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **In work** | Shapes in other colours than black, highlights on the iris. **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

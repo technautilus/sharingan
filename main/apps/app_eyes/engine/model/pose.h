@@ -51,7 +51,9 @@ struct Pose {
     float bright = 0.0f;  // and by which part the iris is lighter for that: some eyes light up when they narrow.
     float follow = 0.0f;  // How far the lids have gone down with the look, in radii.
     float white  = 0.0f;  // How much of the eye around the iris is lit, 0..1: nothing before the first blink.
-    float press  = 0.0f;  // A shut lid presses the ball flat by this part.
+    // A shut lid presses the ball flat by this part. In a build with tall irises the same member also says how much
+    // of its height the eye has (sized.h).
+    PressedInLife press = 0.0f;
     float near   = 0.0f;  // The ball is this part nearer,
     float tight  = 0.0f;  // and its pattern is drawn together by this part: it has seen you.
     float split  = 0.0f;  // The pattern is seen twice, so many radians apart.
@@ -75,6 +77,9 @@ struct Lean {
     float lower  = 0.0f;  // The same for the lower one, which has a much shorter way.
     float look_x = 0.0f;  // The look: -1 is as far to the left as it goes, and 1 to the right,
     float look_y = 0.0f;  // -1 as far up, and 1 down.
+    // The faces of the lids, as parts of what the character of the eye allows.
+    float smile                        = 0.0f;  // 0..1.
+    float slant                        = 0.0f;  // -1 as worried as it can be, and 1 as angry.
     bool operator==(const Lean&) const = default;
 };
 
@@ -115,6 +120,12 @@ constexpr void hold_size(Pose& pose)
 {
     if constexpr (styles::Sized) pose.sized = SizedBounds.hold(pose.sized);
 }
+// Nor has an eye more than all of its height, or less than none.
+template <typename Pose>
+constexpr void hold_height(Pose& pose)
+{
+    if constexpr (styles::Tall) heighten(pose, SizedBounds.hold(taller_of(pose)));
+}
 
 constexpr Pose held(Pose pose)
 {
@@ -125,12 +136,13 @@ constexpr Pose held(Pose pose)
     pose.smile = SmileBounds.hold(pose.smile);
     pose.slant = SlantBounds.hold(pose.slant);
     hold_size(pose);
+    hold_height(pose);
     return pose;
 }
 constexpr Lean held(const Lean& lean)
 {
-    return {LeanBounds.hold(lean.upper), LeanBounds.hold(lean.lower), LeanBounds.hold(lean.look_x),
-            LeanBounds.hold(lean.look_y)};
+    return {LeanBounds.hold(lean.upper),  LeanBounds.hold(lean.lower),  LeanBounds.hold(lean.look_x),
+            LeanBounds.hold(lean.look_y), SmileBounds.hold(lean.smile), SlantBounds.hold(lean.slant)};
 }
 
 }  // namespace eyes

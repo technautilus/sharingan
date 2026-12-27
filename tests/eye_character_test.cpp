@@ -33,7 +33,7 @@ bool sound(const Pose& pose)
 {
     // A fight may go further than the look of a calm eye.
     const float more = std::max(1.0f, f::FightReach), reach = more * f::LookWide + f::TinyJump + 1e-4f;
-    for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
+    for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, float(pose.press),
                          pose.near, pose.tight, pose.split, pose.turn, pose.glow})
         if (!std::isfinite(number)) return false;
     return part(pose.upper) && part(pose.lower) && part(pose.glare) && part(pose.white) && part(pose.glow) &&
@@ -47,6 +47,12 @@ bool shut(const Pose& pose)
 bool on_you(const Pose& pose)
 {
     return std::hypot(pose.look.x, pose.look.y) <= 2.0f * f::TinyJump + 1e-4f;
+}
+// Or where its look rests, if that is not on you.
+bool at_home(const Pose& pose)
+{
+    const float x = f::HomeX * f::LookWide, y = f::HomeY * (f::HomeY > 0.0f ? f::LookDown : f::LookUp);
+    return std::hypot(pose.look.x - x, pose.look.y - y) <= 2.0f * f::TinyJump + 1e-4f;
 }
 
 // Every number is in its range, and those that belong together do.
@@ -82,19 +88,24 @@ void living()
                 blinks += shut(pose) && !was;
                 was = shut(pose);
                 awake += life.awake();
-                on += life.awake() && on_you(pose);
+                on += life.awake() && (on_you(pose) || at_home(pose));
             }
             assert(first >= f::FirstFrom && first <= f::FirstTo + 2.0f * Refresh);
             fewest = std::min(fewest, blinks);
             least  = std::min(least, float(on) / awake);
         }
     }
-    std::printf("in ten minutes it blinks %d times or more, and looks at you for %.0f%% of the time or more\n", fewest,
-                100.0f * least);
-    // An eye that does not blink is a picture. And this one is looking at you.
-    need(fewest >= 20, "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
+    std::printf(
+        "in ten minutes it blinks %d times or more, and looks at you, or where its look rests, for %.0f%% of the time "
+        "or more\n",
+        fewest, 100.0f * least);
+    // An eye that does not blink is a picture, unless its character says so. And this one is looking at you.
+    const bool never = f::BlinkOf == 0 && f::BlinkEvery == 0.0f;
+    need(never || fewest >= 20,
+         "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
     need(least >= 0.5f,
-         "it looks at you for half of its time or more. GlanceOf and AwayOf say how often it does not, "
+         "it looks at you, or where HomeX and HomeY say, for half of its time or more. GlanceOf and AwayOf say how "
+         "often it does not, "
          "SideLockTo and AwayHeldTo for how long.");
 }
 
@@ -187,7 +198,7 @@ void answers()
         for (int i = 0; i < pictures; ++i) {
             life.update(Refresh, true);
             assert(sound(life.pose()) && !life.fighting());
-            on += on_you(life.pose()) && !shut(life.pose());
+            on += (on_you(life.pose()) || at_home(life.pose())) && !shut(life.pose());
         }
         need(on > pictures / 3,
              "after the shaking it looks at you again: AfterFrom and AfterTo say how long that takes.");
@@ -221,7 +232,7 @@ void shaken()
         const Pose pose = life.pose();
         assert(sound(pose) && !life.fighting());
         glare   = std::max(glare, pose.glare), glow = std::max(glow, pose.glow);
-        blinked = glare > 0.9f && shut(pose);
+        blinked = glare > 0.9f && (shut(pose) || (f::BlinkEnds < 100 && pose.glare < 0.05f));
     }
     need(blinked,
          "after a fight it glares, and a blink ends that within twelve seconds: GlareFrom, GlareTo and GlarePace.");
@@ -264,8 +275,28 @@ void drawn()
 
 }  // namespace
 
+// A file that says how its eye fights says that it fights: OnShake. Without that line its eye is only disturbed, and
+// all that it says of the fight counts for nothing.
+void answer_is_said()
+{
+    namespace engine  = characters;
+    namespace file    = characters::pack;
+    const bool fights = &file::FightFrom != &engine::FightFrom || &file::LockFrom != &engine::LockFrom ||
+                        &file::LockTo != &engine::LockTo || &file::FightNear != &engine::FightNear ||
+                        &file::FightReach != &engine::FightReach || &file::FightLids != &engine::FightLids ||
+                        &file::AfterShake != &engine::AfterShake || &file::OnShakeHard != &engine::OnShakeHard;
+    if (fights && &file::OnShake == &engine::OnShake) {
+        std::puts(
+            "This character says something of a fight or of what follows it, and not what it does when the watch is "
+            "shaken. Write in its file: inline constexpr Shake OnShake = Shake::Fight; or another name of "
+            "engine/kinds/answers.h");
+        std::exit(1);
+    }
+}
+
 int main()
 {
+    answer_is_said();
     numbers();
     living();
     never();

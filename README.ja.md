@@ -49,7 +49,7 @@
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="パック byakugan の目"></td>
-    <td>白眼、白眼（発動）、転生眼、浄眼</td>
+    <td>白眼（日向ヒナタ）、白眼・発動（日向ネジ）、転生眼（大筒木トネリ）、浄眼（うずまきボルト）</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
@@ -59,7 +59,7 @@
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="パック naruto の目"></td>
-    <td>うずまきナルト、うずまきナルト（九尾）、うずまきナルト（仙人モード）、うずまきナルト（九尾と仙人モード）</td>
+    <td>うずまきナルト、うずまきナルト（九尾）、うずまきナルト（仙人モード）、うずまきナルト（六道仙人モード）</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
@@ -69,12 +69,12 @@
   <tr>
     <td><b>BLEACH</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="パック espada の目"></td>
-    <td>ウルキオラ・シファー、グリムジョー・ジャガージャック</td>
+    <td>ウルキオラ・シファー、ウルキオラ・シファー（刀剣解放第二階層）</td>
   </tr>
   <tr>
     <td><b>BLEACH</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="パック hollow の目"></td>
-    <td>内なる虚（黒崎一護）、ウルキオラ・シファー（刀剣解放第二階層）</td>
+    <td>内なる虚（黒崎一護）、グリムジョー・ジャガージャック</td>
   </tr>
   <tr>
     <td><b>チェンソーマン</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
@@ -88,8 +88,8 @@
   </tr>
   <tr>
     <td><b>ONE PIECE</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="パック grandline の目"></td>
-    <td>ジュラキュール・ミホーク</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="パック grandline の目"></td>
+    <td>ジュラキュール・ミホーク、イムの影、イム</td>
   </tr>
   <tr>
     <td><b>オリジナル</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>

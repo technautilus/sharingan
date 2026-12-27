@@ -82,27 +82,47 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.80f;  // and nearly always as far.
 inline constexpr float PaceVaries   = 0.05f;
 inline constexpr float CastAgain    = 0.30f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
 
-// The fight. He holds one point for longer than others, is thrown off it and comes back to it: the rooms that turn,
-// in episodes 11 to 13. His jumps are short. Afterwards he looks at you for a moment without a light.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom  = 0.18f;
-inline constexpr float FightUntil = 0.08f;
-inline constexpr float LockFrom   = 0.22f;
-inline constexpr float LockTo     = 0.55f;
-inline constexpr float FightNear  = 0.40f;
-inline constexpr float GlarePace  = 9.0f;
-inline constexpr float GlareFrom  = 1.0f;
-inline constexpr float GlareTo    = 1.6f;
-inline constexpr float AlertTime  = 8.0f;
-inline constexpr float GlareGlow  = 0.0f;  // No light: no page that was opened for him has his eyes shine.
-inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
+
+// Shaken. He fights: he holds one point for longer than others, is thrown off it and comes back to it, as in the rooms
+// that turn, in episodes 11 to 13. His jumps are short in his own eye; three numbers make them seen in a round one. At
+// the hardest he loses for half a second, with the white eye and the tiny pupil of the comic moments of his series, and
+// is back with a whole blink. Afterwards he looks at you for a moment without a light.
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::KnockedOut;
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr Sign KnockOut     = Sign::Pinpoint;
+inline constexpr float KnockHeld   = 0.50f;
+inline constexpr float HardFrom    = 0.80f;
+inline constexpr float FightFrom   = 0.18f;
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float FightReach  = 2.3f;
+inline constexpr float FightLids   = 0.40f;
+inline constexpr float FightBall   = 0.05f;
+inline constexpr int FightHome     = 50;
+inline constexpr float LockFrom    = 0.22f;
+inline constexpr float LockTo      = 0.55f;
+inline constexpr float FightNear   = 0.40f;
+inline constexpr float GlarePace   = 9.0f;
+inline constexpr float GlareFrom   = 1.0f;
+inline constexpr float GlareTo     = 1.6f;
+inline constexpr float AlertTime   = 8.0f;
+// While he fights his lids are angry by a part, until the look after it is over. He is kind, so it is not the whole.
+inline constexpr float AngerMost   = 0.6f;
+inline constexpr float FightSlant  = 1.0f;
+inline constexpr float GlareGlow   = 0.0f;  // No light: no page that was opened for him has his eyes shine.
+inline constexpr float GlareLight  = 0.0f;  // The iris is no lighter either when the lids narrow.
 
 // His eye has an above and a below, and he stands straight again soon.
 inline constexpr float UprightPace = 9.0f;
 
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
+// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 }  // namespace eyes::feel

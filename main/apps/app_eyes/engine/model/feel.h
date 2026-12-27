@@ -128,9 +128,16 @@ inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which 
 inline constexpr float WornIn  = 0.8f;  // It comes two thirds of the way to the strength in this time,
 inline constexpr float WornOut = 3.0f;  // and all of it is gone after this one.
 
+// An upper lid that hangs by itself (Habits::droop) and that a tap or a fight has woken sinks again at this pace, per
+// second: in about two seconds.
+inline constexpr float DroopPace = 1.8f;
+
 // The answers to shaking that are no fight (engine/kinds/answers.h), in seconds and as parts of a way.
 inline constexpr float SlipFar  = 0.15f;  // Disturbed: the look slips so far of its way at most,
 inline constexpr float SlipLids = 0.12f;  // and the upper lid sinks this part of the way from its rest to shut.
+inline constexpr float BlowLeast = 0.26f;  // Unmoved: a blow on the pattern follows the last one so soon at most,
+inline constexpr float BlowIn    = 0.07f;  // draws it in for so long,
+inline constexpr float BlowBack  = 16.0f;  // and lets it go so fast.
 inline constexpr float RockFrom = 0.45f;  // Rocked: the lid sinks so far at first,
 inline constexpr float RockTo   = 0.80f;  // and so far just before the shaking would be hard.
 inline constexpr float RockBack = 0.16f;  // With every nod it comes up so far again,
@@ -145,6 +152,18 @@ inline constexpr float SlowHeld = 0.18f;
 inline constexpr float SlowOpen = 0.55f;
 inline constexpr float SleepIn  = 1.10f;  // and the sleep: the lids sink,
 inline constexpr float SleepOut = 0.90f;  // and open again.
+// Dizzy, and knocked out. How much of the shaking has got to the eye decides, as for what is hard: HardFrom.
+inline constexpr float DazeFrom   = 0.38f;  // From here on the sign of the dizziness stands in the eye,
+inline constexpr float DazeOut    = 0.15f;  // until so little is left. Then the eye is itself again.
+inline constexpr float SwimTurns  = 1.1f;   // The look goes round so often in a second,
+inline constexpr float SwimWide   = 0.65f;  // so far of its way to a side,
+inline constexpr float SwimHigh   = 0.60f;  // and up and down.
+inline constexpr float SwimPace   = 9.0f;
+inline constexpr float SwimLids   = 0.50f;  // The upper lid goes this part of its rest up and down.
+inline constexpr float SignLids   = 0.35f;  // Behind a sign the lids are open: so much is left of their rest.
+inline constexpr float KnockLeast = 0.7f;   // What it did before being knocked out has been seen for so long,
+inline constexpr float KnockAgain = 3.0f;   // and so long passes before it is knocked out again.
+inline constexpr float Tremble    = 0.02f;  // Knocked out it trembles so far, and less and less.
 
 // An eye that glows, after the halo in the middle of the Settings icon of the launcher: a bright core, and one soft
 // light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: it is so

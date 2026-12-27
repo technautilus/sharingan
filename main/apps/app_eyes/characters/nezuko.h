@@ -6,9 +6,9 @@
 #pragma once
 // The character of the eye: Nezuko Kamado's, of Demon Slayer. A drowsy child who is a demon: far away most of the time,
 // wide awake when she is called, and asleep again soon after. Her blinks are slow and long and often stop half way, her
-// look drifts off and stays there, and a tap tears her lids open. It takes hard shaking to make her fight, and the
-// power tires her. The page of her pack says where each of these comes from (packs/kimetsu/README.md).
-// characters/uchiha.h says what each number is.
+// look drifts off and stays there, and a tap tears her lids open. Shaking rocks her to sleep, and only hard shaking
+// makes her fight. The power tires her. The page of her pack says where each of these comes from
+// (packs/kimetsu/README.md). characters/uchiha.h says what each number is.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
@@ -83,28 +83,38 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.90f;
 inline constexpr float PaceVaries   = 0.10f;
 inline constexpr float CastAgain    = 0.25f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
 
-// The fight. Light shaking does not wake her: she is carried in a box on a back, and to her it is every day. Shaken
-// hard, she fights with quick jumps from side to side, and her fire is in the look afterwards. Then she is asleep
-// again soon.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom  = 0.55f;
-inline constexpr float FightUntil = 0.30f;
-inline constexpr float LockFrom   = 0.09f;
-inline constexpr float LockTo     = 0.20f;
-inline constexpr float FightNear  = 0.70f;
-inline constexpr float GlarePace  = 5.0f;
-inline constexpr float GlareFrom  = 0.6f;
-inline constexpr float GlareTo    = 1.0f;
-inline constexpr float AlertTime  = 2.0f;
-inline constexpr float GlareGlow  = 0.35f;
-inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
+
+// Shaken. Weakly it rocks her to sleep: she is carried in a box on a back, and to her it is every day. Hard, she wakes
+// and fights with quick jumps from side to side. Then she sleeps.
+inline constexpr Shake OnShake     = Shake::Rocked;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr After AfterShake  = After::Sleep;
+inline constexpr float AfterFrom   = 2.5f;
+inline constexpr float AfterTo     = 4.0f;
+inline constexpr float FightSlant  = 0.0f;  // Her lids are not angry, as those of her brother are.
+inline constexpr float FightFrom   = 0.15f;
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float HardFrom    = 0.60f;
+inline constexpr float FightReach  = 2.2f;
+inline constexpr float FightLids   = 0.15f;
+inline constexpr float FightBall   = 0.06f;
+inline constexpr int FightHome     = 0;
+inline constexpr float LockFrom    = 0.09f;
+inline constexpr float LockTo      = 0.20f;
+inline constexpr float FightNear   = 0.70f;
+inline constexpr float GlareLight  = 0.30f;  // Her iris is so much lighter when the lids narrow: her fire.
 
 // Her eye has an above and a below, and she comes back to it slowly.
 inline constexpr float UprightPace = 3.0f;
 
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
+// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 }  // namespace eyes::feel

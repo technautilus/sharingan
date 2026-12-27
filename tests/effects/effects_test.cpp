@@ -58,7 +58,7 @@ int main()
     const int8_t turn = effects.named("turn"), rings = effects.named("ring_push");
     // What glows and what joins another, by name: the test does not ask the engine for that. Whoever adds an effect of one of
     // these two adds it here.
-    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge", "twinkle"};
+    const std::set<std::string> glowing{"glow", "cero", "chakra_surge", "twinkle", "sense", "tide", "omen", "beam"};
     for (int i = 0; i < Effects::Count; ++i) {
         const std::string name = effects[i].name();
         need(effects[i].glows() == (glowing.count(name) != 0), "glows() of " + name + " is not what this test says.");
@@ -126,7 +126,10 @@ int main()
             ++first[last];
         }
         if (can == 1) assert(followed == 0);
-        else assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
+        else if (const int of = int(characters::of(eye).follow_of); of == 0)
+            assert(followed == 0);
+        else
+            assert(followed > uses / (2 * of) && followed < 2 * uses / of);
         // Each thing that closes the power does so as often as it says, of the times that are left to it by those
         // before it; and never in an eye that cannot show it. It is only counted where it should come often enough.
         constexpr float Enough = 15.0f;

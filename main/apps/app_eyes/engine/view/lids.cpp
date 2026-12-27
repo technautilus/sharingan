@@ -66,12 +66,14 @@ struct Curve {
 // way needs no root.
 constexpr bool beyond_rim(const Style& style)
 {
+    // An eye with a size of its own has that of the pack until its white is there, and the lids are as large.
+    const float size = styles::Sized ? std::max(style.iris_size, styles::All[0].iris_size) : style.iris_size;
     const auto out = [&](const Arc& arc) {
         const Outline& o = style.shape;
         for (int i = 0; i <= 64; ++i) {
             const float t = i / 64.0f, a = (1.0f - t) * (1.0f - t), b = 2.0f * arc.pull * t * (1.0f - t), c = t * t;
             const float x = a * o.inner_x + b * arc.x + c * o.outer_x, y = a * o.inner_y + b * arc.y + c * o.outer_y;
-            const float all = (a + b + c) / style.iris_size;
+            const float all = (a + b + c) / size;
             if (x * x + y * y > all * all) return true;
         }
         return false;
@@ -162,9 +164,14 @@ void Lids::set(const Pose& pose, int from, int to)
             cheek.emplace(below, bow.to(o.shut.to(o.smile_shut, smile), low.closed));
             round = 4.0f * smile * (1.0f - smile) * (CheekSoft * IrisRadius * Sub);
         }
-        lower  = lower.to(o.smile_lower, smile * smile * smile);
+        const float late = smile * smile * smile;
+        lower            = lower.to(o.smile_lower, late);
         o.shut = o.shut.to(o.smile_shut, smile);
-        o      = o.moved(o.smile_corners, smile);
+        // The corners go to one height evenly. Where they sink besides, they do it with the ends of the lower lid, and
+        // the middle of the upper lid stays where it is: else it would come down with them, and shut a low eye.
+        const float sinks = 0.5f * (o.smile_corners.inner + o.smile_corners.outer), ahead = sinks * (late - smile);
+        upper = upper.lower(-sinks * late / (1.0f + upper.pull));
+        o     = o.moved(o.smile_corners, smile).moved({ahead, ahead}, 1.0f);
     }
     upper = upper.lower(_style->lid_follow * pose.down).to(o.shut, up.closed);
     lower = lower.lower(_style->lower_follow * pose.down).to(o.shut, low.closed);

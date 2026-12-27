@@ -6,7 +6,7 @@
 #pragma once
 // The character of the eye: Makima's, of Chainsaw Man. A gentle superior with nothing gentle behind it. She rests her
 // eyes on you for as long as she likes and is never the first to look away; her blinks are few, slow and whole;
-// nothing startles her, her lids do not move for her power, and it takes the hardest shaking to move her. No light.
+// nothing startles her, her lids do not move for her power, and shaking does not move her either. No light.
 // The page of her pack says where each of these comes from (packs/chainsaw/README.md). characters/uchiha.h says what
 // each number is.
 #include "../engine/kinds/character.h"
@@ -76,24 +76,19 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 0.60f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
 
-// The fight. Shaking does not move her: shot in episode 8, she "denies getting shot at all". Only the hardest makes
-// her look about, slowly. Afterwards her lids narrow for a moment, and one slow blink ends it. No light. It begins at
-// four fifths of the hardest and no later, because the cost sheet shakes an eye that hard and asks for a fight; that
-// she is not moved at all is not a number yet.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom  = 0.80f;
-inline constexpr float FightUntil = 0.50f;
-inline constexpr float LockFrom   = 0.60f;
-inline constexpr float LockTo     = 0.60f;
-inline constexpr float FightNear  = 0.30f;
-inline constexpr float GlarePace  = 6.0f;
-inline constexpr float GlareFrom  = 0.2f;
-inline constexpr float GlareTo    = 0.4f;
-inline constexpr float AlertTime  = 0.0f;
-inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
+
+// Shaken. However hard it is, it does not move her: shot in episode 8, she "denies getting shot at all". One slow blink
+// comes when it is over.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::SlowBlink;
+inline constexpr float GlareLight = 0.0f;  // No light: her iris is no lighter either when the lids narrow.
 
 // Her eye is rings: nothing in it has an above and a below, so how fast it would stand upright again is not said here.
 
