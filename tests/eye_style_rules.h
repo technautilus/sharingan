@@ -55,12 +55,13 @@ struct Dressed {
 };
 
 // How far from the middle of the screen the rim of a tall iris comes when an eye of the style looks so far and is so
-// near, with all of its height: in parts of the way to the edge of the round screen. The pose of a ball is a parameter,
+// near, with all of its height and at its own size: in parts of the way to the edge of the round screen. The pose of a ball is a parameter,
 // so that a build without a tall iris does not have to compile this.
 template <typename Posed>
 float tall_rim(const Style& style, float x, float y, float near)
 {
     Posed pose{x, y, near};
+    enlarge(pose, styles::larger(style));
     heighten(pose, styles::taller(style));
     Eyeball ball;
     ball.wear(Dressed{style});
@@ -86,11 +87,13 @@ template <typename Need>
 void style_well_shaped(const Style& style, Need need)
 {
     const Outline& o = style.shape;
-    // Both corners lie on the round screen, and the inner one is at the left.
+    // Both corners lie on the round screen, and the inner one is at the left. Lengths count in radii of the iris of the
+    // style, which can be smaller than that of the pack.
+    const float size = feel::Size * (1.0f + styles::larger(style));
     need(o.inner_x < 0.0f && o.outer_x > 0.0f,
          "the inner corner of Shape lies at the left of the middle, and the outer one at the right.");
-    const float inner = std::hypot(o.inner_x, o.inner_y) * feel::Size,
-                outer = std::hypot(o.outer_x, o.outer_y) * feel::Size;
+    const float inner = std::hypot(o.inner_x, o.inner_y) * size,
+                outer = std::hypot(o.outer_x, o.outer_y) * size;
     need(inner <= 1.0f && outer <= 1.0f, "both corners of Shape lie on the round screen: now they are at " +
                                              said(inner) + " and " + said(outer) +
                                              " of the way from the middle to its rim.");
@@ -109,7 +112,9 @@ void style_well_shaped(const Style& style, Need need)
          {std::pair{most, 0.0f}, {-most, 0.0f}, {most, style.fight_down}, {-most, -style.fight_up}}) {
         Eyeball ball;
         ball.wear(Dressed{style});
-        ball.set({x, y, near});
+        Eyeball::Pose pose{x, y, near};
+        enlarge(pose, styles::larger(style));
+        ball.set(pose);
         const float edge = (std::fabs(ball.middleX()) + ball.wide()) * feel::Size;
         need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
                                said(edge) +
