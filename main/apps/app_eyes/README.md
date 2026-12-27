@@ -305,7 +305,7 @@ A style must keep three things, because the drawing relies on them:
 
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
-`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` without a change to `choice.h`: so the example always compiles, and you can compare. Your own style can be tried the same way, with `-DEYES_STYLE=<name>` for the compiler.
+`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` without a change to `choice.h`: so the example always compiles, and you can compare. The styles that wait in the folder are tested too, as `eye_style_test_eyes_style_<name>`: the list `styles` in `tools/eyes_preview/CMakeLists.txt` names them. Your own style can be tried the same way, with `-DEYES_STYLE=<name>` for the compiler.
 
 ## The character of the eye
 
@@ -339,7 +339,7 @@ A character must keep this, and the test says which of it yours does not:
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
-`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` without a change to `choice.h`. Your own character can be tried the same way, with `-DEYES_CHARACTER=<name>` for the compiler.
+`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` without a change to `choice.h`. The characters that wait in the folder are tested too, as `eye_character_test_eyes_character_<name>`: the list `characters` in `tools/eyes_preview/CMakeLists.txt` names them. Your own character can be tried the same way, with `-DEYES_CHARACTER=<name>` for the compiler.
 
 ## What is whose
 

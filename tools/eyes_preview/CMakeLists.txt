@@ -19,7 +19,14 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 # another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
 # app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too; and eyes_six_effects
 # with the six effects that the test of the life is written for, whatever the watch has by now.
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_six_effects)
+# The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
+# watch, and eyes_character_<name> with its style. A style and a character may have the same name.
+set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
+set(characters curious konpeito renzu sleepy tokage veteran)
+list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
+list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_six_effects ${style_libraries}
+        ${character_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -38,6 +45,12 @@ endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
+foreach(style ${styles})
+    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style})
+endforeach()
+foreach(character ${characters})
+    target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
+endforeach()
 target_compile_definitions(eyes_all_changes PUBLIC
                            EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
@@ -67,14 +80,14 @@ foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iri
     target_link_libraries(${test}_still PRIVATE eyes_still)
     add_test(NAME ${test}_still COMMAND ${test}_still)
 endforeach()
-# What every shape of the eye must keep: for the one that is chosen, and for the example.
-foreach(style eyes eyes_round)
+# What every shape of the eye must keep: for the one that is chosen, for the example, and for those that wait.
+foreach(style eyes eyes_round ${style_libraries})
     add_executable(eye_style_test_${style} "${repo}/tests/eye_style_test.cpp")
     target_link_libraries(eye_style_test_${style} PRIVATE ${style})
     add_test(NAME eye_style_test_${style} COMMAND eye_style_test_${style})
 endforeach()
-# What every character of the eye must keep: for the one that is chosen, and for the example.
-foreach(character eyes eyes_restless)
+# What every character of the eye must keep: for the one that is chosen, for the example, and for those that wait.
+foreach(character eyes eyes_restless ${character_libraries})
     add_executable(eye_character_test_${character} "${repo}/tests/eye_character_test.cpp")
     target_link_libraries(eye_character_test_${character} PRIVATE ${character})
     add_test(NAME eye_character_test_${character} COMMAND eye_character_test_${character})
