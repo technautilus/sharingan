@@ -13,6 +13,7 @@
 #include "../main/apps/app_eyes/engine/view/eyeball.h"
 #include "../main/apps/app_eyes/engine/view/lids.h"
 #include "eye_style_ranges.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -53,6 +54,27 @@ struct Dressed {
     }
 };
 
+// How far from the middle of the screen the rim of a tall iris comes when an eye of the style looks so far and is so
+// near, with all of its height and at its own size: in parts of the way to the edge of the round screen. The pose of a ball is a parameter,
+// so that a build without a tall iris does not have to compile this.
+template <typename Posed>
+float tall_rim(const Style& style, float x, float y, float near)
+{
+    Posed pose{x, y, near};
+    enlarge(pose, styles::larger(style));
+    heighten(pose, styles::taller(style));
+    Eyeball ball;
+    ball.wear(Dressed{style});
+    ball.set(pose);
+    float furthest = 0.0f;
+    for (int i = 0; i < 64; ++i) {
+        const float angle       = 2.0f * 3.14159265f * float(i) / 64.0f;
+        const Eyeball::Place at = ball.project(std::cos(angle), std::sin(angle));
+        furthest                = std::max(furthest, std::hypot(at.x, at.y) * feel::Size);
+    }
+    return furthest;
+}
+
 // Every number of the style is in the range that the table of its fields gives it (engine/kinds/style.h).
 template <typename Need>
 void style_in_ranges(const Style& style, Need need)
@@ -65,11 +87,13 @@ template <typename Need>
 void style_well_shaped(const Style& style, Need need)
 {
     const Outline& o = style.shape;
-    // Both corners lie on the round screen, and the inner one is at the left.
+    // Both corners lie on the round screen, and the inner one is at the left. Lengths count in radii of the iris of the
+    // style, which can be smaller than that of the pack.
+    const float size = feel::Size * (1.0f + styles::larger(style));
     need(o.inner_x < 0.0f && o.outer_x > 0.0f,
          "the inner corner of Shape lies at the left of the middle, and the outer one at the right.");
-    const float inner = std::hypot(o.inner_x, o.inner_y) * feel::Size,
-                outer = std::hypot(o.outer_x, o.outer_y) * feel::Size;
+    const float inner = std::hypot(o.inner_x, o.inner_y) * size,
+                outer = std::hypot(o.outer_x, o.outer_y) * size;
     need(inner <= 1.0f && outer <= 1.0f, "both corners of Shape lie on the round screen: now they are at " +
                                              said(inner) + " and " + said(outer) +
                                              " of the way from the middle to its rim.");
@@ -88,11 +112,26 @@ void style_well_shaped(const Style& style, Need need)
          {std::pair{most, 0.0f}, {-most, 0.0f}, {most, style.fight_down}, {-most, -style.fight_up}}) {
         Eyeball ball;
         ball.wear(Dressed{style});
-        ball.set({x, y, near});
+        Eyeball::Pose pose{x, y, near};
+        enlarge(pose, styles::larger(style));
+        ball.set(pose);
         const float edge = (std::fabs(ball.middleX()) + ball.wide()) * feel::Size;
         need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
                                said(edge) +
                                " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
+    }
+    // A tall iris reaches further up and down than a round one, and the screen is round: all of its rim stays on the
+    // screen at those looks and straight up and down, with all of its height. A round one is not asked.
+    if constexpr (styles::Tall) {
+        for (const auto& [x, y] : {std::pair{most, 0.0f}, {-most, 0.0f}, {most, style.fight_down}, {-most, -style.fight_up},
+                                   {0.0f, style.fight_down}, {0.0f, -style.fight_up}}) {
+            if (styles::taller(style) == 0.0f) break;
+            const float edge = tall_rim<Eyeball::Pose>(style, x, y, near);
+            need(edge <= 1.0f, "the tall iris stays on the round screen wherever the eye looks: at a look of " + said(x) +
+                                   " aside and " + said(y) + " down its rim comes to " + said(edge) +
+                                   " of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or "
+                                   "FightDown smaller.");
+        }
     }
 
     const auto lids = std::make_unique<Lids>();

@@ -49,7 +49,7 @@ void aside()
                 eye.draw(pose, picture);
                 lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
                 Eyeball::Pose looks{pose.look.x, pose.look.y, pose.near};
-                heighten(looks, taller * pose.white);
+                heighten(looks, taller);  // With all of its white the eye has all of its height.
                 seen.set(looks);
                 int cut = 0;
                 for (int column = 0; column < ScreenSize; ++column) {
