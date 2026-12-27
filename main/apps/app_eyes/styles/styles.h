@@ -239,9 +239,14 @@ public:
     {
         return *_style;
     }
+    // Whether it has the style of this eye on.
+    static constexpr bool wears(const EyeDesign&)
+    {
+        return true;
+    }
 
 protected:
-    static constexpr const Style* _style = &styles::pack::Whole;
+    static constexpr const Style* _style = &styles::All[0];
     // The white as a colour that lies somewhere, for a part that takes either it or another one that does.
     static constexpr const Rgb& white()
     {
@@ -268,6 +273,10 @@ public:
     const Style& style() const
     {
         return *_style;
+    }
+    bool wears(const EyeDesign& eye) const
+    {
+        return _style == &styles::of(eye);
     }
 
 protected:

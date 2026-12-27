@@ -57,6 +57,9 @@ public:
     void be(const EyeDesign& eye)
     {
         _eye = &eye;
+        // What it does, it ends as the eye that did it: the pose that it leaves is taken with the numbers of that
+        // eye, before it puts on those of the next.
+        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();
         wear(eye);
     }
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
