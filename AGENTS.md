@@ -52,16 +52,31 @@ First decide which one yours is. One that mixes both should be split: the engine
 | Which effects mean something in its story? | For each effect of the pack: what it stands for |
 | What does it never do? | Effects, movements and moods that would be wrong |
 
-**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. List each of these as open in the pull request.
+**What suits whom, in short.** A place to begin, not a choice to take over. The material decides. [The full table](docs/DEVELOPMENT.md#what-suits-whom) has the numbers for each kind, [another](docs/DEVELOPMENT.md#whose-trait-it-is) says whose trait each effect and each change is, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye.
+| Kind of character | Begin with | Rather not |
+| --- | --- | --- |
+| Calm, in control (Itachi, Makima) | Few slow blinks, a long look, unmoved when shaken | Wide lids, trembling, heartbeat |
+| Proud (Madara, Grimmjow) | Lids half lowered, slow looks, one strong push | Dizziness |
+| Hot-headed, warm (Naruto, Rengoku) | Fast blinks, wide open, looks about | A long, cold stare |
+| Gentle (Tanjiro, Sakura) | Soft blinks, focused at a tap | Negative, blood |
+| Childlike, sleepy (Nezuko) | Lids that sink, short curious looks | Menace |
+| Hunter, animal (Orochimaru, Mihawk) | Waits without a blink, then strikes | Restless looks |
+| Empty (Ulquiorra) | Nothing moves without need | Trembling |
+| Mad (Hollow Ichigo) | Uneven blinks, sudden jumps | A regular rhythm |
+| Does not sleep (Gaara) | A fixed look, hardly a blink | Half-shut lids |
+| Not human (Kaguya) | Long, slow movements | Nervous ones |
+
+**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are five numbers. List each of these as open in the pull request.
+
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`, which is `uchiha` today.
 
 **What the engine does today.** Three things still come from the Uchiha. All three are being changed ([issue 9](https://github.com/yunho7687/irisling/issues/9)).
 
 | Today | So for now |
 | --- | --- |
 | A line that a `pack.h` leaves out is that of the pack `uchiha`: style, character, effects and changes. A number that a style or a character of a pack leaves out is that of the Uchiha. | Name a character, a style, the effects and the changes in every `pack.h`. Write out every number of the character that has to differ from `characters/uchiha.h`. |
-| Effects belong to a pack. A single eye cannot have a list of its own. | Name only effects that are right for all eyes of the pack, or make two packs. The test asks for two effects that each eye can show. |
+| Effects belong to a pack. A single eye cannot have a list of its own. Only an effect whose file asks for a [tag](main/apps/app_eyes/packs/README.md#the-words-of-a-pack) is shown by the eyes that carry it and by no other; `Turn`, `Glow` and most others ask for none. | Name only effects that are right for all eyes of the pack, write an effect that asks for a tag, or make two packs. The test asks for two effects that each eye can show. |
 | A finger turns the pattern of every eye. `turns=False` in the drawing keeps only its power from turning it, and `upright` lets it swing back. | Give the drawing of an eye that does not turn `turns=False`, and `upright` if it has an above and a below. Say on the page of the pack that the finger still turns it. |
 
 ## The map
@@ -195,10 +210,12 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | How the eye behaves | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
 | Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
+| Which of them one eye has, and how often each comes | The list `Effects` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
+| Heavy scenes at an even 30 pictures a second, for a pack that is late in them | `packs/<name>/pack.h` | `EYES_AT_30` | [Heavy scenes at 30](main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) | A name | `eye_at_30_test_heavy` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`). A single eye can have a smaller iris than its pack, not a larger one. Round irises only, black shapes only, no highlights (all three in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -220,7 +237,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-These parts are being changed at the moment, so ask in an issue before you build on them: the numbers of the skin, one size of the iris for all eyes of a pack, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+These parts are being changed at the moment, so ask in an issue before you build on them: round irises, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
 
 ## Never without a person
 

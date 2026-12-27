@@ -40,7 +40,7 @@ main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #eye { display: block; width: 100%; height: 100%; border-radius: 50%; touch-action: none; cursor: grab; }
 #eye:active { cursor: grabbing; }
 #watch.shaken { animation: shaken .25s linear infinite; }
-@keyframes shaken { 25% { transform: translateX(-9px) rotate(-1.5deg); } 75% { transform: translateX(9px) rotate(1.5deg); } }
+@keyframes shaken { 25% { transform: translateX(calc(-4px - 9px * var(--hard, 0))) rotate(-1.5deg); } 75% { transform: translateX(calc(4px + 9px * var(--hard, 0))) rotate(1.5deg); } }
 
 #controls { display: flex; align-items: center; gap: 8px; }
 #controls button { font-size: 28px; line-height: 1; width: 44px; height: 40px; padding-bottom: 5px; border-radius: 8px; color: var(--quiet); }
@@ -49,8 +49,11 @@ main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 
 #hints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; color: var(--quiet); }
 #hints b { color: var(--text); font-weight: 600; margin-right: 3px; }
-#shake { border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; color: var(--text); touch-action: none; user-select: none; -webkit-user-select: none; }
-#shake:hover { background: var(--raised); }
+.shaker { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; color: var(--text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.shaker:hover { background: var(--raised); }
+.shaker span { position: relative; }
+.shaker i { position: absolute; z-index: 0; inset: 0 auto 0 0; width: calc(var(--hard, 0) * 100%); background: #2f5c99; }
+#shake { touch-action: none; }
 
 #eyes { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #eyes button { flex: none; padding: 3px; border-radius: 50%; }

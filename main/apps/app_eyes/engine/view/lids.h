@@ -7,6 +7,7 @@
 #include "../model/eye_design.h"
 #include "../model/feel.h"
 #include "lid_line.h"
+#include "../model/sized.h"
 #include <array>
 #include <cstdint>
 #include <type_traits>
@@ -25,6 +26,9 @@ namespace eyes {
  * Each lid has its own number: wide open, as it rests, or shut, and anything between. A third one narrows both to the
  * glare. The upper lid goes with the look, up and down, and the lower one a little.
  *
+ * Their outline counts in radii of the iris. Around an eye with a size of its own they are as many times as large as
+ * its ball is, and so is all that is made from them: the pose says how large that is now.
+ *
  * The lids tell the one who lights the eye which columns of each row lie between them: no light may be put anywhere
  * else. draw() then goes only where a lid or its shadow takes some of that light away.
  */
@@ -40,6 +44,8 @@ public:
         float lower = 0.0f;  // The same for the lower one, which has a much shorter way.
         float glare = 0.0f;  // How far both are narrowed to the glare, 0..1.
         float down  = 0.0f;  // How far the eye looks down, in radii.
+        // The lids are those of an eye that is this part larger than the pattern of the pack: of its ball (sized.h).
+        EYES_MAY_BE_LARGER
 
         bool operator==(const Pose&) const = default;
     };
@@ -89,6 +95,15 @@ public:
         }
         const Column& lid = _columns[column];
         return {lid.upper, lid.lower, lid.up, lid.down};
+    }
+    // The one above the opening or the one below it, for all columns of a piece in which both lie clear of each other.
+    // This is for lids over the whole screen.
+    LidLine::Slant slant(int column, bool below) const
+    {
+        const LidPlace &here = _asked[column / Piece], &next = _asked[column / Piece + 1];
+        const Column& lid    = _columns[column];
+        return below ? _line.slant(column, true, here.lower, next.lower, lid.down)
+                     : _line.slant(column, false, here.upper, next.upper, lid.up);
     }
     // Whether the line lies in any of these rows. It lies beyond those with light, too.
     bool lineIn(int top, int rows) const
