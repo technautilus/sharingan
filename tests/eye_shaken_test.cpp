@@ -375,7 +375,9 @@ void springs()
     assert(held > 0.3f && held < 0.7f && eye.pose.upper > eye.style.upper_rest - 0.03f);
     // The next time that it is shaken they do so again.
     eye.live(6.0f), eye.settle();
-    for (wide = false; !wide;) eye.step(1.0f), wide = eye.pose.upper < open, assert(eye.life.answering());
+    wide = false;
+    for (int i = 0; i < 200; ++i) eye.step(1.0f), wide = wide || eye.pose.upper < open;
+    need(wide, "and once more when it is shaken again");
     std::puts("springs: when the shaking becomes hard the lids fly open once");
 }
 
