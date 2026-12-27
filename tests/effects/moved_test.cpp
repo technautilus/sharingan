@@ -3,75 +3,19 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The motions of the engine (main/apps/app_eyes/engine/play/moved.h). An effect whose description names one must be
-// what its class was, in every picture; and with other numbers it must keep what they say.
+// The motions of the engine (main/apps/app_eyes/engine/play/moved.h). The negative and the blood have their own tests;
+// here the motions get other numbers, as a pack may give them, and must keep what those say. And what a description of
+// a motion cannot be is refused by the compiler.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../../main/apps/app_eyes/effects/blood.h"
 #include "../../main/apps/app_eyes/effects/negative.h"
-#include "../../main/apps/app_eyes/engine/play/played.h"
 #include "effect_check.h"
-#include <cstring>
+#include <limits>
 
 using namespace eyes;
 using play::Motion;
 
 namespace {
-
-// The blood as a description, with the numbers of its class. It stands here until it takes the place of that class in
-// effects/.
-constexpr play::Effect BloodDescribed = {
-    .name      = "blood",
-    .closes_of = Blood::Of,
-    .moves     = {.motion = Motion::Flow,
-                  .out    = Blood::RunTime,
-                  .held   = {Blood::HeldFrom, Blood::HeldTo},
-                  .back   = Blood::OffTime},
-};
-
-bool same(float a, float b)
-{
-    return std::memcmp(&a, &b, sizeof a) == 0;
-}
-
-// One use of a class and of its description, from the same dice, picture by picture: the times that they plan, where
-// the dice stand then, what is left, whether it is over, and the pose. Bit for bit.
-int beside(Effect& real, Effect& played, uint32_t seed, float pace, float step, int stop_at)
-{
-    const EyeDesign& eye = eye_of(Level::Tomoe);
-    Dice dice(seed), dice_played(seed);
-    const Times times = real.plan({eye, pace}, dice), times_played = played.plan({eye, pace}, dice_played);
-    assert(same(times.held, times_played.held) && same(times.over, times_played.over));
-    assert(dice.state() == dice_played.state() && played.over());
-    real.begin(), played.begin();
-    int pictures = 0;
-    for (;; ++pictures) {
-        if (pictures == stop_at) real.stop(), played.stop();
-        assert(same(real.left(), played.left()) && real.over() == played.over());
-        Pose pose{.near = 0.025f, .tight = 0.045f}, pose_played = pose;  // The life has put something there already.
-        real.show(pose), played.show(pose_played);
-        assert(std::memcmp(&pose, &pose_played, sizeof pose) == 0);
-        if (real.over()) break;
-        real.update(step), played.update(step);
-        assert(pictures < 2000);
-    }
-    return pictures;
-}
-
-// Every use of the power that a seed, a rhythm of the pictures and a cut can make.
-void as_its_class(Effect& real, Effect& played)
-{
-    assert(std::strcmp(real.name(), played.name()) == 0 && real.closes() == played.closes());
-    long count = 0, pictures = 0;
-    for (uint32_t seed = 1; seed <= 600; ++seed) {
-        for (const float step : {Refresh, 2.0f * Refresh, 0.7f * Refresh}) {
-            for (const int stop_at : {-1, 0, 1, 3, 5, 6, 12, 20, 25, 30, 40, 75, 130, 200}) {
-                pictures += beside(real, played, seed * 0x9E3779B9u, 4.0f, step, stop_at);
-                ++count;
-            }
-        }
-    }
-    std::printf("%s: %ld uses, %ld pictures, each as the class gives it\n", real.name(), count, pictures);
-}
 
 // Other numbers, as a pack may give them. It is there when they say, stays for so long, and has left when they say.
 constexpr play::Effect LongBurst = {
@@ -90,7 +34,7 @@ void as_its_numbers(Effect& effect, const play::Moves& moves)
     Dice dice(3);
     const Times times = effect.plan({eye, 4.0f}, dice);
     assert(dice.state() == Dice(3).state());
-    assert(same(times.held, moves.out + moves.held.from) && same(times.over, times.held + moves.back));
+    assert(times.held == moves.out + moves.held.from && times.over == times.held + moves.back);
     const auto stretch = [&](const Pose& pose) {
         // It writes its own number of the pose and nothing else.
         Pose own;
@@ -133,7 +77,7 @@ constexpr play::Effect with(play::Effect effect, void (*change)(play::Effect&))
     change(effect);
     return effect;
 }
-constexpr const play::Effect& Good = BloodDescribed;
+constexpr const play::Effect& Good = effects::blood;
 constexpr float Never              = std::numeric_limits<float>::infinity();
 static_assert(play::sound(Good) && play::sound(effects::negative));
 static_assert(play::sound(LongBurst) && play::sound(SlowFlow));
@@ -156,15 +100,11 @@ static_assert(!play::sound(with(Good, [](play::Effect& effect) {
 
 int main()
 {
-    Blood blood;
-    play::PlayedAs<BloodDescribed> blood_played;
-    as_its_class(blood, blood_played);
     play::PlayedAs<LongBurst> long_burst;
     play::PlayedAs<SlowFlow> slow_flow;
     as_its_numbers(long_burst, LongBurst.moves);
     as_its_numbers(slow_flow, SlowFlow.moves);
     // What every effect keeps, with these numbers too.
-    check(blood_played, eye_of(Level::Tomoe));
     check(long_burst, eye_of(Level::Tomoe));
     check(slow_flow, eye_of(Level::Tomoe));
     std::puts("ok");

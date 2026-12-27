@@ -240,9 +240,10 @@ using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Play
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
  * play::PlayedAs<effects::glow>;`. A description that the player cannot carry out does not compile.
+ * An effect that is only for some eyes says so in a class of its own on top of this one, as effects/blood.h does.
  */
 template <const play::Effect& Described>
-class PlayedAs final : public PlayerOf<Described> {
+class PlayedAs : public PlayerOf<Described> {
     static_assert(sound(Described),
                   "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
 

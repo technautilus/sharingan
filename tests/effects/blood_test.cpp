@@ -18,6 +18,9 @@ namespace {
 constexpr float Middle = ScreenSize / 2.0f;
 constexpr float U = feel::UpperRest, L = feel::LowerRest;
 
+// The numbers of its description.
+constexpr const play::Moves& Moves = effects::blood.moves;
+
 // The three colours of a pixel, as the panel gets them: 0..31, 0..63 and 0..31.
 struct Colour {
     int r, g, b;
@@ -44,7 +47,7 @@ const Pose Poses[] = {
 void eyes_that_bleed()
 {
     Blood blood;
-    assert(blood.closes() == Blood::Of);
+    assert(blood.closes() == effects::blood.closes_of);
     std::set<int> bleeding;
     for (const std::string_view name : Blood::Eyes) bleeding.insert(eye_named(name));
     assert(bleeding.size() == Blood::Eyes.size());
@@ -68,17 +71,17 @@ void way()
             assert(flow.from >= last.from && flow.to >= last.to && flow.from < flow.to && flow.to <= 1.0f);
             // It does not run off before all of it is there, and it goes evenly: no picture jumps.
             assert(flow.from == 0.0f || flow.to == 1.0f);
-            assert(flow.to - last.to < 1.1f * Refresh / Blood::RunTime &&
-                   flow.from - last.from < 1.1f * Refresh / Blood::OffTime);
+            assert(flow.to - last.to < 1.1f * Refresh / Moves.out &&
+                   flow.from - last.from < 1.1f * Refresh / Moves.back);
             hung += flow.from == 0.0f && flow.to == 1.0f;
             last       = flow;
             Pose rest  = pose;
             rest.blood = {};
             assert(rest == Pose{});  // It changes nothing else.
         }
-        assert(hung * Refresh > Blood::HeldFrom - 2.0f * Refresh && hung * Refresh < Blood::HeldTo + 2.0f * Refresh);
+        assert(hung * Refresh > Moves.held.from - 2.0f * Refresh && hung * Refresh < Moves.held.to + 2.0f * Refresh);
         assert(std::fabs(shown.took() - shown.times.over) < 2.5f * Refresh);
-        assert(std::fabs(shown.times.held - (shown.times.over - Blood::OffTime)) < 1e-4f);
+        assert(std::fabs(shown.times.held - (shown.times.over - Moves.back)) < 1e-4f);
         longest = std::max(longest, shown.took()), shortest = std::min(shortest, shown.took());
     }
     std::printf("the blood takes %.2f to %.2f s\n", shortest, longest);
@@ -107,7 +110,7 @@ void way()
                 assert(std::fabs(left[i] - (left.size() - i) * Refresh) < 2.5f * Refresh);
             if (i > 0) assert(flows[i].from >= flows[i - 1].from && flows[i].to >= flows[i - 1].to);
         }
-        if (after >= 0.0f) assert(left.size() * Refresh <= after + Blood::OffTime + 2.0f * Refresh);
+        if (after >= 0.0f) assert(left.size() * Refresh <= after + Moves.back + 2.0f * Refresh);
     }
 }
 
