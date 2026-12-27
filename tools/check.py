@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import sys
 
+from compare_objects import sections
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
 TESTS = OUT / "tests"
@@ -139,6 +141,22 @@ def idf_is_active():
     return "IDF_PATH" in os.environ and shutil.which("python") is not None
 
 
+def drawing_calls(objects):
+    """Where the drawing around the eye calls a function of the C library that copies or fills memory: the names of those
+    functions, each behind its file. A copy of two pixels must be the compiler's own (__builtin_memcpy): std::memcpy is a
+    call on the watch, for however few bytes, and none on this computer, so no test here would show it."""
+    found = set()
+    for name in ("halo", "inversion", "lid_line", "lids", "skin", "tears"):
+        files = [*objects.rglob(f"app_eyes/engine/view/{name}.cpp.obj")]
+        if len(files) != 1:
+            sys.exit(f"{objects} has {len(files)} objects engine/view/{name}.cpp.obj, and not one.")
+        for (section, _), (_, _, refers, _) in sections(files[0]).items():
+            # What draws lies in the fast memory, or is a part of draw() that the compiler has taken out of it.
+            if section.startswith(".iram1") or "4draw" in section:
+                found |= {f"{name}.cpp: {called}" for _, _, called, _ in refers if called in ("memcpy", "memmove", "memset")}
+    return sorted(found)
+
+
 def build_firmware(name, profile="OFF", soak=0, pack=""):
     """Builds one variant and stops at a warning. All share a folder: only main/ differs, and is compiled again."""
     if not idf_is_active():
@@ -160,6 +178,8 @@ def build_firmware(name, profile="OFF", soak=0, pack=""):
         sys.exit(f"The firmware ({name}) does not build.")
     if warnings:
         sys.exit(f"The firmware ({name}) builds with {len(warnings)} warnings:\n" + "".join(warnings))
+    if calls := drawing_calls(FIRMWARE / "esp-idf/main"):
+        sys.exit(f"The firmware ({name}) calls a function for each few pixels that it draws:\n" + "\n".join(calls))
     print(f"The firmware ({name}) builds without a warning.", flush=True)
 
 
