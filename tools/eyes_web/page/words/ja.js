@@ -386,5 +386,7 @@ WORDS.ja = {
       "虹彩は、最初の目の形の虹彩より大きくできません。",
     "\"every\" and \"none\" stand alone on a list of effects":
       "瞳力のリストでは、every と none は単独でしか使えません。",
+    "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
+      "しぐさのリストでは、none は単独でしか使えず、every は使えません。",
   },
 };
