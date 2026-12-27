@@ -133,6 +133,11 @@ void Skin::over(const Halo& halo)
         for (int i = 0; i < int(_over[place].size()); ++i) _over[place][i] = sum(halo._tones[place][i], _tones[place][0]);
 }
 
+int Skin::full(int top, int end) const
+{
+    return std::min(_full[from_middle(top)], _full[from_middle(end - 1)]);
+}
+
 // The rows of a column in which an edge of the eye or of its line runs, and those in which all is the eye or its line:
 // it is all skin before `from` and from `to` on, and there is none from `eye_from` on and before `eye_to`.
 struct Skin::Rows {

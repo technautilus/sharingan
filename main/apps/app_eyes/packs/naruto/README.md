@@ -180,10 +180,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels filled with colour | 57,127 | 92,290 |
 | Lit pixels | 170,580 | 89,072 |
 | Rows with light in them | 466 | 299 |
-| Strips sent in ten pictures | 242 | 205 |
+| Strips sent in ten pictures | 246 | 205 |
 | Pixels dimmed by the lids | 9,689 | 9,831 |
 | Pixels of the line along the lids | 27,118 | 0 |
-| Pixels of the skin | 161,591 | 0 |
+| Pixels of the skin | 161,569 | 0 |
+| Pixels of the paint on it, with the sage | 23,959 | 0 |
 | Pixels of the halo in the night | 12,670 | 13,664 |
 | Outlines drawn | 6 | 30 |
 | Fast memory for the tables | 137,040 bytes | 131,372 bytes |

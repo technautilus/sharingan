@@ -177,7 +177,9 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it. With both it is **not measured**.
+**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it.
+
+With both, Rengoku and Muzan were measured on 28 December 2026. Fold and skin took Rengoku 3.1 to 3.8 ms for a picture, both cores together. The skin of Muzan with his shade took 14.7 to 17.5 ms, and 28 to 32 of a hundred of his calm pictures came one refresh late. None was torn. Since then the shade is drawn in another way, with the same pixels: counted, it takes 4.1 ms of a calm picture and not 13.5. With that he is **not measured**.
 
 No picture was late or torn in its 23 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 20.41 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 2.75 ms more work. 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
 

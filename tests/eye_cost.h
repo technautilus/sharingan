@@ -189,9 +189,11 @@ public:
         if constexpr (styles::Painted) {
             // It takes light away: so it is seen on a white screen.
             _over.assign(_over.size(), 0xFFFF);
-            strips([&](int top, int rows,
-                       uint16_t* pixels) { screen.paint()->draw(lids, top, rows, 0, ScreenSize, pixels); },
-                   _over);
+            strips(
+                [&](int top, int rows, uint16_t* pixels) {
+                    screen.paint()->draw(lids, *parts.skin, true, top, rows, 0, ScreenSize, pixels);
+                },
+                _over);
             cost[Asked::Painted] = int(_over.size() - std::count(_over.begin(), _over.end(), uint16_t(0xFFFF)));
         }
         _over.assign(_over.size(), 0);

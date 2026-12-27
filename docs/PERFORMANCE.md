@@ -247,6 +247,7 @@ The times are from a watch and are sums of both cores, unless the line says othe
 | **The outlines** (pull request 11) | Default, 佐助 · 永恒 in a glow: `edges` 2.60 to 1.96, `lay` 3.21 to 2.35, `bears` 2.25 to 3.00 |
 | **The skin near an edge, and the line along the lids** (not on `main` yet) | `drawn`, 灶门炭治郎 in a glow: `skin` 4.62 to 3.46, `lids` 5.38 to 4.15, late pictures 10 to 2 |
 | **The loop of the shadow under the lid** (not on `main` yet) | Default, 佐助 · 永恒 in a glow: `lids` 2.90 to 2.38, `bears` 2.25 to 2.50 |
+| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). With the old way 28 to 32 of a hundred were late on a watch, on 28 December 2026. The new one is not measured |
 
 ## What is still open
 

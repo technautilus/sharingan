@@ -588,7 +588,8 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
 - In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
-- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories. No watch has measured it yet.
+- What it costs: time in every picture, most of it at the edges, and little for the area. In a calm picture the wide shade of `muzan` takes 4.1 ms and the orange of `sennin` 3.4 ms, both cores together. In a glow it is 6.7 and 4.7 ms, because the light under it differs from pixel to pixel. These numbers are counted, not measured. A fold with a skin and a line was measured: 3 to 4 ms for all three.
+- A strip with nothing but skin and paint is sent again only when the lids move. The sheet counts the pixels: "pixels painted on the skin". Paint takes no fast memory: its tables, 4.5 KB, and its code lie in the other memories.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 
