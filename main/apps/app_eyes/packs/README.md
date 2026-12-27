@@ -44,6 +44,7 @@ cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build buil
 build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 20       # the eye tanjiro, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
 build/eyes_preview/eye_pack_test_kimetsu                                         # what every pack must keep
+build/eyes_preview/eye_sheet_pack_kimetsu                                        # what each eye does, and what the pack left out
 build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
@@ -287,6 +288,20 @@ Four more tests are built for it. `eye_change_test_<name>` compares every fast c
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## The sheet of an eye
+
+`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what a finger does, and the change to the next eye. It also says how far the iris goes in a look and in a fight, in pixels of the watch. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
+
+After the sheets it says what it has found, one line each:
+
+| The line begins with | It means |
+| --- | --- |
+| `refused:` | The pack is not finished. It names no character or no style, a character names an effect that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
+| `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. |
+| `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
+
+`python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is no part of the check of a pull request yet, because `chainsaw` and `kimetsu` have no character of their own.
 
 ## Heavy scenes at 30
 
