@@ -128,6 +128,8 @@ std::string written(After end)
             return "After::AsWeak";
         case After::Gesture:
             return "After::Gesture";
+        case After::Power:
+            return "After::Power";
     }
     return "?";
 }
