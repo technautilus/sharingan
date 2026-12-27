@@ -8,7 +8,7 @@ Irisling is a personal project, maintained by its owner. Everyone is welcome to 
 
 By opening a pull request you agree that your work is published under the [MIT licence](LICENSE). Do not add pictures, fonts or sounds that may not be passed on, and name the source and licence of those that you add in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-New here? [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) lists every thing that you can change. [How Irisling works](docs/ARCHITECTURE.md) follows a picture from the tap to the panel. [Changing Irisling, and proving it](docs/DEVELOPMENT.md) is for changes to the code, and [AGENTS.md](AGENTS.md) is the page for AI agents.
+[What you can make your own](docs/MAKE-IT-YOUR-OWN.md) lists everything that can be changed. [How Irisling works](docs/ARCHITECTURE.md) follows a picture from the tap to the panel. [Development](docs/DEVELOPMENT.md) is for changes to the code, and [AGENTS.md](AGENTS.md) is the page for AI agents.
 
 ## Two kinds of pull request
 
