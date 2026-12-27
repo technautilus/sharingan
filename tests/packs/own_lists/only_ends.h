@@ -10,5 +10,7 @@
 namespace eyes::feel {
 
 inline constexpr Listed Effects[] = {{.effect = "Blood", .closes_of = 1}};
+// It has the turning of the character of the pack, so this does not hold.
+inline constexpr std::string_view Never[] = {"turns"};
 
 }  // namespace eyes::feel

@@ -34,6 +34,10 @@ int main()
                 pose.near = pose.tight = 0.0f;
                 assert(pose == Pose{});  // It changes nothing else.
             }
+            // The lids close in while it coils, and are wide open with the strike.
+            assert(shown.leans[turn - 1].upper > 0.10f && shown.leans[turn - 1].lower > 0.12f);
+            assert(shown.leans[turn + 4].upper < -0.5f && shown.leans[turn + 4].lower < -0.5f);
+            for (const Lean& lean : shown.leans) assert(lean.look_x == 0.0f && lean.look_y == 0.0f);
             assert(shown.poses[turn + 4].near > 0.08f && shown.poses[most].near < 0.16f);
             for (int i = most + 1; i < count; ++i) assert(shown.poses[i].near <= shown.poses[i - 1].near);
             soonest = std::min(soonest, turn * Refresh);

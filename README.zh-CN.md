@@ -4,7 +4,7 @@
 
 眼灵是 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的固件，在手表的圆屏上绘制一只会动的眼睛，由一个引擎和多个眼睛包组成。
 
-<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，睁大，花纹转了一圈"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，花纹转了一圈，画面短暂变成负片"></p>
 
 - 画面由手表实时绘制，每秒 59 帧，不使用预存的图片或视频。
 - 眼睛会眨眼、移动目光，并对按键、触摸和摇晃作出反应。
@@ -49,27 +49,32 @@
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="byakugan 包里的眼睛"></td>
-    <td>白眼、白眼（发动）、转生眼、净眼</td>
+    <td>白眼（日向雏田）、白眼·开（日向宁次）、转生眼（大筒木舍人）、净眼（漩涡博人）</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="gaara 包里的眼睛"></td>
+    <td>我爱罗</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="naruto 包里的眼睛"></td>
-    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（九尾加仙人模式）</td>
+    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（六道仙人模式）</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="orochimaru 包里的眼睛"></td>
-    <td>大蛇丸</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="orochimaru 包里的眼睛"></td>
+    <td>大蛇丸、春野樱</td>
   </tr>
   <tr>
     <td><b>死神</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="espada 包里的眼睛"></td>
-    <td>乌尔奇奥拉、葛力姆乔</td>
+    <td>乌尔奇奥拉、乌尔奇奥拉（第二阶段）</td>
   </tr>
   <tr>
     <td><b>死神</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="hollow 包里的眼睛"></td>
-    <td>虚化一护、乌尔奇奥拉（第二阶段）</td>
+    <td>虚化一护、葛力姆乔</td>
   </tr>
   <tr>
     <td><b>电锯人</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
@@ -83,8 +88,8 @@
   </tr>
   <tr>
     <td><b>海贼王</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="grandline 包里的眼睛"></td>
-    <td>鹰眼米霍克</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="grandline 包里的眼睛"></td>
+    <td>鹰眼米霍克、伊姆的影子、伊姆</td>
   </tr>
   <tr>
     <td><b>原创设计</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>

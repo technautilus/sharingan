@@ -1,6 +1,6 @@
 """Dracule Mihawk of One Piece, the hawk eyes: a small dark pupil in a golden iris, and two bold black rings
 around it, one half way out and one that is the rim. Drawn for this app after the anime. The inner ring is drawn as if
-with a brush, thicker on one side: so the eye is seen to turn."""
+with a brush, thicker on one side."""
 
 import math
 

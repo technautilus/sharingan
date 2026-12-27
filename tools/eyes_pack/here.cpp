@@ -5,7 +5,9 @@
  */
 // The eyes of the programs on this computer, the previews and the tests: read from the file of the pack of the build, as
 // the watch reads them. It is read when a program first asks for an eye, which may be before its main() begins.
+#include "apps/app_eyes/characters/characters.h"
 #include "apps/app_eyes/pack_file.h"
+#include "apps/app_eyes/styles/styles.h"
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -32,13 +34,44 @@ pack::Table read_here()
     return table;
 }
 
+const pack::Table& here()
+{
+    static const pack::Table table = read_here();
+    return table;
+}
+
 }  // namespace
 
 std::span<const EyeDesign> designs()
 {
-    static const pack::Table table = read_here();
-    return table.eyes();
+    return here().eyes();
 }
+// In a build that takes its styles and its characters from the file, too: for the tests.
+#ifdef EYES_STYLES_LIVE
+const Style& styles::given(const EyeDesign& eye)
+{
+    const Style* const its = here().look(eye);
+    return its ? *its : built(eye);
+}
+#endif
+#ifdef EYES_CHARACTERS_LIVE
+const Habits& characters::given(const EyeDesign& eye)
+{
+    const auto* const its = here().character(eye);
+    return its ? its->habits : built(eye);
+}
+// The file has names, and an effect is asked for by its place in this build: so they are looked up once.
+const Shares& characters::given_shares(const EyeDesign& eye)
+{
+    static const std::vector<Shares> all = [] {
+        std::vector<Shares> made;
+        for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
+        return made;
+    }();
+    const auto* const its = here().character(eye);
+    return its ? all[std::size_t(its - here().characters().data())] : built_shares(eye);
+}
+#endif
 
 const char* design_file(int index)
 {

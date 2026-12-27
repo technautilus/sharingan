@@ -238,7 +238,13 @@ void keys()
         }
     }
     const int least = characters::Answers ? 10 : 20;  // Not every eye fights.
-    need(blinks >= 40 && fights >= least && glares >= 20 && powers >= 20 && lidded > runs / 2,
+    // In a pack in which no eye fights, or none glares, no key can come then.
+    const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
+    });
+    const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
+                                     [](const Habits& one) { return one.after_shake == After::Glare; });
+    need(blinks >= 40 && (fights >= least || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
              std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
              std::to_string(runs));
