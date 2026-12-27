@@ -306,6 +306,31 @@ foreach(pack ${packs})
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
     add_eye_test(effect_effects_test_${pack} eyes_pack_${pack} effects/effects_test)
 endforeach()
+# The sheet of every eye of a pack, and what its pack has left out: see tests/eye_sheet.cpp. It is there to be read, and
+# `python3 tools/check.py sheets` asks it of every pack. eye_sheet is that of the eye as it is.
+function(add_sheet name library pack)
+    add_executable(${name} "${repo}/tests/eye_sheet.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    target_compile_definitions(${name} PRIVATE PACK="${pack}")
+endfunction()
+add_sheet(eye_sheet eyes "${eyes_of_eyes}")
+foreach(pack ${packs})
+    add_sheet(eye_sheet_pack_${pack} eyes_pack_${pack} ${pack})
+endforeach()
+# What the sheet must find, in packs of the tests that lack it.
+function(add_sheet_test name sheet finds)
+    add_test(NAME ${name} COMMAND ${sheet} found)
+    set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${finds}")
+endfunction()
+add_sheet(eye_sheet_same_characters eyes_same_characters same_characters)
+add_sheet(eye_sheet_character_still eyes_character_still "the character still")
+add_sheet_test(eye_sheet_test_no_character eye_sheet_same_characters "refused: the pack names no character")
+add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
+add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
+add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
+add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
+               "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
 # packs/ also has a file with its eyes, which must be what tools/eyes/write_packs.py makes of the pack as it is.
 function(add_bytes_test name library)
