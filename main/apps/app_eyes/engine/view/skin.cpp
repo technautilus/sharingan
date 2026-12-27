@@ -8,7 +8,6 @@
 #include "fast_memory.h"
 #include "panel.h"
 #include <cmath>
-#include <cstring>
 
 namespace eyes {
 
@@ -116,11 +115,10 @@ FAST_CODE void Skin::draw(const Lids& lids, bool halo, int top, int rows, int le
                 for (; x < even_to; ++x) line[x] = sum(line[x], tones[x & 1][0]);
             } else {
                 if (x < even_to && (reinterpret_cast<uintptr_t>(line + x) & 2)) line[x] = tones[x & 1][0], ++x;
-                const uint16_t pair[2] = {tones[x & 1][0], tones[~x & 1][0]};
-                uint32_t both;
-                std::memcpy(&both, pair, sizeof(both));
+                // Two pixels at a time, with the compiler's own copy: std::memcpy is a call of a function on the watch.
+                const uint32_t both = tones[x & 1][0] | uint32_t(tones[~x & 1][0]) << 16;
                 for (; x + 2 <= even_to; x += 2)
-                    std::memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
+                    __builtin_memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
                 if (x < even_to) line[x] = tones[x & 1][0], ++x;
             }
             fade(even_to, last);
