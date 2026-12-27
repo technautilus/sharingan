@@ -87,7 +87,7 @@ list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libra
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
-        eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
+        eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
         eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
@@ -143,6 +143,8 @@ target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/pac
 target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
 target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
+# Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
+target_compile_definitions(eyes_six_eyes PUBLIC EYES_PACK=../../../../tests/packs/six_eyes)
 # And a character that no part of the app has: see tests/eye_never_stares.h.
 target_compile_definitions(eyes_never_stares PUBLIC EYES_CHARACTER=../../../../tests/eye_never_stares)
 # And an effect that no pack has, which takes a number of the pose further than it can be drawn: see tests/eye_beyond.h.
@@ -260,6 +262,21 @@ endif()
 add_profile_test(eye_profile_test eyes)
 add_profile_test(eye_profile_test_1_14 eyes STOPWATCH_EYES_PROFILE_FROM=1 STOPWATCH_EYES_PROFILE_TO=14)
 add_profile_test(eye_profile_test_15_27 eyes STOPWATCH_EYES_PROFILE_FROM=15 STOPWATCH_EYES_PROFILE_TO=27)
+# Eyes with several styles: one eye of each is measured, in a part too. Which ones is said here, with a star at the one
+# whose heaviest scenes are played more than once, if it is in the part.
+function(add_picked_test name library from to picked)
+    add_profile_test(${name}_${from}_${to} ${library} STOPWATCH_EYES_PROFILE_FROM=${from}
+                     STOPWATCH_EYES_PROFILE_TO=${to} "PICKED=\"${picked}\"")
+endfunction()
+set(round_and_skins "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
+add_profile_test(eye_profile_test_two_skins eyes_two_skins "PICKED=\"${round_and_skins}\"")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 1 5 "three_tomoe:round itachi:eye_skinned sasuke:eye_all_skin")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 5 7 "sasuke:eye_all_skin sasuke_eternal*:round sarada:round")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round")
+add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball\"")
+add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball")
+add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
+add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes ${test})
     add_eye_test(${test}_still eyes_still ${test})
