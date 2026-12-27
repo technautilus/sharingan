@@ -14,10 +14,9 @@ namespace eyes {
 
 namespace {
 
-constexpr float IrisRadius = Radius * feel::Size;
-constexpr int Half         = ScreenSize / 2;
-constexpr int Sub          = Lids::Sub;
-constexpr int Piece        = LidLine::Piece;
+constexpr int Half  = ScreenSize / 2;
+constexpr int Sub   = Lids::Sub;
+constexpr int Piece = LidLine::Piece;
 
 // A place on the screen from its middle, in halves of a pixel: so the middle of each pixel is a whole number.
 constexpr int doubled(int place)
@@ -48,9 +47,11 @@ void Skin::set(const Lids& lids, float white)
 
 void Skin::shape()
 {
-    _shaped         = true;
-    const float rim = Radius, end = std::min(_style->skin_end * IrisRadius, rim);
-    const float full = std::min(_style->skin_full * IrisRadius, end);
+    _shaped = true;
+    // The lengths of the style count in radii of the iris: of the eye's own, if it has a size of its own.
+    const float radius = styles::iris_radius(*_style);
+    const float rim = Radius, end = std::min(_style->skin_end * radius, rim);
+    const float full = std::min(_style->skin_full * radius, end);
     const auto fill  = [](std::array<uint8_t, ScreenSize / 2>& columns, float radius) {
         for (int row = 0; row < Half; ++row) {
             const float down = row + 0.5f, room = radius * radius - down * down;
@@ -63,7 +64,7 @@ void Skin::shape()
     _first = Half - high, _last = Half + high;
     // In halves of a pixel, as doubled() counts.
     _from           = int(4.0f * full * full);
-    const float way = 4.0f * _style->skin_end * _style->skin_end * IrisRadius * IrisRadius - _from;
+    const float way = 4.0f * _style->skin_end * _style->skin_end * radius * radius - _from;
     _scale          = uint32_t(float(Fades << 20) / std::max(way, 1.0f * Fades));
 }
 
