@@ -23,6 +23,9 @@
 #else
 #define FAST_CODE
 #endif
+// And for a part of such a loop: without this the compiler may make a function of its own out of it, which then lies in
+// the flash memory.
+#define FAST_INLINE inline __attribute__((always_inline))
 
 namespace eyes {
 

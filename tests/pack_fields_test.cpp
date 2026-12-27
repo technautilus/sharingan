@@ -139,8 +139,7 @@ void made_of(const Values& values, std::span<const One> lines)
         const std::string which = std::string(values.name) + "." + field.name;
         need(field.number == lines[i].number && std::string_view(field.name) == lines[i].name && field.place == lines[i].place &&
                  int(bytes(field)) == lines[i].size() && field.begins, which + " is the line of the engine");
-        const bool iris = std::string_view(field.name) == "iris_size";
-        need(field.least == lines[i].least && field.greatest == (iris ? MostIris : lines[i].greatest), which + " has its range");
+        need(field.least == lines[i].least && field.greatest == lines[i].greatest, which + " has its range");
         for (int k = 0; k < field.count; ++k) {
             const char* const at = reinterpret_cast<const char*>(&own) + field.place + std::size_t(k) * size_of(field.type);
             float number;
