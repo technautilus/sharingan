@@ -81,6 +81,29 @@ struct List {
         if (turns) return *All[Count - 1];
         return Falls ? Pupil : Unturned[Count - 1];
     }
+    // The way of the change at a place of the list, if one of two eyes has named it for itself. Then it is not asked
+    // whether it is meant for such eyes, but only whether they can have it: a change that needs something of their
+    // shapes says so in can(). None for one that lives by its turn, if they do not turn.
+    static Way named(int place, const EyeDesign& from, const EyeDesign& to, bool turns)
+    {
+        const auto way = [&]<typename Kind>(Kind*) {
+            if (!turns && Kind::How.lives_by_its_turn()) return Way::None;
+            if (const Way its = Kind::between(from, to, _numbers[place]); its != Way::None) return its;
+            if constexpr (requires { Kind::can(from, to); })
+                if (!Kind::can(from, to)) return Way::None;
+            return upward(from, to);
+        };
+        Way its = Way::None;
+        int at  = 0;
+        ((at++ == place ? void(its = way(static_cast<Kinds*>(nullptr))) : void()), ...);
+        return its;
+    }
+    // The change at a place of the list.
+    static Pick at(int place, Way way, bool turns)
+    {
+        static constexpr std::array<Needs, Count> Asks = {Kinds::Asks...};
+        return {turns ? *All[place] : Unturned[place], way == Way::Backward, Asks[place]};
+    }
     // The change between two eyes. If one of them does not turn, nothing does: the changes that live by their turn are
     // passed over, and the others run without it.
     static Pick pick(const EyeDesign& from, const EyeDesign& to, bool turns = true)
@@ -116,6 +139,18 @@ using Roster = List<EYES_CHANGES>;
 // The change between two eyes of the build, by the list of its pack and by what the characters of the two say.
 inline Pick between(const EyeDesign& from, const EyeDesign& to)
 {
+    // An eye may name its own: the lesser of the two is asked first, there and back.
+    if constexpr (characters::NameWays) {
+        const bool turns = characters::both_turn(from, to);
+        const bool falls = upward(from, to) == Way::Backward;
+        for (const EyeDesign* const eye : {falls ? &to : &from, falls ? &from : &to}) {
+            for (const int8_t place : characters::ways_of(*eye).at) {
+                if (place == Places::None) break;
+                if (const Way way = Roster::named(place, from, to, turns); way != Way::None)
+                    return Roster::at(place, way, turns);
+            }
+        }
+    }
     if constexpr (characters::AllTurn)
         return Roster::choose<true>(from, to);
     else

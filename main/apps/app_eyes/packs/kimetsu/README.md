@@ -94,6 +94,15 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 
 **Sources.** [1] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 鬼舞辻無惨. [2] [Otakukart](https://otakukart.com/15-muzan-quotes-from-demon-slayer-that-you-should-know/). [3] [Muzan Kibutsuji](https://en.wikipedia.org/wiki/Muzan_Kibutsuji), Wikipedia. [4] [Anime News Network on episode 26](https://www.animenewsnetwork.com/review/demon-slayer-kimetsu-no-yaiba/episode-26/.151673). [5] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episodes 7 and 8.
 
+## From one eye to the next
+
+<img src="../../../../../docs/images/changes/kimetsu.gif" width="180" alt="Tanjiro's pupil opens until only the rim is left and closes on Nezuko's eye, and so on to Rengoku. Then the light goes out, and Muzan's eye lights up in the dark, and from him to Tanjiro in the same way">
+
+These are four people and not one eye that awakens, and no eye of them turns. What was chosen after a look at the films of `Bloom`, `Dilate`, `Surface` and `Kindle` between all of them:
+
+- **Tanjiro, Nezuko, Rengoku: `Dilate`.** The pupil opens, and closes on the next one. It is soft, and no line moves. With `Bloom` and `Surface` the dark half of Tanjiro's and Nezuko's iris grows out of the middle as a small eye within the eye.
+- **Muzan: `Kindle`,** there and back. "What I hate is 'change'" [2], and when he is found out, he flees [5]: so nobody sees him change. That this is his way is mine.
+
 ## What is still missing
 
 | | Today | Waits for |
@@ -102,7 +111,6 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
 | A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | `OnFinger` in the characters of Nezuko, Rengoku and Muzan. |
 | Shaking | Every eye fights. Each begins at another strength: Rengoku at once, Tanjiro soon, Nezuko late, Muzan only from four fifths of the hardest, which is where the cost sheet shakes an eye and asks for a fight. | Answers in a character: unmoved, asleep, the eye that shuts, the white eye. |
-| From one eye to the next | `Rings`, which spins the old pattern. These are four people, not one eye that awakens. | A choice after a look at the films of `NewPupil`. |
 
 ## What it names
 
@@ -111,7 +119,7 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. Not the turn: these eyes have an above and a below, and would stand on their heads. |
-| How one eye turns into another | `Rings` for every pair. |
+| How one eye turns into another | `Dilate`: the pupil opens as wide as the iris and closes on the next eye. To Muzan and away from him `Kindle`: the light goes out, and the other eye lights up. His character names it. |
 | The eyes | [`tanjiro`](../../../../../tools/eyes/patterns/tanjiro.py), [`nezuko`](../../../../../tools/eyes/patterns/nezuko.py), [`rengoku`](../../../../../tools/eyes/patterns/rengoku.py) and [`muzan`](../../../../../tools/eyes/patterns/muzan.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
 
 ## What the watch cannot draw yet

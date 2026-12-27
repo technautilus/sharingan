@@ -461,6 +461,8 @@ SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
+OWN_CHANGES = ["-DEYES_PACK=../../../../tests/packs/own_changes"]
+OWN_CHANGE_TEST = "eye_own_change_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -487,6 +489,12 @@ ELSEWHERE = {
     "a change turns also an eye that does not turn": ((CHANGES, "characters::both_turn(from, to));", "true);"), FINGER_TEST, FINGERS),
     "only the new eye is asked whether a change may turn": ((CHARACTERS, "of(one).turns && of(other).turns", "of(other).turns"), FINGER_TEST, FINGERS),
     "an eye that does not turn goes on with the spin of the last one": ((SCREEN, "if (!turns) _figure->halt();", ""), FINGER_TEST, FINGERS),
+    "an eye that names its change gets that of the pack": ((CHANGES, "for (const int8_t place : characters::ways_of(*eye).at) {", "for (const int8_t place : {Places::None}) {"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "the greater of two eyes is asked first for its change": ((CHANGES, "upward(from, to) == Way::Backward;\n        for", "upward(from, to) != Way::Backward;\n        for"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "of two eyes only one is asked for its change": ((CHANGES, "falls ? &from : &to}", "falls ? &to : &from}"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "a change that an eye names has to be meant for its kind": ((CHANGES, "                if (!Kind::can(from, to)) return Way::None;\n            return upward(from, to);", "                if (!Kind::can(from, to)) return Way::None;\n            return Way::None;"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "a change that an eye names is not asked whether it can be drawn": ((CHANGES, "if (!Kind::can(from, to)) return Way::None;", "{}"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "an eye that does not turn has a change that lives by its turn if it names it": ((CHANGES, "if (!turns && Kind::How.lives_by_its_turn()) return Way::None;", ""), OWN_CHANGE_TEST, OWN_CHANGES),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),

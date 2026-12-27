@@ -32,9 +32,14 @@ struct NewPupil {
         return !eye.contours.empty() && eye.contours.size() <= 2 &&
                std::all_of(eye.contours.begin(), eye.contours.end(), [](const Contour& c) { return c.repeat == 1; });
     }
+    // Also for an eye that names it: this is all that it asks for.
+    static bool can(const EyeDesign& from, const EyeDesign& to)
+    {
+        return one_pupil(from) && one_pupil(to);
+    }
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
-        return one_pupil(from) && one_pupil(to) ? upward(from, to) : Way::None;
+        return can(from, to) ? upward(from, to) : Way::None;
     }
 };
 
