@@ -989,8 +989,13 @@ FAST_CODE void EyeRaster::fillBlocks(uint16_t* pixel, int blocks, Seen::Run& alo
             for (int k = 0; k < Seen::Block; ++k) {
                 int32_t distance = (first + k * each) >> Seen::Bits;
                 distance &= ~(distance >> 31);  // Never below zero.
-                pixel[k] = (k & 1 ? base1 : base0)[distance < Near ? distance >> Iris::NearShift
-                                                                    : (distance >> Iris::FarShift) + Iris::FarOffset];
+                // Two reads to choose from, and not one read of the table that is chosen: with -fsanitize=undefined
+                // GCC 13 works out the index of such a read for one of the tables only. The watch has the same code
+                // for both.
+                pixel[k] = k & 1 ? base1[distance < Near ? distance >> Iris::NearShift
+                                                         : (distance >> Iris::FarShift) + Iris::FarOffset]
+                                 : base0[distance < Near ? distance >> Iris::NearShift
+                                                         : (distance >> Iris::FarShift) + Iris::FarOffset];
             }
         }
     }
@@ -1195,7 +1200,9 @@ struct EyeRaster::Laid {
         const int dy = y - Middle, height = dy * dy + dy;
         for (int at = red_from; at < red_to; ++at) {
             const int side = at < Middle ? Middle - 1 - at : at - Middle;
-            red(at, (side & 1 ? core1 : core0)[(side * side + side + height) >> Iris::CoreShift]);
+            // Two reads to choose from: see fillBlocks().
+            red(at, side & 1 ? core1[(side * side + side + height) >> Iris::CoreShift]
+                             : core0[(side * side + side + height) >> Iris::CoreShift]);
         }
     } else {
         // Where each pixel is in the round pattern, as for the iris itself.
