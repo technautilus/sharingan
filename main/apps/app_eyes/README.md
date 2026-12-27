@@ -747,7 +747,7 @@ A character that says nothing is `Disturbed` and blinks once: a fight is a trait
 
 *The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
 
-`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so, and `curious`: the maker of [`nova`](packs/nova/README.md) lets that eye turn. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
 An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
 
