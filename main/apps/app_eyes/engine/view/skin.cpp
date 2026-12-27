@@ -322,38 +322,54 @@ FAST_CODE void Skin::glow(const Lids& lids, const Halo& halo, int top, int rows,
     const int end          = top + rows;
     for (int below = 0; below < 2; ++below) {
         for (const Halo::Band::Run& run : below ? band.below : band.above) {
-            const int from = std::max<int>(run.from, left), to = std::min<int>(run.to, left + width);
-            for (int x = from; x < to; ++x) {
-                const Halo::Side& side = below ? halo._columns[x].below : halo._columns[x].above;
-                int y                  = std::max<int>(side.from, top);
-                const int until        = std::min<int>(side.from + side.rows, end);
-                if (y >= until) continue;
-                const int step  = side.step;
-                int light       = side.tone + (y - side.from) * step;
-                uint16_t* pixel = pixels + (y - top) * width + (x - left);
-                if (const Near& near = _near[x / Piece]; until <= near.from || y >= near.to) {
-                    // On the skin alone, as most of it is.
-                    const auto& tones = _even ? _over : halo._tones;
-                    const uint16_t *tone = &tones[2 * (y & 1) + (x & 1)][Halo::Before],
-                                   *next = &tones[2 * (~y & 1) + (x & 1)][Halo::Before];
-                    if (_even) {
-                        for (; y < until; ++y, pixel += width, light += step) *pixel = tone[light >> 8], std::swap(tone, next);
-                    } else {
-                        for (; y < until; ++y, pixel += width, light += step)
-                            *pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);
+            const int to = std::min<int>(run.to, left + width);
+            for (int x = std::max<int>(run.from, left), next; x < to; x = next) {
+                next             = std::min((x / Piece + 1) * Piece, to);
+                const Near& near = _near[x / Piece];
+                // Mostly there is one edge to ask in a piece, or none.
+                LidLine::Slant edge;
+                const bool edges = end > near.from && top < near.to;
+                const bool one   = edges && near.eye_from < near.eye_to && alone(edge = lids.slant(x, below));
+                const int soft   = one ? SoftSteps[edge.across] : 0;
+                for (; x < next; ++x) {
+                    const Halo::Side& side = below ? halo._columns[x].below : halo._columns[x].above;
+                    int y                  = std::max<int>(side.from, top);
+                    const int until        = std::min<int>(side.from + side.rows, end);
+                    if (y >= until) continue;
+                    // On the skin alone, as most of it is, but for the rows from the one and before the other.
+                    int eye_from = until, eye_to = until;
+                    if (one) {
+                        const int middle = edge.start + edge.rise * (2 * (x % Piece) + 1) / (2 * Piece);
+                        if (below)
+                            eye_from = y, eye_to = std::clamp(row(middle + soft), y, until);
+                        else
+                            eye_from = std::clamp(row(middle - soft + 1), y, until);
+                    } else if (edges) {
+                        const Rows here = Skin::rows(lids, x);
+                        eye_from = std::clamp(here.from, y, until), eye_to = std::clamp(here.to, eye_from, until);
                     }
-                    continue;
-                }
-                const Rows here     = Skin::rows(lids, x);
-                const int soft_from = below ? side.from : side.from + side.rows - side.soft;
-                for (; y < until; ++y, pixel += width, light += step) {
-                    const int place = 2 * (y & 1) + (x & 1), at = Halo::Before + (light >> 8);
-                    if (y < here.from || y >= here.to) {
-                        *pixel = _even ? _over[place][at] : sum(*pixel, halo._tones[place][at]);
-                    } else if (y >= soft_from && y < soft_from + side.soft) {
-                        *pixel = lighter(*pixel, halo._tones[place][at]);
-                    } else {
-                        *pixel = halo._tones[place][at];
+                    const int step  = side.step;
+                    int light       = side.tone + (y - side.from) * step;
+                    uint16_t* pixel = pixels + (y - top) * width + (x - left);
+                    const auto skin = [&](int to) __attribute__((always_inline)) {
+                        const auto& tones    = _even ? _over : halo._tones;
+                        const uint16_t *tone = &tones[2 * (y & 1) + (x & 1)][Halo::Before],
+                                       *next = &tones[2 * (~y & 1) + (x & 1)][Halo::Before];
+                        if (_even) {
+                            for (; y < to; ++y, pixel += width, light += step) *pixel = tone[light >> 8], std::swap(tone, next);
+                        } else {
+                            for (; y < to; ++y, pixel += width, light += step)
+                                *pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);
+                        }
+                    };
+                    const int soft_from = below ? side.from : side.from + side.rows - side.soft;
+                    for (int to = eye_from;; to = until) {
+                        skin(to);
+                        if (y >= until) break;
+                        for (; y < eye_to; ++y, pixel += width, light += step) {
+                            const uint16_t tone = halo._tones[2 * (y & 1) + (x & 1)][Halo::Before + (light >> 8)];
+                            *pixel = y >= soft_from && y < soft_from + side.soft ? lighter(*pixel, tone) : tone;
+                        }
                     }
                 }
             }
