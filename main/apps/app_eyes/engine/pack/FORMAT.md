@@ -360,7 +360,9 @@ was built with.
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch.
+  file, and makes its tables for the size of the iris that the file says. One run on a
+  watch, with the default pack and three of its eyes (28 December 2026, 428ed5fb), had no picture torn or late. Another
+  pack, and an iris of another size, have not been measured in this way.
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
   a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
