@@ -11,7 +11,7 @@ An eye is a character. How it blinks, looks, answers a tap and shows its power c
 This applies to people and to AI agents. An AI agent that is asked for an eye tends to copy the nearest pack. The result has the pattern of one character and the behaviour of another. So the order of work is fixed:
 
 1. **Material.** Look for the series, the scenes and stills, and open them. Whoever has no access asks for it.
-2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*.
+2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*. In the file of the character the signature is the first name of the list `Effects`, also when another effect comes more often.
 3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
 4. **Numbers and code.**
 
