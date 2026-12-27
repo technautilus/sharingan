@@ -171,6 +171,8 @@ The panel begins a new pass every 16.82 ms: a **refresh**. That is 59 times a se
 
 **A change that is too heavy.** If two pictures in a row take more than 7/6 of a refresh while one eye spins into another, the rest of that spin gets a new picture in every *second* refresh. An even, slower rhythm looks smoother than an uneven one.
 
+**A scene that is too heavy.** A pack can ask for the same pace for all its heavy scenes: `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30). The default does not.
+
 <a name="how-a-pack-plugs-into-this"></a>
 
 ## Building a pack into the firmware

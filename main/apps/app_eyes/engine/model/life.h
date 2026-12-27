@@ -202,6 +202,15 @@ public:
     {
         return _casting || _effects.busy();
     }
+    // It does what is the most work to draw: it uses its power, it fights, or it glows by itself. All of that is one
+    // scene, without a gap: from the picture in which it begins until its last light is gone. So the way from a fight
+    // to its glare belongs to it, and what comes before and after a light in the same plan.
+    bool heavy() const
+    {
+        if (casting() || _asked || _fight || _won || _glow.value > 0.0f) return true;
+        return std::any_of(_steps.begin(), _steps.begin() + _count,
+                           [](const Step& step) { return step.act == Act::Glow; });
+    }
 
     // A point in one of eight directions, every eighth of a turn from the right, clockwise: so much of the way to
     // where the look of a fight ends there.
