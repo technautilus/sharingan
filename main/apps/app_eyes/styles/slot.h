@@ -26,7 +26,7 @@ namespace eyes::styles {
 namespace pack::EYES_SLOT_SPACE {
 inline constexpr Style Whole = EYES_STYLE_HERE;
 // A file that the build has read before is not read again, and would be the style of the pack without a word.
-static_assert(EYES_STYLE_PLACES != Places || std::string_view(EYES_TEXT(EYES_SLOT_FILE)) == EYES_TEXT(EYES_STYLE),
+static_assert(!same_places(EYES_STYLE_PLACES, Places) || std::string_view(EYES_TEXT(EYES_SLOT_FILE)) == EYES_TEXT(EYES_STYLE),
               "A style of EYES_STYLES says nothing of its own. Its file is named twice in the pack; or it is the "
               "right eye of a style that the pack names too: a pack cannot have both eyes of a pair yet.");
 }  // namespace pack::EYES_SLOT_SPACE

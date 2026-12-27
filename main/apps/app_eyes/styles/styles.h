@@ -74,6 +74,15 @@ namespace eyes::styles {
 #define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) +1
 using Written = std::array<const void*, 1 EYES_STYLE_NUMBERS(EYES_ONE)>;
 #undef EYES_ONE
+// Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
+// while it compiles.
+constexpr bool same_places(const Written& one, const Written& other)
+{
+    for (std::size_t i = 0; i < one.size(); ++i) {
+        if (one[i] != other[i]) return false;
+    }
+    return true;
+}
 }  // namespace eyes::styles
 
 // The style of the pack. Its file is written in the namespace eyes::feel, as every part of the shelf is, and is read
