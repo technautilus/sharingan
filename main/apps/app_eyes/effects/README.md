@@ -89,11 +89,20 @@ A snake strikes. The eye draws back and its pattern draws together, slowly, as a
 
 ### `hawk_strike`
 
-The eye takes aim: its pattern draws together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
+One clean cut. The eye is there with one thrust, stands still for a moment, and draws back. There is no light in it. The measuring before it is a matter of the character: `hawk` narrows its lids and waits.
 
 - **Which eyes:** all
 - **To have it:** name `HawkStrike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
-- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with two tracks
+- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with one track
+- **Made by:** Yunho Ding, with Claude
+
+### `loom`
+
+Something comes nearer in the dark. The eye grows, slowly and without a stop, for about three seconds, and its rings widen with it. Then it goes back to where it was. It has no light, and it begins so slowly that you see late that it moves.
+
+- **Which eyes:** all
+- **To have it:** name `Loom` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it for Imu, and its page shows it.
+- **Its file:** [`loom.h`](loom.h), a description with one track
 - **Made by:** Yunho Ding, with Claude
 
 ### `ring_wave`
@@ -103,7 +112,7 @@ The eye takes aim: its pattern draws together, slowly and without light. Then it
 The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
 
 - **Which eyes:** all. Shapes move as the rings do.
-- **To have it:** name `RingWave` in the list of a pack, as below. The pack [`grandline`](../packs/grandline/README.md) has it.
+- **To have it:** name `RingWave` in the list of a pack, as below.
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 

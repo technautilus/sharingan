@@ -20,6 +20,9 @@ inline constexpr Outline Shape = {-1.31f, 0.32f, 1.33f, -0.38f,
                                   {0.10f, 1.10f, 0.90f}};
 // clang-format on
 
+// Nothing tears its lids open: wide, they stand as at rest.
+inline constexpr float UpperWide  = 0.19f;
+inline constexpr float LowerWide  = 0.40f;
 inline constexpr float ShadowDeep = 0.09f;
 
 // It hardly looks aside.

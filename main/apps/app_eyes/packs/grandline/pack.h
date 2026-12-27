@@ -12,9 +12,10 @@
 #define EYES_STYLES     (imu, imu), (imu_shadow, imu_shadow)
 #define EYES_CHARACTERS (imu, imu, imu_shadow)
 
-#define EYES_EFFECTS HawkStrike, RingWave, Clench, Glow, Negative
+// The cut is Mihawk's, and Loom is Imu's. A pack has one list for all of its eyes, so today each of them shows both.
+#define EYES_EFFECTS HawkStrike, Loom
 
-// The rings of one eye spin, and those of the next one come out of them.
-#define EYES_CHANGES Rings
+// The next eye takes the place of the last one from the middle outwards. Nothing turns.
+#define EYES_CHANGES NewPupil
 
 #define EYES_ORDER mihawk, imu_shadow, imu
