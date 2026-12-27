@@ -19,7 +19,7 @@ flowchart LR
     subgraph content["Content: what this watch shows"]
         pack["a pack<br/>packs/name/pack.h"]
         shelves["shelves<br/>styles, characters,<br/>effects, changes"]
-        eyes["the table of the eyes<br/>packs/eye_designs.cpp"]
+        eyes["the eyes of the pack<br/>packs/name/pack.bin"]
         pack -- names --> shelves
         pack -- names --> eyes
     end
@@ -183,12 +183,12 @@ flowchart TD
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
-    choice --> order["packs/eye_designs.cpp<br/>the eyes that are named"]
+    packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>the eyes that are named"]
     draw["tools/eyes/patterns/*.py<br/>drawings"] -- "bake_eyes.py, by hand,<br/>before the build" --> order
     lids & habits & powers & ways & order --> fw(["one firmware"])
 ```
 
-So a pack is not something that the engine opens and reads. Its names decide which files the compiler sees, and the numbers of those files become part of the program. That is fast, and it is why another pack needs another build. A pack as a file that a watch can load is [in work](#the-roadmap).
+So most of a pack is not something that the engine opens and reads. Its names decide which files the compiler sees, and the numbers of those files become part of the program. That is fast, and it is why another pack needs another build. Only the eyes are data already: the build puts the file `pack.bin` into the firmware as it is, and the app checks and reads it when it is first opened. [`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) describes that file. A whole pack as a file that a watch can load is [still to come](#the-roadmap).
 
 ### What you can make your own, and which stage reads it
 
@@ -196,7 +196,7 @@ So a pack is not something that the engine opens and reads. Its names decide whi
 
 | Your own ... | Its file, and its line in `pack.h` | Who reads it, and when |
 | --- | --- | --- |
-| **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into `packs/eye_designs.cpp`. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
+| **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into the `pack.bin` of the packs that name it. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
 | **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it |
 | **Shape of the eye** (a style): outline and rest of the lids, shadow | `styles/<name>.h`. `EYES_STYLE` | *Move:* `Life` asks where the lids rest and how far the look may go. *Prepare:* `Lids` makes its edges from the outline. Sheet 2 |
 | ... the white, the line around the iris | The same file | *Prepare:* `Iris` puts both into its tables, beyond the rim. Sheet 1 |
@@ -261,11 +261,11 @@ All styles of a pack have one size of the iris today, because the tables have a 
 
 ## The table of the eyes
 
-An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes as the path of an SVG file, colours, rings, pupil. `tools/eyes/bake_eyes.py` turns all drawings into one C++ file, `packs/eye_designs.cpp`. Each shape becomes an outline of exactly 64 points, stored once with the number of times it is repeated around the middle.
+An eye is drawn in a small Python file, `tools/eyes/patterns/<name>.py`: shapes as the path of an SVG file, colours, rings, pupil. `tools/eyes/bake_eyes.py` turns all drawings into one C++ file, `packs/eye_designs.cpp`. Each shape becomes an outline of exactly 64 points, stored once with the number of times it is repeated around the middle. From this table the tool then writes the eyes of each pack into its file, `packs/<name>/pack.bin`, and that is what a build shows. The table itself is not in the firmware.
 
 - **Why 64 points always:** any shape can then turn into any other, point by point. This is how a **change** between two eyes works.
 - **Why a table in the repository,** when it could be made in each build: nobody needs Python and its libraries to build the firmware, and all builds have the same outlines.
-- **What it costs:** only the eyes that the pack names are built in.
+- **What it costs:** only the eyes that the pack names are in its file, and so in the firmware.
 
 ## Changes between eyes
 
@@ -332,9 +332,9 @@ State of December 2026. `git log` knows better.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. The living page with its editor. |
-| **In work** | **Eyes from bytes:** the engine reads eyes from a pack file and not only from compiled tables. **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
-| **To come** | The lists of effects and changes, the characters and the controls as data too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The living page with its editor. |
+| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
+| **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary
 

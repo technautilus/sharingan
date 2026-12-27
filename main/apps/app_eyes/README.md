@@ -20,6 +20,7 @@ The app has three places, as a game has an engine and its maps:
 | | `engine/view/` | The drawing. |
 | | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h` with the table of its numbers in `habits.h`, and `outline.h` for a style with the table in `style.h`. `mirror.h` makes the right eye of a style. |
+| | `engine/pack/` | The file of a pack: its eyes as bytes. [`FORMAT.md`](engine/pack/FORMAT.md) describes it, `fields.h` has its tables, `check.h` says whether bytes are a sound pack, `reader.h` makes the eyes of them, and `table.h` keeps them. `writer.h` writes a pack, and `json.h` spells it as text and back: they are for tools on a computer. |
 | | `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
 | Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
 | | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |
@@ -27,6 +28,7 @@ The app has three places, as a game has an engine and its maps:
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
+| | `pack_file.h` | How a front end takes the eyes of its pack from the file `packs/<name>/pack.bin`, and what it says of a file that it cannot show. `watch_pack.cpp` does it on the watch, when the app is first opened. |
 | | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
 In `engine/model/`:
@@ -301,6 +303,8 @@ The table holds every eye that is drawn, and a pack names those of its watch in 
 
 The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing has changed, or the order of the watch as it comes: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
+The same tool then writes `pack.bin` for every pack whose eyes have changed: the eyes of the pack in one file, as [FORMAT.md](engine/pack/FORMAT.md) describes it. It is committed too, and a test asks whether it is up to date. Nobody edits it. If a merge finds a conflict in it, take neither side: run the tool again.
+
 The app takes a new eye as it comes, by what it is and not by its number:
 
 - Its `kind` is a word that the pack lists in `EYES_KINDS`, from the least kind to the greatest. The engine reads it as a number: the place in that list. It says what the power costs the eye (`Powers`, in the character), and which of two eyes is the lesser one, where a change begins (`changes/`).
@@ -364,9 +368,9 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
    build/eyes_tool/bin/python tools/eyes/sketch.py <name> build/<name>.svg      # open it in a browser
    ```
 
-4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `packs/eye_designs.cpp`, with your eye in it. Commit that file with yours.
-5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
-6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
+4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `packs/eye_designs.cpp`, with your eye in it, and `pack.bin` of the packs that have changed. Commit what it writes with your file.
+5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that. Then run the tool of step 4 once more, for the `pack.bin` of the pack.
+6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md), with the name of your file under "Drawn in", and run the tool of step 4 again: the `pack.bin` of a pack says it too.
 7. Look at it as the watch draws it: at rest, in the changes to and from its neighbours, and alive. A build on the computer that names your pack has its eyes in every tool:
 
    ```bash
@@ -600,7 +604,7 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
 | The styles of single eyes | `gaze_preview_pack_<name>` | `eye_styles_test_<name>`, and `eye_styles_same` and `eye_styles_alike_*`, which compare what two builds draw | `eye_cost_pack_<name>` |
 | A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
-| A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
+| A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_bytes_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
 

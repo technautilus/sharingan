@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Turns the drawings of the eyes into the outlines of the app.
 
-    python tools/eyes/bake_eyes.py            writes main/apps/app_eyes/packs/eye_designs.cpp
-    python tools/eyes/bake_eyes.py --check    writes nothing, and says whether that file is what the drawings give
+    python tools/eyes/bake_eyes.py            writes main/apps/app_eyes/packs/eye_designs.cpp, and after it the file
+                                              pack.bin of every pack that is another one now
+    python tools/eyes/bake_eyes.py --check    writes nothing, and says whether these files are what the drawings give
 
 It does the same for the eyes that only the tests have: tests/packs/<pack>/patterns/ gives the table beside it.
 
@@ -10,7 +11,8 @@ An eye is one file of patterns/, and the table holds them all. Which of them a w
 its pack: main/apps/app_eyes/packs/. patterns/example.py is the smallest eye, drawing.py holds what an eye is drawn
 with, and sketch.py shows one eye on its sheet without a build.
 
-Needs numpy and shapely: requirements.txt names the versions that give the table in the repository.
+Needs numpy and shapely: requirements.txt names the versions that give the table in the repository. And a C++20 compiler
+for the files of the packs: see write_packs.py.
 """
 
 import argparse
@@ -27,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
 from drawing import MIDDLE, Eye, Wrong, stops, three  # noqa: E402
+import write_packs  # noqa: E402
 
 ROOT = HERE.parents[1]
 TABLE = ROOT / "main/apps/app_eyes/packs/eye_designs.cpp"
@@ -350,6 +353,10 @@ def main():
             print(table, "is what the drawings give")
         else:
             sys.exit(f"{table} is not what the drawings give: run the tool without --check, and commit what it writes")
+    try:
+        write_packs.write(check=check)
+    except write_packs.Wrong as wrong:
+        sys.exit(str(wrong))
 
 
 if __name__ == "__main__":
