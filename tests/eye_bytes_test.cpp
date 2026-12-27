@@ -59,6 +59,13 @@ bool same(uint32_t a, uint32_t b)
 {
     return a == b;
 }
+// A name of engine/kinds/answers.h.
+template <typename Name>
+    requires std::is_enum_v<Name>
+bool same(Name a, Name b)
+{
+    return a == b;
+}
 bool same(const Arc& a, const Arc& b)
 {
     return same(a.x, b.x) && same(a.y, b.y) && same(a.pull, b.pull);

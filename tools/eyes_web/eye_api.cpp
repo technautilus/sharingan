@@ -173,7 +173,7 @@ float eye_shaken()
 
 int eye_fights()
 {
-    return screen->life().fighting();
+    return screen->life().answering();
 }
 
 void eye_draw(float seconds)
