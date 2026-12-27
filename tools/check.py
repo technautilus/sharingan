@@ -81,6 +81,11 @@ def readme():
         sys.exit("The commands of the README draw no eye.")
 
 
+def site():
+    """The page that installs a ready firmware: every pack has what it needs for it, and no watch would be erased."""
+    run(sys.executable, "tools/make_site_test.py")
+
+
 def drawings():
     """The table of the eyes is what the drawings give, and the drawing tools work."""
     folder = OUT / "drawings"
@@ -137,7 +142,7 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, readme, drawings, firmware, soak)}
+PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, firmware, soak)}
 NEED_IDF = ("firmware", "soak")
 
 

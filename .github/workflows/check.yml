@@ -40,7 +40,7 @@ jobs:
           cache: pip
           cache-dependency-path: tools/eyes/requirements.txt
       - run: python3 tools/check.py drawings
-      - run: python3 tools/check.py readme
+      - run: python3 tools/check.py readme site
 
   firmware:
     name: Firmware

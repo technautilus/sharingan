@@ -43,7 +43,7 @@ To look at a screen instead of testing it, use the previews: `tools/eyes_preview
 GitHub runs this for every pull request:
 
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
 One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell. The first run fetches the components of the firmware, which takes some minutes more:
