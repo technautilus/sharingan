@@ -409,5 +409,7 @@ WORDS.ja = {
       "力のリストでは、every と none は単独でしか使えません。",
     "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
       "しぐさのリストでは、none は単独でしか使えず、every は使えません。",
+    "\"none\" stands alone on a list of changes":
+      "変化のリストでは、none は単独でしか使えません。",
   },
 };

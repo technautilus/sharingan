@@ -38,6 +38,8 @@ inline constexpr int BriefOf     = 0;
 inline constexpr int LongOf      = 12;
 inline constexpr int LongTwiceOf = 1000;
 
+// He marks the place of a tap: all the way there, and back to you.
+inline constexpr float TapLook = 1.0f;
 // The lids stay where they are, and the jerk is there at once.
 inline constexpr Power Powers[] = {
     {0.00f, 0.00f, 8.0f, false}, {0.00f, 0.00f, 8.0f, false}, {0.00f, 0.00f, 8.0f, false}, {0.00f, 0.00f, 8.0f, false}};

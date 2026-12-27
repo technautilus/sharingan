@@ -131,7 +131,7 @@ A **strip** is 16 rows of the screen, over its whole width. The screen has 30 st
 - **Two cores.** Each core draws 8 of the 16 rows. They never write the same pixel, so neither waits for the other's permission.
 - **No tearing.** The panel reads its own memory from the top to the bottom, one line in 34.9 µs, and turns it into light. Writing into the part that it is about to read would show the top of the old picture and the bottom of the new one in the same refresh, with a visible edge. So each strip is sent *behind* the line that is being read. The panel shows the whole new picture in its next pass.
 
-**Most strips are not sent.** Above and below the eye the screen is black. The panel keeps what it received, so a strip that is black and was black before is neither drawn nor sent. `EyeScreen::ground()` tells whether a strip is one even background, and `Night` records what the panel has. For a whole eye 17 of the 30 strips are black. Leaving them out saves about 4 ms in each picture. As a safeguard, one black strip is sent again with every second picture.
+**Most strips are not sent.** Above and below the eye the screen is black. The panel keeps what it received, so a strip that is black and was black before is neither drawn nor sent. `EyeScreen::ground()` tells whether a strip is one even background, and `Night` records what the panel has. For a whole eye 17 of the 30 strips are black. Leaving them out saves about 4 ms in each picture. A strip with nothing on it but skin and paint is kept in the same way while the lids stand still. As a safeguard, one such strip is sent again with every second picture.
 
 ## Order of drawing
 
@@ -284,7 +284,7 @@ A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: 
 
 The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It must be larger than the eye: a smaller one looks like a hole in the dark. It does not move when the lids move, so a strip that contains only skin is the same in the next picture and is not sent again. When the eye wakes, the skin appears in eight steps and not gradually in every picture, because each step sends the whole patch.
 
-On the skin lies what a style paints there (`Paint`): a **shade** around the lid line and a **fold** above the upper lid. Both are made from the outer edges of the line, so they follow it. Paint only takes light away: a pixel keeps a part of each of its colours, so the light of a halo stays visible on it. Its tables and its code are not in the fast memory.
+On the skin lies what a style paints there (`Paint`): a **shade** around the lid line and a **fold** above the upper lid. Both are made from the outer edges of the line, so they follow it. Paint only takes light away: a pixel keeps a part of each of its colours, so the light of a halo stays visible on it. `Skin` says in which rows of each piece of the lid line there is nothing but skin. There `Paint` fills the area, and it asks pixel by pixel only where an edge runs. Its tables and its code are not in the fast memory.
 
 All of these cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 

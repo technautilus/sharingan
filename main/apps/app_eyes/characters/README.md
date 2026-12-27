@@ -128,8 +128,9 @@ What the lids and the look do before the power and after it, for all 22:
 | --- | --- |
 | The power begins later than the tap | `madara` 0.5 to 0.9 s, `kaguya` 0.8 to 1.4 s, `urashiki_blue` 1.0 to 1.5 s, `sasuke_rinnegan` 0.4 to 0.6 s |
 | A blink before the power every time | `shisui`, softly |
+| A look to the place of the tap before it | `sasuke_team`, `shin` |
 | A look aside before it every time | `urashiki`, `sasuke_rinnegan` |
-| Neither of the two | All others, but for `sasuke_team`, who looks aside in one use of four, and `shin`, who blinks or looks aside so often |
+| None of these | All others. `sasuke_team` looks aside in one use of four that no tap asked for |
 | A blink after it every time | `sasuke`, `kakashi` |
 | None that belongs to it | `itachi`, `kaguya`, `momoshiki`, `momoshiki_gold` |
 | The upper lid hangs | `kakashi`, about half down, also while he uses his power. `madara` nearly as much: it rises for his power and stays up for three seconds. A little: `nanashi`, `izuna`, `momoshiki_gold`, `sasuke_leaving`, `fugaku`, `sasuke` |
@@ -138,7 +139,6 @@ What the lids and the look do before the power and after it, for all 22:
 [The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
-- **The place of a tap.** `sasuke_team` and `shin` are to look to where the finger was. An eye knows only that it was tapped.
 - **The powers of the twelve others.** A jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. Amenotejikara, the change of places of `sasuke_rinnegan`, is in his looks and not an effect. Sarada has `Turn` in place of `Clench`, which this pack does not build.
 
 ## sleepy

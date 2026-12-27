@@ -63,7 +63,7 @@ inline constexpr float FoldAway = 0.56f;
 inline constexpr float FoldIn   = 0.20f;
 inline constexpr float FoldOut  = 0.10f;
 
-// The dark violet around his eyes (473f492a) is switched off, all its widths are 0: on the watch it took about 12 ms of
-// each picture, and he was late in calm scenes too.
+// The dark violet around his eyes (its numbers are in 1d02d90f) is switched off, all its widths are 0: on the watch it
+// takes 4 to 5 ms of each picture, and calm pictures of him came late.
 
 }  // namespace eyes::feel

@@ -16,7 +16,7 @@ Four belong to characters of Bleach, each with its own lids, ball and skin: `ulq
 
 One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, a strong line around the iris, and a light skin around the eye. `byakugan_active`, `tenseigan` and `jogan` are for its other eyes: each says what line and what skin its eye has, and where its lids stand. That of `tenseigan` rests at a slit, and that of `jogan` has a smaller iris and a dark ball.
 
-`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md). Three more are for single eyes of that pack: `kyuubi` has heavy black rims and a skin red with chakra, `sennin` narrower lids, and `rikudo_sennin` an upper lid that stands clear of the iris, and a greyish brown outline on light skin.
+`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md). Three more are for single eyes of that pack: `kyuubi` has heavy black rims and a skin red with chakra, `sennin` narrower lids and an orange patch around the outer half of the eye, and `rikudo_sennin` an upper lid that stands clear of the iris, and a greyish brown outline on light skin.
 
 `orochimaru`, a slanted almond with a low, pointed inner corner and a grey white, comes with [the pack of its name](../packs/orochimaru/README.md).
 

@@ -249,8 +249,8 @@ For example the Hollow in Ichigo.
 | Never rests | `HoldFrom` 0.4 to 0.8, `HoldTo` 1.5 to 2.5, `TinyJump` 0.05 to 0.08 | `hollow_ichigo` |
 | Is suddenly there, close and wide open | `StareOf` 20 to 30, `StareEvery` 5 to 10, `StareNear` 0.04 to 0.06, `SnapPace` 80 to 110 | `hollow_ichigo` |
 | Shakes with laughter | `Effects` with `Laugh` | `hollow_ichigo` |
-| Shaken: jumps at once, and into the corners | `OnShake` `Shake::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
-| Laughs while it is shaken | *Not possible yet:* a gesture comes when it is over, with `After::Gesture` | |
+| Shaken hard: jumps at once, and into the corners | `OnShakeHard` `Shake::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
+| Laughs for as long as it is shaken weakly | `OnShake` `Shake::Gesture` with a list `Gestures`, `OnShakeHard` `Shake::Fight` | `hollow_ichigo` |
 
 **Rather not:** a regular rhythm, rest, soft lids.
 
@@ -299,7 +299,7 @@ For example Neji, and Sasuke with the Eternal Mangekyo.
 | Nothing around the power is left to chance | `PaceVaries` 0 to 0.03, `StillOf` 100 | `neji` |
 | Shaken: nothing, and short, exact jumps when it is hard | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `neji`, `sasuke_eternal` |
 | Blinks like a clock | `BlinkEvery` 3 to 8: [When it blinks](../main/apps/app_eyes/README.md#when-it-blinks) | No eye yet |
-| Looks to the place of a tap | *Not possible yet:* a tap brings the look to the middle | |
+| Looks to the place of a tap | `TapLook` 0.6 to 1 | `sasuke_team`, `shin` |
 
 **Rather not:** a blink before the power, half blinks, a gesture that is a joke.
 
@@ -508,7 +508,7 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
-- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Not measured on a watch yet.
+- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Its measuring firmware was run once with the default pack: no picture was torn or late. The pack in the partition has not been tried on a watch yet.
 - **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 

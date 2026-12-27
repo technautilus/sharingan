@@ -207,9 +207,9 @@
            "Of a hundred times that it has rested on you, so many end in a blink. 0: none, for one who does not blink")\
     number(108, uint32_t, blink_ends, BlinkEnds, 100, Hundred, 0, 100,                                                 \
            "Of a hundred stares, glows and glares so many end in a blink")                                             \
-    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 6,                                              \
+    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 8,                                              \
            "What it does while the watch is shaken: answers.h")                                                        \
-    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 7,                                        \
+    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 8,                                        \
            "What it does from the moment the shaking has been hard for a while, until it is over")                     \
     number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 7,                                            \
            "What it does when the shaking is over")                                                                    \
@@ -300,7 +300,9 @@
     number(175, float, lift_at_power, LiftAtPower, 1.0f, Part, 0.0f, 1.0f,                                             \
            "While it shows its power, and for AlertTime after it, so much of Droop is gone")                           \
     number(176, float, lift_in_fight, LiftInFight, 1.0f, Part, 0.0f, 1.0f,                                             \
-           "In a fight and in the glare after it so much of Droop is gone")
+           "In a fight and in the glare after it so much of Droop is gone")                                            \
+    number(177, float, tap_look, TapLook, 0.0f, Part, 0.0f, 1.0f,                                                      \
+           "At a tap it looks to the place of it first, this part of the way that the eye looks at most. 0: at you")
 
 namespace eyes {
 

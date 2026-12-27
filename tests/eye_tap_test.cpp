@@ -49,9 +49,9 @@ struct Watched {
         return {habits.home_x * style.look_wide,
                 habits.home_y * (habits.home_y > 0.0f ? style.look_down : style.look_up)};
     }
-    void step(bool down = false)
+    void step(bool down = false, int x = Middle, int y = Middle)
     {
-        screen->touch(down, Middle, Middle, now += 17);
+        screen->touch(down, x, y, now += 17);
         screen->update(Refresh);
         screen->finish();
         pose = life().pose();
@@ -72,9 +72,9 @@ struct Watched {
             quiet = rests ? quiet + 1 : 0;
         }
     }
-    void tap()
+    void tap(int x = Middle, int y = Middle)
     {
-        for (int i = 0; i < 5; ++i) step(true);
+        for (int i = 0; i < 5; ++i) step(true, x, y);
         while (!life().casting()) step();
     }
 };
@@ -189,6 +189,66 @@ void looks_past_you()
                                 std::to_string(on_you) + " on you, " + std::to_string(other) + " elsewhere");
 }
 
+// It looks to the place of the tap, stays there for a moment or for as long as it lets you wait, and only then its look
+// comes to you, and the power with it.
+void looks_to_the_place()
+{
+    struct Place {
+        int x, y;
+        float right, below;  // Of all the way that a tap can take the look.
+    };
+    constexpr Place Places[] = {{Middle + 200, Middle, 1.0f, 0.0f},
+                                {Middle, Middle - 200, 0.0f, -1.0f},
+                                {Middle - 70, Middle + 70, -0.5f, 0.5f},
+                                {Middle - 150, Middle - 35, -1.0f, -0.25f}};
+    for (const char* name : {"two_tomoe", "izuna"}) {
+        for (const Place& place : Places) {
+            for (uint32_t seed = 1; seed <= 4; ++seed) {
+                Watched eye(name, seed);
+                const std::string who = std::string(name) + ", seed " + std::to_string(seed) + ", " +
+                                        std::to_string(place.x) + " " + std::to_string(place.y) + ": ";
+                const float far  = eye.habits.tap_look,
+                            down = place.below < 0.0f ? eye.style.look_up : eye.style.look_down;
+                const Look there{far * place.right * eye.style.look_wide, far * place.below * down};
+                const float wait = eye.habits.tap_wait_to;
+                eye.calm(), eye.tap(place.x, place.y);
+                float went = 0.0f, held = 0.0f, came = 0.0f;
+                bool shut = false;
+                while (between(eye.pose.look, there) > 0.02f && went < 1.0f) eye.step(), went += Refresh;
+                need(went < 0.2f, who + "its look is at the place of the tap at once, " + std::to_string(went) + " s");
+                while (between(eye.pose.look, there) < 0.02f && held < 2.0f)
+                    eye.step(), held += Refresh, shut |= eye.pose.upper > 0.99f;
+                need(held > (wait > 0.0f ? wait - 0.03f : 0.1f) && held < (wait > 0.0f ? wait : 0.25f) + 0.08f,
+                     who + "it stays there for a moment, or as long as you wait: " + std::to_string(held) + " s");
+                need(eye.pose.glow == 0.0f, who + "nothing of the power is seen before that");
+                while (length(eye.pose.look) > 0.01f && came < 1.0f) eye.step(), came += Refresh;
+                need(came < 0.2f, who + "and then it is on you");
+                while (eye.pose.glow < 0.1f) {
+                    eye.step(), shut |= eye.pose.upper > 0.99f;
+                    need(length(eye.pose.look) < 0.01f, who + "it looks at you for its power");
+                }
+                need(!shut, who + "no blink comes between");
+            }
+        }
+        // A tap in the middle is on you, and one that has no place says nothing: the power begins as it does by itself.
+        for (uint32_t seed = 1; seed <= 4; ++seed) {
+            Watched eye(name, seed), asked(name, seed);
+            eye.calm(), asked.calm();
+            eye.tap(Middle + 20, Middle - 20);
+            asked.screen->cast(Effects::None);
+            for (Watched* one : {&eye, &asked}) {
+                bool shut = false, aside = false;
+                while (one->pose.glow < 0.1f) {
+                    one->step();
+                    shut |= one->pose.upper > 0.99f, aside |= std::fabs(one->pose.look.x) > 0.2f;
+                }
+                need(shut == (one->habits.blink_before == 4) && aside == (one->habits.aside_before == 4),
+                     std::string(name) + " begins as its character says when there is no place to look at");
+            }
+        }
+    }
+}
+
 }  // namespace
 
 int main()
@@ -197,5 +257,6 @@ int main()
     lets_you_wait();
     before_and_after();
     looks_past_you();
+    looks_to_the_place();
     std::puts("ok");
 }

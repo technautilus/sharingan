@@ -183,6 +183,120 @@ void where(int which)
     }
 }
 
+// The edge of the shade lies where the style says to a part of a pixel, and beside the line there is no light seam: the
+// skin that a pixel there has is as dark as the shade.
+void fine_edges(int which)
+{
+    PosedEye eye(which), without(which);
+    without.unpainted  = true;
+    const Style& style = eye.iris->style();
+    if (!styles::has_shade(style)) return;
+    const float radius = styles::iris_radius(style);
+    const float inner = Radius + style.shape.inner_x * radius, outer = Radius + style.shape.outer_x * radius;
+    const auto shade = levels(style.lid_shade), line = levels(style.lid_line), skin = levels(style.skin);
+    const int most = skin[1] - shade[1];
+    Picture picture, plain;
+    int edges = 0, seams = 0;
+    for (const auto& [name, pose] : poses(style)) {
+        eye.draw(pose, picture), without.draw(pose, plain);
+        for (int x = std::max(int(inner) + 9, 0); x < std::min(int(outer) - 9, ScreenSize); ++x) {
+            const LidLine::Edges rim = eye.lids->rim(x);
+            if (rim.lower <= rim.upper || rim.up < 40 || rim.down < 40) continue;
+            const float part = (x + 0.5f - inner) / (outer - inner);
+            for (const bool below : {false, true}) {
+                const float edge = float(below ? rim.lower : rim.upper) / Sub;
+                const float far =
+                    radius * (below ? width(style.lower_shade_in, style.lower_shade, style.lower_shade_out, part)
+                                    : width(style.upper_shade_in, style.upper_shade, style.upper_shade_out, part));
+                const int way = below ? 1 : -1, first = int(edge) + 3 * way;
+                // From a row beside the line outwards, over the edge, as far as the fold does not lie there.
+                const int last  = int(edge + way * (far + 4.0f));
+                const float gap = style.fold_away * radius - 0.5f * style.fold * radius - far;
+                if (far < 8.0f || std::min(first, last) < 0 || std::max(first, last) >= ScreenSize) continue;
+                if (away(x, last) > Radius - 2.0f || (!below && styles::has_fold(style) && gap < 8.0f)) continue;
+                if (levels(plain[last * ScreenSize + x]) != skin) continue;
+                float has = 0.0f;
+                for (int y = first; y != last + way; y += way)
+                    has += float(skin[1] - levels(picture[y * ScreenSize + x])[1]) / most;
+                const float expected = below ? edge + far - first : first + 1 - (edge - far);
+                need(std::fabs(has - expected) < 0.45f,
+                     "the edge of the shade lies where the style says, and is soft: " + std::to_string(has) +
+                         " rows instead of " + std::to_string(expected) + ", " + name + at(x, first));
+                ++edges;
+                for (int y = int(edge) - 3; y <= int(edge) + 3; ++y) {
+                    const auto here = levels(picture[y * ScreenSize + x]), before = levels(plain[y * ScreenSize + x]);
+                    if (std::fabs(y + 0.5f - edge) > 0.5f || before[1] <= line[1] + most / 6) continue;
+                    need(here[1] <= before[1] * shade[1] / skin[1] + 1, "no light seam beside the line" + at(x, y));
+                    ++seams;
+                }
+            }
+        }
+    }
+    const float widest = std::max({style.upper_shade_in, style.upper_shade, style.upper_shade_out, style.lower_shade_in,
+                                   style.lower_shade, style.lower_shade_out});
+    if (widest * radius > 14.0f) need(edges > 300 && seams > 300, "the edges are looked at");
+}
+
+// The area is filled, and not asked pixel by pixel. That is the same to the bit, and it is one and the same whether
+// something else may lie on the skin.
+void filled(int which)
+{
+    if constexpr (styles::Painted) {
+        PosedEye eye(which), without(which);
+        without.unpainted = true;
+        Picture picture, plain;
+        std::vector<Named> all = poses(eye.iris->style());
+        // On its way the skin has tones between two colours of the panel, in a pattern.
+        for (const float white : {0.13f, 0.38f, 0.63f, 0.88f})
+            all.push_back({"while the skin comes", all[1].pose}), all.back().pose.white = white;
+        for (const auto& [name, pose] : all) {
+            for (int i = 0; i < 2; ++i) eye.draw(pose, picture), without.draw(pose, plain);
+            for (int top = 0; top < ScreenSize; top += EyeRaster::HalfRows)
+                eye.paint->draw(*eye.lids, *eye.skin.get(), true, top, std::min(EyeRaster::HalfRows, ScreenSize - top),
+                                0, ScreenSize, &plain[top * ScreenSize]);
+            need(picture == plain, std::string("the filled area has the colours of its pixels, ") + name);
+        }
+    }
+}
+
+// While the lids stand still, a strip of skin and paint says that it is the one that was sent. When they move, or
+// something else comes into it, it does not.
+void kept(int which)
+{
+    PosedEye eye(which);
+    const std::vector<Named> all = poses(eye.iris->style());
+    Picture last, picture;
+    std::array<Ground, EyeRaster::Strips> said{};
+    const auto look = [&](const Pose& pose, bool same) {
+        eye.draw(pose, picture);
+        int painted = 0, stays = 0;
+        for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+            const int top = strip * EyeRaster::StripRows, rows = std::min(EyeRaster::StripRows, ScreenSize - top);
+            const Ground now = eye.ground(strip);
+            if (now != Ground::None && now == said[strip])
+                need(std::equal(&picture[top * ScreenSize], &picture[top * ScreenSize] + rows * ScreenSize,
+                                &last[top * ScreenSize]),
+                     "a strip that stays is the same: strip " + std::to_string(strip));
+            if (eye.paint->in(top, rows) && eye.lids->covers(top, rows) && !eye.lids->lineIn(top, rows))
+                ++painted, stays += now != Ground::None && now == said[strip];
+            said[strip] = now;
+        }
+        if (same) need(stays == painted, "a strip with paint stays while the lids do");
+        last = picture;
+        return painted;
+    };
+    int painted = 0;
+    for (const auto& [name, pose] : all) {
+        look(pose, false), painted += look(pose, true);
+        Pose moved = pose;
+        moved.upper += pose.upper > 0.5f ? -0.02f : 0.02f;
+        look(moved, false);
+        for (const float white : {0.9f, 0.6f, 0.3f, 1.0f}) moved.white = white, look(moved, false);
+        moved.glow = 1.0f, look(moved, false), moved.glow = 0.5f, look(moved, false);
+    }
+    need(painted > 0, "there are strips with nothing but skin and paint");
+}
+
 // Beyond the outer corner the shade goes on, narrows, and has no gap.
 void round_end(int which)
 {
@@ -239,8 +353,8 @@ void with_a_halo(int which)
     PosedEye eye(which), without(which);
     without.unpainted = true;
     Pose pose         = poses(eye.iris->style())[1].pose;
-    Picture dark, picture, plain;
-    eye.draw(pose, dark);
+    Picture dark, bare, picture, plain;
+    eye.draw(pose, dark), without.draw(pose, bare);
     pose.glow = 1.0f;
     eye.draw(pose, picture), without.draw(pose, plain);
     const bool ends = std::max({eye.iris->style().upper_shade, eye.iris->style().lower_shade,
@@ -252,6 +366,12 @@ void with_a_halo(int which)
         for (int c = 0; c < 3; ++c)
             need(here[c] <= before[c], "paint takes the light of the halo as it takes that of the skin");
         lighter += brightness(picture[i]) > brightness(dark[i]);
+        // Every colour of the halo of which the paint leaves two levels is there, where all of a pixel is painted.
+        const auto alone = levels(bare[i]), paint = levels(dark[i]);
+        if (alone != levels(eye.iris->style().skin) || paint != levels(eye.iris->style().lid_shade)) continue;
+        for (int c = 0; c < 3; ++c)
+            need((before[c] - alone[c]) * paint[c] < 2 * alone[c] || here[c] > paint[c],
+                 "and lets the halo through wherever it lies on the skin" + at(i % ScreenSize, i / ScreenSize));
     }
     need(!ends || lighter > 100, "a halo is seen on the shade");
 }
@@ -283,6 +403,9 @@ void living(const std::vector<int>& all)
         for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
             const int number = int(screen->ground(strip));
             if (number == int(Ground::None)) continue;
+            // With paint the number is only good from one picture to the next: kept() looks at those.
+            if constexpr (styles::Skinned)
+                if (number > int(Skin::Numbers)) continue;
             const int top = strip * EyeRaster::StripRows, rows = std::min(EyeRaster::StripRows, ScreenSize - top);
             const std::vector<uint16_t> pixels(&picture[top * ScreenSize],
                                                &picture[top * ScreenSize] + rows * ScreenSize);
@@ -337,6 +460,7 @@ int main()
         if (!styles::has_shade(*style) && !styles::has_fold(*style)) continue;
         ++painted;
         where(eye), round_end(eye), with_the_skin(eye), with_a_halo(eye);
+        fine_edges(eye), filled(eye), kept(eye);
         std::printf("%s has its paint where its style says\n", design_file(eye));
     }
     need(styles::Painted == (painted > 0), "a build has the paint if one of its styles has some, and only then");

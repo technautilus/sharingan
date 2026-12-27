@@ -28,14 +28,16 @@ pack::Table table;
 
 // A build with STOPWATCH_EYES_FROM_FILE: the styles and the characters are those of the file, too.
 #ifdef EYES_CHARACTERS_LIVE
-// The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, and their
-// gestures, asked for when one is due.
+// The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, their
+// gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key.
 std::array<Shares, pack::MostCharacters> shares, moves;
+std::array<Places, pack::MostCharacters> ways;
 void share_out()
 {
     for (std::size_t i = 0; i < table.characters().size(); ++i) {
         shares[i] = shares_in<Shares>(table.characters()[i].effects, EYES_TEXT(EYES_EFFECTS));
         moves[i]  = shares_in<Shares>(table.characters()[i].gestures, EYES_TEXT(EYES_EFFECTS));
+        ways[i]   = places_in<Places>(table.characters()[i].changes, EYES_TEXT(EYES_CHANGES));
     }
 }
 #endif
@@ -45,14 +47,14 @@ void share_out()
 // a new file can be written while the other one stays, and at no moment is there none: into the second place, and then
 // the head of the first is erased; or into the first, its head last. See "Two places on the watch" in
 // engine/pack/FORMAT.md.
-constexpr int Places                         = 2;
+constexpr int PlaceCount                     = 2;
 constexpr esp_partition_subtype_t OurSubtype = esp_partition_subtype_t(0x40);  // partitions.csv.
 
 // Takes the file of one place, whichever pack it is. False if there is none, or none that can be shown: then the log
 // says why, and another file has to be taken.
 bool open_place(const esp_partition_t* partition, int place)
 {
-    const std::size_t most = partition->size / Places;
+    const std::size_t most = partition->size / PlaceCount;
     const void* found      = nullptr;
     esp_partition_mmap_handle_t mapped;
     if (esp_partition_mmap(partition, place * most, most, ESP_PARTITION_MMAP_DATA, &found, &mapped) != ESP_OK) {
@@ -93,7 +95,7 @@ bool open_partition()
 {
     const esp_partition_t* const partition = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, OurSubtype, "packs");
     if (!partition) return false;  // A watch with an older table of partitions.
-    for (int place = 0; place < Places; ++place)
+    for (int place = 0; place < PlaceCount; ++place)
         if (open_place(partition, place)) return true;
     return false;
 }
@@ -132,6 +134,11 @@ const Shares& characters::given_moves(const EyeDesign& eye)
 {
     const auto* const its = table.character(eye);
     return its ? moves[std::size_t(its - table.characters().data())] : built_moves(eye);
+}
+const Places& characters::given_ways(const EyeDesign& eye)
+{
+    const auto* const its = table.character(eye);
+    return its ? ways[std::size_t(its - table.characters().data())] : built_ways(eye);
 }
 #endif
 

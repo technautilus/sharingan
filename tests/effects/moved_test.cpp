@@ -17,6 +17,13 @@ using play::Motion;
 
 namespace {
 
+// Whether a description breaks this rule, and is refused for it and for nothing else before.
+constexpr bool breaks(const play::Effect& effect, std::string_view rule)
+{
+    const play::Broken is = play::broken(effect);
+    return is && is.rule == rule && is.track == -1;
+}
+
 // Other numbers, as a pack may give them. It is there when they say, stays for so long, and has left when they say.
 constexpr play::Effect LongBurst = {
     .name  = "long burst",
@@ -99,22 +106,34 @@ constexpr const play::Effect& Good = effects::blood;
 constexpr float Never              = std::numeric_limits<float>::infinity();
 static_assert(play::sound(Good) && play::sound(effects::negative));
 static_assert(play::sound(LongBurst) && play::sound(SlowFlow));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.name = ""; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.motion = Motion::None; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.out = 0.0f; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.back = 0.0f; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.back = Never; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.0f, 0.0f}; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held = {0.4f, 0.2f}; })));
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.held.to = Never; })));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.name = ""; }), "an effect has a name"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.motion = Motion::None; }),
+                     "an effect has a track or a motion"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.out = 0.0f; }),
+                     "a motion comes and leaves, each in a time that ends"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.back = 0.0f; }),
+                     "a motion comes and leaves, each in a time that ends"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.back = Never; }),
+                     "a motion comes and leaves, each in a time that ends"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.held = {0.0f, 0.0f}; }),
+                     "a motion stays for a time that ends"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.held = {0.4f, 0.2f}; }),
+                     "a motion stays for a time that ends"));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.held.to = Never; }),
+                     "a motion stays for a time that ends"));
 // It asks for a white in a way that there is not.
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.fits.white = 2; })));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.fits.white = 2; }),
+                     "an effect is for eyes with a white, without, or both"));
 // A flow whose end does not go faster than its head.
-static_assert(!play::sound(with(Good, [](play::Effect& effect) { effect.moves.back = effect.moves.out; })));
+static_assert(breaks(with(Good, [](play::Effect& effect) { effect.moves.back = effect.moves.out; }),
+                     "a flow leaves faster than it comes"));
 // Tracks and a motion: two players would have to carry it out.
-static_assert(!play::sound(with(Good, [](play::Effect& effect) {
-    effect.tracks = {{.keys = {{.held = 1.0f, .back = 1.0f}}, .outs = {{}}, .cut_pace = 1.0f, .gone = 0.1f}};
-})));
+static_assert(breaks(
+    with(Good,
+         [](play::Effect& effect) {
+             effect.tracks = {{.keys = {{.held = 1.0f, .back = 1.0f}}, .outs = {{}}, .cut_pace = 1.0f, .gone = 0.1f}};
+         }),
+    "an effect has tracks or a motion, and not both"));
 
 }  // namespace
 

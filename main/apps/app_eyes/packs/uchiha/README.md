@@ -582,7 +582,7 @@ Many Uchiha have the eyes with one, two and three tomoe. Here they are one perso
 | Effects | The copy: most of the time. `Turn`: when there is nothing to copy. `Glow`: seldom. |
 | Never | Fright, boredom, a tired lid, a long glare. No `Negative`, no `Blood`. |
 | Not known | How he blinks. |
-| Not possible yet | An effect that repeats what the finger did. A look to the place of a tap. |
+| Not possible yet | An effect that repeats what the finger did. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 66 and 173. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
 
@@ -618,7 +618,7 @@ Many Uchiha have the eyes with one, two and three tomoe. Here they are one perso
 | Effects | The jerk: most of the time. `Glow`: seldom. |
 | Never | Calm like that of Itachi, whom he only wants to be. No `Negative`, no `Blood`: he has neither of the two powers. |
 | Not known | How he blinks. |
-| Not possible yet | A jerk of the pattern: `Turn` always goes once around. A look to the place of a tap. |
+| Not possible yet | A jerk of the pattern: `Turn` always goes once around. |
 
 **Sources.** [1] Boruto, episodes 21 and 22, as told in the [list of episodes 1 to 52](https://en.wikipedia.org/wiki/Boruto:_Naruto_Next_Generations_episodes_1%E2%80%9352): "obsessed with the Uchiha name, in particular with Sasuke's brother, Itachi". [2] [7 Strongest Mangekyou Sharingan Users (& 7 Weakest)](https://www.cbr.com/naruto-strongest-weakest-mangekyo-sharingan-users/), CBR.
 

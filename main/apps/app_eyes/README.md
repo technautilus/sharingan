@@ -230,7 +230,7 @@ using Glow = play::PlayedAs<effects::glow>;
 
 **`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
-Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
+Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `broken()` in that file lists what it must keep, each rule in words.
 
 The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks, and [`effects/turn.h`](effects/turn.h) one that settles. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
@@ -583,12 +583,12 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 
 - What you leave out is 0, and there is none of it. Without a skin neither is drawn.
 - The widths and the distance count straight up and down, not across the lid. So the shade is a little thinner beside a steep lid: give the corners more there.
-- A patch at one side only: leave the widths at the other corner at 0.
+- A patch at one side only: leave the widths at the other corner at 0. `styles/sennin.h` does so.
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
 - In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
-- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories.
-- **Do not use a shade yet.** On the watch the one of `muzan` took about 12 ms of each picture, and calm scenes came late. It is switched off there and in `sennin`. A fold with a skin and a line takes 3 to 4 ms.
+- What it costs: time in every picture, most of it at the edges, and little for the area. Measured on 28 December 2026, both cores together: skin, line, fold and the wide shade of Muzan took 7.0 to 9.1 ms of a picture, and without the shade 3.1 to 3.7. Skin, line and the orange of `sennin` took 6.5 ms. **A wide shade beside a fold is too much for 59 pictures a second:** calm pictures of Muzan came late, so his is switched off. That of `sennin` was in time.
+- A strip with nothing but skin and paint is sent again only when the lids move. The sheet counts the pixels: "pixels painted on the skin". Paint takes no fast memory: its tables, 4.5 KB, and its code lie in the other memories.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 
@@ -696,7 +696,7 @@ A character must keep this, and the test says which of it yours does not:
 
 | Line | Names |
 | --- | --- |
-| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern. `Gesture`: it looks at you and makes its [gestures](#gestures), one after another: a laugh, for example |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
 | `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example. `Power`: it uses its power, and shows its signature |
 | `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
@@ -711,6 +711,19 @@ inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shut
 inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
 inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+**An eye that makes gestures while it is shaken** has `Shake::Gesture`, for `OnShake`, for `OnShakeHard` or for both, and a list [`Gestures`](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what `AfterShake` says. If hard shaking has another answer, that comes at once.
+
+![The Hollow in Ichigo twice: shaken weakly on the left he laughs again and again, into one corner and into the other, and shaken hard on the right he fights and laughs once when it is over](../../../docs/images/gesture-while-shaken.gif)
+
+The Hollow of the pack [`hollow`](packs/hollow/README.md) says it. *Left, shaken weakly; right, shaken hard.*
+
+```cpp
+inline constexpr Shake OnShake        = Shake::Gesture;  // He likes it, and laughs.
+inline constexpr Shake OnShakeHard    = Shake::Fight;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::Gesture;  // Then he laughs once, when it is over.
 ```
 
 **An eye that answers with its power** has `After::Power`, for `AfterShake`, for `AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows the first name of its list `Effects`, alone, also if a tap mostly shows another. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if `Effects` is `every` or `none`, if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
@@ -839,6 +852,7 @@ An eye that says nothing answers a tap at once: its look jumps to you, and its p
 inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
 inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
 inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr float TapLook     = 0.0f;   // Above 0 it looks to the place of the tap first, so far of the way.
 inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
 inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
 inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
@@ -848,6 +862,11 @@ inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 
 
 - `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
 - A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- `TapLook` above 0: the look jumps to the place of the tap, stays there for a moment, or for as long as the eye lets you wait, and then comes to you with the power. 1 is as far as the eye looks at most, and a finger that is more than half way to the rim takes it there. There is no blink and no look aside before the power then. A tap in the middle is on you, and changes nothing.
+
+  <img src="../../../docs/images/character-tap-place.gif" width="466" alt="The same eye twice, tapped at the same two places, above on the right and below on the left. The left one looks at you. The right one looks to the place of the tap first, and then at you">
+
+  *The eye `two_tomoe` twice, tapped at the same two places: the grey spot is the finger. On the left without `TapLook`, on the right with 0.8.*
 - An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
 - `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
 
@@ -954,11 +973,11 @@ inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many sec
 inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
 ```
 
-- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and with `OnShake = Shake::Gesture` or the same for `OnShakeHard` one after another for as long as it is shaken. It lets the last one end. `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
 - The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
 - The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
 - A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
-- A tap, a key, a finger or shaking ends it. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
+- A tap, a key, a finger or shaking ends it, unless the answer to the shaking is a gesture itself. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
 - A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.
 
 #### Its own change into the next eye
@@ -1141,7 +1160,7 @@ The chip has no instruction that divides two floating-point numbers either: a di
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `engine/view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
-A larger iris needs larger tables. With a pack that is compiled the compiler knows their size. A watch that wears what the file of its pack says (`STOPWATCH_EYES_FROM_FILE`) learns it when the app opens: `make_fast_beginning()` then takes only as much as this size needs, and the figure goes to the slow memory if the tables would take too much. By count the tables of such a watch take 143,648 bytes at most, whatever the size, and those of the default 134,428. Not measured on a watch yet.
+A larger iris needs larger tables. With a pack that is compiled the compiler knows their size. A watch that wears what the file of its pack says (`STOPWATCH_EYES_FROM_FILE`) learns it when the app opens: `make_fast_beginning()` then takes only as much as this size needs, and the figure goes to the slow memory if the tables would take too much. By count the tables of such a watch take 143,648 bytes at most, whatever the size, and those of the default 134,428. With the default pack a watch had 12,875 bytes of the fast memory left, as counted, and no picture was torn or late: one run with three eyes, 28 December 2026, 428ed5fb. A larger iris has not been measured in this way.
 
 The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 28 KB of it are free in the measuring firmware, and the largest piece is 16 KB. A style with a line along its lids or with a skin adds to what lies there: 2 KB to the table `lids`, and 3 KB as a piece of its own, `skin`. Their code lies in the fast memory too, 6.7 KB for both. The build counts all of it and warns if less than 8 KB stay free: [Too little fast memory](../../../docs/PERFORMANCE.md#too-little-fast-memory) says what to do then. [`tests/packs/drawn`](../../../tests/packs/drawn/pack.h) is a pack with both, for a run on the watch: a line as wide as a maker draws it, in a skin of one tone to the rim, and beside it the same eye without the line. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. In a build whose tables would take too much, the figure lies there as well. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 

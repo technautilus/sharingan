@@ -39,7 +39,15 @@ inline constexpr float LowerLineOut = 0.30f;
 inline constexpr float TipOut       = 0.14f;
 inline constexpr float TipOutDrop   = 0.00f;
 
-// The orange paint of the toads (473f492a) is switched off, all its widths are 0: on the watch the shade of Muzan, which
-// is drawn in the same way, took about 12 ms of each picture.
+// The orange paint of the toads: a patch around the outer half of the eye, widest beyond the outer corner, where it
+// goes on to the rim of the screen. At the inner corner there is his ordinary skin, which is that of the pack.
+inline constexpr Rgb LidShade        = {216, 96, 0};
+inline constexpr float UpperShadeIn  = 0.00f;
+inline constexpr float UpperShade    = 0.05f;
+inline constexpr float UpperShadeOut = 0.56f;
+inline constexpr float LowerShadeIn  = 0.00f;
+inline constexpr float LowerShade    = 0.00f;
+inline constexpr float LowerShadeOut = 0.34f;
+inline constexpr float ShadeOut      = 1.65f;
 
 }  // namespace eyes::feel

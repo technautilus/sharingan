@@ -108,6 +108,8 @@ std::string written(Shake answer)
             return "Shake::Dizzy";
         case Shake::KnockedOut:
             return "Shake::KnockedOut";
+        case Shake::Gesture:
+            return "Shake::Gesture";
     }
     return "?";
 }

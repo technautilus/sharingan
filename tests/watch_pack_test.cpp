@@ -70,6 +70,8 @@ int main()
     const Listed glow[]   = {{"Glow", 3}};
     characters[0].effects  = glow;
     characters[0].gestures = glow;
+    const Named own[]      = {{"Kindle"}, {"Rings"}};  // This build has only the second one.
+    characters[0].changes  = own;
     other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
     other.sizes                        = pack::sizes_of(other);
     const std::vector<uint8_t> dressed = pack::write(other);
@@ -98,8 +100,11 @@ int main()
         if (&characters::built(eye) != &characters::All[0]) {
             assert(&shares != &characters::built_shares(eye) && shares.share == characters::built_shares(eye).share);
             assert(characters::moves_of(eye).share == characters::built_moves(eye).share);
+            assert(characters::ways_of(eye).at == characters::built_ways(eye).at);
             continue;
         }
+        assert(characters::ways_of(eye).at[0] == place_in(EYES_TEXT(EYES_CHANGES), "Rings") &&
+               characters::ways_of(eye).at[1] == Places::None);
         const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
         for (int i = 0; i < names_in(EYES_TEXT(EYES_EFFECTS)); ++i)
             assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0) &&

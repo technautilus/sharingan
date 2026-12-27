@@ -158,11 +158,11 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 7 | looks | u16 | How many looks: as many as the record `looks` has, 0 without it. |
 | 8 | characters | u16 | How many characters, in the same way. |
 | 9 | iris | f32 | The `iris_size` of the first look, which is the largest, in parts of the radius of the screen, 0 without looks. The tables of the drawing are made for it. |
-| 10 | listed | u16 | The most effects on one list of a character: of `effects` or of `gestures`. |
+| 10 | listed | u16 | The most names on one list of a character: of `effects`, of `gestures` or of `changes`. |
 | 11 | never | u16 | The most words of one character for what it never does. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, and an iris of 0.76. Later
 records add their own fields here (tracks of an effect).
 
 ### kinds (3)
@@ -277,21 +277,21 @@ A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 177:
+These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 178:
 
 | Field | What |
 |---|---|
 | 120 to 139 | More of what shaking does |
-| 153 | Its own change into the next eye: a list of values, each with 1 the name of a change (text), in the order in which they are asked. No file has it yet |
 | 154 to 159 | More lists |
 
-Beside its numbers a character has three lists:
+Beside its numbers a character has four lists:
 
 | Field | Name | Type | What |
 |---|---|---|---|
 | 150 | effects | list | What its power shows, and how often each. Without one it shows none, as an eye of which nothing is said. |
 | 151 | never | list | What its eye never does: words for people and for a check. The engine does not read them. |
 | 152 | gestures | list | What it does by itself now and then or after shaking, and how often each. Without one it makes no gesture. An engine from before this list does not know it, and the eye makes none. |
+| 153 | changes | list | Its own changes into the next eye, in the order in which they are asked. Without one the list of the engine that shows the file decides. An engine from before this list does not know it, and does the same. |
 
 An effect on its list:
 
@@ -314,8 +314,17 @@ A gesture on its list:
 | 1 | effect | text | The name of an effect. `none` is no gesture, and stands alone on its list. `every` is refused. |
 | 2 | share | u16 | It comes so many times as often as a gesture with 1, the default. At most 100. |
 
-An effect stands there with its name and not with a number, because the effects are compiled and each build has its own. A
-name that the build does not have is skipped, as a word that nobody has is. If a name is there twice, the last one counts.
+A change on its list:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | change | text | The name of a change. `none` is no change of its own, and stands alone on its list. |
+
+[The guide](../../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first, and which change it can have.
+
+An effect or a change stands there with its name and not with a number, because both are compiled and each build has its
+own. A name that the build does not have is skipped, as a word that nobody has is. If an effect is there twice, the last one
+counts, and of a change the first.
 
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
@@ -351,7 +360,9 @@ was built with.
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch.
+  file, and makes its tables for the size of the iris that the file says. One run on a
+  watch, with the default pack and three of its eyes (28 December 2026, 428ed5fb), had no picture torn or late. Another
+  pack, and an iris of another size, have not been measured in this way.
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
   a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their

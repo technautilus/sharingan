@@ -465,7 +465,8 @@ inline constexpr Values ALook = [] {
 
 /**
  * @brief A character as a file has it: its numbers, and the lists that are beside them (engine/kinds/listed.h,
- * habits.h). An empty list of effects is no effect, and one of gestures no gesture.
+ * habits.h). An empty list of effects is no effect, one of gestures no gesture, and one of changes no change of its
+ * own.
  */
 struct Character {
     Habits habits{};
@@ -475,6 +476,7 @@ struct Character {
     };
     std::span<const Word> never;  // Words for people and for a check. The engine does not read them.
     std::span<const Listed> gestures;
+    std::span<const Named> changes;
 };
 
 inline constexpr auto ListedFields = std::to_array<Field>({
@@ -521,12 +523,25 @@ inline constexpr Values AGesture = [] {
     return gesture;
 }();
 inline constexpr Values ANever = values<Character::Word>("never", NeverFields);
+inline constexpr auto NamedFields = std::to_array<Field>({
+    {1, "change", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(Named, change),
+     "The name of a change, or alone on its list \"none\""},
+});
+inline constexpr Values ANamed    = [] {
+    Values named  = values<Named>("named", NamedFields);
+    named.follows = [](const void* before, const void* next) {
+        const auto none = [](const void* one) { return static_cast<const Named*>(one)->change == NoChange; };
+        return !before || !next || (!none(before) && !none(next));
+    };
+    named.rule = "\"none\" stands alone on a list of changes";
+    return named;
+}();
 
 // Its numbers are those of the engine, and the lists are among them: a file has its fields in the order of their
 // numbers.
 inline constexpr auto CharacterFields = [] {
     constexpr auto numbers = fields_of(HabitFields);
-    std::array<Field, numbers.size() + 3> all{};
+    std::array<Field, numbers.size() + 4> all{};
     std::copy(numbers.begin(), numbers.end(), all.begin());
     static_assert(offsetof(Character, habits) == 0);
     all[numbers.size()]     = {150,
@@ -569,6 +584,20 @@ inline constexpr auto CharacterFields = [] {
                                offsetof(Character, gestures),
                                "What it does by itself, and how often each: without one it does nothing",
                                &AGesture,
+                               1,
+                               &Sizes::listed};
+    all[numbers.size() + 3] = {153,
+                               "changes",
+                               Type::List,
+                               0,
+                               Held::List,
+                               Unit::None,
+                               0.0f,
+                               0.0f,
+                               float(MostListed),
+                               offsetof(Character, changes),
+                               "Its own changes into the next eye, in the order in which they are asked",
+                               &ANamed,
                                1,
                                &Sizes::listed};
     std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
@@ -637,7 +666,7 @@ inline constexpr auto SizesFields = std::to_array<Field>({
     {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
      "The iris_size of its first look, which is the largest, 0 without a look"},
     {10, "listed", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Sizes, listed),
-     "The most effects on one list of a character"},
+     "The most names on one list of a character: of effects, of gestures or of changes"},
     {11, "never", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Sizes, never),
      "The most words of one character for what it never does"},
 });

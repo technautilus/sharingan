@@ -85,12 +85,13 @@ public:
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
     // Habits::cast_again after that, nor in a fight or behind lids that the shaking has shut: false then, and nothing
     // happens. The films and the tests may ask for one effect by its number in Effects: it is shown alone then, if the
-    // eye can show it.
-    bool cast(int8_t effect = Effects::None)
+    // eye can show it. A tap has a place, as that of a finger below: some eyes look there first.
+    bool cast(int8_t effect = Effects::None, Look place = {0.0f, 0.0f})
     {
         if (!feel::Alive || _fight || casting() || hides(_answering) || _since_cast < _habits->cast_again) return false;
         _asked = true;
         _wish  = effect;
+        mark(_tapped, place);
         return true;
     }
     const Effects& effects() const
@@ -356,6 +357,9 @@ private:
     Lean _lean{};                       // Where they take the lids and the look in this picture.
     bool _asked      = false;          // For it, and it has not begun.
     int8_t _wish     = Effects::None;  // The effect that is asked for, if it is one.
+    // Where the tap was that asked for it. In a build in which no eye looks there, there is nothing of it.
+    struct Nowhere {};
+    [[no_unique_address]] std::conditional_t<characters::LooksThere, Look, Nowhere> _tapped{};
     int8_t _shown    = Effects::None;  // The effect that showed it first the last time.
     float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
     float _narrow    = 0.0f;   // or narrow so far on the way to the glare: also when it glows by itself.
@@ -458,6 +462,7 @@ private:
     {
         Life fresh(_dice.state());
         fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
+        fresh._tapped = _tapped;
         if constexpr (characters::Strikes) {
             if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
         }
@@ -592,8 +597,18 @@ private:
                 return plan();
             }
         }
-        const bool waits = my.now == Shake::Unmoved || (my.now == Shake::Dizzy && my.over);
-        if (my.due && _count > 0 && !blinks && !moves && !(waits && casting())) plan();
+        const bool waits = my.now == Shake::Unmoved || my.now == Shake::Gesture || (my.now == Shake::Dizzy && my.over);
+        if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
+    }
+    // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
+    // with one nor because nobody shakes it any more.
+    bool acts(const Calm&, const Answering&) const
+    {
+        return false;
+    }
+    bool acts(const Gesturing& my, const Answering& answer) const
+    {
+        return answer.now == Shake::Gesture && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
     }
     static bool begun(const Fights&)
     {
@@ -775,6 +790,17 @@ private:
                 if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
                 if (first) add(Act::Wake, 0.0f, {}, Lid::Calm);
                 add(Act::Held, 0.1f, {1.0f, 0.0f});
+                break;
+            case Shake::Gesture:
+                if (!_awake) {
+                    blink(Lid::Calm, Blink::Plain);
+                    break;
+                }
+                lids(Lid::Calm, _habits->lid_pace);
+                add(Act::See, 0.0f);
+                if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+                add(Act::Lock, std::max(first ? 0.0f : between(feel::AgainFrom, feel::AgainTo), _effects.left()));
+                gesture(_gesture);  // If it can show none, it goes on looking at you.
                 break;
             case Shake::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
@@ -1683,6 +1709,17 @@ private:
                                         (_habits->narrow_weak - _habits->narrow_strong) * power.open);
         // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
         _awake = _seen = true;
+        // A sign in the place of the pattern goes behind a blink, whatever the character says.
+        const bool signs = characters::Signs && sign() != Sign::None;
+        // Some look to the place of a tap first, and stay there for a moment, or for as long as they let you wait.
+        const Look place       = at_once && !signs ? tapped(_tapped) : Look{0.0f, 0.0f};
+        const bool looks_there = place.x != 0.0f || place.y != 0.0f;
+        Look from              = _look;
+        if (looks_there) {
+            if (!whole) lids(Lid::Calm, _habits->lid_pace);
+            from = jump(from, place, false);
+            if (_habits->tap_wait_to == 0.0f) add(Act::Lock, between(0.12f, 0.25f));
+        }
         // Somebody may let you wait after a tap. What says at once that the eye has felt it is the matter of the finger
         // (finger_tight). An eye that was only a pattern has its lids in the meantime.
         if (at_once && _habits->tap_wait_to > 0.0f) {
@@ -1692,11 +1729,9 @@ private:
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
         // first. A blink would give away an eye that was only a pattern.
         const uint32_t before = whole ? next() % 4 : 0;
-        // A sign in the place of the pattern goes behind that blink, whatever the character says.
-        const bool signs       = characters::Signs && sign() != Sign::None;
-        const bool looks_aside = !signs && before >= 4 - _habits->aside_before;
-        const bool begins      = signs || (!looks_aside && before >= 4 - _habits->aside_before - _habits->blink_before);
-        Look from              = _look;
+        const bool looks_aside = !signs && !looks_there && before >= 4 - _habits->aside_before;
+        const bool begins =
+            signs || (!looks_aside && !looks_there && before >= 4 - _habits->aside_before - _habits->blink_before);
         if (looks_aside) {
             // One throw after the other: C++ leaves open which of two arguments is worked out first.
             const int side = next() & 1 ? 1 : -1;
@@ -1712,7 +1747,7 @@ private:
         if (begins) {
             blink(Lid::Stare, Blink::Plain);
         } else {
-            if (!at_once || looks_aside) add(Act::Lock, looks_aside ? 0.06f : 0.10f);
+            if (!at_once || looks_aside || looks_there) add(Act::Lock, at_once || looks_aside ? 0.06f : 0.10f);
             lids(Lid::Stare, _habits->snap_pace);
         }
         add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
@@ -1742,6 +1777,26 @@ private:
         }
         if (program.count > 0) add(Act::Lock, group.held);
         _last = 3;
+    }
+    static void mark(Nowhere&, Look)
+    {
+    }
+    static void mark(Look& mine, Look place)
+    {
+        mine = place;
+    }
+    // Where an eye looks at a tap: to the place of it, as far as its character goes. The middle if it does not.
+    static Look tapped(const Nowhere&)
+    {
+        return {0.0f, 0.0f};
+    }
+    Look tapped(Look place) const
+    {
+        const float far = _habits->tap_look;
+        if (far == 0.0f || std::hypot(place.x, place.y) < feel::TapMiddle) return {0.0f, 0.0f};
+        const float x = std::clamp(place.x / feel::FingerRim, -1.0f, 1.0f);
+        const float y = std::clamp(place.y / feel::FingerRim, -1.0f, 1.0f);
+        return {far * x * _style->look_wide, far * y * (y < 0.0f ? _style->look_up : _style->look_down)};
     }
     // A calm glance: to one side, or to one and then to the other, and back.
     // Its look does not rest on you, but past you.

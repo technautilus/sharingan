@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // An eye whose character names its own change into the next eye: the list Changes (engine/kinds/listed.h). Built with
-// the pack tests/packs/own_changes.
+// the pack tests/packs/own_changes, and once more as a watch whose characters name none, with the file of that pack.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <cmath>
@@ -89,6 +89,9 @@ void shown()
 int main()
 {
     static_assert(characters::NameWays);
+#ifdef EYES_CHARACTERS_LIVE
+    static_assert(!characters::names_ways(), "all that is seen here is said by the file");
+#endif
     named();
     not_had();
     shown();
