@@ -284,7 +284,9 @@ These numbers of a character are kept (issue 9):
 | 140 to 149 | What a tap does |
 | 150 | Its effects: a list of values, each with 1 the name of the effect (text), 2 its share (u16) and 3 how often it closes the power (u16) |
 | 151 | What it never does: a list of values, each with 1 a name (text) |
-| from 152 on | More lists |
+| 152 | A list |
+| 153 | Its own change into the next eye: a list of values, each with 1 the name of a change (text), in the order in which they are asked |
+| from 154 on | More lists |
 
 An effect stands there with its name and not with a number, because the effects are compiled and each build has its own. A
 name that the build does not have is skipped, as a word that nobody has is.

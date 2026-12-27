@@ -97,6 +97,13 @@ void used()
                              : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
                  ", has " + std::string(characters::NotBuilt[place]) +
                  " on its list Effects, and EYES_EFFECTS does not name that. Is it misspelt?");
+    for (std::size_t place = 0; place < characters::WaysNotBuilt.size(); ++place)
+        need(characters::WaysNotBuilt[place].empty(),
+             "a character of the pack, " +
+                 (place == 0 ? std::string(EYES_TEXT(EYES_CHARACTER))
+                             : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
+                 ", has " + std::string(characters::WaysNotBuilt[place]) +
+                 " on its list Changes, and EYES_CHANGES does not name that. Is it misspelt?");
     for (int eye = 0; eye < int(all.size()); ++eye) {
         const Shares& given = characters::shares_of(all[eye]);
         if (!given.every) {

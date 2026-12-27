@@ -93,4 +93,66 @@ constexpr bool sound_list(const Listed (&list)[count])
     return true;
 }
 
+// The change that an eye names for itself: how it turns into the next one, whatever the list of its pack says of two
+// such eyes. The names are those of EYES_CHANGES, and the first that the two eyes can have is taken:
+//
+//     inline constexpr Named Changes[] = {{"Kindle"}};
+//
+// Of two eyes the lesser one is asked first and then the other: so the way back is what was seen, in a mirror. If none
+// of them names one that they can have, the list of the pack decides. {{"none"}} is no change of its own.
+struct Named {
+    std::string_view change;  // Its name in EYES_CHANGES.
+};
+inline constexpr std::string_view NoChange = "none";
+
+// Such a list in the numbers of a build that has so many changes: their places in EYES_CHANGES, in the order in which
+// they are asked, and then None.
+template <int Built>
+struct PlacesOf {
+    static constexpr int Room    = Built > 0 ? Built : 1;
+    static constexpr int8_t None = -1;
+    std::array<int8_t, Room> at  = filled();
+
+    static constexpr std::array<int8_t, Room> filled()
+    {
+        std::array<int8_t, Room> all{};
+        for (int8_t& one : all) one = None;
+        return all;
+    }
+};
+using Places = PlacesOf<names_in(EYES_TEXT(EYES_CHANGES))>;
+
+template <typename Numbers, std::size_t count>
+constexpr Numbers places_in(const Named (&list)[count], std::string_view built)
+{
+    Numbers all;
+    int known = 0;
+    for (const Named& one : list) {
+        // As with the effects: what the pack does not build is left out, and its test asks for it.
+        const int place = place_in(built, one.change);
+        if (place >= 0 && known < Numbers::Room) all.at[known++] = int8_t(place);
+    }
+    return all;
+}
+
+// As above, for the changes: the first name that the pack does not build, and whether a list is one.
+template <std::size_t count>
+constexpr std::string_view not_built(const Named (&list)[count], std::string_view built)
+{
+    if (count == 1 && list[0].change == NoChange) return {};
+    for (const Named& one : list)
+        if (place_in(built, one.change) < 0) return one.change;
+    return {};
+}
+template <std::size_t count>
+constexpr bool sound_list(const Named (&list)[count])
+{
+    for (std::size_t i = 0; i < count; ++i) {
+        if (list[i].change.empty() || (count > 1 && list[i].change == NoChange)) return false;
+        for (std::size_t other = 0; other < i; ++other)
+            if (list[other].change == list[i].change) return false;
+    }
+    return true;
+}
+
 }  // namespace eyes

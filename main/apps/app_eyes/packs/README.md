@@ -119,7 +119,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `plain`: it blinks and rests on you, and has no trait and no effect |
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
    | `EYES_EFFECTS` | What the power of its eyes can show: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. Which of them an eye has, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). | None: a tap only makes the eye look at you |
-   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Dilate`, which suits every eye |
+   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. An eye may [name its own](../README.md#its-own-change-into-the-next-eye). | `Dilate`, which suits every eye |
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `low, middle, high, highest` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | None |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The build stops: a pack has to name its eyes |
@@ -280,6 +280,7 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 - It names no eye, or one eye twice.
 - An eye whose character has no list of effects can show fewer than two of `EYES_EFFECTS`. With one it shows that one at every tap, and with none nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
 - A character has an effect on its list that `EYES_EFFECTS` does not name, or an eye can show nothing of the list of its character. A list with one effect is right: the character has chosen it.
+- A character has a change on its list `Changes` that `EYES_CHANGES` does not name.
 - An effect or a change asks for a kind or a tag that the pack does not list.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
@@ -298,7 +299,7 @@ After the sheets it says what it has found, one line each:
 
 | The line begins with | It means |
 | --- | --- |
-| `refused:` | The pack is not finished. It names no character or no style, a character names an effect that the pack does not build, or two characters are the same in every number and have the same effects. |
+| `refused:` | The pack is not finished. It names no character or no style, a character names an effect or a change that the pack does not build, or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. |
 | `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
 

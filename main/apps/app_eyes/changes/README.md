@@ -108,6 +108,10 @@ If the last name of the list is one of those that live by their turn, such eyes 
 #define EYES_CHANGES Kindle, Surface, Bloom
 ```
 
+## An eye that names its own change
+
+A character may name the change for its eye: `inline constexpr Named Changes[] = {{"Kindle"}};`. It goes before the list of the pack, and it does not matter then for which eyes the change is meant. [The guide](../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first.
+
 ## How to select a change
 
 The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):

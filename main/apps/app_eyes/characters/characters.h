@@ -38,16 +38,18 @@
 
 // Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
 #define EYES_HABIT_PLACE(number, type, name, Name, own, unit, least, greatest, text) &Name,
-#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, &Effects, EYES_HABITS(EYES_HABIT_PLACE)})
+#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, &Effects, &Changes, EYES_HABITS(EYES_HABIT_PLACE)})
 
 // What a list of effects must keep, wherever a character writes one.
-#define EYES_LISTED_WELL                                                                                               \
-    static_assert(sound_list(Effects), "The list Effects of a character names an effect twice, or beside \"every\" or "   \
-                                       "\"none\", or has a share that is not 1 to 100")
+#define EYES_LISTED_WELL                                                                           \
+    static_assert(sound_list(Effects),                                                             \
+                  "The list Effects of a character names an effect twice, or beside \"every\" or " \
+                  "\"none\", or has a share that is not 1 to 100");                                \
+    static_assert(sound_list(Changes), "The list Changes of a character names a change twice, or beside \"none\"")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
-using Written = std::array<const void*, 2 EYES_HABITS(EYES_ONE)>;
+using Written = std::array<const void*, 3 EYES_HABITS(EYES_ONE)>;
 #undef EYES_ONE
 // Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
 // while it compiles.
@@ -75,6 +77,8 @@ inline constexpr Written Places = EYES_HABIT_PLACES;
 inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
+inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
@@ -84,6 +88,10 @@ template <int place>
 inline constexpr Shares SlotShare = pack::Share;
 template <int place>
 inline constexpr std::string_view SlotNotBuilt = pack::NotBuilt;
+template <int place>
+inline constexpr ::eyes::Places SlotWays = pack::Ways;
+template <int place>
+inline constexpr std::string_view SlotWaysNotBuilt = pack::WaysNotBuilt;
 }  // namespace eyes::characters
 
 #define EYES_SLOT 1
@@ -160,6 +168,28 @@ constexpr std::array<std::string_view, sizeof...(place)> all_not_built(std::inde
 }
 inline constexpr std::array<std::string_view, 1 + Beside> NotBuilt =
     all_not_built(std::make_index_sequence<1 + Beside>{});
+// The changes that each of them names for itself, and the first name that the pack does not build, in the same way.
+template <std::size_t... place>
+constexpr std::array<Places, sizeof...(place)> all_ways(std::index_sequence<place...>)
+{
+    return {{SlotWays<int(place)>...}};
+}
+inline constexpr std::array<Places, 1 + Beside> Ways = all_ways(std::make_index_sequence<1 + Beside>{});
+template <std::size_t... place>
+constexpr std::array<std::string_view, sizeof...(place)> all_ways_not_built(std::index_sequence<place...>)
+{
+    return {{SlotWaysNotBuilt<int(place)>...}};
+}
+inline constexpr std::array<std::string_view, 1 + Beside> WaysNotBuilt =
+    all_ways_not_built(std::make_index_sequence<1 + Beside>{});
+// Whether some eye of the build names a change for itself. If not, the build has nothing of it.
+constexpr bool names_ways()
+{
+    for (const Places& ways : Ways)
+        if (ways.at[0] != Places::None) return true;
+    return false;
+}
+inline constexpr bool NameWays = names_ways();
 
 // Whether some eye of the build answers to shaking with something else than a fight and its glare. If not, the build
 // has nothing of the other answers (engine/model/life.h).
@@ -210,6 +240,11 @@ inline const Habits& built(const EyeDesign& eye)
 inline const Shares& shares_of(const EyeDesign& eye)
 {
     return Share[Beside > 0 ? place_of(eye) : 0];
+}
+// The changes that the character of an eye names for itself.
+inline const Places& ways_of(const EyeDesign& eye)
+{
+    return Ways[Beside > 0 ? place_of(eye) : 0];
 }
 // The character of an eye.
 inline const Habits& of(const EyeDesign& eye)
