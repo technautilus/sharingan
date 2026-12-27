@@ -250,9 +250,9 @@ Sand closes around you. The edge of the iris draws in from all sides, slowly and
 
 ### `single_blow`
 
-<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: it looks aside with wide lids and back, the lids narrow, the pupil draws together, and the iris thumps once">
+<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: it looks aside with wide, worried lids and back, the lids narrow and turn angry, the pupil draws together, and the iris thumps once">
 
-Worried, a decision, one blow. The lids go wide and the look goes aside, to the left or to the right, and comes back. Both lids close to a firm line, and the pattern draws together and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows.
+Worried, a decision, one blow. The lids go wide and slant in worry, and the look goes aside, to the left or to the right, and comes back. Both lids close to a firm, angry line, and the pattern draws together and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows. How far the lids worry and get angry is said by the character, with [`WorryMost` and `AngerMost`](../README.md#how-far-a-face-goes): an eye without them only opens and narrows.
 
 - **Which eyes:** all
 - **To have it:** name `SingleBlow` in the list of a pack, as below
@@ -270,13 +270,46 @@ It fixes you. The look stays on you, and the eye does not come nearer. The upper
 - **Its file:** [`killing_intent.h`](killing_intent.h), a description with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `moon_gaze`
+
+<img src="../../../../docs/images/moon_gaze.gif" width="233" alt="Gaara's eye: the small pale iris looks up and a little to the side at once, stays there for some seconds without a move, and is back at once">
+
+It looks up at the moon. The look is up there at once, a little to the side and always to the same one, and stays for four or five seconds in which nothing moves. Then it is back at once. It is small, and made for the list `Gestures` of a character: Gaara, who does not sleep, sits awake at night and looks at the moon.
+
+- **Which eyes:** all
+- **To have it:** name `MoonGaze` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`gaara`](../packs/gaara/README.md) has it.
+- **Its file:** [`moon_gaze.h`](moon_gaze.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `relish`
+
+<img src="../../../../docs/images/relish.gif" width="233" alt="Orochimaru's eye: the upper lid sinks a little and the lower one comes up in a small smile, slowly; they stay so for some seconds and let go">
+
+It pleases him. The upper lid sinks a little and the lower one comes up in a small smile, both slowly. They stay so for two to four seconds and let go as slowly, while the look rests on you. It is small, and made for the list `Gestures` of a character: Orochimaru, who smiles with narrowed eyes. How far the lower lid comes up is said by the character, with `SmileMost`.
+
+- **Which eyes:** all
+- **To have it:** name `Relish` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
+- **Its file:** [`relish.h`](relish.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `concern`
+
+<img src="../../../../docs/images/concern.gif" width="233" alt="Sakura's eye: it looks aside with wide lids that slant in worry, comes back, and the lower lid comes up in a small smile">
+
+Somebody is on her mind. The look goes aside with wide, worried lids, to the left or to the right, and stays there for a second. Then it is back, the worry goes, and she smiles a little: all is well. It is small, and made for the list `Gestures` of a character: Sakura, who worries about others. It begins as her `single_blow` does and ends in relief. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
+
+- **Which eyes:** all
+- **To have it:** name `Concern` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
+- **Its file:** [`concern.h`](concern.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ## Whose effect
 
 An effect stands for something in a story. Name one in a pack if it means something for its eyes, and not because another pack has it. The profile of an eye says for each effect [what it stands for](../packs/README.md#the-profile-of-an-eye).
 
 - `turn` belongs to the Sharingan. The Byakugan does not turn, and neither does a slit.
 - `ring_push` belongs to the Rinnegan, `blood` to Amaterasu, and `negative` to Tsukuyomi.
-- `sand_coffin` is the sand of Gaara, `single_blow` the fist of Sakura, and `killing_intent` and `strike` are Orochimaru's.
+- `sand_coffin` is the sand of Gaara, `single_blow` the fist of Sakura, and `killing_intent` and `strike` are Orochimaru's. So are their gestures: `moon_gaze`, `concern` and `relish`.
 - `glow` is for a power that is seen as light in the story.
 
 [Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.

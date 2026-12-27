@@ -11,12 +11,13 @@ namespace effects {
 
 // clang-format off
 /**
- * Worried, a decision, one blow. The lids are wide, and the look goes aside, as if to somebody. It comes back, both lids
- * close to a firm line, and the pattern draws together and stands, as a fist that closes. Then the iris thumps once,
- * hard and short, and is back at once.
+ * Worried, a decision, one blow. The lids are wide and slant in worry, and the look goes aside, as if to somebody. It
+ * comes back, both lids close to a firm line that slants in anger, and the pattern draws together and stands, as a fist
+ * that closes. Then the iris thumps once, hard and short, and is back at once.
  *
  * A heartbeat has two thumps to a beat, and beats again. A strike draws back first and stays before you. This one does
- * neither. All times count from the beginning: the decision is one moment for the lids and for the fist.
+ * neither. All times count from the beginning: the decision is one moment for the lids and for the fist. How far the
+ * lids worry and get angry is said by the character: WorryMost and AngerMost.
  */
 inline constexpr play::Effect single_blow = {
     .name   = "single_blow",
@@ -34,25 +35,26 @@ inline constexpr play::Effect single_blow = {
             .after    = {.held = 0.0f, .over = 0.25f, .left = 0.30f, .left_gone = 0.30f},
         },
         {
-            // The lids: as wide as they go while she looks there, and then firm until the blow is over.
+            // The lids: as wide and as worried as they go while she looks there, and then firm until the blow is over.
             .keys = {
                 {.to = {.of = {-1.0f, -1.0f}}, .pace = 24.0f},
                 {.at = {.times = 0.98f}, .to = {.of = {0.30f, 0.36f}}, .pace = 22.0f},
                 {.at = {.times = 2.25f}, .to = {.of = {0.0f, 0.0f}}, .pace = 6.0f},
             },
-            .outs     = {{play::Channel::Upper, play::Mix::Add, 0.80f}, {play::Channel::Lower}},
+            .outs     = {{play::Channel::Upper, play::Mix::Add, 0.80f}, {play::Channel::Lower}, {play::Channel::Slant}},
             .cut      = play::Cut::Rest,
             .cut_pace = 16.0f,
             .gone     = 0.004f,
             .after    = {.held = 0.0f, .over = 0.70f, .left = 1.10f, .left_gone = 1.10f},
         },
         {
-            // The fist. With the stare the pattern is drawn together by 0.17 at most.
+            // The fist, and the anger with it. With the stare the pattern is drawn together by 0.17 at most.
             .keys = {
                 {.at = {.times = 1.05f}, .to = {.of = {0.85f, 1.00f}}, .pace = 13.0f},
                 {.at = {.times = 1.68f, .varies = {0.95f, 1.07f}}, .to = {.of = {0.0f, 0.0f}}, .pace = 75.0f},
             },
-            .outs     = {{play::Channel::Tight, play::Mix::Add, 0.17f, play::Character::StareTight}},
+            .outs     = {{play::Channel::Tight, play::Mix::Add, 0.17f, play::Character::StareTight},
+                         {play::Channel::Slant, play::Mix::Add, 0.64f}},
             .cut      = play::Cut::Rest,
             .cut_pace = 16.0f,
             .gone     = 0.02f,

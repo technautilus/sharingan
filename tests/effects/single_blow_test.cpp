@@ -10,7 +10,7 @@
 
 using namespace eyes;
 
-// She looks aside with wide lids, and back. The lids close to a firm line, the pattern draws together and stands, and
+// She looks aside with wide, worried lids, and back. The lids close to a firm, angry line, the pattern draws together and stands, and
 // the iris is as large as it was. Then one blow, within a few pictures, larger than any thump of a heartbeat, and from
 // there on the iris only gets smaller, down to where it was.
 int main()
@@ -54,7 +54,8 @@ int main()
         (shown.leans[back].look_x < 0.0f ? left : right) += 1;
         assert(shown.leans[back].upper < -0.7f && aside * Refresh > 0.4f && back < decided &&
                std::fabs(shown.leans[decided].look_x) < 0.05f);
-        // The lids are firm when the blow comes.
+        // The lids are worried there. They are firm when the blow comes, and angry until then.
+        assert(shown.leans[back].slant < -0.85f && shown.leans[first - 1].slant > 0.75f);
         assert(shown.leans[first].upper > 0.2f && shown.leans[first].lower > 0.25f);
         soonest = std::min(soonest, first * Refresh), latest = std::max(latest, first * Refresh);
         longest = std::max(longest, shown.took());
