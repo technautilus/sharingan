@@ -259,7 +259,7 @@ A pack names one style for all its eyes with `EYES_STYLE`, and others for single
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
-All styles of a pack have one size of the iris today, because the tables have a fixed size. More than one is in work.
+The round pattern has one size for all eyes of a pack, because the tables have a fixed size. The whole eye of a single eye can be smaller than that (`IrisSize` in a style for single eyes), and its iris can be a tall oval (`IrisTall`). The life says in the pose how much of its size and of its height an eye has, and the ball and the lids take it once for a picture.
 
 ## The table of the eyes
 

@@ -176,7 +176,7 @@ The iris of such an eye is a quarter higher than wide, with its pattern, and as 
 - The height is between 1 and 1.4. A style that leaves the line out has the height of the style of the pack, as with every number; a round eye in a pack of tall ones says `IrisTall = 1.0f`.
 - The pattern alone is round, as it has the size of the pack. An eye draws to its height behind the lids of its first blink, with the first quarter of its white, as a smaller eye draws to its size. It is round again when its white has gone.
 - A tall style brings its own lids. The lids of the pack that hold a round iris cut a tall one above and below.
-- A pack with a tall iris has other code than a pack without one where a pose is made and read: the pose of the life and that of the ball hold one number more. A pack without one is byte for byte what it was.
+- A pack with a tall iris has other code than a pack without one where a pose is made and read: the pose of the life and that of the ball hold one number more. A pack with one style that is not tall is byte for byte what it was. A pack with styles for single eyes holds the new number for each of its styles, 4 bytes, also when none of them is tall, and finds a style in its table with 8 bytes more of code, once for a picture.
 
 `eye_tall_test_<name>` is built for the pack: it measures the height of each tall eye in the picture, and whether the edges of its outlines have room when the eye is as near as it comes.
 

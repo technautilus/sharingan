@@ -24,7 +24,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Make it yours*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
-**Not yet:** every shape is black. A colour for the shapes, highlights that lie over the iris, and an iris that is taller than wide are in work.
+**Not yet:** every shape is black. A colour for the shapes and highlights that lie over the iris are in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
 ## Which way the pattern stands
 
@@ -43,7 +43,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **the outline**: the two corners, and the arcs of the upper and the lower lid when they rest, stand wide open, glare and are shut
 - **where the lids stand** when the eye is calm, awake after a fight, or bored
 - **the white**, in any one colour, also a dark one, and **the shadow** under the upper lid
-- **the line around the iris**, and how large the iris is
+- **the line around the iris**, how large the iris is, and whether it is round or a tall oval
 - **a line along the lids**, in one colour, with a width that can vary from corner to corner
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
@@ -57,7 +57,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - The editor changes the pattern and the colours only. The shape of the eye in the editor is in work.
 - A lid is one arc. A lid with a corner is not possible yet.
 - A skin works, but is still slow on the watch: the heaviest pictures may stutter. Its repair is in work.
-- All eyes of a pack have irises of one size. A size for single eyes is in work.
+- The round pattern has one size for all eyes of a pack. The whole eye of a single eye can be smaller, down to 0.6 of that size, and never larger: [A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye).
 - Nothing can be drawn on the skin, such as marks or veins.
 
 ## How it behaves
