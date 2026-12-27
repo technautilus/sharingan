@@ -10,7 +10,7 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 | --- | --- |
 | [`naruto`](../../../../../tools/eyes/patterns/naruto.py) | **His own.** Clear blue in two flat tones, a round pupil, and one tall light at its left. A heavy black bow lies over it, whose outer end sinks to a point. |
 | [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. His skin is red with the light of its chakra. Black rims run all around the eye, heavy above and below, and pointed at both corners. It is the one that its power tires. |
-| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. The orange paint of the toads around its outer half is [switched off](#what-is-missing) for now. His lids are narrower, so that the upper one hides the top fifth of the iris, and his outline is the heaviest of the four. |
+| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. The paint of the toads lies around its outer half, orange to the rim of the screen, his lids are narrower, so that the upper one hides the top fifth of the iris, and his outline is the heaviest of the four. |
 | [`rikudo_sennin`](../../../../../tools/eyes/patterns/rikudo_sennin.py) | **Six Paths Sage Mode.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross whose arms thin to their ends. His lids stand open, clear of the iris. His face has no paint, and is light beside his bright cloak. The outline of the eye is a greyish brown, not black: broad above, and thin below. |
 
 Each eye is Naruto in another state, and each behaves so:
@@ -98,7 +98,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Gather`: the bar draws together, and the one opening lets it go. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
-| Skin and line | The orange is the paint around his eyes, "orange pigmentation around his yellow eyes" (chapter 418, page 6 [14]). In the still it is a patch around the outer half of the eye, and at the inner corner there is ordinary skin. [15] So it was here until it was [switched off](#what-is-missing): it began above the middle of the iris, was 0.56 radii of the iris high at the outer corner, and went on to the rim of the screen, which cut off the last part of it. In the still it ends 1.65 radii beyond the corner. The outline is the heaviest above, and grows below towards the outer corner, as in the still. [15] |
+| Skin and line | The orange is the paint around his eyes, "orange pigmentation around his yellow eyes" (chapter 418, page 6 [14]). In the still it is a patch around the outer half of the eye, and at the inner corner there is ordinary skin. [15] So it is here: it begins above the middle of the iris, is 0.56 radii of the iris high at the outer corner, and goes on to the rim of the screen, which cuts off the last part of it. In the still it ends 1.65 radii beyond the corner. The outline is the heaviest above, and grows below towards the outer corner, as in the still. [15] |
 
 **Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), as a pointer to chapter 409. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420. [14] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to chapter 418. [15] [A still at CBR](https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/09/Naruto-sage-mode-Cropped.jpg). [17] [The official page of episode 155](https://naruto-official.com/en/anime/naruto2/list/01_599), "The First Challenge".
 
@@ -136,9 +136,8 @@ Each signature has a part in the lids or in the look that none of the others has
 
 ## What is missing
 
-The engine cannot draw these yet, or not fast enough, so the four eyes are without them:
+The engine cannot draw these yet, so the four eyes are without them:
 
-- **The orange paint of the Sage.** The engine can draw it, and it is switched off: a shade takes the watch too long, about 12 ms of each picture with [Muzan](../kimetsu/README.md#measured-on-the-watch). The pictures on this page still show it.
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him. The screen shows only what lies close around the eye, and they lie further down.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 - **A lid with a corner.** The lids of the anime are nearly straight strokes that meet at an angle. Here a lid is one bow.
@@ -148,7 +147,7 @@ The engine cannot draw these yet, or not fast enough, so the four eyes are witho
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/naruto.h`](../../styles/naruto.h): measured from pictures of the anime. Large, open and nearly level, with an outer corner close to the iris, and an iris that touches both lids. The iris takes 44 % of the screen, against 42 % in the watch as it comes. The line along the lids is nearly black, and the skin that of his face. |
-| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): broad black rims, a skin red with the chakra, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids and the line, on the skin of the pack. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
+| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): broad black rims, a skin red with the chakra, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids, the line, and the orange around the outer half of the eye, on the skin of the pack. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
 | Its characters | One for each eye: [`naruto`](../../characters/naruto.h), [`kyuubi`](../../characters/kyuubi.h), [`sennin`](../../characters/sennin.h) and [`rikudo_sennin`](../../characters/rikudo_sennin.h). [The page of the characters](../../characters/README.md#the-four-of-naruto) has their numbers. |
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | What each does by itself | `naruto`: `Cheer`. `kyuubi`: `Sneer`. `sennin`: `DeepBreath`. `rikudo_sennin`: `Notice`. [They](../../effects/README.md#cheer) came with this pack too. |
@@ -181,10 +180,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels filled with colour | 57,127 | 92,290 |
 | Lit pixels | 170,580 | 89,072 |
 | Rows with light in them | 466 | 299 |
-| Strips sent in ten pictures | 242 | 205 |
+| Strips sent in ten pictures | 246 | 205 |
 | Pixels dimmed by the lids | 9,689 | 9,831 |
 | Pixels of the line along the lids | 27,118 | 0 |
-| Pixels of the skin | 161,591 | 0 |
+| Pixels of the skin | 161,569 | 0 |
+| Pixels of the paint on it, with the sage | 23,959 | 0 |
 | Pixels of the halo in the night | 12,670 | 13,664 |
 | Outlines drawn | 6 | 30 |
 | Fast memory for the tables | 137,040 bytes | 131,372 bytes |
