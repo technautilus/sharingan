@@ -316,7 +316,7 @@ Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYE
 
 ## The sheet of an eye
 
-`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what a finger does, and the change to the next eye. It also says how far the iris goes in a look, and while the watch is shaken weakly and hard, in pixels of the watch and in hundredths of the opening of the eye. In a fight 25 hundredths are hardly seen, 35 are. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
+`eye_sheet_pack_<name>` prints what each eye of a pack does in this build: the files of its character and its style, how often it glances, stares and glows, which effects its power shows and how often, what shaking does, what a finger does (it turns the pattern, the eye looks at it, is pushed by it, or takes no notice of it), and the change to the next eye. It also says how far the iris goes in a look, and while the watch is shaken weakly and hard, in pixels of the watch and in hundredths of the opening of the eye. In a fight 25 hundredths are hardly seen, 35 are. The numbers come from the build and not from the files, so a number that you left out is there too. The program is built with the others. With the name of an eye it prints that one alone.
 
 After the sheets it says what it has found, one line each:
 
