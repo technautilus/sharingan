@@ -190,7 +190,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | --- | --- | --- | --- | --- | --- |
 | Pattern and colours of an eye | `tools/eyes/patterns/<name>.py` | `EYES_ORDER` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), or the editor of the [living page](https://yunho7687.github.io/irisling/) | Numbers | `eye_pack_test_<pack>`, `eye_change_test_<pack>` |
 | Which way the pattern stands, whether its power turns it | `upright`, `turns` in the same file | | [An eye that stands upright](main/apps/app_eyes/README.md#an-eye-that-stands-upright), or the editor | Numbers | `eye_pack_test_<pack>` |
-| Shape of the eye: lids, white, shadow, line around the iris, size of the iris, line along the lids, skin | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
+| Shape of the eye: lids and their faces (a smile, worry, anger), white, shadow, line around the iris, size of the iris, line along the lids, skin | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
 | How the eye behaves | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
@@ -198,7 +198,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The life does not use the faces of the lids yet. The editor cannot change the size of the iris. A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
