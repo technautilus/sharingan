@@ -106,10 +106,10 @@ public:
 
         const Pose pose   = screen.life().pose();
         const bool lidded = !screen.life().quiet();
-        const bool whole  = feel::WholeEye && lidded && pose.white > 0.0f;
+        const bool whole  = lids.style().whole_eye && lidded && pose.white > 0.0f;
         // The disc of the iris on its ball: a pixel has a squared distance from the middle of the pattern.
         Disc disc;
-        disc.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press});
+        disc.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lids);
         constexpr float Rim = Radius * feel::Size;
         const float looked  = whole && iris.even() ? iris.evenFrom() : float(Iris::MostSquare);
         const float red     = float(iris.coreRadius() * iris.coreRadius());
@@ -198,9 +198,10 @@ private:
     // Where the ball shows the flat pattern, as EyeRaster finds it beside the iris.
     class Disc {
     public:
-        void set(const Eyeball::Pose& pose)
+        void set(const Eyeball::Pose& pose, const Styled& whose)
         {
             constexpr float Rim = Radius * feel::Size;
+            _ball.wear(whose);
             _ball.set(pose);
             _form = _ball.form();
             _x = Radius + _ball.middleX() * Rim, _y = Radius + _ball.middleY() * Rim;

@@ -82,6 +82,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
     // disc, as the eye has it in its colours. It changes slowly along a lid, and the watch is slow at roots: so it is
     // asked in one column of every piece, and goes straight from one of them to the next.
     Eyeball ball;
+    ball.wear(lids);
     ball.set(look);
     constexpr float Rim = Radius * feel::Size, Way = Rim * feel::HaloReach;
     const Eyeball::Form form = ball.form();

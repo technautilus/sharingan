@@ -58,6 +58,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | Line | What it names | Without the line |
    | --- | --- | --- |
    | `EYES_STYLE` | The shape of the eye: one file of [`styles/`](../styles/README.md). | `uchiha` |
+   | `EYES_STYLES` | Shapes for single eyes, beside that of the pack: `(style, eye, eye), (style, eye)`. See [A style for single eyes](#a-style-for-single-eyes). | Every eye has the style of the pack |
    | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `uchiha` |
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
@@ -72,6 +73,47 @@ Every eye that is drawn is in the table of the firmware already, and a watch is 
 
 A pack cannot bring code. A new effect is a file in `effects/`, a new change one in `changes/`, a new shape one in `styles/` and a new character one in `characters/`: [the guide of the app](../README.md#what-you-can-add) says how to make each. The pack then names it.
 
+## A style for single eyes
+
+The eyes of a pack need not all look alike around their patterns. `EYES_STYLE` is the style of the pack, and `EYES_STYLES` names others beside it, each in brackets with the eyes that have it:
+
+```c
+#define EYES_STYLE cold
+#define EYES_STYLES (gentle, sarada), (dark, madara, obito_kakashi)
+```
+
+Here `sarada` has the lids, the white and the look of `gentle`, `madara` and `obito_kakashi` have what `dark` says, and every other eye of the pack is `cold`. The first name in a bracket is a file of [`styles/`](../styles/README.md), and the others are eyes of `EYES_ORDER`.
+
+Such a file may be a whole style, as `gentle` is. Or it says only what it changes, and all else is as in the style of the pack. [`styles/dark.h`](../styles/dark.h) is the one to copy: two lines, a ball that is dark around the iris, and no line around the iris.
+
+```c++
+#pragma once
+#include "../model/eye_design.h"
+
+namespace eyes::feel {
+
+inline constexpr Rgb White     = {56, 56, 64};
+inline constexpr float RimLine = 0.0f;
+
+}  // namespace eyes::feel
+```
+
+Every number of a style can be written so, under the name that it has in [`styles/uchiha.h`](../styles/uchiha.h). What neither the file nor the style of the pack says is the number of the watch as it comes.
+
+A key that brings the next eye ends what the last one does within a twentieth of a second, with its own lids and its own numbers. The lids of the next eye come in its style. No picture has the lids of one eye with the numbers of another.
+
+What a pack cannot do yet:
+
+- All its styles have one `IrisSize`. A file for single eyes leaves that line out, and has the size of the pack.
+- A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
+- There is room for 16 styles beside that of the pack.
+
+A line that breaks one of these, names an eye that the pack does not have, gives an eye two styles, or names a file that is not there, stops the build with a sentence that says which.
+
+`eye_styles_test_<name>` is built for the pack: it looks at each eye for the lids, the white and the line of its style, and presses the key in the middle of a fight, a glare, a blink and a stare. A build that names one style in place of the pack's, `-DEYES_STYLE=<name>`, leaves the eyes of `EYES_STYLES` as they are.
+
+**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 204 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
+
 ## What the test asks
 
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
@@ -81,7 +123,7 @@ A pack cannot bring code. A new effect is a file in `effects/`, a new change one
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
-Two more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects.
+Three more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects. `eye_styles_test_<name>` looks at the styles of its eyes: see [A style for single eyes](#a-style-for-single-eyes).
 
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
 

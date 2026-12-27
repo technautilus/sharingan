@@ -30,9 +30,10 @@ int own_contours(const EyeDesign& design)
 
 // The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
 // middle they are EyeRaster::IrisFrom and IrisTo.
-std::pair<int, int> columns(const Eyeball::Pose& look)
+std::pair<int, int> columns(const Eyeball::Pose& look, const Styled& whose)
 {
     Eyeball ball;
+    ball.wear(whose);
     ball.set(look);
     const float middle = ball.middleX(), wide = ball.wide();
     const auto column = [](float at) { return int(Radius + at * (Radius * feel::Size)); };
@@ -41,9 +42,9 @@ std::pair<int, int> columns(const Eyeball::Pose& look)
 
 // Before the first blink the light is in the iris only. In a style without anything beside the iris this is so for
 // ever.
-bool whole_eye(const Life::Pose& pose, bool lidded)
+bool whole_eye(const Life::Pose& pose, bool lidded, const Styled& whose)
 {
-    return feel::WholeEye && lidded && pose.white > 0.0f;
+    return whose.style().whole_eye && lidded && pose.white > 0.0f;
 }
 
 }  // namespace
@@ -112,6 +113,11 @@ void EyeScreen::move(float seconds)
     _life.update(seconds, idle(), _shaken);
     _pose   = _life.pose();
     _lidded = !_life.quiet();
+    // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without
+    // lids: so the lids of the last eye are never seen with the numbers of this one, and those of this one stand
+    // where they belong when they come. The iris is told first, before its tables are made, and the lids take it
+    // from there.
+    if (!_lidded) _iris->wear(_life);
     // The hand turns the pattern, and with its power the eye turns it by itself.
     const float own = seconds > 0.0f ? _pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
@@ -155,7 +161,7 @@ void EyeScreen::pose()
 void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
 {
     // The glare makes the iris lighter, not the white.
-    iris.whole(whole_eye(pose, lidded) ? pose.white / glareLight(pose) : 0.0f);
+    iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);
 }
@@ -165,10 +171,11 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
 {
     // Without the whole eye the lids need no more than the columns in which the iris is seen, also when the eye looks
     // aside.
-    const bool whole = whole_eye(pose, lidded);
+    lids.wear(iris);
+    const bool whole = whole_eye(pose, lidded, lids);
     const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
     if (lidded) {
-        const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look);
+        const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
         lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
     }
     raster.look(look, lidded ? &lids : nullptr, whole);

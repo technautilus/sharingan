@@ -5,6 +5,7 @@
  */
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
+#include "eye_style_ranges.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -38,6 +39,8 @@ std::string said(float number)
 // What the drawing relies on, whatever the style is.
 void shape()
 {
+    // Every number of the style is in the range that the table of its fields gives it (styles/style.h).
+    for (const Style& style : styles::All) need(outside(style).empty(), "a number of the style is outside its range: " + outside(style) + ".");
     const Outline& o = feel::Shape;
     // Both corners lie on the round screen, and the inner one is at the left.
     need(o.inner_x < 0.0f && o.outer_x > 0.0f,

@@ -1,0 +1,203 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+#include "../model/eye_design.h"
+#include "outline.h"
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+// What a file of styles/ says, as one value: the engine holds a style so, and draws from nothing else. A file is one
+// way to write it; styles.h makes the values of a build from the files that its pack names.
+//
+// One line for each number of a style: its number in the table of fields, which is never used for anything else; its
+// type; its name in the value; its name in a file of styles/, and the engine's own number, as a file says it; how the
+// value has what a file says; its unit, the least and the greatest that it may be, and what it is. The value, its
+// table, the engine's own numbers and the reading of a file are all made from these lines, so they cannot disagree.
+// The outline comes before them, and is not in the list: it is two corners and seven arcs.
+//
+// A new number is a new line, at the end and with the next number of the table: its own number of the engine is the one
+// that means "as before", and no file of styles/ has to change.
+#define EYES_AS_WRITTEN(value) value
+#define EYES_OF_SCREEN(pixels) ((pixels) / ::eyes::Radius)  // A file says pixels of the screen, the value parts of its radius.
+#define EYES_STYLE_NUMBERS(number)                                                                                     \
+    number(10, float, iris_size, IrisSize, 0.42f, EYES_AS_WRITTEN, Screen, 0.15f, 1.0f,                                \
+           "The radius of the iris: the eye is so much longer than it")                                               \
+    number(11, float, upper_rest, UpperRest, 0.19f, EYES_AS_WRITTEN, Part, 0.01f, 0.95f,                               \
+           "Where the upper lid rests: 0 wide open, 1 shut. There it lies on its arc of rest")                         \
+    number(12, float, lower_rest, LowerRest, 0.40f, EYES_AS_WRITTEN, Part, 0.01f, 0.95f,                               \
+           "Where the lower lid rests")                                                                                \
+    number(13, float, upper_wide, UpperWide, 0.00f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "The upper lid in the stare")                                                                               \
+    number(14, float, lower_wide, LowerWide, 0.00f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "The lower lid in the stare")                                                                               \
+    number(15, float, upper_alert, UpperAlert, 0.14f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+           "The upper lid in a fight, and for a while after it")                                                       \
+    number(16, float, lower_alert, LowerAlert, 0.36f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+           "The lower lid in a fight, and for a while after it")                                                       \
+    number(17, float, upper_bored, UpperBored, 0.31f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+           "The upper lid of an eye that has lost interest")                                                           \
+    number(18, float, lower_bored, LowerBored, 0.46f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+           "The lower lid of an eye that has lost interest")                                                           \
+    number(19, float, lid_follow, LidFollow, 0.60f, EYES_AS_WRITTEN, Part, 0.0f, 1.5f,                                 \
+           "The upper lid goes this part of the way up and down with the look")                                        \
+    number(20, float, lower_follow, LowerFollow, 0.30f, EYES_AS_WRITTEN, Part, 0.0f, 1.5f,                             \
+           "The lower lid goes this part of the way up and down with the look")                                        \
+    number(21, float, shadow_deep, ShadowDeep, 0.20f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                               \
+           "The shadow of the upper lid reaches so far below it where it is deepest")                                  \
+    number(22, float, shadow_out, ShadowOut, 0.20f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "The edge of the shadow turns this part of the way further towards the outer corner than the lid")          \
+    number(23, float, shadow_light, ShadowLight, 0.75f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                             \
+           "The shadow leaves this much of the light")                                                                 \
+    number(24, float, look_wide, LookWide, 0.85f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                   \
+           "As far to a side as the look goes")                                                                        \
+    number(25, float, look_up, LookUp, 0.26f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                       \
+           "As far up as a calm eye looks")                                                                            \
+    number(26, float, look_down, LookDown, 0.32f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                   \
+           "As far down as a calm eye looks")                                                                          \
+    number(27, float, fight_up, FightUp, 0.50f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                     \
+           "As far up as the look goes in a fight")                                                                    \
+    number(28, float, fight_down, FightDown, 0.48f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                 \
+           "As far down as the look goes in a fight")                                                                  \
+    number(29, Rgb, white, White, (::eyes::Rgb{192, 192, 208}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                 \
+           "The white around the iris: one colour of the panel, red and blue in steps of 8, green in steps of 4")     \
+    number(30, bool, whole_eye, WholeEye, true, EYES_AS_WRITTEN, None, 0.0f, 1.0f,                                     \
+           "Off: no light beside the iris, which is still the round pattern between its lids")                        \
+    number(31, float, rim_line, RimLine, 4.5f, EYES_OF_SCREEN, Screen, 0.0f, 0.05f,                                    \
+           "The clean black line around the iris, where the white is")                                                \
+    number(32, float, ball_deep, BallDeep, 1.55f, EYES_AS_WRITTEN, Iris, 1.0f, 4.0f,                                   \
+           "From the middle of the ball to the rim of the iris: less turns it more")                                   \
+    number(33, float, ball_bowl, BallBowl, -0.10f, EYES_AS_WRITTEN, Iris, -0.5f, 0.5f,                                 \
+           "The middle of the iris lies so far behind its rim: before it, a dome, if below zero")                      \
+    number(34, float, ball_most, BallMost, 0.82f, EYES_AS_WRITTEN, Part, 0.0f, 0.95f,                                  \
+           "The sine of the angle that the ball turns at most")                                                        \
+    number(35, float, press_most, PressMost, 0.030f, EYES_AS_WRITTEN, Part, 0.0f, 0.2f,                                \
+           "A shut lid presses the ball flat by this part")                                                            \
+    number(36, float, press_drop, PressDrop, 1.2f, EYES_AS_WRITTEN, Times, 0.0f, 4.0f,                                 \
+           "A pressed ball is pushed down by so many times what it is pressed flat")
+
+namespace eyes {
+
+// The engine's own numbers, as a file of styles/ says them: what a style leaves out is found here. They are those of
+// the watch as it comes. The outline is a long, low, slanted eye; styles/uchiha.h says how it was measured.
+namespace styles {
+inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
+                                  {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},
+                                  {-1.576f, -0.615f, 0.70f}, {1.03f, 1.09f, 2.00f},
+                                  {-0.40f, -0.33f, 0.70f}, {1.03f, 0.82f, 2.00f},
+                                  {1.03f, 0.91f, 2.00f}};
+#define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) inline constexpr type Name = own;
+EYES_STYLE_NUMBERS(EYES_ONE)
+#undef EYES_ONE
+}  // namespace styles
+
+/**
+ * @brief What an eye looks like around its pattern: the outline of its lids and where they stand, the shadow under
+ * the upper one, how far the look goes, the white, and the ball behind the iris. Plain numbers, and nothing else.
+ *
+ * Lengths are parts of the radius of the iris, or of the radius of the screen where the table of fields says so: no
+ * number is a count of pixels. A value without anything written in it is the style of the engine.
+ */
+struct Style {
+    Outline shape = styles::Shape;
+#define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) type name = read(own);
+    EYES_STYLE_NUMBERS(EYES_ONE)
+#undef EYES_ONE
+};
+
+// The style that the numbers of a file give: written in a namespace, it takes each of them from there, or from the
+// nearest one around it that has it.
+#define EYES_STYLE_READ(number, type, name, Name, own, read, unit, least, greatest, text) read(Name),
+#define EYES_STYLE_HERE                                                                                                \
+    ::eyes::Style                                                                                                      \
+    {                                                                                                                  \
+        Shape, EYES_STYLE_NUMBERS(EYES_STYLE_READ)                                                                     \
+    }
+
+/**
+ * @brief The table of the fields of a style: for each its number, name, type, unit, the least and the greatest that
+ * it may be, where it lies in the value, and a line of text. What reads a style from bytes or writes it, checks its
+ * ranges, or shows it to somebody who adjusts it, is a loop over this table. The default of a field is what a
+ * Style{} has at its place.
+ */
+struct StyleField {
+    enum class Type : uint8_t {
+        Number,  // One float.
+        Flag,    // One byte: 0 or 1.
+        Colour,  // Three bytes: red, green, blue.
+        Point,   // Two floats: to the right, and down.
+        Arc,     // Three floats: the point that pulls a lid, and how hard. The range is that of the point.
+    };
+    enum class Unit : uint8_t {
+        None,
+        Iris,    // Parts of the radius of the iris.
+        Screen,  // Parts of the radius of the screen.
+        Part,    // Parts of one.
+        Times,   // So many times something else.
+        Colour,  // 0 to 255 for each of red, green and blue.
+    };
+    uint16_t number;
+    const char* name;
+    Type type;
+    Unit unit;
+    float least, greatest;
+    uint16_t place;  // In the value, in bytes.
+    const char* text;
+
+    // How many bytes of the value it is.
+    constexpr int size() const
+    {
+        return type == Type::Number ? 4 : type == Type::Flag ? 1 : type == Type::Colour ? 3 : type == Type::Point ? 8 : 12;
+    }
+    // How many numbers it has, each of them in its range.
+    constexpr int numbers() const
+    {
+        return type == Type::Colour || type == Type::Arc ? 3 : type == Type::Point ? 2 : 1;
+    }
+};
+
+inline constexpr float PullLeast = 0.05f, PullMost = 8.0f;  // Of how hard an arc is pulled, in every style.
+
+namespace styles {
+constexpr StyleField::Type type_of(float)
+{
+    return StyleField::Type::Number;
+}
+constexpr StyleField::Type type_of(bool)
+{
+    return StyleField::Type::Flag;
+}
+constexpr StyleField::Type type_of(Rgb)
+{
+    return StyleField::Type::Colour;
+}
+}  // namespace styles
+
+inline constexpr auto StyleFields = std::to_array<StyleField>({
+#define EYES_CORNER(number, name, text)                                                                               \
+    {number, #name, StyleField::Type::Point, StyleField::Unit::Iris, -4.0f, 4.0f,                                      \
+     uint16_t(offsetof(Style, shape) + offsetof(Outline, name##_x)), text},
+#define EYES_ARC(number, name, text)                                                                                  \
+    {number, #name, StyleField::Type::Arc, StyleField::Unit::Iris, -16.0f, 16.0f,                                      \
+     uint16_t(offsetof(Style, shape) + offsetof(Outline, name)), text},
+    EYES_CORNER(1, inner, "The corner of the eye at the left of the screen, from where the iris rests")
+    EYES_CORNER(2, outer, "The corner at the right")
+    EYES_ARC(3, wide_upper, "The upper lid wide open")
+    EYES_ARC(4, wide_lower, "The lower lid wide open")
+    EYES_ARC(5, rest_upper, "The upper lid as it rests")
+    EYES_ARC(6, rest_lower, "The lower lid as it rests")
+    EYES_ARC(7, glare_upper, "The upper lid in the glare")
+    EYES_ARC(8, glare_lower, "The lower lid in the glare")
+    EYES_ARC(9, shut, "Both lids, shut")
+#undef EYES_CORNER
+#undef EYES_ARC
+#define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text)                                    \
+    {number, #name, styles::type_of(type{}), StyleField::Unit::unit, least, greatest, uint16_t(offsetof(Style, name)), text},
+    EYES_STYLE_NUMBERS(EYES_ONE)
+#undef EYES_ONE
+});
+
+}  // namespace eyes
