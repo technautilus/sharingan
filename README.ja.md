@@ -213,6 +213,15 @@ idf.py -p PORT flash
 
 これはファンによるプロジェクトです。M5Stack、『NARUTO -ナルト-』『BORUTO -ボルト-』、その他の作品の権利者とは関係がなく、承認も受けていません。名称とデザインの権利は、それぞれの権利者にあります。
 
+## コントリビューター
+
+Irisling の開発に参加した人の一覧です。元のファームウェアとその作者は[謝辞](#謝辞)に記載しています。
+
+| 名前 | 内容 |
+| --- | --- |
+| <img src="https://github.com/yunho7687.png?size=64" width="32" align="middle" alt=""> [yunho7687](https://github.com/yunho7687) | 作者、メンテナー |
+| <img src="https://github.com/ArcueidShiki.png?size=64" width="32" align="middle" alt=""> [ArcueidShiki](https://github.com/ArcueidShiki) | パック [`nova`](main/apps/app_eyes/packs/nova/README.md) とエフェクト [Twinkle](main/apps/app_eyes/effects/README.md#twinkle)（[#7](https://github.com/yunho7687/irisling/pull/7)） |
+
 ## 謝辞
 
 - M5Stack：[元のファームウェアのソースコード](https://github.com/m5stack/M5StopWatch-UserDemo)

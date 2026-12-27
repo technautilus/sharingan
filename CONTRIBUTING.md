@@ -84,7 +84,7 @@ GitHub runs this for every pull request:
 
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The READMEs list the eyes that the packs have. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The READMEs list the eyes that the packs have, and the same contributors in each language. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
 - **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, its editor writes the eyes that it shows, and it says everything in English, in Chinese and in Japanese. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
@@ -95,6 +95,12 @@ python3 tools/check.py
 ```
 
 It uses all cores. If the computer has other work to do, `CHECK_JOBS=3 python3 tools/check.py` keeps every build and every run of the tests to 3 jobs at a time.
+
+## After the merge
+
+The READMEs list the people who worked on Irisling, under [Contributors](README.md#contributors). The list is kept by hand. When the first pull request of a person is merged, the maintainer adds one line to each of the three READMEs: the name on GitHub, the contribution, and the link to the pull request. A pull request does not have to change the list. The authors of the original firmware are listed under [Credits](README.md#credits).
+
+`python3 tools/check.py readme` stops when the three lists do not have the same names in the same order. It does not ask GitHub.
 
 ## Style
 
