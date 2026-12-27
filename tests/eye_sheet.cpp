@@ -91,8 +91,8 @@ struct Said {
     std::string line;   // The line of C++ that says it.
     std::string text;   // What it is.
     std::string name;
-    bool nothing                     = false;  // It is 0, or black.
-    std::vector<std::string> effects = {};     // Of the list of effects: their names.
+    bool nothing                   = false;  // It is 0, or black.
+    std::vector<std::string> names = {};     // Of a list, of its effects or of what it never does: what stands in it.
 };
 using All = std::vector<Said>;
 
@@ -126,6 +126,16 @@ Said said(const Listed (&list)[count])
             names};
 }
 
+// The list of what it never does.
+template <typename Word, std::size_t count>
+Said said_never(const Word (&list)[count])
+{
+    Said all{&list, "", "", "Never"};
+    for (const std::string_view word : list)
+        if (!word.empty()) all.names.emplace_back(word);
+    return all;
+}
+
 // The two that are no plain number are copied from the file of another part, and not from a line.
 #define EYES_HABIT_SAID(number, type, name, Name, own, unit, least, greatest, text) \
     ::sheet::said<type>(Name, #type, #Name, text),
@@ -136,7 +146,7 @@ Said said(const Listed (&list)[count])
     {                                                                                                        \
         {&Powers, "inline constexpr Power Powers[] = {...};",                                                \
          "What the power costs the lids, a line for each kind of eye: as in characters/uchiha.h", "Powers"}, \
-            ::sheet::said(Effects), EYES_HABITS(EYES_HABIT_SAID)                                             \
+            ::sheet::said(Effects), ::sheet::said_never(Never), EYES_HABITS(EYES_HABIT_SAID)                 \
     }
 #define EYES_STYLES_SAID()                                                                       \
     ::sheet::All                                                                                 \
@@ -240,6 +250,7 @@ struct Shelf {
         const All seen = seen_by(place), pack = seen_by(0), engines = engine();
         std::vector<std::pair<Said, Who>> all;
         for (std::size_t i = 0; i < seen.size(); ++i) {
+            if (seen[i].name == "Never") continue;  // An eye may have none.
             const bool packs = seen[i].place == pack[i].place;
             // What a pack has that names none, it has not chosen either.
             const bool nobody = seen[i].place == engines[i].place || (packs && !given);
@@ -322,31 +333,50 @@ std::string part(float number)
     return text;
 }
 
+// One of the two lists of a character, as it says it or has it.
+Said said_at(int place, std::string_view name)
+{
+    for (const Said& one : Characters.seen_by(place))
+        if (one.name == name) return one;
+    return {};
+}
+const Said never(int eye)
+{
+    return said_at(characters::Worn_by.of[eye], "Never");
+}
+
 // What the uses of its power show. They are thrown with the dice of the engine and not worked out: so a rule that
 // the engine gets is in the sheet without a line here.
-void effects(const EyeDesign& eye)
+constexpr int Uses = 20000;
+std::array<int, Effects::Count> shown_by(const EyeDesign& eye)
 {
-    constexpr int Uses = 20000;
     static const Effects all;
     std::array<int, Effects::Count> seen{};
     Dice dice(1);
     int8_t last = Effects::None;
-    int nothing = 0;
     for (int use = 0; use < Uses; ++use) {
         const Effects::Program program = all.pick(eye, last, dice);
-        nothing += program.count == 0;
         if (program.count > 0) last = program.parts[0].effect;
         for (int i = 0; i < program.count; ++i) ++seen[program.parts[i].effect];
     }
-    if (nothing == Uses) return line("effects", "none");
+    return seen;
+}
+// An effect by the name that a pack has for it.
+std::string effect(int which)
+{
+    return std::string(name_in(EYES_TEXT(EYES_EFFECTS), which));
+}
+void effects(const EyeDesign& eye)
+{
+    const std::array<int, Effects::Count> seen = shown_by(eye);
     std::vector<std::string> shown, idle;
-    for (int8_t i = 0; i < Effects::Count; ++i) {
+    for (int i = 0; i < Effects::Count; ++i) {
         if (seen[i] > 0)
-            shown.push_back(std::string(all[i].name()) + " " + std::to_string((seen[i] * 100 + Uses / 2) / Uses));
+            shown.push_back(effect(i) + " " + std::to_string((seen[i] * 100 + Uses / 2) / Uses));
         else
-            idle.push_back(all[i].name());
+            idle.push_back(effect(i));
     }
-    line("effects", joined(shown) + "  (in so many of 100 uses of its power)");
+    line("effects", shown.empty() ? "none" : joined(shown) + "  (in so many of 100 uses of its power)");
     if (!idle.empty()) line("", "built, but never seen in this eye: " + joined(idle));
 }
 
@@ -392,6 +422,20 @@ Lived lived(const EyeDesign& eye)
     }
     return seen;
 }
+// Whether it glows when it has been shaken: after a fight of three seconds, in the ten that follow.
+bool glows_after_fight(const EyeDesign& eye)
+{
+    constexpr float Refresh = 0.016822f;
+    Life life(1);
+    life.be(eye);
+    bool glows = false;
+    for (float time = 0.0f; time < 13.0f; time += Refresh) {
+        life.update(Refresh, true, time < 3.0f ? 1.0f : 0.0f);
+        glows = glows || life.pose().glow > 0.0f;
+    }
+    return glows;
+}
+
 // How far its iris goes, from one end to the other, in pixels of the watch: while nobody touches it, and in a fight. It
 // is taken from the poses, as LookWide alone says nothing: it is in parts of the iris, and the character takes a part
 // of it.
@@ -494,6 +538,7 @@ void show(int number)
     line("turning", eye.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
     if (count > 1)
         line("next eye", change(number, (number + 1) % count) + ", into " + design_file((number + 1) % count));
+    line("never", never(number).names.empty() ? "nothing is said" : joined(never(number).names));
     line("iris", part(style.iris_size) + " of the screen; lids rest at " + part(style.upper_rest) + " and " +
                      part(style.lower_rest) + "; it looks " + part(style.look_wide) + " aside, " + part(style.look_up) +
                      " up");
@@ -546,26 +591,87 @@ void words_are_its_own()
             ". Write in its pack.h, from the least to the greatest: #define EYES_KINDS <word>, <word>");
 }
 
-// Its list of effects, as it says it or has it.
-Said effects_at(int place)
-{
-    for (const Said& one : Characters.seen_by(place))
-        if (one.name == "Effects") return one;
-    return {};
-}
 void effects_are_built()
 {
     for (int place = 0; place < Characters.count; ++place) {
         std::vector<std::string> strangers;
-        for (const std::string& name : effects_at(place).effects)
+        for (const std::string& name : said_at(place, "Effects").names)
             if (name != EveryEffect && name != NoEffect && place_in(EYES_TEXT(EYES_EFFECTS), name) < 0)
                 strangers.push_back(name);
         // What it has from the character of the pack is told there.
-        if (strangers.empty() || (place > 0 && effects_at(place).place == effects_at(0).place)) continue;
+        if (strangers.empty() || (place > 0 && said_at(place, "Effects").place == said_at(0, "Effects").place))
+            continue;
         refused.push_back(
             Characters.path(place) + " names effects that the pack does not build, and the eye never shows them: " +
             joined(strangers) + ". Write them in the line EYES_EFFECTS of its pack.h, or take them off the list.");
     }
+}
+
+// What the engine knows of all that an eye may do: the words that a list Never may have, beside the names of effects
+// and changes. Each is broken for a reason, which says what to write instead, or holds.
+std::string broken(std::string_view word, int number)
+{
+    const EyeDesign& eye = designs()[number];
+    const Habits& habits = characters::of(eye);
+    const int count      = int(designs().size());
+    // A number that allows a thing is enough, and so is the thing in its poses.
+    static std::vector<Lived> all(designs().size());
+    static std::vector<bool> known(designs().size());
+    if (!known[number]) all[number] = lived(eye), known[number] = true;
+    const Lived& seen = all[number];
+    if (word == "stares" && (habits.stare_of > 0 || seen.stares > 0))
+        return "it stares by itself. Write: inline constexpr uint32_t StareOf = 0;";
+    if (word == "looks away" && (habits.away_of > 0 || seen.away > 0))
+        return "it loses interest and looks away. Write: inline constexpr uint32_t AwayOf = 0;";
+    if (word == "power by itself" && ((habits.stare_of > 0 && habits.cast_every < 3600.0f) || seen.power > 0))
+        return "a stare may go on to its power. Write: inline constexpr uint32_t StareOf = 0; or, if it is to stare, "
+               "inline constexpr float CastEvery = 3600.0f;";
+    if (word == "tires" && habits.power(eye.kind).tires)
+        return "its lids sink after its power. Write false at the end of the line of its kind in Powers";
+    if (word == "light") {
+        if (habits.ember_of > 0 || seen.light > 0)
+            return "it glows by itself. Write: inline constexpr uint32_t EmberOf = 0;";
+        if (glows_after_fight(eye)) return "it glows after a fight. Write: inline constexpr float GlareGlow = 0.0f;";
+        static const Effects effects;
+        const auto shown = shown_by(eye);
+        for (int i = 0; i < Effects::Count; ++i)
+            if (shown[i] > 0 && effects[i].glows())
+                return "its power shows " + effect(i) + ", which glows. Take it off the list Effects";
+    }
+    if (const int which = place_in(EYES_TEXT(EYES_EFFECTS), word); which >= 0 && shown_by(eye)[which] > 0)
+        return "its power shows it. Take it off the list Effects";
+    if (place_in(EYES_TEXT(EYES_CHANGES), word) >= 0 && count > 1)
+        for (const int other : {(number + 1) % count, (number + count - 1) % count})
+            if (change(number, other) == word || change(other, number) == word)
+                return std::string("it is the change between this eye and ") + design_file(other) +
+                       ". Write another change for the two before it in EYES_CHANGES of the pack";
+    return "";
+}
+constexpr std::string_view NeverWords = "light, stares, looks away, tires, power by itself";
+void never_holds()
+{
+    // One line for all eyes of which the same is wrong.
+    std::vector<std::pair<std::string, std::vector<std::string>>> wrong, strange;
+    const auto tell = [](auto& lines, const std::string& says, int eye) {
+        for (auto& [text, eyes] : lines)
+            if (text == says) return eyes.push_back(design_file(eye));
+        lines.push_back({says, {design_file(eye)}});
+    };
+    for (int eye = 0; eye < int(designs().size()); ++eye)
+        for (const std::string& word : never(eye).names) {
+            const std::string from = Characters.path(characters::Worn_by.of[eye]) + " says never \"" + word + "\"";
+            if (place_in(NeverWords, word) < 0 && place_in(EYES_TEXT(EYES_EFFECTS), word) < 0 &&
+                place_in(EYES_TEXT(EYES_CHANGES), word) < 0)
+                tell(strange,
+                     from +
+                         ". That is no effect and no change of this pack, and none of the words that can be asked: " +
+                         std::string(NeverWords) + ". So it is not checked. Is it written as its file writes it?",
+                     eye);
+            else if (const std::string reason = broken(word, eye); !reason.empty())
+                tell(wrong, from + ", but " + reason + ", or take the word off the list Never.", eye);
+        }
+    for (const auto& [text, eyes] : wrong) refused.push_back(eyes_of(eyes) + ": " + text);
+    for (const auto& [text, eyes] : strange) left_out.push_back(eyes_of(eyes) + ": " + text);
 }
 
 // Two files that say the same are one character with two names.
@@ -573,7 +679,7 @@ bool alike(int one, int other)
 {
     for (const HabitField& field : HabitFields)
         if (number_in(characters::All[one], field) != number_in(characters::All[other], field)) return false;
-    return effects_at(one).line == effects_at(other).line;
+    return said_at(one, "Effects").line == said_at(other, "Effects").line;
 }
 
 void characters_differ()
@@ -608,7 +714,7 @@ int main(int count, char** words)
             std::printf("%s", Characters.path(place).c_str());
             for (const HabitField& field : HabitFields)
                 std::printf(" %.9g", double(number_in(characters::All[place], field)));
-            std::printf(" %s\n", effects_at(place).line.c_str());
+            std::printf(" %s\n", said_at(place, "Effects").line.c_str());
         }
         return 0;
     }
@@ -626,6 +732,7 @@ int main(int count, char** words)
     look_through(Characters, characters::Worn_by);
     look_through(Styles, styles::Worn_by);
     effects_are_built();
+    never_holds();
     characters_differ();
     words_are_its_own();
     for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());

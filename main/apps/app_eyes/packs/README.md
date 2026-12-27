@@ -223,7 +223,7 @@ After the sheets it says what it has found, one line each:
 
 | The line begins with | It means |
 | --- | --- |
-| `refused:` | The pack is not finished. It names no character or no style, a character names an effect that the pack does not build, or two characters are the same in every number and have the same effects. |
+| `refused:` | The pack is not finished. It names no character or no style, a character names an effect that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. |
 | `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
 

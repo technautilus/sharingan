@@ -10,5 +10,8 @@
 namespace eyes::feel {
 
 inline constexpr Listed Effects[] = {{"none"}};
+// It does not glow by itself, but after a fight.
+inline constexpr int EmberOf              = 0;
+inline constexpr std::string_view Never[] = {"light"};
 
 }  // namespace eyes::feel
