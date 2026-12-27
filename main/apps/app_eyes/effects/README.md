@@ -103,7 +103,7 @@ The eye takes aim: its pattern draws together, slowly and without light. Then it
 The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
 
 - **Which eyes:** all. Shapes move as the rings do.
-- **To have it:** name `RingWave` in the list of a pack, as below
+- **To have it:** name `RingWave` in the list of a pack, as below. The pack [`grandline`](../packs/grandline/README.md) has it.
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 

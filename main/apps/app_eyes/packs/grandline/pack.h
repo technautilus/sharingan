@@ -8,7 +8,7 @@
 #define EYES_STYLE     hawk
 #define EYES_CHARACTER hawk
 
-#define EYES_EFFECTS HawkStrike, Clench, Glow, Negative
+#define EYES_EFFECTS HawkStrike, RingWave, Clench, Glow, Negative
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
 #define EYES_CHANGES Rings
