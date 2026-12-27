@@ -175,7 +175,9 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
    build/eyes_preview/eyes_preview build/out sasuke    # build/out/kind-04-05.png, kind-05-06.png and their ways back: it is the fifth eye
    ```
 
-4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep.
+4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
+
+A change that is not to be on the watch for everybody has its `#include` in `changes.h`, but not its name in `EYES_CHANGES`. Put the name into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` instead: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
 
 What every change must keep:
 
@@ -336,7 +338,7 @@ If you work on one effect, these files are yours:
 - `tests/effects/<name>_test.cpp`
 - your two lines in `effects/effects.h`
 
-If you add a change, `changes/<name>.h` and your two lines in `changes/changes.h` are yours.
+If you add a change, `changes/<name>.h`, `tests/changes/<name>_test.cpp` and your two lines in `changes/changes.h` are yours.
 
 If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. The lines in `choice.h` say what the watch looks like and how it behaves for everybody: a pull request that adds a style or a character should leave them as they are.
 
@@ -351,7 +353,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 ## Tests and previews
 
-All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp` and `tests/effects/`.
+All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp`, `tests/effects/` and `tests/changes/`.
 
 [`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one. Both take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
 

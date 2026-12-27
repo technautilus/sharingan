@@ -7,6 +7,7 @@
 #include "awakening.h"
 #include "change.h"
 #include "eternal.h"
+#include "kamui.h"
 #include "rings.h"
 #include "ripples.h"
 #include "tomoe.h"
@@ -16,6 +17,9 @@
 // this list, before the first one that would take its eyes.
 //
 // A build may give another list to the compiler, as it may give other effects: -DEYES_CHANGES=Tomoe,Rings.
+//
+// Kamui is not on the watch. With it the list is:
+// Ripples, Tomoe, Awakening, Eternal, Kamui, Rings
 #ifndef EYES_CHANGES
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 #endif
