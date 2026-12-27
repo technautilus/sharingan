@@ -631,19 +631,23 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
+1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. Every line that you can write is in the list of [`engine/kinds/habits.h`](engine/kinds/habits.h), with what it is, its unit and its range, and `characters/makima.h` shows how such a file looks. In the first lines of the file write your own name. Do not copy `characters/uchiha.h`: it explains the numbers at length, but its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has none, and a tap only makes the eye look at you.
 4. Look at it for a while. Pauses say more than movement:
 
    ```bash
-   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name> && cmake --build build/preview_<name>
+   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name>
+   cmake --build build/preview_<name> --target gaze_preview eye_sheet   # only these two: without --target it is everything
    build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    build/preview_<name>/gaze_preview count three_tomoe                  # how often it does what in a minute, as a mean of 80
+   build/preview_<name>/eye_sheet three_tomoe                           # its sheet: all that it does, and what nobody has chosen
    ```
 
-   A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others.
+   A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others. [The sheet](packs/README.md#the-sheet-of-an-eye) is there to be laid beside the profile. The first lines of `tools/eyes_preview/gaze_preview.cpp` say how to film a tap, a finger and shaking.
+
+   This build has the eyes of the watch as it comes. To see your character in an eye of a pack, name the pack too: with `-DEYES_PACK=chainsaw` before `-DEYES_CHARACTER=<name>` it is the eye `makima`, which is rings and has no pattern of anybody's power.
 5. Run `build/eyes_preview/eye_character_test_<name>` in the usual build. It tests what a character must keep.
 6. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
 
@@ -827,7 +831,7 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
-- `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
+- `{{"none"}}` is no effect: a tap only makes the eye look at you. All the rest of the answer stays: the wait (`TapWaitFrom`), a blink before or after it, and the lid that hangs goes up. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
@@ -860,7 +864,7 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 `Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
 
-- When the eye has used its power, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- When the eye has answered a tap, with an effect or without one, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
 - A stare opens the eye as before. When it loses interest, the lid never goes up for that.
 - With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 
@@ -1015,6 +1019,8 @@ A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name
 - Two things laid over the eye in one picture which the default never has together get a sentence of their own.
 - The bytes are what the tables ask of the fast memory. A larger iris has larger tables. Whether each finds a piece that is large enough, only the line in the log of the watch says: see [On the watch](#on-the-watch).
 - *Pixels are lit that no count of this sheet knows* means that something new is drawn. Give it a count in [`tests/eye_cost.h`](../../../tests/eye_cost.h). It is found only outside the opening of the lids: what is new inside it you have to count unasked.
+
+For a character by itself, only the first of these matters, and what it says of eyes at rest and alive. A sentence about a change between two eyes of `uchiha` tells you nothing: your eye has other neighbours.
 
 A count beyond the default is no verdict. It says what to look at on the watch, and belongs into your pull request. Less than 10 % more is not told: another choice throws its dice in another order, and other things happen to meet in one picture.
 

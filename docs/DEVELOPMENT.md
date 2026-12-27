@@ -39,7 +39,7 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 2. **In doubt look for a source, or ask.** What no source says and nobody answers stays out of the file. An eye then has [the quiet value](../main/apps/app_eyes/characters/README.md#quiet-values), and the profile lists the question as open.
 3. **Never take over the numbers of somebody else,** and least of all those of the Uchiha. The last column names an eye that does it, so that you can look at it. Its numbers were found for that person.
 
-**How to go on from here.** Take the one or two kinds that are nearest. Go through their lines with the profile beside you, and take those that the profile supports. Begin with a copy of [`characters/plain.h`](../main/apps/app_eyes/characters/plain.h), which says nothing, and write these lines into it: [Make a character](../main/apps/app_eyes/README.md#make-a-character) has the steps, and [an example](#from-a-source-to-a-number) goes from three sources to a file. Then compare your eye with the profile by [its sheet](../main/apps/app_eyes/packs/README.md#the-sheet-of-an-eye), and look at the film.
+**How to go on from here.** Take the one or two kinds that are nearest. Go through their lines with the profile beside you, and take those that the profile supports. Where a source says less than the kind does, take a smaller number than the range: a late sleeper is not sleepy all day. Begin with a copy of [`characters/plain.h`](../main/apps/app_eyes/characters/plain.h), which says nothing, and write these lines into it: [Make a character](../main/apps/app_eyes/README.md#make-a-character) has the steps, and [an example](#from-a-source-to-a-number) goes from three sources to a file. Then compare your eye with the profile by [its sheet](../main/apps/app_eyes/packs/README.md#the-sheet-of-an-eye), which a character without a pack has too, and look at the film.
 
 **How to read the tables.** A name in the middle column is a line of the file of a character. Two numbers behind it are a range to begin in. [`engine/kinds/habits.h`](../main/apps/app_eyes/engine/kinds/habits.h) says of every number what it is, its unit, and what an eye has that leaves it out. The last column names files of [`characters/`](../main/apps/app_eyes/characters/README.md). *No eye yet* means that the engine can do it and nobody in the repository has it. *Not possible yet* means that no line can say it: [issue 105](https://github.com/yunho7687/irisling/issues/105) collects these.
 
@@ -47,6 +47,9 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 
 - The lids open for the power only as far as the first number of each line in `Powers` says, from 0 to 1. Whoever leaves out `Powers` has 0 there, and then `OpenOf` shows nothing.
 - `OpenOf` and `StillOf` are parts of the same hundred, and `StillOf` is 100 if it is left out. So `OpenOf` 100 needs `StillOf` 0. What is left of the hundred narrows the lids.
+- With `Droop` the upper lid does not stay at a tap, also with `OpenOf` 0 and with no effect: a tap and a fight take it up, and it hangs again after `AlertTime`, which is 9 seconds if it is left out. For somebody whom nothing startles that looks like surprise: take `AlertTime` 1.5 to 3.
+- The power comes by itself only out of a stare. So `CastEvery` and `CastOf` do nothing without `StareOf`.
+- With `AwayOf` the look goes aside and down. The lids sink with it only if the style says `UpperBored`.
 - `QuickOf`, `SlowOf` and `HalfOf` together are 100 at most.
 - `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` together are 90 at most, and the eye has to look at you, or at its `HomeX` and `HomeY`, for half of its time.
 - A gesture needs the list `Gestures` and `GestureOf`. An effect that a list names has to be among the `EYES_EFFECTS` of the pack too.
@@ -91,7 +94,7 @@ For example Madara and Grimmjow.
 
 | What is seen | The lines that say it | Who does it |
 | --- | --- | --- |
-| Lids half lowered at rest | `Droop` 0.2 to 0.45: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | No eye yet |
+| Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | No eye yet |
 | Looks aside slowly, and stays there | `JumpEach` 0.06 to 0.1, `SideLockFrom` 1 to 1.5, `SideLockTo` 2 to 3 | `madara` |
 | Light shaking is beneath him, hard shaking is a fight | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `madara`, `grimmjow` |
 | Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
@@ -146,7 +149,7 @@ For example Hinata, and Sasuke as a boy.
 | A tap startles: the lids fly up | `OpenOf` 80 to 100, `StillOf` 0 to 20, `SnapPace` 80 to 120 | `sasuke_boy` |
 | A finger pushes the look aside | `OnFinger` `Finger::Push`, `FingerFar` 0.4 to 0.7 | `hinata` |
 | Dizzy at light shaking | `OnShake` `Shake::Dizzy`, `FightFrom` 0.08 to 0.13 | `hinata` |
-| Never uses the power without being asked | `CastEvery` 3600, `StareOf` 0 | `hinata` |
+| Never uses the power without being asked | `StareOf` 0 | `hinata` |
 
 **Rather not:** a stare, a glare, a fight that is won.
 
@@ -159,7 +162,7 @@ For example Nezuko.
 | Lids that sink half way again and again | `HalfOf` 35 to 75, `HalfTo` 0.6 to 0.9, `BriefOf` 15 to 30 | `nezuko`, `sleepy` |
 | Slow blinks that open late | `SlowOf` 30 to 50, `LidOpen` 0.35 to 0.6 | `nezuko` |
 | Drifts off, and comes back late | `AwayOf` 20 to 45, `AwayHeldFrom` 1.5 to 3, `AwayHeldTo` 3 to 5 | `nezuko` |
-| Heavy lids also between the blinks | `Droop` 0.2 to 0.4 | No eye yet |
+| Heavy lids also between the blinks | `Droop` 0.2 to 0.4, `AlertTime` 1.5 to 3 | No eye yet |
 | Nods off, and starts up again | `Gestures` with an effect that lowers `Upper`, `GestureOf` 10 to 20. The one of the picture is only in [the tests](../tests/eye_leaning.h) | No eye yet |
 | Torn awake by a tap | `OpenOf` 100, `StillOf` 0, `SnapPace` 80 to 100 | `nezuko` |
 | Shaken: rocked to sleep | `OnShake` `Shake::Rocked`, `AfterShake` `After::Sleep` | `nezuko` |
@@ -176,7 +179,7 @@ For example Nova and Urashiki.
 | For an instant, or for longer | `SideLockFrom` 0.1 to 0.25, `SideLockTo` 0.6 to 1.8 | `curious` |
 | No two blinks alike | `BlinkVaries` 0.25 to 0.4, `QuickOf` 25 to 40, `HalfOf` 20 to 35 | `curious`, `urashiki` |
 | Surprised by a tap, now and then or every time | `OpenOf` 40 to 100, `StillOf` 0 to 20, `SnapPace` 80 to 100 | `curious` |
-| Plays with the power by itself | `CastEvery` 20 to 40, `CastOf` 1 to 2 | `curious` |
+| Plays with the power by itself, out of a stare | `StareOf` 8 to 20, `CastEvery` 20 to 40, `CastOf` 1 to 2 | `curious` |
 | A small joke when nobody asks | `Gestures` with an effect of its own, `GestureOf` 10 to 20 | `naruto` |
 | Gets bored, and more so the longer nobody comes | `AwayOf` 10 to 25 for the boredom. *Not possible yet:* that it grows | `curious`, `urashiki` |
 
@@ -260,7 +263,7 @@ For example Nagato and Kakashi.
 | Or hardly any look, and then for long | `GlanceOf` 5 to 12, `SideLockFrom` 2 to 3, `SideLockTo` 4 to 6 | `nagato` |
 | After the power there is none for a while | `CastAgain` 1.5 to 3 | `nagato` |
 | The lids sink after the power | `Powers`, with `true` at the end of each line | `nezuko` |
-| Heavy lids at rest | `Droop` 0.15 to 0.35 | No eye yet |
+| Heavy lids at rest | `Droop` 0.15 to 0.35, `AlertTime` 1.5 to 3 | No eye yet |
 | Lets shaking happen | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `nagato`, `kakashi` |
 
 **Rather not:** haste, wide lids, double blinks.
