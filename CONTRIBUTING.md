@@ -36,7 +36,7 @@ Three tests of Talk, and the previews that write PNG files, also need a componen
 
 The slowest ones compare thousands of pictures. All of them together take a minute and a half on twelve cores, and longer on fewer; a single one can take as long as that while the others run beside it. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
-To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
+To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
 
 ## The check of a pull request
 

@@ -39,6 +39,48 @@ jobs:
           cache-dependency-path: tools/eyes/requirements.txt
       - run: python3 tools/check.py drawings
 
+  page:
+    name: Page
+    runs-on: ubuntu-24.04
+    container: emscripten/emsdk:7.0.5
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Ninja
+        run: apt-get update -q && apt-get install -qy ninja-build
+      - run: python3 tools/check.py page
+      # Download it from the page of the run, unpack it and open index.html: it needs no server.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eyes-page
+          path: build/check/web/page
+          if-no-files-found: error
+
+  # The same page as a public one, of every commit on main. It is off: README.md in tools/eyes_web says how to switch it
+  # on.
+  publish:
+    name: Publish the page
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGE == 'true'
+    needs: [tests, page]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: eyes-page
+          path: page
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: page
+      - id: pages
+        uses: actions/deploy-pages@v5
+
   firmware:
     name: Firmware
     runs-on: ubuntu-24.04

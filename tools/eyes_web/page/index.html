@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Irisling</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <h1>Irisling</h1>
+  <nav id="packs" aria-label="Packs"></nav>
+</header>
+<main>
+  <section id="stage">
+    <div id="watch"><canvas id="eye" tabindex="0" aria-label="A living eye"></canvas></div>
+    <div id="controls">
+      <button id="before" aria-label="The eye before">&#8249;</button>
+      <output id="name"></output>
+      <button id="after" aria-label="The next eye">&#8250;</button>
+    </div>
+    <ul id="hints">
+      <li><b>Tap</b> its power</li>
+      <li><b>Drag</b> turn it</li>
+      <li id="keys"><b>&larr; &rarr;</b> next eye</li>
+      <li><button id="shake">Shake it</button></li>
+    </ul>
+    <div id="eyes" role="group" aria-label="Eyes"></div>
+  </section>
+</main>
+<footer>
+  The code of the watch itself, in your browser.
+  <a href="https://github.com/yunho7687/irisling">Source</a>
+  <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/CREDITS.md">Credits</a>
+</footer>
+<script src="packs.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
