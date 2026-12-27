@@ -30,4 +30,11 @@ enum class After : uint32_t {
     Sleep     = 4,  // The lids sink shut, stay so for some seconds, and open slowly.
 };
 
+// While a finger is on an eye whose pattern does not turn. The pattern of one that turns goes with the finger.
+enum class Finger : uint32_t {
+    Look    = 0,  // The eye looks at the finger, and goes with it. That is nobody's trait.
+    Push    = 1,  // The finger pushes the iris along, which comes back when it is let go.
+    Nothing = 2,  // The eye does what it does.
+};
+
 }  // namespace eyes

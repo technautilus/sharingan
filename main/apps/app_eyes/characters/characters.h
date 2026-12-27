@@ -43,8 +43,7 @@
 // What a list of effects must keep, wherever a character writes one.
 #define EYES_LISTED_WELL                                                                                               \
     static_assert(sound_list(Effects), "The list Effects of a character names an effect twice, or beside \"every\" or "   \
-                                       "\"none\", or has a share that is not 1 to 100");                                 \
-    static_assert(names_in(EYES_TEXT(EYES_EFFECTS)) <= MostEffects, "EYES_EFFECTS names more than 16 effects")
+                                       "\"none\", or has a share that is not 1 to 100")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
@@ -73,7 +72,7 @@ namespace pack {
 using namespace eyes::characters;
 inline constexpr Habits Whole   = EYES_HABITS_HERE;
 inline constexpr Written Places = EYES_HABIT_PLACES;
-inline constexpr Shares Share   = shares_in(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 }  // namespace pack
@@ -176,6 +175,15 @@ constexpr bool only_fight()
     return true;
 }
 inline constexpr bool Answers = Live || !only_fight();
+// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
+// else.
+constexpr bool all_turn()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns) return false;
+    return true;
+}
+inline constexpr bool AllTurn = !Live && all_turn();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS

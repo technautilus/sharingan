@@ -10,4 +10,5 @@
 #define EYES_CHARACTER hyuga
 #define EYES_EFFECTS   Farsight, Heartbeat, Glow, Negative
 #define EYES_CHANGES   Ripples, Tomoe, Rings
+#define EYES_KINDS     tomoe, mangekyo, eternal, rinnegan
 #define EYES_ORDER     byakugan_11, tenseigan_12

@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <climits>
 #include <cstdint>
+#include <cstdlib>
+#include <optional>
 
 namespace eyes {
 
@@ -17,6 +19,10 @@ namespace {
 constexpr float IrisRadius = Radius * feel::Size;
 constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
 constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
+
+// A cheek that begins to rise in a smile, in radii of the iris: its ends lie so much further down than those of the
+// whole smile, and so softly the lid goes over to it.
+constexpr float CheekRound = 0.45f, CheekSoft = 0.15f;
 
 // An arc between the corners of the outline, ready to be asked for many columns.
 struct Curve {
@@ -109,7 +115,7 @@ void Lids::set(const Pose& pose, int from, int to)
     _from      = from;
     _to        = to;
 
-    const Outline& o  = _style->shape;
+    Outline o         = _style->shape;
     const float glare = std::clamp(pose.glare, 0.0f, 1.0f);
     // A lid knows three shapes: wide open, as it rests, and shut. Its number says how far it is from the first to the
     // second, or from the second to the third.
@@ -125,28 +131,68 @@ void Lids::set(const Pose& pose, int from, int to)
     // The upper lid does the closing. The lower one comes up to meet it at the end of its way.
     low.closed = std::max(low.closed, smooth((up.closed - 0.6f) / 0.4f));
     // The glare narrows the lids as they rest.
-    const Arc upper = o.wide_upper.to(o.rest_upper.to(o.glare_upper, glare), up.rested)
-                          .lower(_style->lid_follow * pose.down)
-                          .to(o.shut, up.closed);
-    const Arc lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested)
-                          .lower(_style->lower_follow * pose.down)
-                          .to(o.shut, low.closed);
+    Arc upper = o.wide_upper.to(o.rest_upper.to(o.glare_upper, glare), up.rested);
+    Arc lower = o.wide_lower.to(o.rest_lower.to(o.glare_lower, glare), low.rested);
+    // A face is another shape of a lid, wherever it stands: the lid goes a part of the way to it. Then it follows the
+    // look, and shuts, as without one.
+    if (pose.slant > 0.0f) upper = upper.to(o.angry_upper, std::min(pose.slant, 1.0f));
+    if (pose.slant < 0.0f) {
+        // A little worry looks like none: so it goes ahead, and a half of it is two thirds of the way.
+        const float worry = std::min(-pose.slant, 1.0f), part = worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f);
+        upper = upper.to(o.worried_upper, part);
+        o     = o.moved(o.worried_corners, part);
+    }
+    // A lid that hangs and one that bends up have a straight one half way between them, and that is a squint. So a
+    // cheek rises from below, which has the bend of the whole smile from the start, and pushes the middle of the lid
+    // up. The ends of the lid follow late, and at the whole both are one arc.
+    std::optional<Curve> cheek;
+    float round = 0.0f;  // So softly the lid goes over from the one to the other, in steps.
+    if (pose.smile > 0.0f) {
+        const float smile = std::min(pose.smile, 1.0f);
+        if (smile < 1.0f) {
+            // It is rounder while it is low, and it comes ahead: a third of a smile is a bow that is seen.
+            const float left = 1.0f - smile * (4.0f - smile) * (1.0f / 3.0f);
+            Outline below    = o.moved(o.smile_corners, 1.0f);
+            const float down = std::max(middle_of(o, lower) - middle_of(below, o.smile_lower), 0.0f) * left;
+            const float ends = down + CheekRound * left;
+            // The point that pulls the bow goes up by as much as its ends go down, in its middle.
+            const Arc bow =
+                o.smile_lower.lower(down - CheekRound * left / o.smile_lower.pull + _style->lower_follow * pose.down);
+            below = below.moved({ends, ends}, 1.0f - low.closed);
+            cheek.emplace(below, bow.to(o.shut.to(o.smile_shut, smile), low.closed));
+            round = 4.0f * smile * (1.0f - smile) * (CheekSoft * IrisRadius * Sub);
+        }
+        lower  = lower.to(o.smile_lower, smile * smile * smile);
+        o.shut = o.shut.to(o.smile_shut, smile);
+        o      = o.moved(o.smile_corners, smile);
+    }
+    upper = upper.lower(_style->lid_follow * pose.down).to(o.shut, up.closed);
+    lower = lower.lower(_style->lower_follow * pose.down).to(o.shut, low.closed);
     // The shadow ends at an arc of its own, between the same corners. It turns a little nearer to the outer corner
     // than the lid, so that the shadow is about as deep on both sides of the iris.
     Arc shadow = upper.lower(_style->shadow_deep);
     shadow.x += _style->shadow_out * (o.outer_x - shadow.x);
     Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
     // The outline counts in radii of the iris: an eye with a size of its own has all of it that many times as large.
-    if constexpr (styles::Sized)
+    if constexpr (styles::Sized) {
         for (Curve* const line : {&upper_line, &lower_line, &shade_line}) line->grow(1.0f + pose.larger);
+        if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger;
+    }
     const int over = int(Over * up.closed * low.closed);
 
+    const auto low_at = [&](float u) {
+        const int lid = lower_line.at(u);
+        if (!cheek) return lid;
+        const int bow    = cheek->at(u);
+        const float near = std::max(round - std::abs(lid - bow), 0.0f);
+        return std::min(lid, bow) - int(near * near / (4.0f * round));
+    };
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
     const auto edges = [&](int x) {
         const float u   = (x - Radius) * (1.0f / IrisRadius);
         const int upper = upper_line.at(u) + over;
         // The shadow is never above the lid that throws it, not by a part of a pixel near a corner.
-        return Asked{int16_t(upper), int16_t(lower_line.at(u) - over), int16_t(std::max(shade_line.at(u) + over, upper))};
+        return Asked{int16_t(upper), int16_t(low_at(u) - over), int16_t(std::max(shade_line.at(u) + over, upper))};
     };
     // All else follows from what the arcs say at these places. A lid that follows the look comes nearer to it for
     // ever, by less than a step of a pixel in most pictures of an eye at rest: then the lids stand, and so does all
@@ -260,7 +306,7 @@ void Lids::set(const Pose& pose, int from, int to)
         if (_from > 0 || _to < ScreenSize) {
             _line.forget();
         } else {
-            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after};
+            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after, o.inner_y, o.outer_y};
             enlarge(slopes, pose.larger);
             _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
         }

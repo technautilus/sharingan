@@ -9,7 +9,7 @@ Two eyes in Bleach that have black where others have white.
 
 ![Both eyes in five states](states.png)
 
-*From left to right: at rest, half covered, turned by a finger, the light of a Cero gathering, and the Cero.*
+*From left to right: at rest, half covered, looking at a finger at its left, the light of a Cero gathering, and the Cero.*
 
 **Left alone** it enjoys itself. Its look is never quite still, darts to a corner and is on you again, and about twice in a minute its lids fly wide open. It blinks nine times in a minute, fast.
 
