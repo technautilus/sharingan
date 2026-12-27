@@ -51,6 +51,35 @@ void of_a_kind()
              " is of no kind that EYES_KINDS lists: " + std::string(KindWords) + ".");
 }
 
+// Every word that an effect or a change of the pack asks for is one that the pack lists. A misspelt word would be no fault to
+// the engine: the effect would never be seen, and nobody would say why.
+void its_own_words()
+{
+    const auto listed = [](const std::string& who, bool there, const char* words, const char* list, std::string_view has) {
+        need(there, who + " asks for \"" + words + "\", and " + list + " does not list that: it has \"" + std::string(has) +
+                        "\". Is the word misspelt, or does the pack need it, or not need who asks?");
+    };
+    int asked = 0;
+    [&]<typename... Kinds>(const std::tuple<Kinds...>*) {
+        const auto look = [&]<typename Kind>(const Kind& effect) {
+            if constexpr (requires { Kind::Words; }) {
+                listed(std::string("the effect ") + effect.name(), (Kind::numbers() & NoTag) == 0, Kind::Words, "EYES_TAGS", TagWords);
+                asked += Kind::Words[0] != 0;
+            }
+        };
+        (look(Kinds()), ...);
+    }(static_cast<const Effects::Roster*>(nullptr));
+    for (int i = 0; i < Roster::Count; ++i) {
+        const AskedWords& words = Roster::Words[i];
+        const Numbers& numbers  = Roster::numbers(i);
+        const std::string who   = "the change at place " + std::to_string(i + 1) + " of EYES_CHANGES";
+        listed(who, words.kind[0] == 0 || numbers.kind != NoKind, words.kind, "EYES_KINDS", KindWords);
+        listed(who, (numbers.tags & NoTag) == 0, words.tags, "EYES_TAGS", TagWords);
+        asked += words.kind[0] != 0 || words.tags[0] != 0;
+    }
+    std::printf("%d effects and changes ask for words, and the pack has them\n", asked);
+}
+
 // Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
 // And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
 // them get.
@@ -167,6 +196,7 @@ int main()
 {
     named();
     of_a_kind();
+    its_own_words();
     used();
     keys();
     living();
