@@ -317,6 +317,9 @@ void again()
 int main()
 {
     static_assert(characters::Answers, "Built with a pack in which some eye does not fight");
+#ifdef EYES_CHARACTERS_LIVE
+    static_assert(!characters::AllTurn, "A character that is given may say that its pattern does not turn");
+#endif
     disturbed();
     unmoved();
     shuts();
