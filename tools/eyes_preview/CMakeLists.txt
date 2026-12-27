@@ -90,7 +90,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
-    eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken
+    eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_given_gestures
+    eyes_beyond eyes_shaken
     eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
     eyes_given_sizes
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
@@ -240,6 +241,10 @@ foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_gi
         eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
+# The build that is given the file of gestures has its eyes and its effects, and no character that makes a gesture.
+target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
+                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato)
+target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 # The round pattern has the size of the style that EYES_STYLE names, which no file changes: so the build that is given
 # three sizes has the style of that pack, with an iris of 0.44 of the screen and not of 0.42.
 target_compile_definitions(eyes_given_sizes PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
@@ -293,6 +298,7 @@ set(eyes_of_eyes_given_shaken test_shaken)
 set(eyes_of_eyes_given_sizes test_three_sizes)
 set(eyes_of_eyes_given_tall test_tall)
 set(eyes_of_eyes_given_changes test_own_changes)
+set(eyes_of_eyes_given_gestures test_gestures)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -700,6 +706,7 @@ add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
+add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
