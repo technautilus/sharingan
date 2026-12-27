@@ -55,8 +55,10 @@ struct Tried {
         fault = check<Eye>(bytes, &needs);
         room  = std::make_unique<std::byte[]>(needs);
         const Fault again = read(bytes, {room.get(), needs}, pack);
-        // What an effect is as a whole is only asked where it lies in the room.
-        if (!fault && again.record == EffectsKind && again.what == Wrong::Rule) fault = again;
+        // What an effect is as a whole, and what the changes are among themselves, is only asked where they lie in the
+        // room.
+        if (!fault && (again.record == EffectsKind || again.record == ChangesKind) && again.what == Wrong::Rule)
+            fault = again;
         need(again.what == fault.what && again.at == fault.at, "the reader says what the check says");
         std::unique_ptr<std::byte[]> place;
         Table table;
@@ -122,7 +124,7 @@ void what_is_new_is_skipped()
     need(File(sound()).bytes() == sound(), "the test puts a pack together as the writer does");
 
     // A record of a later version.
-    for (const int kind : {9, 10, 40000}) {
+    for (const int kind : {10, 11, 40000}) {
         File file(sound());
         tree::Record record{kind, 0, {{{1, tree::U8, 3, {1, 2, 3}, {}}}}};
         auto at = file.records.begin();
@@ -150,7 +152,7 @@ void what_is_new_is_skipped()
             here.number      = std::min(field.number + from, 60000);
             value.insert(here);
         };
-        // A look, a character and an effect know more numbers than an eye, and `sizes` has its own up to 15.
+        // A look, a character and an effect know more numbers than an eye, and `sizes` has its own up to 16.
         for (tree::Record& record : file.records) into(record.value, record.kind == 2 || record.kind > 5 ? 200 : 0);
         need(eyes_of(file.bytes()) == eyes, "a field that is not known is skipped, in every value");
     }
@@ -235,7 +237,7 @@ void heads()
     refused("another byte", with(100, 0xEE, 1), Wrong::Checksum);
     refused("words that this engine does not have", with(16, play::Vocabulary + 1, 4), Wrong::Vocabulary);
     refused("effects, and a head that asks for no words", with(16, 0, 4), Wrong::Vocabulary);
-    refused("more records than there are", with(20, 9, 4), Wrong::Length);
+    refused("more records than there are", with(20, uint32_t(Records<Eye>.size()) + 1, 4), Wrong::Length);
     refused("fewer records than there are", with(20, 4, 4), Wrong::Missing, 5);
     // The points of the outlines are read where they lie.
     std::vector<uint32_t> words(sound().size() / 4 + 1);
@@ -607,12 +609,12 @@ void effects_of_the_power()
     const Tried none(file.bytes());
     need(!none.fault && none.pack.effects.effects.empty(), "a pack may have no effect: " + said(none.fault));
     file = File(sound());
-    file.records.pop_back();
+    file.records.erase(file.records.end() - 2);
     const Tried before(file.bytes());
     need(!before.fault && before.pack.effects.at_30 == NoWordAt30,
          "a pack need not have the record: " + said(before.fault));
     File old(write(before.pack));
-    need(old.records.size() == 7 && old.head[16] == 0, "and is written without it, and asks for no words");
+    need(old.records.size() == 8 && old.head[16] == 0, "and is written without it, and asks for no words");
     file = File(sound());
     of(file, turn).at(6).data.clear();
     need(!Tried(file.bytes()).fault, "an effect may go with none");
@@ -745,6 +747,134 @@ void effects_of_the_power()
          "an effect goes with one that goes with no other and does not close the power", afterimage);
 }
 
+// The record of the changes. The pack has Ripples, Waves, Tomoe, Awakening, Eternal and Rings.
+void changes_of_the_pack()
+{
+    enum { Ripples, Waves, Tomoe, Awakening, Eternal, Rings, Count };
+    const auto of   = [](File& f, std::size_t which) -> tree::Value& { return f.at(9).at(3).values[which]; };
+    const auto text = [](const std::string& said) { return Bytes(said.begin(), said.end()); };
+    const auto set  = [&](std::size_t which, int field, float value, std::size_t part = 0) {
+        return [=](File& f) { of(f, which).at(field).f32(value, part); };
+    };
+
+    const Tried whole(sound());
+    const OwnChanges& own = whole.pack.changes;
+    need(own.at_30 == 0 && own.common == "Rings" && own.changes.size() == Count && whole.pack.sizes.changes == Count,
+         "the pack has its changes, the pace of their cost, and the last one for all");
+    need(own.changes[Tomoe].name == "Tomoe" && own.changes[Tomoe].asked, "they are called as the lists call them");
+
+    // What is left out is what a change of the build leaves out, and no turn.
+    File file(sound());
+    file.at(9).drop(1);
+    need(Tried(file.bytes()).pack.changes.at_30 == 1, "who does not say it has its changes at 30");
+    file                   = File(sound());
+    const auto nameit      = of(file, Tomoe).at(1);
+    of(file, Tomoe).fields = {nameit};
+    const Tried bare(file.bytes());
+    need(!bare.fault, "a change that has only a name is one: " + said(bare.fault));
+    const OwnChange& its = bare.pack.changes.changes[Tomoe];
+    const Change plain{.turn = 0.0f, .pace = 7.0f, .bounce = 0.0f, .shutter = feel::Shutter};
+    for (const Field& field : ChangeFields)
+        if (field.number > 1 && field.number < 23)
+            need(std::memcmp(reinterpret_cast<const char*>(&its) + field.place,
+                             reinterpret_cast<const char*>(&plain) + field.place - offsetof(OwnChange, how),
+                             size_of(field.type) * field.count) == 0,
+                 std::string("a change that does not say its ") + field.name + " has the usual one");
+    need(its.how.morph.to == 1.0f && !its.asked,
+         "its shapes have the whole way, and only an eye that names it gets it");
+    file = File(sound());
+    file.at(9).at(2).data.clear();
+    need(!Tried(file.bytes()).fault, "a pack need not say which one is for all");
+    file.at(9).at(3).values.clear();
+    const Tried none(file.bytes());
+    need(!none.fault && none.pack.changes.changes.empty(), "a pack may have no change: " + said(none.fault));
+    file = File(sound());
+    file.records.pop_back();
+    const Tried before(file.bytes());
+    need(!before.fault && before.pack.changes.at_30 == NoWordAt30,
+         "a pack need not have the record: " + said(before.fault));
+    need(File(write(before.pack)).records.size() == 8, "and is written without it");
+    file                  = File(sound());
+    file.at(9).at(2).data = text("Waves");
+    need(Tried(file.bytes()).pack.changes.common == "Waves", "another one may be for all");
+
+    // What a single number says.
+    const float no_number = std::numeric_limits<float>::quiet_NaN();
+    refused("a pace of changes that is none", [](File& f) { f.at(9).at(1).data[0] = 2; }, Wrong::Range, 9, "at_30");
+    refused("a change without a name", [&](File& f) { of(f, Tomoe).drop(1); }, Wrong::Missing, 9, "name");
+    refused("a change with an empty name", [&](File& f) { of(f, Tomoe).at(1).data.clear(); }, Wrong::Range, 9, "name");
+    refused(
+        "a name of 41 letters", [&](File& f) { of(f, Tomoe).at(1).data = Bytes(41, 'a'); }, Wrong::Range, 9, "name");
+    refused("more than two whole turns", set(Tomoe, 2, 12.6f), Wrong::Range, 9, "turn");
+    refused("a turn the other way", set(Tomoe, 2, -1.0f), Wrong::Range, 9, "turn");
+    refused("a turn that is no number", set(Tomoe, 2, no_number), Wrong::Finite, 9, "turn");
+    refused("a pace of 0.9", set(Tomoe, 3, 0.9f), Wrong::Range, 9, "pace");
+    refused("a pace of 250", set(Tomoe, 3, 250.0f), Wrong::Range, 9, "pace");
+    refused("a bounce of more than a half", set(Tomoe, 4, 0.6f), Wrong::Range, 9, "bounce");
+    refused("a light of more than twice", set(Tomoe, 6, 1.1f), Wrong::Range, 9, "flare");
+    refused("a piece that begins before the way", set(Tomoe, 7, -0.1f), Wrong::Range, 9, "morph");
+    refused("a piece that ends after the way", set(Tomoe, 17, 1.1f, 1), Wrong::Range, 9, "spread");
+    refused("a pupil beyond the rim", set(Tomoe, 22, 237.0f), Wrong::Range, 9, "pupil");
+    refused("darker than black", set(Tomoe, 20, 1.1f), Wrong::Range, 9, "dark");
+    refused(
+        "colours that come in no way", [&](File& f) { of(f, Tomoe).at(16).data[0] = 2; }, Wrong::Range, 9, "colours");
+    refused(
+        "a shape that is in its place twice", [&](File& f) { of(f, Tomoe).at(18).data[0] = 2; }, Wrong::Range, 9,
+        "in_place");
+    refused("a rule that is none", [&](File& f) { of(f, Tomoe).at(23).data[0] = 2; }, Wrong::Range, 9, "asked");
+
+    // How many there may be.
+    refused("more changes than sizes says", [](File& f) { f.at(2).at(16).data[0] = 5; }, Wrong::Sizes, 9, "changes");
+    refused("17 changes", [](File& f) { f.at(2).at(16).data[0] = 17; }, Wrong::Range, 2, "changes");
+    const auto many = [&](int count) {
+        return [=](File& f) {
+            auto& all             = f.at(9).at(3).values;
+            const tree::Value one = all[Rings];
+            while (int(all.size()) < count)
+                all.push_back(one), all.back().at(1).data = {'c', uint8_t('a' + all.size())};
+            f.at(2).at(16).data[0] = 16;
+        };
+    };
+    many(16)(file = File(sound()));
+    need(!Tried(file.bytes()).fault, "a pack may have 16 changes");
+    refused("17 changes, and sizes says 16", many(17), Wrong::Range, 9, "changes");
+
+    // What the numbers of one change must keep among themselves: what limits::wrong() says is said here.
+    const auto rule = [&](const std::string& what, const std::function<void(File&)>& change, const std::string& why,
+                          int which) {
+        refused(what, change, Wrong::Rule, 9);
+        File broken(sound());
+        change(broken);
+        const Fault fault = Tried(broken.bytes()).fault;
+        need(fault.rule && std::string_view(fault.rule).find(why) != std::string_view::npos && fault.one == which,
+             what + ": it says which change and why, and not: " + said(fault));
+    };
+    rule(
+        "a piece that ends before it begins", [&](File& f) { set(Tomoe, 17, 0.9f)(f), set(Tomoe, 17, 0.1f, 1)(f); },
+        "a piece of the way", Tomoe);
+    rule("a bounce of a half", set(Tomoe, 4, 0.5f), "its bounce", Tomoe);
+    rule(
+        "shapes that go wherever they like", [&](File& f) { of(f, Ripples).at(18).data[0] = 1; },
+        "its shapes can do only one of these", Ripples);
+    rule(
+        "a change that takes a minute",
+        [&](File& f) { set(Tomoe, 3, 1.0f)(f), set(Tomoe, 4, 0.49f)(f), set(Tomoe, 2, 6.0f)(f); },
+        "a change is at rest after 4 seconds at most", Tomoe);
+    // And what they must keep among one another.
+    const auto named = [&](int which, const std::string& name) {
+        return [&, which, name](File& f) { of(f, std::size_t(which)).at(1).data = text(name); };
+    };
+    const auto common = [&](const std::string& name) {
+        return [&, name](File& f) { f.at(9).at(2).data = text(name); };
+    };
+    rule("a change that is called none", named(Tomoe, "none"), "no change is called \"none\"", Tomoe);
+    rule("two changes with one name", named(Eternal, "Tomoe"), "no two changes have one name", Eternal);
+    rule("a change for all that the pack does not have", common("Bloom"),
+         "the change for every two eyes is one that the pack has", -1);
+    rule("a change for all with ripples", common("Ripples"), "has no ripples and no guests", -1);
+    rule("a change for all with guests", common("Eternal"), "has no ripples and no guests", -1);
+}
+
 // Where a length of the file is: every one of them, one too short and one too long, and as long as can be.
 void lengths()
 {
@@ -769,7 +899,7 @@ void lengths()
         }
     };
     std::size_t at = 24;
-    for (int i = 0; i < 8; ++i) {
+    for (std::size_t i = 0; i < Records<Eye>.size(); ++i) {
         all.push_back({at + 4, 4});
         at += 8;
         value(at);
@@ -937,6 +1067,7 @@ int main()
     parts();
     looks_and_characters();
     effects_of_the_power();
+    changes_of_the_pack();
     lengths();
     ends();
     std::printf("%d packs refused, each with its reason\n", refusals);

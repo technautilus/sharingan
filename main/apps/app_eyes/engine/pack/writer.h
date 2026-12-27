@@ -184,11 +184,11 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
 {
     writing::Bytes bytes{.all = {}, .points = pack.outlines.points, .words = &pack.words};
     bytes.begin();
-    // A pack that says nothing of effects is written without that record: then it has those of the engine that shows
-    // it.
-    const bool effects = pack.effects.at_30 != NoWordAt30;
+    // A pack that says nothing of effects or of changes is written without that record: then it has those of the engine
+    // that shows it.
+    const bool effects = pack.effects.at_30 != NoWordAt30, changes = pack.changes.at_30 != NoWordAt30;
     for (const Record& record : Records<Eye>) {
-        if (record.kind == EffectsKind && !effects) continue;
+        if ((record.kind == EffectsKind && !effects) || (record.kind == ChangesKind && !changes)) continue;
         const std::size_t begin = bytes.all.size();
         bytes.number(record.kind, 2);
         bytes.number(record.needed ? Needed : 0, 2);
@@ -197,7 +197,7 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
         bytes.set(begin + 4, uint32_t(bytes.all.size() - begin - RecordBytes), 4);
         bytes.rest();
     }
-    bytes.head(uint32_t(Records<Eye>.size() - !effects), effects);
+    bytes.head(uint32_t(Records<Eye>.size() - !effects - !changes), effects);
     return std::move(bytes.all);
 }
 

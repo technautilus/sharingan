@@ -338,7 +338,7 @@ A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/vie
 ### Add a change
 
 1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `Words` and `between()` which eyes it is for.
-2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. The class must have the name of its file. The previews and the tests find your file without that line and without a pack.
+2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. The class must have the name of its file. The previews and the tests find your file without that line and without a pack. The file of such a pack has the numbers of your change too: after a change in them run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes. [FORMAT.md](engine/pack/FORMAT.md#changes-9) describes them.
 3. Look at it, picture by picture, there and back, and with a second key in the middle. The tools with your name behind theirs ask your change first, so it gets every two eyes that it is for:
 
    ```bash

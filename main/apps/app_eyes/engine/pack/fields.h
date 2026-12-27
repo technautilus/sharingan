@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../kinds/change_limits.h"
 #include "../kinds/habits.h"
+#include "../kinds/own_change.h"
 #include "../kinds/style.h"
 #include "../model/eye_design.h"
 #include "../play/track.h"
@@ -97,6 +99,7 @@ struct Sizes {
     uint16_t tracks     = 0;  // Of one effect, at most,
     uint16_t keys       = 0,  // and of one of its tracks.
         outs            = 0;
+    uint16_t changes    = 0;  // Of the pack.
 };
 
 /**
@@ -777,6 +780,282 @@ using EffectOf = std::conditional_t<std::is_same_v<Kept, Eye>, EffectSaid, OwnEf
 template <typename Kept>
 inline constexpr Values AnEffect = values<EffectSaid, EffectOf<Kept>>("effect", EffectFields);
 
+// ----------------------------------------------------- A change -----------------------------------------------------
+
+// The numbers of a change are those of engine/kinds/change.h, which says what each of them does. What must hold between
+// them is said in change_limits.h, for a change of a build as well. Here are only the ranges of the single numbers.
+static_assert(sizeof(Span) == 8 && offsetof(Span, to) == 4 && sizeof(Colours) == 1);
+
+inline constexpr auto ChangeFields = std::to_array<Field>({
+    {1, "name", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(OwnChange, name),
+     "By this the lists of a character name it"},
+    {.number   = 2,
+     .name     = "turn",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Radians,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = limits::MostTurn,
+     .place    = offsetof(OwnChange, how.turn),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 3,
+     .name     = "pace",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Pace,
+     .own      = 0.0f,
+     .least    = limits::SlowestPace,
+     .greatest = limits::FastestPace,
+     .place    = offsetof(OwnChange, how.pace),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 4,
+     .name     = "bounce",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 0.5f,
+     .place    = offsetof(OwnChange, how.bounce),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 5,
+     .name     = "pull",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.pull),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 6,
+     .name     = "flare",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.flare),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 7,
+     .name     = "morph",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.morph),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 8,
+     .name     = "shutter",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.shutter),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 9,
+     .name     = "smear",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Radians,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = limits::FullTurn,
+     .place    = offsetof(OwnChange, how.smear),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 10,
+     .name     = "rings",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.rings),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 11,
+     .name     = "dissolve",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.dissolve),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 12,
+     .name     = "swell",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Length,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = feel::Reach,
+     .place    = offsetof(OwnChange, how.swell),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 13,
+     .name     = "swollen",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.swollen),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 14,
+     .name     = "guests",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.guests),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 15,
+     .name     = "swing",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Radians,
+     .own      = 0.0f,
+     .least    = -limits::FullTurn,
+     .greatest = limits::FullTurn,
+     .place    = offsetof(OwnChange, how.swing),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 16,
+     .name     = "colours",
+     .type     = Type::U8,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::None,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = float(Colours::Ripples),
+     .place    = offsetof(OwnChange, how.colours),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 17,
+     .name     = "spread",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.spread),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 18,
+     .name     = "in_place",
+     .type     = Type::U8,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::None,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.in_place),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 19,
+     .name     = "sink",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.sink),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 20,
+     .name     = "dark",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.dark),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 21,
+     .name     = "darkened",
+     .type     = Type::F32,
+     .count    = 2,
+     .held     = Held::Same,
+     .unit     = Unit::Part,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = 1.0f,
+     .place    = offsetof(OwnChange, how.darkened),
+     .text     = nullptr,
+     .begins   = true},
+    {.number   = 22,
+     .name     = "pupil",
+     .type     = Type::F32,
+     .count    = 1,
+     .held     = Held::Same,
+     .unit     = Unit::Length,
+     .own      = 0.0f,
+     .least    = 0.0f,
+     .greatest = feel::Reach,
+     .place    = offsetof(OwnChange, how.pupil),
+     .text     = nullptr,
+     .begins   = true},
+    {23, "asked", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(OwnChange, asked),
+     "1: also eyes get it that the change of the engine by this name is meant for, 0: only eyes that name it"},
+});
+inline constexpr Values AChange    = [] {
+    Values change  = values<OwnChange>("change", ChangeFields);
+    change.against = [](const void* value, uint32_t, const Sizes&) -> const char* {
+        const OwnChange& one = *static_cast<const OwnChange*>(value);
+        if (one.name == NoChange) return "no change is called \"none\"";
+        if (const char* const wrong = limits::wrong(one.how)) return wrong;
+        // The eye is busy for as long as a change lasts, and one with a bad spring would never end.
+        return limits::too_long(one.how) ? "a change is at rest after 4 seconds at most" : nullptr;
+    };
+    return change;
+}();
+
 // ---------------------------------------------------- The records ----------------------------------------------------
 
 struct About {
@@ -805,6 +1084,14 @@ struct OwnEffects {
     // of the build.
     uint8_t at_30 = NoWordAt30;
     std::span<const EffectOf<Kept>> effects;
+};
+struct OwnChanges {
+    // Whether each change has an even 30 pictures in a second from the first one to the last (1), or only what is too
+    // dear for more (0). NoWordAt30 in a file without this record.
+    uint8_t at_30 = NoWordAt30;
+    // The name of the change that every two eyes get when nothing says another one. Empty: the quiet one of the engine.
+    std::string_view common;
+    std::span<const OwnChange> changes;
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -857,6 +1144,8 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "The most keys of one track"},
     {15, "outs", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(play::MostOuts), offsetof(Sizes, outs),
      "The most outs of one track"},
+    {16, "changes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOwnChanges), offsetof(Sizes, changes),
+     "How many changes"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.
@@ -892,6 +1181,14 @@ inline constexpr auto OwnEffectsFields = std::to_array<Field>({
      offsetof(OwnEffects<Kept>, effects), "The effects, in the order in which the dice pick them", &AnEffect<Kept>, 1,
      &Sizes::effects},
 });
+inline constexpr auto OwnChangesFields = std::to_array<Field>({
+    {1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(OwnChanges, at_30),
+     "1: each change has 30 pictures in a second from its first one to its last, 0: only what is too dear for 59"},
+    {2, "common", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 0.0f, 40.0f, offsetof(OwnChanges, common),
+     "The name of the change that every two eyes get when nothing says another one, or nothing: a quiet one"},
+    {3, "changes", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostOwnChanges),
+     offsetof(OwnChanges, changes), "The changes, in the order in which they are asked", &AChange, 1, &Sizes::changes},
+});
 
 /**
  * @brief All of a pack that this engine knows: one member for each record.
@@ -906,6 +1203,7 @@ struct Pack {
     Looks looks;
     Characters characters;
     OwnEffects<Kept> effects;
+    OwnChanges changes;
 };
 
 struct Record {
@@ -989,6 +1287,7 @@ inline constexpr auto Records = std::to_array<Record>({
      values<Characters>("characters", CharactersFields)},
     {8, "effects", true, false, offsetof(Pack<Kept>, effects),
      values<OwnEffects<Kept>>("effects", OwnEffectsFields<Kept>)},
+    {9, "changes", true, false, offsetof(Pack<Kept>, changes), values<OwnChanges>("changes", OwnChangesFields)},
 });
 
 }  // namespace eyes::pack
