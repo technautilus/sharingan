@@ -9,7 +9,8 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | Yes, in time |
 | [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | Yes, in time |
 | [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | Yes: a few pictures are late when it glows |
-| [`grandline`](grandline/README.md) | The ringed eyes of One Piece: Mihawk and Imu, in a long slit like that of a hawk. | 3 | No |
+| [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
+| [`throne`](throne/README.md) | Imu of One Piece, as a red shadow and with the face in the light: nearly all iris. | 2 | No |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack

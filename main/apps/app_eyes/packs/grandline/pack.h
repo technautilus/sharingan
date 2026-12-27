@@ -3,14 +3,15 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Grand Line, the ringed eyes of One Piece: Mihawk, and Imu twice. README.md beside this file says what you see.
+// Grand Line: Mihawk of One Piece. README.md beside this file says what you see. The pack throne has the eyes of Imu,
+// who needs other lids.
 
 #define EYES_STYLE     hawk
 #define EYES_CHARACTER hawk
 
-#define EYES_EFFECTS Strike, Clench, Glow, Negative
+#define EYES_EFFECTS HawkStrike, Clench, Glow, Negative
 
-// The rings of one eye spin, and the rings of the next one come out of them.
+// A watch with one eye needs one change, for a key that shows the same eye again.
 #define EYES_CHANGES Rings
 
-#define EYES_ORDER mihawk, imu_shadow, imu
+#define EYES_ORDER mihawk
