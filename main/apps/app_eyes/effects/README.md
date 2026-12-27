@@ -84,9 +84,9 @@ The chakra wells up in three waves, each larger and brighter than the one before
 
 ### `strike`
 
-<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly, is large before you at once, and sinks back">
+<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly while the lids close in, is large before you at once with wide open lids, and sinks back">
 
-A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils. Then it is before you at once, larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
+A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils, and the lids close in on it. Then it is before you at once, with wide open lids and larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
 
 - **Which eyes:** all
 - **To have it:** name `Strike` in the list of a pack, as below
@@ -122,17 +122,51 @@ The rings of the iris draw together slowly around the pupil, like a breath that 
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `sand_coffin`
+
+<img src="../../../../docs/images/sand_coffin.gif" width="260" alt="Gaara's eye: the iris closes in slowly, stands, is pressed small at once while both lids come in, and opens again slowly">
+
+Sand closes around you. The edge of the iris draws in from all sides, slowly and in one movement, for about three seconds, and stands, while the lids do not move at all. Then it presses once, hard and short, both lids come in with it, and all of it lets go slowly. The eye never comes nearer and is never larger than it was: that is the difference to `clench`, which trembles and springs open.
+
+- **Which eyes:** all with a white: not the Rinnegan. It was made for a small iris in a large white
+- **To have it:** name `SandCoffin` in the list of a pack, as below
+- **Its file:** [`sand_coffin.h`](sand_coffin.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `single_blow`
+
+<img src="../../../../docs/images/single_blow.gif" width="260" alt="Sakura's eye: it looks aside with wide lids and back, the lids narrow, the pupil draws together, and the iris thumps once">
+
+Worried, a decision, one blow. The lids go wide and the look goes aside, to the left or to the right, and comes back. Both lids close to a firm line, and the pattern draws together and stands for half a second, as a fist that closes. Then the iris thumps once, more than twice as hard as in a `heartbeat`, and is back at once. No second thump follows.
+
+- **Which eyes:** all
+- **To have it:** name `SingleBlow` in the list of a pack, as below
+- **Its file:** [`single_blow.h`](single_blow.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `killing_intent`
+
+<img src="../../../../docs/images/killing_intent.gif" width="260" alt="Orochimaru's eye: the lids close in on the slit slowly, until a narrow gap is left, stand, and let go">
+
+It fixes you. The look stays on you, and the eye does not come nearer. The upper lid sinks, the lower one rises, and the pattern draws together, all so slowly that you see it only after a moment. After three seconds a narrow gap looks at you. It stands, and lets go. A strong eye takes its time.
+
+- **Which eyes:** all with shapes
+- **To have it:** name `KillingIntent` in the list of a pack, as below
+- **Its file:** [`killing_intent.h`](killing_intent.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Whose effect
 
 An effect stands for something in a story. Name one in a pack if it means something for its eyes, and not because another pack has it. The profile of an eye says for each effect [what it stands for](../packs/README.md#the-profile-of-an-eye).
 
 - `turn` belongs to the Sharingan. The Byakugan does not turn, and neither does a slit.
 - `ring_push` belongs to the Rinnegan, `blood` to Amaterasu, and `negative` to Tsukuyomi.
+- `sand_coffin` is the sand of Gaara, `single_blow` the fist of Sakura, and `killing_intent` and `strike` are Orochimaru's.
 - `glow` is for a power that is seen as light in the story.
 
 [Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.
 
-A pack has one list for all its eyes, and the character of an eye can name those that are its own: [The effects of a character](../README.md#the-effects-of-a-character). An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag.
+`EYES_EFFECTS` says what a pack builds, for all its eyes. An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag. Which of them an eye has is on [the list of its character](../README.md#the-effects-of-a-character).
 
 ## Choose your effects
 
@@ -142,7 +176,7 @@ The effects of a watch are one line of its [pack](../packs/README.md). This is t
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
 ```
 
-To change the effects of these eyes on your own watch, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. Write the class of an effect at the end to have it too, or leave one out that you do not like. A pack with other eyes [names all of its lines](../packs/README.md#make-a-pack):
+For other effects, make a pack of your own. Copy `packs/uchiha/pack.h` to `packs/mine/pack.h` for the same eyes, and change this line. Write the class of an effect at the end to have it too, or leave one out that you do not like:
 
 ```cpp
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
@@ -150,7 +184,7 @@ To change the effects of these eyes on your own watch, make a pack of your own. 
 
 Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
 
-That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has them all.
+That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has none of them; the list `every` stands for all.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 

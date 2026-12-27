@@ -9,8 +9,8 @@
 // aside. Now and then nothing here is worth its attention: its look drifts off, and its lids sink. For its power it
 // narrows its lids, waits, and cuts once. Nothing startles it, nothing glows by itself, and shaking leaves it as it is.
 //
-// The very fast blink is that of the bird, and not known of the man. What is not said here is as in the watch as it
-// comes, and characters/uchiha.h says what the numbers are.
+// The very fast blink is that of the bird, and not known of the man. What is not said here is nobody's, and
+// characters/uchiha.h says what the numbers are.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
@@ -66,7 +66,7 @@ inline constexpr float AwayHeldTo   = 4.5f;
 
 // The power. It costs this eye nothing: no lid opens for it, none strains, and none is tired afterwards.
 inline constexpr Power Powers[] = {
-    // By level: tomoe, Mangekyo, the Eternal one, Rinnegan.
+    // By kind: low, middle, high, highest.
     {0.0f, 0.0f, 5.4f, false},
     {0.0f, 0.0f, 4.6f, false},
     {0.0f, 0.0f, 3.8f, false},
@@ -91,5 +91,14 @@ inline constexpr float StareEvery = 65.0f;
 // blinks once, slowly. That is the only slow blink it has.
 inline constexpr Shake OnShake    = Shake::Unmoved;
 inline constexpr After AfterShake = After::SlowBlink;
+
+// Its lids narrow, and its iris stays as bright as it is: no source shows his eyes shining.
+inline constexpr float GlareLight = 0.0f;
+
+// Nothing turns its pattern: no finger, no power and no change. Its look follows a finger without haste, a little
+// behind it, and a tap hardly moves it.
+inline constexpr bool Turns       = false;
+inline constexpr Finger OnFinger  = Finger::Look;
+inline constexpr float FingerPace = 4.0f;
 
 }  // namespace eyes::feel

@@ -56,6 +56,13 @@ std::vector<Named> poses(const Style& style)
             {"at rest", {.upper = upper, .lower = lower, .white = 1.0f}},
             {"in the glare", {.upper = upper, .lower = lower, .glare = 1.0f, .white = 1.0f}},
             {"nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f}},
+            {"worried", {.upper = upper, .lower = lower, .white = 1.0f, .slant = -1.0f}},
+            {"angry", {.upper = upper, .lower = lower, .white = 1.0f, .slant = 1.0f}},
+            {"with a third of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.33f}},
+            {"with most of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.8f}},
+            {"with a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing, nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
             {"shut", {.upper = 1.0f, .lower = lower, .white = 1.0f}}};
 }
 

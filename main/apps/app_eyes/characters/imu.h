@@ -59,7 +59,7 @@ inline constexpr float TinyJump     = 0.0f;
 
 // The power costs it nothing: the lids take no part.
 inline constexpr Power Powers[] = {
-    // By level: tomoe, Mangekyo, the Eternal one, Rinnegan.
+    // By kind: low, middle, high, highest.
     {0.0f, 0.0f, 5.4f, false},
     {0.0f, 0.0f, 4.6f, false},
     {0.0f, 0.0f, 3.8f, false},
@@ -86,5 +86,10 @@ inline constexpr int CastOf         = 3;
 // blinks once, slowly.
 inline constexpr Shake OnShake    = Shake::Unmoved;
 inline constexpr After AfterShake = After::SlowBlink;
+
+// Nothing turns its pattern: no finger, no power and no change. It takes no notice of a finger, and goes on with what
+// it does.
+inline constexpr bool Turns      = false;
+inline constexpr Finger OnFinger = Finger::Nothing;
 
 }  // namespace eyes::feel

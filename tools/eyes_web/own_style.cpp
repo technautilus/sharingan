@@ -46,6 +46,28 @@ std::string_view fixed(const StyleField& field)
     return "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.";
 }
 
+// The faces of the lids (faced() in engine/kinds/outline.h) are not on the page. They follow the lids at rest.
+bool of_a_face(const StyleField& field)
+{
+    return field.place >= offsetof(Style, shape) + offsetof(Outline, smile_lower) &&
+           field.place < offsetof(Style, shape) + sizeof(Outline);
+}
+
+// The outline was another one before. A face that was made from that one is made anew, and one that the style gave stays.
+void follow(Outline& now, const Outline& before)
+{
+    Outline bare       = before;
+    const auto nothing = [](auto&... part) { ((part = {}), ...); };
+    nothing(bare.smile_lower, bare.smile_shut, bare.worried_upper, bare.angry_upper, bare.smile_corners, bare.worried_corners);
+    const Outline made = faced(bare);
+    const auto anew    = [&](auto... parts) {
+        ((std::memcmp(&(before.*parts), &(made.*parts), sizeof(made.*parts)) == 0 ? void(now.*parts = {}) : void()), ...);
+    };
+    anew(&Outline::smile_lower, &Outline::smile_shut, &Outline::worried_upper, &Outline::angry_upper,
+         &Outline::smile_corners, &Outline::worried_corners);
+    now = faced(now);
+}
+
 // The shortest number that gives this value when it is read.
 std::string written(const Said& said, float value)
 {
@@ -75,6 +97,7 @@ std::string fields()
                          *Units[] = {"none", "iris", "screen", "part", "times", "colour"};
     std::string all;
     for (const StyleField& field : StyleFields) {
+        if (of_a_face(field)) continue;
         const Said& said     = said_of(field);
         const auto quoted    = [](std::string_view text) { return "\"" + std::string(text) + "\""; };
         const float one      = said.read(1.0f);
@@ -97,6 +120,7 @@ std::string numbers(const Style& style)
 {
     std::string all;
     for (const StyleField& field : StyleFields) {
+        if (of_a_face(field)) continue;
         const auto value = values(style, field);
         const Said& said = said_of(field);
         std::string text;
@@ -117,6 +141,7 @@ std::string numbers(const Style& style)
 
 void write(Style& style, int number, const std::array<float, 3>& as_written)
 {
+    const Outline before = style.shape;
     for (const StyleField& field : StyleFields) {
         if (field.number != number) continue;
         auto* to = reinterpret_cast<unsigned char*>(&style) + field.place;
@@ -129,6 +154,7 @@ void write(Style& style, int number, const std::array<float, 3>& as_written)
             else
                 std::memcpy(to + i * sizeof(float), &value, sizeof(float));
         }
+        if (field.place < offsetof(Style, shape) + sizeof(Outline)) follow(style.shape, before);
     }
 }
 

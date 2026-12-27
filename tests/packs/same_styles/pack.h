@@ -12,3 +12,6 @@
 #define EYES_STYLES                                                                                                    \
     (uchiha, two_tomoe, itachi, sasuke_eternal, fugaku, obito_kakashi, naori, rai, nanashi, izuna, madara_eternal,     \
      sasuke_rinnegan, momoshiki_gold, urashiki_blue)
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

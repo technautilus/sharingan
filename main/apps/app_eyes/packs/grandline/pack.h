@@ -15,7 +15,10 @@
 // The cut is Mihawk's, and Loom is Imu's: their characters say so.
 #define EYES_EFFECTS HawkStrike, Loom
 
-// The next eye takes the place of the last one from the middle outwards. Nothing turns.
-#define EYES_CHANGES NewPupil
+// Nothing turns. Between Mihawk and Imu, whose kinds differ, one is taken over from the pupil outwards. The last one is
+// for the two eyes of Imu: the light of the shadow goes out, and in the dark the face lights up.
+#define EYES_CHANGES Bloom, Kindle
 
+// The kinds are those of the engine. Mihawk is of the middle one, and Imu, who rules, of a high one: so Bloom runs from
+// him to Imu, and back the other way round.
 #define EYES_ORDER mihawk, imu_shadow, imu

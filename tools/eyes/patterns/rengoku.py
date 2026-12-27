@@ -9,7 +9,7 @@ LINE, RIM = (214, 112, 16), (104, 44, 6)
 EYE = Eye(
     name="炼狱杏寿郎",
     about="鬼灭之刃 · 炼狱杏寿郎",
-    kind="mangekyo",
+    kind="middle",
     colours=[(0, WHITE), (0.115, WHITE), (0.135, RED), (0.50, RED), (0.52, PALE), (0.60, GOLD), (0.86, DEEP),
              (0.875, LINE), (0.90, LINE), (0.915, DEEP), (0.955, DEEP), (0.975, RIM), (1, RIM)],
 )

@@ -24,7 +24,7 @@ PACKS = ROOT / "main/apps/app_eyes/packs"
 PATTERNS = ROOT / "tools/eyes/patterns"
 PICTURES = "docs/images/eyes"
 COMMAND = "python3 tools/readme_media/make_media.py list"
-WATCH = "uchiha"  # The pack of the watch as it comes: what a pack leaves out is as there. It is the first of the list.
+WATCH = "uchiha"  # The pack of the watch as it comes. It is the first of the list.
 LANGUAGES = ("English", "Chinese", "Japanese")  # The columns of the table, after the eye.
 PAGES = {  # Each page with the list: the column of its language, what is between two names, and the words of a picture.
     "README.md": (0, ", ", "The eyes of the pack {}"),
@@ -76,11 +76,10 @@ class Pack:
 
 def order(pack):
     """The files of the eyes that a pack names."""
-    for name in (pack, WATCH):
-        lines = (PACKS / name / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
-        if found := re.search(r"^#define\s+EYES_ORDER\s+(.*?)\s*(?://.*)?$", lines, re.MULTILINE):
-            return [file.strip() for file in found[1].split(",")]
-    sys.exit(f"packs/{WATCH}/pack.h has no line EYES_ORDER")
+    lines = (PACKS / pack / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
+    if found := re.search(r"^#define\s+EYES_ORDER\s+(.*?)\s*(?://.*)?$", lines, re.MULTILINE):
+        return [file.strip() for file in found[1].split(",")]
+    sys.exit(f"packs/{pack}/pack.h names no eye: it needs the line #define EYES_ORDER one_eye, another")
 
 
 def in_all(names):
