@@ -65,12 +65,12 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Pixels from the table of the fast spin, when the Byakugan is activated | 57,384 | 30,100 | 91 % more |
-| Pixels of the halo, when the Tenseigan glows | 21,908 | 14,032 | 56 % more |
+| Pixels of the halo, when the Tenseigan glows | 21,941 | 14,032 | 56 % more |
 | Pixels dimmed by the lids | 12,002 | 9,837 | 22 % more |
-| Lit pixels, in the power of the activated Byakugan | 100,713 | 89,831 | 12 % more |
+| Lit pixels, in the power of the activated Byakugan | 104,016 | 89,831 | 16 % more |
 | Outlines, when the Tenseigan comes out of the rings | 32 | 30 | 7 % more |
 | Edges of the outlines, on the way to the Jōgan | 2,769 | 2,612 | 6 % more |
-| Pixels filled with colour | 94,112 | 90,755 | 4 % more |
+| Pixels filled with colour | 98,890 | 90,755 | 9 % more |
 | Bytes of the fast memory, for all tables | 139,028 | 131,328 | 7,700 more, of 19,875 that are free |
 
 Most of it comes from the large iris. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.

@@ -13,13 +13,13 @@
 namespace eyes::feel {
 
 // The upper lid is one taut bow, highest a little before the middle, and the lower one a flatter bow that touches the
-// bottom of the iris. Wide open both stand just clear of the whole circle: this eye stares, but it is never torn open.
-// In the glare what is left is a band across the pupil, and shut they meet low.
+// bottom of the iris. Wide open the shadow of the upper lid stands just clear of the whole circle, and no more: this
+// eye stares, but it is never torn open. In the glare what is left is a band across the pupil, and shut they meet low.
 inline constexpr Outline Shape  = {-1.62f,
                                    0.34f,
                                    1.64f,
                                    -0.18f,
-                                   {0.00f, -2.50f, 1.00f},
+                                   {0.00f, -2.74f, 1.00f},
                                    {0.10f, 2.16f, 1.00f},
                                    {-0.35f, -1.77f, 0.80f},
                                    {0.25f, 1.84f, 0.90f},
