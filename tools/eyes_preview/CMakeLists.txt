@@ -92,9 +92,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
     eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken
     eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
-    eyes_given_sizes
-    eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
-    eyes_tall eyes_skinned_tall eyes_many_characters
+    eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare
+    eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -202,6 +201,8 @@ target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/
 target_compile_definitions(eyes_three_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes)
 target_compile_definitions(eyes_small PUBLIC EYES_STYLE=../../../../tests/eye_skinned_small)
 target_compile_definitions(eyes_smallest PUBLIC EYES_STYLE=../../../../tests/eye_skinned_smallest)
+# The largest tables that a pack can have: see tests/eye_crowded.h.
+target_compile_definitions(eyes_crowded PUBLIC EYES_STYLE=../../../../tests/eye_crowded)
 # The pack with three sizes once more, with the effect of the tests that takes a number of the pose too far
 # (tests/eye_beyond.h): how much of its own size an eye has is such a number.
 target_compile_definitions(eyes_beyond_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes EYES_EFFECTS=Beyond)
@@ -347,7 +348,10 @@ function(add_eye_test name library source)
 endfunction()
 # What every pack must keep: for the eye as it is, and for every pack.
 add_eye_test(eye_pack_test eyes eye_pack_test)
+# What it puts into the fast memory of the watch.
+add_eye_test(eye_tables_test eyes eye_tables_test)
 foreach(pack ${packs})
+    add_eye_test(eye_tables_test_${pack} eyes_pack_${pack} eye_tables_test)
     add_eye_test(eye_pack_test_${pack} eyes_pack_${pack} eye_pack_test)
     # The outlines in a fast change, for the eyes of the pack, and what is picked from its effects.
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
@@ -594,6 +598,9 @@ endforeach()
 foreach(library three_sizes small smallest)
     add_eye_test(eye_sizes_test_${library} eyes_${library} eye_sizes_test)
 endforeach()
+add_eye_test(eye_tables_test_crowded eyes_crowded eye_tables_test)
+target_compile_definitions(eye_tables_test_crowded PRIVATE FIGURE_IN_FAST=false)
+target_compile_definitions(eye_tables_test PRIVATE FIGURE_IN_FAST=true)
 add_eye_test(eye_pack_test_three_sizes eyes_three_sizes eye_pack_test)
 add_eye_test(eye_change_test_three_sizes eyes_three_sizes eye_change_test)
 add_eye_test(effect_effects_test_three_sizes eyes_three_sizes effects/effects_test)

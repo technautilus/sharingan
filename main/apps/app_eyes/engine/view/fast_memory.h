@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <memory>
 #include <new>
@@ -79,6 +81,16 @@ inline void* fast_room(std::size_t bytes)
     if (fast_asked) fast_asked(memory, bytes);
     return memory;
 #endif
+}
+
+// What a table of this size takes of the fast memory. The chip hands out pieces of certain sizes only, sixteen between
+// a power of two and the next one, and puts four bytes before each. So a table of 47,328 bytes takes 49,156. The
+// addresses in the logs of the watch say it, and tools/fast_memory.py counts with the same rule.
+constexpr std::size_t fast_taken(std::size_t bytes)
+{
+    const std::size_t whole = (bytes + 3) / 4 * 4;
+    const std::size_t step  = std::max<std::size_t>(std::bit_floor(whole) / 16, 4);
+    return (whole + step - 1) / step * step + 4;
 }
 
 // How much of the fast memory is free, and its largest free piece. The memory of the clock does not count: of all

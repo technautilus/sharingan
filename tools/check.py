@@ -152,11 +152,13 @@ PROFILED = ("byakugan", "espada", "gaara", "grandline", "hollow", "orochimaru", 
 
 def folders():
     """The engine of the eye knows nothing of its content, every link of the pages leads somewhere, and the tool that
-    compares two builds finds the objects that belong together. The packs of PROFILED say who each of their eyes is."""
+    compares two builds finds the objects that belong together. The one that counts the fast memory counts what a watch has
+    said. The packs of PROFILED say who each of their eyes is."""
     run(sys.executable, "tests/folders_test.py")
     run(sys.executable, "tests/profiles_test.py", *PROFILED)
     run(sys.executable, "tests/links_test.py")
     run(sys.executable, "tools/compare_objects_test.py")
+    run(sys.executable, "tools/fast_memory_test.py")
 
 
 def site():

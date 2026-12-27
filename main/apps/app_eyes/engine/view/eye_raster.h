@@ -223,6 +223,11 @@ private:
         uint32_t share  = 0;  // Turns the sum over the arc into a mean.
     };
 
+public:
+    // Its tables in the fast memory, in the order of parts().
+    static constexpr std::array<std::size_t, 3> TableSizes{sizeof(Work), sizeof(Places), sizeof(Shades)};
+
+private:
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
     const Fast<Shades> _shades = make_fast<Shades>();
