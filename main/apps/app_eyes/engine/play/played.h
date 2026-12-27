@@ -45,7 +45,8 @@ public:
     {
         Times times{0.0f, 0.0f};
         for (int i = 0; i < tracks().count; ++i) {
-            const Times track = _tracks[i].plan(tracks()[i], cue, dice);
+            const float from  = tracks()[i].follows ? _tracks[i - 1].last() : 0.0f;
+            const Times track = _tracks[i].plan(tracks()[i], cue, dice, from);
             times             = {std::max(times.held, track.held), std::max(times.over, track.over)};
         }
         return times;
@@ -57,10 +58,13 @@ public:
     void stop() override
     {
         for (int i = 0; i < tracks().count; ++i) _tracks[i].stop(tracks()[i]);
+        // Cut short before anything of it was seen: there is nothing to end.
+        end([](const Playing& playing, const Track& track) { return track.cut == Cut::Rest && playing.still(); });
     }
     void update(float seconds) override
     {
         for (int i = 0; i < tracks().count; ++i) _tracks[i].update(tracks()[i], seconds);
+        end([](const Playing& playing, const Track& track) { return playing.gone(track); });
     }
     bool over() const override
     {
@@ -86,8 +90,9 @@ private:
     // One track of the description, in this use of the power.
     class Playing {
     public:
-        // Lays out the keys of all beats, and says when the lids let go and when another effect may follow.
-        Times plan(const Track& track, const Cue& cue, Dice& dice)
+        // Lays out the keys of all beats from this moment on, and says when the lids let go and when another effect may
+        // follow.
+        Times plan(const Track& track, const Cue& cue, Dice& dice, float from)
         {
             // So many times what the dice give, less what is there already. In one expression: a compiler may do both
             // at once, and then an effect written by hand gives the same bits.
@@ -104,7 +109,7 @@ private:
                                      : beats.from + int(dice.next() % uint32_t(beats.to - beats.from + 1));
             _eye_pace          = cue.pace;
             _count             = 0;
-            float base         = 0.0f;  // When the beat begins.
+            float base         = from;  // When the beat begins.
             for (int beat = 0; beat < times; ++beat) {
                 const int first = _count;
                 for (const Key& key : track.keys) {
@@ -138,8 +143,6 @@ private:
             if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;
             // What is counted from its last key begins now.
             _time = std::max(_time, _end);
-            // Cut short before anything of it was seen: there is nothing to end.
-            if (_value.value == 0.0f) _on = false;
         }
         void update(const Track& track, float seconds)
         {
@@ -148,9 +151,26 @@ private:
             if (_next < _count && _time > _keys[_next].at) take(track);
             if (_time > _until) _to = 0.0f, _pace = _back, _until = Never;
             _value.go(_to, _pace, seconds);
-            // A value that came fast and goes on slowly swings a little past its rest: it may be below zero.
-            if (_to == 0.0f && _until == Never && _next == _count && std::fabs(_value.value) < track.gone)
-                _value.set(0.0f), _on = false;
+        }
+        // The moment of its last key.
+        float last() const
+        {
+            return _keys[_count - 1].at;
+        }
+        // Nothing of it is in the picture now,
+        bool still() const
+        {
+            return _value.value == 0.0f;
+        }
+        // or nothing that is seen, and nothing more comes. A value that came fast and goes on slowly swings a little
+        // past its rest: it may be below zero.
+        bool gone(const Track& track) const
+        {
+            return _to == 0.0f && _until == Never && _next == _count && std::fabs(_value.value) < track.gone;
+        }
+        void end()
+        {
+            _value.set(0.0f), _on = false;
         }
         bool over() const
         {
@@ -247,6 +267,19 @@ private:
         Soft _value;
     };
 
+    // Ends what is over: a track by itself, or together with those that follow it.
+    template <typename Over>
+    void end(Over over)
+    {
+        for (int i = 0; i < tracks().count;) {
+            int next = i + 1;
+            bool all = over(_tracks[i], tracks()[i]);
+            for (; next < tracks().count && tracks()[next].follows; ++next)
+                all = all && over(_tracks[next], tracks()[next]);
+            for (; i < next; ++i)
+                if (all) _tracks[i].end();
+        }
+    }
     const List<Track, MostTracks>& tracks() const
     {
         return _described->tracks;

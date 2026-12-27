@@ -23,6 +23,31 @@ constexpr play::Effect BothDescribed = {
     .tracks = {effects::afterimage.tracks[0], effects::heartbeat.tracks[0]},
 };
 
+// clang-format off
+// The push of the rings as a description, with the numbers of its class. It stands here until it takes the place of that
+// class in effects/. The second track goes on where the first one ends: the rings draw together, and are pushed out.
+constexpr play::Effect RingPushDescribed = {
+    .name   = "ring_push",
+    .fits   = {.least = Level::Rinnegan},
+    .tracks = {
+        {.keys     = {{.to = {.times = RingPush::GatherTight, .less = Character::StareTight}, .pace = RingPush::GatherPace},
+                      {.at = {.times = RingPush::GatherTime, .varies = {RingPush::GatherFrom, RingPush::GatherTo}},
+                       .to = {.of = {0.0f, 0.0f}}, .pace = RingPush::PushPace,
+                       .held = RingPush::PushHeld, .back = Character::SettlePace}},
+         .outs     = {{play::Channel::Tight}},
+         .cut_pace = Character::SettlePace,
+         .gone     = RingPush::Gone},
+        {.follows  = true,
+         .keys     = {{.to = {.times = RingPush::PushNear, .of = {RingPush::PushFrom, 1.0f}, .less = Character::StareNear},
+                       .pace = RingPush::PushPace, .held = RingPush::PushHeld, .back = Character::SettlePace}},
+         .outs     = {{play::Channel::Near}},
+         .cut_pace = Character::SettlePace,
+         .gone     = RingPush::Gone,
+         .after    = {.held = RingPush::PushTime, .over = RingPush::PushTime, .left = RingPush::PushTime}},
+    },
+};
+// clang-format on
+
 bool same(float a, float b)
 {
     return std::memcmp(&a, &b, sizeof a) == 0;
@@ -61,6 +86,12 @@ int beside(Effect& real, Effect& played, uint32_t seed, float pace, float step, 
     int pictures = 0;
     for (;; ++pictures) {
         if (pictures == stop_at) real.stop(), played.stop();
+        if (pictures == 0 && played.over()) {
+            // Cut short before its first picture. A class may need that picture to see that nothing is there.
+            if (!real.over()) real.update(step);
+            assert(real.over());
+            break;
+        }
         assert(same(real.left(), played.left()) && real.over() == played.over());
         if (real.over()) break;
         real.update(step), played.update(step);
@@ -97,12 +128,18 @@ void as_their_classes()
     by_hand::Heartbeat heartbeat;
     Afterimage afterimage_played;
     Heartbeat heartbeat_played;
+    RingPush ring_push;
+    play::PlayedAs<RingPushDescribed> ring_push_played;
     assert(alike(afterimage, afterimage_played) && alike(heartbeat, heartbeat_played));
+    assert(alike(ring_push, ring_push_played));
     uses("afterimage", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(afterimage, afterimage_played, seed, pace, step, stop_at);
     });
     uses("heartbeat", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(heartbeat, heartbeat_played, seed, pace, step, stop_at);
+    });
+    uses("ring_push", [&](uint32_t seed, float pace, float step, int stop_at) {
+        return beside(ring_push, ring_push_played, seed, pace, step, stop_at);
     });
 }
 
@@ -278,12 +315,15 @@ constexpr play::Track with(play::Track track, void (*change)(play::Track&))
     change(track);
     return track;
 }
-static_assert(play::sound(effects::afterimage) && play::sound(effects::heartbeat) && play::sound(BothDescribed));
+static_assert(play::sound(effects::afterimage) && play::sound(effects::heartbeat) && play::sound(BothDescribed) &&
+              play::sound(RingPushDescribed));
 // A track that can be played: each line below spoils one thing in it.
 constexpr const play::Track& Good = effects::afterimage.tracks[0];
 static_assert(!play::sound(play::Effect{.name = "nothing"}));
 static_assert(!play::sound(play::Effect{.tracks = {Good}}));
 static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
+// Its first track follows, and there is none before it.
+static_assert(!play::sound(play::Effect{.name = "follows", .tracks = {RingPushDescribed.tracks[1]}}));
 // It is for no eye.
 static_assert(!play::sound(for_eyes({.least = Level::Eternal, .greatest = Level::Mangekyo})));
 // It has no key, or nothing to write.

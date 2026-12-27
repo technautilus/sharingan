@@ -14,7 +14,8 @@
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
 // key sends the value to a target at a pace, through the spring that the lids use (model/soft.h). Its outs say which
-// numbers of the pose get the value. Two tracks are two effects at once.
+// numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
+// first.
 namespace eyes::play {
 
 // A number of the pose that a track can write.
@@ -155,6 +156,9 @@ inline constexpr int MostTracks  = 2;
 inline constexpr int MostPlanned = 8;  // Of the keys of all beats of a track, as the player lays them out for one use.
 
 struct Track {
+    // It goes on where the track before it ends: its time begins with the last key of that one, and the two are over
+    // together, when less than their `gone` is left of both.
+    bool follows             = false;
     Beats beats              = {};
     Time every               = {};  // From the beginning of one beat to that of the next.
     List<Key, MostKeys> keys = {};
@@ -219,6 +223,7 @@ constexpr bool sound(const Effect& effect)
 {
     if (effect.name == nullptr || effect.name[0] == 0 || effect.tracks.count == 0) return false;
     if (effect.fits.least > effect.fits.greatest) return false;  // No eye could show it.
+    if (effect.tracks[0].follows) return false;                  // There is none before it.
     for (const Track& track : effect.tracks)
         if (!sound(track)) return false;
     return true;
