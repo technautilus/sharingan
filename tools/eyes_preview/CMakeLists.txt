@@ -332,6 +332,7 @@ foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after
     math(EXPR never "${never} + 1")
     add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
 endforeach()
+add_sheet_test(eye_sheet_test_signature eye_sheet_own_lists "shared: itachi [^\n]*, sarada [^\n]* have one signature, Glow")
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")

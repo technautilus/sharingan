@@ -59,6 +59,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -99,14 +100,20 @@ struct Said {
 };
 using All = std::vector<Said>;
 
+// `own` is what the engine has for it, as it is written there.
 template <typename Type>
-Said said(const Type& number, const char* type, const char* name, const char* text)
+Said said(const Type& number, const char* type, const char* name, const char* own, const char* text)
 {
-    return {&number, std::string("inline constexpr ") + type + " " + name + " = " + written(number) + ";", text, name,
-            written(number) == written(Type{})};
+    const std::string begins = std::string("inline constexpr ") + type + " " + name + " = ";
+    // One of several names, as Shake::Fight: a line is only told where nobody has chosen, and there it is the engine's.
+    if constexpr (std::is_enum_v<Type>)
+        return {&number, begins + own + ";", text, name, false};
+    else
+        return {&number, begins + written(number) + ";", text, name, written(number) == written(Type{})};
 }
 
-// The list of effects, always in the same order: two files that say the same say it in the same words.
+// The list of effects. The first is the signature of the eye, and the others always come in the same order: two files
+// that say the same say it in the same words.
 template <std::size_t count>
 Said said(const Listed (&list)[count])
 {
@@ -118,7 +125,7 @@ Said said(const Listed (&list)[count])
         all.push_back(text + "}");
         names.emplace_back(one.effect);
     }
-    std::sort(all.begin(), all.end());
+    std::sort(all.begin() + 1, all.end());
     std::string line;
     for (const std::string& one : all) line += (line.empty() ? "" : ", ") + one;
     return {&list,
@@ -141,9 +148,9 @@ Said said_never(const Word (&list)[count])
 
 // The two that are no plain number are copied from the file of another part, and not from a line.
 #define EYES_HABIT_SAID(number, type, name, Name, own, unit, least, greatest, text) \
-    ::sheet::said<type>(Name, #type, #Name, text),
+    ::sheet::said<type>(Name, #type, #Name, #own, text),
 #define EYES_STYLE_SAID(number, type, name, Name, own, read, unit, least, greatest, text) \
-    ::sheet::said<type>(Name, #type, #Name, text),
+    ::sheet::said<type>(Name, #type, #Name, #own, text),
 #define EYES_HABITS_SAID()                                                                                   \
     ::sheet::All                                                                                             \
     {                                                                                                        \
@@ -382,6 +389,13 @@ void effects(const EyeDesign& eye)
     line("effects", shown.empty() ? "none" : joined(shown) + "  (in so many of 100 uses of its power)");
     if (!idle.empty()) line("", "built, but never seen in this eye: " + joined(idle));
 }
+// What people know an eye by: the first name on the list of its character, whatever its share is. Nothing if the list
+// has no name of its own.
+std::string signature(int place)
+{
+    const std::vector<std::string> names = said_at(place, "Effects").names;
+    return names.empty() || names[0] == EveryEffect || names[0] == NoEffect ? "" : names[0];
+}
 
 // What an eye that nobody touches does in ten minutes, told from its poses alone.
 struct Lived {
@@ -520,6 +534,11 @@ void show(int number)
                            times(seen.light, "glows") + ", " + times(seen.power, "uses its power"));
     line("iris goes", "in a look " + far(eye, way(eye, 0.0f, 600.0f)));
     line("", "in a fight " + far(eye, way(eye, 1.0f, 60.0f)));
+    const std::string known_by = signature(characters::Worn_by.of[number]);
+    const bool silent          = said_at(characters::Worn_by.of[number], "Effects").names[0] == NoEffect;
+    line("signature", !known_by.empty() ? known_by + ", the first name on its list"
+                      : silent          ? "none: its power shows no effect"
+                                        : "nobody has said one: its list is every effect of the pack");
     effects(eye);
     const Power& power = habits.power(eye.kind);
     line("its power", std::string(power.tires ? "tires it" : "does not tire it") + ", opens its lids by " +
@@ -714,6 +733,19 @@ void effects_are_built()
     }
 }
 
+// Whether a character says that its pattern turns: under a finger, with its power, in a change. An engine without that
+// number does not know the word "turns".
+template <typename Numbers>
+constexpr bool says_turns()
+{
+    return requires(Numbers habits) { habits.turns; };
+}
+template <typename Numbers>
+bool may_turn(const Numbers& habits)
+{
+    if constexpr (says_turns<Numbers>()) return habits.turns != 0;
+    return true;
+}
 // What the engine knows of all that an eye may do: the words that a list Never may have, beside the names of effects
 // and changes. Each is broken for a reason, which says what to write instead, or holds.
 std::string broken(std::string_view word, int number)
@@ -735,6 +767,8 @@ std::string broken(std::string_view word, int number)
                "inline constexpr float CastEvery = 3600.0f;";
     if (word == "tires" && habits.power(eye.kind).tires)
         return "its lids sink after its power. Write false at the end of the line of its kind in Powers";
+    if (word == "turns" && says_turns<Habits>() && may_turn(habits))
+        return "a finger, its power or a change may turn its pattern. Write: inline constexpr uint32_t Turns = 0;";
     if (word == "light") {
         if (habits.ember_of > 0 || seen.light > 0)
             return "it glows by itself. Write: inline constexpr uint32_t EmberOf = 0;";
@@ -754,7 +788,9 @@ std::string broken(std::string_view word, int number)
                        ". Write another change for the two before it in EYES_CHANGES of the pack";
     return "";
 }
-constexpr std::string_view NeverWords = "light, stares, looks away, tires, power by itself";
+constexpr std::string_view NeverWords = says_turns<Habits>()
+                                            ? "light, stares, looks away, tires, power by itself, turns"
+                                            : "light, stares, looks away, tires, power by itself";
 void never_holds()
 {
     // One line for all eyes of which the same is wrong.
@@ -799,6 +835,22 @@ void characters_differ()
                                   eyes_of(wearers(characters::Worn_by, one)) + " and " +
                                   eyes_of(wearers(characters::Worn_by, other)) +
                                   ", or write in the second what that eye does in another way.");
+    // Two eyes that people know by the same thing. Those with one character are told below.
+    std::vector<std::pair<std::string, std::vector<std::string>>> known_by;
+    for (int place = 0; place < Characters.count; ++place) {
+        const std::string name = signature(place);
+        if (name.empty()) continue;
+        auto same = std::find_if(known_by.begin(), known_by.end(), [&](const auto& one) { return one.first == name; });
+        if (same == known_by.end()) same = known_by.insert(same, {name, {}});
+        same->second.push_back(eyes_of(wearers(characters::Worn_by, place)) + " (" + Characters.path(place) + ")");
+    }
+    for (const auto& [name, eyes] : known_by)
+        if (eyes.size() > 1)
+            shared.push_back(
+                joined(eyes) + " have one signature, " + name +
+                ": the first name on their lists Effects. If one of them is known by something else, write "
+                "that first, and " +
+                name + " behind it.");
     for (int place = 0; place < Characters.count; ++place) {
         const std::vector<std::string> eyes = wearers(characters::Worn_by, place);
         if (eyes.size() < 2) continue;

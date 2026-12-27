@@ -16,8 +16,9 @@
 //
 //     inline constexpr Listed Effects[] = {{"Heartbeat", 3}, {"Glow"}, {.effect = "Negative", .closes_of = 2}};
 //
-// An eye shows nothing that is not on the list of its character. A list with the one word "every" is every effect of
-// the pack, each as often as the others, and one with the one word "none" is no effect at all.
+// The first name is the signature of the eye, what people know it by, whatever its share is: write that one first. An eye
+// shows nothing that is not on the list of its character. A list with the one word "every" is every effect of the pack,
+// each as often as the others, and one with the one word "none" is no effect at all.
 
 namespace eyes {
 
