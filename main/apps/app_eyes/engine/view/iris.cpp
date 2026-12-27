@@ -390,7 +390,7 @@ void Iris::make(int job)
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             light = uint32_t(256.0f * shining * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
-            if (bare) light = uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))), even = true;
+            if (bare && !_ringed) light = uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))), even = true;
             const int piece = s / LightEach, last = std::min(s + LightEach, Steps) - 1;
             const bool lost = taken && s < NearSteps && end(last, FarShift, FarCount) > FarBegin;
             if (stands(!lost && (s < NearSteps ? inner_stands : outer_stands), piece, light)) {
@@ -416,7 +416,7 @@ void Iris::make(int job)
         const int near_end = end(s, NearShift, NearCount), far_end = end(s, FarShift, FarCount);
         if (near_end > near.at || far_end > far.at) {
             Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
-            if (lifted && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
+            if (lifted && !bare && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
             if (heat > 0 && std::abs(s - HotStep) < HotSteps) {
                 const int off = (s - HotStep) * 256 / HotSteps, hot = 65536 - off * off;
                 colour        = heated(colour, heat * (hot >> 8) * (hot >> 8) >> 16);
