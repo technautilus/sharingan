@@ -43,7 +43,6 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 **What is missing**, because the engine cannot draw it yet:
 
 - **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
-- **Another end for weak than for hard shaking.** Neji should glare at you only when it was hard. So he ends both with one quick blink.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## Profiles
