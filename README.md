@@ -51,9 +51,9 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 
 ## More to choose from
 
-<p align="center"><img src="docs/images/patterns/konpeito.gif" width="233" alt="A large round eye with a violet and pink iris and a white star in its black pupil, looking about and blinking"></p>
+<p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="A large eye with a crimson iris that is nearly black in its upper part, with a jagged edge and a white pupil, looking about and blinking"></p>
 
-More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Three of the eyes are no Sharingan at all: a sugar star, which you see here, a lizard, and the lens of a machine.
+More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Some of the eyes are no Sharingan at all: they are famous eyes of other series, drawn after stills of the anime. The one you see here is Tanjiro's, of Demon Slayer.
 
 None of them is on the watch as it comes. Each page shows what there is, and says how to choose it.
 

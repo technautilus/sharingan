@@ -7,23 +7,20 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`uchiha`](uchiha/README.md) | **The watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
 | [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | No |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | No |
-| [`konpeito`](konpeito/README.md) | The sugar star: a large, soft eye in the manner of a romantic comedy. | 1 | Yes, in time |
-| [`tokage`](tokage/README.md) | The lizard: the eye of a reptile, in the manner of dark fantasy. | 1 | Yes, in time |
-| [`renzu`](renzu/README.md) | The lens: the eye of a machine. | 1 | Yes: a few pictures are late when it glows |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
 
-Name it when you build, and give it a build folder of its own. Here it is `konpeito`:
+Name it when you build, and give it a build folder of its own. Here it is `kimetsu`:
 
 ```bash
-idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build
-idf.py -B build/konpeito -p PORT flash
+idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
+idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Sharingan: the pack konpeito`. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Sharingan: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
-A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/konpeito build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
+A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
 Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). They work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
@@ -37,10 +34,10 @@ The build on the computer makes a preview, a test and a cost sheet for every pac
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/gaze_preview_pack_konpeito film build/out.rgb konpeito 20     # the eye konpeito, alive for 20 seconds
+build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 20       # the eye tanjiro, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
-build/eyes_preview/eye_pack_test_konpeito                                        # what every pack must keep
-build/eyes_preview/eye_cost_pack_konpeito                                        # what it asks of the watch
+build/eyes_preview/eye_pack_test_kimetsu                                         # what every pack must keep
+build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
 The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.

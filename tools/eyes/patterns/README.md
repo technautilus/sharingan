@@ -4,7 +4,7 @@ Each file in this folder is one eye: its black shapes, the colours of its iris, 
 
 ## Choosing the eyes of your watch
 
-The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The [eyes of other series](#eyes-of-other-series) have a pack for each series, and each of the three [eyes of other worlds](#eyes-of-other-worlds) has a pack of its own.
+The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The [eyes of other series](#eyes-of-other-series) have a pack for each series.
 
 For a watch with the eyes that you choose, make a pack. One file with one line is enough, `main/apps/app_eyes/packs/mine/pack.h`:
 
@@ -50,48 +50,6 @@ The pack [`chainsaw`](../../../main/apps/app_eyes/packs/chainsaw/README.md) is a
 | <img src="../../../docs/images/patterns/makima.gif" width="170" alt="A gold iris with two rings of red around a small dark pupil, between calm lids"> | **Makima**, [`makima.py`](makima.py) | A small dark pupil, two rings of red in a gold iris, and a dark outline. Colours alone, like Rengoku's. The number of rings is not counted from a close still: [the page of the pack](../../../main/apps/app_eyes/packs/chainsaw/README.md#what-is-not-certain) says so. |
 
 Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto.
-
-## Eyes of other worlds
-
-These three have nothing to do with the Sharingan. Each is drawn in the manner of another kind of anime, and brings a shape of the eye (a style) and a way to behave (a character) of its own. Each has a pack of its own, and you build with that.
-
-A watch has one style and one character, so each of these packs is a watch of one eye. A pack of your own can put one of them beside other eyes: then they all get the same lids and the same habits. The animations show the eye living by itself, at real speed.
-
-### Konpeito, the sugar star
-
-![A large round eye with a violet and pink iris, a black pupil with a white star and two white dots in it, looking about and blinking](../../../docs/images/patterns/konpeito.gif)
-
-A large, soft eye in the manner of a romantic comedy. The iris goes from violet to a rosy pink, and three highlights sparkle in a big black pupil: a star with four points and two dots. The highlights are part of the pattern, so they turn with it when a finger turns the eye.
-
-- **Files:** the pattern [`konpeito.py`](konpeito.py), the style [`styles/konpeito.h`](../../../main/apps/app_eyes/styles/konpeito.h) and the character [`characters/konpeito.h`](../../../main/apps/app_eyes/characters/konpeito.h).
-- **The style:** large and round, all iris. The iris takes 56 % of the screen, against 42 % in the style of the watch, and the white is a little rosy.
-- **The character:** trusting and lively. It looks at you a lot, blinks often and softly, and opens its lids wide when something surprises it.
-- **Select it:** build with the pack [`konpeito`](../../../main/apps/app_eyes/packs/konpeito/README.md): `idf.py -B build/konpeito -DIDF_TARGET=esp32s3 -DEYES_PACK=konpeito build`.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
-
-### Tokage, the lizard
-
-![A slanted eye with a dark ball, a gold and green iris with fine black fibres and an upright slit for a pupil, looking about and blinking slowly](../../../docs/images/patterns/tokage.gif)
-
-The eye of a reptile, in the manner of dark fantasy. An upright slit runs from rim to rim through an iris that is gold in the middle and dark green at the edge, with sixteen fine fibres around it. There is no white: the ball is dark, like wet stone.
-
-- **Files:** the pattern [`tokage.py`](tokage.py), the style [`styles/tokage.h`](../../../main/apps/app_eyes/styles/tokage.h) and the character [`characters/tokage.h`](../../../main/apps/app_eyes/characters/tokage.h).
-- **The style:** a long slanted almond with sharp corners. The upper and the lower lid are the same shape, turned upside down.
-- **The character:** cold-blooded. It lies in wait, holds you for a long time without a tremble, and then its look is somewhere else at once. It blinks seldom and slowly.
-- **Select it:** build with the pack [`tokage`](../../../main/apps/app_eyes/packs/tokage/README.md): `idf.py -B build/tokage -DIDF_TARGET=esp32s3 -DEYES_PACK=tokage build`. The pack leaves out the powers that would spin the slit.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
-
-### Renzu, the lens
-
-![A round lens with a lit core, rings of cyan and amber light and a broken black ring, looking about in straight moves and closing to a slit](../../../docs/images/patterns/renzu.gif)
-
-The lens of a machine. A white core shines in the middle, with rings of cyan and amber light around it, and a broken black ring with twelve marks turns at the edge. In the glare two shutters leave only a slit.
-
-- **Files:** the pattern [`renzu.py`](renzu.py), the style [`styles/renzu.h`](../../../main/apps/app_eyes/styles/renzu.h) and the character [`characters/renzu.h`](../../../main/apps/app_eyes/characters/renzu.h).
-- **The style:** a lens that hangs in the dark. It has no white and no corners, and two shutters close it from above and below.
-- **The character:** exact. Every blink is like the last one, it never trembles, and its look goes to a point in one straight move and holds it.
-- **Select it:** build with the pack [`renzu`](../../../main/apps/app_eyes/packs/renzu/README.md): `idf.py -B build/renzu -DIDF_TARGET=esp32s3 -DEYES_PACK=renzu build`.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## The eyes of the series
 
