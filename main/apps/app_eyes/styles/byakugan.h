@@ -75,11 +75,11 @@ inline constexpr float LowerLineIn  = 0.00f;
 inline constexpr float LowerLine    = 0.02f;
 inline constexpr float LowerLineOut = 0.03f;
 inline constexpr float TipOut       = 0.05f;
-// The skin of the face, in one tone to the rim of the screen, which is 1 / IrisSize from the middle. It is very light,
-// and the ball is still lighter and cooler.
+// The skin of the face, in one tone to the rim of the screen. It is very light, and the ball is still lighter and
+// cooler.
 inline constexpr Rgb Skin       = {248, 228, 208};
-inline constexpr float SkinFull = 1.73f;
-inline constexpr float SkinEnd  = 1.73f;
+inline constexpr float SkinFull = 8.0f;
+inline constexpr float SkinEnd  = 8.0f;
 
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
