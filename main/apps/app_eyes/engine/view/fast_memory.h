@@ -58,7 +58,7 @@ inline bool in_fast_memory(const void* memory)
 #ifndef ESP_PLATFORM
 // On the computer all memory is the same. A test may give a function here, and is told of every part that asks for the
 // fast one: tests/eye_cost_test.cpp. The firmware has nothing of this.
-inline void (*fast_asked)(const void* memory, std::size_t bytes) = nullptr;
+inline void (*fast_asked)(void* memory, std::size_t bytes) = nullptr;
 #endif
 
 // Room in the fast memory; if it has none, in the other one rather than in that of the clock.

@@ -906,7 +906,8 @@ void standing()
     for (int i = 0; i < 4000; ++i) {
         // Steps of every size, from far less than a step of a pixel to a part of a blink: one lid, both, the glare
         // or the look. Now and then other columns, as before the first blink, or only another first or last one.
-        const float step = std::pow(10.0f, dice.between(-8.0f, -1.0f)) * (dice.next() % 2 != 0 ? 1.0f : -1.0f);
+        const float size = std::pow(10.0f, dice.between(-8.0f, -1.0f));
+        const float step = dice.next() % 2 != 0 ? size : -size;
         const uint32_t which = dice.next() % 5;
         if (which == 0 || which == 4) pose.upper = std::clamp(pose.upper + step, 0.0f, 1.0f);
         if (which == 1 || which == 4) pose.lower = std::clamp(pose.lower + step, 0.0f, 1.0f);
