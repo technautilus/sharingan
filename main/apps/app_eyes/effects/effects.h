@@ -16,6 +16,7 @@
 #include "hawk_strike.h"
 #include "heartbeat.h"
 #include "negative.h"
+#include "omen.h"
 #include "ring_push.h"
 #include "ring_wave.h"
 #include "soft_beats.h"
