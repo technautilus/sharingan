@@ -49,9 +49,9 @@ BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
 BRIGHT_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
-    "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
-    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
-    "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
+    "the life keeps the style of the last eye": (LIFE, "        if (!Styled::wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        Styled::wear(eye);\n", ""),
+    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!Styled::wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
+    "a life that begins anew has the style of the pack": (LIFE, "        fresh.Styled::wear(*this);\n", ""),
     "the drawing never puts on the style of the next eye": (SCREEN, "    if (!_lidded) _iris->wear(_life);\n", ""),
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if (!_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
@@ -152,8 +152,8 @@ FAULTS = {
     "a flank of the halo ends in the column where it began": (HALO, "(in[1].to > 0 ? in[1] : in[0]).to = int16_t(x);", ""),
     "the second flank of the halo begins anew after every gap": (HALO, "            if (run.to == 0) run.from = int16_t(x);\n", "            run.from = int16_t(x);\n"),
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
-    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {feel::GlareGlow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
-    "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= feel::EmberEvery", "dice < glows"),
+    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
+    "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
     "the iris of an eye that glows is no lighter": (IRIS, "const float shining   = _light * _shine;", "const float shining   = _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
@@ -283,8 +283,8 @@ NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
-    "an eye that never glows by itself glows in place of a stare": ((LIFE, "feel::EmberOf > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
-    "an eye that never stares does so while it is awake after a fight": ((LIFE, "feel::StareOf > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
+    "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
