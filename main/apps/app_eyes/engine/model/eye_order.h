@@ -56,9 +56,9 @@ inline constexpr int FirstEye = 0;
 // The eyes in which the measuring firmware plays the scenes of the power, if a pack has too many to play them in all: the
 // heaviest to draw first. A pack may leave this out: then its first and its last eye are measured.
 #ifdef EYES_MEASURED
-inline constexpr std::string_view Measured = EYES_TEXT(EYES_MEASURED);
+inline constexpr std::string_view MeasuredEyes = EYES_TEXT(EYES_MEASURED);
 #else
-inline constexpr std::string_view Measured = "";
+inline constexpr std::string_view MeasuredEyes = "";
 #endif
 constexpr bool all_in(std::string_view list, std::string_view names)
 {
@@ -66,6 +66,6 @@ constexpr bool all_in(std::string_view list, std::string_view names)
         if (place_in(list, name_in(names, i)) < 0) return false;
     return true;
 }
-static_assert(all_in(Order, Measured), "EYES_MEASURED names an eye that EYES_ORDER does not have");
+static_assert(all_in(Order, MeasuredEyes), "EYES_MEASURED names an eye that EYES_ORDER does not have");
 
 }  // namespace eyes

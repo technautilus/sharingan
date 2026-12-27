@@ -404,7 +404,7 @@ ELSEWHERE.update({
     "the engine asks for a kind of eye by its word": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (is_kind(eye, kind_of(\"eternal\"))) return;"), "folders_test", []),
     "a comment of the engine speaks of one series": ((IRIS, "// An eye without a white is", "// A Rinnegan is"), "folders_test", []),
     "a comment of the engine has a word that is not Latin": ((IRIS, "// An eye without a white is", "// 轮回眼 is"), "folders_test", []),
-    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(Measured, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
+    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, 'tag_of("bleeds")', 'tag_of("itachi")'), "folders_test", []),
 })
 

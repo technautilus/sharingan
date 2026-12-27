@@ -356,7 +356,7 @@ private:
     // it comes has too many: its pack names those that are measured: EYES_MEASURED. A pack with many eyes
     // that names none is measured in its first and its last eye.
     static constexpr int MostEyes = 4;
-    static_assert(names_in(Measured) <= MostEyes, "EYES_MEASURED names more than four eyes");
+    static_assert(names_in(MeasuredEyes) <= MostEyes, "EYES_MEASURED names more than four eyes");
     // A part of a pack (profile_part.h) is chosen from in the same way.
     // What glows and the fight in the first of these eyes are the heaviest scenes, and no two uses of the power are
     // the same: they are played so many times. In a part only if this eye is in it, as in a run of the whole pack.
@@ -385,7 +385,7 @@ private:
     // The first eye that a run of the whole pack is measured in.
     static int first_of_all()
     {
-        return int(designs().size()) > MostEyes && !Measured.empty() ? place_in(Order, name_in(Measured, 0)) : 0;
+        return int(designs().size()) > MostEyes && !MeasuredEyes.empty() ? place_in(Order, name_in(MeasuredEyes, 0)) : 0;
     }
     void choose()
     {
@@ -396,8 +396,8 @@ private:
         if (count <= MostEyes) {
             for (int i = 0; i < count; ++i) _eyes[_eye_count++] = ProfilePart::First + i;
         } else {
-            for (int i = 0; i < names_in(Measured); ++i) {
-                const int eye = place_in(Order, name_in(Measured, i));
+            for (int i = 0; i < names_in(MeasuredEyes); ++i) {
+                const int eye = place_in(Order, name_in(MeasuredEyes, i));
                 if (!ProfilePart::Given || ProfilePart::has(eye)) _eyes[_eye_count++] = eye;
             }
             if (_eye_count == 0) {
