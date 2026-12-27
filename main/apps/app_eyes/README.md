@@ -350,7 +350,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
 
-The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes and its pupil, and take the drawing and the `pack.h` from *For a pull request*. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
+The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes, its pupil and its lids, and take the drawing, the `pack.h` and the file of its style from *For a pull request*. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
 
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 

@@ -1,7 +1,7 @@
 // An eye that somebody makes, as an object: what the page edits, saves and gives to the engine.
 //
 //   { name, kind, white, tags, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
-//     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns }
+//     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns, pack, style: { white: "#rrggbb", ... } }
 //
 // Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
 // a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
@@ -9,12 +9,16 @@
 // `tags`, `upright` and `turns` are those of a drawing: a kind and tags are words that the pack lists, and an eye without
 // a kind has "".
 //
+// `style` is what is around the iris, the lids and the white and all else that a file of styles/ says: only what is not as
+// in the style of the pack, by the names of the table in engine/kinds/style.h. The numbers are those that such a file has.
+// `pack` is the pack in which that was said, so that a saved eye is opened among the same others.
+//
 // The file of an eye is this object with two more lines, and is a trial: another version may not read it. This one also
-// reads version 0, which had a `level` in place of kind, white and tags.
+// reads version 1, which had no style and no pack, and version 0, which had a `level` in place of kind, white and tags.
 "use strict";
 
 function makeOwn() {
-  const Format = "irisling-eye-trial", Version = 1;
+  const Format = "irisling-eye-trial", Version = 2;
   const Levels = ["Tomoe", "Mangekyo", "Eternal", "Rinnegan"];  // Of version 0.
   const Units = 150;  // Of a drawing, from the middle to the rim.
   const MostUpright = 12;  // As the drawing tool allows.
@@ -42,10 +46,50 @@ function makeOwn() {
   const kinds = (engine) => all(engine._own_kinds(), (i) => engine.UTF8ToString(engine._own_kind(i)));
   const tags = (engine) => all(engine._own_tags(), (i) => engine.UTF8ToString(engine._own_tag(i)));
 
-  // The eye of a drawing, to begin with.
-  function from(engine, drawing, name) {
-    return { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))) };
+  // The eye of a drawing, to begin with. With its place in the pack it also has the style that it has there.
+  function from(engine, drawing, name, place = -1) {
+    const eye = { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))), pack: "", style: {} };
+    restyle(engine, eye, Object.entries(JSON.parse(engine.UTF8ToString(engine._style_numbers(place)))));
+    return eye;
   }
+
+  // ------------------------------------------- The style around its pattern --------------------------------------
+
+  // The table of the engine, each field { number, name, file, type, unit, least, greatest, pull, fixed, text }, and what
+  // the style of the pack says for each.
+  const styles = new WeakMap();
+  function table(engine) {
+    if (!styles.has(engine))
+      styles.set(engine, { fields: JSON.parse(engine.UTF8ToString(engine._style_fields())),
+                           pack: JSON.parse(engine.UTF8ToString(engine._style_numbers(-1))) });
+    return styles.get(engine);
+  }
+  const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  const inOutline = ({ type }) => type === "point" || type === "arc";
+  // All the numbers of the style that the eye has, whether it says them or its pack does.
+  const whole = (engine, eye) => ({ ...table(engine).pack, ...eye.style });
+  // What of its style is not as in the pack. The outline is one thing: a file says all of it, or nothing.
+  function said(engine, eye) {
+    const { fields, pack } = table(engine), all = whole(engine, eye);
+    const other = ({ name }) => !same(all[name], pack[name]);
+    const outline = fields.some((field) => inOutline(field) && other(field));
+    return fields.filter((field) => inOutline(field) ? outline : other(field));
+  }
+  // Gives it other numbers: a list of [name, value].
+  function restyle(engine, eye, numbers) {
+    const all = { ...whole(engine, eye), ...Object.fromEntries(numbers) };
+    eye.style = all;
+    eye.style = Object.fromEntries(said(engine, eye).map(({ name }) => [name, all[name]]));
+  }
+  // What the build or its tests would refuse in its style, in their words, or "".
+  function wrong(engine, eye, all = true) {
+    give(engine, eye);
+    return engine.UTF8ToString(engine._own_style_wrong(all ? 1 : 0));
+  }
+  const rgbOf = (colour) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  // The colour of the panel that is next to this one: red and blue in steps of 8, green in steps of 4.
+  const ofPanel = (colour) => "#" + rgbOf(colour)
+    .map((value, i) => Math.min(Math.round(value / [8, 4, 8][i]) * [8, 4, 8][i], [248, 252, 248][i]).toString(16).padStart(2, "0")).join("");
 
   // Gives an eye to the engine: own_place() or own_still() ends it. What went further out than the engine allows is
   // set back in the eye, too.
@@ -60,6 +104,11 @@ function makeOwn() {
     }
     for (const ring of eye.rings) engine._own_ring(...ring);
     engine._own_stand(eye.upright, eye.turns ? 1 : 0);
+    for (const { number, name, type } of eye.style ? table(engine).fields : []) {
+      if (!(name in eye.style)) continue;
+      const value = eye.style[name], [one, two = 0, three = 0] = type === "colour" ? rgbOf(value) : [value].flat().map(Number);
+      engine._own_style(number, one, two, three);
+    }
   }
 
   // How many outlines an eye has, but for one of its shapes.
@@ -71,11 +120,18 @@ function makeOwn() {
 
   // ------------------------------------------------- Its file -----------------------------------------------------
 
-  const save = ({ name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns }) =>
-    JSON.stringify({ format: Format, version: Version, name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns },
+  const save = ({ name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style }) =>
+    JSON.stringify({ format: Format, version: Version, name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style },
                    null, 1)
       .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
 
+  // The pack in which a file was saved, or "": what is in it has to be read by the engine of that one.
+  function packOf(text) {
+    try {
+      const { pack } = JSON.parse(text);
+      return typeof pack === "string" ? pack : "";
+    } catch { return ""; }
+  }
   // An error with the words for it, as language.js wants them: [key, values].
   const trouble = (key, values) => Object.assign(new Error(key), { words: [key, values] });
 
@@ -85,7 +141,7 @@ function makeOwn() {
     let file;
     try { file = JSON.parse(text); } catch { throw trouble("notSaved"); }
     need(file && typeof file === "object" && file.format === Format, "notSaved");
-    need(file.version === Version || file.version === 0, "otherVersion");
+    need([0, 1, Version].includes(file.version), "otherVersion");
     if (file.version === 0) {
       need(Levels.includes(file.level), "noLevel");
       file = { ...file, kind: file.level.toLowerCase(), white: file.level !== "Rinnegan", tags: [] };
@@ -130,6 +186,8 @@ function makeOwn() {
       // A file from before these two has none of them.
       upright: number(file.upright ?? 0, 0, MostUpright, "uprightNumber"),
       turns: file.turns ?? true,
+      pack: typeof file.pack === "string" && /^\w{1,40}$/.test(file.pack) ? file.pack : "",
+      style: {},
     };
     need(Number.isInteger(eye.upright), "uprightWhole");
     need(typeof eye.turns === "boolean", "turnsForm");
@@ -138,6 +196,21 @@ function makeOwn() {
          "colourOrder");
     need(eye.core[0] <= eye.core[1], "coreOrder");
     need(room(engine, eye) >= 0, "tooMany");
+    const { fields } = table(engine), style = file.version === Version ? file.style : {};
+    need(style && typeof style === "object" && !Array.isArray(style), "noStyle");
+    for (const name of Object.keys(style))
+      need(fields.some((field) => field.name === name), "styleUnknown", { name: name.slice(0, 40) });
+    const numbers = (value, count) => Array.isArray(value) && value.length === count && value.every(Number.isFinite);
+    for (const { name, type } of fields.filter(({ name }) => name in style)) {
+      const value = style[name];
+      need(type === "number" ? Number.isFinite(value) : type === "flag" ? typeof value === "boolean" :
+           type === "colour" ? /^#[0-9a-f]{6}$/i.test(value) : numbers(value, type === "arc" ? 3 : 2), "styleValue", { name });
+      eye.style[name] = type === "colour" ? value.toLowerCase() : value;
+    }
+    const outline = fields.filter(inOutline).map(({ name }) => name in style);
+    need(outline.every(Boolean) || !outline.some(Boolean), "outlineWhole");
+    const words = wrong(engine, eye, false);
+    need(!words, words);
     return eye;
   }
 
@@ -150,8 +223,13 @@ function makeOwn() {
       .replace(/[^a-z0-9]+/g, "_").replace(/^[_0-9]+|_+$/g, "").slice(0, Letters).replace(/_+$/, "");
     return file || (first ? `my_${first.from}`.slice(0, Letters).replace(/_+$/, "") : "my_eye");
   }
-  const goodFile = (engine, file) => /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(file) && file.length <= Letters &&
-    !Words.has(file) && !shelf(engine).includes(file);
+  // What is not good about such a name, as a key of the words, or "". The packs are those of the page.
+  function badFile(engine, file, packs = []) {
+    if (!/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(file) || file.length > Letters || Words.has(file))
+      return "nameWrong";
+    return shelf(engine).includes(file) ? "nameTaken" : packs.includes(file) ? "packTaken" :
+      ["styles", "slot", ...engine.UTF8ToString(engine._style_files()).split(/, */)].includes(file) ? "styleTaken" : "";
+  }
 
   // One line of text without what would end it in Python or in C++.
   const line = (text) => text.replace(/["\\\u0000-\u001f\u007f\u0085\u2028\u2029]/g, "").trim();
@@ -206,6 +284,33 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 `;
   }
 
+  // main/apps/app_eyes/styles/<file>.h: what its style says otherwise than that of the pack, or "" if it says nothing.
+  function style(engine, eye, file) {
+    const all = whole(engine, eye), fields = said(engine, eye), outline = fields.filter(inOutline);
+    if (!fields.length) return "";
+    const float = (value) => `${String(value).includes(".") || String(value).includes("e") ? value : `${value}.0`}f`;
+    const line_of = ({ file, name, type, unit, text }) =>
+      `// ${text}${unit === "pixels" ? ", in pixels" : ""}.\n` + `inline constexpr ` +
+      (type === "colour" ? `Rgb ${file} = {${rgbOf(all[name]).join(", ")}}` :
+       type === "flag" ? `bool ${file} = ${all[name]}` : `float ${file} = ${float(all[name])}`) + ";\n";
+    const shape = outline.length ? `// The outline of the lids: the inner corner and the outer one, and then arcs, each the point that pulls it and how hard.
+inline constexpr Outline Shape = {
+    ${outline.filter(({ type }) => type === "point").map(({ name }) => all[name].map(float).join(", ")).join(", ")},
+${outline.filter(({ type }) => type === "arc").map(({ name, text }, i, { length }) =>
+  `    {${all[name].map(float).join(", ")}}${i < length - 1 ? "," : "};"}  // ${text}.`).join("\n")}
+` : "";
+    return `#pragma once
+// ${line(eye.name) || file}: what is around this eye, made in the editor of tools/eyes_web. It says only what is not as in the
+// style of its pack, ${engine.UTF8ToString(engine._pack_style())}.h. README.md says how a style for single eyes works.
+#include "../engine/model/eye_design.h"
+${outline.length ? `#include "../engine/kinds/outline.h"\n` : ""}
+namespace eyes::feel {
+
+${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
+}  // namespace eyes::feel
+`;
+  }
+
   // The powers of the pack that the eye at a place can show. eye_pack_test wants two for every eye.
   const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
 
@@ -216,7 +321,9 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
 
 #define EYES_STYLE ${text(engine._pack_style())}
-
+${said(engine, eye).length ? `// What is around the eye is its own: ../../styles/${file}.h says what is not as in the style above.
+#define EYES_STYLES (${file}, ${file})
+` : ""}
 #define EYES_CHARACTER ${text(engine._pack_character())}
 
 // The powers that this eye can show.
@@ -229,8 +336,8 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 `;
   }
 
-  return { shelf, kinds, tags, from, give, room, outlines, save, read, trouble, fileName, goodFile, pattern, powers, pack, round,
-           MostUpright };
+  return { shelf, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, ofPanel, save, packOf, read, trouble,
+           fileName, badFile, pattern, style, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.
 if (typeof module === "object") module.exports = Own;
