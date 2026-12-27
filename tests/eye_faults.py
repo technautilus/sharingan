@@ -14,8 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
-           "view/lids", "view/lid_line", "view/skin", "view/tears"]
+SOURCES = ["packs/eye_designs", "engine/view/eye_figure", "engine/view/eye_raster", "engine/view/eye_screen", "engine/view/halo", "engine/view/inversion", "engine/view/iris",
+           "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
@@ -25,25 +25,25 @@ PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test",
 # with these.
 LIFE_TEST_EFFECTS = "Turn,Afterimage,RingPush,Glow,Negative,Blood"
 
-FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhythm.h", "model/eye_input.h"
-LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
-FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
+FEEL, TURNTABLE, RHYTHM, INPUT = "engine/model/feel.h", "engine/model/turntable.h", "engine/model/rhythm.h", "engine/model/eye_input.h"
+LIFE, SHAKING, LIDS, BALL = "engine/model/life.h", "engine/model/shaking.h", "engine/view/lids.cpp", "engine/view/eyeball.h"
+FIGURE, RASTER, SCREEN, IRIS = (f"engine/view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 CLENCH = "effects/clench.h"
-GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
+GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "engine/view/halo.cpp", "engine/view/halo.h", "engine/view/eye_screen.h"
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
 HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
-ROOM = "model/room.h"
-RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
-NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
-BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
+ROOM = "engine/model/room.h"
+RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
+NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
+BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-LINE, LIDS_H = "view/lid_line.cpp", "view/lids.h"
+LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
-SKIN, SKIN_H = "view/skin.cpp", "view/skin.h"
+SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -355,8 +355,8 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             code = [f"{app}/{source}.cpp"]
-            if elsewhere and elsewhere[2] is STANDING and source == "model/eye_designs":
-                code = [f"-I{app}/model", f"{copy}/{STANDING_TABLE}"]
+            if elsewhere and elsewhere[2] is STANDING and source == "packs/eye_designs":
+                code = [f"-I{app}/packs", f"{copy}/{STANDING_TABLE}"]
             subprocess.run(["c++", *flags, "-c", *code, "-o", objects[-1]], check=True)
         for test in [elsewhere[1]] if elsewhere else build[0][1] if build else PICTURE_TESTS:
             if found(test, objects):

@@ -42,7 +42,7 @@ std::string said(float number)
 // What the drawing relies on, whatever the style is.
 void shape()
 {
-    // Every number of the style is in the range that the table of its fields gives it (styles/style.h).
+    // Every number of the style is in the range that the table of its fields gives it (engine/kinds/style.h).
     for (const Style& style : styles::All) need(outside(style).empty(), "a number of the style is outside its range: " + outside(style) + ".");
     const Outline& o = feel::Shape;
     // Both corners lie on the round screen, and the inner one is at the left.

@@ -9,7 +9,7 @@
 // opens wide and stares. It does not sulk, and it does not tire. In a fight it follows every blow with short, exact
 // jumps, and it is calm again soon. It is not built unless a pack or the build names it. characters/uchiha.h is the
 // character of the watch, and says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

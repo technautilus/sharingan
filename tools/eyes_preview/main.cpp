@@ -10,7 +10,7 @@
 //
 // An eye is named by its file in tools/eyes/patterns/, or by its place in the order of the watch from 1 on.
 #include "sheet.h"
-#include <apps/app_eyes/view/eye_screen.h>
+#include <apps/app_eyes/engine/view/eye_screen.h>
 #include <algorithm>
 #include <array>
 #include <cmath>

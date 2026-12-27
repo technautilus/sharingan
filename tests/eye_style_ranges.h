@@ -3,10 +3,10 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Whether a style is in the ranges of its table (styles/style.h). A loop over the table: no field is named here, and
+// Whether a style is in the ranges of its table (engine/kinds/style.h). A loop over the table: no field is named here, and
 // one that the table gets is checked without a line more.
 #pragma once
-#include "../main/apps/app_eyes/styles/style.h"
+#include "../main/apps/app_eyes/engine/kinds/style.h"
 #include <cstdio>
 #include <cstring>
 #include <string>

@@ -6,7 +6,7 @@
 #pragma once
 // A style for the tests, which no part of the app has: the lids of its pack with a thin line in a pure blue, as wide
 // everywhere and without a tip of its own. Beside eye_lined.h it shows whether a line keeps something of the eye before.
-#include "../main/apps/app_eyes/model/eye_design.h"
+#include "../main/apps/app_eyes/engine/model/eye_design.h"
 
 namespace eyes::feel {
 

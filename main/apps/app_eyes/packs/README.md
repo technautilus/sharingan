@@ -131,7 +131,7 @@ Three more tests are built for it. `eye_change_test_<name>` compares every fast 
 
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
 
-Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `model/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
 
 ## Measured, or not
 

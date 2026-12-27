@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../choice.h"
+#include "../../choice.h"
 #include "eye_design.h"
 // The shape of the eye and its character, as the pack of this build names them: the styles of its eyes, one for each
 // or one for all (styles/styles.h), and what they do.
-#include "../styles/styles.h"
-#include EYES_FILE(../characters, EYES_CHARACTER)
+#include EYES_FILE(../../styles, styles)
+#include EYES_FILE(../../characters, EYES_CHARACTER)
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -102,7 +102,7 @@ inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time,
 // stands: the lids hold back at first, so that the outline of the eye is never seen to fly open.
 inline constexpr float QuickEnd    = 0.05f;
 
-// What counts as shaking (model/shaking.h): strokes to and fro, one soon after the other. How hard the watch is shaken
+// What counts as shaking (engine/model/shaking.h): strokes to and fro, one soon after the other. How hard the watch is shaken
 // is a number from 0 to 1.
 inline constexpr float ShakeForce  = 0.55f;   // A stroke pushes the watch with this much more than its weight, in g,
 inline constexpr float ShakeTurn   = 200.0f;  // or turns it this fast, in degrees per second.
@@ -132,7 +132,7 @@ inline constexpr float HaloReach   = 0.85f;  // Radii of the iris from its rim t
 // of it, it would be this much of the way on to the colour itself.
 inline constexpr float HaloLight   = 0.85f;
 inline constexpr float HaloTint    = 0.25f;
-// The night beyond a lid has this part of the colour (view/halo.h): well below the tone of the eye, so the lid stays
+// The night beyond a lid has this part of the colour (engine/view/halo.h): well below the tone of the eye, so the lid stays
 // a clean line.
 inline constexpr float HaloNight   = 0.42f;
 inline constexpr float HaloBeyond  = 30.0f;  // Pixels from a lid to where it ends in the night, at most.

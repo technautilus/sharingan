@@ -9,8 +9,8 @@
 // inner corner of the upper lid, and in the middle of the lower one. It runs out to a point beyond both corners, and
 // there is room for these on the screen. Wide open, the line of the upper lid goes beyond the rim of the round screen.
 // All else is as in the style of the watch.
-#include "../main/apps/app_eyes/model/eye_design.h"
-#include "../main/apps/app_eyes/styles/outline.h"
+#include "../main/apps/app_eyes/engine/model/eye_design.h"
+#include "../main/apps/app_eyes/engine/kinds/outline.h"
 
 namespace eyes::feel {
 

@@ -62,7 +62,7 @@ struct EyeDesign {
     uint8_t upright = 0;  // In how many positions, evenly around, it stands as it should, 0..12. One of them is that
                           // of its drawing. 0: it is free, and stays where the finger leaves it.
     bool turns = true;    // Its power may turn it: see play::fits() in engine/play/track.h.
-    // How fast it swings back when the finger has gone (model/turntable.h), 1..20 per second.
+    // How fast it swings back when the finger has gone (engine/model/turntable.h), 1..20 per second.
     float upright_pace = 6.0f;
 };
 

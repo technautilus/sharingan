@@ -9,7 +9,7 @@
 // in a picture. A ball that a shut lid presses twice as flat as in the styles of the app: so a pose that was taken
 // with the numbers of another eye is found. And a ball that turns less under the same look: so a ball that was drawn
 // with the numbers of another eye is found.
-#include "../main/apps/app_eyes/model/eye_design.h"
+#include "../main/apps/app_eyes/engine/model/eye_design.h"
 
 namespace eyes::feel {
 

@@ -179,7 +179,7 @@ void night()
     }
 }
 
-// What a scene could bear (model/room.h) is what it bears. Scenes of light and heavy pictures are played, and what
+// What a scene could bear (engine/model/room.h) is what it bears. Scenes of light and heavy pictures are played, and what
 // the meter of the app would be told of them goes into the room. Then each scene is played again with more work in
 // every picture, before the first strip or in the strips: with as much as the room says no picture is late or torn,
 // and with a little more one is.

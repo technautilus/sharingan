@@ -16,11 +16,11 @@
 // once, and from then on the build holds complete values and nothing else: styles::All, and for each eye its place
 // there. The parts that draw the eye and the life each wear one of them (EYES_WEARS_A_STYLE, below).
 #include "../choice.h"
-#include "../model/eye_design.h"
-#include "../model/eye_order.h"
-#include "mirror.h"
-#include "outline.h"
-#include "style.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/model/eye_order.h"
+#include "../engine/kinds/mirror.h"
+#include "../engine/kinds/outline.h"
+#include "../engine/kinds/style.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -151,7 +151,7 @@ constexpr std::array<Style, sizeof...(place)> all(std::index_sequence<place...>)
 inline constexpr std::array<Style, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
 
 // Which eye has which: for each eye of EYES_ORDER the place of its style in All. The names are read as letters when
-// the code is compiled, as those of the eyes are (model/eye_order.h).
+// the code is compiled, as those of the eyes are (engine/model/eye_order.h).
 inline constexpr int Eyes = names_in(Order);
 struct Wearers {
     std::array<uint8_t, Eyes> of{};

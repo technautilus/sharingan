@@ -6,9 +6,9 @@
 #pragma once
 // A cold eye: narrow and sharp. The upper lid is one long, nearly straight line that comes down over the iris, and the
 // outer corner is a point drawn far up. uchiha.h says what each number is, and what every style must keep.
-#include "../model/eye_design.h"
-#include "mirror.h"
-#include "outline.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/kinds/mirror.h"
+#include "../engine/kinds/outline.h"
 
 namespace eyes::feel {
 

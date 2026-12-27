@@ -12,8 +12,8 @@
 // asked. Where the lids stand is a matter of the shape of the eye (styles/), and what shows the power has its numbers
 // in its own file (effects/). A picture of the panel takes 0.0168 seconds: where a comment counts pictures, it counts
 // them for the number beside it. The rest before the first blink, in which the eye is only a pattern, is no matter of
-// character: model/feel.h.
-#include "character.h"
+// character: engine/model/feel.h.
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

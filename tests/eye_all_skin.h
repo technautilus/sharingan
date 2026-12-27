@@ -6,7 +6,7 @@
 #pragma once
 // A style for the tests, which no part of the app has: the lids of its pack without a line, in a skin that fills the
 // whole round screen in one tone.
-#include "../main/apps/app_eyes/model/eye_design.h"
+#include "../main/apps/app_eyes/engine/model/eye_design.h"
 
 namespace eyes::feel {
 

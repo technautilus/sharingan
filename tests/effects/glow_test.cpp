@@ -5,7 +5,7 @@
  */
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../../main/apps/app_eyes/effects/glow.h"
-#include "../../main/apps/app_eyes/view/eyeball.h"
+#include "../../main/apps/app_eyes/engine/view/eyeball.h"
 #include "effect_check.h"
 
 using namespace eyes;

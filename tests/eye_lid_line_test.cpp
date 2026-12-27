@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The line along the lids (view/lid_line.h), for every eye of the build whose style has one: tests/eye_lined.h, and the
+// The line along the lids (engine/view/lid_line.h), for every eye of the build whose style has one: tests/eye_lined.h, and the
 // pack tests/packs/two_lines. Beside it, what an eye without a line has of all this: nothing.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"

@@ -8,8 +8,8 @@
 // nearly one straight line and cuts the iris just above the pupil; the lower one is a wide bow, and white is seen under
 // the iris. Not built unless a pack or the build names it. styles/uchiha.h says what each number is, and what every
 // style must keep.
-#include "../model/eye_design.h"
-#include "outline.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/kinds/outline.h"
 
 namespace eyes::feel {
 

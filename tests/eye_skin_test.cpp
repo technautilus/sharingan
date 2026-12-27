@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The skin around the eye (view/skin.h), for every eye of the build whose style has one: tests/eye_skinned.h, which has
+// The skin around the eye (engine/view/skin.h), for every eye of the build whose style has one: tests/eye_skinned.h, which has
 // a line along its lids too, tests/eye_all_skin.h, and the pack tests/packs/two_skins.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"

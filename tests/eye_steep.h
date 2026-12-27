@@ -8,8 +8,8 @@
 // rim of the screen, its lids leave them more steeply than seven to one, and wide open they stand beyond the rim. So
 // it has what the slanted eyes of the app do not have: the soft edge of a steep lid, which covers more rows of a
 // column, and light that has to end at the rim. All else is as in the style of the watch.
-#include "../main/apps/app_eyes/model/eye_design.h"
-#include "../main/apps/app_eyes/styles/outline.h"
+#include "../main/apps/app_eyes/engine/model/eye_design.h"
+#include "../main/apps/app_eyes/engine/kinds/outline.h"
 
 namespace eyes::feel {
 

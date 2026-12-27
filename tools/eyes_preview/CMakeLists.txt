@@ -151,7 +151,7 @@ endforeach()
 # Its table includes what lies beside that of the watch. The effects are all that there are.
 target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_standing PUBLIC ${new_effects})
-target_include_directories(eyes_standing PRIVATE "${eyes}/model")
+target_include_directories(eyes_standing PRIVATE "${eyes}/packs")
 # Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
 # a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: cold, which
 # is that of the pack, that of the watch, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What

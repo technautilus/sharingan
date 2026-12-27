@@ -12,8 +12,8 @@
 // comes. A build may also name one style or one character in place of that of its pack: EYES_STYLE=<name> and
 // EYES_CHARACTER=<name>. choice.cmake takes the three for the watch and for the computer, and tells them to this file.
 //
-// This file holds names only. Who needs what they name includes it: model/feel.h the style and the character,
-// effects/effects.h and changes/changes.h their lists, model/eye_order.h the eyes.
+// This file holds names only. Who needs what they name includes it: engine/model/feel.h the style and the character,
+// effects/effects.h and changes/changes.h their lists, engine/model/eye_order.h the eyes.
 
 #define EYES_QUOTE(text) #text
 #define EYES_FILE(folder, name) EYES_QUOTE(folder/name.h)

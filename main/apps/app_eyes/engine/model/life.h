@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../effects/effects.h"
+#include "../../choice.h"
+#include EYES_FILE(../../effects, effects)
 #include "dice.h"
 #include "feel.h"
 #include "pose.h"
