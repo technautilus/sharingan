@@ -65,11 +65,11 @@ inline constexpr float TinyTo       = 1.80f;
 // He never loses interest and never stares by himself, so the times of those two are not said here.
 
 // The power. First the breath in: the ball comes a little nearer and the lids open, every time. He is no Uchiha, and
-// pays the same whatever kind of eye the table takes his for. It costs him an effort and does not tire him.
-inline constexpr float StareNear = 0.030f;
-inline constexpr float StareTight =
-    0.0f;  // The pattern draws together only when he has the thread: that is the effect.
-inline constexpr Power Powers[] = {
+// pays the same whatever kind of eye the table takes his for. It costs him an effort and does not tire him. The pattern
+// does not draw together here: it does so only when he has the thread, and that is the effect.
+inline constexpr float StareNear  = 0.030f;
+inline constexpr float StareTight = 0.0f;
+inline constexpr Power Powers[]   = {
     {0.45f, 0.25f, 4.4f, false},
     {0.45f, 0.25f, 4.4f, false},
     {0.45f, 0.25f, 4.4f, false},
