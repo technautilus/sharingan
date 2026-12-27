@@ -28,15 +28,17 @@ def line(petal, without):
     return max(getattr(drawn, "geoms", [drawn]), key=lambda piece: piece.area)
 
 
-# Six petals lie in front, and between them are seen the tips of six others.
+# Six petals lie in front, and between them are seen the tips of six others. Each tip begins and ends in the lines of the
+# petals beside it, so it makes one outline with one of them: six outlines are less work for the watch than twelve.
 IN_FRONT = line(FRONT, disc(150, 150, 39))
 BEHIND = line(BACK, unary_union([turned(FRONT, 30), turned(FRONT, -30)]))
+PETALS = unary_union([IN_FRONT, turned(BEHIND, 30)])
 
 EYE = Eye(
     name="转生眼",
     about="大筒木舍人 · 月之眼",
     level="Eternal",
-    shapes=[(IN_FRONT, 6), (turned(BEHIND, 30), 6)],
+    shapes=[(PETALS, 6)],
     colours=[(0, (48, 122, 150)), (0.195, (60, 140, 166)), (0.215, (255, 255, 252)), (0.38, (255, 252, 230)),
              (0.52, (252, 248, 206)), (0.61, (224, 250, 216)), (0.72, (150, 208, 238)), (0.86, (84, 154, 204)),
              (1, (34, 86, 130))],
