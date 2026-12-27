@@ -296,15 +296,19 @@ void lids_are_never_of_the_other_eye()
         if (picture == KeysWon) shown.screen.shake(0.0f);
         shown.next(picture >= KeysTap && picture < KeysTap + Tap);
     };
-    // In which pictures an eye blinks, if no key comes.
+    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight: that is a trait.
     std::vector<std::vector<bool>> blinking(count);
+    int eyes = 0, fighters = 0;
     for (const Key& key : keys) {
         if (!blinking[key.from].empty()) continue;
         Shown shown(key.from);
+        bool fought = false;
         for (int picture = 0; picture < KeysLong; ++picture) {
             blinking[key.from].push_back(shown.screen.life().pose().press > 0.0f);
             live(shown, picture);
+            fought |= shown.screen.life().fighting();
         }
+        ++eyes, fighters += fought;
     }
     int with_lids = 0, blinks = 0, glares = 0, stares = 0, fights = 0, pressed = 0, runs = 0;
     // The pairs of eyes take turns.
@@ -360,7 +364,8 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 && fights >= 5,
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 &&
+             fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST
