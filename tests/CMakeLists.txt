@@ -33,3 +33,7 @@ add_small_test(eye_rhythm_test)
 add_small_test(eye_shaking_test)
 add_small_test(turntable_test)
 add_small_test(panel_brightness_test "${repo}/main/apps/common/panel_brightness.cpp")
+
+# The file of a pack: main/apps/app_eyes/engine/pack/FORMAT.md.
+add_small_test(pack_fields_test)
+target_compile_definitions(pack_fields_test PRIVATE PACK_PAGE="${repo}/main/apps/app_eyes/engine/pack/FORMAT.md")
