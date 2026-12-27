@@ -23,6 +23,12 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom shaking does not move.
+
+`makima`, who rests on you without end, blinks seldom and slowly, and is startled by nothing, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
+
+These five say what the power costs an eye in four equal lines: they are no Uchiha, and pay the same whatever kind the table takes their eye for.
+
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
 ## Choose one
