@@ -12,7 +12,7 @@
 #define EYES_STYLES     (imu, imu), (imu_shadow, imu_shadow)
 #define EYES_CHARACTERS (imu, imu, imu_shadow)
 
-// The cut is Mihawk's, and Loom is Imu's. A pack has one list for all of its eyes, so today each of them shows both.
+// The cut is Mihawk's, and Loom is Imu's: their characters say so.
 #define EYES_EFFECTS HawkStrike, Loom
 
 // The next eye takes the place of the last one from the middle outwards. Nothing turns.

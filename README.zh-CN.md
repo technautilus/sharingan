@@ -83,8 +83,8 @@
   </tr>
   <tr>
     <td><b>海贼王</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="grandline 包里的眼睛"></td>
-    <td>鹰眼米霍克</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="grandline 包里的眼睛"></td>
+    <td>鹰眼米霍克、伊姆的影子、伊姆</td>
   </tr>
   <tr>
     <td><b>原创设计</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>

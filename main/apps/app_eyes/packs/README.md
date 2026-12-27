@@ -237,7 +237,7 @@ Measured means one run of the measuring firmware on one watch. It lets the eyes 
 
 ### A pack that is too large for one run
 
-A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge`, `hawk_strike` and `twinkle`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
+A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge` and `twinkle`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
 
 ```bash
 idf.py -B build/byakugan_measure_1_2 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_TO=2 build

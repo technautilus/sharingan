@@ -15,6 +15,9 @@
 
 namespace eyes::feel {
 
+// Its power is the one cut, and nothing else.
+inline constexpr Listed Effects[] = {{"HawkStrike"}};
+
 // What it does next.
 inline constexpr int GlanceOf = 8;
 inline constexpr int AwayOf   = 32;

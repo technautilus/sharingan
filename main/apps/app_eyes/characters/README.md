@@ -21,7 +21,7 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
 
-`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that glides, and now and then it comes a little nearer.
+`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 

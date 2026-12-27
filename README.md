@@ -83,8 +83,8 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   </tr>
   <tr>
     <td><b>One Piece</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="The eyes of the pack grandline"></td>
-    <td>Mihawk</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="The eyes of the pack grandline"></td>
+    <td>Mihawk, The shadow of Imu, Imu</td>
   </tr>
   <tr>
     <td><b>Original designs</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
