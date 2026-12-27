@@ -12,8 +12,9 @@
 #define EYES_STYLES     (imu, imu), (imu_shadow, imu_shadow)
 #define EYES_CHARACTERS (imu, imu, imu_shadow)
 
-// The cut is Mihawk's, and Loom is Imu's: their characters say so.
-#define EYES_EFFECTS HawkStrike, Loom
+// The cut is Mihawk's, and Loom is Imu's: their characters say so. The last two are what they do when nobody touches
+// them: he follows something with his eyes, and Imu looks down.
+#define EYES_EFFECTS HawkStrike, Loom, Quarry, FromAbove
 
 // Nothing turns. Between Mihawk and Imu, whose kinds differ, one is taken over from the pupil outwards. The last one is
 // for the two eyes of Imu: the light of the shadow goes out, and in the dark the face lights up.

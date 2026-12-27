@@ -28,7 +28,7 @@ Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hin
 
 `gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he never blinks, his lids never sink, and now and then he looks up at the moon.
 
-`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
+`hawk`, who sits on you without a blink for a long time, blinks very fast, and now and then follows with his eyes something that you do not see, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, now and then it comes a little nearer, or looks down at somebody who kneels.
 
 Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, fights at the lightest shaking and beams when it is over; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
 
