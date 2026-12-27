@@ -20,7 +20,7 @@ Four are the habits of characters of Bleach: `ulquiorra`, whom nothing moves, co
 
 *From the left: `ulquiorra`, `ulquiorra_segunda`, `hollow_ichigo` and `grimmjow`, all in one and the same plain eye. All four are tapped when the clock in the corner says 24 seconds.*
 
-One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
+Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hinata`, `neji`, `toneri` and `boruto`](#hinata-neji-toneri-and-boruto). An older one, `hyuga`, was for all eyes of that pack: calm, with a long gaze and a sudden stare, and it hardly ever looks aside. No pack names it now.
 
 `naruto`, who never rests, comes with [the pack of its name](../packs/naruto/README.md). Its other three eyes have characters of their own: `kyuubi`, `sennin` and `rikudo_sennin`. See [The four of Naruto](#the-four-of-naruto).
 
@@ -150,6 +150,25 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 | `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
 
 The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`.
+
+## hinata, neji, toneri and boruto
+
+Four people, each with a character and a style of their own. The [page of their pack](../packs/byakugan/README.md#profiles) says who they are, with the sources. The means of eighty minutes, in a minute:
+
+| | `hinata` | `neji` | `toneri` | `boruto` |
+| --- | --- | --- | --- | --- |
+| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
+| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
+| Lights up by itself | never | never | 4 times | 2 times |
+| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
+| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
+| Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps | falls to the slit, without a light | the same |
+| Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
+
+They are made for the styles of that pack. How far a lid sinks and a look goes is said there.
 
 ---
 

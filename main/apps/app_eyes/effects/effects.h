@@ -21,6 +21,7 @@
 #include "laugh.h"
 #include "loom.h"
 #include "negative.h"
+#include "omen.h"
 #include "outbreak.h"
 #include "pounce.h"
 #include "recede.h"
@@ -29,7 +30,9 @@
 #include "sand_coffin.h"
 #include "sense.h"
 #include "single_blow.h"
+#include "soft_beats.h"
 #include "strike.h"
+#include "tide.h"
 #include "turn.h"
 #include "twinkle.h"
 #include <array>

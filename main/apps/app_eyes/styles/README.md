@@ -14,7 +14,7 @@ Two more styles belong each to the eyes of a series, and come with its [pack](..
 
 Four belong to characters of Bleach, each with its own lids, ball and skin: `ulquiorra` and `ulquiorra_segunda` (with a green ball) come with the pack [`espada`](../packs/espada/README.md), `hollow_ichigo` (with a black one) and `grimmjow` with the pack [`hollow`](../packs/hollow/README.md).
 
-One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
+One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, a strong line around the iris, and a light skin around the eye. `byakugan_active`, `tenseigan` and `jogan` are for its other eyes: each says what line and what skin its eye has, and where its lids stand. That of `tenseigan` rests at a slit, and that of `jogan` has a smaller iris and a dark ball.
 
 `naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md). Three more are for single eyes of that pack: `kyuubi` has heavy black rims, `sennin` narrower lids and orange around the eye, and `rikudo_sennin` an upper lid that stands clear of the iris, and a greyish brown outline on light skin.
 

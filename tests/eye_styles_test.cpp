@@ -260,7 +260,11 @@ void each_eye_has_its_style()
         // The black line around the iris is as wide as the style says: in its middle all is dark that the lids leave
         // open. Without a line the iris is lit up to its rim.
         const auto rim = open_around(picture, *parts.lids, line == 0.0f ? -2.0f : -0.5f * line);
-        need(rim.size() >= 12, "between its lids " + name + " has a rim of its iris that this test can look at");
+        // An eye that rests at a slit, open by less than half of its iris, shows only a little of it at both sides.
+        const auto middle = parts.lids->at(ScreenSize / 2);
+        const bool slit   = middle.lower - middle.upper < Radius * feel::Size * Lids::Sub;
+        need(rim.size() >= (slit ? 4 : 12),
+             "between its lids " + name + " has a rim of its iris that this test can look at");
         if (line >= 3.0f) need(lit(rim) == 0, name + " has the black line of its style around its iris");
         if (line == 0.0f) need(lit(rim) >= 8, name + " has no black line around its iris: its style has none");
     }

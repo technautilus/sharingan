@@ -49,7 +49,7 @@
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="byakugan 包里的眼睛"></td>
-    <td>白眼、白眼（发动）、转生眼、净眼</td>
+    <td>白眼（日向雏田）、白眼·开（日向宁次）、转生眼（大筒木舍人）、净眼（漩涡博人）</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>

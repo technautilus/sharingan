@@ -104,6 +104,33 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 - **Its file:** [`farsight.h`](farsight.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `soft_beats`
+
+The look slips down once more, a little aside, and the lid sinks with it. Then it is on you and stays, and the iris swells twice, a second apart, a little and softly; after the second beat it sinks back so slowly that the look can rest in it. It is for an eye that is shy of you and moved by you. `heartbeat` is the hard one: it thumps in pairs.
+
+- **Which eyes:** all
+- **To have it:** name `SoftBeats` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Hinata.
+- **Its file:** [`soft_beats.h`](soft_beats.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `tide`
+
+A pulse that grows, with light. Three slow swells of the iris, each larger and brighter than the one before, and after each the eye falls back a good way. The last one goes out slowly.
+
+- **Which eyes:** all
+- **To have it:** name `Tide` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Toneri.
+- **Its file:** [`tide.h`](tide.h), a description with one track for the ball and the light
+- **Made by:** Yunho Ding, with Claude
+
+### `omen`
+
+The eye lights up at once and sees something that you do not: its look jumps to a place beside you, the lids narrow, and it stays there for a moment. Then it is on you again, and the light goes out slowly.
+
+- **Which eyes:** all
+- **To have it:** name `Omen` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Boruto.
+- **Its file:** [`omen.h`](omen.h), a description with one track for the light, one for the look and one for the lids
+- **Made by:** Yunho Ding, with Claude
+
 ### `chakra_surge`
 
 <img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A clear blue eye comes nearer in three steps, gets brighter with each, shines for a moment and lets go">

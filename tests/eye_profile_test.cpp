@@ -137,7 +137,7 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
     often = measured[0];
 #endif
     // Of these no two uses are the same: the fight, and what glows.
-    const std::set<std::string> heavy{"fight", "glow", "cero", "chakra_surge"};
+    const std::set<std::string> heavy{"fight", "glow", "cero", "chakra_surge", "tide", "omen"};
     std::vector<std::pair<int, std::string>> scenes;
     const Effects effects;
     for (const int eye : measured) {

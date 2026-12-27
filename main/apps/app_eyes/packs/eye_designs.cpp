@@ -111,7 +111,7 @@ constexpr int16_t imu_shadow_P0[] = {0, -1591, -56, -1511, -101, -1438, -145, -1
 constexpr Contour imu_shadow_Shapes[] = {{imu_shadow_P0, 0.0000f, 0.000000f, 1, false}};
 constexpr Stop imu_shadow_Stops[] = {{0.0000f, {240, 36, 68}}, {0.2700f, {248, 40, 72}}, {0.2900f, {255, 176, 192}}, {0.3400f, {255, 176, 192}}, {0.3600f, {248, 40, 72}}, {0.8000f, {240, 36, 68}}, {1.0000f, {216, 24, 56}}};
 constexpr Ring jogan_Rings[] = {{116.500f, 1.553f, 0.00f}, {233.000f, 1.553f, 0.00f}};
-constexpr Stop jogan_Stops[] = {{0.0000f, {190, 226, 246}}, {0.1700f, {176, 217, 243}}, {0.2150f, {150, 196, 228}}, {0.2400f, {214, 240, 250}}, {0.3200f, {248, 254, 255}}, {0.4000f, {222, 244, 250}}, {0.4550f, {150, 200, 220}}, {0.4750f, {8, 10, 14}}, {0.5300f, {8, 10, 14}}, {0.5500f, {94, 95, 100}}, {1.0000f, {94, 95, 100}}};
+constexpr Stop jogan_Stops[] = {{0.0000f, {190, 226, 246}}, {0.3200f, {176, 217, 243}}, {0.4100f, {150, 196, 228}}, {0.4550f, {214, 240, 250}}, {0.6100f, {248, 254, 255}}, {0.7600f, {222, 244, 250}}, {0.8500f, {170, 212, 228}}, {0.8750f, {8, 10, 12}}, {1.0000f, {0, 0, 0}}};
 constexpr int16_t kyuubi_P0[] = {0, -9345, -297, -8566, -557, -7853, -795, -7169, -1011, -6512, -1207, -5878, -1384, -5265, -1541, -4673, -1680, -4099, -1801, -3542, -1906, -3000, -1993, -2473, -2063, -1957, -2118, -1454, -2156, -960, -2179, -476, -2187, 0, -2179, 476, -2156, 960, -2118, 1454, -2063, 1957, -1993, 2473, -1906, 3000, -1801, 3542, -1680, 4099, -1541, 4673, -1384, 5265, -1207, 5878, -1011, 6512, -795, 7169, -557, 7853, -297, 8566, 0, 9345, 297, 8566, 557, 7853, 795, 7169, 1011, 6512, 1207, 5878, 1384, 5265, 1541, 4673, 1680, 4099, 1801, 3542, 1906, 3000, 1993, 2473, 2063, 1957, 2118, 1454, 2156, 960, 2179, 476, 2187, 0, 2179, -476, 2156, -960, 2118, -1454, 2063, -1957, 1993, -2473, 1906, -3000, 1801, -3542, 1680, -4099, 1541, -4673, 1384, -5265, 1207, -5878, 1011, -6512, 795, -7169, 557, -7853, 297, -8566};
 constexpr Contour kyuubi_Shapes[] = {{kyuubi_P0, 0.0000f, 0.000000f, 1, false}};
 constexpr Stop kyuubi_Stops[] = {{0.0000f, {255, 78, 28}}, {0.6000f, {250, 58, 20}}, {0.7600f, {238, 42, 14}}, {0.7800f, {194, 20, 6}}, {0.8950f, {194, 20, 6}}, {0.9150f, {14, 2, 2}}, {1.0000f, {14, 2, 2}}};
@@ -210,15 +210,15 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign urashiki = {"大筒木浦式", kind_of("rinnegan"), false, 0, urashiki_Shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, urashiki_Rings, 9.941f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign urashiki_blue = {"浦式 · 蓝色", kind_of("rinnegan"), false, 0, {}, {144, 168, 228}, {104, 132, 208}, {60, 80, 160}, urashiki_blue_Rings, 11.029f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign kaguya = {"辉夜 · 十尾 · 斑", kind_of("rinnegan"), false, 0, kaguya_Shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, kaguya_Rings, 21.591f, 0.000f, 0.000f};
-[[maybe_unused]] constexpr EyeDesign byakugan = {"白眼", kind_of("tomoe"), true, 0, {}, {208, 194, 226}, {254, 244, 255}, {204, 186, 218}, {}, 0.000f, 0.000f, 0.000f, byakugan_Stops};
-[[maybe_unused]] constexpr EyeDesign byakugan_active = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_active_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_active_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign byakugan = {"白眼", kind_of("low"), true, 0, {}, {208, 194, 226}, {254, 244, 255}, {204, 186, 218}, {}, 0.000f, 0.000f, 0.000f, byakugan_Stops, 0, false};
+[[maybe_unused]] constexpr EyeDesign byakugan_active = {"白眼 · 开", kind_of("low"), true, 0, byakugan_active_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_active_Stops, 1, false};
 [[maybe_unused]] constexpr EyeDesign example = {"example", kind_of("mangekyo"), true, 0, example_Shapes, {92, 0, 0}, {216, 12, 8}, {154, 4, 2}, {}, 40.387f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign gaara = {"我爱罗", kind_of("middle"), true, 0, gaara_Shapes, {196, 242, 230}, {196, 242, 230}, {196, 242, 230}, {}, 0.000f, 0.000f, 0.000f, gaara_Stops};
 [[maybe_unused]] constexpr EyeDesign grimmjow = {"グリムジョー", kind_of("middle"), true, 0, {}, {32, 92, 176}, {91, 170, 232}, {6, 8, 14}, {}, 40.387f, 0.000f, 0.000f, grimmjow_Stops};
 [[maybe_unused]] constexpr EyeDesign hollow_ichigo = {"内なる虚", kind_of("middle"), true, 0, {}, {250, 226, 92}, {245, 217, 76}, {44, 32, 8}, {}, 41.940f, 0.000f, 0.000f, hollow_ichigo_Stops};
 [[maybe_unused]] constexpr EyeDesign imu = {"イム", kind_of("high"), true, 0, imu_Shapes, {232, 64, 48}, {255, 177, 16}, {255, 192, 8}, {}, 41.940f, 0.000f, 0.000f, imu_Stops};
 [[maybe_unused]] constexpr EyeDesign imu_shadow = {"虚の玉座", kind_of("high"), true, 0, imu_shadow_Shapes, {240, 36, 68}, {245, 38, 70}, {216, 24, 56}, {}, 0.000f, 0.000f, 0.000f, imu_shadow_Stops};
-[[maybe_unused]] constexpr EyeDesign jogan = {"净眼", kind_of("rinnegan"), false, 0, {}, {190, 226, 246}, {94, 95, 100}, {94, 95, 100}, jogan_Rings, 0.000f, 0.000f, 0.000f, jogan_Stops};
+[[maybe_unused]] constexpr EyeDesign jogan = {"净眼", kind_of("highest"), true, 0, {}, {190, 226, 246}, {235, 249, 253}, {0, 0, 0}, jogan_Rings, 0.000f, 0.000f, 0.000f, jogan_Stops, 0, false};
 [[maybe_unused]] constexpr EyeDesign kyuubi = {"九尾", kind_of("middle"), true, 0, kyuubi_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, kyuubi_Stops, 2, false};
 [[maybe_unused]] constexpr EyeDesign makima = {"玛奇玛", kind_of("middle"), true, 0, {}, {84, 14, 10}, {255, 214, 81}, {132, 28, 14}, {}, 0.000f, 0.000f, 0.000f, makima_Stops};
 [[maybe_unused]] constexpr EyeDesign mihawk = {"鷹の目", kind_of("middle"), true, 0, mihawk_Shapes, {255, 232, 72}, {252, 180, 18}, {8, 4, 0}, {}, 43.493f, 0.000f, 0.000f, mihawk_Stops};
@@ -232,7 +232,7 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign sakura = {"春野樱", kind_of("low"), true, 0, sakura_Shapes, {70, 122, 96}, {137, 232, 185}, {50, 110, 88}, {}, 0.000f, 0.000f, 0.000f, sakura_Stops};
 [[maybe_unused]] constexpr EyeDesign sennin = {"仙人", kind_of("high"), true, 0, sennin_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, sennin_Stops, 2, false};
 [[maybe_unused]] constexpr EyeDesign tanjiro = {"灶门炭治郎", kind_of("middle"), true, 0, tanjiro_Shapes, {255, 255, 255}, {210, 31, 87}, {104, 10, 38}, {}, 0.000f, 0.000f, 0.000f, tanjiro_Stops, 1, true};
-[[maybe_unused]] constexpr EyeDesign tenseigan = {"转生眼", kind_of("eternal"), true, 0, tenseigan_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_Stops};
+[[maybe_unused]] constexpr EyeDesign tenseigan = {"转生眼", kind_of("high"), true, 0, tenseigan_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_Stops, 6, false};
 [[maybe_unused]] constexpr EyeDesign ulquiorra = {"ウルキオラ", kind_of("middle"), true, 0, ulquiorra_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_Stops, 1, false};
 [[maybe_unused]] constexpr EyeDesign ulquiorra_segunda = {"ウルキオラ · 第二階層", kind_of("high"), true, 0, ulquiorra_segunda_Shapes, {150, 128, 20}, {228, 206, 51}, {12, 18, 12}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_segunda_Stops, 1, false};
 

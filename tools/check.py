@@ -147,7 +147,7 @@ def readme():
 
 
 # The packs that have a profile of every eye: a new eye of theirs needs one too. The others get theirs one by one.
-PROFILED = ("espada", "gaara", "grandline", "hollow", "orochimaru", "uchiha")
+PROFILED = ("byakugan", "espada", "gaara", "grandline", "hollow", "orochimaru", "uchiha")
 
 
 def folders():

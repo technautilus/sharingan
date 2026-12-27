@@ -66,12 +66,14 @@ struct Curve {
 // way needs no root.
 constexpr bool beyond_rim(const Style& style)
 {
+    // An eye with a size of its own has that of the pack until its white is there, and the lids are as large.
+    const float size = styles::Sized ? std::max(style.iris_size, styles::All[0].iris_size) : style.iris_size;
     const auto out = [&](const Arc& arc) {
         const Outline& o = style.shape;
         for (int i = 0; i <= 64; ++i) {
             const float t = i / 64.0f, a = (1.0f - t) * (1.0f - t), b = 2.0f * arc.pull * t * (1.0f - t), c = t * t;
             const float x = a * o.inner_x + b * arc.x + c * o.outer_x, y = a * o.inner_y + b * arc.y + c * o.outer_y;
-            const float all = (a + b + c) / style.iris_size;
+            const float all = (a + b + c) / size;
             if (x * x + y * y > all * all) return true;
         }
         return false;
