@@ -24,9 +24,6 @@ constexpr int Places   = 32;  // Steps for the place of an edge inside a pixel.
 constexpr int PlaceBit = 2;   // From twice Sub to Places.
 constexpr int Full     = Sub * Places;  // The sum of a covered pixel. 16 outlines may lie on top of each other.
 constexpr int Middle   = ScreenSize / 2;
-constexpr int Within   = int(233 * 233 * feel::Size * feel::Size);  // The iris.
-
-constexpr float SharpArc = 0.010f / feel::Size;  // A shorter blur cannot be seen: 2 pixels at the rim.
 
 // The place of a block: its angle with 1024 for a full turn, so 4 steps from one angle of the table to the next, and
 // above that its distance in half rings.
@@ -238,7 +235,8 @@ EyeRaster::EyeRaster()
         }
     }
     static_assert(PlaceTurn / 8 < 1 << PlaceBits && 2 * Rings <= 1 << (16 - PlaceBits));
-    for (int y = 0; y < ScreenSize; ++y) _half_width[y] = uint8_t(std::min(width_within(y, Within), Middle));
+    EYES_FROM_SIZE int within = int(233 * 233 * pattern_size() * pattern_size());  // The iris.
+    for (int y = 0; y < ScreenSize; ++y) _half_width[y] = uint8_t(std::min(width_within(y, within), Middle));
     // The ball at rest, in case the first eye is a whole one that looks straight ahead.
     stand();
     for (int half = 0; half < Halves; ++half) curve(half);
@@ -312,7 +310,7 @@ float EyeRaster::seenAt(int x, int y, int from) const
 // The ball in its new position: the form of the turned disc, and the rows and columns of the iris.
 void EyeRaster::stand()
 {
-    constexpr float IrisRadius = Radius * feel::Size;
+    EYES_FROM_SIZE float IrisRadius = Radius * pattern_size();
     Seen& seen = _seen;
     if (_opening) seen.ball.wear(*_opening);  // Without lids the eye looks straight ahead, whatever its ball is like.
     seen.ball.set(_pose);
@@ -334,8 +332,8 @@ void EyeRaster::stand()
 // The curve of each row inside the rim: the upper or the lower half of the rows.
 void EyeRaster::curve(int half)
 {
-    constexpr float IrisRadius = Radius * feel::Size;
-    constexpr float Rim = IrisRadius * IrisRadius, Unit = 1.0f / IrisRadius;
+    EYES_FROM_SIZE float IrisRadius = Radius * pattern_size();
+    EYES_FROM_SIZE float Rim = IrisRadius * IrisRadius, Unit = 1.0f / IrisRadius;
     constexpr float Whole = float(1 << Seen::Bits), Stepped = float(1 << Seen::StepBits), Grown = float(1 << Seen::GrowBits);
     constexpr float Bent = float(1 << Seen::BendBits);
     constexpr float Flat = 16.0f;  // Half the length in pixels of the shortest piece of a row that gets a curve.
@@ -387,8 +385,9 @@ void EyeRaster::curve(int half)
 void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float split)
 {
     const float length = std::fabs(arc);
+    EYES_FROM_SIZE float sharp = 0.010f / pattern_size();  // A shorter blur cannot be seen: 2 pixels at the rim.
     _drawn             = figure.version();
-    const bool twice   = split != 0.0f && length < SharpArc && _drawn != _single;
+    const bool twice           = split != 0.0f && length < sharp && _drawn != _single;
     const bool resting = figure.resting() && scale == 1.0f && !twice;
     const bool tabled  = _turning;  // The table of the last frame is still there.
     // The table is only for the flat round pattern. A key or a finger makes the eye that again within a few
@@ -396,7 +395,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     // the pattern: the white may still go out around it while the table is used.
     const bool flat    = _next_pose.plain();
     const bool plain   = flat && !_next_opening;
-    _turning           = length >= TurnArc && !resting && flat && (!_next_opening || _next_opening->wide());
+    _turning           = length >= turnArc() && !resting && flat && (!_next_opening || _next_opening->wide());
     const bool moved   = !(_pose == _next_pose);
     // The outlines of a resting eye are kept while they are drawn the same way. Flat on the screen is one way, and on
     // the ball another, with what belongs to it: lids may come before a ball that does not move.
@@ -422,7 +421,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     }
     if (!_fresh) return;
 
-    scale *= feel::Size;
+    scale *= pattern_size();
     _count = figure.count();
     if (_turning) {
         Blur blur;
@@ -465,7 +464,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     _scale = scale;
     _back  = resting ? 0.0f : arc;
     _split = twice ? split : 0.0f;
-    _copies = twice ? MaxCopies : length < SharpArc || resting ? 1 : MaxCopies;
+    _copies = twice ? MaxCopies : length < sharp || resting ? 1 : MaxCopies;
     for (int curve = 0; curve < _copies * _count; ++curve) _hole[curve] = figure.hole(curve % _count);
 }
 
@@ -497,7 +496,7 @@ void EyeRaster::build(int half, const EyeFigure& figure, const Iris& iris)
 // The rows and columns in which the part of the shapes that stays red may be seen: around its outer edge on the ball.
 void EyeRaster::boundCore(const Iris& iris)
 {
-    constexpr float IrisRadius = Radius * feel::Size;
+    EYES_FROM_SIZE float IrisRadius = Radius * pattern_size();
     Seen& seen         = _seen;
     const float radius = (iris.coreRadius() + 1) * (1.0f / IrisRadius);
     float left = float(ScreenSize), right = 0.0f, top = float(ScreenSize), bottom = 0.0f;
@@ -519,7 +518,7 @@ void EyeRaster::boundCore(const Iris& iris)
 void EyeRaster::project(EyeFigure::Point* points) const
 {
     constexpr float Centre = Middle * Sub;
-    constexpr float Unit   = Radius * feel::Size * Sub;  // A radius of the iris in steps.
+    EYES_FROM_SIZE float Unit = Radius * pattern_size() * Sub;  // A radius of the iris in steps.
     for (int k = 0; k < PointsEach; ++k) {
         const Eyeball::Place place =
             _seen.ball.project((points[k].x - Centre) * (1.0f / Unit), (points[k].y - Centre) * (1.0f / Unit));
@@ -999,9 +998,9 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
         // The halo of an eye that glows lies further out than the rim and its line. Those are asked as they are
         // without it, from the same pixel on: so they keep their places in the tables, to the pixel.
         int rim_from = from;
-        if (even && plain_from > Iris::RimEnd) {
+        if (even && plain_from > Iris::rim_end(pattern_size())) {
             int rim_to = to;
-            seen.within(y, Iris::RimEnd, rim_from, rim_to);
+            seen.within(y, Iris::rim_end(pattern_size()), rim_from, rim_to);
             rim_from = std::min(rim_from, to);
         }
         const int in_from = std::clamp<int>(inside.from, rim_from, to), in_to = std::clamp<int>(inside.to, in_from, to);

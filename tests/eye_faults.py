@@ -714,6 +714,16 @@ ELSEWHERE.update({
     "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
 
+# In a build that is given its styles while it runs, and with them the size of the pattern.
+LIVE = ["-DEYES_STYLES_LIVE"]
+ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name, file, old, new in (
+    ("the pattern of a pack that is given has the size of the build", SIZED, "return feel::Alive ? styles::of_pack().iris_size : 1.0f;", "return feel::Size;"),
+    ("a large pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeMost : feel::Size", "feel::Size"),
+    ("a small pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeLeast : feel::Size", "feel::Size"),
+    ("the edges of a pack that is given have the room of the build", RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = int(12000 * feel::Size)"),
+    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * feel::Size) + 3"),
+)})
+
 
 class Refused(Exception):
     """The compiler does not take the copy, because something that it holds true is not."""

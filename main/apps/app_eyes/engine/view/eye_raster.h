@@ -39,7 +39,10 @@ public:
     static constexpr int Halves    = 2;  // Of the work: one for each core.
     static constexpr int HalfRows  = StripRows / Halves;  // Of a strip, one half above the other.
     // From this angle of the blur on the table of the fast spin is used, in radians.
-    static constexpr float TurnArc = 0.050f / feel::Size;
+    static float turnArc()
+    {
+        return 0.050f / pattern_size();
+    }
 
     EyeRaster();
 
@@ -52,14 +55,20 @@ public:
         _next_whole   = lids && whole;
     }
     // The columns in which the light of the iris is, as long as it is the flat round pattern in the middle.
-    static constexpr int IrisFrom = ScreenSize / 2 - int(Radius * feel::Size) - 1;
-    static constexpr int IrisTo   = ScreenSize / 2 + int(Radius * feel::Size) + 1;
+    static int irisFrom()
+    {
+        return ScreenSize / 2 - int(Radius * pattern_size()) - 1;
+    }
+    static int irisTo()
+    {
+        return ScreenSize / 2 + int(Radius * pattern_size()) + 1;
+    }
 
     // Whether these rows are nothing but night in this frame, for the flat round pattern alone: it does not reach
     // them. Where the eye has lids, they know it.
     bool dark(int top, int rows) const
     {
-        return _plain && (top + rows <= IrisFrom || top >= IrisTo);
+        return _plain && (top + rows <= irisFrom() || top >= irisTo());
     }
 
     // A frame begins with this. The arc is the angle that the eye has turned in the time that is blurred. Split, the
@@ -108,7 +117,7 @@ public:
     }
     // Edges in the bands that they cross: so many have room, and so many are there in this frame. A pattern that
     // fills the screen needs most. The tests see that every eye leaves room.
-    static constexpr int MaxLinks = int(12000 * feel::Size);
+    static constexpr int MaxLinks = int(12000 * LargestSize);
     int links() const
     {
         return _turning ? 0 : _first[Bands];
@@ -183,7 +192,7 @@ private:
     static constexpr int Blocks = ScreenSize / 2;  // In a row, and rows of them.
     static constexpr int Centre = Blocks / 2;      // The block in the middle of the screen.
     // The round pattern reaches so many blocks from the middle, and a little room: the tables hold no more than that.
-    static constexpr int Reach  = std::min(int(Centre * feel::Size) + 3, Centre);
+    static constexpr int Reach  = std::min(int(Centre * LargestSize) + 3, Centre);
     static constexpr int Rings  = Reach + 1;       // Two pixels wide. Nothing can be seen in the last one.
     static constexpr int Angles = 256;
     static constexpr int MeanAt = Angles + 4;  // Bytes from the beginning of a ring.

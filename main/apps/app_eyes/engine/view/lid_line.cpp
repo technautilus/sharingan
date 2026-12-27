@@ -13,10 +13,18 @@ namespace eyes {
 
 namespace {
 
-constexpr float IrisRadius = Radius * feel::Size;
-constexpr int Sub          = Lids::Sub;
-constexpr float Unit       = IrisRadius * Sub;  // A radius of the iris in steps.
-constexpr float Middle     = ScreenSize / 2 * Sub;
+constexpr int Sub      = Lids::Sub;
+constexpr float Middle = ScreenSize / 2 * Sub;
+
+// The radius of the iris of the pack in pixels, and in steps.
+float iris_radius()
+{
+    return Radius * pattern_size();
+}
+float unit()
+{
+    return iris_radius() * Sub;
+}
 
 // Across a lid that is steep the line is as wide as elsewhere, and so it takes more rows of a column: but not without
 // an end, where a round eye meets its corner upright.
@@ -67,8 +75,8 @@ struct Tip {
 
     Tip(float x, float y, float tip, float drop, float upper, float lower, float upper_slope, float lower_slope) : x(x)
     {
-        top    = y - upper * along(upper_slope) * Unit;
-        bottom = y + lower * along(lower_slope) * Unit;
+        top    = y - upper * along(upper_slope) * unit();
+        bottom = y + lower * along(lower_slope) * unit();
         // The way half between the two lids. Where it is steep the line is cut slantwise at the corner, and one of its
         // edges is ahead of the other there: the point lies ahead of both.
         const float one   = inverse_root(1.0f + upper_slope * upper_slope),
@@ -77,9 +85,9 @@ struct Tip {
                     whole = inverse_root(ahead * ahead + down * down);
         const float steep = std::fabs(down) * whole;
         // Without a tip of its own a line ends as far beyond the corner as it is wide there.
-        const float length = std::max({tip, upper, lower}) * Unit + 0.5f * (bottom - top) * steep;
+        const float length = std::max({tip, upper, lower}) * unit() + 0.5f * (bottom - top) * steep;
         far                = length * ahead * whole / Sub;
-        point              = y + (0.5f * (top + bottom) - y) * steep + length * down * whole + drop * Unit;
+        point              = y + (0.5f * (top + bottom) - y) * steep + length * down * whole + drop * unit();
         const auto bend    = [&](float from, float slope) {
             const float way = 2.0f * (point - from);
             return std::clamp(slope * far * Sub, std::min(way, 0.0f), std::max(way, 0.0f));
@@ -160,12 +168,12 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         return;
     }
     const Outline& o = style.shape;
-    const auto row   = [](float y) { return Middle + y * Unit; };
+    const auto row   = [](float y) { return Middle + y * unit(); };
     const float in = style.lower_line_in * share, middle = style.lower_line * share, out = style.lower_line_out * share;
     // The rows of a tip go away from its corner, to the left at the inner one.
-    const Tip inner(Radius + o.inner_x * IrisRadius, row(slopes.inner), style.tip_in, 0.0f, style.upper_line_in, in,
+    const Tip inner(Radius + o.inner_x * iris_radius(), row(slopes.inner), style.tip_in, 0.0f, style.upper_line_in, in,
                     -slopes.upper_in, -slopes.lower_in);
-    const Tip outer(Radius + o.outer_x * IrisRadius, row(slopes.outer), style.tip_out, style.tip_out_drop,
+    const Tip outer(Radius + o.outer_x * iris_radius(), row(slopes.outer), style.tip_out, style.tip_out_drop,
                     style.upper_line_out, out, slopes.upper_out, slopes.lower_out);
     const float length = 1.0f / (outer.x - inner.x);
     constexpr int Last = int(std::tuple_size_v<decltype(_places)>) - 1;
@@ -184,9 +192,8 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
             const bool met    = here.upper > here.lower;
             const float upper = met ? 0.5f * (here.upper + here.lower) : here.upper, lower = met ? upper : here.lower;
             top    = upper - width(style.upper_line_in, style.upper_line, style.upper_line_out, part) *
-                                 along((after.upper - before.upper) * each) * Unit;
-            bottom = lower + width(in, middle, out, part) *
-                                 along((after.lower - before.lower) * each) * Unit;
+                                 along((after.upper - before.upper) * each) * unit();
+            bottom = lower + width(in, middle, out, part) * along((after.lower - before.lower) * each) * unit();
         }
         constexpr float Least = -8.0f * Sub, Most = (ScreenSize + 8.0f) * Sub;
         _places[i].upper = int16_t(std::clamp(top, Least, Most));

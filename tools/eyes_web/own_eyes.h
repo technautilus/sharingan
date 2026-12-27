@@ -39,6 +39,28 @@ int pack_first();
 // The style that the pack gives its eyes, or the file: its first one, or without any that of the engine. What is said of
 // an eye that is made here is said beside it.
 const Style& pack_style();
+/**
+ * @brief While one lives, the engine takes this style for that of the pack, and the pattern has its size. For what is
+ * asked of a file before it is shown. No eye is drawn meanwhile.
+ */
+class AsPack {
+public:
+    explicit AsPack(const Style& style) : _before(taken)
+    {
+        taken = &style;
+    }
+    ~AsPack()
+    {
+        taken = _before;
+    }
+    AsPack(const AsPack&)            = delete;
+    AsPack& operator=(const AsPack&) = delete;
+
+    static inline const Style* taken = nullptr;
+
+private:
+    const Style* _before;
+};
 // Whether designs() has only these for now.
 void only_pack(bool only);
 

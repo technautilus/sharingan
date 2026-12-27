@@ -158,6 +158,10 @@ int character_in_file(const EyeDesign& eye)
 }
 }  // namespace
 }  // namespace eyes::own
+const eyes::Style& eyes::styles::given_pack()
+{
+    return own::AsPack::taken ? *own::AsPack::taken : own::pack_style();
+}
 const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 {
     static constexpr Habits Engine{};

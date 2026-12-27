@@ -16,9 +16,8 @@ namespace eyes {
 
 namespace {
 
-constexpr float IrisRadius = Radius * feel::Size;
-constexpr int Middle       = ScreenSize / 2 * Lids::Sub;
-constexpr int Over         = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
+constexpr int Middle = ScreenSize / 2 * Lids::Sub;
+constexpr int Over   = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
 
 // A cheek that begins to rise in a smile, in radii of the iris: its ends lie so much further down than those of the
 // whole smile, and so softly the lid goes over to it.
@@ -51,7 +50,8 @@ struct Curve {
             const float first = left * left, both = 2.0f * pull * left * on, last = on * on;
             y = (first * y0 + both * y1 + last * y2) * quick_inverse(first + both + last);
         }
-        return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
+        return Middle + int(std::clamp(y * (Radius * pattern_size() * Lids::Sub), -float(Middle) - Lids::Sub,
+                                       float(Middle) + Lids::Sub));
     }
     // The same arc around an eye that is so many times as large: every place of it is that much further from the
     // middle of the screen.
@@ -162,7 +162,7 @@ void Lids::set(const Pose& pose, int from, int to)
                 o.smile_lower.lower(down - CheekRound * left / o.smile_lower.pull + _style->lower_follow * pose.down);
             below = below.moved({ends, ends}, 1.0f - low.closed);
             cheek.emplace(below, bow.to(o.shut.to(o.smile_shut, smile), low.closed));
-            round = 4.0f * smile * (1.0f - smile) * (CheekSoft * IrisRadius * Sub);
+            round = 4.0f * smile * (1.0f - smile) * (CheekSoft * (Radius * pattern_size()) * Sub);
         }
         lower  = lower.to(o.smile_lower, smile * smile * smile);
         o.shut = o.shut.to(o.smile_shut, smile);
@@ -191,7 +191,7 @@ void Lids::set(const Pose& pose, int from, int to)
     };
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
     const auto edges = [&](int x) {
-        const float u   = (x - Radius) * (1.0f / IrisRadius);
+        const float u   = (x - Radius) * (1.0f / (Radius * pattern_size()));
         const int upper = upper_line.at(u) + over;
         // The shadow is never above the lid that throws it, not by a part of a pixel near a corner.
         return Asked{int16_t(upper), int16_t(low_at(u) - over), int16_t(std::max(shade_line.at(u) + over, upper))};

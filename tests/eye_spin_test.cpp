@@ -59,7 +59,7 @@ int turn(int eye)
         figure->show(design, 1, change);
         while (figure->changing()) figure->update(Frame);
         // Just fast enough for the table: the smaller the iris, the longer the arc of the same blur at its rim.
-        const float speed = std::max(6.0f, 1.05f * EyeRaster::TurnArc / Frame);
+        const float speed = std::max(6.0f, 1.05f * EyeRaster::turnArc() / Frame);
         figure->turn(0.0f, speed, Frame);
         raster->begin(*figure, 1.0f, speed * Frame);
         assert(raster->copies() == 0);

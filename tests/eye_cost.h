@@ -121,7 +121,7 @@ public:
         if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
         if (whole) heighten(look, styles::taller(lids.style()) * taller_of(pose));
         disc.set(look, lids);
-        constexpr float Rim = Radius * feel::Size;
+        const float Rim     = Radius * pattern_size();
         const float looked  = whole && iris.even() ? iris.evenFrom() : float(Iris::MostSquare);
         const float red     = float(iris.coreRadius() * iris.coreRadius());
         std::array<Span, ScreenSize> filled;
@@ -228,7 +228,7 @@ private:
     public:
         void set(const Eyeball::Pose& pose, const Lids& whose)
         {
-            constexpr float Rim = Radius * feel::Size;
+            const float Rim = Radius * pattern_size();
             _ball.wear(whose);
             _ball.set(pose);
             _form = _ball.form();

@@ -53,6 +53,11 @@ const Style& styles::given(const EyeDesign& eye)
     const Style* const its = here().look(eye);
     return its ? *its : built(eye);
 }
+const Style& styles::given_pack()
+{
+    const auto looks = here().looks();
+    return looks.empty() ? All[0] : looks[0];
+}
 #endif
 #ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)

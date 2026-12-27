@@ -946,7 +946,8 @@ void standing()
         if (which == 2) pose.glare = std::clamp(pose.glare + step, 0.0f, 1.0f);
         if (which == 3) pose.down = std::clamp(pose.down + step, -0.4f, 0.4f);
         if (dice.next() % 100 == 0) {
-            from = dice.next() % 2 != 0 ? EyeRaster::IrisFrom : 0, to = dice.next() % 2 != 0 ? EyeRaster::IrisTo : ScreenSize;
+            from = dice.next() % 2 != 0 ? EyeRaster::irisFrom() : 0,
+            to   = dice.next() % 2 != 0 ? EyeRaster::irisTo() : ScreenSize;
         }
         const uint32_t before = kept.made();
         kept.set(pose, from, to);
