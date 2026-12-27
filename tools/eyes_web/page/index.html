@@ -25,7 +25,8 @@
       <li><b data-word="tap"></b> <span data-word="tapDoes"></span></li>
       <li><b data-word="drag"></b> <span data-word="dragDoes"></span></li>
       <li id="keys"><b>&larr; &rarr;</b> <span data-word="keysDo"></span></li>
-      <li><button id="shake" class="round" data-word="shake"></button></li>
+      <li><button id="shake" class="shaker"><i></i><span data-word="shake"></span></button> <span data-word="shakeDoes"></span></li>
+      <li><button id="sensor" class="shaker"><i></i><span data-word="sensorOn"></span></button> <span id="sensor-says" role="status"></span></li>
       <li><button id="edit" class="round strong"></button></li>
     </ul>
     <div id="eyes" role="group" data-label="eyeList"></div>
@@ -58,6 +59,16 @@
       <h2 data-word="stands"></h2>
       <div id="upright"></div>
       <label class="tick"><input type="checkbox" id="turns"> <span data-word="mayTurn"></span></label>
+    </section>
+    <section id="around">
+      <h2 data-word="around"></h2>
+      <div id="posed-top">
+        <div id="poses" class="line"></div>
+        <div id="posed"><canvas width="466" height="466" data-label="posedEye"></canvas></div>
+        <p id="style-wrong" role="alert"></p>
+        <p id="style-text" class="quiet"></p>
+      </div>
+      <div id="style"></div>
     </section>
     <section>
       <h2 data-word="onWatch"></h2>
