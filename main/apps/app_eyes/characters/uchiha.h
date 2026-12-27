@@ -129,10 +129,11 @@ inline constexpr int BlinkOf       = 100;   // Of a hundred rests,
 inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
 inline constexpr float BlinkEvery  = 0.0f;  // Above 0: once in this time, and at none of those,
 inline constexpr float BlinkSpread = 0.0f;  // so much sooner or later at most.
-// After a tap it does not let you wait, and its look jumps to you.
+// After a tap it does not let you wait, and its look jumps to you, and not to the place of the tap first.
 inline constexpr float TapWaitFrom = 0.0f;
 inline constexpr float TapWaitTo   = 0.0f;
 inline constexpr float TapComes    = 0.0f;
+inline constexpr float TapLook     = 0.0f;
 // Between all that it does, its look rests on you.
 inline constexpr float HomeX = 0.0f;
 inline constexpr float HomeY = 0.0f;

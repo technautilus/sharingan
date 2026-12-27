@@ -125,7 +125,9 @@ void EyeScreen::touch(bool down, int x, int y, uint32_t now)
 {
     if (_leaving) return;
     // A tap asks the eye for its power. It does not take every one: Life::cast().
-    if (_wheel.touch(down, x, y, now)) _life.cast();
+    if (!_wheel.touch(down, x, y, now)) return;
+    const auto [right, below] = _wheel.place();
+    _life.cast(Effects::None, {right, below});
 }
 
 void EyeScreen::leave()

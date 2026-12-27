@@ -300,7 +300,9 @@
     number(175, float, lift_at_power, LiftAtPower, 1.0f, Part, 0.0f, 1.0f,                                             \
            "While it shows its power, and for AlertTime after it, so much of Droop is gone")                           \
     number(176, float, lift_in_fight, LiftInFight, 1.0f, Part, 0.0f, 1.0f,                                             \
-           "In a fight and in the glare after it so much of Droop is gone")
+           "In a fight and in the glare after it so much of Droop is gone")                                            \
+    number(177, float, tap_look, TapLook, 0.0f, Part, 0.0f, 1.0f,                                                      \
+           "At a tap it looks to the place of it first, this part of the way that the eye looks at most. 0: at you")
 
 namespace eyes {
 

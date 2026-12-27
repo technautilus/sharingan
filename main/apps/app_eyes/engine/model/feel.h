@@ -37,6 +37,8 @@ inline constexpr bool Circles   = true;    // Small circles beside the middle tu
 // the screen, the finger has taken the look as far as it goes: an eye that is hardly longer than its iris moves enough
 // to be seen.
 inline constexpr float FingerRim = 0.6f;
+// A tap this near to the middle is on you: there is no other place to look at.
+inline constexpr float TapMiddle = 0.15f;
 
 // An eye that stands upright (EyeDesign::upright) swings back when the finger has gone. The pace of it is that of the
 // eye. The three to turn first if it feels wrong: Catch, Bounce and Ease, in this order.

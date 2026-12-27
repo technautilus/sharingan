@@ -9,8 +9,9 @@
 //
 //   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at
 //   [taps]]]]]] build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
-//   build/eyes_preview/gaze_preview film   out.rgb itachi 12 2 1 5 8 1.5g    shaken from 5 to 8 seconds by a hand of 1.5 g
-//   build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
+//   build/eyes_preview/gaze_preview film   out.rgb itachi 12 2 1 5 8 1.5g    shaken from 5 to 8 seconds by a hand
+//   of 1.5 g build/eyes_preview/gaze_preview film   out.rgb itachi 12 2 1 0 0 0 -1 3,8@400:90    tapped twice, the
+//   second time there build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
 //   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink [degrees]]
 //   build/eyes_preview/gaze_preview slide out.rgb itachi [shrink]
 //   build/eyes_preview/gaze_preview poses  out.rgb itachi
@@ -140,16 +141,22 @@ private:
 };
 
 // One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, a key may be
-// pressed, and a finger may tap: at the seconds in a list like 2,6.5. How hard it is shaken is a strength from 0 to 1, the
-// same in every picture, or a hand of so many g: 1.5g.
+// pressed, and a finger may tap: at the seconds in a list like 2,6.5, or 2,6.5@400:90 for a place of the screen. How
+// hard it is shaken is a strength from 0 to 1, the same in every picture, or a hand of so many g: 1.5g.
 void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
           const char* how_hard, float key_at, const char* taps)
 {
     constexpr float TapTime = 0.07f;  // Seconds that the finger is on the glass.
-    std::vector<float> tapped;
+    struct Tap {
+        float at;
+        int x = 233, y = 300;
+    };
+    std::vector<Tap> tapped;
     for (const char* at = taps; at && *at;) {
         char* end = nullptr;
-        tapped.push_back(std::strtof(at, &end));
+        tapped.push_back({std::strtof(at, &end)});
+        if (*end == '@') tapped.back().x = int(std::strtol(end + 1, &end, 10));
+        if (*end == ':') tapped.back().y = int(std::strtol(end + 1, &end, 10));
         at = *end == ',' ? end + 1 : end;
         if (end == at && *end != '\0') break;
     }
@@ -170,8 +177,10 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
             screen->shake(shakes ? hard : 0.0f);
         if (key_at >= 0.0f && time >= key_at && !pressed) screen->step(1), pressed = true;
         bool finger = false;
-        for (const float at : tapped) finger = finger || (time >= at && time < at + TapTime);
-        screen->touch(finger, 233, 300, uint32_t(time * 1000.0f));
+        int x = 233, y = 300;
+        for (const Tap& tap : tapped)
+            if (time >= tap.at && time < tap.at + TapTime) finger = true, x = tap.x, y = tap.y;
+        screen->touch(finger, x, y, uint32_t(time * 1000.0f));
         draw(*screen, picture);
         film.add(picture);
         notes.add(film.count() - 1, time, *screen);

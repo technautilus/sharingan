@@ -852,6 +852,7 @@ An eye that says nothing answers a tap at once: its look jumps to you, and its p
 inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
 inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
 inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr float TapLook     = 0.0f;   // Above 0 it looks to the place of the tap first, so far of the way.
 inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
 inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
 inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
@@ -861,6 +862,11 @@ inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 
 
 - `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
 - A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- `TapLook` above 0: the look jumps to the place of the tap, stays there for a moment, or for as long as the eye lets you wait, and then comes to you with the power. 1 is as far as the eye looks at most, and a finger that is more than half way to the rim takes it there. There is no blink and no look aside before the power then. A tap in the middle is on you, and changes nothing.
+
+  <img src="../../../docs/images/character-tap-place.gif" width="466" alt="The same eye twice, tapped at the same two places, above on the right and below on the left. The left one looks at you. The right one looks to the place of the tap first, and then at you">
+
+  *The eye `two_tomoe` twice, tapped at the same two places: the grey spot is the finger. On the left without `TapLook`, on the right with 0.8.*
 - An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
 - `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
 
