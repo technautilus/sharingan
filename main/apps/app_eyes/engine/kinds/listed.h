@@ -30,30 +30,33 @@ struct Listed {
 };
 
 inline constexpr std::string_view EveryEffect = "every", NoEffect = "none";
-inline constexpr int MostEffects = 16;  // That a pack builds.
 inline constexpr int MostShare = 100, MostClosesOf = 255;
 
-// Such a list in the numbers of a build: for each effect of the pack, by its place in EYES_EFFECTS.
-struct Shares {
-    std::array<uint8_t, MostEffects> share{};      // 0: the character does not have it.
-    std::array<uint8_t, MostEffects> closes_of{};  // 0: as the effect says itself.
-    bool every = false;                            // The character says no list of its own.
+// Such a list in the numbers of a build that has so many effects: for each effect of the pack, by its place in
+// EYES_EFFECTS. There is room for as many as the pack names, and for no more: each character has one of these.
+template <int Built>
+struct SharesOf {
+    static constexpr int Room = Built > 0 ? Built : 1;  // Not every compiler likes an array without a place.
+    std::array<uint8_t, Room> share{};                  // 0: the character does not have it.
+    std::array<uint8_t, Room> closes_of{};              // 0: as the effect says itself.
+    bool every = false;                                 // The character says no list of its own.
 };
+using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
 
-template <std::size_t count>
-constexpr Shares shares_in(const Listed (&list)[count], std::string_view built)
+template <typename Numbers, std::size_t count>
+constexpr Numbers shares_in(const Listed (&list)[count], std::string_view built)
 {
-    Shares all;
+    Numbers all;
     if (count == 1 && list[0].effect == EveryEffect) {
         all.every = true;
-        for (int i = 0; i < names_in(built) && i < MostEffects; ++i) all.share[i] = 1;
+        for (int i = 0; i < names_in(built) && i < Numbers::Room; ++i) all.share[i] = 1;
         return all;
     }
     for (const Listed& one : list) {
         // What the pack does not build cannot be shown: a character of the shelf may be tried on in any watch. That a
         // pack builds all that its characters name is asked by its test (tests/eye_pack_test.cpp).
         const int at = place_in(built, one.effect);
-        if (at < 0 || at >= MostEffects) continue;
+        if (at < 0 || at >= Numbers::Room) continue;
         all.share[at]     = uint8_t(one.share);
         all.closes_of[at] = uint8_t(one.closes_of);
     }

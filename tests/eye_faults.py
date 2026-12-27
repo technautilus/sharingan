@@ -398,6 +398,7 @@ ELSEWHERE = {
     "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
     "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
     "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "a build has room for sixteen effects and no more": ((LISTED, "Built > 0 ? Built : 1;", "Built > 16 ? 16 : Built > 0 ? Built : 1;"), "eye_lists_test", OWN_LISTS),
     "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
