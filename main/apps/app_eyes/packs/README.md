@@ -120,7 +120,7 @@ In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34
 What a pack must know of it:
 
 - The style that `EYES_STYLE` names has the largest `IrisSize` of the pack. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between half of the pack's size and all of it.
-- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone.
+- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So an eye that is much smaller than the pattern closes its first blink over a large pattern and opens it small.
 - Only a style with the whole eye has a size of its own. A file with `WholeEye = false` leaves the line out.
 - The lines of the pattern get thinner with the eye. A ring of 2 pixels at the size of the pack is 1.3 pixels wide at two thirds of it: look at the smallest eye of a pack before you give it a fine pattern.
 

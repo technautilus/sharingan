@@ -98,7 +98,7 @@ inline constexpr float Size        = Alive ? feel::IrisSize : 1.0f;  // Always t
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
 inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open.
-// An eye with a size of its own (engine/view/sized.h) is the pattern of the pack until its white comes, and has drawn
+// An eye with a size of its own (engine/model/sized.h) is the pattern of the pack until its white comes, and has drawn
 // to its own size when this part of the white is there: behind the lids of its first blink, which are not yet half
 // open then. With 1 it would be seen to shrink for as long as the white comes.
 inline constexpr float SizeIn      = 0.25f;

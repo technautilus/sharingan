@@ -118,7 +118,7 @@ public:
         Disc disc;
         Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
         // A whole eye with a size of its own is drawn that much smaller, as EyeScreen::place() tells its ball.
-        if (whole) enlarge(look, styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f));
+        if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
         disc.set(look, lids);
         constexpr float Rim = Radius * feel::Size;
         const float looked  = whole && iris.even() ? iris.evenFrom() : float(Iris::MostSquare);

@@ -6,7 +6,7 @@
 #pragma once
 #include "../model/feel.h"
 #include "fast_math.h"
-#include "sized.h"
+#include "../model/sized.h"
 #include <algorithm>
 #include <cmath>
 

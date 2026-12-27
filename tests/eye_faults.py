@@ -51,6 +51,7 @@ WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES = "styles/styles.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
+BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -318,9 +319,10 @@ FAULTS = {
 }
 # The sizes of single eyes: eye_sizes_test looks for these in the pack of the tests whose eyes have three sizes, as in
 # tools/eyes_preview/CMakeLists.txt.
-SIZED = "engine/view/sized.h"
+SIZED = "engine/model/sized.h"
 THREE_SIZES = ("EYES_PACK=../../../../tests/packs/three_sizes", ["eye_sizes_test"])
-GROWS = "std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)"
+GROWS = "pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);"
+TELLS = "if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);"
 FAULTS.update({
     "a single eye may be larger than the pattern": (STYLES, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
     "a single eye may be as small as it likes": (STYLES, "if (one.iris_size < 0.5f * pack.iris_size) return SizeOf::Small;", "", THREE_SIZES),
@@ -328,11 +330,15 @@ FAULTS.update({
     "a build with sizes is taken for one without": (SIZED, "feel::Alive && std::any_of(", "false && std::any_of(", THREE_SIZES),
     "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
     "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
-    "the screen does not tell the ball the size of its eye": (SCREEN, f"enlarge(look, styles::larger(lids.style()) * {GROWS});", ";", THREE_SIZES),
-    "an eye has its size with the first bit of its white": (SCREEN, GROWS, "1.0f", THREE_SIZES),
-    "an eye shrinks for as long as its white comes": (SCREEN, GROWS, "pose.white", THREE_SIZES),
-    "the pattern alone has the size of its style": (SCREEN, f"        if (whole)\n            enlarge(look, styles::larger(lids.style()) * {GROWS});", "        enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
-    "an eye without lids draws to its size": (SCREEN, "        if (whole)\n            enlarge(look,", "        enlarge(look,", THREE_SIZES),
+    "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),
+    "the drawing takes the size from the white and not from the pose": (SCREEN, "styles::larger(lids.style()) * pose.sized", "styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)", THREE_SIZES),
+    "the pattern alone has the size of its style": (SCREEN, TELLS, "enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
+    "an eye without lids draws to its size": (SCREEN, "if (whole) enlarge(look,", "enlarge(look,", THREE_SIZES),
+    "the life does not say how much of its size an eye has": (LIFE, "        size_with_white(pose);\n", "", THREE_SIZES),
+    "an eye has its size with the first bit of its white": (SIZED, GROWS, "pose.sized = pose.white > 0.0f ? 1.0f : 0.0f;", THREE_SIZES),
+    "an eye shrinks for as long as its white comes": (SIZED, GROWS, "pose.sized = pose.white;", THREE_SIZES),
+    "at a key an eye keeps its size until its white has gone": (LIFE, "            end_size(pose, part);\n", "", THREE_SIZES),
+    "at a key an eye has the size of the pattern at once": (SIZED, "pose.sized *= left;", "pose.sized = 0.0f;", THREE_SIZES),
     "a ball takes no size": (BALL, "if constexpr (styles::Sized) _size *= 1.0f + pose.larger;", "", THREE_SIZES),
     "a pressing lid pushes a small ball down as far as a large one": (BALL, "if constexpr (styles::Sized) _drop *= 1.0f + pose.larger;", "", THREE_SIZES),
     "the lids are not told the size of the eye": (SCREEN, "        enlarge(stand, look.larger);\n", "", THREE_SIZES),
@@ -430,6 +436,9 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
+    "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
+    "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

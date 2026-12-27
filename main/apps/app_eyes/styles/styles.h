@@ -135,7 +135,7 @@ inline constexpr Wearers Worn_by{};
 EYES_WORN_WELL(Worn_by, Beside, "EYES_STYLES", "style");
 // The round pattern of a pack has one size, that of the pack's style: the tables of the iris, its rows and its fast
 // spin are made for it. A style of a single eye may say a size of its own, IrisSize: then the whole eye draws to that
-// size when its white comes (engine/view/sized.h). What the engine can draw of that, and what it tells a pack that
+// size when its white comes (engine/model/sized.h). What the engine can draw of that, and what it tells a pack that
 // asks for more.
 enum class SizeOf { Fine, Larger, Small, NoWhite };
 constexpr SizeOf size_of(const Style& pack, const Style& one)

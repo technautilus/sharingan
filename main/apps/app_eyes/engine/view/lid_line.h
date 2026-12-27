@@ -6,7 +6,7 @@
 #pragma once
 #include "../model/eye_design.h"
 #include "../model/feel.h"
-#include "sized.h"
+#include "../model/sized.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>

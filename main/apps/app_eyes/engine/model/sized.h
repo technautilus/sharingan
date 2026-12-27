@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../model/feel.h"
+#include "feel.h"
 #include <algorithm>
 #include <type_traits>
 
@@ -15,6 +15,9 @@
 // it draws to its size around the middle of the screen: the ball with its iris, and the lids, which count their
 // lengths in radii of the iris. When the white goes, it is the pattern again. So the pattern alone, a change and a
 // fast spin are those of the pack, and a single eye is never larger than they are: styles.h says so to a pack.
+//
+// How much of its own size an eye has in a picture is a number of its pose, and the life says it (model/pose.h). Those
+// who draw make of it the part by which the ball and the lids are larger than the pattern (EyeScreen::place()).
 namespace eyes {
 
 namespace styles {
@@ -51,10 +54,26 @@ struct NoNumber {
     constexpr bool operator==(const NoNumber&) const = default;
 };
 
-// By which part a whole eye is larger than the pattern, in the pose of its ball and of its lids.
-using Larger = std::conditional_t<styles::Sized, float, NoNumber>;
+// A number of a pose that only a build with such eyes holds.
+using SizeNumber = std::conditional_t<styles::Sized, float, NoNumber>;
 
-// Tells a pose that. In a build without such eyes there is nothing to tell.
+// How much of its own size an eye has while its white comes: all of it with the first part of the white, feel::SizeIn,
+// behind the lids of its first blink. The life says so in every pose that does not end, and whoever writes a pose by
+// hand asks here. In a build without such eyes there is nothing to say.
+template <typename Pose>
+constexpr void size_with_white(Pose& pose)
+{
+    if constexpr (styles::Sized) pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);
+}
+// And where all that the eye does ends, at a key: its size goes with the rest, by even steps, and the eye is the
+// pattern again when the end is through. So much of the end is left, 1..0.
+template <typename Pose>
+constexpr void end_size(Pose& pose, float left)
+{
+    if constexpr (styles::Sized) pose.sized *= left;
+}
+
+// By which part a whole eye is larger than the pattern, in the pose of its ball and of its lids: tells a pose that.
 template <typename Pose>
 constexpr void enlarge(Pose& pose, float by)
 {
@@ -63,13 +82,16 @@ constexpr void enlarge(Pose& pose, float by)
 
 }  // namespace eyes
 
-// A pose that has this number has the line EYES_MAY_BE_LARGER among its numbers, and from then on the member `larger`.
-// It is a line and not a member that is written out, because of the build with one style: the compiler of the watch
-// lays out a value with a member that holds nothing in another way than a value without it, and the code of the watch
-// as it comes would no longer be byte for byte what was measured. There the number belongs to no value at all. A pack
-// with styles for single eyes has it as a member: one that holds nothing, until one of those styles has a size.
+// A pose of a ball or of lids has the line EYES_MAY_BE_LARGER among its numbers, and from then on the member `larger`;
+// the pose of the life has the line EYES_HAS_ITS_SIZE, and the member `sized`. Each is a line and not a member that is
+// written out, because of the build with one style: the compiler of the watch lays out a value with a member that
+// holds nothing in another way than a value without it, and the code of the watch as it comes would no longer be byte
+// for byte what was measured. There the number belongs to no value at all. A pack with styles for single eyes has it
+// as a member: one that holds nothing, until one of those styles has a size.
 #if EYES_SLOTS == 0
 #define EYES_MAY_BE_LARGER static constexpr ::eyes::NoNumber larger{};
+#define EYES_HAS_ITS_SIZE  static constexpr ::eyes::NoNumber sized{};
 #else
-#define EYES_MAY_BE_LARGER [[no_unique_address]] ::eyes::Larger larger{};
+#define EYES_MAY_BE_LARGER [[no_unique_address]] ::eyes::SizeNumber larger{};
+#define EYES_HAS_ITS_SIZE  [[no_unique_address]] ::eyes::SizeNumber sized{};
 #endif

@@ -88,7 +88,7 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
         eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
-        eyes_three_sizes eyes_small eyes_smallest
+        eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes
         eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
@@ -175,6 +175,10 @@ target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/
 target_compile_definitions(eyes_three_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes)
 target_compile_definitions(eyes_small PUBLIC EYES_STYLE=../../../../tests/eye_skinned_small)
 target_compile_definitions(eyes_smallest PUBLIC EYES_STYLE=../../../../tests/eye_skinned_smallest)
+# The pack with three sizes once more, with the effect of the tests that takes a number of the pose too far
+# (tests/eye_beyond.h): how much of its own size an eye has is such a number.
+target_compile_definitions(eyes_beyond_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes EYES_EFFECTS=Beyond)
+target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/eye_beyond.h\"")
 # And two with characters for single eyes, in the same way. In same_characters every second eye has a character of its
 # own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
@@ -402,6 +406,7 @@ add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_tes
 add_eye_test(eye_character_test eyes eye_character_test)
 # What is drawn is held within what the drawing can follow.
 add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
+add_eye_test(eye_bounds_test_sizes eyes_beyond_sizes eye_bounds_test)
 # Eyes that stand upright, and those that their power may not turn.
 add_eye_test(eye_upright_test eyes_standing eye_upright_test)
 add_eye_test(eye_pack_test_standing eyes_standing eye_pack_test)

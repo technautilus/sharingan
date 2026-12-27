@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The sizes of single eyes (engine/view/sized.h, styles/styles.h). Built for the watch as it comes and for every pack,
+// The sizes of single eyes (engine/model/sized.h, styles/styles.h). Built for the watch as it comes and for every pack,
 // whose eyes are all of one size, and for the pack of the tests whose eyes have three (tests/packs/three_sizes,
 // tools/eyes_preview/CMakeLists.txt). What must hold:
 //
@@ -17,7 +17,9 @@
 //   - With its white the eye has its size, and so has all that counts in radii of the iris: the ball, the lids, the
 //     line along them, the skin around them and the blood below them. The black line around the iris is as wide on
 //     the screen as its style says, whatever the size.
-//   - The eye draws to its size with the first part of its white, feel::SizeIn, and is never larger than the pattern.
+//   - How much of its own size an eye has is a number of its pose, and the drawing reads that and not the white. The
+//     life says it: all of the size with the first part of the white, feel::SizeIn, and at a key it goes with all else
+//     that ends, by even steps. The eye is never larger than the pattern.
 //   - What the panel shows is the picture, in every strip, while such an eye comes, fights, rests and goes.
 //
 //     eye_sizes_test pictures <file> <first> <each>
@@ -98,13 +100,15 @@ void a_build_holds_what_it_needs()
     if (!styles::Sized) {
         need(sizeof(Eyeball::Pose) == 5 * Number && sizeof(Lids::Pose) == 4 * Number && sizeof(LidSlopes) == 4 * Number,
              "with one size in the build no pose holds a number for a size");
-        need(std::is_empty_v<Larger>, "with one size in the build the part by which an eye is larger is nothing at all");
+        need(sizeof(Pose) == 17 * Number, "and neither does the pose of the life");
+        need(std::is_empty_v<SizeNumber>, "with one size in the build a number for a size is nothing at all");
         for (const Style& style : styles::All)
             need(styles::larger(style) == 0.0f && styles::iris_radius(style) == Radius * feel::Size,
                  "with one size in the build every eye has the radius of the pattern, as a constant");
     } else {
         need(sizeof(Eyeball::Pose) == 6 * Number && sizeof(Lids::Pose) == 5 * Number && sizeof(LidSlopes) == 5 * Number,
              "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as one number");
+        need(sizeof(Pose) == 18 * Number, "and so has the pose of the life: how much of its own size the eye has");
         for (const Style& style : styles::All) {
             need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
                  "the iris of a style has the radius that it has in a build whose only style it is");
@@ -115,7 +119,8 @@ void a_build_holds_what_it_needs()
     if (styles::Beside == 0)
         need(!std::is_member_object_pointer_v<decltype(&Eyeball::Pose::larger)> &&
                  !std::is_member_object_pointer_v<decltype(&Lids::Pose::larger)> &&
-                 !std::is_member_object_pointer_v<decltype(&LidSlopes::larger)>,
+                 !std::is_member_object_pointer_v<decltype(&LidSlopes::larger)> &&
+                 !std::is_member_object_pointer_v<decltype(&Pose::sized)>,
              "with one style in the build the size is no member of a pose");
 }
 
@@ -350,30 +355,102 @@ void the_whole_eye_has_its_size()
     }
 }
 
-void the_size_comes_with_the_first_white()
+// Says in a pose how much of its own size the eye has: only a build with sizes has the number.
+template <typename Posed>
+void say_size(Posed& pose, float part)
+{
+    if constexpr (styles::Sized) pose.sized = part;
+}
+template <typename Posed>
+float size_said(const Posed& pose)
+{
+    return pose.sized;
+}
+
+// From corner to corner, in pixels: how wide the lids of a posed eye stand open.
+float wide(const PosedEye& posed)
+{
+    int first = ScreenSize, last = 0;
+    for (int x = 0; x < ScreenSize; ++x) {
+        if (posed.lids->at(x).lower <= posed.lids->at(x).upper) continue;
+        first = std::min(first, x), last = std::max(last, x);
+    }
+    return float(last + 1 - first);
+}
+
+void the_drawing_reads_the_size_of_the_pose()
 {
     for (const Sized& one : sized_styles()) {
         const Style& style = *one.style;
         PosedEye posed(one.eye);
-        const float pattern = (style.shape.outer_x - style.shape.inner_x) * Radius * feel::Size;
-        float before = pattern + 2.0f;
-        for (const float white : {0.01f, 0.25f * feel::SizeIn, 0.5f * feel::SizeIn, 0.75f * feel::SizeIn, feel::SizeIn,
-                                  0.5f * (1.0f + feel::SizeIn), 1.0f}) {
-            posed.pose({.upper = style.upper_rest, .lower = style.lower_rest, .white = white});
-            int first = ScreenSize, last = 0;
-            for (int x = 0; x < ScreenSize; ++x) {
-                if (posed.lids->at(x).lower <= posed.lids->at(x).upper) continue;
-                first = std::min(first, x), last = std::max(last, x);
+        posed.sized_as_posed = true;
+        const float pattern  = (style.shape.outer_x - style.shape.inner_x) * Radius * feel::Size;
+        const std::string of = std::string("the eye of ") + design_file(one.eye);
+        for (const float white : {0.02f, 0.5f, 1.0f}) {
+            for (const float part : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
+                Pose pose{.upper = style.upper_rest, .lower = style.lower_rest, .white = white};
+                say_size(pose, part);
+                posed.pose(pose);
+                need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
+                     of + " has as much of its own size as its pose says, whatever its white: with " + std::to_string(part) +
+                         " of the size and " + std::to_string(white) + " of the white it is " + std::to_string(wide(posed)) +
+                         " pixels from corner to corner");
             }
-            const float wide = float(last + 1 - first);
-            const float part = std::min(white / feel::SizeIn, 1.0f);
-            need(std::fabs(wide - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
-                 std::string("the eye of ") + design_file(one.eye) + " has drawn to its size when feel::SizeIn of its white is "
-                 "there, and evenly until then: with " + std::to_string(white) + " of the white it is " + std::to_string(wide) +
-                 " pixels from corner to corner");
-            need(wide <= before + 1.0f && wide <= pattern + 2.0f, "the eye only shrinks while its white comes, and is never larger than the pattern");
-            before = wide;
         }
+        // A pose that is written by hand has the size that the life gives an eye with its white.
+        posed.sized_as_posed = false;
+        for (const float white : {0.01f, 0.5f * feel::SizeIn, feel::SizeIn, 1.0f}) {
+            posed.pose({.upper = style.upper_rest, .lower = style.lower_rest, .white = white});
+            const float part = std::min(white / feel::SizeIn, 1.0f);
+            need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
+                 of + " has drawn to its size when feel::SizeIn of its white is there, and evenly until then");
+        }
+    }
+}
+
+// The life says the size. A screen lives until its eye has its white, and then gets a key.
+void the_life_says_the_size()
+{
+    for (const Sized& one : sized_styles()) {
+        const std::string of = std::string("the eye of ") + design_file(one.eye);
+        EyeScreen screen(one.eye);
+        uint32_t now = 0;
+        float before = 0.0f;
+        int coming   = 0;
+        for (int i = 0; i < 900 && screen.life().pose().white < 1.0f; ++i) {
+            screen.touch(false, 233, 233, now += 17);
+            screen.update(Refresh);
+            const Pose pose  = screen.life().pose();
+            const float part = size_said(pose);
+            need(std::fabs(part - std::min(pose.white / feel::SizeIn, 1.0f)) < 1e-4f,
+                 of + " has all of its size with the first part of its white, feel::SizeIn, and evenly until then");
+            need(part >= before && part <= 1.0f, "its size only comes while its white comes, and is never more than all of it");
+            coming += part > 0.0f && part < 1.0f;
+            before = part;
+        }
+        need(screen.life().pose().white == 1.0f && before == 1.0f, of + " got its white and its size in the test");
+        need(coming >= 2, "the size came in more than one step: " + std::to_string(coming));
+        // A key: all that the eye does ends inside feel::QuickEnd, and the size goes with it by even steps.
+        screen.step(1);
+        std::vector<float> going;
+        for (int i = 0; i < 12; ++i) {
+            screen.touch(false, 233, 233, now += 17);
+            screen.update(Refresh);
+            const Pose pose = screen.life().pose();
+            if (!going.empty() && going.back() == 0.0f) {
+                need(size_said(pose) == 0.0f && pose.white == 0.0f, "after the end the eye is the pattern of the pack");
+                continue;
+            }
+            need(std::fabs(size_said(pose) - pose.white) < 1e-4f, of + " lets go of its size as of its white when a key ends it");
+            going.push_back(size_said(pose));
+        }
+        need(going.size() >= 3 && going.back() == 0.0f, of + " is the pattern again within feel::QuickEnd, in more than one step");
+        const float step = 1.0f - going[0];
+        need(step > 0.0f && step < 0.5f, "the first picture after the key has most of the size left: " + std::to_string(going[0]));
+        for (std::size_t i = 1; i + 1 < going.size(); ++i)
+            need(std::fabs((going[i - 1] - going[i]) - step) < 0.02f,
+                 of + " goes back to the size of the pattern by even steps: " + std::to_string(going[i - 1]) + " to " + std::to_string(going[i]));
+        need(going[going.size() - 2] - going.back() <= step + 0.02f, "and the last step is no longer than the others");
     }
 }
 
@@ -549,7 +626,8 @@ int main(int count, char** arguments)
         the_ball_has_its_size();
         the_pattern_alone_is_the_packs();
         the_whole_eye_has_its_size();
-        the_size_comes_with_the_first_white();
+        the_drawing_reads_the_size_of_the_pose();
+        the_life_says_the_size();
         the_panel_shows_the_picture();
     }
     std::printf("eye_sizes_test: %d of %d styles have a size of their own\n", int(sized_styles().size()), int(styles::All.size()));

@@ -6,7 +6,7 @@
 #include "iris.h"
 #include "fast_math.h"
 #include "panel.h"
-#include "sized.h"
+#include "../model/sized.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>

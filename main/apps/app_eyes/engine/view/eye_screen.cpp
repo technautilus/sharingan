@@ -179,12 +179,11 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     const bool whole = whole_eye(pose, lidded, lids);
     Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
     // An eye with a size of its own draws to it as its white comes, and is the pattern again when the white has gone:
-    // the pattern alone has the size of the pack. So the size is a part of the pose of the ball, and of that of the
-    // lids around it. It is there with the first part of the white, which comes behind the lids of the first blink:
-    // they open on an eye that has its size. A build whose eyes are all of one size has none of this.
+    // the life says in the pose how much of its own size it has. Here that becomes a part of the pose of the ball,
+    // and of that of the lids around it, for a whole eye only: the pattern alone has the size of the pack. A build
+    // whose eyes are all of one size has none of this.
     if constexpr (styles::Sized) {
-        if (whole)
-            enlarge(look, styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f));
+        if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
     }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);

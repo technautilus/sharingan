@@ -7,7 +7,7 @@
 #include "../model/eye_design.h"
 #include "../model/feel.h"
 #include "lid_line.h"
-#include "sized.h"
+#include "../model/sized.h"
 #include <array>
 #include <cstdint>
 #include <type_traits>
