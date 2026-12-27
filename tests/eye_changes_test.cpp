@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <memory>
+#include <string>
 
 using namespace eyes;
 using changes::Roster;
@@ -26,17 +27,57 @@ bool mirrored(Span back, Span there)
     return std::fabs(back.from - (1.0f - there.to)) < 1e-6f && std::fabs(back.to - (1.0f - there.from)) < 1e-6f;
 }
 
+// The name of a change, as a pack writes it.
+template <typename Kind>
+std::string name_of()
+{
+    const std::string_view all = __PRETTY_FUNCTION__;  // "... [Kind = eyes::changes::Tomoe]", and a little more.
+    const std::size_t from =
+        all.find("eyes::changes::", all.find("Kind = ")) + std::string_view("eyes::changes::").size();
+    return std::string(all.substr(from, all.find_first_of("];", from) - from));
+}
+template <typename... Kinds>
+std::string name_in(const changes::List<Kinds...>*, int which)
+{
+    return std::array<std::string, sizeof...(Kinds)>{name_of<Kinds>()...}[which];
+}
+std::string name(int which)
+{
+    return name_in(static_cast<const Roster*>(nullptr), which);
+}
+
+// Whether a change says of any two eyes that it is theirs, alone and not asked by its list.
+template <typename... Kinds>
+bool made_for_eyes(const changes::List<Kinds...>*, int which)
+{
+    const auto asks = []<typename Kind>(Kind*) {
+        for (const EyeDesign& from : designs())
+            for (const EyeDesign& to : designs())
+                if (&from != &to && Kind::between(from, to) != Way::None) return true;
+        return false;
+    };
+    return std::array<bool, sizeof...(Kinds)>{asks(static_cast<Kinds*>(nullptr))...}[which];
+}
+
 // The numbers of each change are ones that the drawing can use.
 void numbers()
 {
-    for (const Change* change : Roster::All) {
-        const Change& c = *change;
-        assert(std::isfinite(c.turn) && c.pace > 0.0f && c.bounce >= 0.0f && c.bounce < 0.5f);
-        assert(c.pull >= 0.0f && c.pull < 1.0f && c.flare >= 0.0f && c.shutter > 0.0f && c.shutter <= 1.0f);
-        assert(c.smear >= 0.0f && c.dissolve >= 0.0f && c.swell >= 0.0f && std::isfinite(c.swing));
-        assert(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread));
+    for (int i = 0; i < Roster::Count; ++i) {
+        const Change& c = *Roster::All[i];
+        const auto has  = [&](bool kept, const char* what) { need(kept, "the change " + name(i) + ": " + what); };
+        has(std::isfinite(c.turn) && c.pace > 0.0f, "its pace must be above 0");
+        has(c.bounce >= 0.0f && c.bounce < 0.5f, "its bounce must be a part of the way from 0 to less than a half");
+        has(c.pull >= 0.0f && c.pull < 1.0f, "its pull must be a part from 0 to less than 1");
+        has(c.shutter > 0.0f && c.shutter <= 1.0f,
+            "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one");
+        has(c.flare >= 0.0f && c.smear >= 0.0f && c.dissolve >= 0.0f && c.swell >= 0.0f && std::isfinite(c.swing),
+            "flare, smear, dissolve and swell are never below 0");
+        has(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread),
+            "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1");
         // It begins with the old eye and ends with the new one: nothing changes after the end of the way.
-        assert(c.begun() >= 0.0f && c.formed() <= 1.0f);
+        has(c.begun() >= 0.0f && c.formed() <= 1.0f,
+            "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or "
+            "less");
         // The way back is the way there, seen in a mirror: its pieces lie as far from the end as these from the
         // beginning.
         const Change back = c.reversed();
@@ -63,7 +104,11 @@ std::array<int, Roster::Count> pairs()
             if (&from == &to) continue;
             const changes::Pick there = Roster::pick(from, to), back = Roster::pick(to, from);
             assert(number(there.change) >= 0);
-            assert(&there.change == &back.change && there.backward != back.backward && there.needs == back.needs);
+            need(&there.change == &back.change && there.backward != back.backward && there.needs == back.needs,
+                 "the change " + name(number(there.change)) + " from " + design_file(int(&from - all.data())) + " to " +
+                     design_file(int(&to - all.data())) +
+                     " is not the way back too: between() must take two eyes both ways, " +
+                     "Forward one way and Backward the other, as upward(from, to) says it");
             ++used[number(there.change)];
         }
     }
@@ -73,14 +118,20 @@ std::array<int, Roster::Count> pairs()
         const changes::Pick pick = Roster::pick(one, other);
         if (&pick.change == &Roster::plain()) assert(pick.needs == Needs::Nothing);
     }
-    for (int i = 0; i < Roster::Count; ++i) assert(used[i] > 0);  // A change that no two eyes get is dead.
+    // A change that no two eyes get is dead, if it is not only that all of its eyes have one that is asked before it.
+    for (int i = 0; i < Roster::Count; ++i) {
+        if (used[i] > 0) continue;
+        need(made_for_eyes(static_cast<const Roster*>(nullptr), i),
+             "the change " + name(i) + " is for no two eyes: its between() says None of all of them");
+        std::printf("%s gets no two eyes in this list: others are asked before it\n", name(i).c_str());
+    }
     std::printf("each pair of the %zu eyes has one change, the same there and back\n", all.size());
     return used;
 }
 
 // A pair of eyes for each change: it is played there and back, and once more with a key in the middle of it. Every
 // time it ends, with the right eye, and nothing of it is drawn outside the round screen.
-void played()
+void played(const std::array<int, Roster::Count>& used)
 {
     const auto all  = designs();
     const int count = int(all.size());
@@ -98,6 +149,7 @@ void played()
         assert(screen.current() == eye && screen.figure().resting());
     };
     for (int kind = 0; kind < Roster::Count; ++kind) {
+        if (used[kind] == 0) continue;
         int from = -1, to = -1;
         for (int a = 0; a < count && from < 0; ++a)
             for (int b = 0; b < count && from < 0; ++b)
@@ -135,7 +187,6 @@ void played()
 int main()
 {
     numbers();
-    pairs();
-    played();
+    played(pairs());
     std::puts("ok");
 }

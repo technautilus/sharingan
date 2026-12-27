@@ -59,7 +59,7 @@
 
 ## 做一只自己的眼睛
 
-想加自己的东西，只要新建一个文件，再加一行写上它的名字，不用改别人的代码。没有手表也能在电脑上看到结果。
+想加自己的东西，只要新建一个文件；效果和变化还要在同类的旁边加一行。不用改别人的代码。没有手表也能在电脑上看到结果。
 
 | 可以加什么 | 你的文件 | 步骤 |
 | --- | --- | --- |
@@ -68,6 +68,9 @@
 | **一种变化：** 一只眼睛怎样变成另一只。 | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
 | **一种眼形：** 轮廓、眼皮、眼白和阴影。只有数字，没有代码。 | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
 | **一种性格：** 多久眨眼、瞥视、凝视、发光，动作多快。只有数字，没有代码。 | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
+| **一个组合包：** 手表里有哪些眼睛，用哪种眼形、性格和瞳力。只写几个名字，没有代码。 | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
+
+编译和刷进手表的就是一个组合包：手表原本的样子是其中一个，其余的见[组合包列表](main/apps/app_eyes/packs/README.md)（英文）。所以，只想从已有的内容里挑选、配出自己的手表，写一个文件就够了，不用画图。
 
 最小的一只眼睛全部写在 [`example.py`](tools/eyes/patterns/example.py) 里：一片刀刃，绕着瞳孔重复三次。具体步骤的说明目前只有英文。想分享你做的东西，请看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
@@ -93,7 +96,7 @@
 ```bash
 git clone https://github.com/yunho7687/sharingan.git
 cd sharingan
-python3 fetch_repos.py                 # 把依赖组件下载到 components/
+python3 fetch_repos.py                 # 把依赖组件下载到 components/，需要几分钟
 idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
 ```
 
@@ -134,7 +137,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形和性格。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 写轮眼。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
 | `main/apps/app_talk/`、`app_monitor/` | Talk 和 Monitor，各有自己的 README。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |

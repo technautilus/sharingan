@@ -32,7 +32,7 @@ class Eye:
     rings: list = field(default_factory=list)  # Thin dark circles: (radius, width, strength from 0 to 1).
     pupil: float = 0  # The radius of the black middle, 0 without one.
     core: tuple = (0, 0)  # Between these two distances from the middle the iris stays red above the black shapes.
-    about: str = ""  # A line under the name in the picture of overview.py.
+    about: str = ""  # A line under the name in the picture of overview.py. It may be left out.
 
 
 def stops(colours):

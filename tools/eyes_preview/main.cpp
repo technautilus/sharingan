@@ -3,6 +3,12 @@
  *
  * SPDX-License-Identifier: MIT
  */
+// Pictures of the eyes of a build, and of their changes frame by frame, drawn by the watch's own code:
+//
+//   build/eyes_preview/eyes_preview out                   every eye, and every kind of change
+//   build/eyes_preview/eyes_preview out itachi 12         only these eyes, and the changes to and from them
+//
+// An eye is named by its file in tools/eyes/patterns/, or by its place in the order of the watch from 1 on.
 #include "sheet.h"
 #include <apps/app_eyes/view/eye_screen.h>
 #include <algorithm>
@@ -12,6 +18,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -203,15 +210,17 @@ int main(int argc, char** argv)
     std::filesystem::create_directories(out);
     std::printf("EyeScreen: %zu bytes\n", sizeof(EyeScreen));
 
-    // Every eye at rest, one after the other.
-    Player player(0);
-    player.run(90);
+    // The eyes at rest: all, or those that are given.
     const int count = int(designs().size());
-    for (int i = 0; i < count; ++i) {
+    std::vector<int> shown = given;
+    for (int i = 0; given.empty() && i < count; ++i) shown.push_back(i);
+    Player player(shown.front());
+    player.run(90);
+    for (const int eye : shown) {
+        player.screen().step(eye - player.screen().current());
         char name[32];
-        std::snprintf(name, sizeof(name), "eye-%02d.png", i + 1);
+        std::snprintf(name, sizeof(name), "eye-%02d.png", eye + 1);
         preview::write_png(out / name, ScreenSize, ScreenSize, player.run(90).data());
-        player.screen().step(1);
     }
 
     // Every kind of change, frame by frame: forward and backward, between simple and complex eyes.
@@ -219,43 +228,53 @@ int main(int argc, char** argv)
     // Between two levels the first and the last pair of neighbours, and every pair with a brother's part.
     const auto pairs = [&](Level one, Level other) {
         std::vector<int> found;
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; count > 1 && i < count; ++i)
             if (designs()[i].level == one && designs()[(i + 1) % count].level == other) found.push_back(i);
         if (found.size() > 2 && other != Level::Eternal) found = {found.front(), found.back()};
         return found;
     };
+    std::set<int> changes;  // From the eye with this number to the next one, and back.
     constexpr std::array Levels = {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan};
-    const auto write_pair = [&](int eye) {
+    for (const Level one : Levels)
+        for (const Level other : Levels)
+            for (const int eye : pairs(one, other))
+                if (given.empty()) changes.insert(eye);
+    // Or all changes to and from the eyes that are given.
+    for (const int eye : given)
+        if (count > 1) changes.insert((eye + count - 1) % count), changes.insert(eye);
+    for (const int eye : changes) {
         const int next = (eye + 1) % count;
         char name[32];
         std::snprintf(name, sizeof(name), "kind-%02d-%02d", eye + 1, next + 1);
         write_kind(out, numbers, name, eye, 1);
         std::snprintf(name, sizeof(name), "kind-%02d-%02d", next + 1, eye + 1);
         write_kind(out, numbers, name, next, -1);
-    };
-    for (const Level one : Levels)
-        for (const Level other : Levels)
-            for (const int eye : pairs(one, other)) write_pair(eye);
-    // And all changes to and from the eyes that are given.
-    for (const int eye : given) write_pair((eye + count - 1) % count), write_pair(eye);
+    }
 
     // Presses in the middle of a change: a second one of each kind, on and back.
-    {
+    if (given.empty()) {
         Scene scene("kind-presses", numbers);
         struct Press {
-            int from, first, wait, second;
+            Level one, other;  // The first pair of neighbours of these levels, if the build has one,
+            int past;          // or so many eyes after it.
+            int first, wait, second;
         };
-        const int awakening = pairs(Level::Tomoe, Level::Mangekyo).front();
-        const int rings     = pairs(Level::Mangekyo, Level::Mangekyo).front();
-        const int joining   = pairs(Level::Mangekyo, Level::Eternal).front();
-        const int ripples   = pairs(Level::Eternal, Level::Rinnegan).front();
-        for (const Press& press : {Press{0, 1, 6, 1}, {awakening, 1, 8, 1}, {rings, 1, 10, -1}, {joining, 1, 12, -1},
-                                   {joining, 1, 12, 1}, {ripples, 1, 9, 1}, {ripples + 1, 1, 12, -1}}) {
-            Player player(press.from);
+        using enum Level;
+        for (const Press& press : {Press{Tomoe, Tomoe, 0, 1, 6, 1},
+                                   {Tomoe, Mangekyo, 0, 1, 8, 1},
+                                   {Mangekyo, Mangekyo, 0, 1, 10, -1},
+                                   {Mangekyo, Eternal, 0, 1, 12, -1},
+                                   {Mangekyo, Eternal, 0, 1, 12, 1},
+                                   {Eternal, Rinnegan, 0, 1, 9, 1},
+                                   {Eternal, Rinnegan, 1, 1, 12, -1}}) {
+            const std::vector<int> found = pairs(press.one, press.other);
+            if (found.empty()) continue;
+            const int from = (found.front() + press.past) % count;
+            Player player(from);
             player.run(120);
             scene.cut();
             player.screen().step(press.first);
-            scene.run(player, press.wait, std::to_string(press.from + 1) + (press.first > 0 ? " on" : " back"), true);
+            scene.run(player, press.wait, std::to_string(from + 1) + (press.first > 0 ? " on" : " back"), true);
             player.screen().step(press.second);
             scene.run(player, 24 - press.wait, press.second > 0 ? "on" : "back", true);
         }
@@ -263,9 +282,12 @@ int main(int argc, char** argv)
     }
     std::fclose(numbers);
 
+    // The next two sheets show the first eye that is given, or else the sixth.
+    const int one_eye = given.empty() ? std::min(5, count - 1) : given.front();
+
     // A flick with the finger, and a press while the eye still turns fast.
     {
-        Player flick(5);
+        Player flick(one_eye);
         flick.run(120);
         flick.touch(false);
         std::vector<preview::Shot> shots;
@@ -284,7 +306,7 @@ int main(int argc, char** argv)
 
     // The eye alone: the first blink, and then a fight and its end.
     {
-        Player alone(5);
+        Player alone(one_eye);
         std::vector<preview::Shot> shots;
         const auto shoot = [&](const char* what, bool first) {
             alone.touch(false);
@@ -302,6 +324,7 @@ int main(int argc, char** argv)
     }
 
     // Presses in the middle of a change end at the right eye.
+    if (!given.empty()) return 0;
     Player quick(0);
     for (int i = 0; i < 40; ++i) {
         quick.screen().step(1);

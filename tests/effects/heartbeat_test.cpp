@@ -29,7 +29,7 @@ int main()
     float least = 1.0f, most = 0.0f;
     for (const feel::Power& power : feel::Powers) {
         for (uint32_t use = 1; use <= 200; ++use, ++uses) {
-            const Shown shown = show(heart, eye_of(Level::Tomoe), use * 2654435761u, power.pace);
+            const Shown shown = show(heart, eye_of(Level::Tomoe), use, power.pace);
             struct Peak {
                 int at;
                 float high;

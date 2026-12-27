@@ -115,8 +115,13 @@ int main()
     int most = 0;
     for (const Case& c : cases) {
         most = std::max(most, c.most);
-        if (c.most > Allowed) std::printf("from eye %d by %d, flick %.0f: jumps by %d\n", c.eye + 1, c.direction, c.flick, c.most);
+        if (c.most > Allowed)
+            std::printf("from %s by %d, flick %.0f: a last step on the way to rest changes %d, and may change %d\n",
+                        design_file(c.eye), c.direction, c.flick, c.most, Allowed);
     }
+    if (most > Allowed)
+        std::printf(
+            "A change with a large pull does that: it follows the speed to the very end. Try a smaller pull.\n");
     std::printf("%zu stops, at most %d\n", cases.size(), most);
     assert(most <= Allowed);
     std::puts("ok");

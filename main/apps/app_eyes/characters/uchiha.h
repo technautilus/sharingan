@@ -10,7 +10,8 @@
 //
 // Times are in seconds, and lengths in radii of the iris. "One of so many" and "of a hundred" are what the dice are
 // asked. Where the lids stand is a matter of the shape of the eye (styles/), and what shows the power has its numbers
-// in its own file (effects/). The rest before the first blink, in which the eye is only a pattern, is no matter of
+// in its own file (effects/). A picture of the panel takes 0.0168 seconds: where a comment counts pictures, it counts
+// them for the number beside it. The rest before the first blink, in which the eye is only a pattern, is no matter of
 // character: model/feel.h.
 #include "character.h"
 
@@ -25,7 +26,7 @@ inline constexpr int EmberOf  = 8;   // Not sooner than EmberEvery.
 
 // A blink.
 inline constexpr float LidShut  = 0.085f;  // The lids snap shut in five pictures,
-inline constexpr float LidHeld  = 0.05f;   // stay shut for three,
+inline constexpr float LidHeld  = 0.05f;   // stay shut for three (a quick blink for less, but for one or more),
 inline constexpr float LidOpen  = 0.20f;   // and open in twelve, softly at the end.
 inline constexpr float HoldFrom = 2.2f;    // Seconds that the eye rests on you before it blinks,
 inline constexpr float HoldTo   = 5.5f;
@@ -50,8 +51,9 @@ inline constexpr int LongOf        = 14;
 inline constexpr float LongTo      = 9.5f;  // Seconds, from HoldTo on.
 inline constexpr int LongTwiceOf   = 2;     // One of so many blinks after a long look comes twice.
 
-// How fast the lids move. Where they stand is a matter of the shape of the eye: styles/. They come a little after the
-// ball: a pace of 47 arrives in a tenth of a second.
+// How fast the lids move, and with them what else comes and goes: a glow that a tap or a fight cuts short goes out at
+// LidPace, and after a stare or a push of the rings the ball goes back at SettlePace. Where the lids stand is a matter
+// of the shape of the eye: styles/. They come a little after the ball: a pace of 47 arrives in a tenth of a second.
 inline constexpr float FollowPace = 45.0f;
 inline constexpr float SnapPace   = 80.0f;  // Lids that fly open,
 inline constexpr float LidPace    = 20.0f;  // that change in the ordinary way,

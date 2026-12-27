@@ -5,8 +5,10 @@
  */
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <string>
 
 using namespace eyes;
 
@@ -25,15 +27,41 @@ Rows rows(const Lids& lids, int column)
     return {float(edges.upper) / Sub, float(edges.lower) / Sub, float(edges.shade) / Sub};
 }
 
+// A number for the words of a test that fails.
+std::string said(float number)
+{
+    char text[24];
+    std::snprintf(text, sizeof(text), "%.2f", number);
+    return text;
+}
+
 // What the drawing relies on, whatever the style is.
 void shape()
 {
     const Outline& o = feel::Shape;
     // Both corners lie on the round screen, and the inner one is at the left.
-    assert(o.inner_x < 0.0f && o.outer_x > 0.0f);
-    assert(std::hypot(o.inner_x, o.inner_y) * IrisRadius <= Radius && std::hypot(o.outer_x, o.outer_y) * IrisRadius <= Radius);
+    need(o.inner_x < 0.0f && o.outer_x > 0.0f,
+         "the inner corner of Shape lies at the left of the middle, and the outer one at the right.");
+    const float inner = std::hypot(o.inner_x, o.inner_y) * feel::Size,
+                outer = std::hypot(o.outer_x, o.outer_y) * feel::Size;
+    need(inner <= 1.0f && outer <= 1.0f, "both corners of Shape lie on the round screen: now they are at " +
+                                             said(inner) + " and " + said(outer) +
+                                             " of the way from the middle to its rim.");
     // The white needs no pattern of thresholds: it is a colour of the panel.
-    assert(feel::White.r % 8 == 0 && feel::White.g % 4 == 0 && feel::White.b % 8 == 0);
+    need(feel::White.r % 8 == 0 && feel::White.g % 4 == 0 && feel::White.b % 8 == 0,
+         "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    // The iris stays on the screen wherever the eye looks. A row whose rim crosses the edge of the screen is drawn
+    // flat, and beside the others that is a band across the picture.
+    const float most = feel::LookWide + feel::TinyJump, near = feel::StareNear;
+    for (const auto& [x, y] :
+         {std::pair{most, 0.0f}, {-most, 0.0f}, {most, feel::FightDown}, {-most, -feel::FightUp}}) {
+        Eyeball ball;
+        ball.set({x, y, near});
+        const float edge = (std::fabs(ball.middleX()) + ball.wide()) * feel::Size;
+        need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
+                               said(edge) +
+                               " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
+    }
 
     const auto lids = std::make_unique<Lids>();
     // Wide open, the lids and the shadow stand clear of the iris that rests in the middle: a fast turn is drawn
@@ -43,18 +71,28 @@ void shape()
     for (int x = int(Radius - IrisRadius) + 1; x < int(Radius + IrisRadius); ++x) {
         const float across = x + 0.5f - Radius, high = std::sqrt(IrisRadius * IrisRadius - across * across);
         const Rows at = rows(*lids, x);
-        assert(at.upper <= Radius - high && at.shade <= Radius - high && at.lower >= Radius + high);
+        const std::string where = ", at " + said(across / IrisRadius) + " radii beside the middle.";
+        need(at.upper <= Radius - high,
+             "wide open, the upper lid stands clear of the iris: raise the first arc of Shape" + where);
+        need(at.shade <= Radius - high,
+             "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid" + where);
+        need(at.lower >= Radius + high,
+             "wide open, the lower lid stands clear of the iris: lower the second arc of Shape" + where);
     }
     // In every pose that the life gives the lids, the pupil is seen between them.
     const int middle = ScreenSize / 2;
-    const Lids::Pose open[] = {{feel::UpperRest, feel::LowerRest},
-                               {feel::UpperAlert, feel::LowerAlert},
-                               {feel::UpperBored, feel::LowerBored},
-                               {feel::UpperRest, feel::LowerRest, 1.0f}};
-    for (const Lids::Pose& pose : open) {
+    const std::pair<const char*, Lids::Pose> open[] = {{"at rest", {feel::UpperRest, feel::LowerRest}},
+                                                       {"alert", {feel::UpperAlert, feel::LowerAlert}},
+                                                       {"bored", {feel::UpperBored, feel::LowerBored}},
+                                                       {"in the glare", {feel::UpperRest, feel::LowerRest, 1.0f}}};
+    for (const auto& [name, pose] : open) {
         lids->set(pose);
         const Rows at = rows(*lids, middle);
-        assert(at.upper < Radius && at.lower > Radius && at.shade >= at.upper);
+        need(at.upper < Radius && at.lower > Radius,
+             std::string("the middle of the pupil is seen between the lids ") + name + ": now the upper lid is " +
+                 said((at.upper - Radius) / IrisRadius) + " radii below it, and the lower one " +
+                 said((at.lower - Radius) / IrisRadius) + ".");
+        assert(at.shade >= at.upper);
     }
     // The further a lid closes, the less is open, all the way from wide open to shut.
     float last = 1e9f;
@@ -62,14 +100,58 @@ void shape()
         lids->set({step * 0.01f, feel::LowerRest});
         const Rows at    = rows(*lids, middle);
         const float open = at.lower - at.upper;
-        assert(open <= last + 0.02f);
+        need(open <= last + 0.02f, "a lid that closes goes one way only: at " + said(step * 0.01f) +
+                                       " of its way the eye opens "
+                                       "again. The arc for shut and the arcs for rest need about the same pull.");
         last = open;
     }
     // Shut, no light is left.
     lids->set({1.0f, feel::LowerRest});
-    for (int x = 0; x < ScreenSize; ++x) assert(lids->at(x).lower <= lids->at(x).upper);
+    for (int x = 0; x < ScreenSize; ++x)
+        need(lids->at(x).lower <= lids->at(x).upper, "shut, no light is left between the lids.");
     for (int y = 0; y < ScreenSize; ++y) assert(lids->from(y) >= lids->to(y));
     std::puts("the corners are on the screen, the open lids are clear of the iris, and shut they leave no light");
+}
+
+// Wherever the eye looks, all of its iris is seen that the lids and the shadow leave free: nothing else cuts it off.
+void aside()
+{
+    PosedEye eye(eye_of(Level::Mangekyo)), alone(eye_of(Level::Mangekyo));  // The second is drawn without lids.
+    const auto lids = std::make_unique<Lids>();                             // The same lids, over the whole screen.
+    Eyeball seen;
+    Picture picture, ball;
+    for (const float near : {0.0f, feel::StareNear}) {
+        for (const float x : {-1.0f, -0.5f, 0.0f, 0.5f, 1.0f}) {
+            for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
+                const Pose pose{.look   = {x * feel::LookWide, y},
+                                .upper  = feel::UpperAlert,
+                                .lower  = feel::LowerAlert,
+                                .follow = y,
+                                .white  = 1.0f,
+                                .near   = near};
+                alone.draw(pose, ball, false);
+                eye.draw(pose, picture);
+                lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
+                seen.set({pose.look.x, pose.look.y, pose.near});
+                int cut = 0;
+                for (int column = 0; column < ScreenSize; ++column) {
+                    const Rows at = rows(*lids, column);
+                    for (int row = std::max(int(at.shade) + 3, 0); row < std::min(int(at.lower) - 2, ScreenSize);
+                         ++row) {
+                        const int here = row * ScreenSize + column;
+                        // At the rim itself there may be a black line, or light that fades.
+                        if (seen.seen((column + 0.5f - Radius) / IrisRadius, (row + 0.5f - Radius) / IrisRadius) > 0.9f)
+                            continue;
+                        cut += brightness(ball[here]) >= 20 && picture[here] == 0;
+                    }
+                }
+                need(cut == 0, "the iris is seen as a whole between the lids when the eye looks to " +
+                                   said(pose.look.x) + ", " + said(pose.look.y) + ": " + std::to_string(cut) +
+                                   " of its pixels are dark.");
+            }
+        }
+    }
+    std::puts("nothing but the lids cuts the iris off, wherever the eye looks");
 }
 
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
@@ -95,7 +177,10 @@ void living()
             }
             // The first blink shuts the round pattern: the eye is open once its white is there.
             const Pose pose = screen->life().pose();
-            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f) assert(lit > 1000);
+            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f)
+                need(lit > 1000, std::string("the open eye is never dark: of ") + design_file(screen->current()) +
+                                     " only " + std::to_string(lit) + " pixels are lit in picture " +
+                                     std::to_string(i) + ". Its lids, or its shadow, leave too little.");
         }
     }
     std::puts("every kind of eye lives in it");
@@ -105,6 +190,10 @@ void living()
 // is a good deal of it, and the panel shows every picture of it: the strips in which it stands are kept truly.
 void bleeding()
 {
+    if (!feel::WholeEye) {
+        std::puts("without anything beside the iris, no eye bleeds in it");
+        return;
+    }
     const int eye     = eye_named("佐助 · 永恒");
     const auto screen = std::make_unique<EyeScreen>(eye);
     PosedEye posed(eye);
@@ -142,6 +231,7 @@ void bleeding()
 int main()
 {
     shape();
+    aside();
     living();
     bleeding();
     std::puts("ok");

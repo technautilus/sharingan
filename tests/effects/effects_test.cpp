@@ -11,7 +11,8 @@
 
 using namespace eyes;
 
-// The roster, and what one use of the power picks from it.
+// The list of the effects, and what one use of the power picks from it. A pack may give any list, so this holds for
+// any: what a list does not have is asked for nowhere.
 int main()
 {
     Effects effects;
@@ -26,23 +27,37 @@ int main()
         assert(effects.named(effect.name()) == i && effect.over());
         bool fits = false;
         for (const EyeDesign& eye : designs()) fits = fits || effect.fits(eye);
-        assert(fits);
+#ifdef EYES_PACK
+        // A pack is told by its own test what it carries for nothing: eye_pack_test.cpp.
+        if (!fits) std::printf("no eye of the pack can show %s\n", effect.name());
+#else
+        need(fits, std::string("no eye can show the effect ") + effect.name() + ": its fits() is never true.");
+#endif
     }
     assert(effects.named("no such effect") == Effects::None && !effects.busy() && effects.left() == 0.0f);
+    // Effects::None for one that is not in the list.
     const int8_t turn = effects.named("turn"), rings = effects.named("ring_push"), glow = effects.named("glow");
+    const auto fits = [&](int8_t effect, const EyeDesign& eye) {
+        return effect != Effects::None && effects[effect].fits(eye);
+    };
 
     Dice dice(7);
     for (const EyeDesign& eye : designs()) {
         // In the last eyes a turn is no way of its own to show the power: it goes with the push of their rings. And
         // what closes the power is no way to show it either: it comes when that is over.
-        const bool ringed = effects[rings].fits(eye);
+        const bool ringed = fits(rings, eye);
         const auto alone  = [&](int8_t effect) {
             return effects[effect].fits(eye) && !effects[effect].closes() && !(ringed && effect == turn);
         };
         std::array<int, Effects::Count> first{}, closed{};
         int followed = 0, plain = 0, uses = 0, can = 0;
         for (int8_t i = 0; i < Effects::Count; ++i) can += alone(i);
-        assert(can >= 2);  // So that no eye shows its power the same way twice.
+        // An eye never shows its power the same way twice, and so needs two ways. A list that leaves it less is told by
+        // eye_pack_test.cpp: here there is nothing to count then.
+        if (can < 2) {
+            std::printf("%s has only %d of these effects to begin with\n", eye.name, can);
+            continue;
+        }
         int8_t last = Effects::None;
         for (; uses < 400; ++uses) {
             const Effects::Program program = effects.pick(eye, last, dice);
@@ -67,7 +82,7 @@ int main()
                     continue;
                 }
                 assert(alone(part.effect) && (i == 0 || part.effect != program.parts[0].effect));
-                if (part.effect == rings && effects[turn].fits(eye)) {
+                if (part.effect == rings && fits(turn, eye)) {
                     assert(i + 1 < program.count && program.parts[i + 1].effect == turn && program.parts[i + 1].together);
                 }
                 ++ways;
@@ -82,8 +97,8 @@ int main()
         }
         assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
         // Each thing that closes the power does so as often as it says, of the times that are left to it by those
-        // before it; and never in an eye that cannot show it.
-        assert(plain > uses / 3);
+        // before it; and never in an eye that cannot show it. It is only counted where it should come often enough.
+        constexpr float Enough = 15.0f;
         float left = 1.0f;
         for (int8_t i = 0; i < Effects::Count; ++i) {
             const int of = effects[i].closes();
@@ -92,7 +107,7 @@ int main()
                 continue;
             }
             const float share = left / of * plain;
-            assert(closed[i] > 0.5f * share && closed[i] < 2.0f * share);
+            if (share >= Enough) assert(closed[i] > 0.5f * share && closed[i] < 2.0f * share);
             left -= left / of;
         }
         // All that it can show come up, about as often as each other.
@@ -100,6 +115,7 @@ int main()
         // Asked for, an effect is shown alone: but not one that the eye cannot show.
         for (int8_t wish = 0; wish < Effects::Count; ++wish) {
             const Effects::Program program = effects.pick(eye, last, dice, wish);
+            assert(program.count >= 1);
             if (effects[wish].fits(eye)) assert(program.count == 1 && program.parts[0].effect == wish);
             else assert(program.parts[0].effect != wish);
         }

@@ -21,25 +21,72 @@ message(STATUS "${eyes_built}")
 
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
-# The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
-# another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
-# app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too, and
-# eyes_still_all_changes with them in the iris that fills the screen; eyes_all_effects with the effects that are not on
-# the watch too; and eyes_six_effects with the six effects that the test of the life is written for, whatever the watch
-# has by now.
-# The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
-# watch, and eyes_character_<name> with its style. A style and a character may have the same name.
-# Every pack has one too, eyes_pack_<name>: a new folder of app_eyes/packs/ is found by itself. The watch as it comes
-# is the pack uchiha, and that is the library eyes.
-set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
-set(characters curious konpeito renzu sleepy tokage veteran)
+# The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_all_changes with the changes
+# that are not on the watch too, and eyes_still_all_changes with them in the iris that fills the screen;
+# eyes_all_effects with the effects that are not on the watch too; and eyes_six_effects with the six effects that the
+# test of the life is written for, whatever the watch has by now.
+#
+# Every part has a library of its own, and nobody writes its name here: a new file in app_eyes/styles/, characters/ or
+# changes/, and a new folder in packs/, is found by itself, with its previews and its tests.
+#   eyes_style_<name>       this style, with all else as in the watch as it comes
+#   eyes_character_<name>   this character
+#   eyes_change_<name>      this change, asked before all others: so it gets every pair of eyes that it is for
+#   eyes_pack_<name>        this pack
+# A new effect is found too, and is in eyes_all_effects: the previews and the tests call an effect there by its name.
+# The watch as it comes is the pack uchiha, and what it names has no library of its own: it is in the library eyes.
+set(watch uchiha)
+eyes_named(watch_style EYES_STYLE ${watch})
+eyes_named(watch_character EYES_CHARACTER ${watch})
+eyes_named(watch_effects EYES_EFFECTS ${watch})
+eyes_named(watch_changes EYES_CHANGES ${watch})
+eyes_parts(styles styles)
+eyes_parts(characters characters)
 eyes_packs(packs)
-list(REMOVE_ITEM packs uchiha)
+list(REMOVE_ITEM styles ${watch_style})
+list(REMOVE_ITEM characters ${watch_character})
+list(REMOVE_ITEM packs ${watch})
+# The effects and the changes that the watch does not name: their classes, and the files of those that the list of their
+# folder does not include yet. Such a file is included here for it, so that it can be tried at once.
+foreach(kind effects changes)
+    eyes_parts(files ${kind})
+    file(READ "${eyes}/${kind}/${kind}.h" list_text)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${eyes}/${kind}/${kind}.h")
+    set(waiting_${kind} "")
+    set(new_${kind} "")
+    foreach(name ${files})
+        eyes_class(class ${kind} ${name})
+        if(NOT class IN_LIST watch_${kind})
+            list(APPEND waiting_${kind} ${name})
+            set(class_of_${name} ${class})
+        endif()
+        if(NOT "${list_text}" MATCHES "#include \"${name}.h\"")
+            list(APPEND new_${kind} "SHELL:-include \"${eyes}/${kind}/${name}.h\"")
+            message(NOTICE "${kind}/${name}.h is new. Before a pack can name ${class}, ${kind}/${kind}.h needs the "
+                           "line #include \"${name}.h\"")
+        endif()
+    endforeach()
+endforeach()
+# All effects: those of the watch keep their places, as the dice pick an effect by its place. And all changes: the last
+# one of the watch stays the last, as it is the change between any two eyes that no other one takes.
+set(all_effects ${watch_effects})
+foreach(name ${waiting_effects})
+    list(APPEND all_effects ${class_of_${name}})
+endforeach()
+set(all_changes ${watch_changes})
+list(POP_BACK all_changes last_change)
+foreach(name ${waiting_changes})
+    list(APPEND all_changes ${class_of_${name}})
+endforeach()
+list(APPEND all_changes ${last_change})
+list(JOIN all_effects "," all_effects)
+list(JOIN all_changes "," all_changes)
 list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
+list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_all_effects
-        eyes_six_effects ${style_libraries} ${character_libraries} ${pack_libraries})
+foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
+        eyes_without_white
+        ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -58,8 +105,6 @@ endforeach()
 foreach(library eyes_still eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
 endforeach()
-target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
-target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
 foreach(style ${styles})
     target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style})
 endforeach()
@@ -67,12 +112,19 @@ foreach(character ${characters})
     target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
 endforeach()
 foreach(library eyes_all_changes eyes_still_all_changes)
-    target_compile_definitions(${library} PUBLIC
-                               EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
+    target_compile_definitions(${library} PUBLIC EYES_CHANGES=${all_changes})
+    target_compile_options(${library} PUBLIC ${new_changes})
 endforeach()
-target_compile_definitions(eyes_all_effects PUBLIC
-                           EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood,Heartbeat,Clench)
+string(REPLACE ";" "," watch_changes "${watch_changes}")
+foreach(name ${waiting_changes})
+    target_compile_definitions(eyes_change_${name} PUBLIC EYES_CHANGES=${class_of_${name}},${watch_changes})
+    target_compile_options(eyes_change_${name} PUBLIC ${new_changes})
+endforeach()
+target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
+target_compile_options(eyes_all_effects PUBLIC ${new_effects})
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
+# A style that no part of the app has: see tests/eye_without_white.h. The path is from styles/.
+target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
@@ -84,44 +136,46 @@ endforeach()
 if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
     add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
     find_package(ZLIB REQUIRED)  # Part of macOS; zlib1g-dev on Debian and Ubuntu.
-    foreach(changes "" _all_changes)
-        add_executable(eyes_preview${changes} main.cpp ../talk_preview/sheet.cpp)
-        target_include_directories(eyes_preview${changes} PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
-                                   "${repo}/main/apps/app_talk")
-        target_link_libraries(eyes_preview${changes} PRIVATE eyes${changes} mcui::core ZLIB::ZLIB)
-    endforeach()
+    add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
+    target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
+                               "${repo}/main/apps/app_talk")
+    target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
 else()
     message(NOTICE "Without eyes_preview, which writes PNG files: python3 fetch_repos.py mooncake-ui fetches what it needs.")
 endif()
 
-# Pictures and films of the gaze: see gaze_preview.cpp.
-add_executable(gaze_preview gaze_preview.cpp)
-target_link_libraries(gaze_preview PRIVATE eyes)
-add_executable(gaze_preview_round gaze_preview.cpp)
-target_link_libraries(gaze_preview_round PRIVATE eyes_round)
-add_executable(gaze_preview_restless gaze_preview.cpp)
-target_link_libraries(gaze_preview_restless PRIVATE eyes_restless)
-# With the effects that are not on the watch too: one of them alone, before a pack names it.
-add_executable(gaze_preview_all_effects gaze_preview.cpp)
-target_link_libraries(gaze_preview_all_effects PRIVATE eyes_all_effects)
-foreach(pack ${packs})
-    add_executable(gaze_preview_pack_${pack} gaze_preview.cpp)
-    target_link_libraries(gaze_preview_pack_${pack} PRIVATE eyes_pack_${pack})
+# Pictures and films of the gaze: see gaze_preview.cpp. gaze_preview is the eye as it is, and the others have the name
+# of their library: gaze_preview_style_<name>, gaze_preview_character_<name>, gaze_preview_change_<name>,
+# gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
+foreach(library eyes eyes_all_effects ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
+    string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
+    add_executable(${name} gaze_preview.cpp)
+    target_link_libraries(${name} PRIVATE ${library})
 endforeach()
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
+# A test of one part has the name of the part behind its own: eye_pack_test_<name>, eye_style_test_<name>,
+# eye_character_test_<name>, eye_changes_test_<name>. Without a name it is that of the eye as it is.
+function(add_eye_test name library source)
+    add_executable(${name} "${repo}/tests/${source}.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
 # What every pack must keep: for the eye as it is, and for every pack.
-foreach(pack eyes ${pack_libraries})
-    add_executable(eye_pack_test_${pack} "${repo}/tests/eye_pack_test.cpp")
-    target_link_libraries(eye_pack_test_${pack} PRIVATE ${pack})
-    add_test(NAME eye_pack_test_${pack} COMMAND eye_pack_test_${pack})
+add_eye_test(eye_pack_test eyes eye_pack_test)
+foreach(pack ${packs})
+    add_eye_test(eye_pack_test_${pack} eyes_pack_${pack} eye_pack_test)
+    # The outlines in a fast change, for the eyes of the pack, and what is picked from its effects.
+    add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
+    add_eye_test(effect_effects_test_${pack} eyes_pack_${pack} effects/effects_test)
 endforeach()
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
-# The others are there to be read: eye_cost_<name>, and eye_cost_pack_<name> for a pack.
+# The others are there to be read: eye_cost_style_<name>, eye_cost_character_<name>, eye_cost_change_<name>,
+# eye_cost_pack_<name>, eye_cost_all_changes and eye_cost_all_effects.
 get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
-foreach(library eyes eyes_round eyes_restless eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries}
+foreach(library eyes eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries} ${change_libraries}
         ${pack_libraries})
     string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
     if(library STREQUAL "eyes")
@@ -137,67 +191,59 @@ if(eyes_chosen)
     return()
 endif()
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
-    add_executable(${test} "${repo}/tests/${test}.cpp")
-    target_link_libraries(${test} PRIVATE eyes)
-    add_test(NAME ${test} COMMAND ${test})
-    add_executable(${test}_still "${repo}/tests/${test}.cpp")
-    target_link_libraries(${test}_still PRIVATE eyes_still)
-    add_test(NAME ${test}_still COMMAND ${test}_still)
+    add_eye_test(${test} eyes ${test})
+    add_eye_test(${test}_still eyes_still ${test})
 endforeach()
 # Those in which one eye becomes another, with all changes: at the size of the watch, and in the iris that fills the
 # screen, where a fault is larger.
 foreach(test eye_rest_test eye_change_test eye_screen_test)
     foreach(changes _all_changes _still_all_changes)
-        add_executable(${test}${changes} "${repo}/tests/${test}.cpp")
-        target_link_libraries(${test}${changes} PRIVATE eyes${changes})
-        add_test(NAME ${test}${changes} COMMAND ${test}${changes})
+        add_eye_test(${test}${changes} eyes${changes} ${test})
     endforeach()
 endforeach()
 # Those in which the eye uses its power, with all effects.
 foreach(test eye_rest_test eye_screen_test eye_style_test eye_character_test)
-    add_executable(${test}_all_effects "${repo}/tests/${test}.cpp")
-    target_link_libraries(${test}_all_effects PRIVATE eyes_all_effects)
-    add_test(NAME ${test}_all_effects COMMAND ${test}_all_effects)
+    add_eye_test(${test}_all_effects eyes_all_effects ${test})
 endforeach()
-# What every shape of the eye must keep: for the one that is chosen, for the example, and for those that wait.
-foreach(style eyes eyes_round ${style_libraries})
-    add_executable(eye_style_test_${style} "${repo}/tests/eye_style_test.cpp")
-    target_link_libraries(eye_style_test_${style} PRIVATE ${style})
-    add_test(NAME eye_style_test_${style} COMMAND eye_style_test_${style})
+# What every shape of the eye must keep: for the one of the watch, and for every other one that there is.
+add_eye_test(eye_style_test eyes eye_style_test)
+foreach(style ${styles})
+    add_eye_test(eye_style_test_${style} eyes_style_${style} eye_style_test)
 endforeach()
-# What every character of the eye must keep: for the one that is chosen, for the example, and for those that wait.
-foreach(character eyes eyes_restless ${character_libraries})
-    add_executable(eye_character_test_${character} "${repo}/tests/eye_character_test.cpp")
-    target_link_libraries(eye_character_test_${character} PRIVATE ${character})
-    add_test(NAME eye_character_test_${character} COMMAND eye_character_test_${character})
+add_eye_test(eye_style_test_without_white eyes_without_white eye_style_test)
+# What every character of the eye must keep: for the one of the watch, and for every other one that there is.
+add_eye_test(eye_character_test eyes eye_character_test)
+foreach(character ${characters})
+    add_eye_test(eye_character_test_${character} eyes_character_${character} eye_character_test)
 endforeach()
-# What every change from one eye to another must keep, and their list: that of the watch, and the one with all changes.
-foreach(changes "" _all_changes)
-    add_executable(eye_changes_test${changes} "${repo}/tests/eye_changes_test.cpp")
-    target_link_libraries(eye_changes_test${changes} PRIVATE eyes${changes})
-    add_test(NAME eye_changes_test${changes} COMMAND eye_changes_test${changes})
+# What every change from one eye to another must keep, and their list: that of the watch, the one with all changes, and
+# for each change that waits the one in which it is asked first.
+add_eye_test(eye_changes_test eyes eye_changes_test)
+add_eye_test(eye_changes_test_all_changes eyes_all_changes eye_changes_test)
+foreach(change ${waiting_changes})
+    add_eye_test(eye_changes_test_${change} eyes_change_${change} eye_changes_test)
 endforeach()
-# One for each change that has something of its own to test: a new file there is found by itself.
+# One for each change that has something of its own to test, tests/changes/<name>_test.cpp: a new file there is found by
+# itself, and is built with the change of its name asked first.
 file(GLOB change_tests CONFIGURE_DEPENDS "${repo}/tests/changes/*_test.cpp")
 foreach(source ${change_tests})
     get_filename_component(name "${source}" NAME_WE)
-    add_executable(change_${name} "${source}")
-    target_link_libraries(change_${name} PRIVATE eyes_all_changes)
-    add_test(NAME change_${name} COMMAND change_${name})
+    string(REGEX REPLACE "_test$" "" change "${name}")
+    set(library eyes_change_${change})
+    if(NOT change IN_LIST waiting_changes)
+        set(library eyes_all_changes)
+    endif()
+    add_eye_test(change_${name} ${library} changes/${name})
 endforeach()
 # The life, with the effects that its test counts: a new effect changes what the dice pick, and so every count there.
 # The new effect has its own test, below.
-add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
-target_link_libraries(eye_life_test PRIVATE eyes_six_effects)
-add_test(NAME eye_life_test COMMAND eye_life_test)
-# One for each effect of the power, and one for their roster: a new file there is found by itself. With the effects of
-# the watch, and with all.
+add_eye_test(eye_life_test eyes_six_effects eye_life_test)
+# One for each effect of the power, and one for their list: a new file there is found by itself. With the effects of the
+# watch, and with all.
 file(GLOB effect_tests CONFIGURE_DEPENDS "${repo}/tests/effects/*_test.cpp")
 foreach(source ${effect_tests})
     get_filename_component(name "${source}" NAME_WE)
     foreach(effects "" _all_effects)
-        add_executable(effect_${name}${effects} "${source}")
-        target_link_libraries(effect_${name}${effects} PRIVATE eyes${effects})
-        add_test(NAME effect_${name}${effects} COMMAND effect_${name}${effects})
+        add_eye_test(effect_${name}${effects} eyes${effects} effects/${name})
     endforeach()
 endforeach()

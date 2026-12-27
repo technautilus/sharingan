@@ -7,12 +7,17 @@
 // shows them, and single poses. The files are raw: red, green and blue of each pixel, one picture after the other.
 // ImageMagick reads one of them with `magick -size 233x233 -depth 8 rgb:- picture.png`.
 //
-//   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]
-//   build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
+//   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at
+//   [taps]]]]]] build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
+//   build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
+//   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink]
 //   build/eyes_preview/gaze_preview poses  out.rgb itachi
+//   build/eyes_preview/gaze_preview count  itachi [minutes [seed]]
 //   build/eyes_preview/gaze_preview work
 //
-// An eye is named by its file in tools/eyes/patterns/, as here, or by the name that the file gives it.
+// An eye is named by its file in tools/eyes/patterns/, as here, or by the name that the file gives it. Next to each
+// film lies out.rgb.txt with a line for each of its pictures, and tools/eyes_preview/sheet.py puts pictures of films on
+// one.
 #include "../../tests/eye_pictures.h"
 #include <chrono>
 #include <cmath>
@@ -87,6 +92,10 @@ public:
     ~Notes()
     {
         std::fclose(_lines);
+    }
+    void add(int picture, const char* name)
+    {
+        std::fprintf(_lines, "%d %s\n", picture, name);
     }
     void add(int picture, float time, const EyeScreen& screen)
     {
@@ -169,56 +178,211 @@ void effect(const char* path, const char* name, const char* which, int shrink, u
                 film.count() * Refresh);
 }
 
+// From one eye to others, whichever they are: each is asked for at the second behind its name, also while the change
+// before it still runs. Without a second it is a moment after the start, and after the change before it.
+void change(const char* path, const char* from, const std::vector<std::string>& others)
+{
+    constexpr float First = 0.3f, Each = 1.5f;  // Seconds.
+    struct Ask {
+        int eye;
+        float at;
+    };
+    std::vector<Ask> asks;
+    for (const std::string& other : others) {
+        const size_t mark = other.rfind('@');
+        const float at    = mark != std::string::npos ? std::strtof(other.c_str() + mark + 1, nullptr)
+                            : asks.empty()            ? First
+                                                      : asks.back().at + Each;
+        need(asks.empty() || at >= asks.back().at, "the eyes come in the order of their seconds");
+        asks.push_back({eye_named(other.substr(0, mark)), at});
+    }
+    const auto screen = std::make_unique<EyeScreen>(eye_named(from));
+    Picture picture;
+    for (int i = 0; i < 100; ++i) draw(*screen, picture);  // It opens.
+    Film film(path, 2);
+    Notes notes(path);
+    size_t next = 0;
+    for (float time = 0.0f; time < asks.back().at + Each; time += Refresh) {
+        for (; next < asks.size() && time >= asks[next].at; ++next) screen->step(asks[next].eye - screen->current());
+        draw(*screen, picture);
+        film.add(picture), notes.add(film.count() - 1, time, *screen);
+    }
+    std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / 2, film.count() * Refresh);
+}
+
+// An eye that has its lids, turned by a finger around the middle, faster and faster, and let go.
+void finger(const char* path, const char* name, int shrink)
+{
+    constexpr float Middle = ScreenSize / 2, Out = 160.0f;  // Pixels: where the finger goes.
+    constexpr float Faster = 0.008f, Fastest = 0.24f;       // Of a turn in radians, from picture to picture.
+    Film film(path, shrink);
+    Notes notes(path);
+    const auto screen = std::make_unique<EyeScreen>(eye_named(name));
+    Picture picture;
+    float time = 0.0f, angle = 0.0f, pace = 0.0f;
+    const auto next = [&](bool down, bool keep) {
+        screen->touch(down, int(Middle + Out * std::cos(angle)), int(Middle + Out * std::sin(angle)),
+                      uint32_t(time * 1000.0f));
+        draw(*screen, picture);
+        if (keep) film.add(picture), notes.add(film.count() - 1, time, *screen);
+        time += Refresh;
+    };
+    while (screen->life().pose().white < 1.0f && time < 60.0f) next(false, false);
+    for (int i = 0; i < 60; ++i) next(false, i >= 48);
+    for (int i = 0; i < 45; ++i) {
+        pace = std::min(pace + Faster, Fastest), angle += pace;
+        next(true, true);
+    }
+    for (int i = 0; i < 150; ++i) next(false, true);
+    std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / shrink,
+                film.count() * Refresh);
+}
+
+// What an eye that nobody touches does in a minute, as a mean of many: the numbers of characters/README.md. Nothing is
+// drawn, and an hour takes less than a second.
+void count(const char* name, float minutes, uint32_t seed)
+{
+    need(feel::Alive, "the eye of this build has no life");
+    // Something begins when its measure comes above one bound, and is over when it falls below another.
+    struct Counter {
+        float from, until;
+        bool on   = false;
+        int times = 0;
+        bool operator()(float value)
+        {
+            const bool before = on;
+            on                = on ? value > until : value >= from;
+            times += on && !before;
+            return on;
+        }
+    };
+    Life life(seed);
+    life.be(designs()[eye_named(name)]);
+    Counter aside{0.2f, 0.2f}, stares{0.5f, 0.2f}, glows{0.05f, 0.02f}, powers{0.5f, 0.5f};
+    int shut = 0, half = 0, dark = 0, low = 0;  // Times, and pictures.
+    float most         = 0.0f;                  // How far the upper lid came down since it was last open.
+    const int pictures = int(minutes * 60.0f / Refresh);
+    for (int i = 0; i < pictures; ++i) {
+        life.update(Refresh, true);
+        const Life::Pose pose = life.pose();
+        aside(std::fabs(pose.look.x));
+        const bool power = powers(life.casting());
+        stares(power ? 0.0f : pose.tight / std::max(feel::StareTight, 0.001f));
+        glows(power ? 0.0f : pose.glow);
+        dark += pose.upper >= 0.999f, low += pose.upper >= 0.5f;
+        if (pose.upper >= 0.5f) {
+            most = std::max(most, pose.upper);
+        } else if (most > 0.0f) {
+            (most >= 0.999f ? shut : half) += 1;
+            most = 0.0f;
+        }
+    }
+    const auto line = [&](const char* what, float times) { std::printf("%6.1f  %s\n", times / minutes, what); };
+    std::printf("%s, left alone for %.0f minutes. Times in a minute:\n", name, minutes);
+    line("it shuts", shut);
+    line("its upper lid sinks half way or further, and does not shut", half);
+    line("it looks aside", aside.times);
+    line("it stares", stares.times);
+    line("it glows by itself", glows.times);
+    line("it uses its power by itself", powers.times);
+    std::printf("Of the time it is shut %.1f %%, and at least half shut %.1f %%.\n", 100.0f * dark / pictures,
+                100.0f * low / pictures);
+}
+
 // The poses of the lids and the looks of the ball, one picture each.
 void poses(const char* path, const char* name)
 {
     constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     Film film(path, 1);
+    Notes notes(path);
     PosedEye eye(eye_named(name));
     Picture picture;
     constexpr float U = feel::UpperRest, L = feel::LowerRest;
-    const Life::Pose all[] = {
-        {.upper = U, .lower = L, .white = 1},                                             // 0 at rest
-        {.look = {0.72f, -0.06f}, .upper = U, .lower = L, .follow = -0.06f, .white = 1},  // 1 into the outer corner
-        {.look = {-0.70f, 0.12f}, .upper = U, .lower = L, .follow = 0.12f, .white = 1},   // 2 into the inner corner
-        {.look = {0.0f, -0.24f}, .upper = U, .lower = L, .follow = -0.24f, .white = 1},   // 3 up
-        {.look = {0.0f, 0.30f}, .upper = U, .lower = L, .follow = 0.30f, .white = 1},     // 4 down
-        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight},  // 5 the stare
-        {.upper = U, .lower = L, .glare = 1, .white = 1},                                 // 6 the glare
-        {.upper = U, .lower = L, .glare = 0.5f, .white = 1},                              // 7 half way to it
-        {.upper = feel::UpperBored, .lower = feel::LowerBored, .white = 1},               // 8 bored
-        {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f},                         // 9 half shut
-        {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f},                         // 10 nearly shut
-        {.look = {0.45f, 0.2f}, .upper = feel::UpperBored, .lower = feel::LowerBored, .follow = 0.2f, .white = 1},  // 11 away
-        {.upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},               // 12 alert
-        {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},   // 13 the fight, far right
-        {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1},  // 14 far left
-        {.upper = U, .lower = L, .white = 0.4f},                                          // 15 the white comes up
-        {.look = {0.0f, -feel::FightUp}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -feel::FightUp, .white = 1},     // 16 the fight, up
-        {.look = {0.0f, feel::FightDown}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = feel::FightDown, .white = 1},   // 17 down
-        {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
-        {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
-        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = Apart},                                                                  // 20 the afterimage of the power
-        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = 0.4f * Apart},                                                           // 21 going together again
-        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .glow = 1},                                                                       // 22 the glow of the power
-        {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = feel::GlareGlow},         // 23 the glare glows
-        {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f},                 // 24 and the eye by itself
-        {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}},                    // 25 the negative of the power
-        {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}},                    // 26 as it bursts out
-        {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}},                    // 27 and as the picture comes back
-        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 1.0f}},                       // 28 the blood of the power
-        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.14f}},                      // 29 as it wells up
-        {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.45f}},                      // 30 as it runs
-        {.upper = U, .lower = L, .white = 1, .blood = {0.55f, 1.0f}},                      // 31 as it runs off
-        {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .blood = {0.0f, 1.0f}},                                                           // 32 and below the stare
+    // The number of a picture, and what it shows.
+    const std::pair<const char*, Life::Pose> all[] = {
+        {"at rest", {.upper = U, .lower = L, .white = 1}},
+        {"looks into the outer corner",
+         {.look = {0.72f, -0.06f}, .upper = U, .lower = L, .follow = -0.06f, .white = 1}},
+        {"looks into the inner corner", {.look = {-0.70f, 0.12f}, .upper = U, .lower = L, .follow = 0.12f, .white = 1}},
+        {"looks up", {.look = {0.0f, -0.24f}, .upper = U, .lower = L, .follow = -0.24f, .white = 1}},
+        {"looks down", {.look = {0.0f, 0.30f}, .upper = U, .lower = L, .follow = 0.30f, .white = 1}},
+        {"the stare",
+         {.upper = feel::UpperWide,
+          .lower = feel::LowerWide,
+          .white = 1,
+          .near  = feel::StareNear,
+          .tight = feel::StareTight}},
+        {"the glare", {.upper = U, .lower = L, .glare = 1, .white = 1}},
+        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .white = 1}},
+        {"bored", {.upper = feel::UpperBored, .lower = feel::LowerBored, .white = 1}},
+        {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
+        {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
+        {"bored, and looks away",
+         {.look = {0.45f, 0.2f}, .upper = feel::UpperBored, .lower = feel::LowerBored, .follow = 0.2f, .white = 1}},
+        {"alert", {.upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
+        {"the fight, far right",
+         {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
+        {"the fight, far left",
+         {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
+        {"the white comes up", {.upper = U, .lower = L, .white = 0.4f}},
+        {"the fight, up",
+         {.look   = {0.0f, -feel::FightUp},
+          .upper  = feel::UpperAlert,
+          .lower  = feel::LowerAlert,
+          .follow = -feel::FightUp,
+          .white  = 1}},
+        {"the fight, down",
+         {.look   = {0.0f, feel::FightDown},
+          .upper  = feel::UpperAlert,
+          .lower  = feel::LowerAlert,
+          .follow = feel::FightDown,
+          .white  = 1}},
+        {"the fight, up and out",
+         {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1}},
+        {"the fight, down and in",
+         {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1}},
+        {"the afterimage of the power",
+         {.upper = feel::UpperWide,
+          .lower = feel::LowerWide,
+          .white = 1,
+          .near  = feel::StareNear,
+          .tight = feel::StareTight,
+          .split = Apart}},
+        {"the afterimage, going together again",
+         {.upper = feel::UpperWide,
+          .lower = feel::LowerWide,
+          .white = 1,
+          .near  = feel::StareNear,
+          .tight = feel::StareTight,
+          .split = 0.4f * Apart}},
+        {"the glow of the power",
+         {.upper = feel::UpperWide,
+          .lower = feel::LowerWide,
+          .white = 1,
+          .near  = feel::StareNear,
+          .tight = feel::StareTight,
+          .glow  = 1}},
+        {"the glare glows", {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = feel::GlareGlow}},
+        {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f}},
+        {"the negative of the power", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}}},
+        {"the negative, as it bursts out", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}}},
+        {"the negative, as the picture comes back", {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}}},
+        {"the blood of the power", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 1.0f}}},
+        {"the blood, as it wells up", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.14f}}},
+        {"the blood, as it runs", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.45f}}},
+        {"the blood, as it runs off", {.upper = U, .lower = L, .white = 1, .blood = {0.55f, 1.0f}}},
+        {"the blood below the stare",
+         {.upper = feel::UpperWide,
+          .lower = feel::LowerWide,
+          .white = 1,
+          .near  = feel::StareNear,
+          .tight = feel::StareTight,
+          .blood = {0.0f, 1.0f}}},
     };
-    for (const Life::Pose& pose : all) {
+    for (const auto& [what, pose] : all) {
         eye.draw(pose, picture);
-        film.add(picture);
+        film.add(picture), notes.add(film.count() - 1, what);
+        std::printf("%d %s\n", film.count() - 1, what);
     }
     std::printf("%s: %d pictures\n", path, film.count());
 }
@@ -258,14 +422,24 @@ int main(int argc, char** argv)
              number(10, -1.0f), argc > 11 ? argv[11] : "");
     } else if (what == "effect" && argc >= 5) {
         effect(argv[2], argv[3], argv[4], int(number(5, 2.0f)), argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed);
+    } else if (what == "change" && argc >= 5) {
+        change(argv[2], argv[3], {argv + 4, argv + argc});
+    } else if (what == "finger" && argc >= 4) {
+        finger(argv[2], argv[3], int(number(4, 2.0f)));
+    } else if (what == "count" && argc >= 3) {
+        count(argv[2], number(3, 80.0f), argc > 4 ? uint32_t(std::strtoul(argv[4], nullptr, 10)) : feel::LifeSeed);
     } else if (what == "poses" && argc >= 4) {
         poses(argv[2], argv[3]);
     } else if (what == "work") {
         work();
     } else {
-        std::printf("gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]\n"
-                    "gaze_preview effect out.rgb eye effect [shrink [seed]]\n"
-                    "gaze_preview poses out.rgb eye\ngaze_preview work\n");
+        std::printf(
+            "gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]\n"
+            "gaze_preview effect out.rgb eye effect [shrink [seed]]\n"
+            "gaze_preview change out.rgb eye other_eye[@second] ...\n"
+            "gaze_preview finger out.rgb eye [shrink]\n"
+            "gaze_preview poses out.rgb eye\n"
+            "gaze_preview count eye [minutes [seed]]\ngaze_preview work\n");
         return 1;
     }
 }

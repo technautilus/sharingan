@@ -11,7 +11,11 @@
 // blades that meet in the middle may move apart so slowly there that a tip has no exact angle, and the fast picture may
 // be wrong beside it. Where the iris itself is black in that picture, under its pupil, that does not count.
 //
-//   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_change_test
+//   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview &&
+//   build/eyes_preview/eye_change_test
+//
+// With the names of eyes behind it, by their files in tools/eyes/patterns/, only the changes to and from these are
+// looked at: that takes a few seconds. Every pack has the same test for its own eyes, eye_change_test_<pack>.
 #undef NDEBUG
 #include "eye_pictures.h"
 #include <algorithm>
@@ -170,23 +174,54 @@ void run(Case& test)
 
 }  // namespace
 
-int main()
+int main(int argc, char** argv)
 {
+    const int count = int(designs().size());
+    std::vector<int> only;
+    for (int i = 1; i < argc; ++i) only.push_back(eye_named(argv[i]));
+    const auto next   = [&](int eye, int direction) { return ((eye + direction) % count + count) % count; };
+    const auto wanted = [&](int eye) { return only.empty() || std::find(only.begin(), only.end(), eye) != only.end(); };
     std::vector<Case> cases;
-    for (int eye = 0; eye < int(designs().size()); ++eye) {
-        for (const int direction : {1, -1})
+    for (int eye = 0; eye < count; ++eye) {
+        for (const int direction : {1, -1}) {
+            if (!wanted(eye) && !wanted(next(eye, direction))) continue;
             for (const int second : {0, 3, 5, 11, 17}) cases.push_back({eye, direction, second});
+        }
     }
     each_case(cases, run);
     int most = 0, pictures = 0, unseen = 0;
+    bool rim = false;
     for (const Case& c : cases) {
         most = std::max(most, c.most);
         pictures += c.pictures;
         unseen += c.unseen;
         if (c.most > Allowed) {
-            std::printf("from eye %d by %d, second press %d: picture %d is wrong at %d, %d (%d %%)\n",
-                        c.eye + 1, c.direction, c.second, c.picture, c.x, c.y, c.most);
+            // Where it is on the sheet of a drawing, whose middle is at (150, 150).
+            const float out = std::hypot(c.x + 1 - Radius, c.y + 1 - Radius) * 150.0f / (Radius * feel::Size);
+            rim             = rim || out > 100.0f;
+            std::printf("from %s to %s%s", design_file(c.eye), design_file(next(c.eye, c.direction)),
+                        c.second ? ", and the same key again" : "");
+            if (c.second) std::printf(" before picture %d", c.second);
+            std::printf(": picture %d is wrong at %d, %d (%d %%), %.0f units from the middle of the drawing\n",
+                        c.picture, c.x, c.y, c.most, out);
         }
+    }
+    if (most > Allowed) {
+        std::printf(
+            "There the fast picture of a turn differs from the exact outlines by more than %d %% of the light.\n",
+            Allowed);
+        if (rim)
+            std::printf(
+                "Far out it is mostly a shape of one of the two eyes that goes too far beyond the rim, which is at "
+                "150: a "
+                "fast turn draws nothing\nbeyond 152 units, and a change pulls it inward. Let the shape end at 152, "
+                "make the "
+                "table again with tools/eyes/bake_eyes.py,\nand try the two eyes alone: name them behind this test.\n");
+        else
+            std::printf(
+                "If a change is new, look at its numbers first: its pull, and the piece of the way in which its "
+                "outlines "
+                "change. Name the two eyes\nbehind this test to try them alone.\n");
     }
     std::printf("%zu changes, %d blurred pictures, at most %d %% beside the exact ones\n", cases.size(), pictures, most);
     if (unseen > 0) std::printf("under the pupil, where nobody sees it, %d blocks are wrong\n", unseen);
