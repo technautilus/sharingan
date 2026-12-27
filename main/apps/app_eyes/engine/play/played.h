@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "../../effects/effect.h"
+#include "../../model/feel.h"
 #include "../../model/soft.h"
 #include "track.h"
 #include <algorithm>
@@ -87,9 +88,10 @@ private:
         // Lays out the keys of all beats, and says when the lids let go and when another effect may follow.
         Times plan(const Track& track, const Cue& cue, Dice& dice)
         {
-            // So many times what the dice give.
-            const auto pick = [&](float times, const Range& of) {
-                return of.from == of.to ? times * of.from : times * dice.between(of.from, of.to);
+            // So many times what the dice give, less what is there already. In one expression: a compiler may do both
+            // at once, and then an effect written by hand gives the same bits.
+            const auto pick = [&](float times, const Range& of, float less = 0.0f) {
+                return of.from == of.to ? times * of.from - less : times * dice.between(of.from, of.to) - less;
             };
             const auto seconds = [&](const Time& time) {
                 const float length = pick(time.times, time.varies);
@@ -106,10 +108,11 @@ private:
                 const int first = _count;
                 for (const Key& key : track.keys) {
                     Thrown now;
-                    now.at = key.at.times == 0.0f ? base : base + seconds(key.at);
-                    now.to =
-                        key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times : pick(key.to.times, key.to.of);
-                    _keys[_count++] = now;
+                    const float less = number(key.to.less);
+                    now.at           = key.at.times == 0.0f ? base : base + seconds(key.at);
+                    now.to           = key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times - less
+                                                        : pick(key.to.times, key.to.of, less);
+                    _keys[_count++]  = now;
                 }
                 if (track.every.times != 0.0f) base += seconds(track.every);
             }
@@ -131,7 +134,7 @@ private:
         {
             _next = _count;
             if (track.cut == Cut::Finish) return;
-            if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;
+            if (_to != 0.0f) _to = 0.0f, _pace = pace(track.cut_pace);
             // Cut short before anything of it was seen: there is nothing to end.
             if (_value.value == 0.0f) _on = false;
         }
@@ -183,6 +186,25 @@ private:
             }
             return &Pose::tight;
         }
+        // What the character of this build has under a name.
+        static constexpr float number(Character named)
+        {
+            switch (named) {
+                case Character::StareNear:
+                    return feel::StareNear;
+                case Character::StareTight:
+                    return feel::StareTight;
+                case Character::SettlePace:
+                    return feel::SettlePace;
+                case Character::None:
+                    break;
+            }
+            return 0.0f;
+        }
+        static constexpr float pace(const Pace& pace)
+        {
+            return pace.named == Character::None ? pace.number : number(pace.named);
+        }
         // What the dice gave a key this time: its moment, and where the value goes. All else of it is in the
         // description.
         struct Thrown {
@@ -201,7 +223,7 @@ private:
         {
             const Key& key    = track.keys[_next % track.keys.count];
             const Thrown& now = _keys[_next++];
-            _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = key.back;
+            _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = pace(key.back);
         }
 
         std::array<Thrown, MostPlanned> _keys{};

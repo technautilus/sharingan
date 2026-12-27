@@ -13,7 +13,7 @@
 #include <cstring>
 
 using namespace eyes;
-using play::Per;
+using play::Character, play::Per;
 
 namespace {
 
@@ -142,6 +142,33 @@ void two_tracks()
     });
 }
 
+// A number of the character by its name is that number: an effect that comes on top of the stare, and goes back as the
+// stare does, once with the names and once with the numbers of the character that is built.
+constexpr play::Effect on_top(play::Amount to, play::Pace back)
+{
+    return {.name   = "on top of the stare",
+            .tracks = {{.keys     = {{.to = to, .pace = 40.0f, .held = 0.15f, .back = back}},
+                        .outs     = {{play::Channel::Near}},
+                        .cut_pace = back,
+                        .gone     = 0.0005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Effect NearNamed    = on_top({.times = 0.12f, .less = Character::StareNear}, Character::SettlePace);
+constexpr play::Effect NearWritten  = on_top({.times = 0.12f - feel::StareNear}, feel::SettlePace);
+constexpr play::Effect TightNamed   = on_top({.times = 0.16f, .less = Character::StareTight}, Character::SettlePace);
+constexpr play::Effect TightWritten = on_top({.times = 0.16f - feel::StareTight}, feel::SettlePace);
+void numbers_of_the_character()
+{
+    play::PlayedAs<NearNamed> near;
+    play::PlayedAs<NearWritten> near_written;
+    play::PlayedAs<TightNamed> tight;
+    play::PlayedAs<TightWritten> tight_written;
+    uses("names of the character", [&](uint32_t seed, float pace, float step, int stop_at) {
+        return beside(near_written, near, seed, pace, step, stop_at) +
+               beside(tight_written, tight, seed, pace, step, stop_at);
+    });
+}
+
 // Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
 constexpr play::Effect for_eyes(play::Fits fits)
 {
@@ -200,6 +227,11 @@ static_assert(!play::sound(with(Good,
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].pace = 0.0f; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.like = 0; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].held = 0.1f; })));
+// A name of the character in the wrong place: a pace that is none, a target that is a pace, and a rest that is none.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; })));
+static_assert(!play::sound(with(Good,
+                                [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].to.less = Character::StareNear; })));
 // A time in paces of a key, before any key has a pace; dice that pick from the larger to the smaller.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; })));
@@ -212,6 +244,7 @@ int main()
 {
     as_their_classes();
     two_tracks();
+    numbers_of_the_character();
     which_eyes();
     std::puts("ok");
 }

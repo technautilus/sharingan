@@ -42,7 +42,7 @@ public:
     }
     void stop() override
     {
-        if (_to != 0.0f) _to = 0.0f, _pace = Track.cut_pace;
+        if (_to != 0.0f) _to = 0.0f, _pace = Track.cut_pace.number;
     }
     void update(float seconds) override
     {
@@ -124,7 +124,7 @@ public:
         }
         const bool rises = _to != 0.0f && _time <= _until;
         if (!rises) _to = 0.0f;
-        _swell.go(_to, rises ? First.pace : First.back, seconds);
+        _swell.go(_to, rises ? First.pace : First.back.number, seconds);
         if (!rises && _next == _count && _swell.value < Track.gone) _swell.set(0.0f), _time = -1.0f;
     }
     bool over() const override

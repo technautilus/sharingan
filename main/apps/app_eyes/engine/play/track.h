@@ -86,12 +86,35 @@ struct Time {
     Per per      = Per::Second;
 };
 
+// A number of the character of the eye (characters/), by its name: each character has its own. The power begins with
+// the stare, so these are what an effect finds when it begins, and how fast the life takes that back.
+enum class Character : uint8_t {
+    None,
+    StareNear,   // The ball is this part nearer already,
+    StareTight,  // and its pattern is drawn together by this part.
+    SettlePace,  // Both go back at this pace, per second.
+};
+
+// A pace per second: a number, or that of the character.
+struct Pace {
+    float number    = 0.0f;
+    Character named = Character::None;
+
+    constexpr Pace(float number) : number(number)
+    {
+    }
+    constexpr Pace(Character named) : named(named)
+    {
+    }
+};
+
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
-// the same beat, which `like` names by its place.
+// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named.
 struct Amount {
-    float times = 1.0f;
-    Range of    = {};
-    int8_t like = -1;
+    float times    = 1.0f;
+    Range of       = {};
+    int8_t like    = -1;
+    Character less = Character::None;
 };
 
 struct Key {
@@ -100,7 +123,7 @@ struct Key {
     float pace   = 1.0f;  // at this pace, per second or in paces of the eye.
     Per pace_per = Per::Second;
     float held   = 0.0f;  // Above zero: so many seconds after its moment the value goes back to rest,
-    float back   = 0.0f;  // at this pace, per second.
+    Pace back    = 0.0f;  // at this pace, per second.
 };
 
 // A number of the pose gets so many times the value.
@@ -136,7 +159,7 @@ struct Track {
     List<Key, MostKeys> keys = {};
     List<Out, MostOuts> outs = {};
     Cut cut                  = Cut::Rest;
-    float cut_pace           = 0.0f;  // Per second.
+    Pace cut_pace            = 0.0f;  // Per second.
     float gone               = 0.0f;  // At rest again, the track is over when less than this is left of its value.
     After after              = {};
 };
@@ -160,6 +183,9 @@ struct Effect {
 constexpr bool sound(const Track& track)
 {
     const auto range = [](const Range& of) { return of.from <= of.to; };
+    const auto runs  = [](const Pace& pace) {
+        return pace.named == Character::None ? pace.number > 0.0f : pace.named == Character::SettlePace;
+    };
     // A length that the plan can lay out: not counted in the pace of a key, which is not known before the plan.
     const auto length = [&](const Time& time) {
         return time.times >= 0.0f && range(time.varies) && time.per != Per::Key;
@@ -173,15 +199,16 @@ constexpr bool sound(const Track& track)
         const Key& key = track.keys[at];
         if (!length(key.at) || !range(key.to.of) || key.to.like >= at || key.to.like < -1) return false;
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
-        if (key.held < 0.0f || (key.held > 0.0f && key.back <= 0.0f)) return false;
+        if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
+        if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
     }
     // It comes to rest by itself: its last key sends it there, or lets it go back.
-    const Key& last = track.keys[track.keys.count - 1];
-    const bool rests =
-        last.to.like < 0 && (last.to.times == 0.0f || (last.to.of.from == 0.0f && last.to.of.to == 0.0f));
+    const Key& last  = track.keys[track.keys.count - 1];
+    const bool rests = last.to.like < 0 && last.to.less == Character::None &&
+                       (last.to.times == 0.0f || (last.to.of.from == 0.0f && last.to.of.to == 0.0f));
     if (!rests && last.held <= 0.0f) return false;
     // And then it is over: a value on a spring never is zero.
-    if (track.gone <= 0.0f || (track.cut == Cut::Rest && track.cut_pace <= 0.0f)) return false;
+    if (track.gone <= 0.0f || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
     const After& after = track.after;
     return after.per != Per::Pace && after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f &&
            after.left_gone >= 0.0f;
