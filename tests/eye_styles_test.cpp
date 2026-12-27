@@ -125,11 +125,11 @@ void styles_are_complete()
 #ifdef EYES_STYLES_OF_THE_TEST
     // The three styles of tests/packs/three_styles: the second has other lids, and the third says four things only.
     need(styles::Beside == 2, "the pack of the test names two styles beside its own");
-    const Style &pack = styles::All[0], &cold = styles::All[1], &bright = styles::All[2];
-    need(std::memcmp(&cold.shape, &pack.shape, sizeof(Outline)) != 0 && cold.look_wide != pack.look_wide,
+    const Style &pack = styles::All[0], &second = styles::All[1], &bright = styles::All[2];
+    need(std::memcmp(&second.shape, &pack.shape, sizeof(Outline)) != 0 && second.look_up != pack.look_up,
          "the second style has its own lids, and looks as far as it says");
     const Style own{};
-    need(std::memcmp(&pack.shape, &own.shape, sizeof(Outline)) != 0 && pack.look_wide != own.look_wide,
+    need(std::memcmp(&pack.shape, &own.shape, sizeof(Outline)) != 0 && pack.look_up != own.look_up,
          "the style of the pack of the test is not the engine's own: what a style leaves out is seen to be the pack's");
     for (const StyleField& field : StyleFields) {
         const bool same = std::memcmp(reinterpret_cast<const char*>(&bright) + field.place,

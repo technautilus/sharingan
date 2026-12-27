@@ -16,7 +16,7 @@ They were made by Yunho Ding.
 
 ## To choose from
 
-These three are not on the watch as it comes. [How to select them](#how-to-select-a-change) is below.
+These are not on the watch as it comes. [How to select them](#how-to-select-a-change) is below.
 
 ### Kamui
 
@@ -48,6 +48,16 @@ The pupil opens as wide as in the dark, until only a thin ring of the iris is le
 - Select it: put `Dilate` before `Rings` in the list of a pack, as below.
 - Made by Yunho Ding, with Claude.
 
+### NewPupil
+
+<img src="../../../../docs/images/changes/new_pupil.gif" width="200" alt="The round pupil of a blue eye flows into an upright slit in a red one, that into a lying bar in a golden one, and that into a cross in a yellow one">
+
+The eye does not spin. Its pupil flows from the old form into the new one where it stands, and the new colour runs out from the middle to the rim. It is made for two eyes whose pattern is one shape that stands once, such as the four of the pack [`naruto`](../packs/naruto/README.md): a round pupil, a slit, a bar and a cross.
+
+- File: [`new_pupil.h`](new_pupil.h)
+- Select it: put `NewPupil` before `Rings` in the list of a pack, or alone if all of its eyes are such eyes.
+- Made by Yunho Ding, with Claude.
+
 ## How to select a change
 
 The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
@@ -56,7 +66,7 @@ The changes of a watch are one line of its [pack](../packs/README.md). Two eyes 
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 ```
 
-For other changes, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. With all three it is this. Leave out the names that you do not want:
+For other changes, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. With the first three it is this. Leave out the names that you do not want:
 
 ```cpp
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
@@ -83,6 +93,6 @@ Of the 27 steps from one eye to the next, all the way round, each change gets so
 | | Ripples | Tomoe | Awakening | Eternal | Kamui | Snap | Dilate | Rings |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The watch as it comes | 8 | 2 | 1 | 2 | | | | 14 |
-| With all three | 8 | 2 | 1 | 2 | 2 | 5 | 6 | 1 |
+| With the first three | 8 | 2 | 1 | 2 | 2 | 5 | 6 | 1 |
 
 The pictures show the shapes of some eyes that are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): [CREDITS.md](../CREDITS.md) names them.

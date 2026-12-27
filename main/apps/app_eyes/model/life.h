@@ -584,8 +584,9 @@ private:
         const uint32_t glows = stares + feel::EmberOf;
         if (dice < glances) what = 1;                                           // A glance.
         else if (dice < wanders && !awake) what = 2;                            // It loses interest.
-        else if (dice < stares && _since_stare >= feel::StareEvery) what = 3;   // The stare.
-        else if (dice < glows && _since_ember >= feel::EmberEvery) what = 4;    // It glows.
+        // What cannot be now leaves its share to the next. A share of none gets nothing from that: it never happens.
+        else if (feel::StareOf > 0 && dice < stares && _since_stare >= feel::StareEvery) what = 3;  // The stare.
+        else if (feel::EmberOf > 0 && dice < glows && _since_ember >= feel::EmberEvery) what = 4;   // It glows.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {

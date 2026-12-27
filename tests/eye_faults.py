@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts one deliberate fault at a time into a copy of the app Sharingan and looks whether a test finds it.
+"""Puts one deliberate fault at a time into a copy of the app with the eye and looks whether a test finds it.
 
     python3 tests/eye_faults.py [name ...]
 
@@ -18,7 +18,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
                  "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
@@ -32,7 +32,7 @@ TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/e
 CLENCH = "effects/clench.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
-HEARTBEAT, RING_PUSH = "effects/heartbeat.h", "effects/ring_push.h"
+HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
 ROOM = "model/room.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
@@ -45,7 +45,7 @@ STYLES = "styles/styles.h"
 # bright ball, beside a build whose only style is theirs.
 STYLES_TEST = "eye_styles_test"
 THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
-BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
+BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_cold_bright_ball"]
 BRIGHT_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
@@ -86,7 +86,7 @@ FAULTS = {
     "the pupil does not cover the gaps": (AWAKENING, ".swell    = 14.0f", ".swell    = 0.0f"),
     "outlines of an eye at rest are kept in a spin": (RASTER, "= !_turning && resting;", "= _kept || (!_turning && resting);"),
     "a tap with a small shake turns the eye": (TURNTABLE, "(_down || _lifted) && !_follows", "_down && !_follows"),
-    "a tap counts at once": (TURNTABLE, "now - _up_time >= LostMs", "true"),
+    "a tap counts at once": (TURNTABLE, "_lifted && now - _up_time >= LostMs", "_lifted"),
     "a lost finger cannot be a tap": (TURNTABLE, "            _lifted = false;\n            follow(x, y, now);", "            _lifted = false;\n            _tapped = true;\n            follow(x, y, now);"),
     "a stall counts for the start of the next pictures": (RHYTHM, "std::min(now - _began, Refresh)", "now - _began"),
     "a stall counts for how far a picture falls behind": (RHYTHM, "std::clamp(behind, int32_t(0), int32_t(Refresh))", "behind"),
@@ -261,12 +261,39 @@ FAULTS = {
     "the room forgets how far the last picture fell behind": (ROOM, "picture.left - int32_t(Rhythm::LastChance) - _behind", "picture.left - int32_t(Rhythm::LastChance)"),
     "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
+    "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
+    "an upright eye goes to the position nearest to where it is": (TURNTABLE, "_speed * (0.5f * feel::UprightEase + 0.5f / (_damping * stands.pace))", "0.0f"),
+    "an upright eye stops aslant before it goes home": (TURNTABLE, "std::fabs(_speed) <= feel::UprightCatch", "_speed == 0.0f"),
+    "an upright eye ends only nearly upright": (TURNTABLE, "            return -aside(stands, 0.0f);\n        }", "            return turned;\n        }"),
+    "an upright eye swings to and fro": (TURNTABLE, "std::log(feel::UprightBounce)", "std::log(0.4f)"),
+    "a finger that stops the way home is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "false;"),
+    "a finger that comes before the way home begins is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "_speed != 0.0f;"),
+    "an upright eye that is aslant is said to be quiet": (TURNTABLE, "_speed == 0.0f && !_aslant)", "_speed == 0.0f)"),
+    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs &&", " &&"),
+    "a tap on an upright eye sets it aslant": (TURNTABLE, "aside(stands, turned + _behind)", "aside(stands, turned)"),
+    "the pushes of a ring wave do not get weaker": (RING_WAVE, ".times = 0.52f, .like = 0", ".times = 1.00f, .like = 0"),
+    "a ring wave brings the ball nearer": (RING_WAVE, "play::Channel::Tight, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n", "play::Channel::Near, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n"),
+    "a ring wave goes further than the drawing is right": (RING_WAVE, "{.times = -0.17f,", "{.times = -0.26f,"),
+    "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
+}
+# Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
+# as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
+NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
+STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
+ELSEWHERE = {
+    "an eye that never glows by itself glows in place of a stare": ((LIFE, "feel::EmberOf > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
+    "an eye that never stares does so while it is awake after a fight": ((LIFE, "feel::StareOf > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
+    "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
+    "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
 
 
 def attempt(name):
-    file, old, new = FAULTS.get(name) or STYLE_FAULTS[name]
+    elsewhere = ELSEWHERE.get(name)
+    file, old, new = elsewhere[0] if elsewhere else FAULTS.get(name) or STYLE_FAULTS[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -278,6 +305,7 @@ def attempt(name):
     (app / file).write_text(text.replace(old, new))
 
     flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main"]
+    flags += elsewhere[2] if elsewhere else []
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
@@ -285,14 +313,17 @@ def attempt(name):
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) and not elsewhere else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
-            subprocess.run(["c++", *flags, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        for test in PICTURE_TESTS:
+            code = [f"{app}/{source}.cpp"]
+            if elsewhere and elsewhere[2] is STANDING and source == "model/eye_designs":
+                code = [f"-I{app}/model", f"{copy}/{STANDING_TABLE}"]
+            subprocess.run(["c++", *flags, "-c", *code, "-o", objects[-1]], check=True)
+        for test in [elsewhere[1]] if elsewhere else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
         return "NOT FOUND"
@@ -321,7 +352,7 @@ def attempt(name):
     return name, result
 
 
-names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS]
+names = sys.argv[1:] or [*FAULTS, *ELSEWHERE, *STYLE_FAULTS]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):

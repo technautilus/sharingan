@@ -11,14 +11,14 @@
 #include "model/shaking.h"
 #include "partner.h"
 #include "view/eye_screen.h"
-#include <apps/app_talk/view/stage/panel_brightness.h>
+#include <apps/common/panel_brightness.h>
 #include <hal/direct_display.h>
 #include <mooncake.h>
 #include <cstdint>
 #include <memory>
 
 /**
- * @brief Sharingan and Rinnegan: the round screen is the eye. The side keys go through them, a tap asks the eye for
+ * @brief The app Irisling: the round screen is the eye. The side keys go through them, a tap asks the eye for
  * its power, and a slide turns it like a wheel. Left alone it blinks and glances, and shaking the watch makes it fight.
  *
  * A picture is drawn and sent in strips behind the line that the panel is reading, so that all of it is first seen in
@@ -46,7 +46,7 @@ private:
     std::unique_ptr<eyes::Partner> _partner;
     eyes::EyeInput _input;
     eyes::Shaking _shaking;
-    talk::PanelBrightness _panel;
+    app::PanelBrightness _panel;
     int _eye              = eyes::FirstEye;  // Stays while the watch is on.
     bool _leaving         = false;
     int _brightness       = 0;

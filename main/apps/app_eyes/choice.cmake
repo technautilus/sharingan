@@ -7,9 +7,9 @@
 #
 # CMake keeps an option in its build folder until it is given again: -DEYES_PACK= takes it back. A folder for each
 # choice (idf.py -B build/<name> ...) never builds the pack of the last time by mistake.
-set(EYES_PACK "" CACHE STRING "Sharingan: the pack of the watch, a folder of main/apps/app_eyes/packs (uchiha without one)")
-set(EYES_STYLE "" CACHE STRING "Sharingan: one shape of the eye in place of the pack's, a file of main/apps/app_eyes/styles")
-set(EYES_CHARACTER "" CACHE STRING "Sharingan: one character in place of the pack's, a file of main/apps/app_eyes/characters")
+set(EYES_PACK "" CACHE STRING "Irisling: the pack of the watch, a folder of main/apps/app_eyes/packs (uchiha without one)")
+set(EYES_STYLE "" CACHE STRING "Irisling: one shape of the eye in place of the pack's, a file of main/apps/app_eyes/styles")
+set(EYES_CHARACTER "" CACHE STRING "Irisling: one character in place of the pack's, a file of main/apps/app_eyes/characters")
 
 # The names of the packs that there are.
 function(eyes_packs names)
@@ -81,7 +81,7 @@ endfunction()
 function(eyes_choice definitions built)
     set(here "${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
     set(given "")
-    set(says "Sharingan: the watch as it comes (the pack uchiha)")
+    set(says "Irisling: the watch as it comes (the pack uchiha)")
     if(EYES_PACK AND NOT EYES_PACK STREQUAL "uchiha")
         if(NOT EXISTS "${here}/packs/${EYES_PACK}/pack.h")
             eyes_packs(packs)
@@ -89,7 +89,7 @@ function(eyes_choice definitions built)
             message(FATAL_ERROR "EYES_PACK=${EYES_PACK}: there is no ${here}/packs/${EYES_PACK}/pack.h. The packs are: ${packs}")
         endif()
         list(APPEND given "EYES_PACK=${EYES_PACK}")
-        set(says "Sharingan: the pack ${EYES_PACK}")
+        set(says "Irisling: the pack ${EYES_PACK}")
     endif()
     # The styles that the pack gives to single eyes: the first name in each pair of brackets of its line EYES_STYLES.
     set(pack "${EYES_PACK}")

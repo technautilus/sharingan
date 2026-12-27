@@ -12,10 +12,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 set(repo "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-set(eyes "${repo}/main/apps/app_eyes")
+# Where the engine lies, its files, and how they are compiled.
+include("${CMAKE_CURRENT_SOURCE_DIR}/engine.cmake")
 # What this build chooses of the eye, as the build of the watch does: -DEYES_PACK=<name>, or one style or character
 # alone. See app_eyes/choice.cmake.
-include("${eyes}/choice.cmake")
 eyes_choice(eyes_chosen eyes_built)
 message(STATUS "${eyes_built}")
 
@@ -86,14 +86,18 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_without_white eyes_same_styles eyes_three_styles eyes_bright_ball
+        eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_same_styles eyes_three_styles
+        eyes_bright_ball
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
-    add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
-                "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
-                "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
-                "${eyes}/view/tears.cpp")
+    set(sources ${eyes_engine})
+    if(library STREQUAL "eyes_standing")
+        # The eyes of the tests are in a table of their own.
+        list(FILTER sources EXCLUDE REGEX "/eye_designs\\.cpp$")
+        list(APPEND sources "${repo}/tests/packs/standing/eye_designs.cpp")
+    endif()
+    add_library(${library} STATIC ${sources})
     target_compile_features(${library} PUBLIC cxx_std_20)
-    target_compile_options(${library} PUBLIC -Wall -Wextra)
+    target_compile_options(${library} PUBLIC -Wall -Wextra ${eyes_engine_options})
     if(SANITIZE)
         target_compile_options(${library} PUBLIC -fsanitize=address,undefined)
         target_link_options(${library} PUBLIC -fsanitize=address,undefined)
@@ -127,19 +131,26 @@ target_compile_definitions(eyes_few_effects PUBLIC EYES_EFFECTS=Turn,RingPush,Ne
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 # A style that no part of the app has: see tests/eye_without_white.h. The path is from styles/.
 target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
+# And a character that no part of the app has: see tests/eye_never_stares.h.
+target_compile_definitions(eyes_never_stares PUBLIC EYES_CHARACTER=../../../../tests/eye_never_stares)
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
+# A pack that no watch has, with eyes of its own that stand upright: see tests/packs/standing. The path is from packs/.
+# Its table includes what lies beside that of the watch. The effects are all that there are.
+target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
+target_compile_options(eyes_standing PUBLIC ${new_effects})
+target_include_directories(eyes_standing PRIVATE "${eyes}/model")
 # Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
-# a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: gentle, which
-# is that of the pack, cold, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
+# a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: cold, which
+# is that of the pack, that of the watch, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
 # such an eye is, eyes_bright_ball has as the one style of all its eyes. See tests/packs. The paths are from packs/
 # and from styles/.
 foreach(pack same_styles three_styles)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_styles PUBLIC EYES_STYLES_OF_THE_TEST)
-target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_gentle_bright_ball)
+target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_cold_bright_ball)
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -148,9 +159,8 @@ endforeach()
 if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
     add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
     find_package(ZLIB REQUIRED)  # Part of macOS; zlib1g-dev on Debian and Ubuntu.
-    add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
-    target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
-                               "${repo}/main/apps/app_talk")
+    add_executable(eyes_preview main.cpp sheet.cpp)
+    target_include_directories(eyes_preview PRIVATE "${repo}/main/assets/fonts")
     target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
 else()
     message(NOTICE "Without eyes_preview, which writes PNG files: python3 fetch_repos.py mooncake-ui fetches what it needs.")
@@ -159,7 +169,9 @@ endif()
 # Pictures and films of the gaze: see gaze_preview.cpp. gaze_preview is the eye as it is, and the others have the name
 # of their library: gaze_preview_style_<name>, gaze_preview_character_<name>, gaze_preview_change_<name>,
 # gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
-foreach(library eyes eyes_all_effects ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
+# gaze_preview_standing shows the eyes of the tests that stand upright.
+foreach(library eyes eyes_all_effects eyes_standing ${style_libraries} ${character_libraries} ${change_libraries}
+        ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
     target_link_libraries(${name} PRIVATE ${library})
@@ -230,14 +242,13 @@ foreach(pack ${packs})
 endforeach()
 add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
 add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
-add_eye_test(eye_styles_test_gentle eyes_style_gentle eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
 # A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.
 # A pack whose eyes have a second style with the numbers of the first shows the pictures and lives the life of the
 # watch as it comes. And an eye of the pack with three styles is the eye of a pack whose only style is its own: the
-# eyes at the places 0, 3, 6, ... of that pack are gentle, those at 1, 4, 7, ... are cold, and those at 2, 5, 8, ...
-# have the bright ball.
+# eyes at the places 0, 3, 6, ... of that pack are cold, those at 1, 4, 7, ... are the eyes of the watch as it comes,
+# and those at 2, 5, 8, ... have the bright ball.
 function(add_same_films name one other)
     add_test(NAME ${name}
              COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:${one}> -DOTHER=$<TARGET_FILE:${other}> "-DSAY=films;${ARGN}"
@@ -245,12 +256,16 @@ function(add_same_films name one other)
 endfunction()
 if(NOT eyes_chosen)
     add_same_films(eye_styles_same eye_styles_test eye_styles_test_same_styles)
+    add_same_films(eye_styles_alike_watch eye_styles_test eye_styles_test_three_styles 1 3)
 endif()
-add_same_films(eye_styles_alike_gentle eye_styles_test_gentle eye_styles_test_three_styles 0 3)
-add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 1 3)
+add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 0 3)
 add_same_films(eye_styles_alike_bright_ball eye_styles_test_bright_ball eye_styles_test_three_styles 2 3)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
+# Eyes that stand upright, and those that their power may not turn.
+add_eye_test(eye_upright_test eyes_standing eye_upright_test)
+add_eye_test(eye_pack_test_standing eyes_standing eye_pack_test)
+add_eye_test(eye_character_test_never_stares eyes_never_stares eye_character_test)
 foreach(character ${characters})
     add_eye_test(eye_character_test_${character} eyes_character_${character} eye_character_test)
 endforeach()

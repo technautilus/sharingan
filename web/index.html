@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- The page that puts a firmware on a watch. tools/make_site.py fills in what stands in double braces. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}: put an eye on your watch</title>
+<script type="module" src="install.js"></script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0 auto; max-width: 880px; padding: 24px; background: #111114; color: #eee; font: 17px/1.5 system-ui, sans-serif; }
+  h1 small { color: #aaa; font-weight: normal; }
+  a { color: #ff9a8f; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .pack { background: #1c1c21; border: 2px solid transparent; border-radius: 14px; padding: 12px; cursor: pointer; }
+  .pack:has(:checked) { border-color: #e33; }
+  .pack:has(:focus-visible) { outline: 2px solid #fff; }
+  .pack input { position: absolute; opacity: 0; }
+  .pack img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; border-radius: 50%; margin-bottom: 8px; }
+  .pack b { display: block; }
+  .warning { border-left: 4px solid #da3; padding-left: 14px; }
+  button { font: inherit; font-weight: bold; padding: 12px 32px; border: 0; border-radius: 10px; background: #c11; color: #fff; cursor: pointer; }
+  button:disabled { background: #444; color: #999; cursor: default; }
+  progress:not([hidden]) { display: block; width: 100%; margin-top: 16px; accent-color: #e33; }
+  #status.bad { color: #ff9a8f; }
+  #status.good { color: #8fdc9a; }
+  pre { white-space: pre-wrap; font-size: 13px; color: #aaa; }
+</style>
+
+<h1>Put an eye on your watch <small>{{NAME}} {{CHINESE}}</small></h1>
+<p>For the M5Stack StopWatch. You need Chrome or Edge on a computer, and a USB-C cable that carries data. Nothing has to be installed on the computer.</p>
+
+<h2>1. Choose a pack</h2>
+<fieldset id="packs" aria-label="The packs"></fieldset>
+
+<h2>2. Look at your watch</h2>
+<div class="warning">
+  <p><b>Is it a badge from the WorkOS conference init()?</b> Then stop here. Its flash is laid out differently. We have not tried whether its profile survives: make a copy first, as <a href="{{REPOSITORY}}#flash">the README</a> says.</p>
+  <p><label><input type="checkbox" id="sure"> It is not a conference badge.</label></p>
+</div>
+<p>Your watch loses the firmware that is on it now. M5Stack's own can be <a href="https://docs.m5stack.com/en/guide/restore_factory/stopwatch">put on again</a> at any time. To keep a copy of exactly what you have, see <a href="{{REPOSITORY}}#flash">the README</a>.</p>
+
+<h2>3. Install</h2>
+<p>Connect the watch, press the button, and choose the watch in the list. It is called <i>USB JTAG/serial debug unit</i>, or something like it. It takes a minute or a few. Your settings stay.</p>
+<button id="install" disabled>Install</button>
+<progress id="progress" max="1" value="0" hidden></progress>
+<p id="status" role="status"></p>
+<p>Afterwards the watch starts in its launcher. Open <b>Irisling</b> there: the app has that name in every pack.</p>
+
+<h2>If the watch is not found</h2>
+<ul>
+  <li>Try another cable: some only charge.</li>
+  <li>If the watch still has an older firmware with the apps Talk and Monitor, leave them first: they use the USB port themselves.</li>
+  <li>Hold the power button for about 2 seconds until the green LED lights, and let go. Then press Install again.</li>
+  <li>If you had to do that, press the power button once when the installation is done: the watch may not start by itself.</li>
+</ul>
+<details><summary>What the installer did</summary><pre id="log"></pre></details>
+
+<p>Version {{VERSION}}. <a href="{{REPOSITORY}}">The source, and how to make an eye of your own</a>. Licences: <a href="licences/LICENSE.txt">the code</a>, <a href="{{REPOSITORY}}/blob/{{COMMIT}}/THIRD_PARTY.md">the parts of others</a>, <a href="{{REPOSITORY}}/blob/{{COMMIT}}/main/apps/app_eyes/CREDITS.md">the drawings</a>, <a href="licences/parts.txt">all texts</a>. A personal hobby project by a fan, not affiliated with or endorsed by M5Stack or the rights holders of any series.</p>
+</html>

@@ -10,6 +10,7 @@
 #include "dilate.h"
 #include "eternal.h"
 #include "kamui.h"
+#include "new_pupil.h"
 #include "rings.h"
 #include "ripples.h"
 #include "snap.h"

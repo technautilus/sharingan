@@ -16,4 +16,14 @@ The outlines in `model/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py` fr
 
 The shapes of Fugaku, Shin, Sarada, Indra, Naori, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan and the Rinne Sharingan, were drawn for this app after the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). They were laid over those pictures and measured, Indra's over a larger picture of the same design. Fugaku's follows a close view from the anime instead: the page shows a simpler form of it. The names of the characters and of their powers were checked there too.
 
+The Byakugan at rest and activated, the Tenseigan and the Jōgan were drawn for this app after stills from the anime. No outline was taken from another drawing. The clear drawings of the [Tenseigan](https://commons.wikimedia.org/wiki/File:Tenseigan_Symbol.svg) and the [Jōgan](https://commons.wikimedia.org/wiki/File:J%C5%8Dgan.svg) on Commons, both by PapaRappa97, were looked at to count the petals and to compare the colours.
+
 The names and designs belong to Naruto and Boruto by Masashi Kishimoto. This is a fan project. It is not affiliated with, or endorsed by, their rights holders.
+
+## Eyes of other series
+
+The eyes of the packs `kimetsu` and `chainsaw` were drawn for this app after stills of the anime and pictures of the characters. Proportions, counts and colours were measured from them; no picture of a series is in the repository, and no outline was traced from one.
+
+The eyes of the packs `espada` and `hollow` were drawn for this app after what the anime Bleach shows, and that of the pack `grandline` after the anime One Piece.
+
+The names and designs of Tanjiro, Nezuko, Rengoku and Muzan belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge. The name and design of Makima belong to *Chainsaw Man* by Tatsuki Fujimoto. Those of the packs `espada` and `hollow` belong to *Bleach* by Tite Kubo, and those of `grandline` to *One Piece* by Eiichiro Oda. This is a fan project. It is not affiliated with, or endorsed by, their rights holders.

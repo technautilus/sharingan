@@ -1,0 +1,97 @@
+# Makes a release from a tag such as v0.1.0: the firmware of every pack, its files on the page of the releases, and the
+# page that installs them from the browser, as install-page.tar.gz beside them. tools/make_site.py does the work.
+#
+# Started by hand it is only a trial: it builds all of it and keeps it with the run, and publishes nothing.
+#
+# The public site is published by check.yml alone, with the page of the newest release in install/. If it is switched on
+# (tools/eyes_web/README.md says how), a release starts that workflow.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.5
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # The watch shows what is in version.txt, and the files of the release have the name of the tag.
+      - name: The tag is the version of the firmware
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cat version.txt)
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but version.txt says $version, and the watch would show that. Make them the same."
+            exit 1
+          fi
+      - name: Build every pack, the page and the files
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('trial-{0}', github.run_number) }}
+        run: |
+          git config --global --add safe.directory '*'
+          . "$IDF_PATH/export.sh"
+          python3 fetch_repos.py
+          python3 tools/make_site.py build/release "$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: build/release/site
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files
+          path: build/release/files
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+          path: files
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - run: tar -czf install-page.tar.gz -C site .
+      - run: gh release create "$GITHUB_REF_NAME" files/* install-page.tar.gz --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  page:
+    name: Page
+    needs: release
+    if: github.ref_type == 'tag' && vars.PUBLISH_PAGE == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run check.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

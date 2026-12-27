@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These two are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -43,6 +43,70 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Its file:** [`clench.h`](clench.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `cero`
+
+<img src="../../../../docs/images/cero.gif" width="260" alt="A yellow iris in a black eye draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back">
+
+Light gathers in the eye while the iris is drawn in, for one second or for more than two: nobody knows how long. Then it is let go. The iris is thrown forward and all of its light with it, and both sink back. The light has the colour of the iris. It is named after the shot of the Hollows in Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Cero` in the list of a pack, as below. The packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md) have it.
+- **Its file:** [`cero.h`](cero.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `farsight`
+
+<img src="../../../../docs/images/farsight.gif" width="233" alt="The Byakugan: the iris comes nearer in two short pulls, looks for a moment, and goes back softly">
+
+The eye sees far away, like a telescope. The iris comes nearer in two short pulls, each with a rest behind it, looks at what it has found, and goes back softly. With each pull the pattern draws together a little, as an eye does that focuses. It needs no pattern at all, so a plain eye can show it, too.
+
+- **Which eyes:** all
+- **To have it:** name `Farsight` in the list of a pack, as below. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`farsight.h`](farsight.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `chakra_surge`
+
+<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
+
+The chakra wells up in three waves, each larger and brighter than the one before. At the top the eye holds still for a moment, and then it lets all of it go. How strong the first waves are, and when they come, is never quite the same. The light only rises until the end, so nothing flickers.
+
+- **Which eyes:** all
+- **To have it:** name `ChakraSurge` in the list of a pack, as below
+- **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `strike`
+
+<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly, is large before you at once, and sinks back">
+
+A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils. Then it is before you at once, larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
+
+- **Which eyes:** all
+- **To have it:** name `Strike` in the list of a pack, as below
+- **Its file:** [`strike.h`](strike.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `hawk_strike`
+
+The eye takes aim: its pattern draws together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
+
+- **Which eyes:** all
+- **To have it:** name `HawkStrike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
+- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with two tracks
+- **Made by:** Yunho Ding, with Claude
+
+### `ring_wave`
+
+<img src="../../../../docs/images/ring_wave.gif" width="260" alt="Three tomoe on a thin ring: they draw together slowly around the pupil, then are driven outwards three times, each time less, and settle; the rim of the iris stands still">
+
+The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
+
+- **Which eyes:** all. Shapes move as the rings do.
+- **To have it:** name `RingWave` in the list of a pack, as below. The pack [`grandline`](../packs/grandline/README.md) has it.
+- **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
@@ -57,7 +121,7 @@ For other effects, make a pack of your own. One line is enough, in `packs/mine/p
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
 ```
 
-Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow` and `heartbeat`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat` and `clench`.
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 
