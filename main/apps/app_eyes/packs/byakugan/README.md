@@ -42,7 +42,7 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 | `EYES_CHANGES` | `Ripples, Tomoe, Rings` | `Ripples` to and from the Jōgan, `Tomoe` between the two Byakugan, `Rings` to and from the Tenseigan otherwise. |
 | `EYES_ORDER` | `byakugan, byakugan_active, tenseigan, jogan` | The eyes, in the order of the right key. The watch begins with the first. |
 
-**How the Jōgan gets its dark ball.** The white is one colour for all eyes of a pack. But an eye of the level Rinnegan with two `rings` or more has none: its colour half way out goes on to the corners. So the whole Jōgan is drawn within that half, what lies around it is grey, and its two rings have no strength.
+**How the Jōgan gets its dark ball.** The white is one colour for all eyes of a pack. But an eye that is drawn with `white=False` and two `rings` or more has none: its colour half way out goes on to the corners. So the whole Jōgan is drawn within that half, what lies around it is grey, and its two rings have no strength.
 
 ## Build it
 

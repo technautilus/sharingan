@@ -49,7 +49,10 @@ enum class Level : uint8_t { Tomoe, Mangekyo, Eternal, Rinnegan };
  */
 struct EyeDesign {
     const char* name;  // For the films and the tests: the watch shows no names.
-    Level level;
+    // What the eye is, in the words of its pack: engine/model/words.h makes these three out of them.
+    uint8_t kind;   // Its place among the kinds of the pack, from the least to the greatest, or NoKind.
+    bool white;     // Without one its rings go on to the corners, if it has two or more.
+    uint16_t tags;  // A bit for each tag that it carries.
     std::span<const Contour> contours;
     Rgb inner, middle, outer;  // The iris.
     std::span<const Ring> rings;
@@ -63,6 +66,12 @@ struct EyeDesign {
                           // of its drawing. 0: it is free, and stays where the finger leaves it.
     bool turns = true;    // Its power may turn it: see play::fits() in engine/play/track.h.
 };
+
+// The kinds of the watch as it comes, for as long as not everything asks for the words of the pack.
+constexpr Level level_of(const EyeDesign& eye)
+{
+    return Level(eye.kind);
+}
 
 // The eyes of the watch, in their order.
 std::span<const EyeDesign> designs();

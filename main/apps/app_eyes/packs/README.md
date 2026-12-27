@@ -67,6 +67,8 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
+   | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
+   | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
@@ -77,6 +79,27 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
 Every eye that is drawn is in the table of the firmware already, and a watch is built with those that its pack names: the others take no room in it. So a pack of eyes that exist needs no tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 
 A pack cannot bring code. A new effect is a file in `effects/`, a new change one in `changes/`, a new shape one in `styles/` and a new character one in `characters/`: [the guide of the app](../README.md#what-you-can-add) says how to make each. The pack then names it.
+
+## The words of a pack
+
+What an eye is says its drawing, in words that the pack lists:
+
+```c
+#define EYES_KINDS calm, wild
+#define EYES_TAGS glows
+```
+
+```python
+EYE = Eye(name="...", kind="wild", tags=["glows"], ...)
+```
+
+The engine knows none of these words. A kind is its place in the list: a greater one has a later line of `Powers` in the character, and a change between two eyes runs from the lesser one to the greater one. An eye beyond the fourth kind pays as the last line says. A tag is a yes or no that an effect or a change may ask for.
+
+An effect or a change may also ask for a word that your pack does not list, since it is made for every pack. That is no fault. No eye is of such a kind, and no eye carries such a tag: neither an eye without a kind, nor one with every tag that there is. So such an effect is never shown, and such a change never taken.
+
+A pack may have no kinds and no tags at all, with the two lines empty: `#define EYES_KINDS` and nothing behind it. If it has kinds, each of its eyes needs one of them. `eye_pack_test_<name>` and `python tools/eyes/bake_eyes.py --check` say which eye has a word that its pack does not list.
+
+A drawing from before there were these words says `level="Mangekyo"`. `python3 tools/eyes/words_for_levels.py` rewrites such drawings, and `bake_eyes.py` then makes the table.
 
 ## A style for single eyes
 

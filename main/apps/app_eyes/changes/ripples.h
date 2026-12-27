@@ -26,7 +26,7 @@ struct Ripples {
     static constexpr Needs Asks = Needs::Whole;
     static Way between(const EyeDesign& from, const EyeDesign& to)
     {
-        return from.level == Level::Rinnegan || to.level == Level::Rinnegan ? upward(from, to) : Way::None;
+        return level_of(from) == Level::Rinnegan || level_of(to) == Level::Rinnegan ? upward(from, to) : Way::None;
     }
 };
 

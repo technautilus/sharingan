@@ -197,7 +197,7 @@ namespace eyes {
 // The engine's own numbers, as a file of characters/ says them: what a character leaves out is found here. They are
 // those of the watch as it comes; characters/uchiha.h says what they do together.
 namespace characters {
-inline constexpr int Kinds      = 4;  // Of eyes: one for each Level.
+inline constexpr int Kinds      = 4;  // Of eyes: so many lines has the table of what the power costs.
 inline constexpr Power Powers[] = {
     {1.00f, 0.55f, 5.6f, true},
     {0.62f, 0.35f, 4.6f, true},
@@ -222,10 +222,17 @@ constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])
  * written in it is the character of the engine.
  */
 struct Habits {
-    std::array<Power, characters::Kinds> powers = characters::each_kind(characters::Powers);  // By Level.
+    std::array<Power, characters::Kinds> powers = characters::each_kind(characters::Powers);  // By the kind of the eye.
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) type name = own;
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
+
+    // What its power costs an eye of this kind. A kind beyond the table pays as the last line says, and so does an eye
+    // without a kind.
+    constexpr const Power& power(uint8_t kind) const
+    {
+        return powers[kind < characters::Kinds ? kind : characters::Kinds - 1];
+    }
 };
 
 // The character that the numbers of a file give: written in a namespace, it takes each of them from there, or from the

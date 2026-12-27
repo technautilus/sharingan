@@ -108,7 +108,7 @@ void picture()
     for (const int which : {2, eye_named("宇智波鼬"), eye_named("佐助 · 永恒"), eye_named("长门 · 斑"), eye_named("桃式 · 金色")}) {
         PosedEye eye(which);
         const EyeDesign& design = designs()[which];
-        const bool ringed       = design.level == Level::Rinnegan;
+        const bool ringed       = level_of(design) == Level::Rinnegan;
         // The colours that the iris has most and least of.
         const int colour[3] = {design.middle.r, design.middle.g, design.middle.b};
         const int strong = int(std::max_element(colour, colour + 3) - colour), weak = int(std::min_element(colour, colour + 3) - colour);

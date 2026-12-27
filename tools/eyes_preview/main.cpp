@@ -229,7 +229,7 @@ int main(int argc, char** argv)
     const auto pairs = [&](Level one, Level other) {
         std::vector<int> found;
         for (int i = 0; count > 1 && i < count; ++i)
-            if (designs()[i].level == one && designs()[(i + 1) % count].level == other) found.push_back(i);
+            if (level_of(designs()[i]) == one && level_of(designs()[(i + 1) % count]) == other) found.push_back(i);
         if (found.size() > 2 && other != Level::Eternal) found = {found.front(), found.back()};
         return found;
     };

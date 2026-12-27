@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["packs/eye_designs", "engine/view/eye_figure", "engine/view/eye_raster", "engine/view/eye_screen", "engine/view/halo", "engine/view/inversion", "engine/view/iris",
            "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/tears"]
-MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
+MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test", "eye_words_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
                  "effects/effects_test",
@@ -34,6 +34,7 @@ GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "engine/view/halo.cpp", "engine
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
 HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
 ROOM = "engine/model/room.h"
+WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
@@ -148,7 +149,7 @@ FAULTS = {
     "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? _tracks[i - 1].last() : 0.0f", "0.0f"),
     "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
     "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
-    "an effect for some kinds of eyes is shown by all greater ones": (TRACK, " && eye.level <= those.greatest", ""),
+    "an effect for some kinds of eyes is shown by all greater ones": (TRACK, " && level_of(eye) <= those.greatest", ""),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
@@ -326,7 +327,13 @@ CHARACTER_FAULTS = {
     "the life does not see that the next eye has another character": (LIFE, "!(wears(eye) && behaves_as(eye))", "!wears(eye)"),
     "a life that begins anew has the character of the pack": (LIFE, "        fresh.behave_as(*this);\n", ""),
     "the life glances about with the numbers of the pack": (LIFE, "glances = _habits->glance_of", "glances = characters::All[0].glance_of"),
-    "the power costs every eye the same": (LIFE, "        const Power& power = _habits->powers[int(_eye->level)];\n        const bool whole", "        const Power& power = characters::All[0].powers[int(_eye->level)];\n        const bool whole"),
+    "an effect for a tag that the pack does not list is for every eye": (WORDS, "return place < 0 ? NoTag :", "return place < 0 ? 0 :"),
+    "an eye carries what its pack does not list": (WORDS, "return all & ~NoTag;", "return all;"),
+    "an eye without a kind is of every kind that the pack does not list": (WORDS, "return kind != NoKind && eye.kind == kind;", "return eye.kind == kind;"),
+    "one of the tags that are asked for is enough": (WORDS, "return (eye.tags & tags) == tags;", "return (eye.tags & tags) != 0;"),
+    "a kind beyond the table is read from behind it": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind & 7]"),
+    "a kind beyond the table pays as the first": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind < characters::Kinds ? kind : 0]"),
+    "the power costs every eye the same": (LIFE, "        const Power& power = _habits->power(_eye->kind);\n        const bool whole", "        const Power& power = characters::All[0].power(_eye->kind);\n        const bool whole"),
     "an effect is told the character of the pack": (LIFE, "1.0f + _habits->pace_varies), *_habits};", "1.0f + _habits->pace_varies), characters::All[0]};"),
     "the player does not look at the character of the cue": (PLAYED, "            behave_as(cue.habits);\n", ""),
     "the player takes the nearness of the stare from the pack": (PLAYED, "return _habits->stare_near;", "return characters::All[0].stare_near;"),
@@ -388,8 +395,8 @@ ELSEWHERE.update({name: ((file, ONCE, f"{ONCE}#include {what}\n"), "folders_test
     ("the engine includes FreeRTOS", NIGHT, "<freertos/FreeRTOS.h>"),
     ("the engine includes the display of the watch", HALO_H, "<hal/direct_display.h>"))})
 ELSEWHERE.update({
-    "the engine names an eye": ((IRIS, "design.level == Level::Rinnegan && ", 'std::string_view(design.name) != "宇智波斑" && design.level == Level::Rinnegan && '), "folders_test", []),
-    "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (eye.level == Level::Eternal) return;"), "folders_test", []),
+    "the engine names an eye": ((IRIS, "level_of(design) == Level::Rinnegan && ", 'std::string_view(design.name) != "宇智波斑" && level_of(design) == Level::Rinnegan && '), "folders_test", []),
+    "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (level_of(eye) == Level::Eternal) return;"), "folders_test", []),
     "one more eye bleeds by its name": ((BLOOD, '{"宇智波鼬", ', '{"宇智波鼬", "宇智波止水", '), "folders_test", []),
 })
 
@@ -433,7 +440,7 @@ def attempt(name):
         if elsewhere and elsewhere[1] == "folders_test":
             look = subprocess.run([sys.executable, copy / "tests/folders_test.py"], capture_output=True)
             return "found by folders_test" if look.returncode else "NOT FOUND"
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) and not elsewhere else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM, WORDS, HABITS) and not elsewhere else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []

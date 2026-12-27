@@ -29,7 +29,7 @@ struct Tomoe {
     // Whether it is the change between these two eyes, and which way it runs then.
     static Way between(const EyeDesign& from, const EyeDesign& to)
     {
-        return from.level == Level::Tomoe && to.level == Level::Tomoe ? upward(from, to) : Way::None;
+        return level_of(from) == Level::Tomoe && level_of(to) == Level::Tomoe ? upward(from, to) : Way::None;
     }
 };
 

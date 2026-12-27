@@ -50,7 +50,7 @@ def pieces():
 EYE = Eye(
     name="大筒木因陀罗",
     about="二级 万花筒 · 须佐能乎",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=list(pieces()),
     colours=RED,
     pupil=12.2,

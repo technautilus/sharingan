@@ -403,7 +403,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         assert(after < int(feel::CastAgain / Refresh) + 3 && i < 600);
         life.update(Refresh, true);
     }
-    const bool rings = eye.level == Level::Rinnegan;
+    const bool rings = level_of(eye) == Level::Rinnegan;
     Cast result;
     int pictures = 0, first = -1, last = -1, shown = -1;
     float before = 0.0f, way = 0.0f, apart = 0.0f, light = 0.0f;

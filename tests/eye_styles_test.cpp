@@ -179,7 +179,7 @@ void each_eye_has_its_style()
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         const Style& style = style_of(eye);
         // One eye of each style is enough. An eye whose rings go on to the corners has no white.
-        if (seen.count(&style) || !style.whole_eye || designs()[eye].level == Level::Rinnegan) continue;
+        if (seen.count(&style) || !style.whole_eye || level_of(designs()[eye]) == Level::Rinnegan) continue;
         seen.insert(&style);
         Shown shown(eye);
         EyeScreen& screen = shown.screen;

@@ -20,7 +20,7 @@ STROKES = [(stroke(degrees, long), 2) for degrees, long in
 EYE = Eye(
     name="鬼舞辻无惨",
     about="鬼灭之刃 · 鬼舞辻无惨",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=[(SLIT, 1), *STROKES],
     colours=[(0, (255, 156, 130)), (0.38, (246, 112, 94)), (0.72, (230, 62, 62)), (0.89, (192, 30, 46)),
              (0.955, (124, 12, 28)), (1, (64, 4, 16))],
