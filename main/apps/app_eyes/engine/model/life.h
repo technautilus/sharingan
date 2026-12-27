@@ -732,7 +732,8 @@ private:
     void sink(float part, float pace)
     {
         // Never less than it hangs by itself.
-        _upper_to = _style->upper_rest + (1.0f - _style->upper_rest) * std::max(part, _habits->droop);
+        const float down = _habits->droop > 0.0f ? std::max(part, _habits->droop) : part;
+        _upper_to        = _style->upper_rest + (1.0f - _style->upper_rest) * down;
         _lower_to = _style->lower_rest;
         _glare_to = 0.0f;
         _lid_pace = pace;
