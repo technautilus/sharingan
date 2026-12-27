@@ -36,11 +36,11 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_originals film build/out.
 | --- | --- | --- |
 | Pictures late | none | none |
 | Pictures torn | none | none |
-| Least room before the refresh | 0.6 ms, in a fight | 0.6 ms |
+| Cost of the heaviest picture | 15.2 ms, in the glow | 17.1 ms, in the glow |
 | Fast memory left | 19,875 bytes, the largest piece 13,824 | 19,875 bytes, the largest piece 13,824 |
 | Tables outside the fast memory | none | none |
 
-The heaviest picture of a negative is left out of the least room, here and in the watch as it comes: it waits for the panel for most of its time, ends after its refresh, and is not late. The powers and the fight were played by the first eye of the pack, Mikazuki; the keys went through all four. The cost sheet, `build/eyes_preview/eye_cost_pack_originals`, finds nothing either that goes beyond the watch as it comes: the four have its lids, its tables and its fast memory.
+The powers and the fight were played by the first eye of the pack, Mikazuki; the keys went through all four. The cost sheet, `build/eyes_preview/eye_cost_pack_originals`, finds nothing either that goes beyond the watch as it comes: the four have its lids, its tables and its fast memory.
 
 [Measured, or not](../README.md#measured-or-not) says what such a run is, and what it is not.
 

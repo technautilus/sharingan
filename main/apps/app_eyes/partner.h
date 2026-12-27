@@ -14,7 +14,8 @@
 namespace eyes {
 
 /**
- * @brief A task on the other core, which does one half of a piece of work while the caller does the other half.
+ * @brief A task on the other core, which does one half of a piece of work while the caller does the other half, or
+ * begins with a row of jobs while the caller still has something else to do.
  */
 class Partner {
 public:
@@ -63,7 +64,7 @@ public:
             work(1);
             return;
         }
-        _call    = [](void* context) { (*static_cast<std::remove_reference_t<Work>*>(context))(1); };
+        _call    = [](Partner&, void* context) { (*static_cast<std::remove_reference_t<Work>*>(context))(1); };
         _context = &work;
         _asked.store(true, std::memory_order_release);
         xTaskNotifyGive(_task);
@@ -71,6 +72,33 @@ public:
         work(0);
         const uint32_t done = clock();
         // The other half takes about as long, so the rest is short.
+        while (_asked.load(std::memory_order_acquire)) {
+        }
+        _times.here += done - begin;
+        _times.waiting += clock() - done;
+    }
+
+    // Calls work(job) once for each of so many jobs, from 0 on. The other core begins with them at once, and this
+    // call returns: the caller goes on with what only it can do, and then calls join(). The work must stay where it
+    // is until then.
+    template <typename Work>
+    void start(int jobs, Work& work)
+    {
+        _jobs = jobs;
+        _next.store(0, std::memory_order_relaxed);
+        _call    = [](Partner& self, void* context) { self.take(*static_cast<Work*>(context)); };
+        _context = const_cast<void*>(static_cast<const void*>(&work));  // The work may be a constant.
+        if (!_task) return;
+        _asked.store(true, std::memory_order_release);
+        xTaskNotifyGive(_task);
+    }
+
+    // Takes the jobs that are left, one after the other as the other core does, and returns when all are done.
+    void join()
+    {
+        const uint32_t begin = clock();
+        _call(*this, _context);
+        const uint32_t done = clock();
         while (_asked.load(std::memory_order_acquire)) {
         }
         _times.here += done - begin;
@@ -92,8 +120,10 @@ private:
     static constexpr UBaseType_t Priority = 3;
 
     TaskHandle_t _task = nullptr;
-    void (*_call)(void*) = nullptr;
-    void* _context       = nullptr;
+    void (*_call)(Partner&, void*) = nullptr;
+    void* _context                 = nullptr;
+    int _jobs                      = 0;  // Of start(),
+    std::atomic<int> _next{0};           // and the next one that nobody has taken.
     std::atomic<bool> _asked{false};
     std::atomic<bool> _stop{false};
     std::atomic<bool> _stopped{false};
@@ -110,6 +140,16 @@ private:
 #endif
     }
 
+    // Either core: a job belongs to whoever takes its number.
+    template <typename Work>
+    void take(Work& work)
+    {
+        for (int job = _next.fetch_add(1, std::memory_order_relaxed); job < _jobs;
+             job     = _next.fetch_add(1, std::memory_order_relaxed)) {
+            work(job);
+        }
+    }
+
     static void run(void* context)
     {
         auto& self = *static_cast<Partner*>(context);
@@ -117,7 +157,7 @@ private:
             ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
             if (!self._asked.load(std::memory_order_acquire)) continue;
             const uint32_t begin = clock();
-            self._call(self._context);
+            self._call(self, self._context);
             self._there += clock() - begin;
             self._asked.store(false, std::memory_order_release);
         }

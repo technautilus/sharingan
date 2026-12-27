@@ -887,10 +887,70 @@ void nights()
     if (feel::Alive) assert(pattern <= 14 && whole < 0.6 * EyeRaster::Strips && shut <= 1);
 }
 
+// The watch makes a picture in the pieces that its two cores share best: EyeScreen::move() and what follows it. In
+// every order in which the cores may come to them, they give the picture that update() and prepare() give.
+void pieces()
+{
+    int pictures = 0, lit = 0, fast = 0;
+    for (const Level level : {Level::Tomoe, Level::Eternal, Level::Rinnegan}) {
+        const int eye = first_of(level);
+        assert(eye < Eyes);
+        EyeScreen plain(eye), shared(eye);
+        std::array<Hand, 2> hands{Hand{plain}, Hand{shared}};
+        Dice dice(11 + uint32_t(eye));
+        Picture one, other;
+        for (int i = 0; i < 1500; ++i) {
+            // A life with all that asks much of a picture: taps for the power, a watch that is shaken, a finger that
+            // turns the eye fast, and keys, also in the middle of a change.
+            const int time = i % 500;
+            for (Hand& hand : hands) {
+                if (time == 60 || time == 61) hand.at(0.0f, 0.0f);
+                else if (time >= 300 && time < 330) hand.at(180.0f, 0.35f * (time - 300));
+                else hand.up(17);
+                hand.screen.shake(time >= 150 && time < 240 ? 0.9f : 0.0f);
+                if (time == 380 || time == 392 || time == 460) hand.screen.step(time == 392 ? -1 : 1);
+            }
+            draw(plain, one);
+            shared.move(Refresh);
+            // The other core makes the tables of the colours while this one works out the pose: so many of them are
+            // done by then, and any of them may be the first.
+            std::array<int, EyeScreen::TintJobs> jobs{};
+            for (int job = 0; job < EyeScreen::TintJobs; ++job) {
+                const int at = int(dice.next() % uint32_t(job + 1));
+                jobs[job]    = jobs[at], jobs[at] = job;
+            }
+            const int before = int(dice.next() % uint32_t(EyeScreen::TintJobs + 1));
+            for (int k = 0; k < before; ++k) shared.tint(jobs[k]);
+            shared.pose();
+            for (int k = before; k < EyeScreen::TintJobs; ++k) shared.tint(jobs[k]);
+            const int first = int(dice.next() % 2);
+            for (const int half : {first, 1 - first}) shared.outline(half);
+            shared.finish();
+            assemble(other, [&](int strip, uint16_t* pixels) {
+                for (int half = 0; half < EyeScreen::Halves; ++half) shared.draw(strip, half, pixels);
+            });
+            if (one != other) {
+                std::printf("eye %d, picture %d: the pieces of the watch give another picture\n", eye, i);
+                assert(false);
+            }
+            ++pictures;
+            lit += shared.life().pose().glow > 0.0f || shared.life().pose().split != 0.0f;
+            fast += shared.fastPart();
+        }
+    }
+    // It must have had what it is for: the fast part of a change, and in an eye that lives pictures with its power.
+    assert(fast > 5 && (lit > 30 || !feel::Alive));
+    std::printf(
+        "the pieces that two cores share give the same %d pictures in any order (%d with the power, %d of a fast "
+        "change)\n",
+        pictures, lit, fast);
+}
+
 }  // namespace
 
 int main()
 {
+    pieces();
     nights();
     rooms();
     bounce();
