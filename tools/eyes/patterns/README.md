@@ -24,6 +24,33 @@ idf.py -B build/mine -p PORT flash
 
 No tool has to run for that. The table of the firmware holds every eye of this folder, and a watch is built with those that its pack names. [The page of the packs](../../../main/apps/app_eyes/packs/README.md) says what else a pack can name, and how to look at it without a watch.
 
+## Eyes of other series
+
+These are famous eyes of other anime. Each was drawn after stills of its series, so that somebody who has seen the series knows whose eye it is. They are not on the watch as it comes: each series is a pack, and you build with that. The animations show the eye living by itself, at real speed: first the pattern alone, then, after the first blink, the whole eye between its lids.
+
+### Demon Slayer: Kimetsu no Yaiba
+
+The pack [`kimetsu`](../../../main/apps/app_eyes/packs/kimetsu/README.md) has these four, between the lids of the style [`styles/kimetsu.h`](../../../main/apps/app_eyes/styles/kimetsu.h): the large, tall eye of the young characters of the series, whose lids touch the iris above and below. Build it with `idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build`.
+
+| | | |
+| --- | --- | --- |
+| <img src="../../../docs/images/patterns/tanjiro.gif" width="170" alt="A crimson iris, nearly black in its upper part with a jagged lower edge, and a white pupil, looking about and blinking"> | **Tanjiro Kamado**, [`tanjiro.py`](tanjiro.py) | The upper part of the iris is nearly black and ends in a jagged edge. Below it lies a bright crimson crescent, and the pupil is a white oval. The dark part is one black shape, and the pupil is a hole in it over a white middle. A ring of the iris stays free around the dark part: without it the lid would bite a piece out of the eye. |
+| <img src="../../../docs/images/patterns/nezuko.gif" width="170" alt="A pink iris, dark plum above a jagged edge and nearly white below, with a white diamond for a pupil"> | **Nezuko Kamado**, [`nezuko.py`](nezuko.py) | The same build in pink: dark plum above, nearly white at the lower rim, and a white diamond for a pupil. The dark part is drawn by the function of `tanjiro.py`, with other numbers. |
+| <img src="../../../docs/images/patterns/rengoku.gif" width="170" alt="A white dot in a red disc in a gold iris with a dark outline"> | **Kyojuro Rengoku**, [`rengoku.py`](rengoku.py) | A white dot in a red disc that takes half of the iris, gold around it, a fine line near the rim and a dark outline. It has no shape at all: the eye is thirteen colours on the way from the middle to the rim. |
+| <img src="../../../docs/images/patterns/muzan.gif" width="170" alt="An upright slit in an iris that glows from salmon in the middle to red at the rim, with fine dark strokes"> | **Muzan Kibutsuji**, [`muzan.py`](muzan.py) | An upright slit, pointed at both ends, in an iris that glows from salmon in the middle to red at the rim. Seven fine strokes of uneven length come in from the rim, and stand twice around. |
+
+Made by Yunho Ding, with Claude. MIT licence. The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge.
+
+### Chainsaw Man
+
+The pack [`chainsaw`](../../../main/apps/app_eyes/packs/chainsaw/README.md) is a watch of one eye, between the long, calm lids of the style [`styles/makima.h`](../../../main/apps/app_eyes/styles/makima.h). Build it with `idf.py -B build/chainsaw -DIDF_TARGET=esp32s3 -DEYES_PACK=chainsaw build`.
+
+| | | |
+| --- | --- | --- |
+| <img src="../../../docs/images/patterns/makima.gif" width="170" alt="A gold iris with two rings of red around a small dark pupil, between calm lids"> | **Makima**, [`makima.py`](makima.py) | A small dark pupil, two rings of red in a gold iris, and a dark outline. Colours alone, like Rengoku's. The number of rings is not counted from a close still: [the page of the pack](../../../main/apps/app_eyes/packs/chainsaw/README.md#what-is-not-certain) says so. |
+
+Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto.
+
 ## New designs
 
 These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md) is a watch of these four, and a pack of your own can name any of them. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
