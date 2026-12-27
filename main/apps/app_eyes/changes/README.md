@@ -94,7 +94,7 @@ The turning of the pattern is a trait of the Sharingan. Whether an eye turns is 
 
 <img src="../../../../docs/images/changes/without-a-turn.gif" width="380" alt="The same keys in the pack kimetsu, on two screens: on the left each eye spins into rings and the next one comes out of them, on the right the pupil opens as wide as the iris and closes on the next eye, and nothing turns">
 
-*The same keys in the pack `kimetsu`, which names only `Rings`. On the left its eyes turn. On the right they do not, as their characters say.*
+*The same keys with the eyes of the pack `kimetsu`, and `Rings` as the only change of the list. On the left the eyes turn. On the right they do not, as their characters say.*
 
 | Change | Between two eyes of which one does not turn |
 | --- | --- |

@@ -15,6 +15,7 @@
 #define EYES_EFFECTS Glow, Heartbeat, Negative
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
-#define EYES_CHANGES Rings
+// Nothing moves in her eye then: a key does not startle her.
+#define EYES_CHANGES Bloom
 
 #define EYES_ORDER makima
