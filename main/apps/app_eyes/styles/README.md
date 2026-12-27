@@ -10,7 +10,7 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Yunho Ding, with Claude |
 | [`dark`](#for-single-eyes) | For single eyes of a pack: the ball is dark around the iris, and the iris has no line around it. All else is the style of its pack. | Yunho Ding, with Claude |
 
-Two more styles belong each to the eyes of a series, and come with its [pack](../packs/README.md): `kimetsu` and `makima`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-series) shows them.
+`kimetsu`, a large, tall eye with a heavy dark red line and a light skin, comes with [the pack of its name](../packs/kimetsu/README.md#the-skin-and-the-line). Three more are for single eyes of that pack: `nezuko` has a blue black line that ends in a climbing lash, and paler skin, `rengoku` a smaller iris in an eye torn open, with a line all around, and `muzan` a narrow eye between black lines, with his skin in the shade. `makima`, long and low under a dark, nearly straight band, comes with [`chainsaw`](../packs/chainsaw/README.md).
 
 Four belong to characters of Bleach, each with its own lids, ball and skin: `ulquiorra` and `ulquiorra_segunda` (with a green ball) come with the pack [`espada`](../packs/espada/README.md), `hollow_ichigo` (with a black one) and `grimmjow` with the pack [`hollow`](../packs/hollow/README.md).
 
