@@ -90,7 +90,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
+    eyes_given_lists eyes_given_shaken eyes_given_sizes eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken
+    eyes_fingers eyes_one_character eyes_leaning
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
     eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -223,10 +224,14 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles, three_characters, own_lists, shaken or tall.
-foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall)
+# three_styles, three_characters, own_lists, shaken, three_sizes or tall.
+foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_sizes
+        eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
+# The round pattern has the size of the style that EYES_STYLE names, which no file changes: so the build that is given
+# three sizes has the style of that pack, with an iris of 0.44 of the screen and not of 0.42.
+target_compile_definitions(eyes_given_sizes PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
 # watch as it comes shows, as the words are looked up in the file.
@@ -274,6 +279,7 @@ set(eyes_of_eyes_given_characters test_three_characters)
 set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
+set(eyes_of_eyes_given_sizes test_three_sizes)
 set(eyes_of_eyes_given_tall test_tall)
 set(eyes_of_eyes_given_changes test_own_changes)
 foreach(pack uchiha ${packs})
@@ -573,6 +579,17 @@ foreach(library skinned three_sizes)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
 add_same_films(eye_sizes_same_pattern eye_styles_test_skinned eye_styles_test_three_sizes 0 3)
+# The same three sizes, given while the program runs: the films, and the posed pictures, which have the blood too.
+add_eye_test(eye_styles_test_given_sizes eyes_given_sizes eye_styles_test)
+add_same_films(eye_sizes_given eye_styles_test_three_sizes eye_styles_test_given_sizes)
+add_executable(eye_sizes_given_pictures "${repo}/tests/eye_sizes_test.cpp")
+target_link_libraries(eye_sizes_given_pictures PRIVATE eyes_given_sizes)
+foreach(first 0 1 2)
+    add_test(NAME eye_sizes_given_pictures_${first}
+             COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:eye_sizes_test_three_sizes>
+                     -DOTHER=$<TARGET_FILE:eye_sizes_given_pictures> "-DSAY=sums;${first};9"
+                     -P "${repo}/tests/same_output.cmake")
+endforeach()
 # The tall iris: for the eye as it is, which has none, for every pack, for the pack of the tests whose eyes have three
 # heights, and for the watch whose one style is tall. What a pack with styles is tested for holds for that pack too,
 # and its eyes with the round iris of the pack are those of a pack whose only style is the pack's, to the pixel and to
