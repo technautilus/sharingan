@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../model/eye_design.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -140,9 +141,17 @@ struct Track {
     After after              = {};
 };
 
-// An effect of the power, as its description. It fits every eye: none says yet which eyes it is for.
+// Which eyes can show an effect. Nothing said: every eye.
+struct Fits {
+    bool shapes    = false;            // Only those with shapes in their pattern: rings alone cannot show it.
+    Level least    = Level::Tomoe;     // Only the kinds from this one
+    Level greatest = Level::Rinnegan;  // to this one.
+};
+
+// An effect of the power, as its description.
 struct Effect {
     const char* name               = nullptr;  // For films and tests: no two effects share it.
+    Fits fits                      = {};
     List<Track, MostTracks> tracks = {};
 };
 
@@ -181,6 +190,7 @@ constexpr bool sound(const Track& track)
 constexpr bool sound(const Effect& effect)
 {
     if (effect.name == nullptr || effect.name[0] == 0 || effect.tracks.count == 0) return false;
+    if (effect.fits.least > effect.fits.greatest) return false;  // No eye could show it.
     for (const Track& track : effect.tracks)
         if (!sound(track)) return false;
     return true;

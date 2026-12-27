@@ -175,6 +175,31 @@ void two_tracks()
     });
 }
 
+// Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
+constexpr play::Effect for_eyes(play::Fits fits)
+{
+    return {.name = "for some eyes", .fits = fits, .tracks = AfterimageDescribed.tracks};
+}
+constexpr play::Effect ForAll    = for_eyes({});
+constexpr play::Effect ForShapes = for_eyes({.shapes = true});
+constexpr play::Effect ForMiddle = for_eyes({.least = Level::Mangekyo, .greatest = Level::Eternal});
+constexpr play::Effect ForBoth   = for_eyes({.shapes = true, .least = Level::Rinnegan});
+void which_eyes()
+{
+    const play::PlayedAs<ForAll> all;
+    const play::PlayedAs<ForShapes> shapes;
+    const play::PlayedAs<ForMiddle> middle;
+    const play::PlayedAs<ForBoth> both;
+    int seen[4] = {};
+    for (const EyeDesign& eye : designs()) {
+        const bool drawn = !eye.contours.empty(), last = eye.level == Level::Rinnegan;
+        assert(all.fits(eye) && shapes.fits(eye) == drawn && both.fits(eye) == (drawn && last));
+        assert(middle.fits(eye) == (eye.level == Level::Mangekyo || eye.level == Level::Eternal));
+        ++seen[2 * last + drawn];
+    }
+    assert(seen[1] > 0 && seen[2] > 0 && seen[3] > 0);  // The eyes of the watch ask all of it.
+}
+
 // What the compiler refuses: a description that the player could not carry out, or that would never end.
 constexpr play::Track with(play::Track track, void (*change)(play::Track&))
 {
@@ -187,6 +212,8 @@ constexpr const play::Track& Good = AfterimageDescribed.tracks[0];
 static_assert(!play::sound(play::Effect{.name = "nothing"}));
 static_assert(!play::sound(play::Effect{.tracks = {Good}}));
 static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
+// It is for no eye.
+static_assert(!play::sound(for_eyes({.least = Level::Eternal, .greatest = Level::Mangekyo})));
 // It has no key, or nothing to write.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {}; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {}; })));
@@ -218,6 +245,7 @@ int main()
 {
     as_their_classes();
     two_tracks();
+    which_eyes();
     // What every effect keeps, for the two as descriptions too.
     play::PlayedAs<AfterimageDescribed> afterimage;
     play::PlayedAs<HeartbeatDescribed> heartbeat;

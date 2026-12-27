@@ -85,6 +85,8 @@ FAULTS = {
     "a track that is gone is not over": (PLAYED, "_value.set(0.0f), _on = false;", "_value.set(0.0f);"),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;", ""),
     "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
+    "an effect for eyes with shapes is shown by rings": (PLAYED, "(!those.shapes || !eye.contours.empty())", "true"),
+    "an effect for some kinds of eyes is shown by all greater ones": (PLAYED, " && eye.level <= those.greatest", ""),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
