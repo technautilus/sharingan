@@ -226,6 +226,28 @@ Something comes nearer in the dark. The eye grows, slowly and without a stop, fo
 - **Its file:** [`loom.h`](loom.h), a description with one track
 - **Made by:** Yunho Ding, with Claude
 
+### `quarry`
+
+<img src="../../../../docs/images/quarry.gif" width="233" alt="A golden eye with two black rings under a heavy lid: the lids narrow, the look jumps to one corner, wanders slowly to the other, and jumps back">
+
+It has seen something that nobody else sees. The lids narrow a little, and the look is there with one jump. It follows slowly what runs there, to the other side, and then is back on you with one jump. Which way it runs, how far, and how long, is different every time. It is a gesture of a hunter, made for Mihawk, who finds one runner in a crowd at war. It has no light, and nothing of the iris moves.
+
+- **Which eyes:** all
+- **To have it:** name `Quarry` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for Mihawk.
+- **Its file:** [`quarry.h`](quarry.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `from_above`
+
+<img src="../../../../docs/images/from_above.gif" width="233" alt="A yellow and red eye on red skin: the look and the upper lid sink slowly, rest for a while, and rise again">
+
+Somebody kneels down there. The look sinks slowly, and the upper lid with it, rests there for a while, and rises as slowly to you. It is a gesture of a ruler, made for Imu, before whose throne the Five Elders bow down to the floor. It has no light, and nothing of the iris moves. How far down it looks is said by the style, with `LookDown`.
+
+- **Which eyes:** all
+- **To have it:** name `FromAbove` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for both eyes of Imu.
+- **Its file:** [`from_above.h`](from_above.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ### `ring_wave`
 
 <img src="../../../../docs/images/ring_wave.gif" width="260" alt="Three tomoe on a thin ring: they draw together slowly around the pupil, then are driven outwards three times, each time less, and settle; the rim of the iris stands still">
