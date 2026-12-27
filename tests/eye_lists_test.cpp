@@ -27,6 +27,20 @@ static_assert(!sound_list(Twice), "a list names an effect once");
 static_assert(!sound_list(More), "a list with an effect is not none");
 static_assert(!sound_list(Never), "what never comes is not on a list");
 
+// A build has room for as many effects as it names, whatever their number is, and for no more.
+constexpr std::string_view Forty =
+    "a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, "
+    "c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, d0, d1, d2, d3, d4, d5, d6, d7, d8, d9";
+static_assert(SharesOf<names_in(Forty)>::Room == 40, "forty effects have forty places");
+constexpr Listed Late[] = {{"a3"}, {.effect = "d9", .share = 7, .closes_of = 5}};
+constexpr auto LateOnes = shares_in<SharesOf<names_in(Forty)>>(Late, Forty);
+constexpr auto EveryOne = shares_in<SharesOf<names_in(Forty)>>(Every, Forty);
+static_assert(LateOnes.share[3] == 1 && LateOnes.share[39] == 7 && LateOnes.closes_of[39] == 5 &&
+                  LateOnes.share[38] == 0,
+              "the last of forty effects is found as the first ones are");
+static_assert(EveryOne.every && EveryOne.share[0] == 1 && EveryOne.share[39] == 1, "every one of forty is every one");
+static_assert(Shares::Room == Effects::Count, "a character has a share for each effect of the build, and no more");
+
 // So many uses of the power of an eye, one after the other.
 struct Counted {
     std::map<std::string, int> first, any, last;  // How often each effect begins a use, is in it, and is its last.
