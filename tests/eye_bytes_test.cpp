@@ -3,11 +3,14 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack.
+// The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack. With a
+// file behind its name it also asks whether that file, the pack.bin of the pack, holds the eyes of this build.
 #include "apps/app_eyes/engine/pack/json.h"
 #include "apps/app_eyes/engine/pack/reader.h"
 #include "eye_pictures.h"
 #include "tools/eyes_pack/compiled.h"
+#include <fstream>
+#include <iterator>
 #include <memory>
 
 using namespace eyes;
@@ -153,10 +156,32 @@ void as_text(const std::vector<uint8_t>& bytes, const Compiled& from)
     }
 }
 
+// The file of the pack in the repository is what tools/eyes/write_packs.py makes of the pack as it is now: its eyes, the
+// first of them, and the style and the character of each. The texts are taken from the file, as only that tool knows them.
+void the_file(const char* name)
+{
+    std::ifstream file(name, std::ios::binary);
+    const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    const std::string again = std::string(name) + ": run tools/eyes/write_packs.py, and commit what it writes";
+    need(!bytes.empty(), "there is no " + again);
+    std::size_t needs = 0;
+    const Fault fault = check<Eye>(bytes, &needs);
+    char text[200];
+    tell(fault, text, sizeof text);
+    need(!fault, std::string(text) + ", in " + again);
+    Room room(needs);
+    Pack<Eye> pack;
+    need(!read(bytes, room.span(), pack), "the file is read");
+    const Compiled now(pack.about);
+    need(write(now.pack) == bytes, "the pack is another one than in " + again);
+    need(!pack.about.title.empty() && !pack.about.tool.empty(), "the file has a title, and says what wrote it");
+}
+
 }  // namespace
 
-int main()
+int main(int count, char** arguments)
 {
+    if (count > 1) the_file(arguments[1]);
     const Compiled from({.title = "写轮眼 · Ōtsutsuki", .author = {}, .licence = {}, .credits = "somebody\nand somebody else"});
     const std::vector<uint8_t> bytes = write(from.pack);
     there_and_back<EyeDesign>(bytes, from);

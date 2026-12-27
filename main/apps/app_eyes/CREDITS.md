@@ -2,17 +2,17 @@
 
 The outlines in `packs/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py` from the drawings in `tools/eyes/patterns/`. Those of the eyes below come from drawings on Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. The outlines of these eyes are therefore under CC BY-SA 3.0 as well, unlike the code. The same holds for the paths of these drawings in `tools/eyes/drawing.py` and `tools/eyes/patterns/`, and for the launcher icon `main/assets/images/icon_eyes.pam`, which shows the eye with three tomoe.
 
-| Eye | File on Commons | Author | Uploaded by |
-| --- | --- | --- | --- |
-| Tomoe of all eyes that have them | [Sharingan simple.svg](https://commons.wikimedia.org/wiki/File:Sharingan_simple.svg) | Ju gatsu mikka | Ju gatsu mikka |
-| Itachi | [Mangekyou Sharingan Itachi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Itachi.svg) | ShounenSuki | Ju gatsu mikka |
-| Obito, Kakashi | [Mangekyou Sharingan Kakashi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Kakashi.svg) | ShounenSuki | Ju gatsu mikka |
-| Shisui | [Mangekyou Sharingan Shisui.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Shisui.svg) | ShounenSuki | Ju gatsu mikka |
-| Sasuke | [Mangekyou Sharingan Sasuke.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke.svg) | ShounenSuki | Ju gatsu mikka |
-| Sasuke, Eternal | [Mangekyou Sharingan Sasuke (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke_(Eternal).svg) | ShounenSuki | 浮生流年 |
-| Madara | [Mangekyou Sharingan Madara.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara.svg) | ShounenSuki | Ju gatsu mikka |
-| Madara, Eternal | [Mangekyou Sharingan Madara (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara_(Eternal).svg) | ShounenSuki | Ju gatsu mikka |
-| Izuna | [Mangekyou Sharingan Izuna.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Izuna.svg) | ShounenSuki | Ju gatsu mikka |
+| Eye | Drawn in | File on Commons | Author | Uploaded by |
+| --- | --- | --- | --- | --- |
+| Tomoe of all eyes that have them | `one_tomoe`, `two_tomoe`, `three_tomoe`, `kaguya` | [Sharingan simple.svg](https://commons.wikimedia.org/wiki/File:Sharingan_simple.svg) | Ju gatsu mikka | Ju gatsu mikka |
+| Itachi | `itachi` | [Mangekyou Sharingan Itachi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Itachi.svg) | ShounenSuki | Ju gatsu mikka |
+| Obito, Kakashi | `obito_kakashi` | [Mangekyou Sharingan Kakashi.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Kakashi.svg) | ShounenSuki | Ju gatsu mikka |
+| Shisui | `shisui` | [Mangekyou Sharingan Shisui.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Shisui.svg) | ShounenSuki | Ju gatsu mikka |
+| Sasuke | `sasuke`, `sasuke_eternal` | [Mangekyou Sharingan Sasuke.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke.svg) | ShounenSuki | Ju gatsu mikka |
+| Sasuke, Eternal | `sasuke_eternal` | [Mangekyou Sharingan Sasuke (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Sasuke_(Eternal).svg) | ShounenSuki | 浮生流年 |
+| Madara | `madara`, `madara_eternal` | [Mangekyou Sharingan Madara.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara.svg) | ShounenSuki | Ju gatsu mikka |
+| Madara, Eternal | `madara_eternal` | [Mangekyou Sharingan Madara (Eternal).svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Madara_(Eternal).svg) | ShounenSuki | Ju gatsu mikka |
+| Izuna | `izuna` | [Mangekyou Sharingan Izuna.svg](https://commons.wikimedia.org/wiki/File:Mangekyou_Sharingan_Izuna.svg) | ShounenSuki | Ju gatsu mikka |
 
 The shapes of Fugaku, Shin, Sarada, Indra, Naori, Naka, Rai, Baru and Nanashi, and the rings of the Rinnegan and the Rinne Sharingan, were drawn for this app after the pictures on [Narutopedia](https://naruto.fandom.com/wiki/Mangeky%C5%8D_Sharingan). They were laid over those pictures and measured, Indra's over a larger picture of the same design. Fugaku's follows a close view from the anime instead: the page shows a simpler form of it. The names of the characters and of their powers were checked there too.
 

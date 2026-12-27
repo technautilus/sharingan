@@ -301,6 +301,8 @@ The table holds every eye that is drawn, and a pack names those of its watch in 
 
 The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing has changed, or the order of the watch as it comes: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
+The same tool then writes `pack.bin` for every pack whose eyes have changed: the eyes of the pack in one file, as [FORMAT.md](engine/pack/FORMAT.md) describes it. It is committed too, and a test asks whether it is up to date. Nobody edits it. If a merge finds a conflict in it, take neither side: run the tool again.
+
 The app takes a new eye as it comes, by what it is and not by its number:
 
 - Its level (tomoe, Mangekyo, Eternal Mangekyo or Rinnegan) says what its power costs it (`Powers`, in the character) and which change takes it to its neighbours (`changes/`).
@@ -360,9 +362,9 @@ Read [Drawing an eye that people know](ART.md) first: it says which eye to choos
    build/eyes_tool/bin/python tools/eyes/sketch.py <name> build/<name>.svg      # open it in a browser
    ```
 
-4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `packs/eye_designs.cpp`, with your eye in it. Commit that file with yours.
-5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
-6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
+4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `packs/eye_designs.cpp`, with your eye in it, and `pack.bin` of the packs that have changed. Commit what it writes with your file.
+5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that. Then run the tool of step 4 once more, for the `pack.bin` of the pack.
+6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md), with the name of your file under "Drawn in", and run the tool of step 4 again: the `pack.bin` of a pack says it too.
 7. Look at it as the watch draws it: at rest, in the changes to and from its neighbours, and alive. A build on the computer that names your pack has its eyes in every tool:
 
    ```bash
