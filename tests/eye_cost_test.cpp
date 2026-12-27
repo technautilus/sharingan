@@ -540,6 +540,33 @@ void compare(const std::map<Like, Largest>& likes, const Measured& measured, dou
                          "Something new is drawn: give it a count in eye_cost.h");
 }
 
+// What an eye asks for while it is calm decides whether it can have 59 pictures a second at all: its heavy scenes may
+// have 30 by the line EYES_AT_30 of the pack. The paint on the skin is what makes a calm picture dear. Says which eyes
+// have an even 30, and which may need it.
+void calm(const std::vector<Scene>& plays)
+{
+    // So many painted pixels a watch has drawn in time in every calm picture, with 3 ms left: the eye sennin on 28
+    // December 2026. The eye muzan, with a third more of them, was late now and then on the same day.
+    constexpr int InTime = 24000;
+    for (const Scene& play : plays) {
+        if (play.kind != Scene::Kind::Alive) continue;
+        const char* const eye = design_file(play.eye);
+        if (styles::of(designs()[play.eye]).even_30) {
+            std::printf("%s has 30 pictures a second in all that it does: its style says Even30.\n", eye);
+            continue;
+        }
+        int painted = 0;
+        for (const auto& [like, largest] : play.likes)
+            if (like.layers == 0) painted = std::max(painted, largest.counts[int(Asked::Painted)].value);
+        if (painted > InTime)
+            std::printf(
+                "%s has %s painted pixels in a calm picture, and no watch has drawn more than %s in time at 59. If "
+                "its calm pictures are late, its style says Even30 = true: \"An eye at an even 30\" in "
+                "main/apps/app_eyes/packs/README.md.\n",
+                eye, with_commas(painted).c_str(), with_commas(InTime).c_str());
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
@@ -591,6 +618,7 @@ int main(int argc, char** argv)
     std::printf("What %s asks of the drawing, in %s pictures of %d eyes\n\n", mine.c_str(),
                 with_commas(all.pictures).c_str(), eyes);
     print(all, measured.largest());
+    calm(plays);
     std::vector<std::string> beyond;
     compare(tables, measured, beyond);
     compare(likes, measured, mine == "the default" ? Same : Told, beyond);

@@ -287,6 +287,7 @@ WORDS.ja = {
     fold_away: ["二重の線の距離", "上のアイラインからどれだけ上にあるか。上まぶたと一緒に動く"],
     fold_in: ["二重の線の内端", "目頭からどれだけ手前で終わるか"],
     fold_out: ["二重の線の外端", "目尻からどれだけ手前で終わるか"],
+    even_30: ["一定の 30 コマ", "オンにすると、この目の動きはすべて毎秒 30 コマになる。落ち着いているときの描画も 59 コマでは間に合わない目のため"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":

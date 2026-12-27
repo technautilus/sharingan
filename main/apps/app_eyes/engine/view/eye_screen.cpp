@@ -118,6 +118,7 @@ void EyeScreen::step(int eyes)
 {
     if (eyes == 0 || _leaving) return;
     _wheel.stop();  // The figure has its speed already and goes on with it.
+    if constexpr (styles::Evened) _from_even = even(_index) || (_from_even && _figure->changing());
     show(eyes);
 }
 

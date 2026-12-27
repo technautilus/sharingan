@@ -127,7 +127,8 @@ const Style& given(const EyeDesign& eye);
 const Style& given_pack();
 // Any number can change here, so nothing may be left out because no style of the pack has it. Every switch that is
 // asked of All when the code is compiled begins with "Live ||": Sized and Tall in engine/model/sized.h, Lined
-// (lid_line.h), Skinned (skin.h) and RimCuts (lids.cpp) in engine/view/, and each one that comes after them.
+// (lid_line.h), Skinned (skin.h), RimCuts (lids.cpp) and Evened (eye_screen.h) in engine/view/, and each one that
+// comes after them.
 inline constexpr bool Live = true;
 #else
 inline constexpr bool Live = false;
