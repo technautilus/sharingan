@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 
+const Patience = 60000;  // Milliseconds that a test waits for the page at most.
 const Alone = new Set(["meta", "link", "input"]);  // Elements without an end.
 const entities = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace("&larr;", "←").replace("&rarr;", "→");
 
@@ -122,10 +123,15 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
   const context = createContext(window);
   for (const text of scripts) runInContext(text, context);
 
-  // The page answers after a promise or two: the test lets them come.
+  // The test goes on when `until` says so. Mostly that is after a promise or two. An engine is compiled beside this, and
+  // the worker of the cost sheet makes pauses: so it is time that has to go by, and not rounds of this loop, of which a
+  // fast computer makes thousands in one of those pauses. The end is only there for what never comes.
   const settle = async (until) => {
-    for (let i = 0; i < 2000 && !until(); ++i) await new Promise((done) => setImmediate(done));
-    if (!until()) throw new Error("the page does not get ready");
+    const end = performance.now() + Patience;
+    for (let round = 0; !until(); ++round) {
+      if (performance.now() > end) throw new Error(`after ${Patience / 1000} seconds this has not come: ${until}`);
+      await new Promise((done) => round < 100 ? setImmediate(done) : setTimeout(done, 2));
+    }
   };
   return {
     document, window, location, store, workers, settle,

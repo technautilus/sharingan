@@ -51,6 +51,7 @@ inline constexpr int StillOf     = 5;
 inline constexpr float OpenLeast = 0.7f;
 
 // He starts at the weakest shaking, looks for what it was, and does not glare. He stays awake for long.
+inline constexpr Shake OnShake    = Shake::Fight;
 inline constexpr After AfterShake = After::Blink;
 inline constexpr float FightFrom  = 0.08f;
 inline constexpr float FightUntil = 0.05f;

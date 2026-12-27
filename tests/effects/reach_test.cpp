@@ -86,7 +86,8 @@ constexpr bool held(Channel channel, float least, float greatest)
 static_assert(
     held(Channel::Split, 0.0f, 1.0f) && held(Channel::Glow, 0.0f, 1.0f) && held(Channel::Near, -0.5f, 0.3f) &&
         held(Channel::Tight, -0.2f, 0.2f) && held(Channel::Turn, -12.6f, 12.6f) && held(Channel::Upper, -1.0f, 1.0f) &&
-        held(Channel::Lower, -1.0f, 1.0f) && held(Channel::LookX, -1.0f, 1.0f) && held(Channel::LookY, -1.0f, 1.0f),
+        held(Channel::Lower, -1.0f, 1.0f) && held(Channel::LookX, -1.0f, 1.0f) && held(Channel::LookY, -1.0f, 1.0f) &&
+        held(Channel::Smile, 0.0f, 1.0f) && held(Channel::Slant, -1.0f, 1.0f),
     "How far an effect may go is what the packs that there are count on: a limit may become wider, and never narrower");
 // Two tracks that each stay within a limit may go beyond it together.
 static_assert(!play::sound(play::Effect{.name = "both", .tracks = {to(Channel::Tight, 0.15f).tracks[0], to(Channel::Tight, 0.15f).tracks[0]}}));

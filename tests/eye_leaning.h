@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Two effects that no pack has, for the tests of what moves the lids and the look (Channel::Upper and those after it in
+// Effects that no pack has, for the tests of what moves the lids and the look (Channel::Upper and those after it in
 // engine/play/track.h). The build of eyes_leaning has them as its only effects, beside Glow.
 #pragma once
 #include "../main/apps/app_eyes/engine/play/played.h"
@@ -45,11 +45,21 @@ inline constexpr play::Effect measure = {
          .outs = {{play::Channel::Tight}},
          .cut_pace = 20.0f, .gone = 0.001f, .after = {.held = 0.3f, .over = 1.2f, .left = 1.4f}}},
 };
+// It sulks: the upper lid sinks, and comes back so slowly that another effect may begin long before it is up again. Only
+// for a gesture: eyes_leaning does not have it.
+inline constexpr play::Effect sulk = {
+    .name   = "sulk",
+    .tracks = {
+        {.keys = {{.to = {.times = 0.5f}, .pace = 6.0f, .held = 0.8f, .back = 1.2f}},
+         .outs = {{play::Channel::Upper}},
+         .cut_pace = 20.0f, .gone = 0.004f, .after = {.held = 0.3f, .over = 0.5f, .left = 8.0f}}},
+};
 // clang-format on
 
 }  // namespace effects
 
 using NodOff  = play::PlayedAs<effects::nod_off>;
 using Measure = play::PlayedAs<effects::measure>;
+using Sulk    = play::PlayedAs<effects::sulk>;
 
 }  // namespace eyes

@@ -305,7 +305,7 @@ Measured measure(int eye)
     posed.draw(bleeds, picture);
     for (auto& side : is.streak) side[0] = float(ScreenSize), side[1] = -float(ScreenSize);
     for (int x = 0; x < ScreenSize; ++x) {
-        const int below = posed.lids->outer(x).lower / Sub + int(0.5f * radius);
+        const int below = posed.lids->outer(x).lower / Sub + int(0.4f * radius);
         for (int y = std::max(below, 0); y < ScreenSize; ++y) {
             const Rgb pixel = colour(picture[y * ScreenSize + x]);
             if (pixel.r < 100 || pixel.r > 140 || pixel.g > 24 || pixel.b > 24) continue;
@@ -571,15 +571,18 @@ void the_panel_shows_the_picture()
         Picture whole;
         uint32_t now = 0;
         bool sized   = false;
-        for (int i = 0; i < 520; ++i) {
-            // A fight lights the eye at once, a rest follows, and a key brings the next eye.
+        int key      = 420;
+        for (int i = 0; i < key + 100; ++i) {
+            // A fight lights the eye at once, a rest follows, and a key brings the next eye. An eye that shaking does
+            // not move gets its white with its first blink, and the key waits for that.
             screen.shake(i >= 90 && i < 120 ? 1.0f : 0.0f);
-            if (i == 420) screen.step(1);
+            if (i == key && !sized && key < 1200) key += 60;
+            if (i == key) screen.step(1);
             screen.touch(false, 233, 233, now += 17);
             panel.show(screen, whole);
             need(panel.wrong(whole).empty(), std::string("the panel shows the picture of ") + design_file(one.eye) +
                                                  " in every strip: picture " + std::to_string(i));
-            sized = sized || (screen.life().pose().white >= 1.0f && i < 420);
+            sized = sized || (screen.life().pose().white >= 1.0f && i < key);
         }
         need(sized, "the eye was a whole eye in the test of the panel");
         need(panel.seams == 0, "no strip of the panel changes without being sent anew");

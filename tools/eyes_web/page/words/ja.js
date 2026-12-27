@@ -13,6 +13,9 @@ WORDS.ja = {
   tapDoes: "瞳力を発動",
   drag: "ドラッグ",
   dragDoes: "模様を回す",
+  dragLooks: "指を目で追う",
+  dragPushes: "虹彩を押す",
+  dragNothing: "指を見ない",
   keysDo: "次の目へ",
   shake: "振る",
   shakeDoes: "長押しで強くなります",
@@ -65,6 +68,7 @@ WORDS.ja = {
   uprightOne: "1 方向",
   uprightWays: "{n} 方向",
   mayTurn: "瞳力の発動で回ってもよい",
+  standsStill: "この目の性格では、模様は回りません。描いたとおりの向きで止まっています。",
 
   around: "模様のまわりの目",
   posedEye: "このまぶたのときの目",

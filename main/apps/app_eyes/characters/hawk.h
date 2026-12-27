@@ -85,7 +85,14 @@ inline constexpr float NarrowLeast  = 0.60f;
 // does: StareEvery is longer than CastEvery and the longest cut together.
 inline constexpr float CastEvery  = 50.0f;
 inline constexpr int CastOf       = 1;
+inline constexpr int FollowOf     = 4;  // One time in so many a second effect follows the first.
 inline constexpr float StareEvery = 65.0f;
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. When that is over it waits a moment and
 // blinks once, slowly. That is the only slow blink it has.

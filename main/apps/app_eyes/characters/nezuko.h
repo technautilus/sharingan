@@ -83,6 +83,13 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.90f;
 inline constexpr float PaceVaries   = 0.10f;
 inline constexpr float CastAgain    = 0.25f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. Weakly it rocks her to sleep: she is carried in a box on a back, and to her it is every day. Hard, she wakes
 // and fights with quick jumps from side to side. Then she sleeps.
@@ -91,6 +98,7 @@ inline constexpr Shake OnShakeHard = Shake::Fight;
 inline constexpr After AfterShake  = After::Sleep;
 inline constexpr float AfterFrom   = 2.5f;
 inline constexpr float AfterTo     = 4.0f;
+inline constexpr float FightSlant  = 0.0f;  // Her lids are not angry, as those of her brother are.
 inline constexpr float FightFrom   = 0.15f;
 inline constexpr float FightUntil  = 0.08f;
 inline constexpr float HardFrom    = 0.60f;
@@ -106,7 +114,7 @@ inline constexpr float GlareLight  = 0.30f;  // Her iris is so much lighter when
 // Her eye has an above and a below, and she comes back to it slowly.
 inline constexpr float UprightPace = 3.0f;
 
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
+// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 }  // namespace eyes::feel

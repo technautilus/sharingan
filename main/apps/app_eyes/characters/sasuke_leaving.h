@@ -51,6 +51,8 @@ inline constexpr float NarrowStrong = 0.8f;
 inline constexpr float NarrowLeast  = 0.75f;
 
 // He strikes back with far, hard jumps, and then glares: fast, bright and short.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
 inline constexpr float FightFrom = 0.12f;
 inline constexpr float LockFrom  = 0.05f;
 inline constexpr float LockTo    = 0.18f;

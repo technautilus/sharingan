@@ -108,10 +108,17 @@ inline constexpr float PaceVaries   = 0.15f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 1;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
+inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
-// He does not fight: shaking does not move him, and a slow blink is all that he has for it afterwards. That his lids
-// spring open once when it is hard is not possible yet.
+// He does not fight: shaking does not move him, and a slow blink is all that he has for it afterwards. When it gets
+// hard his lids spring open once, and the look stays on you.
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye takes the watch as shaken,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
 inline constexpr float LockFrom   = 0.4f;   // The look stays locked on a point this long when the shaking is hardest,
@@ -127,6 +134,8 @@ inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays
 inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;
 inline constexpr After AfterShake  = After::SlowBlink;
+inline constexpr float SpringOpen  = 0.8f;  // So far on the way to wide open,
+inline constexpr float SpringHeld  = 0.6f;  // for so many seconds.
 
 // No light, neither in the glare after a fight nor by itself: nothing in his story shows one in his eyes.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.

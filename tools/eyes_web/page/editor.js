@@ -126,6 +126,8 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    const turns = engine._eye_on_finger() === 0;
+    get("stands-still").hidden = turns, get("upright").hidden = get("may-turn").hidden = !turns;
     get("upright").replaceChildren();
     slider(get("upright"), "upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));

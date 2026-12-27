@@ -15,19 +15,20 @@ namespace eyes::feel {
 inline constexpr float UpperWide = 0.10f;
 inline constexpr float LowerWide = 0.20f;
 
-// Black rims all around the eye, as a fox has them: heavy above and below, and pointed at both corners. The outer point
-// climbs.
+// Black rims all around the eye, as a fox has them: nearly as heavy below as above, and pointed at both corners. The
+// outer point climbs.
 inline constexpr Rgb LidLine        = {0, 0, 0};
-inline constexpr float UpperLineIn  = 0.13f;
-inline constexpr float UpperLine    = 0.21f;
-inline constexpr float UpperLineOut = 0.24f;
-inline constexpr float LowerLineIn  = 0.14f;
-inline constexpr float LowerLine    = 0.18f;
-inline constexpr float LowerLineOut = 0.22f;
+inline constexpr float UpperLineIn  = 0.18f;
+inline constexpr float UpperLine    = 0.32f;
+inline constexpr float UpperLineOut = 0.36f;
+inline constexpr float LowerLineIn  = 0.18f;
+inline constexpr float LowerLine    = 0.26f;
+inline constexpr float LowerLineOut = 0.32f;
 inline constexpr float TipIn        = 0.15f;
 inline constexpr float TipOut       = 0.25f;
 inline constexpr float TipOutDrop   = -0.10f;
 
-inline constexpr Rgb Skin = {240, 196, 168};  // His face, a little redder.
+// The skin of a boy, not fur, and red with the chakra that lies over it: as in the still of the cloak with one tail.
+inline constexpr Rgb Skin = {208, 124, 96};
 
 }  // namespace eyes::feel

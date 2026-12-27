@@ -100,6 +100,13 @@ inline constexpr float PaceVaries   = 0.02f;
 inline constexpr float CastEvery    = 60.0f;  // By himself now and then: he looks through you.
 inline constexpr int CastOf         = 3;
 inline constexpr float CastAgain    = 0.2f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;
@@ -115,7 +122,10 @@ inline constexpr float AlertTime  = 0.0f;
 // What he does when it is shaken.
 inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
 inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: short, exact jumps, one for each blow.
-inline constexpr After AfterShake  = After::Blink;    // One quick blink. A glare would come after weak shaking as well.
+inline constexpr After AfterShake  = After::Blink;    // After weak shaking one quick blink.
+
+// After hard shaking he has you again: a cold glare, without a light.
+inline constexpr After AfterShakeHard = After::Glare;
 
 // A finger does nothing. He has seen it coming.
 inline constexpr int Turns         = 0;

@@ -100,25 +100,24 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 3600.0f;  // Never by herself: only when you ask.
 inline constexpr int CastOf         = 1000;
 inline constexpr float CastAgain    = 0.3f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // The watch is shaken: how hard is a number from 0 to 1.
-inline constexpr float FightFrom  = 0.12f;  // Weakly shaken, her look flits to and fro already.
+inline constexpr float FightFrom  = 0.12f;  // Weakly shaken, her look swims already.
 inline constexpr float FightUntil = 0.07f;
-inline constexpr float LockFrom   = 0.16f;
-inline constexpr float LockTo     = 0.34f;
-inline constexpr float FightNear  = 0.55f;
-inline constexpr float GlarePace  = 3.0f;  // The lids come up slowly,
-inline constexpr float GlareFrom  = 3.4f;  // and she looks at you again and holds that. No glare: her style has none.
-inline constexpr float GlareTo    = 4.2f;
-inline constexpr float AlertTime =
-    0.0f;  // Her lids are down in a fight (UpperAlert), and up again before this look ends.
+inline constexpr float AlertTime  = 0.0f;  // It does not make her more awake.
 
-// What she does when it is shaken. Meant is Shake::Dizzy, without an X, and that waits for the pull request of the
-// dizzy eyes (#50). Until then her look flits and her lids sink, which is the first half of it.
-inline constexpr Shake OnShake     = Shake::Fight;
+// What she does when it is shaken: she gets dizzy, and blinks it away. She is never knocked out: an X would make fun of
+// her.
+inline constexpr Shake OnShake     = Shake::Dizzy;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake =
-    After::Glare;  // She looks at you again and holds that, without a glare: her style has none.
+inline constexpr After AfterShake  = After::Blink;
 
 // A finger does not turn her pattern. It pushes her look away a little, and she comes back softly to see who it is.
 inline constexpr int Turns         = 0;
