@@ -7,9 +7,8 @@
 // The character of the eye: Muzan Kibutsuji's, of Demon Slayer. The first demon behind the face of a gentleman: flat,
 // far above you, and today as he was a thousand years ago. He looks past you, comes back, holds you for the same time
 // every time, blinks, and looks away again: a ritual, as regular as a clock, for he hates change. Nothing in him
-// varies, his eye is never quite open for his power, and it takes the hardest shaking to move him. No light. The page
-// of his pack says where each of these comes from (packs/kimetsu/README.md). characters/uchiha.h says what each number
-// is.
+// varies, his eye is never quite open for his power, and shaking does not move him. No light. The page of his pack says
+// where each of these comes from (packs/kimetsu/README.md). characters/uchiha.h says what each number is.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
@@ -80,27 +79,25 @@ inline constexpr float NarrowLeast  = 1.0f;
 inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 1.0f;  // He does not answer twice.
 
-// The fight. Shaking does not move him: only the hardest makes him look about, and slowly. Then his look comes to you
-// and holds you for a long time, without a light. It begins at four fifths of the hardest and no later, because the
-// cost sheet shakes an eye that hard and asks for a fight; that he is not moved at all is not a number yet.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom  = 0.80f;
-inline constexpr float FightUntil = 0.50f;
-inline constexpr float LockFrom   = 0.45f;
-inline constexpr float LockTo     = 0.45f;
-inline constexpr float FightNear  = 0.30f;
-inline constexpr float GlarePace  = 4.0f;
-inline constexpr float GlareFrom  = 4.0f;
-inline constexpr float GlareTo    = 6.0f;
-inline constexpr float AlertTime  = 0.0f;
-inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
+// Shaken. It does not move him. If it goes on and is hard he shuts the eye until it is over: found out in a crowd, he
+// flees and does not fight. Then he looks at you for a long time, without a light, and looks away.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Shut;
+inline constexpr After AfterShake  = After::Gaze;
+inline constexpr float FightFrom   = 0.15f;  // From here on he takes the watch for shaken.
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float HardFrom    = 0.60f;
+inline constexpr float AfterFrom   = 4.0f;
+inline constexpr float AfterTo     = 6.0f;
+inline constexpr float GlareLight  = 0.0f;  // No light: his iris is no lighter either when the lids narrow.
 
 // His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
 
 // A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
 inline constexpr Listed Effects[] = {{"every"}};
+
+// "What I hate is 'change'": on the way to another eye and back his light goes out, and nobody sees it happen.
+inline constexpr Named Changes[] = {{"Kindle"}};
 
 }  // namespace eyes::feel

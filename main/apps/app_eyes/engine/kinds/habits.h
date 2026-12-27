@@ -195,9 +195,9 @@
            "How fast an eye that stands upright swings back to that when the finger has gone")                         \
     number(102, float, glare_light, GlareLight, 0.0f, Part, 0.0f, 0.5f,                                                \
            "The iris is lighter by this part when the lids are narrowed all the way to the glare")                     \
-    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
+    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 6,                                              \
            "What it does while the watch is shaken: answers.h")                                                        \
-    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \
+    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 7,                                        \
            "What it does from the moment the shaking has been hard for a while, until it is over")                     \
     number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 4,                                            \
            "What it does when the shaking is over")                                                                    \
@@ -214,7 +214,15 @@
     number(118, float, fight_ball, FightBall, 0.0f, Part, 0.0f, 0.2f,                                                  \
            "With each jump of a fight the ball comes nearer by this part, and is back when the look has stopped")      \
     number(119, uint32_t, fight_home, FightHome, 0, Hundred, 0, 100,                                                   \
-           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you") \
+           "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you")       \
+    number(120, Sign, daze, Daze, Sign::Spiral, Choice, 0, 3,                                                          \
+           "Dizzy: what turns in the place of the pattern, or nothing: answers.h")                                     \
+    number(121, Sign, knock_out, KnockOut, Sign::Cross, Choice, 0, 3,                                                  \
+           "Knocked out: what stands in the place of the pattern for a moment")                                        \
+    number(122, float, knock_held, KnockHeld, 0.9f, Seconds, 0.1f, 5.0f,                                               \
+           "Knocked out: it stands there for so long")                                                                 \
+    number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
+           "Dizzy: it turns so many times in a second at most")                                                        \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
     number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
@@ -257,7 +265,11 @@ inline constexpr Power Powers[] = {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) inline constexpr type Name = own;
 EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
+// What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The
+// engine does not read them.
+inline constexpr std::string_view Never[] = {""};
 inline constexpr Listed Effects[] = {{NoEffect}};  // Of its power: listed.h. No number: it lies beside the value.
+inline constexpr Named Changes[]  = {{NoChange}};  // Into the next eye, in the same way.
 
 template <std::size_t count>
 constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])
@@ -348,6 +360,10 @@ constexpr HabitField::Type type_of(Shake)
     return HabitField::Type::Choice;
 }
 constexpr HabitField::Type type_of(After)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(Sign)
 {
     return HabitField::Type::Choice;
 }

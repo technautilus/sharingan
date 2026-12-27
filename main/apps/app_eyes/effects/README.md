@@ -51,13 +51,46 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 
 ### `cero`
 
-<img src="../../../../docs/images/cero.gif" width="260" alt="A yellow iris in a black eye draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back">
+<img src="../../../../docs/images/cero.gif" width="260" alt="A green iris with a slit draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back; the heavy lid does not move">
 
 Light gathers in the eye while the iris is drawn in, for one second or for more than two: nobody knows how long. Then it is let go. The iris is thrown forward and all of its light with it, and both sink back. The light has the colour of the iris. It is named after the shot of the Hollows in Bleach.
 
 - **Which eyes:** all
-- **To have it:** name `Cero` in the list of a pack, as below. The packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md) have it.
+- **To have it:** name `Cero` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
 - **Its file:** [`cero.h`](cero.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `recede`
+
+<img src="../../../../docs/images/recede.gif" width="260" alt="A yellow iris with a slit draws far back in its dark green ball until it is a small point, stays there, and comes back">
+
+The eye goes out. The iris draws far back, slowly and without a tremble, while the pupil opens in it. It stays a small point in its ball for a moment and comes back as slowly. There is no light in it, and it was made for lids that do not move: for the second release of Ulquiorra in Bleach, whose Cero is black.
+
+- **Which eyes:** all with a white
+- **To have it:** name `Recede` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
+- **Its file:** [`recede.h`](recede.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `laugh`
+
+<img src="../../../../docs/images/laugh.gif" width="260" alt="A yellow iris in a narrow black eye shakes in uneven jerks, stops, and is much nearer at once">
+
+The eye laughs at you, and then it is there. The lower lid comes up, and the iris shakes in four to six jerks that never come evenly. It breaks off, and for a moment only the grin is left. Then the lids fly open, and the iris is before you and stays. It was made for the Hollow in Ichigo, of Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Laugh` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`laugh.h`](laugh.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `pounce`
+
+<img src="../../../../docs/images/pounce.gif" width="260" alt="A blue iris in a heavy black ring draws back a little, shifts to and fro, leaps at you and stays close">
+
+A cat jumps. The lids sink further, and the iris goes back a little and shifts to and fro on the spot, as a cat does before it jumps. Then the lids fly open, and it leaps at you in one go, lands a little less near, stays there, and goes back. `strike` is the snake: it coils slowly and sinks back at once. It was made for Grimmjow, of Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Pounce` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`pounce.h`](pounce.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
 ### `farsight`
@@ -71,15 +104,86 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 - **Its file:** [`farsight.h`](farsight.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `soft_beats`
+
+The look slips down once more, a little aside, and the lid sinks with it. Then it is on you and stays, and the iris swells twice, a second apart, a little and softly; after the second beat it sinks back so slowly that the look can rest in it. It is for an eye that is shy of you and moved by you. `heartbeat` is the hard one: it thumps in pairs.
+
+- **Which eyes:** all
+- **To have it:** name `SoftBeats` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Hinata.
+- **Its file:** [`soft_beats.h`](soft_beats.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `tide`
+
+A pulse that grows, with light. Three slow swells of the iris, each larger and brighter than the one before, and after each the eye falls back a good way. The last one goes out slowly.
+
+- **Which eyes:** all
+- **To have it:** name `Tide` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Toneri.
+- **Its file:** [`tide.h`](tide.h), a description with one track for the ball and the light
+- **Made by:** Yunho Ding, with Claude
+
+### `omen`
+
+The eye lights up at once and sees something that you do not: its look jumps to a place beside you, the lids narrow, and it stays there for a moment. Then it is on you again, and the light goes out slowly.
+
+- **Which eyes:** all
+- **To have it:** name `Omen` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Boruto.
+- **Its file:** [`omen.h`](omen.h), a description with one track for the light, one for the look and one for the lids
+- **Made by:** Yunho Ding, with Claude
+
 ### `chakra_surge`
 
-<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
+<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A clear blue eye comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
 
 The chakra wells up in three waves, each larger and brighter than the one before. At the top the eye holds still for a moment, and then it lets all of it go. How strong the first waves are, and when they come, is never quite the same. The light only rises until the end, so nothing flickers.
 
 - **Which eyes:** all
 - **To have it:** name `ChakraSurge` in the list of a pack, as below
 - **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `gather`
+
+<img src="../../../../docs/images/gather.gif" width="233" alt="A golden eye with a lying bar as its pupil, orange skin around it: the bar slowly draws together, then the lids open wide and the iris comes nearer in one slow wave, and both sink back">
+
+The eye gathers its strength in stillness and lets it go once. For two to three seconds the pattern draws together, slowly and evenly, and nothing else moves. Then the lids open wide, slowly, the iris comes nearer in one wave while its pattern widens again, and all of it sinks back. Nothing jumps, trembles or shines. It was made for the Sage Mode of Naruto, who must not move while he gathers the energy of nature.
+
+- **Which eyes:** all
+- **To have it:** name `Gather` in the list of a pack, as below
+- **Its file:** [`gather.h`](gather.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `grin`
+
+<img src="../../../../docs/images/grin.gif" width="233" alt="A clear blue eye: the lower lid comes up for a second, then both lids are wide open and the iris is nearer">
+
+The eye grins, and then it means it. The lower lid comes up for a second and covers the foot of the iris. Then both lids are wide open at once, the iris comes nearer, and it looks straight at you without a blink. The lids do nearly all of it. It is the signature of Naruto, who is cheerful and never goes back on his word.
+
+- **Which eyes:** all
+- **To have it:** name `Grin` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`grin.h`](grin.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `outbreak`
+
+<img src="../../../../docs/images/outbreak.gif" width="233" alt="A red eye with an upright slit: the iris shrinks and trembles, breaks open with the lids torn apart, stands still, and sinks back">
+
+Rage that is held back until it breaks out, and is stopped. The iris shrinks and trembles in its size, seven times in a second and harder each time. Then it breaks open at once, larger than it was, with the lids torn wide in a twentieth of a second. At the height everything stops for 0.7 s, and then it lets go. `clench` is its quieter relative: there the pattern trembles in its angle, and the iris quivers at the end. It is the signature of Naruto when the Nine-Tails breaks out in him.
+
+- **Which eyes:** all
+- **To have it:** name `Outbreak` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`outbreak.h`](outbreak.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `sense`
+
+<img src="../../../../docs/images/sense.gif" width="233" alt="A yellow eye with a cross as its pupil: it looks up and aside at once, holds the look while the lid sinks a little, looks back at you, opens wider and lights up once">
+
+The eye has noticed what nobody else sees. Its look is up and aside at once and stays there for about a second, while the upper lid sinks a little. Then it is back on you, the lids are wider than at rest, and the iris swells and lights up once, evenly. The dice say to which side it looks. It is the signature of Naruto in Six Paths Sage Mode, who senses the shadows of an invisible world.
+
+- **Which eyes:** all
+- **To have it:** name `Sense` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`sense.h`](sense.h), a description
 - **Made by:** Yunho Ding, with Claude
 
 ### `strike`
@@ -95,11 +199,20 @@ A snake strikes. The eye draws back and its pattern draws together, slowly, as a
 
 ### `hawk_strike`
 
-The eye takes aim: its pattern draws together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
+One clean cut. The eye is there with one thrust, stands still for a moment, and draws back. There is no light in it. The measuring before it is a matter of the character: `hawk` narrows its lids and waits.
 
 - **Which eyes:** all
 - **To have it:** name `HawkStrike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
-- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with two tracks
+- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with one track
+- **Made by:** Yunho Ding, with Claude
+
+### `loom`
+
+Something comes nearer in the dark. The eye grows, slowly and without a stop, for about three seconds: its rings widen, and its lids give way as far as they do in the style of the eye. Then it goes back to where it was. It has no light, and it begins so slowly that you see late that it moves.
+
+- **Which eyes:** all
+- **To have it:** name `Loom` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it for Imu, and its page shows it.
+- **Its file:** [`loom.h`](loom.h), a description with one track
 - **Made by:** Yunho Ding, with Claude
 
 ### `ring_wave`
@@ -109,7 +222,7 @@ The eye takes aim: its pattern draws together, slowly and without light. Then it
 The rings of the iris draw together slowly around the pupil, like a breath that is taken. Then they are driven out in three pushes, one close behind the other and each weaker than the last, like rings on water, and settle. All of it lies inside the iris: its rim and the white stand still. It is made for an eye with rings and a white. In the Rinnegan, `ring_push` is the stronger one: it brings the whole eye nearer.
 
 - **Which eyes:** all. Shapes move as the rings do.
-- **To have it:** name `RingWave` in the list of a pack, as below. The pack [`grandline`](../packs/grandline/README.md) has it.
+- **To have it:** name `RingWave` in the list of a pack, as below.
 - **Its file:** [`ring_wave.h`](ring_wave.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 

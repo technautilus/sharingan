@@ -611,5 +611,39 @@ private:
     }
 };
 
+/**
+ * @brief Writes down how hard a hand shakes the watch: a line for each second of it, and the last one when it is over.
+ *
+ * The numbers are those that the answers of the eyes go by (engine/model/feel.h): the strength in each picture, and how
+ * much of it has got to the eye. The run shakes the eye by itself and not through here: so a watch that lies still
+ * writes nothing. A line takes time, and a picture may be late for it.
+ */
+class ShakingLog {
+public:
+    void add(float seconds, bool shaken, float strength)
+    {
+        _worn += strength > _worn ? (strength - _worn) * (1.0f - std::exp(-seconds / feel::WornIn))
+                                  : -std::min(seconds / feel::WornOut, _worn - strength);
+        if (shaken) {
+            _time += seconds, _part += seconds;
+            _sum += strength * seconds;
+            _least = std::min(_least, strength), _most = std::max(_most, strength);
+            _got = std::max(_got, _worn);
+        }
+        if (_part == 0.0f || (shaken && _part < 1.0f)) return;
+        std::printf("SHAKEN for %.1f s: strength least=%.2f mean=%.2f most=%.2f got=%.2f\n", _time, _least,
+                    _sum / _part, _most, _got);
+        if (!shaken) _time = 0.0f;
+        _part = _sum = _most = _got = 0.0f;
+        _least                      = 1.0f;
+    }
+
+private:
+    float _worn = 0.0f;  // As in Life.
+    float _time = 0.0f;  // Seconds since the shaking began,
+    float _part = 0.0f;  // and since the last line. What follows is of these.
+    float _sum = 0.0f, _least = 1.0f, _most = 0.0f, _got = 0.0f;
+};
+
 }  // namespace eyes
 #endif

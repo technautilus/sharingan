@@ -56,7 +56,7 @@ public:
     {
         return _pack.looks.looks;
     }
-    std::span<const Habits> characters() const
+    std::span<const Character> characters() const
     {
         return _pack.characters.characters;
     }
@@ -67,7 +67,7 @@ public:
         const Worn* const worn = worn_by(eye);
         return worn && !looks().empty() ? &looks()[worn->look] : nullptr;
     }
-    const Habits* character(const EyeDesign& eye) const
+    const Character* character(const EyeDesign& eye) const
     {
         const Worn* const worn = worn_by(eye);
         return worn && !characters().empty() ? &characters()[worn->character] : nullptr;

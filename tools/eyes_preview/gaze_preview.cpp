@@ -9,6 +9,7 @@
 //
 //   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at
 //   [taps]]]]]] build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
+//   build/eyes_preview/gaze_preview film   out.rgb itachi 12 2 1 5 8 1.5g    shaken from 5 to 8 seconds by a hand of 1.5 g
 //   build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
 //   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink [degrees]]
 //   build/eyes_preview/gaze_preview slide out.rgb itachi [shrink]
@@ -19,6 +20,7 @@
 // An eye is named by its file in tools/eyes/patterns/, as here, or by the name that the file gives it. Next to each
 // film lies out.rgb.txt with a line for each of its pictures, and tools/eyes_preview/sheet.py puts pictures of films on
 // one.
+#include "../../main/apps/app_eyes/engine/model/shaking.h"
 #include "../../tests/eye_pictures.h"
 #include "../../tests/eye_poses.h"
 #include <chrono>
@@ -26,6 +28,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <numbers>
 #include <string>
 
 using namespace eyes;
@@ -113,10 +116,34 @@ private:
     FILE* _lines;
 };
 
+// A hand that shakes the watch: strokes to and fro, four of each in a second, some stronger and some weaker. The mean of
+// them is so many g. The watch reads its strength from that as it does on a wrist.
+class Hand {
+public:
+    explicit Hand(float mean) : _mean(mean), _size(mean)
+    {
+    }
+    float strength(bool shakes, bool in_use)
+    {
+        const float before = _phase;
+        _phase += 4.0f * Refresh;
+        if (int(2.0f * before) != int(2.0f * _phase)) _size = _mean * _dice.between(0.6f, 1.4f);
+        const float push = shakes ? _size * std::sin(2.0f * std::numbers::pi_v<float> * _phase) : 0.0f;
+        _shaking.update(Refresh, {{push, 0.0f, 1.0f}, {}}, in_use);
+        return _shaking.strength();
+    }
+
+private:
+    float _mean, _size, _phase = 0.0f;
+    Dice _dice{2463534242u};  // Always the same hand.
+    Shaking _shaking;
+};
+
 // One eye on the screen for some seconds, as the watch shows it. The watch may be shaken for a while, a key may be
-// pressed, and a finger may tap: at the seconds in a list like 2,6.5.
+// pressed, and a finger may tap: at the seconds in a list like 2,6.5. How hard it is shaken is a strength from 0 to 1, the
+// same in every picture, or a hand of so many g: 1.5g.
 void film(const char* path, const char* name, float seconds, int shrink, uint32_t seed, float shake_from, float shake_to,
-          float how_hard, float key_at, const char* taps)
+          const char* how_hard, float key_at, const char* taps)
 {
     constexpr float TapTime = 0.07f;  // Seconds that the finger is on the glass.
     std::vector<float> tapped;
@@ -131,8 +158,16 @@ void film(const char* path, const char* name, float seconds, int shrink, uint32_
     const auto screen = std::make_unique<EyeScreen>(eye_named(name), seed);
     Picture picture;
     bool pressed = false;
+    char* unit       = nullptr;
+    const float hard = std::strtof(how_hard, &unit);
+    const bool by_hand = *unit == 'g';
+    Hand hand(hard);
     for (float time = 0.0f; time < seconds; time += Refresh) {
-        screen->shake(time >= shake_from && time < shake_to ? how_hard : 0.0f);
+        const bool shakes = time >= shake_from && time < shake_to;
+        if (by_hand)
+            screen->shake(hand.strength(shakes, !screen->still()));
+        else
+            screen->shake(shakes ? hard : 0.0f);
         if (key_at >= 0.0f && time >= key_at && !pressed) screen->step(1), pressed = true;
         bool finger = false;
         for (const float at : tapped) finger = finger || (time >= at && time < at + TapTime);
@@ -373,7 +408,7 @@ int main(int argc, char** argv)
     const auto number      = [&](int at, float otherwise) { return argc > at ? float(std::atof(argv[at])) : otherwise; };
     if (what == "film" && argc >= 5) {
         const uint32_t seed = argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed;
-        film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), number(9, 0.6f),
+        film(argv[2], argv[3], number(4, 20.0f), int(number(5, 2.0f)), seed, number(7, -1.0f), number(8, -1.0f), argc > 9 ? argv[9] : "0.6",
              number(10, -1.0f), argc > 11 ? argv[11] : "");
     } else if (what == "effect" && argc >= 5) {
         effect(argv[2], argv[3], argv[4], int(number(5, 2.0f)), argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed);

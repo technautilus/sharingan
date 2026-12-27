@@ -158,9 +158,11 @@ the number.
 | 7 | looks | u16 | How many looks: as many as the record `looks` has, 0 without it. |
 | 8 | characters | u16 | How many characters, in the same way. |
 | 9 | iris | f32 | The `iris_size` of the first look, which is the largest, in parts of the radius of the screen, 0 without looks. The tables of the drawing are made for it. |
+| 10 | listed | u16 | The most effects on the list of one character. |
+| 11 | never | u16 | The most words of one character for what it never does. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 17 characters and an iris of 0.76. Later
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 17 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
 records add their own fields here (tracks of an effect).
 
 ### kinds (3)
@@ -275,19 +277,39 @@ A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
-These numbers of a character are kept (issue 9):
+These numbers of a character are kept for what is in work (issue 9). The next free one behind them is 168:
 
 | Field | What |
 |---|---|
-| 102 to 109 | Whether its pattern turns, what a finger does, its signature and how often that comes |
-| 116 to 139 | More of what shaking does |
+| 120 to 139 | More of what shaking does |
 | 140 to 149 | What a tap does |
-| 150 | Its effects: a list of values, each with 1 the name of the effect (text), 2 its share (u16) and 3 how often it closes the power (u16) |
-| 151 | What it never does: a list of values, each with 1 a name (text) |
-| from 152 on | More lists |
+| 152 | A list |
+| 153 | Its own change into the next eye: a list of values, each with 1 the name of a change (text), in the order in which they are asked. No file has it yet |
+| 154 to 159 | More lists |
+
+Beside its numbers a character has two lists:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 150 | effects | list | What its power shows, and how often each. Without one it shows none, as an eye of which nothing is said. |
+| 151 | never | list | What its eye never does: words for people and for a check. The engine does not read them. |
+
+An effect on its list:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | effect | text | Its name. `every` is every effect that the engine has, and `none` is no effect at all: each of them stands alone on its list. |
+| 2 | share | u16 | It comes so many times as often as an effect with 1, the default. At most 100. |
+| 3 | closes_of | u16 | Of an effect that closes the power: one time in so many it comes. 0, the default: as the effect says itself. At most 255. |
+
+A word of what it never does:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | word | text | One of [these words](../../README.md#what-it-never-does), or the name of an effect or of a change. |
 
 An effect stands there with its name and not with a number, because the effects are compiled and each build has its own. A
-name that the build does not have is skipped, as a word that nobody has is.
+name that the build does not have is skipped, as a word that nobody has is. If a name is there twice, the last one counts.
 
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
@@ -295,7 +317,8 @@ writer leaves out none.
 ## What is open
 
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
-  styles and the characters that were compiled with it. A pack of this repository has the same in its file. So a file with
+  styles and the characters that were compiled with it. A build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
+  file. It has not been measured on a watch. A pack of this repository has the same in its file. So a file with
   as many eyes and with other looks is not refused, and its eyes are shown in the looks of the build.
 
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so

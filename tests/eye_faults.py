@@ -127,7 +127,7 @@ FAULTS = {
     "a knock counts as a stroke": (SHAKING, "lasts >= feel::StrokeLeast", "true"),
     "a swing in one direction counts as shaking": (SHAKING, "times(now, last) > Against * strong * size", "false"),
     "a finger that pushes the watch counts as shaking": (SHAKING, "in_use ? feel::ShakeWait", "false ? feel::ShakeWait"),
-    "the eye lives while it is used": (SCREEN, "_life.update(seconds, idle(), _shaken);", "_life.update(seconds, true, _shaken);"),
+    "the eye lives while it is used": (SCREEN, "_life.update(seconds, rest, _shaken);", "_life.update(seconds, true, _shaken);"),
     "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
     "the eye uses its power while it does so already": (LIFE, "_fight || casting() ||", "_fight ||"),
     "the pattern does not come back to where it lay": (PLAYED, "_last                 = x >= SettleEnd;", "_last                 = x >= SettleEnd - 4.0f;"),
@@ -308,7 +308,7 @@ FAULTS = {
     "the way back to the own pattern goes through the rings": (ETERNAL, "contains(from, to) ? Way::Backward : Way::None", "Way::None"),
     "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
     "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
-    "a change that fits does not say what it needs": (CHANGES, "change = &how, way = its, needs = asks;", "change = &how, way = its;"),
+    "a change that fits does not say what it needs": (CHANGES, "change = turns ? &how : &Unturned[place], way = its, needs = asks;", "change = turns ? &how : &Unturned[place], way = its;"),
     "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
     "the job of the outer iris begins where the last job ended": (IRIS, "    if (second) far.at = std::max(FarBegin, end(NearSteps - 1, FarShift, FarCount));\n", ""),
     "in a hurry the second job of a half writes a part as well": (IRIS, "if (_hurry && second) {", "if (false) {"),
@@ -404,7 +404,7 @@ FAULTS.update({
     "the style of a pack may be as large as it likes": (STYLE_KIND, " && pack.iris_size <= PackSizeMost;", ";", THREE_SIZES),
     "the table of fields allows a larger iris than the engine draws": (STYLE_KIND, "EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,", "EYES_AS_WRITTEN, Screen, 0.15f, 1.00f,", THREE_SIZES),
     "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
-    "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
+    "an eye is as much larger as it should be smaller": (SIZED, "return (style.iris_size - All[0].iris_size) * (1.0f / All[0].iris_size);", "return (All[0].iris_size - style.iris_size) * (1.0f / All[0].iris_size);", THREE_SIZES),
     "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
     "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),
     "the drawing takes the size from the white and not from the pose": (SCREEN, "styles::larger(lids.style()) * pose.sized", "styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)", THREE_SIZES),
@@ -430,6 +430,46 @@ FAULTS.update({
     "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
     "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
+})
+# The tall iris: eye_tall_test looks for these in the pack of the tests whose eyes have three heights, as in
+# tools/eyes_preview/CMakeLists.txt. The first ones are for the pair that a pose holds in such a build where its
+# number press was (engine/model/sized.h): who reads or writes the press must see the number that it was, and the
+# pose of the life and that of a ball say two different things of the height. One is a fault of a style: the test
+# of a style finds a tall iris that leaves the round screen, in the watch whose one style is tall.
+TALL = ("EYES_PACK=../../../../tests/packs/tall", ["eye_tall_test"])
+SKINNED_TALL = ("EYES_STYLE=../../../../tests/eye_skinned_tall", ["eye_style_test"])
+HEIGHTENS = "if (whole) heighten(look, styles::taller(lids.style()) * taller_of(pose));"
+COMES = "if constexpr (styles::Tall) heighten(pose, std::min(pose.white * (1.0f / feel::SizeIn), 1.0f));"
+FAULTS.update({
+    "who reads the press of a tall ball reads its height with it": (SIZED, "        return press;\n    }\n    // Who writes how far", "        return press + taller;\n    }\n    // Who writes how far", TALL),
+    "a ball that is given its press is as much taller": (SIZED, "constexpr PressedAndTall(float pressed) : press(pressed) {}", "constexpr PressedAndTall(float pressed) : press(pressed), taller(pressed) {}", TALL),
+    "who writes the press of a tall ball takes its height away": (SIZED, "        press = pressed;\n        return *this;", "        press = pressed, taller = 0.0f;\n        return *this;", TALL),
+    "who writes the press of a tall ball writes its height": (SIZED, "        press = pressed;\n        return *this;", "        taller = pressed;\n        return *this;", TALL),
+    "who takes a part of the press takes that part of the height": (SIZED, "        press *= part;\n", "        press *= part, taller *= part;\n", TALL),
+    "two balls that differ in their height alone are one pose": (SIZED, "bool operator==(const PressedAndTall&) const = default;", "constexpr bool operator==(const PressedAndTall& other) const { return press == other.press; }", TALL),
+    "a ball is as much taller as the life says that it has of its height": (SIZED, "constexpr PressedAndTall(const PressedAndTall<Other>& other) : press(other.press)\n", "constexpr PressedAndTall(const PressedAndTall<Other>& other) : press(other.press), taller(other.taller)\n", TALL),
+    "the height of a ball is read from its press": (SIZED, "        return pose.press.taller;", "        return pose.press.press;", TALL),
+    "the height of a ball is written into its press": (SIZED, "if constexpr (styles::Tall) pose.press.taller = by;", "if constexpr (styles::Tall) pose.press.press = by;", TALL),
+    "a build with a tall iris is taken for one without": (SIZED, "return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;", "return false && style.whole_eye && style.iris_tall != 1.0f;", TALL),
+    "the pattern of a style without a whole eye is tall": (SIZED, "return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;", "return feel::Alive && style.iris_tall != 1.0f;", TALL),
+    "every eye of a build with a tall iris is as tall": (SIZED, "return has_tall(style) ? style.iris_tall - 1.0f : 0.0f;", "return All[1].iris_tall - 1.0f;", TALL),
+    "an iris is as much flatter as its style makes it taller": (SIZED, "return has_tall(style) ? style.iris_tall - 1.0f : 0.0f;", "return has_tall(style) ? 1.0f - style.iris_tall : 0.0f;", TALL),
+    "the table of fields allows an iris twice as high as wide": (STYLE_KIND, "EYES_AS_WRITTEN, Times, 1.0f, 1.4f,", "EYES_AS_WRITTEN, Times, 1.0f, 2.0f,", TALL),
+    "the life does not say how much of its height an eye has": (SIZED, "    " + COMES + "\n", "", TALL),
+    "a tall iris has all of its height with the first bit of its white": (SIZED, COMES, "if constexpr (styles::Tall) heighten(pose, pose.white > 0.0f ? 1.0f : 0.0f);", TALL),
+    "the open eye stretches for as long as its white comes": (SIZED, COMES, "if constexpr (styles::Tall) heighten(pose, pose.white);", TALL),
+    "at a key a tall iris keeps its height until its white has gone": (SIZED, "    if constexpr (styles::Tall) heighten(pose, taller_of(pose) * left);\n", "", TALL),
+    "at a key a tall iris is round at once": (SIZED, "heighten(pose, taller_of(pose) * left);", "heighten(pose, 0.0f);", TALL),
+    "what the life says of the height is not held in its bounds": (POSE, "    hold_height(pose);\n", "", TALL),
+    "the screen does not tell the ball the height of its iris": (SCREEN, HEIGHTENS, ";", TALL),
+    "the pattern alone is tall": (SCREEN, HEIGHTENS, "heighten(look, styles::taller(lids.style()));", TALL),
+    "an eye without lids is tall": (SCREEN, "if (whole) heighten(look,", "heighten(look,", TALL),
+    "the drawing takes the height from the white and not from the pose": (SCREEN, "styles::taller(lids.style()) * taller_of(pose));", "styles::taller(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f));", TALL),
+    "a ball takes no height": (BALL, "        if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose);\n", "", TALL),
+    "a tall ball is as much wider": (BALL, "if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose);", "if constexpr (styles::Tall) _flat *= 1.0f + taller_of(pose), _size *= 1.0f + taller_of(pose);", TALL),
+    "a tall ball is pushed down by its height": (BALL, "_drop   = pose.press * _style->press_drop;", "_drop   = (pose.press + taller_of(pose)) * _style->press_drop;", TALL),
+    "an eye with a tall iris looks further down than the round screen goes": (STYLE_KIND, "fight_down, FightDown, 0.48f,", "fight_down, FightDown, 1.20f,", SKINNED_TALL),
+    "a tall ball is taken for the flat round pattern": (BALL, "            return *this == Pose{};\n", "            return x == 0.0f && y == 0.0f && near == 0.0f && tight == 0.0f && float(press) == 0.0f;\n", TALL),
 })
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
@@ -467,6 +507,8 @@ SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
+OWN_CHANGES = ["-DEYES_PACK=../../../../tests/packs/own_changes"]
+OWN_CHANGE_TEST = "eye_own_change_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -487,9 +529,18 @@ STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
-    "an eye that nobody has said anything about fights": ((LIFE, "now == Shake::Fight) return fight();", "now == Shake::Fight || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
+    "an eye that nobody has said anything about fights": ((LIFE, "if (!my.due) return fight();", "if (!my.due || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
-    "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(my.now == Shake::Unmoved && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a change turns also an eye that does not turn": ((CHANGES, "characters::both_turn(from, to));", "true);"), FINGER_TEST, FINGERS),
+    "only the new eye is asked whether a change may turn": ((CHARACTERS, "of(one).turns && of(other).turns", "of(other).turns"), FINGER_TEST, FINGERS),
+    "an eye that does not turn goes on with the spin of the last one": ((SCREEN, "if (!turns) _figure->halt();", ""), FINGER_TEST, FINGERS),
+    "an eye that names its change gets that of the pack": ((CHANGES, "for (const int8_t place : characters::ways_of(*eye).at) {", "for (const int8_t place : {Places::None}) {"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "the greater of two eyes is asked first for its change": ((CHANGES, "upward(from, to) == Way::Backward;\n        for", "upward(from, to) != Way::Backward;\n        for"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "of two eyes only one is asked for its change": ((CHANGES, "falls ? &from : &to}", "falls ? &to : &from}"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "a change that an eye names has to be meant for its kind": ((CHANGES, "                if (!Kind::can(from, to)) return Way::None;\n            return upward(from, to);", "                if (!Kind::can(from, to)) return Way::None;\n            return Way::None;"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "a change that an eye names is not asked whether it can be drawn": ((CHANGES, "if (!Kind::can(from, to)) return Way::None;", "{}"), OWN_CHANGE_TEST, OWN_CHANGES),
+    "an eye that does not turn has a change that lives by its turn if it names it": ((CHANGES, "if (!turns && Kind::How.lives_by_its_turn()) return Way::None;", ""), OWN_CHANGE_TEST, OWN_CHANGES),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
@@ -501,6 +552,7 @@ ELSEWHERE = {
     "no blink comes when the finger has gone": ((LIFE, "if (_habits->finger_blinks) blink();", ""), FINGER_TEST, FINGERS),
     "a second tap ends the power": ((LIFE, "(my.now.hand || !casting())", "true"), FINGER_TEST, FINGERS),
     "the power turns a pattern that does not turn": ((EFFECTS, "(characters::AllTurn || !effect.turns() || characters::of(eye).turns)", "true"), FINGER_TEST, FINGERS),
+    "a finger cuts off the blink behind which a sign goes": ((LIFE, "characters::Signs && (my.sign != Sign::None || my.out != Answering::Out::No || changing(my))", "false"), SHAKEN_TEST, SHAKEN),
     "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
     "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
@@ -512,8 +564,22 @@ ELSEWHERE = {
     "the ball stays near after a blow": ((LIFE, "                add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);\n", ""), SHAKEN_TEST, SHAKEN),
     "a fight never comes back to the middle": ((LIFE, "_habits->fight_home > 0 && off", "false && off"), SHAKEN_TEST, SHAKEN),
     "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
+    "a sign comes before the lids are shut": ((LIFE, "add(Act::Shut, _habits->lid_shut, {1.0f, 0.0f});\n        add(Act::Wake, 0.0f, {}, lid,", "add(Act::Wake, 0.0f, {}, lid,"), SHAKEN_TEST, SHAKEN),
+    "the X has the last turn of the spiral": ((LIFE, "            my.turn   = 0.0f;  // The last bit of its turn was that of the sign before.\n", ""), SHAKEN_TEST, SHAKEN),
+    "an eye is knocked out again and again": ((FEEL, "KnockAgain = 3.0f;", "KnockAgain = 0.0f;"), SHAKEN_TEST, SHAKEN),
+    "an eye is knocked out before it has fought": ((LIFE, "my.held >= feel::KnockLeast && ", ""), SHAKEN_TEST, SHAKEN),
+    "the dizziness ends with the shaking": ((LIFE, "my.now == Shake::Dizzy && my.worn > feel::DazeOut);\n        if (my.on)", "false);\n        if (my.on)"), SHAKEN_TEST, SHAKEN),
+    "a dizzy look goes only to and fro": ((FEEL, "SwimHigh   = 0.60f;", "SwimHigh   = 0.0f;"), SHAKEN_TEST, SHAKEN),
+    "the power is seen in the spiral": ((LIFE, "if (characters::Signs && sign() != Sign::None) before = 2;", ""), SHAKEN_TEST, SHAKEN),
+    "the dizziness goes on behind the power": ((LIFE, "            if (my.now == Shake::Dizzy) my.worn = std::min(my.worn, feel::DazeOut);\n", ""), SHAKEN_TEST, SHAKEN),
+    "the end of the dizziness cuts the power short": ((LIFE, " || (my.now == Shake::Dizzy && my.over);", ";"), SHAKEN_TEST, SHAKEN),
+    "a tap cuts the blink that changes a sign": ((LIFE, " && !changing(_answering)", ""), SHAKEN_TEST, SHAKEN),
+    "an eye that was knocked out fights against nothing": ((LIFE, "my.on = false, my.over = true;\n            }", ";\n            }"), SHAKEN_TEST, SHAKEN),
+    "the pattern comes back as it is drawn and not as it stood": ((SCREEN, "now == Sign::None ? shown.hand : 0.0f", "0.0f"), SHAKEN_TEST, SHAKEN),
+    "a finger makes the pattern jump into the place of the sign": ((SCREEN, "    if (rest) {\n        _figure->put", "    if (true) {\n        _figure->put"), SHAKEN_TEST, SHAKEN),
+    "the white eye with the dot has the line around the iris": ((IRIS, "const bool bare = _bare.on && whole > 0;", "const bool bare = false;"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
-    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
+    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || covered(_shown) ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
@@ -610,6 +676,9 @@ ELSEWHERE = {
     "the old shapes turn into the new ones where they are to sink": ((FIGURE, "= change.in_place || sinks;", "= change.in_place;"), "changes/bloom_test", BLOOM),
     "the old shapes that are to sink go into the middle": ((FIGURE, "(sinks && !backward), new", "false, new"), "changes/bloom_test", BLOOM),
     "the shapes that are to come out where they stand come from the middle on the way back": ((FIGURE, "(sinks && backward);\n    const bool apart", "false;\n    const bool apart"), "changes/bloom_test", BLOOM),
+    "eyes that do not turn get a change that lives by its turn": ((CHANGES, "|| (!turns && how.lives_by_its_turn())", ""), "eye_changes_test", KINDLE),
+    "eyes that do not turn get a change with its turn": ((CHANGES, "turns ? &how : &Unturned[place]", "&how"), "eye_changes_test", []),
+    "eyes that do not turn fall back on the rings": ((CHANGES, "return Falls ? Pupil : Unturned[Count - 1];", "return Unturned[Count - 1];"), "eye_changes_test", KINDLE),
     "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
     "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
     "the piece in which shapes sink does not lie in a mirror on the way back": ((CHANGE, "        back.sink     = sink.mirrored();\n", ""), "eye_changes_test", BLOOM),

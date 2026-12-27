@@ -7,8 +7,10 @@
 #include "../kinds/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <numbers>
 #include <optional>
 #include <span>
 
@@ -44,10 +46,37 @@ public:
     // undoes what it does forward. The first contours of the design are its own, the rest are guests in it.
     // For guests to come or leave, holds() must be true for its own ones.
     void show(const EyeDesign& design, int direction, const Change& change, bool backward = false, int own = 1000);
+    // Shows this eye from one picture to the next, turned by hand by this angle: only at rest, and while the lids are
+    // shut. Inline, as only a build with signs calls it.
+    void put(const EyeDesign& design, float hand, int own = 1000)
+    {
+        _count    = 0;
+        int index = 0;
+        for (const Contour& contour : design.contours) {
+            const bool guest = index++ >= own;
+            for (int k = 0; k < contour.repeat && _count < MaxShapes; ++k) {
+                Shape& shape    = _shapes[_count++];
+                shape           = {};
+                shape.to.radius = contour.radius;
+                shape.to.angle  = contour.angle + 2.0f * std::numbers::pi_v<float> * k / contour.repeat;
+                std::copy_n(contour.points, 2 * PointsEach, shape.to.points.begin());
+                shape.from  = shape.to;
+                shape.hole  = contour.hole;
+                shape.guest = guest;
+            }
+        }
+        _hand = hand;
+        ++_version;
+    }
     // This pattern is on the screen as it is, turned as a whole by any angle. There may be more shapes.
     bool holds(std::span<const Contour> pattern) const
     {
         return landing(pattern, 1, 0.0f).has_value();
+    }
+    // Ends the spin where it is: before show(), if the new eye does not turn.
+    void halt()
+    {
+        _speed = _hand_speed = 0.0f;
     }
     void update(float seconds);
     // Turns the whole eye by hand, after update(). The blur follows the speed, as a finger does not move evenly from

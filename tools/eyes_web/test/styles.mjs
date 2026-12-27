@@ -11,6 +11,7 @@
 // compare: every picture of the scene, of programs that this computer has compiled:
 //   - every pack with styles that can change (scene_<pack>), and without (plain_<pack>);
 //   - the eye with its style given while the program runs, and the pack that names the written file (written_<pack>).
+// And in the module of the page: that eye once more, and the file of a pack that the page has written of it.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ import { lines, scene } from "./scene.mjs";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "../../../main/apps/app_eyes"), require = createRequire(import.meta.url);
 const [what, ...folders] = process.argv.slice(2), [page, folder] = folders.map((one) => resolve(one));
-const Own = require(join(page, "own.js")), Name = "written_eye", Seed = 2463534242;
+const Own = global.Own = require(join(page, "own.js")), PackFile = require(join(page, "packfile.js")), Name = "written_eye", Seed = 2463534242;
 const packs = readdirSync(page).filter((file) => /^pack_\w+\.js$/.test(file)).map((file) => basename(file, ".js").slice(5));
 
 let faults = 0;
@@ -36,8 +37,8 @@ function dressed(engine, odd) {
   eye.pupil = exact(eye.pupil), eye.core = eye.core.map(exact);
   eye.rings = eye.rings.map(([radius, width, strength]) => [exact(radius), exact(width), strength]);
   let kept = 0;
-  for (const { name, type, least, greatest, pull, fixed } of fields) {
-    if (fixed || (type === "flag" && !odd)) { ++kept; continue; }
+  for (const { name, type, least, greatest, pull } of fields) {
+    if (type === "flag" && !odd) { ++kept; continue; }
     const now = Own.whole(engine, eye)[name], mean = (least + greatest) / 2;
     const on = (value, middle, part) => Own.round(value + (middle - value) * part, 4);
     const other = (part) => type === "flag" ? !now : type === "colour" ? Own.ofPanel(now === "#000000" ? "#a07860" : "#b0a898") :
@@ -52,6 +53,9 @@ function dressed(engine, odd) {
     }
     kept += !taken;
   }
+  // An iris that is clearly smaller than that of the pack.
+  Own.restyle(engine, eye, [["whole_eye", true], ["iris_size", Own.round(Own.table(engine).pack.iris_size * (odd ? 0.65 : 0.8), 3)]]);
+  need(!Own.wrong(engine, eye), `a smaller iris is refused: ${Own.wrong(engine, eye)}`);
   // A skin that is seen: up to the rim, or fading before it.
   Own.restyle(engine, eye, [["skin_full", odd ? 1.5 : 8], ["skin_end", odd ? 2.2 : 8]]);
   need(!Own.wrong(engine, eye), `a skin is refused: ${Own.wrong(engine, eye)}`);
@@ -95,14 +99,34 @@ async function refusals() {
     need(said.includes(words), `${JSON.stringify(numbers)} gives: ${said || "nothing"}`);
     return said;
   };
+  const wrongWith = (numbers) => {
+    const one = eye();
+    Own.restyle(engine, one, numbers);
+    return Own.wrong(engine, one);
+  };
   need(Own.wrong(engine, eye()) === "", "the style of a pack is refused");
   need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name, 0).includes("EYES_STYLES"), "a style that says nothing has a file");
-  says([["iris_size", 0.3]], "The editor cannot change IrisSize yet");
+  const size = Own.table(engine).pack.iris_size;
+  need(!wrongWith([["iris_size", Own.round(size * 0.6, 3)]]), "an iris of 0.6 of that of the pack is refused");
+  says([["iris_size", size * 1.05]], "A single eye can be smaller than its pack, not larger.");
+  says([["iris_size", size * 0.55]], "A single eye can be as small as");
+  says([["iris_size", size * 0.8], ["whole_eye", false]], "without WholeEye an eye cannot have an IrisSize of its own.");
   says([["white", "#010203"]], "White is a colour that the panel has");
   says([["shadow_deep", 1.5]], "a number of the style is outside its range: shadow_deep (field 21) is 1.5, and may be 0 to 1.");
   says([["inner", [-3, 0]]], "both corners of Shape lie on the round screen");
   says([["skin_full", 8], ["skin_end", 1]], "SkinEnd is no less than SkinFull");
   says([["wide_upper", [0, -0.5, 1]]], "wide open, the upper lid stands clear of the iris");
+  // An eye that comes from another pack may ask for what this one has no room for: it is drawn at a size that there is.
+  const arc = Own.table(engine).fields.find(({ name }) => name === "rest_upper").number, drawn = (numbers) => {
+    const one = eye();
+    Own.restyle(engine, one, numbers), Own.give(engine, one);
+    const at = engine._own_posed(arc);
+    return createHash("sha1").update(engine.HEAPU8.subarray(at, at + 466 * 466 * 4)).digest("hex");
+  };
+  const whole = drawn([]), least = drawn([["iris_size", size * 0.6]]);
+  need(whole !== least, "a smaller iris is not seen on the picture with the points");
+  need(drawn([["iris_size", size * 1.3]]) === whole, "an iris that is too large for the pack is drawn so");
+  need(drawn([["iris_size", size * 0.4]]) === least, "an iris that is too small is drawn so");
   const file = JSON.parse(Own.save(eye()));
   const refused = (style, words) => {
     try {
@@ -144,6 +168,17 @@ function compare(name, one, other) {
   need(new Set(one).size > one.length / 4, `${name}: the eye hardly moves in these pictures`);
   return one.length;
 }
+// The same in a module of the page.
+function here(engine, calls) {
+  const all = [];
+  for (const [name, ...values] of calls) {
+    engine[`_${name}`](...values);
+    if (name !== "eye_draw") continue;
+    const at = engine._eye_picture();
+    all.push(createHash("sha1").update(engine.HEAPU8.subarray(at, at + Bytes)).digest("hex"));
+  }
+  return all;
+}
 async function look(pack, i) {
   const engine = await engineOf(pack), count = engine._eye_count(), calls = scene(count);
   compare(`${pack} with styles that can change, and without`, await pictures(`scene_${pack}`, calls), await pictures(`plain_${pack}`, calls));
@@ -154,6 +189,10 @@ async function look(pack, i) {
     (...values) => (made.push([name.slice(1), ...values]), its[name](...values)) : its[name] });
   for (let k = 0; k < 2; ++k) Own.give(told, eye), made.push(["own_place"]);
   const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);
+  const { file, bytes } = PackFile.write(engine, [eye], { title: "Written" }, 0, { licence: "", drawings: {} }), alive = here(engine, live);
+  need(!file.fault, `${pack}: the file of the pack is refused: ${JSON.stringify(file.fault)}`);
+  PackFile.read(engine, bytes), engine._file_show();
+  compare(`${pack} with a style that is given, and with the pack file of it`, alive, here(engine, scene(1)));
   return compare(`${pack} with a style that is given, and with the file of it`,
                  await pictures(`scene_${pack}`, live), await pictures(`written_${pack}`, scene(1)));
 }
@@ -167,6 +206,6 @@ if (what === "write") {
   const left = [...packs.entries()], counted = [];
   await Promise.all([0, 1, 2].map(async () => { while (left.length) { const [i, pack] = left.shift(); counted.push(await look(pack, i)); } }));
   if (!faults) console.log(`${packs.length} packs: styles that can change draw what the ordinary build draws, and the files of the editor ` +
-                           `what the page shows, in each of ${counted[0]} pictures`);
+                           `and its pack files what the page shows, in each of ${counted[0]} pictures`);
 }
 process.exit(faults ? 1 : 0);
