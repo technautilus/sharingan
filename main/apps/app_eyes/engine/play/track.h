@@ -100,7 +100,9 @@ struct Time {
 };
 
 // A number of the character of the eye (characters/), by its name: each character has its own. The power begins with
-// the stare, so these are what an effect finds when it begins, and how fast the life takes that back.
+// the stare, so these are what an effect finds when it begins, and how fast the life takes that back. The three names
+// mean just that, wherever a character keeps the numbers: a list of the player's own, and no index of the fields of a
+// character (characters/habits.h). Their numbers are those of the eye that shows the effect.
 enum class Character : uint8_t {
     None,
     StareNear,   // The ball is this part nearer already,
@@ -122,7 +124,9 @@ struct Pace {
 };
 
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
-// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named.
+// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named: then
+// `times` and the dice give the whole of the way, with the stare. That is for a track with one out, which adds the value
+// itself. In a new description the out names the stare (Out::less).
 struct Amount {
     float times       = 1.0f;
     Range of          = {};
@@ -146,7 +150,9 @@ struct Out {
     Channel channel = Channel::Glow;
     Mix mix         = Mix::Add;
     float times     = 1.0f;
-    Character less  = Character::None;  // Taken off `times`: with the stare, the value 1 comes to `times`.
+    // Taken off `times`: with the stare, the value 1 comes to `times`. So the dice give a part of the way from where the
+    // stare is to there. Only for the number of the pose that the stare has moved by this name, and an out that adds.
+    Character less = Character::None;
 };
 
 // What a track says about its time, counted from its last key: from when that one is there, if it is held, and else
@@ -276,6 +282,12 @@ constexpr bool settles(const Track& track)
     return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
 }
 
+// What the stare does to a number of the pose, by its name.
+constexpr Character stare_on(Channel channel)
+{
+    return channel == Channel::Near ? Character::StareNear : channel == Channel::Tight ? Character::StareTight : Character::None;
+}
+
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
@@ -298,9 +310,15 @@ constexpr bool sound(const Track& track)
         if (!length(key.at) || !range(key.to.of) || key.to.like >= at || key.to.like < -1) return false;
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
         if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
-        if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
-        // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
-        if (key.to.less != Character::None && key.to.other_way > 0) return false;
+        if (key.to.less != Character::None) {
+            // It is taken off the value itself: so that must be what one number of the pose gets, and the number that
+            // the stare has moved by this name.
+            const Out& out = track.outs[0];
+            if (track.outs.count != 1 || out.mix != Mix::Add || out.times != 1.0f || out.less != Character::None) return false;
+            if (key.to.less != stare_on(out.channel)) return false;
+            // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
+            if (key.to.other_way > 0) return false;
+        }
     }
     // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
     // under way, any key may be the last.
@@ -310,9 +328,13 @@ constexpr bool sound(const Track& track)
             to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
         if (!rests && track.keys[at].held <= 0.0f && !settles(track)) return false;
     }
-    // A turn is a step: the value itself, added in every picture, would turn on and on.
-    for (const Out& out : track.outs)
-        if ((out.channel == Channel::Turn && out.mix != Mix::Step) || out.less == Character::SettlePace) return false;
+    for (const Out& out : track.outs) {
+        // A turn is a step: the value itself, added in every picture, would turn on and on. All others are places, and
+        // the steps of a place are a flicker.
+        if ((out.channel == Channel::Turn) != (out.mix == Mix::Step)) return false;
+        // The stare lies under what is added, and only by its own name: the larger of two has it already.
+        if (out.less != Character::None && (out.mix != Mix::Add || out.less != stare_on(out.channel))) return false;
+    }
     // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
     // is then is no rest, so only its steps may be seen.
     if (settles(track)) {
@@ -321,6 +343,8 @@ constexpr bool sound(const Track& track)
             if (out.mix != Mix::Step) return false;
         if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
         if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+        // It is there after SettleEnd, whatever a description would like: so it says that nothing of it is left then.
+        if (track.after.per != Per::Key || track.after.left != SettleEnd) return false;
     }
     for (const Key& key : track.keys)
         if (key.curve == Curve::Settle && !settles(track)) return false;
