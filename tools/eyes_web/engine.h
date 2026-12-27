@@ -10,3 +10,4 @@
 #include "engine/model/shaking.h"
 #include "engine/model/words.h"
 #include "engine/view/eye_screen.h"
+#include "take_words.h"

@@ -4,6 +4,8 @@ This page lists everything that can be changed about the eye: what it is, where 
 
 Almost all of it is numbers and names in small files, which the engine reads. Every change can be previewed on a computer. No watch is needed.
 
+**An eye is a character.** How it behaves and what its power shows come from its own story, and not from another eye. For an eye of a series, write [its profile](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) before any file: who it is, what only this eye does, whether its pattern turns, how it answers, what it never does, with sources. [What suits whom](DEVELOPMENT.md#what-suits-whom) and [whose trait it is](DEVELOPMENT.md#whose-trait-it-is) help with the choice.
+
 | What | Name | File | How | Code |
 | --- | --- | --- | --- | --- |
 | [The pattern and the colours](#the-pattern-and-the-colours) | an **eye** | `tools/eyes/patterns/<name>.py` | In the [editor](https://yunho7687.github.io/irisling/), or [by hand](../main/apps/app_eyes/README.md#add-an-eye) | No: a drawing in numbers |
@@ -14,7 +16,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
 | [All of it together](#a-pack-puts-it-together), also different for single eyes | a **pack** | `packs/<name>/pack.h` | In the editor for one eye, or [by hand](../main/apps/app_eyes/packs/README.md#make-a-pack) | No: names |
 
-None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is as in the default watch.
+None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is as in the default watch: the lids, the habits and the effects of the Uchiha. So a pack with eyes of its own names all of them.
 
 ## The pattern and the colours
 
@@ -28,7 +30,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 ## Which way the pattern stands
 
-**What it is.** A finger can turn every pattern. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. `turns=False` prevents the power of the eye from turning the pattern.
+**What it is.** A finger can turn every pattern. Most patterns may stay in any position, but some, such as a slit, must return to an upright one. `upright` gives the number of positions in which a pattern stands correctly; it swings back to the nearest. `turns=False` prevents the power of the eye from turning the pattern. Use it for an eye that does not turn in its story, such as a Byakugan or a slit. A pattern that a finger does not turn is in work.
 
 **How.** Two lines in the drawing: [An eye that stands upright](../main/apps/app_eyes/README.md#an-eye-that-stands-upright). The editor has both.
 
@@ -66,9 +68,9 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **What it is.** How often and how the eye blinks, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, how it fights when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
 
-**How.** By hand: copy `characters/uchiha.h`, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
+**How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
-**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen.
+**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen. Gestures of its own, and other answers to shaking than a fight, are in work.
 
 ## Its powers
 
@@ -76,9 +78,9 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **What it is.** What the eye shows after a tap: it glows, thumps, turns once around, is seen twice, or becomes its negative.
 
-**How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`.
+**How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`. Choose those that stand for something in the story of the eye: [Whose trait it is](DEVELOPMENT.md#whose-trait-it-is).
 
-**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen.
+**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen. All eyes of a pack have the same list of effects; only an effect that asks for a [tag](../main/apps/app_eyes/packs/README.md#the-words-of-a-pack) is for some of them. A list for single eyes is in work.
 
 ## From one eye to the next
 

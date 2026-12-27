@@ -6,6 +6,7 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | --- | --- | --- |
 | `uchiha` | **The style of the watch.** A long, low, slanted eye, measured from a picture of Itachi's. | Yunho Ding |
 | `round` | The example of another style: a rounder, wide-awake eye with a warmer white. | Yunho Ding |
+| [`plain`](#plain) | An eye that is nobody's: level, symmetric, without a mood and without a line around the iris. A place to begin from. | Yunho Ding, with Claude |
 | [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Yunho Ding, with Claude |
 | [`dark`](#for-single-eyes) | For single eyes of a pack: the ball is dark around the iris, and the iris has no line around it. All else is the style of its pack. | Yunho Ding, with Claude |
 
@@ -56,6 +57,12 @@ A file that is made for single eyes says only what it changes. [`dark.h`](dark.h
 <img src="images/cold.gif" width="233" alt="Itachi's pattern in a narrow, slanted eye: it blinks, glances aside, fights, and glares through a slit">
 
 A narrow eye that is not impressed. The upper lid is one long, nearly straight line just above the pupil, the shadow under it is thin and hard, and the outer corner is a point drawn far up. The white is cool. It moves its look and hardly its lids, and its glare is a slit. Made by Yunho Ding, with Claude.
+
+## plain
+
+<img src="images/plain.png" width="466" alt="The pattern of three tomoe in a level, symmetric eye: at rest, looking aside, wide open and in the glare">
+
+The left half is the mirror of the right one, so it is a left eye and a right one. At rest it is open as far as a person's eye is, for the size of its iris. Alert or bored, its lids stand as at rest. The white is a grey without a tint. On the picture: at rest, looking aside, the stare, the glare. Not measured on a watch. Made by Yunho Ding, with Claude.
 
 ## The right eye
 
