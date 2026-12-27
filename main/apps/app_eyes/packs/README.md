@@ -1,6 +1,6 @@
 # The packs
 
-A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it.
+A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it. [What you can make your own](../../../../docs/MAKE-IT-YOUR-OWN.md) says what each of these things is, and [How a pack plugs into this](../../../../docs/ARCHITECTURE.md#how-a-pack-plugs-into-this) which part of the engine reads it.
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
 | [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
+| [`nova`](nova/README.md) | A compass rose in a violet iris. A tap brings two glints of light. | 1 | Yes, in time |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
@@ -72,7 +73,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
 
 3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 4. Look at it: film every eye of it, and read its cost sheet.
-5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, and whether it was measured on the watch. Give the pack a line in the table above.
+5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
 
 Every eye that is drawn is in the table of the firmware already, and a watch is built with those that its pack names: the others take no room in it. So a pack of eyes that exist needs no tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 

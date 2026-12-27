@@ -13,7 +13,7 @@ const Editor = (() => {
   function follow(own) {
     if (own !== eye) stop = shape = ring = 0, shelfFor = "";
     eye = own;
-    get("edit").textContent = own ? "Edit" : "Make it yours";
+    write(get("edit"), own ? "edit" : "makeOwn");
     if (!own) editing = false;
     layout();
   }
@@ -54,18 +54,20 @@ const Editor = (() => {
 
   let sliders = [];
   const sync = () => sliders.forEach((one) => one());  // The engine may have set something back.
-  function slider(parent, name, [least, most, step], read, write, spell) {
+  function slider(parent, name, [least, most, step], read, set, spell) {
     const label = document.createElement("label"), input = document.createElement("input"), out = document.createElement("output");
     label.className = "slider";
     Object.assign(input, { type: "range", min: least, max: most, step });
-    const show = () => { input.value = read(); out.textContent = spell(read()); };
-    input.addEventListener("input", () => { write(Number(input.value)); out.textContent = spell(read()); change(); });
-    label.append(name, input, out);
+    const called = document.createElement("span"), spelt = () => write(out, () => spell(read()));
+    write(called, name);
+    const show = () => { input.value = read(); spelt(); };
+    input.addEventListener("input", () => { set(Number(input.value)); spelt(); change(); });
+    label.append(called, input, out);
     parent.append(label);
     sliders.push(show);
     show();
   }
-  const percent = (value) => `${Math.round(value * 100)} %`;
+  const percent = (value) => word("percent", { n: Math.round(value * 100) });
   const signed = (value) => (value > 0 ? "+" : "") + percent(value);
 
   function chips(parent, count, chosen, choose, fill) {
@@ -86,7 +88,7 @@ const Editor = (() => {
   function removes(parent, use) {
     const less = button(parent, "", use);
     less.className = "small";
-    less.textContent = "Remove";
+    write(less, "remove");
     return less;
   }
 
@@ -108,11 +110,11 @@ const Editor = (() => {
     drawColours();
     drawShapes();
     get("pupil").replaceChildren();
-    slider(get("pupil"), "Size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
+    slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
     get("upright").replaceChildren();
-    slider(get("upright"), "Upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
-           (value) => value === 0 ? "free" : value === 1 ? "1 way" : `${value} ways`);
+    slider(get("upright"), "upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
+           (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
     get("turns").checked = eye.turns;
     get("turns").onchange = (event) => { eye.turns = event.target.checked; change(); };
   }
@@ -128,13 +130,14 @@ const Editor = (() => {
         handle.setAttribute("aria-pressed", i === stop);
       });
       get("colour").value = stops[stop][1];
-      get("where").textContent = stops[stop][0] === 0 ? "in the middle" : stops[stop][0] === 1 ? "at the rim" : `${percent(stops[stop][0])} of the way out`;
+      const at = stops[stop][0];
+      write(get("where"), at === 0 ? "inTheMiddle" : at === 1 ? "atTheRim" : () => word("wayOut", { part: percent(at) }));
       get("colour-off").hidden = stop === 0 || stop === stops.length - 1;
     };
     bar.replaceChildren();
     stops.forEach((one, i) => {
       const handle = button(bar, "", () => { stop = i; paint(); });
-      handle.setAttribute("aria-label", `Colour ${i + 1}`);
+      write(handle, ["colourNumber", { n: i + 1 }], "aria-label");
       const move = (at) => {
         if (i === 0 || i === stops.length - 1) return;
         one[0] = Own.round(Math.min(Math.max(at, stops[i - 1][0] + 0.01), stops[i + 1][0] - 0.01), 3);
@@ -174,30 +177,31 @@ const Editor = (() => {
     const now = eye.shapes[shape];
     forgetSmall(row);
     chips(row, eye.shapes.length, shape, (i) => { shape = i; shelfFor = ""; }, (chip, i) => {
-      chip.title = spoken(eye.shapes[i].from);
+      const { from } = eye.shapes[i];
+      write(chip, () => eyeName(from), "title");
       picture(row, chip, eye.shapes[i]);
     });
-    const more = plus(row, "Another shape", Own.room(engine, eye) > 0, () => { shelfFor = shelfFor === "add" ? "" : "add"; draw(); });
+    const more = plus(row, "anotherShape", Own.room(engine, eye) > 0, () => { shelfFor = shelfFor === "add" ? "" : "add"; draw(); });
     more.setAttribute("aria-pressed", shelfFor === "add");
     controls.replaceChildren();
     if (now && shelfFor !== "add") {
       const most = Math.min(Math.floor(Own.room(engine, eye, now) / Own.outlines(engine, now)), 24);
       // Its small picture is drawn again once the eye has it.
-      const set = (write) => (value) => { write(value); picturizeShape(); };
+      const set = (change) => (value) => { change(value); picturizeShape(); };
       const picturizeShape = () => {
         const chip = row.children[shape];
         forgetPicture(chip.querySelector("canvas"));
         chip.replaceChildren();
         picture(row, chip, now);
       };
-      slider(controls, "Times around", [1, most, 1], () => now.times, set((value) => { now.times = value; }), String);
-      slider(controls, "Further out", [-1, 1, 0.01], () => now.out, set((value) => { now.out = value; }), signed);
-      slider(controls, "Angle", [-180, 180, 1], () => now.turn, set((value) => { now.turn = value; }), (value) => `${value}°`);
+      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => { now.times = value; }), String);
+      slider(controls, "furtherOut", [-1, 1, 0.01], () => now.out, set((value) => { now.out = value; }), signed);
+      slider(controls, "angle", [-180, 180, 1], () => now.turn, set((value) => { now.turn = value; }), (value) => `${value}°`);
       const line = document.createElement("div");
       line.className = "line";
       const swap = button(line, "", () => { shelfFor = shelfFor === "swap" ? "" : "swap"; draw(); });
       swap.className = "small";
-      swap.textContent = "Another shape in its place";
+      write(swap, "swapShape");
       if (eye.shapes.length > 1) removes(line, () => { eye.shapes.splice(shape, 1); draw(); change(); });
       controls.append(line);
     }
@@ -214,7 +218,7 @@ const Editor = (() => {
       const drawn = JSON.parse(engine.UTF8ToString(engine._shelf_eye(drawing))).shapes;
       drawn.forEach((one, piece) => {
         if (engine._shelf_known(drawing, piece)) return;
-        const chip = button(shelf, spoken(from), () => take(one));
+        const chip = button(shelf, () => eyeName(from), () => take(one));
         picture(shelf, chip, one);
       });
     });
@@ -222,7 +226,7 @@ const Editor = (() => {
   function take(one) {
     const room = Own.room(engine, eye, shelfFor === "swap" ? eye.shapes[shape] : undefined);
     const times = Math.min(one.times, Math.floor(room / Own.outlines(engine, one)));
-    if (times < 1) return complain("There is no room for this shape: the watch shows 36 outlines at once.");
+    if (times < 1) return complain(["noRoom", { most: engine._own_most() }]);
     complain("");
     if (shelfFor === "swap") eye.shapes[shape] = { ...one, times };
     else shape = eye.shapes.push({ ...one, times }) - 1;
@@ -234,19 +238,19 @@ const Editor = (() => {
     const row = get("rings"), controls = get("ring");
     ring = Math.max(Math.min(ring, eye.rings.length - 1), 0);
     chips(row, eye.rings.length, ring, (i) => { ring = i; }, (chip, i) => { chip.textContent = i + 1; });
-    plus(row, "Another ring", eye.rings.length < 12, () => { ring = eye.rings.push([0.6, 0.03, 0.6]) - 1; draw(); change(); });
+    plus(row, "anotherRing", eye.rings.length < 12, () => { ring = eye.rings.push([0.6, 0.03, 0.6]) - 1; draw(); change(); });
     controls.replaceChildren();
     const now = eye.rings[ring];
     if (!now) return;
-    slider(controls, "Distance", [0.05, 1, 0.005], () => now[0], (value) => { now[0] = value; }, percent);
-    slider(controls, "Width", [0.005, 0.2, 0.005], () => now[1], (value) => { now[1] = value; }, (value) => `${Own.round(value * 100, 1)} %`);
-    slider(controls, "Darkness", [0.05, 1, 0.05], () => now[2], (value) => { now[2] = value; }, percent);
+    slider(controls, "distance", [0.05, 1, 0.005], () => now[0], (value) => { now[0] = value; }, percent);
+    slider(controls, "width", [0.005, 0.2, 0.005], () => now[1], (value) => { now[1] = value; }, (value) => word("percent", { n: Own.round(value * 100, 1) }));
+    slider(controls, "darkness", [0.05, 1, 0.05], () => now[2], (value) => { now[2] = value; }, percent);
     removes(controls, () => { eye.rings.splice(ring, 1); draw(); change(); });
   }
 
   // --------------------------------------------------- Its files --------------------------------------------------
 
-  const complain = (text) => { get("wrong").textContent = text; };
+  const complain = (words) => write(get("wrong"), words || (() => ""));
 
   function download(name, text, type = "text/plain") {
     const link = document.createElement("a");
@@ -267,12 +271,11 @@ const Editor = (() => {
 
   function drawTexts() {
     const file = get("file-name").value, good = Own.goodFile(engine, file), texts = get("texts");
-    get("file-wrong").textContent = good ? "" : Own.shelf(engine).includes(file) ? "There is an eye with this name already." :
-      "Small letters and digits, in words joined by one _, and no word of a programming language.";
+    write(get("file-wrong"), good ? () => "" : Own.shelf(engine).includes(file) ? "nameTaken" : "nameWrong");
     texts.replaceChildren();
     if (!good) return;
     if (Own.powers(engine, engine._eye_current()).length < 2)
-      get("file-wrong").textContent = "A watch wants two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its power turn it.";
+      write(get("file-wrong"), "onePower");
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
                                 [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current())]]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -280,38 +283,38 @@ const Editor = (() => {
       name.textContent = path, show.textContent = text;
       line.append(name);
       const get = button(line, "", () => download(path.split("/").at(-1), text));
-      get.className = "round", get.textContent = "Download";
+      get.className = "round", write(get, "download");
       texts.append(line, show);
     }
   }
 
   get("edit").addEventListener("click", () => {
     if (!shown) return;
-    if (!eye) return begin(Own.from(engine, shown.file, `My ${spoken(shown.file).toLowerCase()}`));
+    if (!eye) return begin(Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) })));
     editing = true;
     layout();
   });
   get("done").addEventListener("click", () => { editing = false; layout(); });
   get("title").addEventListener("input", (event) => {
     eye.name = event.target.value;
-    get("name").textContent = shown.button.title = nameOf(shown);
+    rewrite(get("name")), rewrite(shown.button);
     keepSoon();
   });
-  get("save").addEventListener("click", () => download(`${Own.fileName(eye.name)}.eye.json`, Own.save(eye), "application/json"));
+  get("save").addEventListener("click", () => download(`${Own.fileName(eye)}.eye.json`, Own.save(eye), "application/json"));
   get("load").addEventListener("click", () => get("file").click());
   get("file").addEventListener("change", async (event) => {
     const [file] = event.target.files;
     event.target.value = "";
     if (!file) return;
     try {
-      if (file.size > 100000) throw new Error("This is not a saved eye.");
+      if (file.size > 100000) throw Own.trouble("notSaved");
       const own = Own.read(engine, await file.text());
       complain(""), begin(own);
-    } catch (error) { complain(error.message); }
+    } catch (error) { complain(error.words ?? (() => error.message)); }
   });
   get("request").addEventListener("click", () => {
     if (changed) tell();  // The files name the powers of the eye that the engine has.
-    get("file-name").value = Own.fileName(eye.name);
+    get("file-name").value = Own.fileName(eye);
     drawTexts();
     get("files").showModal();
   });
@@ -320,11 +323,11 @@ const Editor = (() => {
   let sure = 0;
   get("delete").addEventListener("click", (event) => {
     if (Date.now() - sure > 3000) {
-      sure = Date.now(), event.target.textContent = "Click again to delete";
-      setTimeout(() => { event.target.textContent = "Delete"; }, 3000);
+      sure = Date.now(), write(event.target, "deleteSure");
+      setTimeout(() => write(get("delete"), "delete"), 3000);
       return;
     }
-    sure = 0, event.target.textContent = "Delete";
+    sure = 0, write(event.target, "delete");
     made.splice(made.indexOf(eye), 1);
     keep();
     const next = items[Math.max(items.indexOf(shown) - 1, 0)];
@@ -368,7 +371,7 @@ const Cost = (() => {
   function ask() {
     stop();
     get("cost").classList.add("old");
-    get("verdict").textContent = "Counting\u2026";
+    write(get("verdict"), "counting");
     timer = setTimeout(start, 900, run);
   }
   async function start(mine) {
@@ -383,23 +386,24 @@ const Cost = (() => {
       worker.onmessage = ({ data }) => tell(data);
       worker.onerror = (event) => tell({ failed: event.message });
       worker.postMessage(eye);
-    } catch { get("verdict").textContent = "The cost sheet is not there."; }
+    } catch { write(get("verdict"), "noSheet"); }
   }
 
   function tell({ failed, part, beyond, counts }) {
-    if (failed) return console.error(failed), get("verdict").textContent = "This eye could not be counted.";
+    if (failed) return console.error(failed), write(get("verdict"), "notCounted");
     get("cost").classList.remove("old");
-    const going = part < 1 ? ` (${Math.round(part * 100)} % counted)` : "";
-    get("verdict").textContent = (beyond.length ? "Heavier than the watch as it comes, which was measured. It may stutter." :
-      part < 1 ? "No heavier than the measured watch up to now." : "No heavier than the watch as it comes, which was measured in time.") + going;
+    const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
+    write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
     get("verdict").className = beyond.length ? "heavy" : "";
     const rows = (list) => list.map(({ name, value, share }) => {
-      const row = document.createElement("div"), bar = document.createElement("i"), much = document.createElement("span");
-      row.className = "count", row.title = `${value.toLocaleString("en")} ${name}`;
+      const [row, called, much, bar] = ["div", "span", "output", "i"].map((kind) => document.createElement(kind));
+      row.className = "count";
+      write(row, () => `${value.toLocaleString(Language.tag)} ${countName(name)}`, "title");
+      write(called, () => countName(name));
       bar.style.width = `${Math.min(share, 1.5) / 1.5 * 100}%`;
       if (share > 1.1) row.classList.add("heavy");
-      much.textContent = share >= 10 ? "new" : `${Math.round(share * 100)} %`;
-      row.append(name, much, document.createElement("b"));
+      write(much, share >= 10 ? "isNew" : ["percent", { n: Math.round(share * 100) }]);
+      row.append(called, much, document.createElement("b"));
       row.lastChild.append(bar);
       return row;
     });

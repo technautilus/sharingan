@@ -40,6 +40,17 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 **No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,068 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
+## In the list of the README
+
+The README lists the eyes of every pack but this one. It takes the series and the names of the eyes, in English, in Chinese and in Japanese, from a table like this on the page of the pack. The living page takes them from there too, and the name of the pack from the line *The pack*: that is what its button is called. A Chinese or a Japanese name may be left out: the English one is shown in that language then. Without the line *The pack* the button has the name of the folder.
+
+| Eye | Example | 示例 | 見本 |
+| --- | --- | --- | --- |
+| The pack | Example | 示例 | 見本 |
+| `three_tomoe` | Three tomoe | 三勾玉 | 三つ巴 |
+| `example` | The blade | 刀刃 | 刃 |
+| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） | うちはサスケ（永遠の万華鏡） |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence.

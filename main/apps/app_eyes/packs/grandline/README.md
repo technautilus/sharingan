@@ -19,7 +19,7 @@ There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py)
 
 ## What is missing
 
-The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: today everything beyond the lids is black, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
+The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: this style has neither a [line along the lids nor a skin](../../README.md#make-a-style) yet, which a style can have now, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
 
 ## What it names
 
@@ -61,6 +61,13 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Tables in the fast memory | 130,570 bytes | 131,328 bytes | 99 % |
 
 So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
+
+## In the list of the README
+
+| Eye | One Piece | 海贼王 | ONE PIECE |
+| --- | --- | --- | --- |
+| The pack | Grandline | 海贼王 | ONE PIECE |
+| `mihawk` | Mihawk | 鹰眼米霍克 | ジュラキュール・ミホーク |
 
 ## Made by
 

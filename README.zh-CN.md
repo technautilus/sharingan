@@ -1,186 +1,233 @@
 # 眼灵 Irisling
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [日本語](README.ja.md)
 
-眼灵是为 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 写的眼睛引擎：这个固件把手表的圆屏变成一只活的眼睛。手指可以转动它，点一下它会发动瞳力，没人碰的时候它会自己看来看去。
+眼灵是 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的固件，在手表的圆屏上绘制一只会动的眼睛，由一个引擎和多个眼睛包组成。
 
-手表里有哪些眼睛，由**组合包**决定。默认的组合包是写轮眼，有《火影忍者》和《博人传》里的 27 只眼睛。[其他组合包](main/apps/app_eyes/packs/README.md)（英文）里有《鬼灭之刃》《电锯人》《死神》《海贼王》里的名眼，以及《火影忍者》里的更多眼睛。你也可以[做一只自己的眼睛](#做一只自己的眼睛)。引擎本身不涉及任何一只具体的眼睛。
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，睁大，花纹转了一圈"></p>
 
-**[在浏览器里看活的眼睛](https://yunho7687.github.io/irisling/)：** 运行的就是手表的代码，有全部组合包，还有一个编辑器可以做自己的眼睛。不需要手表。
-
-<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：第一次眨眼、瞥向一旁、睁大、图案转一圈、出现一瞬间的重影，然后平静下来"></p>
-
-眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。默认组合包在手表上实测，没有一帧迟到，也没有画面撕裂。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
+- 画面由手表实时绘制，每秒 59 帧，不使用预存的图片或视频。
+- 眼睛会眨眼、移动目光，并对按键、触摸和摇晃作出反应。
+- 同一份代码也在浏览器里运行：[yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/?lang=zh)。
 
 ## 眼睛
 
-这里介绍的是默认组合包。按键、手指和摇晃在每个组合包里作用相同；眼睛、瞳力和变化则各有各的。
-
-<p align="center">
-  <img src="docs/images/changes.gif" width="260" alt="十只眼睛依次变化，从一勾玉到带土和卡卡西的万花筒"><br>
-  连按九次右键：一只眼睛变成下一只
-</p>
+默认的包是 [`uchiha`](main/apps/app_eyes/packs/uchiha/README.md)，包含《火影忍者》的 27 只眼睛，从一勾玉到轮回眼。其他包收录《火影忍者》和其他作品的眼睛。每个包各举一只：
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/images/rest.gif" width="240" alt="静止的三勾玉：第一次眨眼后眼白亮起，然后看来看去"><br>没人碰的时候</td>
-    <td align="center"><img src="docs/images/fight.gif" width="240" alt="摇晃手表时，斑的永恒万花筒在各点之间跳动，最后怒视前方并发光"><br>摇晃手表</td>
-    <td align="center"><img src="docs/images/rinnegan.gif" width="240" alt="佐助的轮回眼发动瞳力：圆环先收拢，再向外推开，勾玉同时转动"><br>点一下：轮回眼发动瞳力</td>
+    <td align="center"><img src="docs/images/gallery/uchiha.gif" width="200" alt="带土和卡卡西的万花筒（动图）"><br><a href="main/apps/app_eyes/packs/uchiha/README.md">带土和卡卡西</a><br>火影忍者</td>
+    <td align="center"><img src="docs/images/gallery/kimetsu.gif" width="200" alt="炭治郎的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/kimetsu/README.md">炭治郎</a><br>鬼灭之刃</td>
+    <td align="center"><img src="docs/images/gallery/chainsaw.gif" width="200" alt="玛奇玛的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">玛奇玛</a><br>电锯人</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/glow.gif" width="240" alt="斑的眼睛睁大并发光，虹膜周围有一圈柔和的红光"><br>点一下：眼睛发光</td>
-    <td align="center"><img src="docs/images/negative.gif" width="240" alt="止水的眼睛从瞳孔向外变成负片，然后恢复"><br>瞳力之后，有时出现负片</td>
-    <td align="center"><img src="docs/images/blood.gif" width="240" alt="佐助的永恒万花筒流血，两道血从下眼皮流到屏幕边缘"><br>其中三只眼睛有时会流血</td>
+    <td align="center"><img src="docs/images/gallery/espada.gif" width="200" alt="乌尔奇奥拉的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/espada/README.md">乌尔奇奥拉</a><br>死神</td>
+    <td align="center"><img src="docs/images/gallery/hollow.gif" width="200" alt="虚化一护的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/hollow/README.md">虚化一护</a><br>死神</td>
+    <td align="center"><img src="docs/images/gallery/grandline.gif" width="200" alt="鹰眼米霍克的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/grandline/README.md">鹰眼米霍克</a><br>海贼王</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/gallery/byakugan.gif" width="200" alt="白眼（动图）"><br><a href="main/apps/app_eyes/packs/byakugan/README.md">雏田和宁次</a><br>火影忍者</td>
+    <td align="center"><img src="docs/images/gallery/naruto.gif" width="200" alt="鸣人自己的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/naruto/README.md">鸣人</a><br>火影忍者</td>
+    <td align="center"><img src="docs/images/gallery/orochimaru.gif" width="200" alt="大蛇丸的眼睛（动图）"><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">大蛇丸</a><br>火影忍者</td>
   </tr>
 </table>
 
-![全部 27 只眼睛和名字](docs/images/eyes.png)
+- **引擎**：绘制眼睛，控制眼睛的动作，读取按键、手指和运动传感器。引擎里不包含任何具体的眼睛。
+- **包**：列出一块手表有哪些眼睛，并设定它们的眼形、性格、瞳力和切换方式。
 
-| 操作 | 效果 |
+一个固件包含一个包，在编译时指定。
+
+### 眼睛列表
+
+<!-- The list of the eyes, made by `python3 tools/readme_media/make_media.py list`: do not change it here. -->
+<table>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/uchiha/README.md">uchiha</a></td>
+    <td width="400"><img src="docs/images/eyes/uchiha.png" width="372" alt="uchiha 包里的眼睛"></td>
+    <td>一勾玉、二勾玉、三勾玉、鼬、佐助、佐助（永恒）、佐良娜、富岳、止水、带土和卡卡西、信、治里、南贺、雷、巴鲁、无名、因陀罗、泉奈、斑、斑（永恒）、长门和斑、佐助（轮回眼）、桃式、桃式（金色）、浦式、浦式（蓝色）、辉夜</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
+    <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="byakugan 包里的眼睛"></td>
+    <td>白眼、白眼（发动）、转生眼、净眼</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
+    <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="naruto 包里的眼睛"></td>
+    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（九尾加仙人模式）</td>
+  </tr>
+  <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="orochimaru 包里的眼睛"></td>
+    <td>大蛇丸</td>
+  </tr>
+  <tr>
+    <td><b>死神</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
+    <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="espada 包里的眼睛"></td>
+    <td>乌尔奇奥拉、葛力姆乔</td>
+  </tr>
+  <tr>
+    <td><b>死神</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
+    <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="hollow 包里的眼睛"></td>
+    <td>虚化一护、乌尔奇奥拉（第二阶段）</td>
+  </tr>
+  <tr>
+    <td><b>电锯人</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
+    <td width="400"><img src="docs/images/eyes/chainsaw.png" width="58" alt="chainsaw 包里的眼睛"></td>
+    <td>玛奇玛</td>
+  </tr>
+  <tr>
+    <td><b>鬼灭之刃</b><br><a href="main/apps/app_eyes/packs/kimetsu/README.md">kimetsu</a></td>
+    <td width="400"><img src="docs/images/eyes/kimetsu.png" width="250" alt="kimetsu 包里的眼睛"></td>
+    <td>炭治郎、祢豆子、炼狱、无惨</td>
+  </tr>
+  <tr>
+    <td><b>海贼王</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="grandline 包里的眼睛"></td>
+    <td>鹰眼米霍克</td>
+  </tr>
+  <tr>
+    <td><b>原创设计</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
+    <td width="400"><img src="docs/images/eyes/nova.png" width="58" alt="nova 包里的眼睛"></td>
+    <td>新星</td>
+  </tr>
+</table>
+<!-- The end of the list. -->
+
+## 操作
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/key.gif" width="170" alt="三勾玉变成鼬的万花筒，再变成佐助的"><br>按键</td>
+    <td align="center"><img src="docs/images/finger.gif" width="170" alt="花纹越转越快，然后自己慢慢停下"><br>拖动</td>
+    <td align="center"><img src="docs/images/rinnegan.gif" width="170" alt="轮回眼的圆环先收拢，再向外推开"><br>点击</td>
+    <td align="center"><img src="docs/images/fight.gif" width="170" alt="斑的眼睛四处跳动，然后怒视前方并发光"><br>摇晃</td>
+  </tr>
+</table>
+
+| 操作 | 结果 |
 | --- | --- |
-| 按**右键** | 下一只眼睛。最后一只之后回到第一只。 |
-| 按**左键** | 上一只眼睛。 |
-| 绕着中心**滑动** | 眼睛像沉重的转盘一样转动。手指还在动时松开，它会继续转，再慢慢停下。碰一下就停。 |
-| **点一下** | 眼睛看向你，发动瞳力。 |
-| **摇晃**手表 | 眼睛进入战斗：目光在各点之间跳动，摇得越用力跳得越快。停下后，它会找到你，怒视并发光。 |
-| **同时按住两个键** | 回到启动器。 |
+| 按右侧按键 | 切换到下一只眼睛 |
+| 按左侧按键 | 切换到上一只眼睛 |
+| 手指绕屏幕中心拖动 | 转动花纹，松手后继续转动并逐渐停下 |
+| 点击屏幕 | 发动瞳力，例如发光、花纹旋转 |
+| 摇晃手表 | 进入战斗状态，目光快速跳动 |
+| 同时按住两个按键 | 返回启动器 |
+| 无操作 | 眨眼、移动目光，偶尔发动瞳力，顺序随机 |
 
-**变化。** 两只眼睛之间怎么变，取决于是哪两只。新的勾玉从旧的勾玉里分出来；三勾玉先收拢，再甩开成万花筒；兄弟的图案从边缘转进来，与自己的图案合成永恒万花筒；轮回眼用波纹把旧的颜色推出去。往回变时，过程正好相反。
+默认包的各种反应见[它的说明页](main/apps/app_eyes/packs/uchiha/README.md#what-it-does)（英文）。
 
-**活的眼睛。** 没人碰时，图案先静止 2 到 5 秒，然后眨一下眼，从这时起就是一只带眼皮的完整眼睛。它会眨眼，有时快，有时慢，有时只眨一半；也会瞥向一旁、走神、盯着你看，偶尔自己发光。这不是循环播放：接下来做什么由随机数决定。
+<a name="做一只自己的眼睛"></a>
 
-**瞳力。** 点一下时（它偶尔也会自己发动），眼睛直视着你，眼皮大致保持原样，或者眯起来，偶尔会睁大。接着瞳力显现：图案转一圈，或者出现一瞬间的重影，或者眼睛发光；轮回眼的圆环则先收拢，再向外推开。有时后面还会再接一种。
+## 自定义
 
-结束后，整个画面有时会从瞳孔向外变成负片，片刻后恢复。鼬的万花筒和佐助的两只万花筒有时还会流血，因为它们拥有天照，而天照的代价就是眼睛流血。每次都不完全一样。
+| 内容 | 文件（除 `tools/` 开头的以外，都在 `main/apps/app_eyes/` 下） |
+| --- | --- |
+| 花纹、颜色、瞳孔 | `tools/eyes/patterns/<name>.py` |
+| 眼皮、眼白、阴影、虹膜大小 | `styles/<name>.h` |
+| 性格：眨眼、瞥视、凝视、战斗 | `characters/<name>.h` |
+| 瞳力 | `effects/<name>.h` |
+| 切换到下一只眼睛的方式 | `changes/<name>.h` |
+| 眼睛的选择和顺序 | `packs/<name>/pack.h` |
 
-一分钟不用，屏幕变暗；用电池时，两分钟后关屏。关屏后的第一次按键只负责唤醒。
+每一项的步骤和目前不支持的内容见 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md)（英文）。所有修改都可以在电脑上预览。
 
-## 更多选择
+[网页](https://yunho7687.github.io/irisling/?lang=zh)带有编辑器，可以修改花纹、颜色和瞳孔：选择一只眼睛，点击“改成自己的”，修改数值。点击“用来提 pull request”，显示需要提交的文件。
 
-<p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="一只大眼睛：深红色的虹膜，上半部分近乎黑色，下缘呈锯齿状，瞳孔是白色的，它看来看去，不时眨眼"></p>
+同一个花纹配四种眼形：
 
-一块手表编译时用一个组合包。[组合包的页面](main/apps/app_eyes/packs/README.md)列出了全部组合包、编译方法，以及哪些已经在手表上实测过。
+<p align="center"><img src="docs/images/shapes.png" width="640" alt="鼬的花纹放在四种眼形里：细长上挑的、圆的、大的、眼白是绿色的"></p>
 
-组合包由现成的部分拼成：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中许多眼睛与写轮眼无关：它们是其他作品里的名眼，照着动画的画面画成。上面这只是《鬼灭之刃》里灶门炭治郎的眼睛。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
+## 贡献
 
-## 做一只自己的眼睛
+pull request 分两种：
 
-**做一只眼睛最快的办法**是用[活眼睛网页](https://yunho7687.github.io/irisling/)里的编辑器（界面是英文）。选一只眼睛，按 *Make it yours*，再改颜色、形状和瞳孔。*For a pull request* 会写出仓库需要的两个文件：眼睛的图案，和只含这一只眼睛的组合包。能选的形状都是仓库里已经画好的；新的形状要自己画。
+- **包**：添加或修改眼睛。只包含内容，不改动引擎和默认包。
+- **引擎**：添加供包使用的新功能。没有使用新功能的包，外观和速度保持不变。
 
-想加自己的东西，只要新建一个文件；效果和变化还要在同类的旁边加一行。不用改别人的代码。没有手表也能在电脑上看到结果。
+每只眼睛的行为来自它自己的角色，不照搬别的眼睛。提交眼睛时需要附上[角色档案](CONTRIBUTING.md#what-an-eye-is-reviewed-by)（英文）：角色是谁、只有这只眼睛才有的动作、对操作的反应，以及资料来源。
 
-| 可以加什么 | 你的文件 | 步骤 |
-| --- | --- | --- |
-| **一只眼睛：** 图案和颜色。只画一个形状就够了，手表会把它绕着中心重复。 | `tools/eyes/patterns/<name>.py` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye) |
-| **一种瞳力效果：** 瞳力的另一种表现。 | `main/apps/app_eyes/effects/<name>.h` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) |
-| **一种变化：** 一只眼睛怎样变成另一只。 | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
-| **一种眼形：** 轮廓、眼皮、眼白和阴影，还可以加上眼线和眼睛周围的肤色。只有数字，没有代码。 | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
-| **一种性格：** 多久眨眼、瞥视、凝视、发光，动作多快。只有数字，没有代码。 | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
-| **一个组合包：** 手表里有哪些眼睛，用哪种眼形、性格和瞳力；单只眼睛也可以有自己的眼形和性格。只写几个名字，没有代码。 | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
+如果引擎画不出某只眼睛需要的效果，请提交 [issue](https://github.com/yunho7687/irisling/issues) 并附上对应画面的截图，中文或英文均可。规则和检查方法见 [CONTRIBUTING.md](CONTRIBUTING.md#two-kinds-of-pull-request)（英文）。
 
-编译和刷进手表的就是一个组合包：手表原本的样子是其中一个，其余的见[组合包列表](main/apps/app_eyes/packs/README.md)（英文）。所以，只想从已有的内容里挑选、配出自己的手表，写一个文件就够了，不用画图。
+## 编译和烧录
 
-最小的一只眼睛全部写在 [`example.py`](tools/eyes/patterns/example.py) 里：一片刀刃，绕着瞳孔重复三次。具体步骤的说明目前只有英文。想分享你做的东西，请看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+需要准备：
 
-## 其他应用
+- M5Stack StopWatch，型号 C152 或 C152-V11
+- 支持数据传输的 USB-C 线
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)
 
-固件以 M5Stack 的官方固件为基础，启动器和**设置**来自那里，其他官方应用没有保留。
+### 编译
 
-以前这里还有两个应用，现在搬到了 [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons)：Talk 把手表变成按住说话的 USB 麦克风，Monitor 显示 Mac 的负载。
-
-## 需要什么
-
-- M5Stack StopWatch Dev Kit（C152 或 C152-V11）：ESP32-S3、16 MB 闪存、8 MB PSRAM、466 x 466 像素的圆形 AMOLED 屏。
-- 一根能传数据的 USB-C 线。
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。要自己画眼睛，需要 Python 3.12。
-
-在 macOS 上编译，每次改动也会在 Linux 上[自动检查](CONTRIBUTING.md#the-check-of-a-pull-request)。Windows 还没有试过。
-
-## 编译
+在已激活 ESP-IDF 的终端里运行以下命令。目录的路径不能包含空格。
 
 ```bash
 git clone https://github.com/yunho7687/irisling.git
 cd irisling
-python3 fetch_repos.py                 # 把依赖组件下载到 components/，需要几分钟
-idf.py -DIDF_TARGET=esp32s3 build      # 在已激活 ESP-IDF 的终端里运行
+python3 fetch_repos.py
+idf.py -DIDF_TARGET=esp32s3 build
 ```
 
-目录的路径里不能有空格，否则 M5GFX 无法编译。
+以上命令编译默认包。编译其他包时，指定包的名字和单独的编译目录：
 
-如果组件管理器说找不到某个组件，而环境变量 `IDF_COMPONENT_LOCAL_STORAGE_URL` 又有值，请先 unset 它，再重新编译。ESP-IDF 的安装程序可能把它指向一个组件不全的本地镜像。
+```bash
+idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
+```
 
-## 烧录
+默认包已在手表上实测，没有迟到的帧。其他包大多尚未实测，各包的状态见[包的列表](main/apps/app_eyes/packs/README.md)（英文）。
 
-连接手表，找到它的串口：macOS 用 `ls /dev/cu.usbmodem*`，Linux 用 `ls /dev/ttyACM*`，Windows 看设备管理器。用它替换下面的 `PORT`。
+### 烧录
 
-**先备份手表里现有的内容。** 只有这样才能完全恢复到现在的状态。下面的命令读出整个闪存：
+把 `PORT` 换成手表的串口，例如 macOS 上的 `/dev/cu.usbmodem101`。
+
+1. 备份手表的闪存。只有用这个文件才能完全恢复手表现在的状态。文件里包含 Wi-Fi 密码，不要发给别人。
 
 ```bash
 esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 ```
 
-这个文件包含手表保存的一切，也包括 Wi-Fi 密码。不要分享给别人。
-
-然后烧录：
+2. 烧录固件。如果包使用了单独的编译目录，命令是 `idf.py -B build/kimetsu -p PORT flash`。
 
 ```bash
 idf.py -p PORT flash
 ```
 
-手表开机后先进入启动器，在那里打开 **Irisling**（眼灵）。无论编译的是哪个组合包，应用目前都用默认组合包的图标。
+3. 在启动器里打开 **Irisling**。
 
-原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
+> [!WARNING]
+> - 不要使用 `erase-flash`，它会删除手表的设置。
+> - WorkOS init() 大会的胸牌是同一款手表，但闪存分区不同。烧录后其中的个人资料是否保留，尚未测试。没有备份时不要烧录。
+> - 本固件只包含 M5Stack 官方固件中的启动器和设置，不包含其他官方应用。
 
-**WorkOS init() 大会发的胸牌是例外。** 它是同一款手表，但闪存的分区不同。我们没有试过胸牌里的个人资料能不能保留下来：请先按上面的方法做好备份。
+找不到手表、编译出错、恢复原来的固件，见[编译和烧录（详细版）](docs/FLASH.zh-CN.md)。
 
-如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。如果手表里还是旧版固件，请先退出 Talk 和 Monitor：它们自己占用 USB 口。
+## 文档
 
-最简单的退路是 M5Stack 的官方固件：[他们的教程](https://docs.m5stack.com/zh_CN/guide/restore_factory/stopwatch)用 M5Burner 把它重新写进手表，随时都可以，也不需要备份。之后手表就像新的一样，原来的设置不会保留。
-
-如果要恢复自己的备份：
-
-```bash
-esptool.py --chip esp32s3 -p PORT write_flash \
-  --flash_mode keep --flash_freq keep --flash_size keep 0 factory-backup.bin
-```
-
-## 代码结构
-
-| 目录 | 内容 |
-| --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Irisling。`engine/` 是引擎，负责画眼睛、让它活起来，不涉及任何一只具体的眼睛。`packs/`、`styles/`、`characters/`、`effects/` 和 `changes/` 是内容，也就是手表显示什么。旁边的文件是手表上的前端。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
-| `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
-| `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
-| [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |
-| `tests/` | 在电脑上运行的测试。 |
-| `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具、活眼睛的网页（`eyes_web/`），以及生成字体和图标的脚本。 |
-| `web/` | 将来用浏览器直接安装现成固件的网页，由 `tools/make_site.py` 生成。还没有在手表上试过，也没有公开。 |
-
-没有手表也能看到活的眼睛，也可以修改它。在任何浏览器里打开[活眼睛网页](https://yunho7687.github.io/irisling/)，就能看到手表上的眼睛：点它、拖它、摇它。它的源码在 [`tools/eyes_web`](tools/eyes_web/README.md)。下面的命令把默认组合包的眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
-
-```bash
-python3 fetch_repos.py mooncake-ui      # 只需一次
-cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
-cmake --build build/eyes_preview --target eyes_preview gaze_preview
-build/eyes_preview/eyes_preview build/eyes_preview/out
-```
-
-需要 CMake、Ninja、zlib 和支持 C++20 的编译器，不需要 ESP-IDF。去掉 `--target` 会把眼睛的测试也一起编译，时间长得多。
-
-`python3 tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow，要运行几分钟。
-
-## 参与
-
-欢迎报告问题、提想法、提交 pull request，中文或英文都可以。做法和测试方法见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+- [工作原理](docs/ARCHITECTURE.zh-CN.md)：架构说明，附图
+- [预览](docs/PREVIEW.md)（英文）：在电脑上生成眼睛的图片和影片
+- [包](main/apps/app_eyes/packs/README.md)（英文）：编译、制作和测量一个包
+- [应用说明](main/apps/app_eyes/README.md)（英文）：应用的各个部分，以及如何添加
+- [AGENTS.md](AGENTS.md)（英文）：给 AI 助手的说明
 
 ## 许可
 
 代码使用 [MIT 许可证](LICENSE)，© 2026 Yunho Ding 和 M5Stack Technology CO LTD。
 
-**不属于 MIT 的部分：** 勾玉和八只万花筒的图形，是根据 ShounenSuki 和 Ju gatsu mikka 在 Wikimedia Commons 上的图画制作的，使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans)。本页上这些眼睛的图片和启动器图标也一样。[THIRD_PARTY.md](THIRD_PARTY.md) 列出了这些图画，以及用到的字体和库各自的许可证。
+**不属于 MIT 的部分：** 勾玉和八只万花筒的图形。它们根据 ShounenSuki 和 Ju gatsu mikka 在 Wikimedia Commons 上的图制作，使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans) 许可。这些眼睛的图片和启动器图标使用同样的许可。全部来源、字体和库见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
-这是一个粉丝出于兴趣做的个人小项目，与 M5Stack 以及《火影忍者》《博人传》和其他作品的权利人都没有关系，也没有得到他们的认可；名称和设计归权利人所有。
+本项目是粉丝作品，与 M5Stack、《火影忍者》《博人传》及其他作品的权利人没有关系，也未获得他们的认可。名称和设计归各自的权利人所有。
+
+## 贡献者
+
+此处列出参与眼灵开发的人。原版固件及其作者列在[致谢](#致谢)里。
+
+| 名字 | 贡献 |
+| --- | --- |
+| <img src="https://github.com/yunho7687.png?size=64" width="32" align="middle" alt=""> [yunho7687](https://github.com/yunho7687) | 作者和维护者 |
+| <img src="https://github.com/ArcueidShiki.png?size=64" width="32" align="middle" alt=""> [ArcueidShiki](https://github.com/ArcueidShiki) | 包 [`nova`](main/apps/app_eyes/packs/nova/README.md) 和效果 [Twinkle](main/apps/app_eyes/effects/README.md#twinkle)（[#7](https://github.com/yunho7687/irisling/pull/7)） |
 
 ## 致谢
 
-感谢 M5Stack 开放[原版固件的源码](https://github.com/m5stack/M5StopWatch-UserDemo)，也感谢为它做过贡献的人：Simon J. Stuart（亮屏时关闭电源灯、PlatformIO 支持）和 Rui Xu（Wi-Fi 设置）。
+- M5Stack：[原版固件的源码](https://github.com/m5stack/M5StopWatch-UserDemo)
+- Simon J. Stuart：原版固件中亮屏时关闭电源灯的功能，以及对 PlatformIO 的支持
+- Rui Xu：原版固件的 Wi-Fi 设置

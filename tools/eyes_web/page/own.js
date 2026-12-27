@@ -69,68 +69,71 @@ function makeOwn() {
     JSON.stringify({ format: Format, version: Version, name, level, colours, shapes, rings, pupil, core, upright, turns }, null, 1)
       .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
 
-  // Reads such a file, and says in plain words what is wrong with it. It may come from anybody: only what is checked here
-  // goes on.
+  // An error with the words for it, as language.js wants them: [key, values].
+  const trouble = (key, values) => Object.assign(new Error(key), { words: [key, values] });
+
+  // Reads such a file, and says what is wrong with it. It may come from anybody: only what is checked here goes on.
   function read(engine, text) {
-    const need = (kept, what) => { if (!kept) throw new Error(what); };
+    const need = (kept, key, values) => { if (!kept) throw trouble(key, values); };
     let file;
-    try { file = JSON.parse(text); } catch { throw new Error("This is not a saved eye."); }
-    need(file && typeof file === "object" && file.format === Format, "This is not a saved eye.");
-    need(file.version === Version, "This eye was saved by another version of the page.");
+    try { file = JSON.parse(text); } catch { throw trouble("notSaved"); }
+    need(file && typeof file === "object" && file.format === Format, "notSaved");
+    need(file.version === Version, "otherVersion");
     const number = (value, least, most, what) => {
-      need(typeof value === "number" && value >= least && value <= most, `${what} must be a number from ${least} to ${most}.`);
+      need(typeof value === "number" && value >= least && value <= most, "notInRange", { what: [what], least, most });
       return value;
     };
     const list = (value, least, most, what) => {
-      need(Array.isArray(value) && value.length >= least && value.length <= most, `The file has no sound list of ${what}.`);
+      need(Array.isArray(value) && value.length >= least && value.length <= most, "noList", { what: [what] });
       return value;
     };
-    need(levels(engine).includes(file.level), "The level of this eye is not known here.");
+    need(levels(engine).includes(file.level), "noLevel");
     const eye = {
       name: typeof file.name === "string" ? file.name.slice(0, 60) : "",
       level: file.level,
-      colours: list(file.colours, 2, 64, "colours").map((stop) => {
-        list(stop, 2, 2, "colours");
-        need(/^#[0-9a-f]{6}$/i.test(stop[1]), "A colour must be written as #rrggbb.");
-        return [number(stop[0], 0, 1, "The place of a colour"), stop[1].toLowerCase()];
+      colours: list(file.colours, 2, 64, "listColours").map((stop) => {
+        list(stop, 2, 2, "listColours");
+        need(/^#[0-9a-f]{6}$/i.test(stop[1]), "colourForm");
+        return [number(stop[0], 0, 1, "colourPlace"), stop[1].toLowerCase()];
       }),
-      shapes: list(file.shapes, 0, 36, "shapes").map((shape) => {
+      shapes: list(file.shapes, 0, 36, "listShapes").map((shape) => {
         const drawing = shelf(engine).indexOf(shape?.from);
-        need(drawing >= 0, `This page has no drawing "${String(shape?.from).slice(0, 40)}".`);
+        need(drawing >= 0, "noDrawing", { drawing: String(shape?.from).slice(0, 40) });
         need(Number.isInteger(shape.piece) && shape.piece >= 0 && shape.piece < engine._shelf_pieces(drawing),
-             `The drawing "${shape.from}" has no such piece.`);
-        need(Number.isInteger(shape.times), "A shape goes around a whole number of times.");
-        return { from: shape.from, piece: shape.piece, times: number(shape.times, 1, engine._own_most(), "How often a shape goes around"),
-                 out: number(shape.out, -2, 2, "How far out a shape is"), turn: number(shape.turn, -360, 360, "The angle of a shape") };
+             "noPiece", { drawing: shape.from });
+        need(Number.isInteger(shape.times), "timesWhole");
+        return { from: shape.from, piece: shape.piece, times: number(shape.times, 1, engine._own_most(), "shapeTimes"),
+                 out: number(shape.out, -2, 2, "shapeOut"), turn: number(shape.turn, -360, 360, "shapeAngle") };
       }),
-      rings: list(file.rings, 0, 36, "rings").map((ring) => {
-        list(ring, 3, 3, "rings");
-        return [number(ring[0], 0, 1.1, "The radius of a ring"), number(ring[1], 0, 1, "The width of a ring"),
-                number(ring[2], 0, 1, "The strength of a ring")];
+      rings: list(file.rings, 0, 36, "listRings").map((ring) => {
+        list(ring, 3, 3, "listRings");
+        return [number(ring[0], 0, 1.1, "ringRadius"), number(ring[1], 0, 1, "ringWidth"),
+                number(ring[2], 0, 1, "ringStrength")];
       }),
-      pupil: number(file.pupil, 0, 1, "The pupil"),
-      core: list(file.core, 2, 2, "distances of the core").map((value) => number(value, 0, 1, "The core")),
+      pupil: number(file.pupil, 0, 1, "thePupil"),
+      core: list(file.core, 2, 2, "listCore").map((value) => number(value, 0, 1, "theCore")),
       // A file from before these two has none of them.
-      upright: number(file.upright ?? 0, 0, MostUpright, "In how many positions it stands upright"),
+      upright: number(file.upright ?? 0, 0, MostUpright, "uprightNumber"),
       turns: file.turns ?? true,
     };
-    need(Number.isInteger(eye.upright), "An eye stands upright in a whole number of positions.");
-    need(typeof eye.turns === "boolean", "Whether its power may turn it must be true or false.");
+    need(Number.isInteger(eye.upright), "uprightWhole");
+    need(typeof eye.turns === "boolean", "turnsForm");
     const places = eye.colours.map(([at]) => at);
     need(places[0] === 0 && places.at(-1) === 1 && places.every((at, i) => !i || at > places[i - 1]),
-         "The colours must go from 0 to 1, each further out than the last.");
-    need(eye.core[0] <= eye.core[1], "The core must go from the smaller distance to the larger one.");
-    need(room(engine, eye) >= 0, "This eye has more shapes than the watch can show.");
+         "colourOrder");
+    need(eye.core[0] <= eye.core[1], "coreOrder");
+    need(room(engine, eye) >= 0, "tooMany");
     return eye;
   }
 
   // ------------------------------------------ As files of the repository -----------------------------------------
 
-  // The name of its file: small letters and digits, in words joined by one _. A name in other letters gives none.
-  function fileName(name) {
+  // The name of its file: small letters and digits, in words joined by one _. A name in other letters
+  // gives none, and then the file is called after the drawing that the eye began with.
+  function fileName({ name, shapes: [first] }) {
     const file = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, "_").replace(/^[_0-9]+|_+$/g, "").slice(0, Letters).replace(/_+$/, "");
-    return file || "my_eye";
+    return file || (first ? `my_${first.from}`.slice(0, Letters).replace(/_+$/, "") : "my_eye");
   }
   const goodFile = (engine, file) => /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(file) && file.length <= Letters &&
     !Words.has(file) && !shelf(engine).includes(file);
@@ -210,7 +213,7 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
 `;
   }
 
-  return { shelf, levels, from, give, room, outlines, save, read, fileName, goodFile, pattern, powers, pack, round, MostUpright };
+  return { shelf, levels, from, give, room, outlines, save, read, trouble, fileName, goodFile, pattern, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.
 if (typeof module === "object") module.exports = Own;
