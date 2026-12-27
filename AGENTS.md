@@ -171,7 +171,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-These parts are being changed at the moment, so ask in an issue before you build on them: the kinds of eyes (`Level`), the numbers of the skin, one size of the iris for all eyes of a pack, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+These parts are being changed at the moment, so ask in an issue before you build on them: the numbers of the skin, one size of the iris for all eyes of a pack, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
 
 ## Never without a person
 
