@@ -44,11 +44,13 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 In the usual build, without a choice, every style has a preview of its own: `gaze_preview_style_cold`. So several can be compared. [The guide of the app](../README.md#make-a-style) says how to make a style of your own.
 
+The file of a pack has the numbers of its styles too. After a change in a style that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes: a test says when one is out of date.
+
 ## For single eyes
 
 A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (cold, sarada)`. Any style of this folder can be named there, if its iris is no larger than that of the pack and at least half of it: such an eye is [drawn smaller](../packs/README.md#a-smaller-eye) than the others.
 
-A file that is made for single eyes says only what it changes. [`dark.h`](dark.h) has two lines, `White` and `RimLine`: the eye keeps the lids, the shadow and the look of its pack, and the ball around its iris is dark. A number that such a file leaves out is that of the style of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_STYLE=dark`, it is the style of the watch with a dark ball.
+A file that is made for single eyes says only what it changes. [`dark.h`](dark.h) has two lines, `White` and `RimLine`: the eye keeps the lids, the shadow and the look of its pack, and the ball around its iris is dark. A number that such a file leaves out is that of the style of the pack; one that the pack leaves out too is that of `plain`. Built alone, as `-DEYES_STYLE=dark`, it is `plain` with a dark ball.
 
 ## cold
 

@@ -11,7 +11,7 @@ PUPIL = disc(150, 150, 60).difference(LIGHT)
 EYE = Eye(
     name="うずまきナルト",
     about="Naruto Uzumaki · his own eye",
-    kind="tomoe",
+    kind="low",
     shapes=[(PUPIL, 1)],
     # Two flat tones of blue with clean edges, like a cel, and the thick black line around them.
     colours=[(0, (255, 255, 255)), (0.37, (255, 255, 255)), (0.39, (28, 78, 164)), (0.52, (28, 78, 164)),

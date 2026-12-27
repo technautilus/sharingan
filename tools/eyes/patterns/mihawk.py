@@ -18,7 +18,7 @@ def stroke(radius, thin, thick, degrees):
 EYE = Eye(
     name="鷹の目",
     about="One Piece · Dracule Mihawk",
-    kind="mangekyo",
+    kind="middle",
     shapes=[(stroke(79, 12, 20, 60), 1)],
     colours=[(0, (255, 232, 72)), (0.46, (255, 216, 32)), (0.56, (252, 176, 16)), (0.80, (236, 120, 8)),
              (0.83, (18, 10, 2)), (1, (8, 4, 0))],

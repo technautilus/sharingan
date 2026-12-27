@@ -41,11 +41,16 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
+CHANGE = "engine/kinds/change.h"
+SURFACE, KINDLE, BLOOM = ([f"-DEYES_CHANGES={own},Rings"] for own in ("Surface,Bloom", "Kindle,Bloom", "Bloom"))
 LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
+UCHIHA_LIDS = ("EYES_STYLE=uchiha", ["eye_style_test"])
+MIRRORED_LIDS = ("EYES_STYLE=cold_right", ["eye_style_test"])
+OUTLINE, MIRROR = "engine/kinds/outline.h", "engine/kinds/mirror.h"
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
@@ -195,13 +200,26 @@ FAULTS = {
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
-    "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
+    "the glare and the glow add up": (SCREEN_H, "pose.bright * (1.0f - pose.glow)", "pose.bright"),
     "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
     "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
     "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
     "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
+    "the lower lid does not smile": (LIDS, "lower  = lower.to(o.smile_lower, smile * smile * smile);", "", KIMETSU_LIDS),
+    "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f) {", "if (false) {", KIMETSU_LIDS),
+    "a low smile is as flat as a whole one": (LIDS, "CheekRound = 0.45f", "CheekRound = 0.0f", KIMETSU_LIDS),
+    "half a worry is half the way": (LIDS, "worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f)", "worry", KIMETSU_LIDS),
+    "shut lids hang in a laugh": (LIDS, "o.shut = o.shut.to(o.smile_shut, smile);", "", KIMETSU_LIDS),
+    "a worried eye is angry": (LIDS, "upper.to(o.worried_upper, part)", "upper.to(o.angry_upper, part)", KIMETSU_LIDS),
+    "the corners of a worried eye stay where they were": (LIDS, "o     = o.moved(o.worried_corners, part);", "", KIMETSU_LIDS),
+    "a smile goes on beyond its whole": (LIDS, "std::min(pose.smile, 1.0f)", "pose.smile", KIMETSU_LIDS),
+    "an angry lid covers the pupil": (OUTLINE, "> lowest) part -=", "> 9.0f) part -=", UCHIHA_LIDS),
+    "a style cannot give an arc of a laugh of its own": (OUTLINE, "if (o.smile_shut.pull <= 0.0f)", "if (true)", KIMETSU_LIDS),
+    "in a mirror an eye is worried at the wrong corner": (MIRROR, "{o.worried_corners.outer, o.worried_corners.inner}", "{o.worried_corners.inner, o.worried_corners.outer}", MIRRORED_LIDS),
+    "the line along the lids stays behind when a face moves a corner": (LINE, "row(slopes.inner)", "row(o.inner_y)", LINED),
+    "the line along an angry lid has no room to turn at the corner": (OUTLINE, "Room = 0.95f", "Room = 0.10f", LINED),
     "the edge of the shadow does not go on from row to row": (LIDS, ", shaded -= Sub * up)", ")", STEEP),
     "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
@@ -358,7 +376,7 @@ FAULTS = {
     "a finger that stops the way home is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "false;"),
     "a finger that comes before the way home begins is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "_speed != 0.0f;"),
     "an upright eye that is aslant is said to be quiet": (TURNTABLE, "_speed == 0.0f && !_aslant)", "_speed == 0.0f)"),
-    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs &&", " &&"),
+    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs);", ");"),
     "a tap on an upright eye sets it aslant": (TURNTABLE, "aside(stands, turned + _behind)", "aside(stands, turned)"),
     "the pushes of a ring wave do not get weaker": (RING_WAVE, ".times = 0.52f, .like = 0", ".times = 1.00f, .like = 0"),
     "a ring wave brings the ball nearer": (RING_WAVE, "play::Channel::Tight, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n", "play::Channel::Near, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n"),
@@ -402,6 +420,8 @@ FAULTS.update({
     "the line of a small eye is made for the corners of the pattern": (LINE, "    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;\n", "", THREE_SIZES),
     "the line of a small eye has the widths of the pattern's": (LINE, "&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,\n          &Style::lower_line_out, &Style::tip_in", "&Style::tip_in", THREE_SIZES),
     "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
+    "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "the line of a small eye begins in the rows of the pattern's corners": (LINE, "slopes.inner * times", "slopes.inner", THREE_SIZES),
     "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * feel::Size;", THREE_SIZES),
     "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
@@ -427,17 +447,20 @@ CHARACTER_FAULTS = {
     "the player takes the pace back from the pack": (PLAYED, "return _habits->settle_pace;", "return characters::All[0].settle_pace;"),
     "two fields of a character have one number": (HABITS, "number(18, uint32_t, away_of", "number(17, uint32_t, away_of"),
     "the table of a character looks for a power at another place": (HABITS, "(kind - 1) * sizeof(Power)", "(kind / 2) * sizeof(Power)"),
-    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
+    "a character of the pack is out of its range": (HABITS, "StareTight, 0.0f, Part, 0.0f, 0.1f", "StareTight, 0.0f, Part, 0.0f, 0.04f"),
 }
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
-SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
-SHAKEN_TEST = "eye_shaken_test"
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
+BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
+SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
+SHAKEN_TEST = "eye_shaken_test"
+FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
+FINGER_TEST = "eye_finger_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -461,6 +484,18 @@ ELSEWHERE = {
     "an eye that nobody has said anything about fights": ((LIFE, "if (!my.due) return fight();", "if (!my.due || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
+    "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
+    "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
+    "nobody sees at once that a finger is there": ((LIFE, "counts ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
+    "an iris that is pushed goes to the finger": ((LIFE, "now == Act::Go && _habits->on_finger == Finger::Push", "false"), FINGER_TEST, FINGERS),
+    "the look stays where the finger left it": ((LIFE, "if (went) my.goes = false;", "if (went) return;"), FINGER_TEST, FINGERS),
+    "a finger moves an eye that does not mind it": ((LIFE, "_habits->on_finger != Finger::Nothing;", "true;"), FINGER_TEST, FINGERS),
+    "no power comes when the finger has gone": ((LIFE, "if (left && my.hand && _habits->finger_casts) cast();", ""), FINGER_TEST, FINGERS),
+    "no blink comes when the finger has gone": ((LIFE, "if (_habits->finger_blinks) blink();", ""), FINGER_TEST, FINGERS),
+    "a second tap ends the power": ((LIFE, "(my.now.hand || !casting())", "true"), FINGER_TEST, FINGERS),
+    "the power turns a pattern that does not turn": ((EFFECTS, "(characters::AllTurn || !effect.turns() || characters::of(eye).turns)", "true"), FINGER_TEST, FINGERS),
+    "a finger cuts off the blink behind which a sign goes": ((LIFE, "characters::Signs && (my.sign != Sign::None || my.out != Answering::Out::No || changing(my))", "false"), SHAKEN_TEST, SHAKEN),
     "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
     "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
@@ -502,7 +537,13 @@ ELSEWHERE = {
     "a part measures eyes that are not in it": ((PROFILE, "one_of_each(ProfilePart::First, count, _eyes)", "one_of_each(0, count, _eyes)"), "eye_profile_test", STYLES_REST),
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
-    "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "the watch as it comes takes a number from nobody": (("characters/uchiha.h", "inline constexpr float HoldFrom ", "inline constexpr float Holds "), CHARACTERS_TEST, []),
+    "nobody stares": ((HABITS, "StareOf, 0, Hundred", "StareOf, 8, Hundred"), CHARACTERS_TEST, []),
+    "the iris lights up when the lids narrow, whoever it is": ((LIFE, "_habits->glare_light * pose.glare", "0.3f * pose.glare"), "eye_characters_test", BARE),
+    "nobody has every effect": (("engine/kinds/habits.h", "Effects[] = {{NoEffect}}", "Effects[] = {{EveryEffect}}"), CHARACTERS_TEST, []),
+    "a pack without a character has that of the watch as it comes": (("packs/left_out.h", "EYES_CHARACTER plain", "EYES_CHARACTER uchiha"), CHARACTERS_TEST, BARE),
+    "a pack without a style has that of the watch as it comes": (("packs/left_out.h", "EYES_STYLE plain", "EYES_STYLE uchiha"), CHARACTERS_TEST, BARE),
+    "a pack without effects has one": (("packs/left_out.h", "#define EYES_EFFECTS\n", "#define EYES_EFFECTS Glow\n"), CHARACTERS_TEST, BARE),
     "an eye has the list of effects of the pack": ((CHARACTERS, "Share[Beside > 0 ? place_of(eye) : 0]", "Share[0]"), "eye_lists_test", OWN_LISTS),
     "an eye shows what is not on its list": ((EFFECTS, "characters::shares_of(eye).share[which] > 0 && ", ""), "eye_lists_test", OWN_LISTS),
     "all effects of a list come equally often": ((EFFECTS, "shares += given.share[i];", "shares += 1;"), "eye_lists_test", OWN_LISTS),
@@ -538,6 +579,8 @@ ELSEWHERE = {
     "two effects can make the ball nothing": ((POSE, "NearBounds{-0.5f, 0.5f}", "NearBounds{-1.0f, 0.5f}"), "eye_bounds_test", BEYOND),
     "the pattern is drawn together further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.2f, 0.3f}"), "eye_bounds_test", BEYOND),
     "the pattern widens further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.3f, 0.2f}"), "eye_bounds_test", BEYOND),
+    "an eye smiles more than wholly": ((POSE, "SmileBounds{0.0f, 1.0f}", "SmileBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
+    "an eye worries more than wholly": ((POSE, "SlantBounds{-1.0f, 1.0f}", "SlantBounds{-1.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the eye glows more than wholly": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "the eye glows less than not at all": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
@@ -558,10 +601,21 @@ ELSEWHERE = {
     "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
     "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
+    "a shape that is to come out where it stands comes from the middle": ((FIGURE, "shape.hole || new_stay ? place.radius", "shape.hole ? place.radius"), "changes/surface_test", SURFACE),
+    "a shape that is to sink where it stands goes to the middle": ((FIGURE, "shape.hole || old_stay ? shape.from.radius", "shape.hole ? shape.from.radius"), "changes/surface_test", SURFACE),
+    "shapes turn into each other in a change in which each stays in its place": ((FIGURE, "apart && !same", "false"), "changes/surface_test", SURFACE),
+    "the light comes back at one blow after a key in the dark": ((SCREEN, "std::max(dark, _dark - seconds / feel::DarkTime)", "dark"), "changes/kindle_test", KINDLE),
+    "what is left of a spin holds up a change without a turn": ((FIGURE, "_change.turn <= 0.0f || _angle", "_angle"), "changes/bloom_test", BLOOM),
+    "the old shapes turn into the new ones where they are to sink": ((FIGURE, "= change.in_place || sinks;", "= change.in_place;"), "changes/bloom_test", BLOOM),
+    "the old shapes that are to sink go into the middle": ((FIGURE, "(sinks && !backward), new", "false, new"), "changes/bloom_test", BLOOM),
+    "the shapes that are to come out where they stand come from the middle on the way back": ((FIGURE, "(sinks && backward);\n    const bool apart", "false;\n    const bool apart"), "changes/bloom_test", BLOOM),
+    "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
+    "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
+    "the piece in which shapes sink does not lie in a mirror on the way back": ((CHANGE, "        back.sink     = sink.mirrored();\n", ""), "eye_changes_test", BLOOM),
     "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
     "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
     "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
-    "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
+    "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.0f, Part, 0.0f, 0.1f", "StareTight, 0.0f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # The ways through the drawing of the outlines, each with its own fault: tests/eye_outlines_test.cpp goes all of them.
 ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, old, new in (
@@ -634,7 +688,10 @@ def attempt(name):
         return name, "CANNOT BE MADE: the code has changed"
     (app / file).write_text(text.replace(old, new))
 
-    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main",
+    # The tests of the engine ask for an eye of a kind and not for somebody: so all eyes have one character, as in
+    # tools/eyes_preview/CMakeLists.txt.
+    flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", "-DEYES_CHARACTER=uchiha",
+             f"-I{copy}/main", f"-I{ROOT}/main",
              *(f"-D{given}" for given, _ in build), *(elsewhere[2] if elsewhere else [])]
 
     def found(test, objects):

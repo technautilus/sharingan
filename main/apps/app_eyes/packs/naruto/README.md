@@ -4,7 +4,7 @@
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
-![The four eyes, one in a row: at rest, looking aside, half covered by the lid, turning under a finger, and showing their power](eyes.png)
+![The four eyes, one in a row: at rest, looking aside, half covered by the lid, looking at a finger at its left, and showing their power](eyes.png)
 
 | | What you see |
 | --- | --- |
@@ -30,7 +30,7 @@ Each eye is Naruto in another state, and each behaves so:
 
 *The four eyes shaken for as long as the bar is white: above at 1.5 g, below at 3 g.*
 
-The pattern never turns by itself, because a slit has to stand and a bar has to lie.
+The pattern never turns, also not under a finger, because a slit has to stand and a bar has to lie: the eye looks at the finger.
 
 **A key** does not spin the eye. The pupil flows from its old form into the new one where it stands, and the new colour runs out from the middle.
 
@@ -56,7 +56,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Grin`: his signature, three times in four. `ChakraSurge`: the great strength of his own body (chapter 579, page 12 [1]). |
 | Never | A cold or a bored look, a slow and heavy blink, a slit, red, a light in the glare. |
 | Not known | How he blinks. Whether his eyes close when he grins: the picture of the official site has a smirk with open eyes. [3] A scene in which he is dizzy. |
-| Not possible yet | Lids that smile: today only the lower lid comes up, so the grin is a small one; the grin after the shaking; an eye that a finger does not turn, and a look that follows the finger. |
+| Not possible yet | Lids that smile: today only the lower lid comes up, so the grin is a small one; the grin after the shaking. |
 
 **Sources.** [1] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to the chapters 4, 103, 579 and 648. [2] [Naruto Uzumaki on Wikipedia](https://en.wikipedia.org/wiki/Naruto_Uzumaki), with what critics wrote. [3] [The official site](https://naruto-official.com/en).
 
@@ -74,7 +74,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Outbreak`: his signature, five times in six. `Heartbeat`: the beast that wakes. The chakra that breaks out can be seen around him (episode 17 [5]), and not in the eye, so he does not have `ChakraSurge`. |
 | Never | A laughing eye: his lower lid rises by a half at most, and that is a sneer. A worried look, a bored look, a calm slow blink before he is spent, the light of a Sharingan in the glare. His chakra is a cloak around him; no source says that the eye itself is a light, so no `Glow`. |
 | Not known | How he blinks. Whether the slit narrows in a scene: no source that was opened says so. |
-| Not possible yet | Angry lids, a slit that narrows, a slit that a finger does not turn but that trembles against it. At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. One time in four the engine lets every eye look aside before its power: he should not. A number of the character for that is in work. |
+| Not possible yet | Angry lids, a slit that narrows, a slit that trembles against a finger: today his look goes with it. At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. One time in four the engine lets every eye look aside before its power: he should not. A number of the character for that is in work. |
 
 **Sources.** [2] as above. [4] [Jinchūriki Forms](https://naruto.fandom.com/wiki/Jinch%C5%ABriki_Forms). [5] [*Naruto*, episode 17](https://naruto.fandom.com/wiki/White_Past:_Hidden_Ambition), against Haku. [6] [*Naruto*, episode 134](https://naruto.fandom.com/wiki/The_End_of_Tears), against Sasuke.
 
@@ -92,7 +92,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Gather`: the bar draws together, and the one opening lets it go. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
-| Not possible yet | A bar that a finger does not turn, and worried lids. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. A number of the character for the look aside is in work. When a tap comes while his look is aside, it glides back in 0.8 s, and should be there in 0.2 s. |
+| Not possible yet | Worried lids. Under a finger he still looks at it, as the other three do; `OnFinger` in his character can say that he does not. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. A number of the character for the look aside is in work. When a tap comes while his look is aside, it glides back in 0.8 s, and should be there in 0.2 s. |
 
 **Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), as a pointer to chapter 409. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420.
 
@@ -110,7 +110,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Sense`: his signature, and the only one. At its end the chakra of the Sage of Six Paths wells up in him (*Jin no Sho*, page 310 [9]), once and evenly, and not in the three waves of the first eye. |
 | Never | Rage, a worried look, a laughing eye, trembling, a heartbeat, a start, a restless look, a tired eye, the long motionless gathering of the sage. The light is that of his cloak and not of the eye, so no `Glow`. |
 | Not known | How he blinks. Which way he looks when he senses a shadow. |
-| Not possible yet | `Sense` as his answer to hard shaking: today he looks aside when it is over. When he is left alone, the look aside goes to both sides one time in three, and the lids do not narrow with it. One time in four the engine lets every eye look aside before its power: then he does it twice. A number of the character for that is in work. A cross that a finger does not turn, and a look that follows the finger. |
+| Not possible yet | `Sense` as his answer to hard shaking: today he looks aside when it is over. When he is left alone, the look aside goes to both sides one time in three, and the lids do not narrow with it. One time in four the engine lets every eye look aside before its power: then he does it twice. A number of the character for that is in work. |
 
 **He is not the sage of the third eye:** that one has to be still to gather his power and loses it when he is disturbed. This one has it, moves with it, and nothing disturbs him. In later stories the iris is orange; here it is yellow, as directly after he got the power. [9]
 

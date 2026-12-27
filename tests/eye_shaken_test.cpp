@@ -21,7 +21,7 @@ using namespace eyes;
 
 namespace {
 
-constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke", "one_tomoe", "madara"};
+constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke", "one_tomoe", "madara", "sarada"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -351,6 +351,35 @@ void knocked()
     std::puts("knocked out: it fights, is gone for a moment, and fights on");
 }
 
+// An eye whose pattern does not turn looks at a finger. But a sign goes behind a blink first, whenever the finger comes.
+void under_a_finger()
+{
+    constexpr Life::Touch Finger{true, true, {0.8f, 0.0f}};
+    for (int wait = 0; wait < 260; wait += 3) {
+        Signed eye(Names[7]);
+        eye.settle();
+        // Shaken until the X is there, and then left alone.
+        while (eye.life.sign() != Sign::Cross) eye.see(1.0f);
+        for (int i = 0; i < wait; ++i) eye.see(0.0f);
+        const bool stood = eye.life.sign() != Sign::None;
+        eye.life.touch(Finger);
+        float time = 0.0f;
+        for (; eye.life.sign() != Sign::None; time += Refresh)
+            eye.see(0.0f), need(time < 6.0f, "a finger keeps no sign in the eye");
+        assert(stood || time == 0.0f);
+        for (int i = 0; i < 90; ++i) eye.see(0.0f);
+        need(eye.pose.look.x > 0.4f * eye.style.look_wide, "then it looks at the finger");
+    }
+    // The finger is there first: shaking makes it dizzy all the same.
+    Signed held(Names[7]);
+    held.settle();
+    held.life.touch(Finger);
+    for (int i = 0; i < 60; ++i) held.see(0.0f);
+    for (float time = 0.0f; held.life.sign() != Sign::Cross; time += Refresh)
+        held.see(1.0f), need(time < 4.0f, "a finger does not hold off the dizziness");
+    std::puts("under a finger: the sign goes behind a blink, and then the eye looks at the finger");
+}
+
 // The same on the screen: the pattern goes and comes back as it stood, and a key, a finger or a tap has it back at
 // once.
 void on_screen()
@@ -519,6 +548,9 @@ void again()
 int main()
 {
     static_assert(characters::Answers, "Built with a pack in which some eye does not fight");
+#ifdef EYES_CHARACTERS_LIVE
+    static_assert(!characters::AllTurn, "A character that is given may say that its pattern does not turn");
+#endif
     disturbed();
     unmoved();
     shuts();
@@ -526,6 +558,7 @@ int main()
     bold();
     dizzy();
     knocked();
+    under_a_finger();
     on_screen();
     hand();
     anywhere();

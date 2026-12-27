@@ -153,7 +153,8 @@ int main()
         for (int8_t wish = 0; wish < Effects::Count; ++wish) {
             const Effects::Program program = effects.pick(eye, last, dice, wish);
             assert(program.count >= 1);
-            if (effects[wish].fits(eye)) assert(program.count == 1 && program.parts[0].effect == wish);
+            if (effects.fits(wish, eye))
+                assert(program.count == 1 && program.parts[0].effect == wish);
             else assert(program.parts[0].effect != wish);
         }
     }

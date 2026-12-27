@@ -131,6 +131,7 @@ inline constexpr float HardFrom    = 0.72f;
 
 // The eye glows by itself now and then while it rests on you. The light is never all that the power has.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
+inline constexpr float GlareLight    = 0.0f;   // And the iris is no lighter: none of the four has a light in the glare.
 inline constexpr float EmberEvery    = 28.0f;  // By itself not more often than this,
 inline constexpr float EmberFrom     = 0.35f;  // so much,
 inline constexpr float EmberTo       = 0.60f;

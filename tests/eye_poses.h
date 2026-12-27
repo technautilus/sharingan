@@ -41,8 +41,8 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
           .white = 1,
           .near  = habits.stare_near,
           .tight = habits.stare_tight}},
-        {"the glare", {.upper = U, .lower = L, .glare = 1, .white = 1}},
-        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .white = 1}},
+        {"the glare", {.upper = U, .lower = L, .glare = 1, .bright = habits.glare_light, .white = 1}},
+        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .bright = 0.5f * habits.glare_light, .white = 1}},
         {"bored", {.upper = style.upper_bored, .lower = style.lower_bored, .white = 1}},
         {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
         {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
@@ -91,8 +91,8 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
           .near  = habits.stare_near,
           .tight = habits.stare_tight,
           .glow  = 1}},
-        {"the glare glows", {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = habits.glare_glow}},
-        {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f}},
+        {"the glare glows", {.upper = U, .lower = L, .glare = 1, .bright = habits.glare_light, .white = 1, .glow = habits.glare_glow}},
+        {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .bright = 0.2f * habits.glare_light, .white = 1, .glow = 0.6f}},
         {"the negative of the power", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}}},
         {"the negative, as it bursts out", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}}},
         {"the negative, as the picture comes back", {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}}},
@@ -107,6 +107,11 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
           .near  = habits.stare_near,
           .tight = habits.stare_tight,
           .blood = {0.0f, 1.0f}}},
+        {"a smile", {.upper = U, .lower = L, .white = 1, .smile = 1}},
+        {"a third of a smile", {.upper = U, .lower = L, .white = 1, .smile = 0.33f}},
+        {"laughing with shut eyes", {.upper = 1, .lower = L, .white = 1, .smile = 1}},
+        {"worried", {.upper = U, .lower = L, .white = 1, .slant = -1}},
+        {"angry", {.upper = U, .lower = L, .white = 1, .slant = 1}},
     };
 }
 
