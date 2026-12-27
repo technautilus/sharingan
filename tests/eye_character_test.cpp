@@ -7,11 +7,11 @@
 // the watch as it comes, once with the example, and once with each of those that wait in the folder.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/model/life.h"
+#include "eye_habit_ranges.h"
 #include "eye_pictures.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
-#include <iterator>
 #include <memory>
 #include <string>
 
@@ -21,53 +21,11 @@ namespace {
 
 namespace f = feel;
 
-// What the life relies on. The compiler says which of these a character does not keep.
-// "One of so many": dice without a side cannot be thrown.
-static_assert(f::TwiceOf >= 1 && f::LongTwiceOf >= 1 && f::CastOf >= 1);
-// Shares of a hundred. Of what the eye may do next, some must be left over: those are the times that it rests on you
-// and blinks.
-static_assert(f::GlanceOf >= 0 && f::AwayOf >= 0 && f::StareOf >= 0 && f::EmberOf >= 0);
-static_assert(f::GlanceOf + f::AwayOf + f::StareOf + f::EmberOf <= 90);
-static_assert(f::QuickOf >= 0 && f::SlowOf >= 0 && f::HalfOf >= 0 && f::QuickOf + f::SlowOf + f::HalfOf <= 100);
-static_assert(f::BriefOf >= 0 && f::LongOf >= 0 && f::BriefOf + f::LongOf <= 100);
-static_assert(f::OpenOf >= 0 && f::StillOf >= 0 && f::OpenOf + f::StillOf <= 100);
-// What something is divided by, and the paces: at none the lids would never arrive.
-static_assert(f::DipTime > 0.0f && f::JumpLeast > 0.0f && f::LidShut > 0.0f && f::LidOpen > 0.0f);
-static_assert(f::FollowPace > 0.0f && f::SnapPace > 0.0f && f::LidPace > 0.0f && f::SettlePace > 0.0f && f::GlarePace > 0.0f);
-// No time is less than none.
-static_assert(std::min({f::LidHeld, f::JumpEach, f::BriefFrom, f::HoldFrom, f::HoldTo, f::LongTo, f::PauseFrom, f::PauseTo,
-                        f::SideLockFrom, f::SideLockTo, f::TinyFrom, f::TinyTo, f::AwayFrom, f::AwayTo, f::AwayHeldFrom,
-                        f::AwayHeldTo, f::StareFrom, f::StareTo, f::StareEvery, f::CastHoldFrom, f::CastHoldTo,
-                        f::CastEvery, f::CastAgain, f::LockFrom, f::LockTo, f::GlareFrom, f::GlareTo, f::AlertTime,
-                        f::EmberEvery, f::EmberHeldFrom, f::EmberHeldTo, f::EmberOutFrom, f::EmberOutTo}) >= 0.0f);
-// The shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom.
-static_assert(f::LidHeld * std::min({f::QuickFrom, f::SlowFrom, 1.0f - f::BlinkVaries}) >= Refresh);
-static_assert(f::QuickFrom > 0.0f && f::QuickTo > 0.0f && f::SlowFrom > 0.0f && f::SlowTo > 0.0f && f::BlinkVaries < 1.0f);
-// Parts of a way go from none of it to all of it: beyond that the lids, the look and the light leave what the shape
-// of the eye and the drawing are made for.
+// A part of a way: from none of it to all of it.
 constexpr bool part(float number)
 {
     return number >= 0.0f && number <= 1.0f;
 }
-static_assert(part(f::HalfFrom) && part(f::HalfTo) && part(f::BlinkDip));
-static_assert(part(f::SideFrom) && part(f::SideTo) && part(f::FightNear));
-static_assert(part(f::OpenLeast) && part(f::StillMost) && part(f::NarrowWeak) && part(f::NarrowStrong) && part(f::NarrowLeast));
-static_assert(part(f::GlareGlow) && part(f::EmberFrom) && part(f::EmberTo) && part(f::EmberNarrow) && part(f::PaceVaries));
-// The ball comes only a little nearer, and a tiny jump is tiny.
-static_assert(f::StareNear >= 0.0f && f::StareNear <= 0.1f && f::StareTight >= 0.0f && f::StareTight <= 0.2f);
-static_assert(f::TinyJump >= 0.0f && f::TinyJump <= 0.1f);
-// The fight begins with more shaking than it ends with: or it would begin and end in every picture.
-static_assert(f::FightUntil > 0.0f && f::FightUntil < f::FightFrom && f::FightFrom <= 1.0f);
-// What the power costs, for each of the four kinds of eye.
-static_assert(std::size(f::Powers) == 4);
-constexpr bool powers()
-{
-    for (const f::Power& power : f::Powers)
-        if (!part(power.open) || !part(power.strain) || power.pace <= 0.0f) return false;
-    return true;
-}
-static_assert(powers());
-
 constexpr Level Levels[] = {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan};
 constexpr uint32_t Seeds[] = {1u, 77u, f::LifeSeed};
 
@@ -87,6 +45,15 @@ bool shut(const Pose& pose)
 bool on_you(const Pose& pose)
 {
     return std::hypot(pose.look.x, pose.look.y) <= 2.0f * f::TinyJump + 1e-4f;
+}
+
+// Every number is in its range, and those that belong together do.
+void numbers()
+{
+    for (const Habits& habits : characters::All) {
+        need(outside(habits).empty(), outside(habits));
+        need(broken(habits, Refresh).empty(), broken(habits, Refresh));
+    }
 }
 
 // Ten minutes of each kind of eye. Before its first blink it is only a pattern, and nobody can guess the moment.
@@ -175,7 +142,9 @@ void asked()
         Life life(f::LifeSeed);
         life.be(eye_of(level));
         for (int i = 0; i < int(12.0f / Refresh); ++i) life.update(Refresh, true);
-        assert(life.awake() && life.cast());
+        // One that uses its power by itself just then ends that first.
+        for (int i = 0; life.casting() || !life.cast(); ++i) life.update(Refresh, true), assert(i < int(30.0f / Refresh));
+        assert(life.awake());
         int began = -1, over = -1;
         for (int i = 0; i < int(60.0f / Refresh) && over < 0; ++i) {
             life.update(Refresh, true);
@@ -269,6 +238,7 @@ void drawn()
 
 int main()
 {
+    numbers();
     living();
     never();
     again();

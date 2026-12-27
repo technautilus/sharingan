@@ -87,7 +87,7 @@ list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libra
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_same_styles eyes_three_styles
-        eyes_bright_ball
+        eyes_bright_ball eyes_same_characters eyes_three_characters eyes_short_temper
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     # The eyes of the tests are in a table of their own.
     set(table "${eyes}/model/eye_designs.cpp")
@@ -153,6 +153,15 @@ foreach(pack same_styles three_styles)
 endforeach()
 target_compile_definitions(eyes_three_styles PUBLIC EYES_STYLES_OF_THE_TEST)
 target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_gentle_bright_ball)
+# And two with characters for single eyes, in the same way. In same_characters every second eye has a character of its
+# own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
+# of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
+# eye is, eyes_short_temper has as the one character of all its eyes.
+foreach(pack same_characters three_characters)
+    target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
+endforeach()
+target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
+target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -264,6 +273,26 @@ endif()
 add_same_films(eye_styles_alike_gentle eye_styles_test_gentle eye_styles_test_three_styles 0 3)
 add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 1 3)
 add_same_films(eye_styles_alike_bright_ball eye_styles_test_bright_ball eye_styles_test_three_styles 2 3)
+# The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
+add_eye_test(eye_characters_test eyes eye_characters_test)
+foreach(pack ${packs})
+    add_eye_test(eye_characters_test_${pack} eyes_pack_${pack} eye_characters_test)
+endforeach()
+add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_characters_test)
+add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
+# As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
+# characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
+foreach(library same_characters three_characters short_temper)
+    add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
+endforeach()
+foreach(character curious veteran)
+    add_eye_test(eye_styles_test_${character} eyes_character_${character} eye_styles_test)
+endforeach()
+add_same_films(eye_characters_same eye_styles_test eye_styles_test_same_characters)
+add_same_films(eye_characters_alike_curious eye_styles_test_curious eye_styles_test_three_characters 0 3)
+add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_test_three_characters 1 3)
+add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
+add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
 # Eyes that stand upright, and those that their power may not turn.
