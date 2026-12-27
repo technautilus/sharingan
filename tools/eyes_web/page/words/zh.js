@@ -150,7 +150,7 @@ WORDS.zh = {
     naruto: "鸣人",
     orochimaru: "大蛇丸",
     espada: "十刃",
-    hollow: "虚化",
+    hollow: "虚",
     chainsaw: "电锯人",
     kimetsu: "鬼灭之刃",
     grandline: "海贼王",

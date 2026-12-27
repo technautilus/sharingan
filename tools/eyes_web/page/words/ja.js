@@ -150,7 +150,7 @@ WORDS.ja = {
     naruto: "ナルト",
     orochimaru: "大蛇丸",
     espada: "十刃",
-    hollow: "虚化",
+    hollow: "虚",
     chainsaw: "チェンソーマン",
     kimetsu: "鬼滅の刃",
     grandline: "ONE PIECE",
