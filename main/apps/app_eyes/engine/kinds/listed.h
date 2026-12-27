@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string_view>
 
 // What a character shows when it uses its power: its list of effects. A pack says which effects are built
@@ -26,10 +27,10 @@ namespace eyes {
 
 struct Listed {
     std::string_view effect;  // Its name in EYES_EFFECTS.
-    int share = 1;            // It begins a use of the power so many times as often as an effect with a share of 1.
+    uint16_t share = 1;       // It begins a use of the power so many times as often as an effect with a share of 1.
     // Only of an effect that closes the power (Effect::closes()): one time in so many it comes, in place of what its
     // own file says. For such an effect the share counts for nothing.
-    int closes_of = 0;
+    uint16_t closes_of = 0;
 };
 
 inline constexpr std::string_view EveryEffect = "every", NoEffect = "none";
@@ -46,11 +47,11 @@ struct SharesOf {
 };
 using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
 
-template <typename Numbers, std::size_t count>
-constexpr Numbers shares_in(const Listed (&list)[count], std::string_view built)
+template <typename Numbers>
+constexpr Numbers shares_in(std::span<const Listed> list, std::string_view built)
 {
     Numbers all;
-    if (count == 1 && list[0].effect == EveryEffect) {
+    if (list.size() == 1 && list[0].effect == EveryEffect) {
         all.every = true;
         for (int i = 0; i < names_in(built) && i < Numbers::Room; ++i) all.share[i] = 1;
         return all;
@@ -83,9 +84,7 @@ constexpr bool sound_list(const Listed (&list)[count])
 {
     for (std::size_t i = 0; i < count; ++i) {
         const Listed& one = list[i];
-        if (one.effect.empty() || one.share < 1 || one.share > MostShare || one.closes_of < 0 ||
-            one.closes_of > MostClosesOf)
-            return false;
+        if (one.effect.empty() || one.share < 1 || one.share > MostShare || one.closes_of > MostClosesOf) return false;
         if (count > 1 && (one.effect == EveryEffect || one.effect == NoEffect)) return false;
         for (std::size_t other = 0; other < i; ++other)
             if (list[other].effect == one.effect) return false;

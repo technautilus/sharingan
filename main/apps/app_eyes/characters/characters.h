@@ -24,6 +24,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <utility>
 
@@ -60,6 +61,11 @@ constexpr bool same_places(const Written& one, const Written& other)
     }
     return true;
 }
+// The two lists of a character as its file has them, with the names: for the tools that write a pack.
+struct Lists {
+    std::span<const Listed> effects;
+    std::span<const std::string_view> never;
+};
 }  // namespace eyes::characters
 
 // The character of the pack. Its file is written in the namespace eyes::feel, as every part of the shelf is, and is
@@ -79,6 +85,7 @@ EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
+inline constexpr Lists Both                = {Effects, Never};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
@@ -92,6 +99,8 @@ template <int place>
 inline constexpr ::eyes::Places SlotWays = pack::Ways;
 template <int place>
 inline constexpr std::string_view SlotWaysNotBuilt = pack::WaysNotBuilt;
+template <int place>
+inline constexpr Lists SlotLists = pack::Both;
 }  // namespace eyes::characters
 
 #define EYES_SLOT 1
@@ -138,6 +147,7 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // at the same place, for as long as it is the same: by the place the life knows whether the next eye has another one. The
 // watch is never built so.
 const Habits& given(const EyeDesign& eye);
+const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power.
 // Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
 // asked of All when the code is compiled begins with "Live ||", as with the styles.
 inline constexpr bool Live = true;
@@ -191,6 +201,12 @@ constexpr bool names_ways()
 }
 inline constexpr bool NameWays = names_ways();
 
+template <std::size_t... place>
+constexpr std::array<Lists, sizeof...(place)> all_lists(std::index_sequence<place...>)
+{
+    return {{SlotLists<int(place)>...}};
+}
+inline constexpr std::array<Lists, 1 + Beside> AllLists = all_lists(std::make_index_sequence<1 + Beside>{});
 // Whether some eye of the build answers to shaking with something else than a fight and its glare. If not, the build
 // has nothing of the other answers (engine/model/life.h).
 constexpr bool only_fights(const Habits& habits)
@@ -247,10 +263,18 @@ inline const Habits& built(const EyeDesign& eye)
 {
     return All[place_of(eye)];
 }
+inline const Shares& built_shares(const EyeDesign& eye)
+{
+    return Share[Beside > 0 ? place_of(eye) : 0];
+}
 // What the character of an eye shows of its power.
 inline const Shares& shares_of(const EyeDesign& eye)
 {
-    return Share[Beside > 0 ? place_of(eye) : 0];
+#ifdef EYES_CHARACTERS_LIVE
+    return given_shares(eye);
+#else
+    return built_shares(eye);
+#endif
 }
 // The changes that the character of an eye names for itself.
 inline const Places& ways_of(const EyeDesign& eye)
