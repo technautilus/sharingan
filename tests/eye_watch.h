@@ -53,6 +53,14 @@ struct Watch : PanelTimes {
     int steps = 0;       // Refreshes that the movement went on in all.
     int least = 100, most = 0;
     Room::Picture told;  // What the meter of the app is told about the last picture.
+    // The main loop of the firmware, which sleeps until its next tick between two pictures: Hal::feedTheDog(). Either
+    // there is none, or it always sleeps, or it goes on at once when the app has asked it to, as AppEyes asks: that
+    // is granted so many times in a row.
+    enum class Loop { None, Sleeps, Asked };
+    static constexpr double Tick = 1000.0;
+    static constexpr int Granted = 30;
+    Loop loop   = Loop::None;
+    int skipped = 0;  // Sleeps of the loop that the app was spared.
 
     explicit Watch(double start = 5e6) : now(start) {}
 
@@ -74,7 +82,15 @@ struct Watch : PanelTimes {
     }
     void picture(const Work& work)
     {
-        const double slot = rhythm.inStep() ? wait(rhythm.next(clock(), work.fast)) : 0.0;
+        const double ended_at = now;
+        if (loop != Loop::None) {
+            const bool skip = _asked && _in_a_row < Granted;
+            _in_a_row       = skip ? _in_a_row + 1 : 0;
+            skipped += skip;
+            if (!skip) now = (std::floor(now / Tick) + 1.0) * Tick;
+        }
+        const double slept = now - ended_at;
+        const double slot  = rhythm.inStep() ? wait(rhythm.next(clock(), work.fast)) : 0.0;
         rhythm.woke(clock());
         constexpr int Between = 200;  // The keys and the finger.
         now += Between;
@@ -121,7 +137,7 @@ struct Watch : PanelTimes {
         rhythm.sent(int32_t(behind));
         told = {.total     = uint32_t(now - work_began),
                 .line      = uint32_t(spare),
-                .between   = Between,
+                .between   = uint32_t(Between + slept),
                 .slot      = uint32_t(slot),
                 .left      = int32_t(refresh + Rhythm::Refresh - uint32_t(int64_t(first))),
                 .behind    = int32_t(behind),
@@ -135,6 +151,7 @@ struct Watch : PanelTimes {
         shown = seen;
         ended = now - began;
         ++pictures;
+        _asked = loop == Loop::Asked && rhythm.due(clock(), uint32_t(Tick));
     }
     void run(int count, const Work& work)
     {
@@ -142,9 +159,13 @@ struct Watch : PanelTimes {
     }
     void reset()
     {
-        torn = late = early = steps = 0;
+        torn = late = early = steps = skipped = 0;
         least = 100, most = 0;
     }
+
+private:
+    bool _asked   = false;  // The app has asked the loop to go on without its sleep,
+    int _in_a_row = 0;      // which it has done so many times in a row.
 };
 
 }  // namespace eyes
