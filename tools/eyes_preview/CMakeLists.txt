@@ -129,9 +129,9 @@ foreach(name ${waiting_changes})
     target_compile_options(eyes_change_${name} PUBLIC ${new_changes})
 endforeach()
 # Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
-# somebody: for them all eyes have the one that the pack names for all.
+# somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_beyond)
+        eyes_six_effects eyes_beyond eyes_two_lines eyes_two_skins)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})

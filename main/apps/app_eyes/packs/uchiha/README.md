@@ -1,6 +1,6 @@
 # uchiha: Sharingan, the watch as it comes
 
-<p align="center"><img src="../../../../../docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
+<p align="center"><img src="../../../../../docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, turns its pattern once around, becomes its negative for a moment and rests again"></p>
 
 The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first tomoe to the eye of Kaguya, in a long, low, slanted eye that rests on you, calm and sure of itself. This is the pack of every build that names no other.
 
@@ -21,7 +21,7 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
   </tr>
   <tr>
     <td align="center"><img src="../../../../../docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a soft red light around its iris"><br>A tap: the eye glows</td>
-    <td align="center"><img src="../../../../../docs/images/negative.gif" width="240" alt="Shisui's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
+    <td align="center"><img src="../../../../../docs/images/negative.gif" width="240" alt="Itachi's eye turns into its negative from the pupil outward, and comes back"><br>Sometimes after the power: the negative</td>
     <td align="center"><img src="../../../../../docs/images/blood.gif" width="240" alt="Blood runs in two streaks from the lower lid of Sasuke's Eternal Mangekyo to the edge of the screen"><br>Sometimes in three of the eyes: blood</td>
   </tr>
 </table>
@@ -118,7 +118,7 @@ In that run no picture of this pack was late. Its heaviest pictures cost about a
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for ten of them**, as far as numbers can say it: [ten eyes with a character of their own](#ten-eyes-with-a-character-of-their-own). The other 17 eyes still share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
