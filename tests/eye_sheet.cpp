@@ -20,7 +20,10 @@
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
 // lines check.py finds two packs that have one character under two names.
 //
-// eye_sheet_own_lists idle tries out which numbers count for nothing: see Idle.
+// eye_sheet_pack_<name> shaken says only which character does not say what it does when the watch is shaken, and ends
+// with 1 if there is one. The tests ask this of every pack.
+//
+// eye_sheet_answers idle tries out which numbers count for nothing: see Idle.
 //
 // The pack is read once before choice.h reads it: only here can be told what a pack leaves out from what it says.
 #ifdef EYES_PACK
@@ -84,12 +87,72 @@ std::string written(bool flag)
 {
     return flag ? "true" : "false";
 }
-// A name of answers.h, by its number.
-template <typename Name>
-    requires std::is_enum_v<Name>
-std::string written(Name name)
+// A name of answers.h. A new one has to be written here: the compiler names it.
+std::string written(Shake name)
 {
-    return std::to_string(uint32_t(name));
+    switch (name) {
+        case Shake::Disturbed:
+            return "Shake::Disturbed";
+        case Shake::Fight:
+            return "Shake::Fight";
+        case Shake::Unmoved:
+            return "Shake::Unmoved";
+        case Shake::Rocked:
+            return "Shake::Rocked";
+        case Shake::Shut:
+            return "Shake::Shut";
+        case Shake::AsWeak:
+            return "Shake::AsWeak";
+        case Shake::Dizzy:
+            return "Shake::Dizzy";
+        case Shake::KnockedOut:
+            return "Shake::KnockedOut";
+    }
+    return "?";
+}
+std::string written(After name)
+{
+    switch (name) {
+        case After::Blink:
+            return "After::Blink";
+        case After::Glare:
+            return "After::Glare";
+        case After::SlowBlink:
+            return "After::SlowBlink";
+        case After::Gaze:
+            return "After::Gaze";
+        case After::Sleep:
+            return "After::Sleep";
+        case After::AsWeak:
+            return "After::AsWeak";
+    }
+    return "?";
+}
+std::string written(Sign name)
+{
+    switch (name) {
+        case Sign::None:
+            return "Sign::None";
+        case Sign::Spiral:
+            return "Sign::Spiral";
+        case Sign::Cross:
+            return "Sign::Cross";
+        case Sign::Pinpoint:
+            return "Sign::Pinpoint";
+    }
+    return "?";
+}
+std::string written(Finger name)
+{
+    switch (name) {
+        case Finger::Look:
+            return "Finger::Look";
+        case Finger::Push:
+            return "Finger::Push";
+        case Finger::Nothing:
+            return "Finger::Nothing";
+    }
+    return "?";
 }
 std::string written(Rgb colour)
 {
@@ -111,7 +174,7 @@ template <typename Type>
 Said said(const Type& number, const char* type, const char* name, const char* text)
 {
     return {&number, std::string("inline constexpr ") + type + " " + name + " = " + written(number) + ";", text, name,
-            written(number) == written(Type{})};
+            !std::is_enum_v<Type> && written(number) == written(Type{})};
 }
 
 // The list of effects, always in the same order: two files that say the same say it in the same words.
@@ -424,15 +487,19 @@ Way way(const EyeDesign& eye, float shaken, float seconds)
     const float pixels = styles::of(eye).iris_size * Radius;
     return {(most.x - least.x) * pixels, (most.y - least.y) * pixels};
 }
-std::string far(const EyeDesign& eye, const Way& way)
+// The way to the sides as a part of the opening, from corner to corner, as far as the screen shows it.
+float part_of(const EyeDesign& eye, const Way& way)
 {
-    // From corner to corner, as far as the screen shows it.
     const Style& style = styles::of(eye);
     const float pixels = style.iris_size * Radius;
     const float opening =
         std::min(style.shape.outer_x * pixels, Radius) - std::max(style.shape.inner_x * pixels, -Radius);
+    return way.wide / opening;
+}
+std::string far(const EyeDesign& eye, const Way& way)
+{
     return std::to_string(int(std::lround(way.wide))) + " of " + std::to_string(ScreenSize) +
-           " pixels from side to side, " + std::to_string(int(std::lround(way.wide / opening * 100.0f))) +
+           " pixels from side to side, " + std::to_string(int(std::lround(part_of(eye, way) * 100.0f))) +
            " hundredths of the opening; " + std::to_string(int(std::lround(way.high))) + " up and down";
 }
 
@@ -483,7 +550,11 @@ void show(int number)
                            times(seen.away, "looks away") + ", " + times(seen.stares, "stares") + ", " +
                            times(seen.light, "glows") + ", " + times(seen.power, "uses its power"));
     line("iris goes", "in a look " + far(eye, way(eye, 0.0f, 600.0f)));
-    line("", "in a fight " + far(eye, way(eye, 1.0f, 60.0f)));
+    line("", "shaken weakly " + far(eye, way(eye, std::max(0.3f, habits.fight_from), 10.0f)));
+    line("", "shaken hard " + far(eye, way(eye, 1.0f, 60.0f)));
+    const auto as_weak = [](const std::string& name) { return name.ends_with("::AsWeak") ? "the same" : name; };
+    line("shaken", "weakly " + written(habits.on_shake) + ", then " + written(habits.after_shake) + "; hard " +
+                       as_weak(written(habits.on_shake_hard)) + ", then " + as_weak(written(habits.after_shake_hard)));
     effects(eye);
     const Power& power = habits.power(eye.kind);
     line("its power", std::string(power.tires ? "tires it" : "does not tire it") + ", opens its lids by " +
@@ -519,6 +590,18 @@ struct Idle {
     std::string_view numbers;  // As a file writes them.
 };
 constexpr float NoJump = 100.0f;  // Further than any look goes.
+constexpr bool answers_with(const Habits& habits, Shake answer)
+{
+    return habits.on_shake == answer || habits.on_shake_hard == answer;
+}
+constexpr bool ends_with(const Habits& habits, After end)
+{
+    return habits.after_shake == end || habits.after_shake_hard == end;
+}
+constexpr void never_fights(Habits& habits)
+{
+    habits.on_shake = Shake::Unmoved, habits.on_shake_hard = Shake::AsWeak;
+}
 constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.quick_of == 0; }, [](Habits& h) { h.quick_of = 0; }, "QuickFrom, QuickTo"},
     {[](const Habits& h) { return h.slow_of == 0; }, [](Habits& h) { h.slow_of = 0; }, "SlowFrom, SlowTo"},
@@ -537,6 +620,29 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
+    // What shaking brings: engine/kinds/answers.h.
+    {[](const Habits& h) { return !answers_with(h, Shake::Fight); }, never_fights,
+     "FightNear, FightReach, FightLids, FightBall, FightHome"},
+    {[](const Habits& h) { return !answers_with(h, Shake::Fight) && h.blow_tight == 0.0f; },
+     [](Habits& h) { never_fights(h), h.blow_tight = 0.0f; }, "LockFrom, LockTo"},
+    {[](const Habits& h) { return !ends_with(h, After::Glare); },
+     [](Habits& h) { h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak; },
+     "GlarePace, GlareFrom, GlareTo, GlareGlow, AlertTime"},
+    {[](const Habits& h) { return !ends_with(h, After::Gaze) && !ends_with(h, After::Sleep); },
+     [](Habits& h) { h.after_shake = After::Glare, h.after_shake_hard = After::AsWeak; }, "AfterFrom, AfterTo"},
+    {[](const Habits& h) {
+         return h.on_shake_hard == Shake::AsWeak && h.after_shake_hard == After::AsWeak && h.spring_open == 0.0f &&
+                h.blow_tight == 0.0f && h.on_shake != Shake::Dizzy && h.on_shake != Shake::Rocked;
+     },
+     [](Habits& h) {
+         h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak, h.after_shake_hard = After::AsWeak;
+         h.spring_open = h.blow_tight = 0.0f;
+     },
+     "HardFrom"},
+    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy); }, never_fights, "Daze, SpinPace"},
+    {[](const Habits& h) { return !answers_with(h, Shake::KnockedOut); }, never_fights, "KnockOut, KnockHeld"},
+    {[](const Habits& h) { return h.spring_open == 0.0f; }, [](Habits& h) { h.spring_open = 0.0f; }, "SpringHeld"},
+    {[](const Habits& h) { return h.blow_tight == 0.0f; }, [](Habits& h) { h.blow_tight = 0.0f; }, "BlowGathers"},
 };
 bool idle(const EyeDesign& eye, std::string_view name)
 {
@@ -595,7 +701,11 @@ int idle_is_idle()
                 const auto with = [&](Habits habits) {
                     auto* const at   = reinterpret_cast<unsigned char*>(&habits) + field.place;
                     const auto whole = uint32_t(end);
-                    std::memcpy(at, field.type == HabitField::Type::Count ? static_cast<const void*>(&whole) : &end, 4);
+                    std::memcpy(at,
+                                field.type == HabitField::Type::Count || field.type == HabitField::Type::Choice
+                                    ? static_cast<const void*>(&whole)
+                                    : &end,
+                                4);
                     return life_with(habits);
                 };
                 ++tried;
@@ -683,6 +793,65 @@ void effects_are_built()
     }
 }
 
+// What an eye does when it is shaken is a trait, and each eye has its own. A character that does not name it loses its
+// fight without a word: so it is asked for. A character for single eyes has what it leaves out from that of its pack,
+// also the X or the sleep of somebody else: so it is told what it has from there.
+constexpr std::string_view Shaking =
+    "OnShake, OnShakeHard, AfterShake, AfterShakeHard, HardFrom, AfterFrom, AfterTo, FightFrom, FightUntil, LockFrom, "
+    "LockTo, FightNear, FightReach, FightLids, FightBall, FightHome, GlarePace, GlareFrom, GlareTo, GlareGlow, "
+    "AlertTime, Daze, SpinPace, KnockOut, KnockHeld, SpringOpen, SpringHeld, BlowTight, BlowGathers";
+// A fight that moves the iris no further than this part of the opening is not seen as one: a quarter in the eyes of
+// which people said that they do not move at all, and more than a third in the watch as it comes.
+constexpr float Seen                = 0.27f;
+constexpr std::string_view Answered = "OnShake, OnShakeHard, AfterShake, AfterShakeHard";
+void answers_are_said()
+{
+    if (!Characters.given) return;  // That is told by look_through().
+    for (int place = 0; place < Characters.count; ++place) {
+        const std::vector<std::string> eyes = wearers(characters::Worn_by, place);
+        if (eyes.empty()) continue;
+        const auto numbers = Characters.numbers(place);
+        std::vector<std::string> itself, lines, names;
+        for (const auto& [number, who] : numbers) {
+            if (who == Shelf::Who::Itself && place_in(Shaking, number.name) >= 0) itself.push_back(number.name);
+            if (who == Shelf::Who::Pack && place_in(Answered, number.name) >= 0) {
+                // What is nobody's trait need not be told.
+                const All engine = characters::seen_by_engine();
+                const auto own   = std::find_if(engine.begin(), engine.end(),
+                                                [&](const Said& said) { return said.name == number.name; });
+                if (own->line != number.line) lines.push_back(number.line);
+            }
+            if (who == Shelf::Who::Nobody && number.name == "OnShake")
+                refused.push_back(
+                    Characters.path(place) + ", for " + eyes_of(eyes) +
+                    ": nobody has said what it does when the watch is shaken, so its look slips a little and it blinks "
+                    "once. Write what this eye does: inline constexpr Shake OnShake = Shake::Fight; or another name of "
+                    "engine/kinds/answers.h");
+        }
+        // In an eye that is hardly longer than its iris the look has no way to go.
+        const Habits& habits = characters::All[place];
+        std::vector<std::string> small;
+        for (int eye = 0; eye < int(designs().size()); ++eye)
+            if (characters::Worn_by.of[eye] == place && answers_with(habits, Shake::Fight) &&
+                habits.fight_reach == 1.0f && part_of(designs()[eye], way(designs()[eye], 1.0f, 20.0f)) < Seen)
+                small.push_back(design_file(eye));
+        if (!small.empty())
+            left_out.push_back(
+                Characters.path(place) + ", for " + eyes_of(small) +
+                ": its fight is hardly seen, as the iris goes only a quarter of the opening or less. "
+                "Write how much further it goes than in a calm look: inline constexpr float FightReach = "
+                "2.0f; FightLids and FightBall make each blow larger too.");
+        // A file that says nothing of shaking leaves it to its pack on purpose.
+        if (!itself.empty() && !lines.empty()) {
+            std::string told;
+            for (const std::string& line : lines) told += " " + line;
+            left_out.push_back(Characters.path(place) + ", for " + eyes_of(eyes) + ": it says " + joined(itself) +
+                               ", and has the rest of what it does when it is shaken from " + Characters.path(0) + ":" +
+                               told + " Write what is different.");
+        }
+    }
+}
+
 // Two files that say the same are one character with two names.
 bool alike(int one, int other)
 {
@@ -728,6 +897,11 @@ int main(int count, char** words)
         return 0;
     }
     if (asked == "idle") return idle_is_idle();
+    if (asked == "shaken") {
+        answers_are_said();
+        for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());
+        return refused.empty() ? 0 : 1;
+    }
     std::printf("%s: %d eyes\n", PACK, int(designs().size()));
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         if (!asked.empty() && asked != design_file(eye)) continue;
@@ -742,6 +916,7 @@ int main(int count, char** words)
     look_through(Characters, characters::Worn_by);
     look_through(Styles, styles::Worn_by);
     effects_are_built();
+    answers_are_said();
     characters_differ();
     words_are_its_own();
     for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());

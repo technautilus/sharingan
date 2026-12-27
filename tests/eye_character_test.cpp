@@ -264,8 +264,28 @@ void drawn()
 
 }  // namespace
 
+// A file that says how its eye fights says that it fights: OnShake. Without that line its eye is only disturbed, and
+// all that it says of the fight counts for nothing.
+void answer_is_said()
+{
+    namespace engine  = characters;
+    namespace file    = characters::pack;
+    const bool fights = &file::FightFrom != &engine::FightFrom || &file::LockFrom != &engine::LockFrom ||
+                        &file::LockTo != &engine::LockTo || &file::FightNear != &engine::FightNear ||
+                        &file::FightReach != &engine::FightReach || &file::FightLids != &engine::FightLids ||
+                        &file::AfterShake != &engine::AfterShake || &file::OnShakeHard != &engine::OnShakeHard;
+    if (fights && &file::OnShake == &engine::OnShake) {
+        std::puts(
+            "This character says something of a fight or of what follows it, and not what it does when the watch is "
+            "shaken. Write in its file: inline constexpr Shake OnShake = Shake::Fight; or another name of "
+            "engine/kinds/answers.h");
+        std::exit(1);
+    }
+}
+
 int main()
 {
+    answer_is_said();
     numbers();
     living();
     never();

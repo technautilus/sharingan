@@ -47,6 +47,7 @@ inline constexpr int OpenOf         = 35;
 inline constexpr int StillOf        = 30;
 
 // He fights with quick jumps, one for each blow. Then he blinks once and watches you again.
+inline constexpr Shake OnShake    = Shake::Fight;
 inline constexpr After AfterShake = After::Blink;
 inline constexpr float FightFrom  = 0.10f;
 inline constexpr float LockFrom   = 0.07f;

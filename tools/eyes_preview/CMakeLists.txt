@@ -325,7 +325,10 @@ endfunction()
 add_sheet(eye_sheet eyes "${eyes_of_eyes}")
 foreach(pack ${packs})
     add_sheet(eye_sheet_pack_${pack} eyes_pack_${pack} ${pack})
+    # Nobody loses a fight in silence: every character of a pack says what it does when the watch is shaken.
+    add_test(NAME eye_sheet_shaken_${pack} COMMAND eye_sheet_pack_${pack} shaken)
 endforeach()
+add_test(NAME eye_sheet_shaken COMMAND eye_sheet shaken)
 # What the sheet must find, in packs of the tests that lack it.
 function(add_sheet_test name sheet finds)
     add_test(NAME ${name} COMMAND ${sheet} found)
@@ -338,7 +341,14 @@ add_sheet_test(eye_sheet_test_no_character eye_sheet_bare "refused: the pack nam
 add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
-add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
+add_sheet_test(eye_sheet_test_hardly_seen eye_sheet_pack_nova
+               "left out: characters/curious.h, for all eyes: its fight is hardly seen")
+add_sheet(eye_sheet_answers eyes_shaken shaken)
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_answers idle)
+add_sheet_test(eye_sheet_test_unsaid eye_sheet_character_still
+               "refused: characters/still.h, for all eyes: nobody has said what it does when the watch is shaken")
+add_sheet_test(eye_sheet_test_from_the_pack eye_sheet_answers
+               "left out: characters/bold.h, for sasuke: it says [^\n]* from characters/uchiha.h: inline constexpr Shake OnShake = Shake::Fight;")
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
