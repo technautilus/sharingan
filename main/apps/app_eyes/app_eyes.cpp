@@ -255,8 +255,14 @@ void AppEyes::draw()
     profile.frame(_display->refreshStart());
 #endif
     const int steps = _rhythm.begin(begin, _display->refreshStart());
-    _screen->update(steps * (Rhythm::Refresh / 1e6f));
-    _partner->both([this](int half) { _screen->prepare(half); });
+    _screen->move(steps * (Rhythm::Refresh / 1e6f));
+    // The tables of the colours are the most work before the first strip, and need nothing of what this core works
+    // out next. So the other core begins with them at once, and this one takes what is left of them when it comes.
+    const auto tint = [this](int job) { _screen->tint(job); };
+    _partner->start(EyeScreen::TintJobs, tint);
+    _screen->pose();
+    _partner->join();
+    _partner->both([this](int half) { _screen->outline(half); });
     _screen->finish();
     _work_us += clock_us() - begin;
 #ifdef STOPWATCH_EYES_PROFILE

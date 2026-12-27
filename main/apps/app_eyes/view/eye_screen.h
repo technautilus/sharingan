@@ -56,7 +56,16 @@ public:
     // iris, the halo of an eye that glows, the blood below the lids, and what is turned into its negative. Without the
     // lids only the flat round pattern is drawn.
     static void put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
-                    Tears& tears, Inversion& inversion);
+                    Tears& tears, Inversion& inversion)
+    {
+        light(pose, lidded, iris);
+        place(pose, lidded, lids, raster, iris, halo, tears, inversion);
+    }
+    // Its two parts. What the pose means for the colours comes first: it needs none of the rest, and the rest needs
+    // the colour of the halo from it.
+    static void light(const Life::Pose& pose, bool lidded, Iris& iris);
+    static void place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,
+                      Tears& tears, Inversion& inversion);
     // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
     static float glareLight(const Life::Pose& pose)
     {
@@ -65,9 +74,30 @@ public:
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
     // may run at the same time, and finish().
-    void update(float seconds);
-    void prepare(int half);
+    void update(float seconds)
+    {
+        move(seconds);
+        pose();
+    }
+    void prepare(int half)
+    {
+        tint(half), tint(half + Halves);
+        outline(half);
+    }
     void finish();
+    // The same frame in the pieces that two cores share best, which is how the watch does it. In move() the eye
+    // lives and turns, and the colours learn what they will be. From then on the tables of the colours can be made:
+    // tint() for each of the TintJobs, in any order and at the same time, also while pose() works out the lids, the
+    // ball and the halo, which one core does alone. When all of that is done, outline() for both halves, which may
+    // run at the same time, and finish().
+    static constexpr int TintJobs = Iris::Jobs;
+    void move(float seconds);
+    void pose();
+    void tint(int job);
+    void outline(int half)
+    {
+        _raster.build(half, *_figure, *_iris);
+    }
     // Then every strip from the top: both halves of it, which may be drawn at the same time. The pixels are those of
     // the whole strip from the column border() on; as many columns are left out at the right.
     static int border(int strip)
@@ -127,7 +157,9 @@ public:
         PartTimes times = _raster.takeTimes();
         times += _times[0];
         times += _times[1];
-        _times = {};
+        for (const uint32_t tinted : _tinted) times.iris += tinted;
+        _times  = {};
+        _tinted = {};
         return times;
     }
     const EyeFigure& figure() const  // For the tests.
@@ -167,6 +199,8 @@ private:
     float _breath = 0.0f;  // 0..1, once around for each breath.
     float _shaken = 0.0f;
     Life _life;
+    Life::Pose _pose;      // Of this picture, from move() for pose(),
+    float _arc   = 0.0f;   // and how far the blur lies behind the movement.
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
     const Fast<Halo> _halo = make_fast<Halo>();
@@ -176,6 +210,7 @@ private:
     Inversion _inversion;
 
     std::array<PartTimes, Halves> _times{};
+    std::array<uint32_t, TintJobs> _tinted{};  // Each job for itself: two cores may be at two jobs of one half.
 
     void show(int direction);
 };
