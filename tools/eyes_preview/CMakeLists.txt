@@ -220,8 +220,8 @@ endforeach()
 
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
-set(test_packs same_styles three_styles two_lines two_skins drawn six_eyes same_characters three_characters own_lists
-    standing bare shaken many_outlines)
+set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
+    own_lists standing bare shaken many_outlines)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})

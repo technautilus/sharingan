@@ -42,6 +42,7 @@ enum class Wrong : uint8_t {
     Text,      // A text is not UTF-8, or has a zero in it.
     Outline,   // A contour names an outline that is not there.
     Word,      // An eye has a kind or a tag that the pack does not list, or has it twice.
+    Place,     // An eye has a look or a character that the pack does not have.
     Rule,      // What Values::rule says.
     Rest,      // What is left up to a multiple of 4 is not zero.
     Room,      // The place for the table is too small, or not where it should be.
@@ -87,6 +88,7 @@ inline void tell(const Fault& fault, char* text, std::size_t size)
         "it is no UTF-8 text",
         "there is no such outline",
         "it has a word that the pack does not list, or has one twice",
+        "the pack does not have so many of them",
         "it breaks a rule",
         "there must be zeros up to the next multiple of 4",
         "there is no room for it",
@@ -155,6 +157,15 @@ inline constexpr uint32_t Vocabulary = 0;  // Descriptions have no numbers yet.
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
 inline constexpr std::size_t RoomAlign = alignof(Eye);
 
+// The size of the largest value that a pack has, of this kind or in its lists.
+constexpr std::size_t largest_of(const Values& values)
+{
+    std::size_t size = values.size;
+    for (const Field& field : values.fields)
+        if (field.held == Held::List) size = std::max(size, largest_of(*field.of));
+    return size;
+}
+
 /**
  * @brief Goes through a pack from its beginning to its end. Without a room it looks at everything, and counts how much
  * room there must be. With one it puts there what the engine keeps.
@@ -166,11 +177,11 @@ public:
     template <typename Kept>
     Fault through(Pack<Kept>& pack)
     {
-        static_assert(Largest >= sizeof(Pack<Kept>));
         _sizes  = &pack.sizes;
         _words  = &pack.words;
         _points = &pack.outlines.points;
-        records(Records<Kept>, &pack);
+        if (records(Records<Kept>, &pack))
+            as_many(6, pack.sizes.looks, pack.looks.looks.size()) && as_many(7, pack.sizes.characters, pack.characters.characters.size());
         return _fault;
     }
     // How much of a room it needs, or has used.
@@ -180,10 +191,16 @@ public:
     }
 
 private:
-    // For any value while it is read.
-    static constexpr std::size_t Largest = std::max(sizeof(Eye), sizeof(Pack<EyeDesign>));
+    // For a value of a list while it is read. Those of an eye lie in one another, and the stack of a watch is small: so
+    // they do not take the room of the largest.
+    static constexpr std::size_t Small = sizeof(Eye), Large = [] {
+        std::size_t size = 0;
+        for (const Record& record : Records<EyeDesign>) size = std::max(size, largest_of(record.values));
+        return size;
+    }();
+    template <std::size_t size>
     struct Place {
-        alignas(RoomAlign) std::byte bytes[Largest];
+        alignas(RoomAlign) std::byte bytes[size];
     };
 
     std::span<const uint8_t> _bytes;
@@ -203,6 +220,12 @@ private:
         _fault.at   = _at;
         _fault.rule = rule;
         return false;
+    }
+    // The eyes were held against what `sizes` says of a list that comes after them: so it must be true.
+    bool as_many(uint16_t record, std::size_t said, std::size_t are)
+    {
+        _here = {.record = record};
+        return said == are || wrong(Wrong::Sizes, "the record sizes says another number of them");
     }
     std::size_t left() const
     {
@@ -361,6 +384,7 @@ private:
         name(&field);
         if (field.held == Held::Points) return outline(uint32_t(field.own), field, to);
         if (field.count == 0) return field.least == 0.0f || wrong(Wrong::Missing);
+        if (field.begins) return true;
         for (int i = 0; i < field.count; ++i) {
             const uint32_t whole = uint32_t(field.own);
             void* const place    = static_cast<std::byte*>(to) + field.place + i * size_of(field.type);
@@ -406,6 +430,8 @@ private:
                                                                 : double(bits);
                 if (!std::isfinite(one)) return wrong(Wrong::Finite);
                 if (one < double(field.least) || one > double(field.greatest)) return wrong(Wrong::Range);
+                if (field.within && one > double(_sizes->*field.within)) return wrong(Wrong::Sizes);
+                if (field.place_in && bits > 0 && bits >= _sizes->*field.place_in) return wrong(Wrong::Place);
                 if (field.held == Held::Points) {
                     if (!outline(bits, field, to)) return false;
                 } else {
@@ -421,7 +447,8 @@ private:
         if (double(many) < double(field.least) || double(many) > double(field.greatest)) return wrong(Wrong::Range);
         if (field.most && many > uint32_t(_sizes->*field.most) * field.each) return wrong(Wrong::Sizes);
         _at += 4;
-        if (field.held == Held::List) return list(field, many, place);
+        if (field.held == Held::List)
+            return field.of->size <= Small ? list<Small>(field, many, place) : list<Large>(field, many, place);
         // A text or a row: it lies in the file as it is.
         const std::size_t length = many * (field.type == Type::Row ? 2 : 1);
         if (length > left()) return wrong(Wrong::Length);
@@ -450,11 +477,12 @@ private:
         return true;
     }
 
-    bool list(const Field& field, uint32_t many, void* place)
+    template <std::size_t size>
+    [[gnu::noinline]] bool list(const Field& field, uint32_t many, void* place)
     {
         const Values& of       = *field.of;
         std::byte* const first = static_cast<std::byte*>(take(many * of.kept_size, of.kept_align));
-        Place places[2];
+        Place<size> places[2];
         int total            = 0;
         const Fault outside  = _here;
         const bool of_record = outside.one < 0;
@@ -463,6 +491,7 @@ private:
             if (of_record) _here.one = int(i);
             if (!value(of, now)) return false;
             if (of.follows && !of.follows(before, now)) return wrong(Wrong::Rule, of.rule);
+            if (const char* rule = of.against ? of.against(now, i, *_sizes) : nullptr) return wrong(Wrong::Rule, rule);
             if (field.most_in_all && (total += of.counts(now)) > int(_sizes->*field.most_in_all)) return wrong(Wrong::Sizes);
             if (first) of.keep(first + i * of.kept_size, now);
         }

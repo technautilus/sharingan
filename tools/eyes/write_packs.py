@@ -5,12 +5,13 @@
     python3 tools/eyes/write_packs.py kimetsu      only this one
     python3 tools/eyes/write_packs.py --check      writes nothing, and says whether the files are what they should be
 
-It is asked for after a change of a pack.h or of the page of a pack. After a change of a drawing bake_eyes.py makes the
-table and then calls this: so one command is enough each time.
+It is asked for after a change of a pack.h, of the page of a pack, or of a file of styles/ or characters/, which may be
+a part of several packs. After a change of a drawing bake_eyes.py makes the table and then calls this: so one command is
+enough each time.
 
-The eyes are those of EYES_ORDER in pack.h. The page of the pack, its README.md, gives the title, which is its heading,
-and under "Made by" the author and the licence. For an eye that comes from somebody else's drawing the table in
-CREDITS.md says whose it is, and that goes into the file with the eye.
+The eyes are those of EYES_ORDER in pack.h, and the styles and the characters those that it names. The page of the pack,
+its README.md, gives the title, which is its heading, and under "Made by" the author and the licence. For an eye that
+comes from somebody else's drawing the table in CREDITS.md says whose it is, and that goes into the file with the eye.
 
 A conflict in a pack.bin has no side that is right: write it again after the merge.
 
@@ -100,7 +101,7 @@ def written(pack, folder):
                            str(ROOT / "tools/eyes_pack/pack_write.cpp"), "-o", str(program)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if made.returncode:
-        raise Wrong(f"the eyes of the pack {pack} do not compile:\n{made.stderr}")
+        raise Wrong(f"the pack {pack} does not compile:\n{made.stderr}")
     made = subprocess.run([str(program), str(file), *about(pack)], capture_output=True, text=True, encoding="utf-8")
     if made.returncode:
         raise Wrong(f"packs/{pack}: {made.stderr.strip()}")
