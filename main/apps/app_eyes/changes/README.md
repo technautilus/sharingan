@@ -1,0 +1,85 @@
+# The changes from one eye to another
+
+A **change** is what you see when a key takes the eye to the next one. Each file in this folder is one kind of change. Two eyes that stand next to each other always get the same one, and going back shows it in reverse. [The guide of the app](../README.md#from-one-eye-to-another) says how a change works and [how to add your own](../README.md#add-a-change).
+
+## On the watch
+
+| Name | File | What you see |
+| --- | --- | --- |
+| `Tomoe` | [`tomoe.h`](tomoe.h) | Between the eyes with one, two and three tomoe: a calm turn, in which a new tomoe splits off from an old one. |
+| `Awakening` | [`awakening.h`](awakening.h) | From three tomoe to a Mangekyo: the tomoe draw together and are flung out into the pattern. |
+| `Eternal` | [`eternal.h`](eternal.h) | From a Mangekyo to the Eternal one of the same person: the pattern stays, and the brother's turns in from the rim and joins it. |
+| `Ripples` | [`ripples.h`](ripples.h) | To and between the Rinnegan: ripples run out from the pupil and push the old eye over the rim. |
+| `Rings` | [`rings.h`](rings.h) | From one Mangekyo to another: the old pattern spins until it is only rings, and the new one comes out of them. |
+
+They were made by Yunho Ding.
+
+## To choose from
+
+These three are not on the watch as it comes. [How to select them](#how-to-select-a-change) is below.
+
+### Kamui
+
+<img src="../../../../docs/images/changes/kamui.gif" width="200" alt="Shisui's pattern whirls into the pupil and the pattern of Obito and Kakashi whirls out of it, then the same on the way to Shin's eye, and back">
+
+The old pattern whirls into the pupil, as if the eye sucked it in, and a moment later the new one whirls out. That is the power of the eye of Obito and Kakashi, so the change belongs to that eye: you see it on the way to it and away from it. If you press the keys quickly, the patterns stay in the pupil until you stop.
+
+- File: [`kamui.h`](kamui.h)
+- Select it: put `Kamui` before `Rings` in the list.
+- Made by Yunho Ding with Claude.
+
+### Snap
+
+<img src="../../../../docs/images/changes/snap.gif" width="200" alt="Shin's three points fold over into the three arms of Naori's eye, and those into the hooks of Naka's, then into the patterns of Rai, Baru and Nanashi">
+
+Each of the three blades of the old pattern folds over into a blade of the new one. The pattern turns a little too far and swings back, like a lock that snaps shut. It is the shortest change, and nothing is hidden or smeared into rings. You see it between two Mangekyo with simple patterns of three blades, such as Shin, Naori, Naka, Rai, Baru and Nanashi.
+
+- File: [`snap.h`](snap.h)
+- Select it: put `Snap` before `Rings` in the list.
+- Made by Yunho Ding with Claude.
+
+### Dilate
+
+<img src="../../../../docs/images/changes/dilate.gif" width="200" alt="The pupil opens over the pattern until a thin red ring is left, and closes on the next eye: from Sasuke's Eternal Mangekyo to Sarada, Fugaku and Shisui, and back">
+
+The pupil opens as wide as in the dark, until only a thin ring of the iris is left. When it closes again, the new eye lies around it. The eye hardly turns, and all lines stay sharp. You see it where one of two eyes has a pupil and the other has none, such as Itachi and Sasuke. If you press the keys quickly, the pupil stays open and closes on the last eye.
+
+- File: [`dilate.h`](dilate.h)
+- Select it: put `Dilate` before `Rings` in the list.
+- Made by Yunho Ding with Claude.
+
+## How to select a change
+
+The list is one line in [`changes.h`](changes.h). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch:
+
+```cpp
+#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
+```
+
+With all three it becomes this. Leave out the names that you do not want:
+
+```cpp
+#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
+```
+
+The last name in the list is also the change between any two eyes that no other one takes. So this shows the pupil between all eyes:
+
+```cpp
+#define EYES_CHANGES Dilate
+```
+
+Then build and flash as always. To see all eight without a watch, and without a change to that line:
+
+```bash
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+build/eyes_preview/eyes_preview_all_changes build/out obito_kakashi    # each change to and from this eye, picture by picture
+```
+
+Of the 27 steps from one eye to the next, all the way round, each change gets so many:
+
+| | Ripples | Tomoe | Awakening | Eternal | Kamui | Snap | Dilate | Rings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The watch as it comes | 8 | 2 | 1 | 2 | | | | 14 |
+| With all three | 8 | 2 | 1 | 2 | 2 | 5 | 6 | 1 |
+
+The pictures show the shapes of some eyes that are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): [CREDITS.md](../CREDITS.md) names them.

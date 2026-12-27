@@ -152,6 +152,8 @@ Neither of them follows a glow: a tenth of that light is still there when the ne
 
 A key takes the eye to the next one, and what is seen then is a **change**: the pattern spins, and on its way the old shapes become the new ones. There are five kinds. Between the eyes with tomoe it is a calm turn; from three tomoe to a Mangekyo the tomoe are flung into the pattern; from one Mangekyo to another the old pattern dissolves into rings and the new one comes out of them; a Mangekyo keeps its own pattern while the brother's joins it, and is the Eternal one; and the Rinnegan push the old eye out with ripples. Each kind is one file in `changes/`.
 
+Three more lie there that are not on the watch as it comes: [`changes/README.md`](changes/README.md) shows them, and says how to select them.
+
 A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 
 | Member | What it says |
@@ -176,6 +178,7 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
    ```
 
 4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
+5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
 
 A change that is not to be on the watch for everybody has its `#include` in `changes.h`, but not its name in `EYES_CHANGES`. Put the name into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` instead: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
 
