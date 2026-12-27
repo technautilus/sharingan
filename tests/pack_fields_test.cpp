@@ -135,8 +135,8 @@ void tables_are_whole()
 template <typename Value, typename One>
 void made_of(const Values& values, std::span<const One> lines)
 {
-    // A character has its two lists besides, among the numbers of the engine: the numbers go up.
-    const std::size_t lists = std::is_same_v<Value, Character> ? 2 : 0;
+    // A character has its three lists besides, among the numbers of the engine: the numbers go up.
+    const std::size_t lists = std::is_same_v<Value, Character> ? 3 : 0;
     need(values.size == sizeof(Value) && values.fields.size() == lines.size() + lists,
          std::string("as many fields of the value ") + values.name);
     std::vector<Field> fields;
@@ -197,9 +197,9 @@ void page_says_the_same(const char* file)
         }
     }
     const auto& records = Records<Eye>;
-    // Of a character the page has the two lists, as the numbers are in the file of the engine.
+    // Of a character the page has the three lists, as the numbers are in the file of the engine.
     static constexpr auto Lists = [] {
-        std::array<Field, 2> lists{};
+        std::array<Field, 3> lists{};
         std::copy_if(CharacterFields.begin(), CharacterFields.end(), lists.begin(),
                      [](const Field& field) { return field.type == Type::List; });
         return lists;
@@ -218,7 +218,8 @@ void page_says_the_same(const char* file)
                                             &records[6].values,
                                             &TheLists,
                                             &AListed,
-                                            &ANever};
+                                            &ANever,
+                                            &AGesture};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
@@ -252,6 +253,6 @@ int main()
     made_of<Character>(ACharacter, std::span<const HabitField>(HabitFields));
     page_says_the_same(PACK_PAGE);
     fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
-                  CharacterFields.size() + ListedFields.size() + NeverFields.size());
+                  CharacterFields.size() + ListedFields.size() + NeverFields.size() + GestureFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);
 }

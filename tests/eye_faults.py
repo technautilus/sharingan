@@ -540,6 +540,7 @@ ELSEWHERE = {
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
     "an eye that nobody has said anything about fights": ((LIFE, "if (!my.due) return fight();", "if (!my.due || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
+    "an eye that never blinks and is shaken early stays without its white": ((LIFE, " || (characters::Answers && !_awake)", ""), SHAKEN_TEST, SHAKEN),
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
     "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
     "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return std::max(hold, _effects.left());", "        my.on = false;\n        return hold;"), GESTURE_TEST, GESTURES),

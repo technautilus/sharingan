@@ -22,7 +22,7 @@ using namespace eyes;
 namespace {
 
 constexpr const char* Names[] = {"itachi", "shisui", "izuna",  "nagato", "sasuke", "one_tomoe",
-                                 "madara", "sarada", "fugaku", "shin",   "naori"};
+                                 "madara", "sarada", "fugaku", "shin",   "naori",  "naka"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -140,6 +140,14 @@ void unmoved()
     // An eye that is only a pattern stays one.
     Watched eye(Names[1]);
     for (int i = 0; i < 600; ++i) eye.step(1.0f), assert(eye.life.quiet());
+    // One that never blinks by itself gets its first blink however early it was shaken, and no other.
+    for (float begun = 0.0f; begun < 2.0f; begun += 0.1f) {
+        Watched never(Names[11]);
+        never.live(begun);
+        never.live(1.0f, 1.0f);
+        never.live(8.0f);
+        assert(never.life.awake() && never.pose.white == 1.0f && never.blinks == 1);
+    }
     std::puts("unmoved: nothing moves, and one slow blink ends it");
 }
 

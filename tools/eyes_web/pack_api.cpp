@@ -231,7 +231,7 @@ const char* file_write(int first)
     std::vector<pack::Character::Word> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back({word});
-    const pack::Character character{characters::All[0], lists.effects, never};
+    const pack::Character character{characters::All[0], lists.effects, never, lists.gestures};
     whole.characters = {{&character, 1}};
     return sent(whole);
 }

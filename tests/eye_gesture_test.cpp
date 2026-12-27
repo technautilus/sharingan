@@ -180,7 +180,8 @@ void the_lists_are_read()
     need(moves("itachi")[Nod] == 1 && moves("shisui")[Nod] == 3 && moves("shisui")[Turns] == 9,
          "the shares are those of the file");
     need(characters::shares_of(eye_of("shisui")).share[Nod] == 0, "a gesture is not on the list of the power");
-    need(characters::NotBuilt[characters::place_of(eye_of("nagato"))] == "Cero",
+    // This the build says of its own pack. A pack that comes from a file has names for the engine to look up.
+    need(characters::Live || characters::NotBuilt[characters::place_of(eye_of("nagato"))] == "Cero",
          "a gesture that the pack does not build is found");
 }
 
