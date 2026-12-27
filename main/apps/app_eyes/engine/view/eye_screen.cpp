@@ -179,7 +179,7 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
-        lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
+        lids.set({pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant}, from, to);
     }
     // What lies beside the iris is lit with the white: so is the line along the lids.
     if constexpr (styles::Lined) lids.light(whole ? pose.white : 0.0f);

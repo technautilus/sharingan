@@ -40,6 +40,8 @@ public:
         float lower = 0.0f;  // The same for the lower one, which has a much shorter way.
         float glare = 0.0f;  // How far both are narrowed to the glare, 0..1.
         float down  = 0.0f;  // How far the eye looks down, in radii.
+        float smile = 0.0f;  // How far the lower lid is pushed up, 0..1.
+        float slant = 0.0f;  // How the upper lid slants: -1 is worried, and 1 angry.
 
         bool operator==(const Pose&) const = default;
     };

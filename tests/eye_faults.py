@@ -45,6 +45,9 @@ LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "en
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
+UCHIHA_LIDS = ("EYES_STYLE=uchiha", ["eye_style_test"])
+MIRRORED_LIDS = ("EYES_STYLE=cold_right", ["eye_style_test"])
+OUTLINE, MIRROR = "engine/kinds/outline.h", "engine/kinds/mirror.h"
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
@@ -199,6 +202,19 @@ FAULTS = {
     "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
     "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
     "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
+    "the lower lid does not smile": (LIDS, "lower  = lower.to(o.smile_lower, smile * smile * smile);", "", KIMETSU_LIDS),
+    "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f) {", "if (false) {", KIMETSU_LIDS),
+    "a low smile is as flat as a whole one": (LIDS, "CheekRound = 0.45f", "CheekRound = 0.0f", KIMETSU_LIDS),
+    "half a worry is half the way": (LIDS, "worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f)", "worry", KIMETSU_LIDS),
+    "shut lids hang in a laugh": (LIDS, "o.shut = o.shut.to(o.smile_shut, smile);", "", KIMETSU_LIDS),
+    "a worried eye is angry": (LIDS, "upper.to(o.worried_upper, part)", "upper.to(o.angry_upper, part)", KIMETSU_LIDS),
+    "the corners of a worried eye stay where they were": (LIDS, "o     = o.moved(o.worried_corners, part);", "", KIMETSU_LIDS),
+    "a smile goes on beyond its whole": (LIDS, "std::min(pose.smile, 1.0f)", "pose.smile", KIMETSU_LIDS),
+    "an angry lid covers the pupil": (OUTLINE, "> lowest) part -=", "> 9.0f) part -=", UCHIHA_LIDS),
+    "a style cannot give an arc of a laugh of its own": (OUTLINE, "if (o.smile_shut.pull <= 0.0f)", "if (true)", KIMETSU_LIDS),
+    "in a mirror an eye is worried at the wrong corner": (MIRROR, "{o.worried_corners.outer, o.worried_corners.inner}", "{o.worried_corners.inner, o.worried_corners.outer}", MIRRORED_LIDS),
+    "the line along the lids stays behind when a face moves a corner": (LINE, "row(slopes.inner)", "row(o.inner_y)", LINED),
+    "the line along an angry lid has no room to turn at the corner": (OUTLINE, "Room = 0.95f", "Room = 0.10f", LINED),
     "the edge of the shadow does not go on from row to row": (LIDS, ", shaded -= Sub * up)", ")", STEEP),
     "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
@@ -448,6 +464,8 @@ ELSEWHERE = {
     "two effects can make the ball nothing": ((POSE, "NearBounds{-0.5f, 0.5f}", "NearBounds{-1.0f, 0.5f}"), "eye_bounds_test", BEYOND),
     "the pattern is drawn together further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.2f, 0.3f}"), "eye_bounds_test", BEYOND),
     "the pattern widens further than it can be drawn": ((POSE, "TightBounds{-0.2f, 0.2f}", "TightBounds{-0.3f, 0.2f}"), "eye_bounds_test", BEYOND),
+    "an eye smiles more than wholly": ((POSE, "SmileBounds{0.0f, 1.0f}", "SmileBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
+    "an eye worries more than wholly": ((POSE, "SlantBounds{-1.0f, 1.0f}", "SlantBounds{-1.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the eye glows more than wholly": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "the eye glows less than not at all": ((POSE, "GlowBounds{0.0f, 1.0f}", "GlowBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),

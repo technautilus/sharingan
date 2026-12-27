@@ -130,7 +130,7 @@ EYES_STYLE_NUMBERS(EYES_ONE)
  * number is a count of pixels. A value without anything written in it is the style of the engine.
  */
 struct Style {
-    Outline shape = styles::Shape;
+    Outline shape = faced(styles::Shape);
 #define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) type name = read(own);
     EYES_STYLE_NUMBERS(EYES_ONE)
 #undef EYES_ONE
@@ -139,10 +139,10 @@ struct Style {
 // The style that the numbers of a file give: written in a namespace, it takes each of them from there, or from the
 // nearest one around it that has it.
 #define EYES_STYLE_READ(number, type, name, Name, own, read, unit, least, greatest, text) read(Name),
-#define EYES_STYLE_HERE                                                                                                \
-    ::eyes::Style                                                                                                      \
-    {                                                                                                                  \
-        Shape, EYES_STYLE_NUMBERS(EYES_STYLE_READ)                                                                     \
+#define EYES_STYLE_HERE                                           \
+    ::eyes::Style                                                 \
+    {                                                             \
+        ::eyes::faced(Shape), EYES_STYLE_NUMBERS(EYES_STYLE_READ) \
     }
 
 /**
@@ -156,7 +156,7 @@ struct StyleField {
         Number,  // One float.
         Flag,    // One byte: 0 or 1.
         Colour,  // Three bytes: red, green, blue.
-        Point,   // Two floats: to the right, and down.
+        Point,   // Two floats: to the right, and down. Or down, for each of the two corners.
         Arc,     // Three floats: the point that pulls a lid, and how hard. The range is that of the point.
     };
     enum class Unit : uint8_t {
@@ -211,20 +211,33 @@ inline constexpr auto StyleFields = std::to_array<StyleField>({
 #define EYES_ARC(number, name, text)                                                                                  \
     {number, #name, StyleField::Type::Arc, StyleField::Unit::Iris, -16.0f, 16.0f,                                      \
      uint16_t(offsetof(Style, shape) + offsetof(Outline, name)), text},
+#define EYES_ROWS(number, name, text)                            \
+    {number,                                                     \
+     #name,                                                      \
+     StyleField::Type::Point,                                    \
+     StyleField::Unit::Iris,                                     \
+     -1.0f,                                                      \
+     1.0f,                                                       \
+     uint16_t(offsetof(Style, shape) + offsetof(Outline, name)), \
+     text},
     EYES_CORNER(1, inner, "The corner of the eye at the left of the screen, from where the iris rests")
-    EYES_CORNER(2, outer, "The corner at the right")
-    EYES_ARC(3, wide_upper, "The upper lid wide open")
-    EYES_ARC(4, wide_lower, "The lower lid wide open")
-    EYES_ARC(5, rest_upper, "The upper lid as it rests")
-    EYES_ARC(6, rest_lower, "The lower lid as it rests")
-    EYES_ARC(7, glare_upper, "The upper lid in the glare")
-    EYES_ARC(8, glare_lower, "The lower lid in the glare")
-    EYES_ARC(9, shut, "Both lids, shut")
+        EYES_CORNER(2, outer, "The corner at the right") EYES_ARC(3, wide_upper, "The upper lid wide open") EYES_ARC(
+            4, wide_lower, "The lower lid wide open") EYES_ARC(5, rest_upper, "The upper lid as it rests")
+            EYES_ARC(6, rest_lower, "The lower lid as it rests") EYES_ARC(7, glare_upper, "The upper lid in the glare")
+                EYES_ARC(8, glare_lower, "The lower lid in the glare") EYES_ARC(9, shut, "Both lids, shut") EYES_ARC(
+                    54, smile_lower, "The lower lid when the eye smiles")
+                    EYES_ARC(55, smile_shut, "Both lids when it smiles, shut") EYES_ARC(
+                        56, worried_upper, "The upper lid when the eye is worried")
+                        EYES_ARC(57, angry_upper, "The upper lid when the eye is angry") EYES_ROWS(
+                            58, smile_corners,
+                            "So much further down the corners are in a smile, that at the left and that at the right")
+                            EYES_ROWS(59, worried_corners, "The same when the eye is worried")
 #undef EYES_CORNER
 #undef EYES_ARC
+#undef EYES_ROWS
 #define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text)                                    \
     {number, #name, styles::type_of(type{}), StyleField::Unit::unit, least, greatest, uint16_t(offsetof(Style, name)), text},
-    EYES_STYLE_NUMBERS(EYES_ONE)
+                                EYES_STYLE_NUMBERS(EYES_ONE)
 #undef EYES_ONE
 });
 

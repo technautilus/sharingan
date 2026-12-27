@@ -40,6 +40,7 @@ inline constexpr std::array<uint8_t, 65> SoftRows = [] {
 // How steeply each lid meets its corners, in rows for a column.
 struct LidSlopes {
     float upper_in, upper_out, lower_in, lower_out;
+    float inner, outer;  // And the rows of the corners: a face moves them.
 };
 
 /**
