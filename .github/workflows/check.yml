@@ -15,20 +15,63 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  tests:
-    name: Tests
+  # The tests in shares that run side by side. tools/test_shares.py says what is in which: a new test needs nothing here.
+  shares:
+    name: Tests ${{ matrix.share }} of ${{ strategy.job-total }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75  # Every pack and part has the engine built for it: on a slow machine that alone takes half an hour.
+    timeout-minutes: 30  # On a slow machine and with an empty cache a share takes about half of that.
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4]
+    env:
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 200M
     steps:
       - uses: actions/checkout@v7
-      - name: Install Ninja and zlib
-        run: sudo apt-get update -q && sudo apt-get install -qy ninja-build zlib1g-dev
-      - run: python3 tools/check.py folders
+      - name: Install Ninja, zlib and ccache
+        run: sudo apt-get update -q && sudo apt-get install -qy ninja-build zlib1g-dev ccache
+      # As with the firmware: every run saves what it compiled under a new name, and begins with the newest one.
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-tests-${{ matrix.share }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-tests-${{ matrix.share }}-
+      - if: matrix.share == 1
+        run: python3 tools/check.py folders
       # First without any component, as a contributor may have it.
-      - run: python3 tools/check.py tests
-      # What the tests have built says of every pack whether somebody has chosen how its eyes behave.
-      - run: python3 tools/check.py sheets
-      - run: python3 tools/check.py previews
+      - run: python3 tools/check.py tests ${{ matrix.share }}/${{ strategy.job-total }}
+      # The first share has built the sheets. They say of every pack whether somebody has chosen how its eyes behave.
+      - if: matrix.share == 1
+        run: python3 tools/check.py sheets
+      - if: matrix.share == 1
+        run: python3 tools/check.py previews
+      - run: ccache --show-stats
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tests-${{ matrix.share }}
+          path: build/check/shares
+          if-no-files-found: error
+
+  # Passes if every share has passed, and if together they have run every test of the list.
+  tests:
+    name: Tests
+    needs: shares
+    if: ${{ !cancelled() }}  # Also after a share that failed: a job that is left out would count as passed.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Ninja
+        run: sudo apt-get update -q && sudo apt-get install -qy ninja-build
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tests-*
+          path: build/check/shares
+          merge-multiple: true
+      - run: python3 tools/check.py sum
 
   drawings:
     name: Drawings

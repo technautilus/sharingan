@@ -123,7 +123,7 @@ All from the top of the repository. The path of the repository must not contain 
 | --- | --- | --- | --- |
 | `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
-| `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack | CMake, Ninja, zlib, a C++20 compiler | Minutes: 7 to build and 7 to run on 4 cores |
+| `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack. GitHub deals them out to four machines by itself (`tools/test_shares.py`): a new test needs nothing for it | CMake, Ninja, zlib, a C++20 compiler | On 4 cores half an hour to build, and 10 minutes to run |
 | `python3 tools/check.py sheets` | Every pack has a character and a style, no two characters are the same, and no eye does what it says it never does. Names each number that nobody has chosen | The same | A minute |
 | `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, and the same contributors, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
