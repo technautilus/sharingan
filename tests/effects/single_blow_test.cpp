@@ -10,9 +10,9 @@
 
 using namespace eyes;
 
-// She looks aside with wide, worried lids, and back. The lids close to a firm, angry line, the pattern draws together and stands, and
-// the iris is as large as it was. Then one blow, within a few pictures, larger than any thump of a heartbeat, and from
-// there on the iris only gets smaller, down to where it was.
+// She looks aside with wide, worried lids, and back. The lids close to a firm, angry line, the pattern draws together
+// and stands, and the iris is as large as it was. Then one blow, within a few pictures, larger than any thump of a
+// heartbeat, and from there on the iris only gets smaller, down to where it was.
 int main()
 {
     SingleBlow blow;

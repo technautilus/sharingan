@@ -237,7 +237,7 @@ void each_eye_has_its_style()
         auto lids       = make_slow<Lids>();
         lids->wear(designs()[eye]);
         // And as large as the eye of this style is, which has all of its size here.
-        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow};
+        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant};
         enlarge(posed, styles::larger(style) * pose.sized);
         lids->set(posed);
         for (int x = 0; x < ScreenSize; x += 7) {
