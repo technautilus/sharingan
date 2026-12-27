@@ -19,6 +19,7 @@
 // film lies out.rgb.txt with a line for each of its pictures, and tools/eyes_preview/sheet.py puts pictures of films on
 // one.
 #include "../../tests/eye_pictures.h"
+#include "../../tests/eye_poses.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -298,96 +299,11 @@ void count(const char* name, float minutes, uint32_t seed)
 // The poses of the lids and the looks of the ball, one picture each.
 void poses(const char* path, const char* name)
 {
-    const float Lights = characters::All[0].glare_light;  // In the glare the iris of this character is so much lighter.
-    constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     Film film(path, 1);
     Notes notes(path);
     PosedEye eye(eye_named(name));
     Picture picture;
-    constexpr float U = feel::UpperRest, L = feel::LowerRest;
-    // The number of a picture, and what it shows.
-    const std::pair<const char*, Life::Pose> all[] = {
-        {"at rest", {.upper = U, .lower = L, .white = 1}},
-        {"looks into the outer corner",
-         {.look = {0.72f, -0.06f}, .upper = U, .lower = L, .follow = -0.06f, .white = 1}},
-        {"looks into the inner corner", {.look = {-0.70f, 0.12f}, .upper = U, .lower = L, .follow = 0.12f, .white = 1}},
-        {"looks up", {.look = {0.0f, -0.24f}, .upper = U, .lower = L, .follow = -0.24f, .white = 1}},
-        {"looks down", {.look = {0.0f, 0.30f}, .upper = U, .lower = L, .follow = 0.30f, .white = 1}},
-        {"the stare",
-         {.upper = feel::UpperWide,
-          .lower = feel::LowerWide,
-          .white = 1,
-          .near  = feel::StareNear,
-          .tight = feel::StareTight}},
-        {"the glare", {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1}},
-        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .bright = 0.5f * Lights, .white = 1}},
-        {"bored", {.upper = feel::UpperBored, .lower = feel::LowerBored, .white = 1}},
-        {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
-        {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
-        {"bored, and looks away",
-         {.look = {0.45f, 0.2f}, .upper = feel::UpperBored, .lower = feel::LowerBored, .follow = 0.2f, .white = 1}},
-        {"alert", {.upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
-        {"the fight, far right",
-         {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
-        {"the fight, far left",
-         {.look = {-0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1}},
-        {"the white comes up", {.upper = U, .lower = L, .white = 0.4f}},
-        {"the fight, up",
-         {.look   = {0.0f, -feel::FightUp},
-          .upper  = feel::UpperAlert,
-          .lower  = feel::LowerAlert,
-          .follow = -feel::FightUp,
-          .white  = 1}},
-        {"the fight, down",
-         {.look   = {0.0f, feel::FightDown},
-          .upper  = feel::UpperAlert,
-          .lower  = feel::LowerAlert,
-          .follow = feel::FightDown,
-          .white  = 1}},
-        {"the fight, up and out",
-         {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1}},
-        {"the fight, down and in",
-         {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1}},
-        {"the afterimage of the power",
-         {.upper = feel::UpperWide,
-          .lower = feel::LowerWide,
-          .white = 1,
-          .near  = feel::StareNear,
-          .tight = feel::StareTight,
-          .split = Apart}},
-        {"the afterimage, going together again",
-         {.upper = feel::UpperWide,
-          .lower = feel::LowerWide,
-          .white = 1,
-          .near  = feel::StareNear,
-          .tight = feel::StareTight,
-          .split = 0.4f * Apart}},
-        {"the glow of the power",
-         {.upper = feel::UpperWide,
-          .lower = feel::LowerWide,
-          .white = 1,
-          .near  = feel::StareNear,
-          .tight = feel::StareTight,
-          .glow  = 1}},
-        {"the glare glows",
-         {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1, .glow = feel::GlareGlow}},
-        {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f}},
-        {"the negative of the power", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}}},
-        {"the negative, as it bursts out", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}}},
-        {"the negative, as the picture comes back", {.upper = U, .lower = L, .white = 1, .negative = {0.5f, 1.0f}}},
-        {"the blood of the power", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 1.0f}}},
-        {"the blood, as it wells up", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.14f}}},
-        {"the blood, as it runs", {.upper = U, .lower = L, .white = 1, .blood = {0.0f, 0.45f}}},
-        {"the blood, as it runs off", {.upper = U, .lower = L, .white = 1, .blood = {0.55f, 1.0f}}},
-        {"the blood below the stare",
-         {.upper = feel::UpperWide,
-          .lower = feel::LowerWide,
-          .white = 1,
-          .near  = feel::StareNear,
-          .tight = feel::StareTight,
-          .blood = {0.0f, 1.0f}}},
-    };
-    for (const auto& [what, pose] : all) {
+    for (const auto& [what, pose] : poses_of(designs()[eye_named(name)])) {
         // No picture of the sheet follows the one before it, but the skin changes its tone from one to the next, and
         // never twice running. So there is a night between them: it holds its tone, goes, and is ready to come again.
         for (int i = 0; i < 3; ++i) eye.pose({});
@@ -405,7 +321,8 @@ void work()
     Picture picture;
     for (const char* name : {"itachi", "sasuke_eternal", "nagato"}) {
         PosedEye eye(eye_named(name));
-        const Life::Pose rest{.upper = feel::UpperRest, .lower = feel::LowerRest, .white = 1};
+        const Style& style = styles::of(designs()[eye_named(name)]);
+        const Life::Pose rest{.upper = style.upper_rest, .lower = style.lower_rest, .white = 1};
         const Life::Pose pattern{};
         for (const auto& [what, base] : {std::pair{"the pattern alone", pattern}, std::pair{"the whole eye", rest}}) {
             const auto start = Clock::now();

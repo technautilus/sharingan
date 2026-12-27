@@ -258,6 +258,8 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 
 **A division in a table** (`f22ecc3`). The chip divides floats in software. A table with two divisions for each of 800 steps made one picture take 18 ms: the one in which the lids of an eye with rings appear for the first time. *Divide before the loop. Also count the first picture of a scene: the measurement had left it out.*
 
+**More numbers than registers.** The drawing of the outlines was one large function, and its loops had more numbers in work than the chip has registers: many instructions in them only fetched a number from the stack or put it back. The first version that did less work was hardly faster than the old one. *A function of its own for each loop that goes over every edge or every pixel, and one more for what is rare. Look at what the compiler of the watch makes of it, and not at the C++.*
+
 **Memory that is called internal** (`e6164ea`). The stack of the task on the other core got a piece of the slow memory of the clock, because no piece of the fast one was left. Nothing failed. That core took up to 1.7 times as long, and 42 to 49 pictures of a run came late. *Read the line `fast memory left` in the log after each change that keeps something in memory.*
 
 **Sending black strips** (`986a9a7`). Pictures were late, and the reason was first sought in the drawing. It was the bus: a black strip is drawn in 60 µs and needs up to 370 µs to be sent, and there are 17 of them. *Measure where the time goes before you make something faster.*
