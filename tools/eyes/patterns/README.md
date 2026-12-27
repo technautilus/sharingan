@@ -64,6 +64,16 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
 
+## The Byakugan and its family
+
+![The Byakugan at rest and activated, the Tenseigan and the Jōgan side by side, each using its power](../../../main/apps/app_eyes/packs/byakugan/casts.gif)
+
+Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
+
+- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
+- **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
+- **Made by:** Yunho Ding, with Claude, after pictures of the anime. [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) says to whom the designs belong.
+
 ## The eyes of the series
 
 ![The 27 eyes of the series with their names](../../../docs/images/eyes.png)
