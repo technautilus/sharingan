@@ -100,13 +100,23 @@ inline constexpr float PaceVaries   = 0.02f;
 inline constexpr float CastEvery    = 60.0f;  // By himself now and then: he looks through you.
 inline constexpr int CastOf         = 3;
 inline constexpr float CastAgain    = 0.2f;
-inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;  // One effect is all that he has.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of his power: nothing. He neither looks aside nor blinks, before it or after it.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+
+// What he does by himself now and then: he has read you, and judges.
+inline constexpr int GestureOf      = 14;     // Of a hundred next things so many are this one,
+inline constexpr float GestureEvery = 35.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Verdict"}};
+
+// How far his lids go with it: a cold line, and no rage. He does not smile since his father died, and does not worry.
+inline constexpr float SmileMost = 0.0f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 0.45f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;
@@ -114,6 +124,7 @@ inline constexpr float FightUntil = 0.08f;
 inline constexpr float LockFrom   = 0.1f;  // Then short, exact jumps, one for each blow.
 inline constexpr float LockTo     = 0.24f;
 inline constexpr float FightNear  = 0.7f;
+inline constexpr float FightReach = 1.5f;  // Short jumps still, but far enough to be seen.
 inline constexpr float GlarePace  = 14.0f;
 inline constexpr float GlareFrom  = 1.2f;  // He has you again at once.
 inline constexpr float GlareTo    = 1.8f;
@@ -126,6 +137,11 @@ inline constexpr After AfterShake  = After::Blink;    // After weak shaking one 
 
 // After hard shaking he has you again: a cold glare, without a light.
 inline constexpr After AfterShakeHard = After::Glare;
+
+// His lids are as cold in it as when he judges, from the first blow on.
+inline constexpr float FightSlant  = 1.0f;
+inline constexpr float ShakenSlant = 0.0f;
+inline constexpr float RestSlant   = 0.0f;
 
 // A finger does nothing. He has seen it coming.
 inline constexpr int Turns         = 0;
@@ -152,5 +168,8 @@ inline constexpr float UprightPace   = 9.0f;  // His pupil is upright again soon
 
 // What his power shows: he sees far, and nothing else. No light, ever.
 inline constexpr Listed Effects[] = {{"Farsight"}};
+
+// What he never does: the profile says why.
+inline constexpr std::string_view Never[] = {"SoftBeats", "Glow", "Negative", "light", "looks away", "tires", "turns"};
 
 }  // namespace eyes::feel
