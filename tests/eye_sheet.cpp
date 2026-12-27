@@ -539,7 +539,8 @@ Lived lived(const EyeDesign& eye)
     const Habits& habits = life.habits();
     const float longest  = std::max(0.5f, habits.jump_least + habits.jump_each * 2.0f * style.look_wide);
     float moves          = 0.0f;  // Seconds that its look is on the way.
-    Look look{0.0f, 0.0f};
+    // Where it is, and where the last way ended: a tiny jump beside you is no second glance.
+    Look look{0.0f, 0.0f}, from{0.0f, 0.0f};
     // Counts the beginning of something, and not every picture of it.
     const auto begins = [](bool& was, bool is) { return !std::exchange(was, is) && is; };
     for (float time = 0.0f; time < Minutes * 60.0f; time += Refresh) {
@@ -560,9 +561,10 @@ Lived lived(const EyeDesign& eye)
         } else {
             if (habits.away_of > 0 && moves > longest)
                 ++seen.away;
-            else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f)
+            else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f &&
+                     std::hypot(look.x - from.x, look.y - from.y) > 0.1f)
                 ++seen.glances;
-            moves = 0.0f;
+            moves = 0.0f, from = look;
         }
     }
     return seen;
