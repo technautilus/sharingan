@@ -94,7 +94,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
     eyes_given_sizes
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
-    eyes_tall eyes_skinned_tall
+    eyes_tall eyes_skinned_tall eyes_many_characters
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -134,7 +134,7 @@ foreach(name ${waiting_changes})
     target_compile_definitions(eyes_change_${name} PUBLIC EYES_CHANGES=${class_of_${name}},${watch_changes})
     target_compile_options(eyes_change_${name} PUBLIC ${new_changes})
 endforeach()
-# Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
+# Most eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
@@ -220,8 +220,8 @@ target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests
 # shaking with something else than a fight, and in fingers three do not let a finger turn their pattern. In gestures
 # three nod or shine by themselves, with the effects of tests/eye_leaning.h. In taps four take a tap each in another
 # way, and one of them looks past you. In blinks four blink each in another way. In own_changes four
-# name their own change into the next eye.
-foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures taps blinks slants)
+# name their own change into the next eye. In many_characters each of 32 eyes has one of its own.
+foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures taps blinks slants many_characters)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -259,7 +259,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall)
+    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall many_characters)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -411,6 +411,12 @@ add_sheet(eye_sheet_given_characters eyes_given_characters "${eyes_of_eyes}")
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_given_characters idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t TwiceOf")
+# It sees all 32 places of a line for single eyes: the last eye has the file of the last place, and that file says one
+# number, in another type than its field has.
+add_sheet(eye_sheet_many_characters eyes_many_characters many_characters)
+add_test(NAME eye_sheet_test_last_place COMMAND eye_sheet_many_characters example)
+set_tests_properties(eye_sheet_test_last_place PROPERTIES
+                     PASS_REGULAR_EXPRESSION "characters/looks.h: it says 1 of [0-9]+ things")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
 # packs/ also has a file with its eyes, which must be what tools/eyes/write_packs.py makes of the pack as it is.
 function(add_bytes_test name library)
@@ -653,6 +659,8 @@ add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
 add_eye_test(eye_lists_test_given_lists eyes_given_lists eye_lists_test)  # From the file of that pack.
 add_eye_test(eye_characters_test_bare eyes_bare eye_characters_test)
+# As many characters as a pack can name.
+add_eye_test(eye_many_characters_test eyes_many_characters eye_many_characters_test)
 add_eye_test(eye_pack_test_bare eyes_bare eye_pack_test)
 add_eye_test(effect_effects_test_bare eyes_bare effects/effects_test)
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
@@ -671,7 +679,7 @@ target_compile_options(eyes_given_changes PUBLIC ${new_changes})
 add_eye_test(eye_given_change_test eyes_given_changes eye_given_change_test)
 add_eye_test(eye_own_change_test eyes_own_changes eye_own_change_test)
 add_eye_test(eye_pack_test_own_changes eyes_own_changes eye_pack_test)
-# Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
+# Which eyes of the watch as it comes turn their pattern under a finger.
 add_eye_test(eye_turns_test eyes eye_turns_test)
 add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three

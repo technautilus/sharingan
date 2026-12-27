@@ -20,14 +20,16 @@
 // Its character, what it does and how often: a file of characters/.
 #ifndef EYES_CHARACTER
 #define EYES_CHARACTER uchiha
-// Ten of its eyes are somebody with a character of their own, which says what differs from that one: (a file of
-// characters/, the eye). A pack of the tests that names a character or its eyes does not get them, and a build that names
-// one character has it in all eyes.
+// 22 of its eyes are somebody with a character of their own, which says what differs from that one: (a file of
+// characters/, the eye). A pack of the tests that names a character or its eyes does not get them, and a build that
+// names one character has it in all eyes.
 #if !defined(EYES_CHARACTERS) && !defined(EYES_ORDER) && !defined(EYES_BUILD_CHARACTER)
-#define EYES_CHARACTERS                                                                                                \
-    (itachi, itachi), (sasuke_boy, one_tomoe), (sasuke_team, two_tomoe), (sasuke_leaving, three_tomoe),                \
-    (sasuke_eternal, sasuke_eternal), (shisui, shisui), (kakashi, obito_kakashi), (madara, madara_eternal),            \
-    (nagato, nagato), (kaguya, kaguya)
+#define EYES_CHARACTERS                                                                                           \
+    (itachi, itachi), (sasuke_boy, one_tomoe), (sasuke_team, two_tomoe), (sasuke_leaving, three_tomoe),           \
+        (sasuke, sasuke), (sasuke_eternal, sasuke_eternal), (sasuke_rinnegan, sasuke_rinnegan), (sarada, sarada), \
+        (fugaku, fugaku), (shisui, shisui), (kakashi, obito_kakashi), (shin, shin), (nanashi, nanashi),           \
+        (indra, indra), (izuna, izuna), (madara, madara_eternal), (nagato, nagato), (momoshiki, momoshiki),       \
+        (momoshiki_gold, momoshiki_gold), (urashiki, urashiki), (urashiki_blue, urashiki_blue), (kaguya, kaguya)
 #endif
 #endif
 
