@@ -103,8 +103,8 @@ constexpr Outline faced(Outline o)
     constexpr float Room = 0.95f, Steepest = 2.6f, Pupil = 0.24f;
     const auto more = [](float a, float b) { return a > b ? a : b; };
     // On the way between two very different pulls a lid swings back: so none is much harder than that of the lid at
-    // rest.
-    const auto harder = [](float pull) { return pull * 2.0f < 0.80f ? pull * 2.0f : 0.80f; };
+    // rest. And none is so soft that its point lies far off the screen.
+    const auto harder = [&](float pull) { return more(pull * 2.0f < 0.80f ? pull * 2.0f : 0.80f, 0.12f); };
     const Arc& up     = o.rest_upper;
     const float upper = middle_of(o, up), open = middle_of(o, o.rest_lower) - upper,
                 pull  = more(up.pull, harder(up.pull));

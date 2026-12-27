@@ -5,7 +5,8 @@
  */
 // What is drawn is held within what the drawing can follow (held() in engine/model/pose.h), whatever the stare and the effects
 // come to together. Two screens live the same life, and an effect of the tests (eye_beyond.h) takes one number of the
-// pose of the first far beyond a bound, and that of the second just to it: they show the same pictures.
+// pose of the first far beyond a bound, and that of the second just to it: they show the same pictures. Built once
+// more for a pack whose eyes have sizes, which has one number more to hold.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/play/track.h"
 #include "eye_pictures.h"
@@ -128,6 +129,45 @@ int same_pictures(int eye, const Case& one, float beyond, float bound)
     return shown;
 }
 
+// A build whose eyes have sizes has one number more in its pose: how much of its own size an eye has
+// (engine/model/sized.h). It is held like the others. Beyond all of its size the eye would be smaller than its style
+// says, and below nothing it would be larger than the pattern of its pack, which the drawing has no room for. No
+// description can say this number, so it is no case of the list above. Gives the pictures that were compared.
+template <typename Posed>
+int the_size_is_held()
+{
+    int pictures = 0;
+    if constexpr (styles::Sized) {
+        const auto drawn = [](float value) {
+            Posed pose{.look = {0.3f, -0.2f}, .upper = 0.4f, .white = 1.0f};
+            pose.sized     = value;
+            Posed all      = held(pose);
+            const float to = all.sized;
+            all.sized      = value;
+            need(!(value == value) || all == pose, "nothing but the size is changed by holding it");
+            return to;
+        };
+        for (const float value : {0.0f, 0.5f, 0.9f, 1.0f}) need(drawn(value) == value, "the size is drawn as it is within its bounds");
+        for (const float by : {0.001f, 0.5f, 3.0f, Endless}) {
+            need(drawn(0.0f - by) == 0.0f, "the size is held at nothing: an eye is never larger than the pattern of its pack");
+            need(drawn(1.0f + by) == 1.0f, "the size is held at all of it: an eye is never smaller than its style says");
+        }
+        need(drawn(Nothing) == 0.0f, "the size is a number whatever it was");
+        // On the screen, with the effect that takes the number too far: an eye that has a size of its own.
+        int eye = -1;
+        for (int i = 0; i < int(designs().size()) && eye < 0; ++i)
+            if (styles::larger(styles::of(designs()[i])) != 0.0f && designs()[i].white) eye = i;
+        need(eye >= 0, "an eye of the build has a size of its own");
+        const Case size{"the size", &Posed::sized, play::Channel::Near, SizedBounds.least, SizedBounds.greatest};
+        for (const auto [beyond, bound] : {std::pair{size.least - 0.5f, size.least}, std::pair{size.greatest + 0.5f, size.greatest}}) {
+            const int shown = same_pictures(eye, size, beyond, bound);
+            need(shown == 12, "the power of the eye shows the effect that takes the size too far");
+            pictures += shown;
+        }
+    }
+    return pictures;
+}
+
 }  // namespace
 
 int main()
@@ -135,7 +175,7 @@ int main()
     numbers_are_held();
     faces_are_held();
     the_ball_has_a_size();
-    int pictures = 0;
+    int pictures = the_size_is_held<Pose>();
     for (const Case& one : Cases) {
         for (const auto [beyond, bound] : {std::pair{one.least - 0.5f, one.least}, std::pair{one.greatest + 0.5f, one.greatest}}) {
             for (const int eye : {0, int(designs().size()) - 1}) {

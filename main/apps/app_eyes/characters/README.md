@@ -25,6 +25,24 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
+## Whose habits
+
+A character of this folder belongs to somebody, or was made as an example. For an eye of a series, do not choose the one that comes near: write one from [the profile](../packs/README.md#the-profile-of-an-eye) of that eye. [What suits whom](../../../../docs/DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters which numbers to begin with.
+
+### Quiet values
+
+A number that a file leaves out is that of the Uchiha today: their glances, their stare, the light in their glare. A fallback that belongs to nobody is [in work](https://github.com/yunho7687/irisling/issues/9). Until then, a character of which some habits are not known says these five, and its page lists them as open:
+
+```c++
+inline constexpr int GlanceOf    = 8;     // It hardly looks aside,
+inline constexpr int AwayOf      = 0;     // never loses interest,
+inline constexpr int StareOf     = 0;     // and never stares, or uses its power, by itself.
+inline constexpr int EmberOf     = 0;     // It never glows by itself,
+inline constexpr float GlareGlow = 0.0f;  // and its glare after shaking has no light.
+```
+
+With these alone it shuts 14 times in a minute and looks aside 2 times, and the test of a character passes.
+
 ## Choose one
 
 Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:
@@ -42,7 +60,7 @@ The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=`
 
 A [pack](../packs/README.md#a-character-for-single-eyes) has one character for its eyes, and may give single eyes another one: `#define EYES_CHARACTERS (still, sarada), (veteran, madara)`. Any character of this folder can be named there.
 
-A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps. Its blinks, its power and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
+A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
 
 ## sleepy
 

@@ -6,6 +6,7 @@
 #pragma once
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "../model/sized.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -37,10 +38,12 @@ inline constexpr std::array<uint8_t, 65> SoftRows = [] {
     for (int across = 0; across <= 64; ++across) rows[across] = uint8_t(across > 0 ? (32 + across - 1) / across : 32);
     return rows;
 }();
-// How steeply each lid meets its corners, in rows for a column.
+// How steeply each lid meets its corners, in rows for a column. And by which part the eye of these lids is larger than
+// the pattern of the pack: the widths of the line count in radii of its iris, as the lids do (sized.h).
 struct LidSlopes {
     float upper_in, upper_out, lower_in, lower_out;
     float inner, outer;  // And the rows of the corners: a face moves them.
+    EYES_MAY_BE_LARGER
 };
 
 /**

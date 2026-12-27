@@ -174,6 +174,9 @@ struct PosedEye {
     bool bare = false;
     bool unlined  = false;  // The line along the lids is left out,
     bool skinless = false;  // and so is the skin around the eye.
+    // A pose that is written by hand says nothing of a size: an eye with one of its own gets what the life gives an
+    // eye with this white (engine/model/sized.h). Unless the pose says it itself.
+    bool sized_as_posed = false;
 
     explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
     explicit PosedEye(const EyeDesign& design)
@@ -192,8 +195,9 @@ struct PosedEye {
         return night;
     }
     // The parts get their pose, and nothing is drawn: enough to ask for the strips.
-    void pose(const Life::Pose& pose, bool lidded = true)
+    void pose(Life::Pose pose, bool lidded = true)
     {
+        if (!sized_as_posed) size_with_white(pose);
         EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, tears, inversion);
         if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f), skin->over(*halo);
     }

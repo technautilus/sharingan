@@ -37,7 +37,7 @@ EYE_API int cost_begin(int eye)
     plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
     const Effects effects;
     for (int effect = 0; effect < Effects::Count; ++effect)
-        if (effects[effect].fits(designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
+        if (effects.shows(effect, designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
     plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
     plays.push_back({Scene::Kind::Alive, eye, 0, {}, {}});
     return int(plays.size());
