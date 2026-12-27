@@ -4,7 +4,7 @@
 
 Firmware for the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) that draws a living eye on the round screen of the watch. It consists of an engine and of packs of eyes.
 
-<p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks, glances aside, opens wide, and its pattern turns once around"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks, glances aside, its pattern turns once around, and the picture becomes its negative for a moment"></p>
 
 - The watch draws each picture when it is shown, 59 pictures a second. It uses no stored pictures or videos.
 - The eye blinks, looks around and reacts to the keys, to touch and to shaking.

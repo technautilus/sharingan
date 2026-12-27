@@ -4,7 +4,7 @@
 
 眼灵是 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的固件，在手表的圆屏上绘制一只会动的眼睛，由一个引擎和多个眼睛包组成。
 
-<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，睁大，花纹转了一圈"></p>
+<p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，花纹转了一圈，画面短暂变成负片"></p>
 
 - 画面由手表实时绘制，每秒 59 帧，不使用预存的图片或视频。
 - 眼睛会眨眼、移动目光，并对按键、触摸和摇晃作出反应。
