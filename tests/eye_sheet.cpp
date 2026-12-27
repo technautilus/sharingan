@@ -571,6 +571,31 @@ std::string change(int from, int to)
            (place < 0 ? ", as the pack names none for them" : "");
 }
 
+// What it does under a finger, as somebody sees it: Touched and Turning in engine/model/life.h.
+std::string under_finger(const EyeDesign& eye, const Habits& habits)
+{
+    if (habits.turns) {
+        if (eye.upright == 0) return "turns its pattern, which stays as it is left";
+        return "turns its pattern, which swings back upright, in " + std::to_string(eye.upright) +
+               (eye.upright == 1 ? " position" : " positions");
+    }
+    std::string text = "?";
+    switch (habits.on_finger) {
+        case Finger::Look:
+            text = "looks at it and goes with it";
+            break;
+        case Finger::Push:
+            text = "is pushed along by it";
+            break;
+        case Finger::Nothing:
+            text = "takes no notice of it";
+            break;
+    }
+    if (habits.finger_blinks) text += ", blinks when it leaves";
+    if (habits.finger_casts) text += ", uses its power when it leaves and was more than a tap";
+    return text;
+}
+
 // Where the numbers of an eye come from.
 std::string source(const Shelf& shelf, int place)
 {
@@ -627,12 +652,7 @@ void show(int number)
                                                       part(habits.ember_every) + " s apart or more"));
     line("shaken", written(habits.on_shake) + ", hard " + written(habits.on_shake_hard) + ", then " +
                        written(habits.after_shake));
-    line("finger", habits.turns == 0
-                       ? written(habits.on_finger)
-                       : "turns its pattern" + (eye.upright == 0
-                                                    ? std::string(", which stays as it is left")
-                                                    : ", which swings back upright, in " + std::to_string(eye.upright) +
-                                                          (eye.upright == 1 ? " position" : " positions")));
+    line("finger", under_finger(eye, habits));
     line("turning", habits.turns == 0 ? "nothing turns its pattern"
                     : eye.turns       ? "its power may turn its pattern"
                                       : "its power does not turn its pattern");

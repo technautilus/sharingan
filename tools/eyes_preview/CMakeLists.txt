@@ -351,6 +351,16 @@ add_sheet_test(eye_sheet_test_no_character eye_sheet_bare "refused: the pack nam
 add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
+# What an eye does under a finger, in words: for each thing that a character can say about it.
+add_sheet(eye_sheet_fingers eyes_fingers fingers)
+function(add_finger_test name eye says)
+    add_test(NAME eye_sheet_test_finger_${name} COMMAND eye_sheet_fingers ${eye})
+    set_tests_properties(eye_sheet_test_finger_${name} PROPERTIES PASS_REGULAR_EXPRESSION "finger +${says}\n")
+endfunction()
+add_finger_test(turns three_tomoe "turns its pattern, which stays as it is left")
+add_finger_test(looks itachi "looks at it and goes with it")
+add_finger_test(pushed shisui "is pushed along by it, blinks when it leaves")
+add_finger_test(waits nagato "takes no notice of it, uses its power when it leaves and was more than a tap")
 # Every word of the list Never, and every reason why it does not hold.
 set(never 0)
 foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after a fight"
