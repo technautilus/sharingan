@@ -16,6 +16,10 @@
 // Its character, what it does and how often: a file of characters/.
 #define EYES_CHARACTER restless
 
+// Eyes with a character of their own: for each a file of characters/ and the eyes that have it, in brackets. Such a
+// file says only what it changes; all else is as in the character of the line above.
+#define EYES_CHARACTERS (still, sasuke_eternal)
+
 // What its power shows: classes of effects/, in the order in which the dice pick them.
 #define EYES_EFFECTS Turn, Glow
 
