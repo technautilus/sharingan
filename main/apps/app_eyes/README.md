@@ -553,6 +553,10 @@ A character must keep this, and the test says which of it yours does not:
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default |
 | `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
 
+![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
+
+The yellow line at the top shows how long the watch is shaken: hard, and weakly for the eye that is rocked.
+
 ```cpp
 inline constexpr Shake OnShake     = Shake::Unmoved;  // Weak shaking does not move it.
 inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shuts the eye until that is over,
