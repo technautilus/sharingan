@@ -109,9 +109,10 @@ void tables_are_whole()
     // A new member of one of these stops the compiler here. It needs a line in engine/pack/fields.h, with the number that
     // engine/pack/FORMAT.md has for it, and a name in this list.
     const EyeDesign design{};
-    const auto& [name, kind, white, tags, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops, upright, turns] = design;
-    whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings, pupil,
-          core_in, core_out, stops, upright, turns);
+    const auto& [name, kind, white, tags, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops,
+                 upright] = design;
+    whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
+          pupil, core_in, core_out, stops, upright);
     const Contour contour{};
     const auto& [points, radius, angle, repeat, hole] = contour;
     whole(AContour, 0, contour, points, radius, angle, repeat, hole);
@@ -125,7 +126,6 @@ void tables_are_whole()
     // A default is what the engine takes for a value that says nothing, where it has one.
     for (const Field& field : EyeFields) {
         if (std::string_view(field.name) == "upright") need(field.own == upright, "an eye stands as the engine says");
-        if (std::string_view(field.name) == "turns") need(field.own == turns, "an eye turns as the engine says");
     }
     static_assert(pack::MostShapes == EyeFigure::MaxShapes);
 }
@@ -172,9 +172,10 @@ std::string type_in_words(const Field& field)
     return Names.at(field.type) + (field.count > 1 ? " × " + std::to_string(field.count) : "");
 }
 
-// The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an eye, a
-// stop, a contour, a ring, looks and characters, in this order. Each line is as this engine has it, or its type is *kept*.
-// The page has no table of a look and of a character: it names the files that have them.
+// The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an
+// eye, a stop, a contour, a ring, looks and characters, in this order. Each line is as this engine has it, or its type
+// is *kept* or *gone*: no field of this engine may have the number of such a line. The page has no table of a look and
+// of a character: it names the files that have them.
 void page_says_the_same(const char* file)
 {
     std::ifstream page(file);
@@ -223,7 +224,7 @@ void page_says_the_same(const char* file)
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
-        for (const auto& [number, said] : tables[i]) there += said.second != "*kept*";
+        for (const auto& [number, said] : tables[i]) there += said.second != "*kept*" && said.second != "*gone*";
         need(there == all[i]->fields.size(), std::string("FORMAT.md has as many fields of the value ") + all[i]->name);
         for (const Field& field : all[i]->fields) {
             const auto found = tables[i].find(field.number);

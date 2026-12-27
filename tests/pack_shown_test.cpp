@@ -98,6 +98,29 @@ void refused()
     need(std::count_if(picture.begin(), picture.end(), [](uint16_t pixel) { return pixel != 0; }) > 1000, "the eye is seen");
 }
 
+// A file from before the character alone said whether a pattern turns: each eye has field 17 at 0, for one that its
+// power may not turn. It opens, and what the character says counts.
+void old_file()
+{
+    tree::File file(own());
+    for (tree::Value& eye : file.at(5).at(2).values) eye.insert({17, tree::U8, 1, {0}, {}});
+    need(file.bytes().size() > own().size(), "each eye has one field more");
+    Lying old(file.bytes());
+    need(old.taken(), "an old file opens: " + std::string(old.why));
+    const Effects effects;
+    const int turn = effects.named("turn");
+    need(turn >= 0, "this test has an effect that turns the pattern");
+    int turning = 0, still = 0;
+    for (const EyeDesign& eye : designs()) {
+        const bool turns = characters::of(eye).turns && effects[turn].fits(eye);
+        need(effects.fits(turn, eye) == turns, std::string("its character says whether it turns: ") + eye.name);
+        turning += turns, still += !characters::of(eye).turns;
+    }
+    need(turning > 0, "an eye with field 17 at 0 turns if its character says so");
+    std::printf("an old file opens: %d of its eyes turn, and the characters of %d say that they do not\n", turning,
+                still);
+}
+
 // A file with other words than the build, and with fewer eyes.
 void other_words()
 {
@@ -246,7 +269,7 @@ Bytes other_eyes(uint32_t seed)
         const float until = dice.from(core, 270.0f);
         eye.at(10)        = f32s(10, {core, until});
         eye.at(16).data[0] = uint8_t(dice.next(13));
-        eye.at(17).data[0] = uint8_t(dice.next(2));
+        dice.next(2);  // For a field that is gone: so the eyes after it stay as they were.
         eye.at(18).data[0] = uint8_t(dice.next(2));
     }
     return file.bytes();
@@ -285,6 +308,7 @@ void drawn(int packs)
 
 int main(int count, char** arguments)
 {
+    old_file();
     refused();
     other_words();
     drawn(count > 1 ? std::atoi(arguments[1]) : 24);

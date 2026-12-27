@@ -3,9 +3,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Eyes that stand upright (EyeDesign::upright), and those that their power may not turn (EyeDesign::turns), on the
-// whole screen: the three eyes of tests/packs/standing, which no watch has. The way back itself is tested with the
-// wheel, in turntable_test.cpp.
+// Eyes that stand upright (EyeDesign::upright), on the whole screen: the three eyes of tests/packs/standing, which no
+// watch has. The way back itself is tested with the wheel, in turntable_test.cpp.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <cassert>
@@ -118,8 +117,8 @@ void pace()
     need(fast < 0.7f * slow && fast > 0.4f * slow, "an eye swings back at the pace of its own character");
 }
 
-// The power of an eye that may not be turned only makes it tremble, and that of the others may turn it. Cut short in
-// the middle of a turn, the pattern lies aslant, and comes back.
+// The power may turn them, as the character of all three says. Cut short in the middle of a turn, the pattern lies
+// aslant, and comes back. Of eyes that do not turn: eye_finger_test.cpp.
 void power()
 {
     for (int eye = 0; eye < int(designs().size()); ++eye) {
@@ -127,7 +126,7 @@ void power()
         Watch watch(eye);
         const Effects& all = watch.screen->life().effects();
         const int8_t turn  = all.named("turn");
-        need(all[turn].fits(design) == design.turns, "the turn is for those eyes that may be turned");
+        need(all.fits(turn, design), "the turn is for all three");
         float furthest = 0.0f;
         for (int use = 0; use < 60; ++use) {
             watch.wait(1.0f);
@@ -138,9 +137,8 @@ void power()
             }
         }
         std::printf("%s: its power turned it by %.2f at most\n", design_file(eye), furthest);
-        assert(design.turns ? furthest > 3.0f : furthest <= play::Tremble);
+        assert(furthest > 3.0f);
         assert(std::fabs(watch.aslant()) < 1e-3f);
-        if (!design.turns) continue;
         // The turn is over after 60 to 100 pictures: enough of these moments have to lie in it, whatever the dice say.
         int aslant = 0;
         for (int pictures = 40; pictures <= 160; pictures += 10) {
@@ -154,7 +152,7 @@ void power()
         }
         assert(aslant >= 2);
     }
-    std::puts("the power turns only what it may turn");
+    std::puts("the power turns them, and they stand upright again");
 }
 
 }  // namespace
