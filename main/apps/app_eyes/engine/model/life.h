@@ -161,6 +161,7 @@ public:
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.bright *= held, pose.follow *= held;
+            if constexpr (Effects::Leans) pose.smile *= held, pose.slant *= held;
             return pose;
         }
         // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
@@ -181,6 +182,11 @@ public:
                   .tight  = _tight.value,
                   .glow   = _glow.value};
         pose.bright = _habits->glare_light * pose.glare;
+        if constexpr (Effects::Leans) {
+            // An effect says a part of a face, and the character how far this eye goes with it.
+            pose.smile = _lean.smile * _habits->smile_most;
+            pose.slant = _lean.slant * (_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most);
+        }
         tighten(_finger, pose);
         size_with_white(pose);
         _effects.show(pose);

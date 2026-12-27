@@ -75,6 +75,9 @@ struct Lean {
     float lower  = 0.0f;  // The same for the lower one, which has a much shorter way.
     float look_x = 0.0f;  // The look: -1 is as far to the left as it goes, and 1 to the right,
     float look_y = 0.0f;  // -1 as far up, and 1 down.
+    // The faces of the lids, as parts of what the character of the eye allows.
+    float smile                        = 0.0f;  // 0..1.
+    float slant                        = 0.0f;  // -1 as worried as it can be, and 1 as angry.
     bool operator==(const Lean&) const = default;
 };
 
@@ -129,8 +132,8 @@ constexpr Pose held(Pose pose)
 }
 constexpr Lean held(const Lean& lean)
 {
-    return {LeanBounds.hold(lean.upper), LeanBounds.hold(lean.lower), LeanBounds.hold(lean.look_x),
-            LeanBounds.hold(lean.look_y)};
+    return {LeanBounds.hold(lean.upper),  LeanBounds.hold(lean.lower),  LeanBounds.hold(lean.look_x),
+            LeanBounds.hold(lean.look_y), SmileBounds.hold(lean.smile), SlantBounds.hold(lean.slant)};
 }
 
 }  // namespace eyes

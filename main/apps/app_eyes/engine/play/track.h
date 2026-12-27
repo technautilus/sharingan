@@ -38,14 +38,19 @@ enum class Channel : uint8_t {
     Lower = 6,  // The lower lid, in the same way.
     LookX = 7,  // The look: from -1, as far to the left as it goes, to 1, to the right.
     LookY = 8,  // And from -1, up, to 1, down. The lids go with it.
+    // The faces of the lids. 1 is as far as the character of the eye goes with that face, which may be not at all:
+    // Habits::smile_most, worry_most and anger_most.
+    Smile = 9,   // The lower lid comes up as cheeks push it. With shut lids the eye laughs.
+    Slant = 10,  // The upper lid slants: below 0 the eye is worried, and above 0 angry.
 };
 // All of them.
-inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight, Channel::Turn,
-                                     Channel::Upper, Channel::Lower, Channel::LookX, Channel::LookY};
-// Whether it is the lids or the look, which the life puts into the pose.
+inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight,
+                                     Channel::Turn,  Channel::Upper, Channel::Lower, Channel::LookX,
+                                     Channel::LookY, Channel::Smile, Channel::Slant};
+// Whether it is the lids, their faces or the look, which the life puts into the pose.
 constexpr bool leans(Channel channel)
 {
-    return channel >= Channel::Upper && channel <= Channel::LookY;
+    return channel >= Channel::Upper && channel <= Channel::Slant;
 }
 
 // How the pose gets the value of a track.
@@ -290,7 +295,10 @@ constexpr Reach limits(Channel channel)
         case Channel::Lower:
         case Channel::LookX:
         case Channel::LookY:
+        case Channel::Slant:
             return {-1.0f, 1.0f};  // All of the way.
+        case Channel::Smile:
+            return {0.0f, 1.0f};
         case Channel::Turn:
             break;
     }

@@ -141,6 +141,11 @@ inline constexpr float FingerTight = 0.015f;        // how much its pattern draw
 inline constexpr bool FingerBlinks = false;         // and what it does when the finger has gone.
 inline constexpr bool FingerCasts  = false;
 
+// How far its lids go with a face that an effect gives them, 0 to 1. An Uchiha shows none.
+inline constexpr float SmileMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 0.0f;
+
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.

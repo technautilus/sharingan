@@ -262,6 +262,10 @@ protected:
                     return &Lean::look_x;
                 case Channel::LookY:
                     return &Lean::look_y;
+                case Channel::Smile:
+                    return &Lean::smile;
+                case Channel::Slant:
+                    return &Lean::slant;
                 default:
                     return nullptr;
             }

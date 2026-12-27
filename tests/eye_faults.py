@@ -453,6 +453,8 @@ NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
+# And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
+FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
 SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
@@ -534,6 +536,14 @@ ELSEWHERE = {
     "the lids stay where they are when an effect moves the look": ((LIFE, "_follow.go(look().y", "_follow.go(_look.y + _tiny.y"), "eye_leaning_test", LEANING),
     "an effect takes the look further than this eye looks": ((LIFE, "return std::clamp(to, std::min(from, -before), std::max(from, after));", "return to;"), "eye_leaning_test", LEANING),
     "nobody asks the effects for the lids": ((LIFE, "if constexpr (Effects::Leans) _lean = _effects.lean();", ""), "eye_leaning_test", LEANING),
+    "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile * _habits->smile_most;", ""), "eye_faces_test", FACES),
+    "every eye smiles all of the way": ((LIFE, "_lean.smile * _habits->smile_most", "_lean.smile"), "eye_faces_test", FACES),
+    "an eye worries as far as it gets angry": ((LIFE, "_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most", "_habits->anger_most"), "eye_faces_test", FACES),
+    "a smile goes below none": ((POSE, "SmileBounds.hold(lean.smile)", "lean.smile"), "eye_faces_test", FACES),
+    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans) pose.smile *= held, pose.slant *= held;\n", ""), "eye_faces_test", FACES),
+    "a face is gone at once when a finger comes": ((LIFE, "pose.smile *= held, pose.slant *= held;", "pose.smile = pose.slant = 0.0f;"), "eye_faces_test", FACES),
+    "nobody has no face": ((HABITS, "SmileMost, 0.0f, Part", "SmileMost, 0.3f, Part"), "eye_faces_test", FACES),
+    "an effect may smile further than wholly": ((TRACK, "        case Channel::Smile:\n            return {0.0f, 1.0f};", "        case Channel::Smile:\n            return {0.0f, 1.5f};"), "effects/reach_test", []),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
     "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
