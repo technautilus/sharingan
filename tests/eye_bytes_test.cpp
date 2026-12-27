@@ -34,7 +34,7 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
     need(a.kind == b.kind && a.white == b.white && a.tags == b.tags, which + ": its kind, its white and its tags");
     need(same(a.inner, b.inner) && same(a.middle, b.middle) && same(a.outer, b.outer), which + ": its colours");
     need(same(a.pupil, b.pupil) && same(a.core_in, b.core_in) && same(a.core_out, b.core_out), which + ": its pupil and its core");
-    need(a.upright == b.upright && a.turns == b.turns, which + ": how it stands");
+    need(a.upright == b.upright, which + ": how it stands");
     need(a.contours.size() == b.contours.size() && a.rings.size() == b.rings.size() && a.stops.size() == b.stops.size(),
          which + ": as many shapes, rings and stops");
     for (std::size_t i = 0; i < a.contours.size(); ++i) {

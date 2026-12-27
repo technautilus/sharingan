@@ -53,6 +53,7 @@ const Editor = (() => {
   function tell() {
     changed = false;
     engine._eye_go(place(shown), 1);
+    sayFinger();  // Its pattern may turn now, or no longer.
     sync();
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
@@ -126,13 +127,14 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
-    const turns = engine._eye_on_finger() === 0;
-    get("stands-still").hidden = turns, get("upright").hidden = get("may-turn").hidden = !turns;
+    get("may-turn").hidden = !engine._eye_could_turn();
+    const stands = () => { get("stands-still").hidden = !(get("upright").hidden = !engine._eye_could_turn() || !eye.turns); };
+    stands();
     get("upright").replaceChildren();
     slider(get("upright"), "upright", [0, Own.MostUpright, 1], () => eye.upright, (value) => { eye.upright = value; },
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
     get("turns").checked = eye.turns;
-    get("turns").onchange = (event) => { eye.turns = event.target.checked; change(); };
+    get("turns").onchange = (event) => { eye.turns = event.target.checked; stands(), change(); };
     drawAround();
   }
 
@@ -524,10 +526,11 @@ const Editor = (() => {
     if (bad) return;
     if (Own.powers(engine, engine._eye_current()).length < 2)
       write(get("file-wrong"), "onePower");
-    const style = Own.style(engine, eye, file);
+    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
                                 [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current(), Cost.heavy())],
-                                ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : []]) {
+                                ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : [],
+                                ...character ? [[`main/apps/app_eyes/characters/${file}.h`, character]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
       line.className = "line";
       name.textContent = path, show.textContent = text;

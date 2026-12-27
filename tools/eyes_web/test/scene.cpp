@@ -37,7 +37,9 @@ int main()
         } else if (call == "own_ring") {
             own_ring(float(value[0]), float(value[1]), float(value[2]));
         } else if (call == "own_stand") {
-            own_stand(int(value[0]), int(value[1]));
+            own_stand(int(value[0]));
+        } else if (call == "own_behave") {
+            own_behave(int(value[0]), int(value[1]));
         } else if (call == "own_style") {
             own_style(int(value[0]), float(value[1]), float(value[2]), float(value[3]));
         } else if (call == "own_place") {

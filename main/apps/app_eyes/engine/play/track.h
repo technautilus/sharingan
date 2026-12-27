@@ -305,10 +305,10 @@ constexpr Reach limits(Channel channel)
     return {-12.6f, 12.6f};  // Radians: twice around.
 }
 
-// So far a pattern only trembles, in radians. An effect that turns it further is not for an eye that its power may not
-// turn (EyeDesign::turns): nobody has to say so of an effect. This number, and the way in which turned_by() counts,
-// decide which effects an eye shows: a pack is made with them in mind, so they are a part of what a description means,
-// and neither ever changes.
+// So far a pattern only trembles, in radians. An effect that turns it further is not for an eye whose character
+// says that its pattern does not turn (Habits::turns): nobody has to say so of an effect. This number, and the way in
+// which turned_by() counts, decide which effects an eye shows: a pack is made with them in mind, so they are a part of
+// what a description means, and neither ever changes.
 inline constexpr float Tremble = 0.1f;
 
 // A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
@@ -344,7 +344,7 @@ struct Effect {
 // Whether this eye can show it, with the numbers of its tags.
 constexpr bool fits(const Effect& effect, const EyeDesign& eye, uint16_t tags)
 {
-    return fits(effect.fits, eye, tags) && (eye.turns || turned_by(effect.tracks) <= Tremble);
+    return fits(effect.fits, eye, tags);
 }
 
 // Whether a number of the pose gets the steps of the value: then its last step must be seen, too.

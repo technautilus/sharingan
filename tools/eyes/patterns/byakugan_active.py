@@ -98,5 +98,4 @@ EYE = Eye(
     shapes=[(pupil(158), 1), *WREATH],
     colours=[(0, (255, 250, 255)), (0.70, (250, 241, 254)), (1, (226, 214, 242))],
     upright=1,
-    turns=False,
 )

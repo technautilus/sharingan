@@ -67,7 +67,7 @@ WORDS.zh = {
   uprightFree: "不摆正",
   uprightOne: "1 个方向",
   uprightWays: "{n} 个方向",
-  mayTurn: "发动力量时可以转动",
+  mayTurn: "花纹可以转动",
   standsStill: "这只眼睛的性格不会让花纹转动。它就按画好的方向摆着。",
 
   around: "花纹外面的眼睛",
@@ -118,8 +118,9 @@ WORDS.zh = {
   nameTaken: "已有同名的眼睛。",
   packTaken: "已有同名的包。",
   styleTaken: "已有同名的眼形。",
+  characterTaken: "已有同名的性格。",
   nameWrong: "只能使用小写英文字母和数字，单词之间用一个 _ 连接，不能使用编程语言的关键字。",
-  onePower: "手表上的眼睛需要两种力量，这个包里只有一种适用于这只眼睛。请在眼睛上方选择另一个包，或者允许发动力量时转动。",
+  onePower: "手表上的眼睛需要两种力量，这个包里只有一种适用于这只眼睛。请在眼睛上方选择另一个包，或者允许花纹转动。",
   putBoth: "把这些文件放入你的仓库副本，然后运行 {1}。其余步骤见{2}。",
   guide: "说明（英文）",
 
@@ -147,7 +148,7 @@ WORDS.zh = {
   theCore: "中心部分的距离",
   uprightNumber: "摆正的方向数",
   uprightWhole: "摆正的方向数必须是整数。",
-  turnsForm: "发动力量时能否转动，只能写 true 或 false。",
+  turnsForm: "花纹能否转动，只能写 true 或 false。",
   colourOrder: "颜色要从 0 排到 1，一个比一个靠外。",
   coreOrder: "中心部分要先写小的距离，再写大的。",
   noKind: "本网页没有这只眼睛的种类。",

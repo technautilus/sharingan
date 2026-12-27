@@ -33,6 +33,8 @@ list(REMOVE_ITEM shelf __init__)
 list(JOIN shelf "," shelf)
 eyes_parts(style_files styles)
 list(JOIN style_files "," style_files)
+eyes_parts(character_files characters)
+list(JOIN character_files "," character_files)
 
 # With LIVE as an option behind its sources an eye can have a style and a character that the pack does not name.
 function(add_eye name pack)
@@ -45,7 +47,7 @@ function(add_eye name pack)
     target_compile_options(${name} PRIVATE -Wall -Wextra ${eyes_engine_options})
     target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${eyes}")
     target_compile_definitions(${name} PRIVATE EYES_PACK=${pack} EYES_SHELF=${shelf}
-                               EYES_STYLE_FILES=${style_files})
+                               EYES_STYLE_FILES=${style_files} EYES_CHARACTER_FILES=${character_files})
 endfunction()
 
 if(NOT EMSCRIPTEN)

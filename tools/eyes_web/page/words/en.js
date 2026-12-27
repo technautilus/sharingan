@@ -69,7 +69,7 @@ WORDS.en = {
   uprightFree: "free",
   uprightOne: "1 way",
   uprightWays: "{n} ways",
-  mayTurn: "Its power may turn it",
+  mayTurn: "Its pattern may turn",
   standsStill: "The character of this eye never turns its pattern. It stands as it is drawn.",
 
   // The eye around its pattern.
@@ -123,8 +123,9 @@ WORDS.en = {
   nameTaken: "There is an eye with this name already.",
   packTaken: "There is a pack with this name already.",
   styleTaken: "There is a style with this name already.",
+  characterTaken: "There is a character with this name already.",
   nameWrong: "Small letters and digits, in words joined by one _, and no word of a programming language.",
-  onePower: "An eye on a watch needs two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its power turn it.",
+  onePower: "An eye on a watch needs two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its pattern turn.",
   putBoth: "Put these files into your copy of the repository and run {1}. {2} has the rest.",
   guide: "The guide",
 
@@ -153,7 +154,7 @@ WORDS.en = {
   theCore: "The core",
   uprightNumber: "In how many positions it stands upright",
   uprightWhole: "An eye stands upright in a whole number of positions.",
-  turnsForm: "Whether its power may turn it must be true or false.",
+  turnsForm: "Whether its pattern may turn must be true or false.",
   colourOrder: "The colours must go from 0 to 1, each further out than the last.",
   coreOrder: "The core must go from the smaller distance to the larger one.",
   noKind: "The kind of this eye is not known here.",

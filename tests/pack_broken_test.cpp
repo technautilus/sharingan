@@ -145,6 +145,12 @@ void what_is_new_is_skipped()
         for (tree::Record& record : file.records) into(record.value, record.kind == 6 || record.kind == 7 ? 200 : 0);
         need(eyes_of(file.bytes()) == eyes, "a field that is not known is skipped, in every value");
     }
+    // Field 17 of an eye once said whether its power may turn it. Its number is nobody's now, whatever stands there.
+    for (const uint8_t was : {0, 1, 7}) {
+        File old(sound());
+        for (tree::Value& eye : old.at(5).at(2).values) eye.insert({17, tree::U8, 1, {was}, {}});
+        need(eyes_of(old.bytes()) == eyes, "an old file with field 17 has the same eyes");
+    }
     // A field that is left out has its default.
     File file(sound());
     for (tree::Value& eye : file.at(5).at(2).values) {
@@ -156,7 +162,6 @@ void what_is_new_is_skipped()
         if (eye.at(4).data.empty()) eye.drop(4);
         if (eye.at(18).data[0] == 1) eye.drop(18);
         if (eye.at(16).data[0] == 0) eye.drop(16);
-        if (eye.at(17).data[0] == 1) eye.drop(17);
         for (const int list : {6, 7, 8})
             if (eye.at(list).values.empty()) eye.drop(list);
     }
