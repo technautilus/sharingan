@@ -86,9 +86,9 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, looking at a finger, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
-`naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
+`naruto`, `kyuubi`, `sennin` and `rikudo_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the yellow one of Six Paths Sage Mode, whose cross is the slit and the bar in one. Each pattern is one black shape in the middle. They have one pack for the four together, and in it each has a character of its own.
 
-- **Files:** the patterns [`naruto.py`](naruto.py), [`kyuubi.py`](kyuubi.py), [`sennin.py`](sennin.py) and [`bijuu_sennin.py`](bijuu_sennin.py), the style [`styles/naruto.h`](../../../main/apps/app_eyes/styles/naruto.h) and the character [`characters/naruto.h`](../../../main/apps/app_eyes/characters/naruto.h).
+- **Files:** the patterns [`naruto.py`](naruto.py), [`kyuubi.py`](kyuubi.py), [`sennin.py`](sennin.py) and [`rikudo_sennin.py`](rikudo_sennin.py), with the styles and the characters of the same names in [`styles/`](../../../main/apps/app_eyes/styles/README.md) and [`characters/`](../../../main/apps/app_eyes/characters/README.md#the-four-of-naruto).
 - **Select it:** build with the pack [`naruto`](../../../main/apps/app_eyes/packs/naruto/README.md): `idf.py -B build/naruto -DIDF_TARGET=esp32s3 -DEYES_PACK=naruto build`.
 - **Made by:** Yunho Ding, with Claude. Own drawings after the look of the anime. MIT licence.
 

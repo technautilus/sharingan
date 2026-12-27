@@ -59,7 +59,7 @@
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="パック naruto の目"></td>
-    <td>うずまきナルト、うずまきナルト（九尾）、うずまきナルト（仙人モード）、うずまきナルト（九尾と仙人モード）</td>
+    <td>うずまきナルト、うずまきナルト（九尾）、うずまきナルト（仙人モード）、うずまきナルト（六道仙人モード）</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
