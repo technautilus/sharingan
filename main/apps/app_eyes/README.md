@@ -27,7 +27,7 @@ The app has three places, as a game has an engine and its maps:
 | | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
-| Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
+| Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. `take_words.h` gives the kinds and tags that the effects and the changes ask for the numbers of a pack that is read from a file. |
 | | `pack_file.h` | How a front end takes the eyes of its pack from the file `packs/<name>/pack.bin`, and what it says of a file that it cannot show. `watch_pack.cpp` does it on the watch, when the app is first opened. |
 | | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. `profile.cmake` and `profile_part.h` take the numbers of a run that measures only some eyes of a pack. |
 
@@ -80,6 +80,16 @@ Blood that runs down below the eye is kept in the same way. Where a streak of it
 The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
 
 The lids work the same way. A lid follows the look, and comes nearer to it for ever: its pose is another one in most pictures, by far less than a pixel. So `Lids::set()` asks its arcs where the edges are, in steps of a 64th of a pixel, and makes the lids anew only if one of those answers has changed. While they stand, the halo keeps what it has made from them too.
+
+## Who the eye is
+
+An eye is a character, and its traits are its own. Before you add an eye, a character, a pack, or an effect for one of them, write [its profile](packs/README.md#the-profile-of-an-eye): who it is, what only this eye does, whether its pattern turns, how it answers, what it never does, each with a source. The numbers follow from the profile, and not from the file that you copy.
+
+- [Understand the character first](../../../AGENTS.md#understand-the-character-first): the rule, for people and for AI agents.
+- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
+- [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
+
+Three things still come from the Uchiha today, and are [in work](https://github.com/yunho7687/irisling/issues/9): what a file or a pack leaves out is theirs, the effects are one list for a whole pack, and a finger turns the pattern of every eye.
 
 ## What you can add
 
@@ -169,7 +179,7 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, with `.white = 1` only those with a white and with `.white = 0` only those without one, and with `.tags = tag_of("...")` only those that carry this tag. Two tags are `tag_of("...", "...")`: then an eye needs both. If the pack does not list the word, no eye of it shows the effect. Without `fits`, every eye does. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, with `.white = 1` only those with a white and with `.white = 0` only those without one, and with `.tags = "glows"` only those that carry this tag. Two tags are `"glows, sings"`: then an eye needs both. They are words of the pack: see [The words of a pack](packs/README.md#the-words-of-a-pack). A pack that names the effect lists its words in `EYES_TAGS`, and the test of the pack fails for one that it does not list. Without `fits`, every eye does. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
 | A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
 | A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. A target may lie below zero: below zero `Tight` drives the pattern outwards. |
 | A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` on an out that adds to `Near`, or `StareTight` on one that adds to `Tight`, takes off what the stare has done, so with it the number comes to `times`. The dice then give a part of the way from where the stare is to there. `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. A target can name the stare too (`.to = {.times = …, .less = …}`), as in the push of the rings: then the dice give the whole of the way, with the stare in it. That is only for a track with one out, which adds the value itself. In a new description the out names the stare. |
@@ -187,6 +197,8 @@ using Glow = play::PlayedAs<effects::glow>;
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
 
 The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks, and [`effects/turn.h`](effects/turn.h) one that settles. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
+
+The words of a description have numbers in [`engine/play/track.h`](engine/play/track.h): the channels, the curves, the motions and the others. A pack file will say them by these numbers, so they never change. If you add a word to the engine, it goes to the end of its list with the next number, and into [`tests/effects/vocabulary_test.cpp`](../../../tests/effects/vocabulary_test.cpp).
 
 Two effects are not a value that comes and goes: the negative and the blood. Their time belongs to how they are drawn and to the refresh of the panel, so their way is a **motion** of the engine, in `engine/play/moved.h`. Such a description has no tracks. It names the motion and gives its numbers, as [`effects/negative.h`](effects/negative.h) does:
 
@@ -210,6 +222,8 @@ The two times of a burst are a few refreshes of the panel, less a little: six an
 What a description cannot say yet: one throw of the dice for a length that several tracks share. An effect that needs more than that is a class with code of its own. None of the effects here is one any more, so write yours as a description if tracks can say it.
 
 ### Add an effect
+
+An effect for one eye shows its signature. Say in its comment what it stands for in the story, and look at [whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is) first: it may be there already.
 
 1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, take a class from `tests/effects/by_hand.h`, where three effects are written by hand, rename it and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
 2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`.
@@ -248,12 +262,13 @@ A key takes the eye to the next one, and what is seen then is a **change**: the 
 
 Four more lie there that are not on the watch as it comes: [`changes/README.md`](changes/README.md) shows them, and says how to select them.
 
-A change is three things (`changes/tomoe.h` is the smallest one, and says so):
+A change is four things (`changes/tomoe.h` is the smallest one, and says so):
 
 | Member | What it says |
 | --- | --- |
 | `How` | The numbers of the change, a `Change` (`engine/kinds/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
-| `between(from, to)` | Whether it is the change between these two eyes, and which way it runs then. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
+| `Words` | The words of the pack that it asks for: `{.kind = "wild"}` for eyes of this kind, `{.tags = "glows"}` for those with this tag, or `{}` for none. The kind is one of `EYES_KINDS`, and the tags are of `EYES_TAGS`: the test of a pack that names the change fails for a word that it does not list. |
+| `between(from, to, asked)` | Whether it is the change between these two eyes, and which way it runs then. `asked` has the numbers of `Words` in the pack that is shown: ask `is_kind(from, asked.kind)` or `has_tags(from, asked.tags)`. A change without words leaves out the name of the third one. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
 `changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
@@ -262,7 +277,7 @@ A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/vie
 
 ### Add a change
 
-1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
+1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `Words` and `between()` which eyes it is for.
 2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. The class must have the name of its file. The previews and the tests find your file without that line and without a pack.
 3. Look at it, picture by picture, there and back, and with a second key in the middle. The tools with your name behind theirs ask your change first, so it gets every two eyes that it is for:
 
@@ -315,9 +330,11 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
-Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+Write [the profile](packs/README.md#the-profile-of-an-eye) of the eye first. Its pattern is only a part of it.
 
-The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes and its pupil, and take the drawing and the `pack.h` from *For a pull request*. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
+Then read [Drawing an eye that people know](ART.md): it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
+The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes, its pupil and its lids, and take the drawing, the `pack.h` and the file of its style from *For a pull request*. That `pack.h` has the style, the character and the effects of the pack in which you made the eye, and with a style of your own that one too, which says only what you changed. Replace the character, the effects and what is left of that style with what the profile says. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
 
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
@@ -349,7 +366,7 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
 
    What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
 
-   If the pattern must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
+   If the pattern does not turn, or must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
 
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
@@ -390,7 +407,7 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out:
+A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out. An eye that never turns in its story, such as a Byakugan, says `turns=False`: its power leaves the pattern alone then. A finger still turns it, and so does every change but `NewPupil`. An eye that a finger does not turn is [in work](https://github.com/yunho7687/irisling/issues/9).
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
@@ -519,7 +536,7 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
+1. Copy `characters/uchiha.h` to `characters/<name>.h`. It is copied for its list of numbers, and not for their values: go through all of them with [the profile](packs/README.md#the-profile-of-an-eye) beside you. [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, and [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers. For what no source says take [the quiet values](characters/README.md#quiet-values). A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Look at it for a while. Pauses say more than movement:
 
