@@ -13,10 +13,12 @@ namespace eyes::feel {
 // The pattern turns under a finger. It has tomoe on its rings, so one sees it.
 inline constexpr bool Turns = true;
 
-// Many short, curious looks. Often he is bored: the lids sink and the look goes away. And then he is suddenly close in
-// front of you.
+// Many short, curious looks. When nobody plays with him he gets bored, and more so the longer that lasts: the lids sink
+// and the look goes away. And then he is suddenly close in front of you.
 inline constexpr int GlanceOf       = 44;
-inline constexpr int AwayOf         = 22;
+inline constexpr int AwayOf         = 10;
+inline constexpr int AwayMost       = 32;
+inline constexpr float BoredAfter   = 120.0f;
 inline constexpr int StareOf        = 10;
 inline constexpr int EmberOf        = 4;
 inline constexpr float SideFrom     = 0.35f;

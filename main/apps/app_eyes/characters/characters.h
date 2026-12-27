@@ -327,11 +327,13 @@ constexpr bool one_strikes()
 }
 inline constexpr bool Strikes = Live || one_strikes();
 
-// Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
+// Whether the lids of some eye of the build slant or smile without an effect. If not, the build has nothing of it.
 constexpr bool one_slants()
 {
     for (const Habits& habits : All)
-        if (habits.fight_slant != 0.0f || habits.shaken_slant != 0.0f || habits.rest_slant != 0.0f) return true;
+        if (habits.fight_slant != 0.0f || habits.shaken_slant != 0.0f || habits.rest_slant != 0.0f ||
+            habits.rest_smile != 0.0f)
+            return true;
     return false;
 }
 inline constexpr bool Slants = Live || one_slants();
@@ -353,6 +355,15 @@ constexpr bool one_looks_there()
     return false;
 }
 inline constexpr bool LooksThere = Live || one_looks_there();
+
+// Whether some eye of the build gets bored when nobody comes. If not, the build does not count that time.
+constexpr bool one_is_bored()
+{
+    for (const Habits& habits : All)
+        if (habits.away_most > habits.away_of) return true;
+    return false;
+}
+inline constexpr bool Bored = Live || one_is_bored();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS

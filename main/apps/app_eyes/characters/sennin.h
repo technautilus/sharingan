@@ -86,6 +86,7 @@ inline constexpr float LaughMost  = 0.0f;
 inline constexpr float WorryMost  = 0.5f;
 inline constexpr float AngerMost  = 0.0f;
 inline constexpr float FightSlant = -1.0f;
+inline constexpr float RestSmile  = 0.0f;  // The smile at rest is that of Naruto himself.
 inline constexpr Listed Effects[] = {{"Gather"}};
 // A tap finds him calm: no blink and no look aside before his power, and no blink after it. If his look is aside, it
 // glides back, but does not let you wait.

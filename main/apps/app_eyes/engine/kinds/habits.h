@@ -302,7 +302,13 @@
     number(176, float, lift_in_fight, LiftInFight, 1.0f, Part, 0.0f, 1.0f,                                             \
            "In a fight and in the glare after it so much of Droop is gone")                                            \
     number(177, float, tap_look, TapLook, 0.0f, Part, 0.0f, 1.0f,                                                      \
-           "At a tap it looks to the place of it first, this part of the way that the eye looks at most. 0: at you")
+           "At a tap it looks to the place of it first, this part of the way that the eye looks at most. 0: at you")  \
+    number(178, float, rest_smile, RestSmile, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "When nothing happens its lids smile by this part of SmileMost")                                            \
+    number(179, uint32_t, away_most, AwayMost, 0, Hundred, 0, 90,                                                      \
+           "It gets bored: when nobody comes, AwayOf grows to this. 0: it stays as it is")                             \
+    number(180, float, bored_after, BoredAfter, 120.0f, Seconds, 1.0f, 3600.0f,                                        \
+           "It has grown so far after this time without a tap, a key, a finger or shaking")
 
 namespace eyes {
 

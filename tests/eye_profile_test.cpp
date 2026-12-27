@@ -8,6 +8,7 @@
 // exactly its share of the changes and of the scenes: so the logs of the parts together are that of the whole pack.
 // In a pack whose eyes have several styles it must measure one eye of each, and say so. Which eyes those are is written
 // down for each such build (PICKED, in tools/eyes_preview/CMakeLists.txt).
+// The keys are played with pictures at both paces, two of them late: the log must count those two and no other.
 // The times in such a log mean nothing here: nothing is drawn, and only a watch can measure.
 #undef NDEBUG
 #include "../main/apps/app_eyes/engine/view/eye_screen.h"
@@ -44,7 +45,21 @@ struct Log {
     int seconds = 0;
 };
 
-// As AppEyes does it, but for the drawing: every picture is in time.
+// The pace of a picture, and how many refreshes after the one before it it comes: by how many lines PRESS there are
+// already, and its place among the pictures since the last of them.
+struct Pace {
+    int rhythm = 1, refreshes = 1;
+};
+constexpr int Late = 10, Slower = 20;  // Places.
+constexpr Pace pace(int reports, int place)
+{
+    if (reports == 0) return {1, place == Late ? 2 : 1};                // At 59, and one is late.
+    if (reports == 1) return place < Slower ? Pace{1, 1} : Pace{2, 2};  // From 59 to 30 in the middle, none is late.
+    if (reports == 2) return {2, place == Late ? 3 : 2};                // At 30, and one is late.
+    return {};
+}
+
+// As AppEyes does it, but for the drawing: every picture is in time, but for the two above.
 Log run(const char* file)
 {
     assert(std::freopen(file, "w", stdout));
@@ -53,11 +68,15 @@ Log run(const char* file)
     auto screen  = std::make_unique<EyeScreen>(ProfilePart::Given ? ProfilePart::First : eyes::FirstEye);
     auto profile = std::make_unique<eyes::Profile>();
     // The last lines are told once, and then the meter does nothing more: a second is enough to see that.
-    for (int after = 0; after < 60; chip_time += Refresh) {
+    int reports = 0, place = 0;
+    Pace own;
+    for (int after = 0; after < 60; own = pace(reports, ++place), chip_time += own.refreshes * Refresh) {
         const uint32_t now = uint32_t(chip_time / 1000);
         assert(now < 1000u * 1000u);  // It comes to an end.
         profile->entered();
+        const long said_before = std::ftell(stdout);
         const int from = screen->current(), key = profile->step(now);
+        if (std::ftell(stdout) != said_before) ++reports, place = 0;
         screen->step(key);
         if (key != 0 && int(log.changes.size()) < 2 * ProfilePart::Count) log.changes.push_back({from, screen->current()});
         const long before = std::ftell(stdout);
@@ -74,11 +93,12 @@ Log run(const char* file)
         screen->shake(0.0f);  // The watch lies still, unless the meter shakes it.
         profile->power(now, *screen);
         profile->frame(uint32_t(chip_time));
-        screen->move(Refresh / 1e6f);
+        screen->move(own.refreshes * Refresh / 1e6f);
         screen->pose();
         profile->prepared();
         eyes::Meter::Shown shown;
-        shown.steps = shown.rhythm = 1;
+        shown.steps                = own.refreshes;
+        shown.rhythm               = own.rhythm;
         shown.start                = uint32_t(chip_time);
         shown.left                 = Refresh;
         profile->finish(shown);
@@ -219,6 +239,24 @@ int main(int count, char** arguments)
                                         std::to_string(ProfilePart::Last + 1) + " of " + std::to_string(eyes) + " of the pack "));
         assert(log.seconds < Longest);
     }
+    // Late is a picture by its own pace. The first one after a line has none before it, and does not count.
+    int slows = 0;
+    for (int press = 0; press < 3; ++press) {
+        const std::string line = sums("PRESS " + std::to_string(press) + " ");
+        int number = 0, frames = 0, torn = 0, late = 0, slow = 0;
+        assert(std::sscanf(line.c_str(), "PRESS %d frames=%d torn=%d late=%d slow=%d", &number, &frames, &torn, &late,
+                           &slow) == 5);
+        std::fprintf(stderr, "%s\n", line.c_str());
+        assert(frames > Slower + 3 && torn == 0 && late == (press == 1 ? 0 : 1));
+        assert(slow == (press == 0 ? 0 : press == 1 ? frames - Slower : frames - 1));
+        slows += slow;
+        // A late picture is printed with the three before it and the three after it, and nothing else is.
+        const auto at    = std::find(log.lines.begin(), log.lines.end(), line) + 1;
+        const auto after = std::find_if(at, log.lines.end(), [](const std::string& l) { return !l.starts_with("F "); });
+        assert(after - at == (late > 0 ? 7 : 0));
+    }
+    assert(lines_with(" late=1 ") == 2);
+    assert(sums("ALL ").find(" late=2 slow=" + std::to_string(slows) + " ") != std::string::npos);
     std::fprintf(stderr, "%d of %d eyes, %d scenes, about %d seconds on a watch\n", ProfilePart::Count, eyes,
                  int(played.size()), log.seconds);
     return 0;

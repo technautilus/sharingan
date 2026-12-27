@@ -88,7 +88,7 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_upright eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
-    eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
+    eyes_bright_ball eyes_three_sizes eyes_smaller eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
     eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_given_gestures
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
@@ -210,6 +210,8 @@ target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/
 # (tests/eye_skinned.h), and those of tests/eye_small.h and tests/eye_smallest.h, which say a size and have all else of
 # the pack. What such an eye is, eyes_small and eyes_smallest have as the one style of all their eyes.
 target_compile_definitions(eyes_three_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes)
+# Eyes that are smaller than their pack, in styles whose lids open beyond the round screen.
+target_compile_definitions(eyes_smaller PUBLIC EYES_PACK=../../../../tests/packs/smaller)
 target_compile_definitions(eyes_small PUBLIC EYES_STYLE=../../../../tests/eye_skinned_small)
 target_compile_definitions(eyes_smallest PUBLIC EYES_STYLE=../../../../tests/eye_skinned_smallest)
 # The largest tables that a pack can have: see tests/eye_crowded.h.
@@ -273,7 +275,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here. The two whose
 # name begins with style_ are the watch as it comes with that style, for the builds that are given one.
-set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
+set(test_packs same_styles three_styles three_sizes smaller two_lines two_skins drawn six_eyes same_characters three_characters
     own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
     many_characters style_kimetsu style_gaara painted even_30)
 foreach(pack ${test_packs})
@@ -630,6 +632,8 @@ endforeach()
 foreach(library three_sizes small smallest)
     add_eye_test(eye_sizes_test_${library} eyes_${library} eye_sizes_test)
 endforeach()
+# Nothing is lit beyond the round screen while a smaller eye comes.
+add_eye_test(eye_round_test eyes_smaller eye_round_test)
 add_eye_test(eye_tables_test_crowded eyes_crowded eye_tables_test)
 target_compile_definitions(eye_tables_test_crowded PRIVATE FIGURE_IN_FAST=false)
 target_compile_definitions(eye_tables_test PRIVATE FIGURE_IN_FAST=true)
@@ -776,6 +780,7 @@ add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
 # When it blinks.
 add_eye_test(eye_blinks_test eyes_blinks eye_blinks_test)
+add_eye_test(eye_bored_test eyes_blinks eye_bored_test)
 add_eye_test(eye_characters_test_blinks eyes_blinks eye_characters_test)
 add_eye_test(eye_characters_test_gestures eyes_gestures eye_characters_test)
 add_eye_test(effect_effects_test_leaning eyes_leaning effects/effects_test)
