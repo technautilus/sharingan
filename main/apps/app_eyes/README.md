@@ -618,6 +618,26 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
 
+#### What it never does
+
+What an eye never does says as much about it as its signature. The list `Never` in the file of its character holds that:
+
+```cpp
+inline constexpr std::string_view Never[] = {"stares", "tires", "Negative"};
+```
+
+| The word | It holds if |
+| --- | --- |
+| The name of an effect | its power never shows it |
+| The name of a change | it does not turn into the next eye or the one before it in this way, nor they into it |
+| `light` | it glows neither by itself, nor after a fight, nor with an effect |
+| `stares` | it never stares by itself. The look before its power does not count |
+| `looks away` | it does not lose interest |
+| `tires` | its lids do not sink after its power |
+| `power by itself` | it uses its power only when it is tapped |
+
+The watch does not read the list. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) compares it with the numbers and lets the eye live for ten minutes. If the eye does one of these things it says `refused`, and which line to write. A sentence for which there is no word, such as that somebody never looks down, belongs into the profile, and nothing checks it. That a finger never turns the pattern cannot be said yet either.
+
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.

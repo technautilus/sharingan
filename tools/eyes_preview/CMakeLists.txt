@@ -89,8 +89,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_beyond
-    eyes_leaning eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
+    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_given_lists
+    eyes_beyond eyes_leaning eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -198,8 +198,8 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles or three_characters.
-foreach(library eyes_given_styles eyes_given_characters)
+# three_styles, three_characters or own_lists.
+foreach(library eyes_given_styles eyes_given_characters eyes_given_lists)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
@@ -246,6 +246,7 @@ target_compile_definitions(pack_write_many_outlines PRIVATE EYES_TABLE="tests/pa
 target_include_directories(pack_write_many_outlines PRIVATE "${eyes}/packs")
 set(eyes_of_eyes_given_styles test_three_styles)
 set(eyes_of_eyes_given_characters test_three_characters)
+set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
@@ -303,6 +304,40 @@ foreach(pack ${packs})
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
     add_eye_test(effect_effects_test_${pack} eyes_pack_${pack} effects/effects_test)
 endforeach()
+# The sheet of every eye of a pack, and what its pack has left out: see tests/eye_sheet.cpp. It is there to be read, and
+# `python3 tools/check.py sheets` asks it of every pack. eye_sheet is that of the eye as it is.
+function(add_sheet name library pack)
+    add_executable(${name} "${repo}/tests/eye_sheet.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    target_compile_definitions(${name} PRIVATE PACK="${pack}")
+endfunction()
+add_sheet(eye_sheet eyes "${eyes_of_eyes}")
+foreach(pack ${packs})
+    add_sheet(eye_sheet_pack_${pack} eyes_pack_${pack} ${pack})
+endforeach()
+# What the sheet must find, in packs of the tests that lack it.
+function(add_sheet_test name sheet finds)
+    add_test(NAME ${name} COMMAND ${sheet} found)
+    set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${finds}")
+endfunction()
+add_sheet(eye_sheet_same_characters eyes_same_characters same_characters)
+add_sheet(eye_sheet_character_still eyes_character_still "the character still")
+add_sheet_test(eye_sheet_test_no_character eye_sheet_same_characters "refused: the pack names no character")
+add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
+add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
+add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
+# Every word of the list Never, and every reason why it does not hold.
+set(never 0)
+foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after a fight"
+        "\"light\", but its power shows Glow, which glows" "\"looks away\", but it loses interest" "\"stares\", but it stares"
+        "\"tires\", but its lids sink" "\"power by itself\", but a stare may" "\"Glow\", but its power shows it"
+        "\"Rings\", but it is the change between")
+    math(EXPR never "${never} + 1")
+    add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
+endforeach()
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
+add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
+               "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of
 # packs/ also has a file with its eyes, which must be what tools/eyes/write_packs.py makes of the pack as it is.
 function(add_bytes_test name library)
@@ -501,6 +536,7 @@ add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_charac
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
 add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
+add_eye_test(eye_lists_test_given_lists eyes_given_lists eye_lists_test)  # From the file of that pack.
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
 add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
