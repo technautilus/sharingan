@@ -4,65 +4,24 @@
  * SPDX-License-Identifier: MIT
  */
 // The player of descriptions (main/apps/app_eyes/engine/play/). An effect that is a description must be what its
-// class was, in every picture: so two effects that are still classes are written as descriptions here, and played
-// beside their classes. And what a description cannot be is refused by the compiler.
+// class was, in every picture: so effects are played here beside classes that are written by hand and do the same with
+// the same numbers. And what a description cannot be is refused by the compiler.
 #undef NDEBUG  // The checks stay in, whatever the build is.
-#include "../../main/apps/app_eyes/effects/afterimage.h"
-#include "../../main/apps/app_eyes/effects/heartbeat.h"
 #include "../../main/apps/app_eyes/engine/play/played.h"
+#include "by_hand.h"
 #include "effect_check.h"
 #include <cstring>
 
 using namespace eyes;
-using play::Channel, play::Cut, play::Mix, play::Per;
+using play::Per;
 
 namespace {
 
-// clang-format off
-// The afterimage and the heartbeat as descriptions, with the numbers of their classes. They stand here until they
-// take the place of those classes in effects/.
-constexpr play::Effect AfterimageDescribed = {
-    .name   = "afterimage",
-    .tracks = {{
-        .keys = {
-            {.to = {.times = Afterimage::Far, .of = {Afterimage::FarFrom, Afterimage::FarTo}}, .pace = Afterimage::Pace},
-            {.at = {.times = 1.0f, .varies = {Afterimage::HeldFrom, Afterimage::HeldTo}},
-             .to = {.of = {0.0f, 0.0f}}, .pace = Afterimage::MergePace, .pace_per = Per::Pace},
-        },
-        .outs     = {{Channel::Split, Mix::Most, 1.0f}},
-        .cut      = Cut::Rest,
-        .cut_pace = Afterimage::StopPace,
-        .gone     = Afterimage::Gone,
-        .after    = {.held = Afterimage::MergeHeld, .over = Afterimage::MergeDone,
-                     .left = Afterimage::MergeHeld + Afterimage::MergeLeft, .left_gone = Afterimage::MergeLeft,
-                     .per  = Per::Key},
-    }},
-};
-constexpr play::Range About = {1.0f - Heartbeat::Varies, 1.0f + Heartbeat::Varies};
-constexpr play::Effect HeartbeatDescribed = {
-    .name   = "heartbeat",
-    .tracks = {{
-        .beats = {2, Heartbeat::MostBeats},
-        .every = {.times = Heartbeat::Every, .varies = About, .per = Per::Pace},
-        .keys  = {
-            {.to = {.of = {Heartbeat::LeastThump, 1.0f}}, .pace = Heartbeat::RisePace,
-             .held = Heartbeat::RiseTime, .back = Heartbeat::SinkPace},
-            {.at = {.times = Heartbeat::Apart, .varies = About, .per = Per::Pace},
-             .to = {.times = Heartbeat::Second, .like = 0}, .pace = Heartbeat::RisePace,
-             .held = Heartbeat::RiseTime, .back = Heartbeat::SinkPace},
-        },
-        .outs  = {{Channel::Near, Mix::Add, Heartbeat::Near}, {Channel::Tight, Mix::Add, -Heartbeat::Wide}},
-        .cut   = Cut::Finish,
-        .gone  = Heartbeat::Gone,
-        .after = {.held = Heartbeat::SinkHeld, .over = Heartbeat::SinkTime, .left = Heartbeat::SinkTime},
-    }},
-};
 // Both of them at once, as two tracks of one effect.
 constexpr play::Effect BothDescribed = {
     .name   = "both",
-    .tracks = {AfterimageDescribed.tracks[0], HeartbeatDescribed.tracks[0]},
+    .tracks = {effects::afterimage.tracks[0], effects::heartbeat.tracks[0]},
 };
-// clang-format on
 
 bool same(float a, float b)
 {
@@ -79,6 +38,14 @@ Pose found()
     Pose pose;
     pose.near = 0.025f, pose.tight = 0.045f, pose.glow = 0.3f, pose.split = 0.01f;
     return pose;
+}
+
+// They have one name, and the same eyes can show them.
+bool alike(const Effect& real, const Effect& played)
+{
+    for (const EyeDesign& eye : designs())
+        if (real.fits(eye) != played.fits(eye)) return false;
+    return std::strcmp(real.name(), played.name()) == 0;
 }
 
 // One use of a class and of its description, from the same dice, picture by picture: the times that they plan, where
@@ -126,11 +93,11 @@ void uses(const char* what, Use&& use)
 
 void as_their_classes()
 {
-    Afterimage afterimage;
-    Heartbeat heartbeat;
-    play::PlayedAs<AfterimageDescribed> afterimage_played;
-    play::PlayedAs<HeartbeatDescribed> heartbeat_played;
-    assert(std::strcmp(afterimage_played.name(), afterimage.name()) == 0);
+    by_hand::Afterimage afterimage;
+    by_hand::Heartbeat heartbeat;
+    Afterimage afterimage_played;
+    Heartbeat heartbeat_played;
+    assert(alike(afterimage, afterimage_played) && alike(heartbeat, heartbeat_played));
     uses("afterimage", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(afterimage, afterimage_played, seed, pace, step, stop_at);
     });
@@ -143,8 +110,8 @@ void as_their_classes()
 // and the effect takes as long as the longer of them.
 void two_tracks()
 {
-    Afterimage afterimage;
-    Heartbeat heartbeat;
+    by_hand::Afterimage afterimage;
+    by_hand::Heartbeat heartbeat;
     play::PlayedAs<BothDescribed> both;
     uses("two tracks", [&](uint32_t seed, float pace, float step, int stop_at) {
         const EyeDesign& eye = eye_of(Level::Tomoe);
@@ -178,7 +145,7 @@ void two_tracks()
 // Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
 constexpr play::Effect for_eyes(play::Fits fits)
 {
-    return {.name = "for some eyes", .fits = fits, .tracks = AfterimageDescribed.tracks};
+    return {.name = "for some eyes", .fits = fits, .tracks = effects::afterimage.tracks};
 }
 constexpr play::Effect ForAll    = for_eyes({});
 constexpr play::Effect ForShapes = for_eyes({.shapes = true});
@@ -206,9 +173,9 @@ constexpr play::Track with(play::Track track, void (*change)(play::Track&))
     change(track);
     return track;
 }
-static_assert(play::sound(AfterimageDescribed) && play::sound(HeartbeatDescribed) && play::sound(BothDescribed));
+static_assert(play::sound(effects::afterimage) && play::sound(effects::heartbeat) && play::sound(BothDescribed));
 // A track that can be played: each line below spoils one thing in it.
-constexpr const play::Track& Good = AfterimageDescribed.tracks[0];
+constexpr const play::Track& Good = effects::afterimage.tracks[0];
 static_assert(!play::sound(play::Effect{.name = "nothing"}));
 static_assert(!play::sound(play::Effect{.tracks = {Good}}));
 static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
@@ -246,10 +213,5 @@ int main()
     as_their_classes();
     two_tracks();
     which_eyes();
-    // What every effect keeps, for the two as descriptions too.
-    play::PlayedAs<AfterimageDescribed> afterimage;
-    play::PlayedAs<HeartbeatDescribed> heartbeat;
-    check(afterimage, eye_of(Level::Tomoe));
-    check(heartbeat, eye_of(Level::Tomoe));
     std::puts("ok");
 }

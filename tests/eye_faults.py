@@ -18,7 +18,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/played_test", "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
 # with these.
@@ -29,7 +29,7 @@ LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", 
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
-PLAYED = "engine/play/played.h"
+PLAYED, HEARTBEAT = "engine/play/played.h", "effects/heartbeat.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
@@ -78,13 +78,15 @@ FAULTS = {
     "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
     "the eye uses its power while it does so already": (LIFE, "_fight || casting() ||", "_fight ||"),
     "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
-    "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
+    "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "_value.set(0.0f), _on = false;", "_value.set(0.0f);"),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;", ""),
     "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
+    "both thumps of a heart are as strong": (HEARTBEAT, ".to = {.times = 0.55f, .like = 0}", ".to = {.times = 1.0f, .like = 0}"),
+    "a heart that is cut short sinks back slowly": (HEARTBEAT, "play::Cut::Finish,", "play::Cut::Rest, .cut_pace = 1.0f,"),
     "an effect for eyes with shapes is shown by rings": (PLAYED, "(!those.shapes || !eye.contours.empty())", "true"),
     "an effect for some kinds of eyes is shown by all greater ones": (PLAYED, " && eye.level <= those.greatest", ""),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
@@ -115,7 +117,7 @@ FAULTS = {
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
-    "the last eyes are seen twice": (AFTERIMAGE, " && eye.level != Level::Rinnegan", ""),
+    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .greatest = Level::Eternal", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved;", " || !_kept;"),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, feel::UpperRest);", "way(pose.upper + 0.2f, feel::UpperRest);"),

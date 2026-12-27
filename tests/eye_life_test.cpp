@@ -412,6 +412,7 @@ Cast cast(Life& life, const EyeDesign& eye)
     int bleeding = 0;  // The same for the blood.
     Flow flow{0.0f, 0.0f};
     Life::Pose earlier = life.pose();
+    const play::Amount& parts = effects::afterimage.tracks[0].keys[0].to;
     for (;;) {
         life.update(Refresh, true);
         const float step  = life.pose().turn;
@@ -429,7 +430,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         result.turned += step;
         const Life::Pose pose = life.pose();
         // Seen twice: apart fast, and together again without parting anew. Never while the pattern turns fast.
-        assert(pose.split >= 0.0f && pose.split <= Afterimage::Far * Afterimage::FarTo && (turns && !rings ? true : pose.split == 0.0f));
+        assert(pose.split >= 0.0f && pose.split <= parts.times * parts.of.to && (turns && !rings ? true : pose.split == 0.0f));
         closing = closing || pose.split < apart - 1e-5f;
         if (closing) assert(pose.split <= apart + 1e-5f);
         if (pose.split > 0.05f) assert(speed < 2.5f);
@@ -1488,8 +1489,8 @@ int main()
     std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes, the screen without its parts %zu bytes\n",
                 sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
     // The life may grow, but not without a word. An effect that is played from its description keeps what the dice
-    // gave each of its keys: some 200 bytes, in the slow memory of the watch, where the life lies with its screen.
-    assert(sizeof(Life) <= 1150 && sizeof(Lids) <= 8700);
+    // gave each of its keys: some 230 bytes, in the slow memory of the watch, where the life lies with its screen.
+    assert(sizeof(Life) <= 1350 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();

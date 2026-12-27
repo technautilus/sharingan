@@ -172,6 +172,7 @@ void effect(const char* path, const char* name, const char* which, int shrink, u
 // The poses of the lids and the looks of the ball, one picture each.
 void poses(const char* path, const char* name)
 {
+    constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     Film film(path, 1);
     PosedEye eye(eye_named(name));
     Picture picture;
@@ -198,9 +199,9 @@ void poses(const char* path, const char* name)
         {.look = {0.6f, -0.35f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = -0.35f, .white = 1},   // 18 up and out
         {.look = {-0.6f, 0.34f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .follow = 0.34f, .white = 1},    // 19 down and in
         {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = Afterimage::Far},                                                        // 20 the afterimage of the power
+         .split = Apart},                                                                  // 20 the afterimage of the power
         {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
-         .split = 0.4f * Afterimage::Far},                                                 // 21 going together again
+         .split = 0.4f * Apart},                                                           // 21 going together again
         {.upper = feel::UpperWide, .lower = feel::LowerWide, .white = 1, .near = feel::StareNear, .tight = feel::StareTight,
          .glow = 1},                                                                       // 22 the glow of the power
         {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = feel::GlareGlow},         // 23 the glare glows
