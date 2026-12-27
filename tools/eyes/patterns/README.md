@@ -76,7 +76,7 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ## The eyes of Naruto Uzumaki
 
-![Four rows of an open, slanted eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, turning, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
+![Four rows of an open eye, blue with a round pupil, red with a slit, golden with a bar, yellow with a cross: at rest, looking aside, half covered, turning, and shining](../../../main/apps/app_eyes/packs/naruto/eyes.png)
 
 `naruto`, `kyuubi`, `sennin` and `bijuu_sennin` are of the series, but no Sharingan: his own blue eye, the red one of the Nine-Tails, the golden one of Sage Mode with the bar of a toad, and the cross that is both. Each pattern is one black shape in the middle. They have one style and one character for all four, and a pack for the four together.
 

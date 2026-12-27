@@ -14,7 +14,7 @@ Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (wit
 
 One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
 
-`naruto`, large and open with a flat lower lid, comes with the four eyes of [its pack](../packs/naruto/README.md).
+`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md).
 
 ## Choose one
 

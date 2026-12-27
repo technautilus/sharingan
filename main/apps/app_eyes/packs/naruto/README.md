@@ -10,8 +10,8 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 | --- | --- |
 | [`naruto`](../../../../../tools/eyes/patterns/naruto.py) | **His own.** Clear blue in two flat tones, a round pupil, and one tall light at its left. |
 | [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. It is the one that its power tires. |
-| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the lying bar of a toad's eye. |
-| [`bijuu_sennin`](../../../../../tools/eyes/patterns/bijuu_sennin.py) | **The two together.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross. |
+| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the narrow lying bar of a toad's eye. |
+| [`bijuu_sennin`](../../../../../tools/eyes/patterns/bijuu_sennin.py) | **The two together.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross of two fine strokes. |
 
 **Left alone** he never sits still: he looks around quickly and right back at you, blinks fast, stares with his eyes wide open, and hardly ever loses interest. Shaken, he glares longer than others do, and does not cool down soon.
 
@@ -21,19 +21,22 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 
 ![The pupil goes from round to a slit, to a bar, to a cross and back to round, and the iris from blue to red, gold, yellow and blue](../../../../../docs/images/changes/new_pupil.gif)
 
-## What is not like the original
+## What is missing
 
-- A light can only lie inside a black pupil today. So only the blue eye has one, and the golden one lacks the light that the anime gives it.
-- The skin around the eye is black. Sage Mode has orange lids.
-- All four have the same lids. In the anime those of the sage are narrower.
-- A finger turns the pattern, and it stays where the finger leaves it: also a slit that then lies.
+The engine cannot draw these yet, so the four eyes are without them:
+
+- **The orange around the eye in Sage Mode.** The skin around every eye is black.
+- **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him.
+- **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
+
+All four have the same lids, where the anime gives the sage narrower ones. And a finger turns the pattern, which stays where the finger leaves it: also a slit that then lies.
 
 ## What it names
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/naruto.h`](../../styles/naruto.h): measured from pictures of the anime. Large and open, a low inner corner, a sharp outer one that lies much higher, a flat lower lid with white below the iris. The iris takes 44 % of the screen, against 42 % in the watch as it comes. |
-| Its character | [`characters/naruto.h`](../../characters/naruto.h): lively, stubborn and direct. It shuts 17 times in a minute, looks aside 9 times and stares 2 or 3 times. |
+| The shape of the eye | [`styles/naruto.h`](../../styles/naruto.h): measured from pictures of the anime. Large, open and nearly level, with an outer corner close to the iris, and an iris that touches both lids. The iris takes 44 % of the screen, against 42 % in the watch as it comes. |
+| Its character | [`characters/naruto.h`](../../characters/naruto.h): lively, stubborn and direct. It shuts 17 times in a minute, looks aside 7 times and stares 3 times. |
 | What its power shows | `ChakraSurge, Heartbeat, Glow`. [`ChakraSurge`](../../effects/README.md#chakra_surge) came with this pack. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil), for every two eyes. It came with this pack. |
 | The eyes | `naruto, kyuubi, sennin, bijuu_sennin`. The watch begins with the first. |
@@ -61,18 +64,17 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Pixels filled with colour | 73,037 | 90,755 | 20 % fewer |
-| Lit pixels | 76,617 | 89,831 | 15 % fewer |
-| Lit pixels, at rest | 54,896 | 38,331 | 43 % more |
-| Rows with light in them | 320 | 297 | 8 % more |
-| Rows with light in them, at rest | 249 | 133 | 87 % more |
-| Strips sent in ten pictures | 215 | 205 | 5 % more |
-| Pixels dimmed by the lids | 6,674 | 9,837 | 32 % fewer |
-| Pixels of the halo in the night | 16,995 | 14,032 | 21 % more |
+| Pixels filled with colour | 57,127 | 90,755 | 37 % fewer |
+| Lit pixels | 64,300 | 89,831 | 28 % fewer |
+| Rows with light in them | 302 | 297 | 2 % more |
+| Rows with light in them, at rest | 223 | 133 | 68 % more |
+| Strips sent in ten pictures | 205 | 205 | the same |
+| Pixels dimmed by the lids | 5,804 | 9,837 | 41 % fewer |
+| Pixels of the halo in the night | 18,166 | 14,032 | 29 % more |
 | Outlines drawn | 2 | 30 | 7 % |
 | Fast memory for the tables | 132,364 bytes | 131,328 bytes | 1,036 more |
 
-So its heaviest pictures ask for less drawing than those of the default, and its calm ones for more, because the eye is taller and more open. The halo of a glow is the one thing that is larger than all that has been measured: a tap on the cross is the picture to look at. [Measured, or not](../README.md#measured-or-not) says how one is asked.
+So its heaviest pictures ask for less drawing than those of the default, and its calm ones have light in more rows, because the eye is taller and more open. The halo of a glow is the one thing that is larger than all that has been measured: a tap on the cross is the picture to look at. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
 ## Made by
 

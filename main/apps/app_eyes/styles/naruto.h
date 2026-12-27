@@ -4,28 +4,29 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The shape of the eye: that of Naruto Uzumaki, measured from pictures of the anime. Large and open, with a high upper
-// lid, a low inner corner, a sharp outer corner that lies much higher, and a flat lower lid with white below the iris.
-// It is not built unless a pack or the build names it. styles/uchiha.h is the style of the watch, and says what every
-// style must keep.
+// The shape of the eye: that of Naruto Uzumaki, measured from pictures of the anime. Large, open and nearly level, with
+// a high upper lid, a low inner corner, an outer corner that lies higher and close to the iris, and an iris that
+// touches both lids. It is not built unless a pack or the build names it. styles/uchiha.h is the style of the watch,
+// and says what every style must keep.
 #include "../model/eye_design.h"
 #include "outline.h"
 
 namespace eyes::feel {
 
-// At rest the upper lid lies on the top of the iris, and the lower one leaves white below it. In the glare the upper
-// lid falls towards the inner corner, as brows do that are drawn together, and hides the upper third.
+// At rest both lids touch the iris: the upper one lies on its top, and the lower one runs along its bottom. So the
+// white is at its two sides. In the glare the upper lid falls towards the inner corner, as brows do that are drawn
+// together, and hides the upper third.
 inline constexpr Outline Shape  = {-1.62f,
-                                   0.72f,
-                                   1.86f,
-                                   -0.66f,
-                                   {-0.40f, -3.05f, 0.80f},
-                                   {0.86f, 2.22f, 1.60f},
-                                   {-0.40f, -2.32f, 0.80f},
-                                   {0.91f, 1.88f, 1.60f},
-                                   {0.70f, -1.25f, 0.80f},
-                                   {0.96f, 1.54f, 1.60f},
-                                   {1.00f, 1.42f, 1.10f}};
+                                   0.70f,
+                                   1.40f,
+                                   -0.48f,
+                                   {-0.20f, -3.25f, 0.80f},
+                                   {0.62f, 1.72f, 1.60f},
+                                   {-0.25f, -2.40f, 0.80f},
+                                   {0.70f, 1.50f, 1.60f},
+                                   {0.50f, -1.25f, 0.80f},
+                                   {0.75f, 1.28f, 1.60f},
+                                   {0.70f, 1.22f, 1.10f}};
 inline constexpr float IrisSize = 0.44f;  // The iris takes this part of the screen: so all of the eye fits on it.
 
 // Where the lids stand. Each has a number from 0, wide open, to 1, shut; the lower one has a short way. At the number
@@ -49,7 +50,7 @@ inline constexpr float ShadowOut =
 inline constexpr float ShadowLight = 0.72f;  // It leaves this much of the light: the light grey of the anime.
 
 // How far the look goes.
-inline constexpr float LookWide = 0.62f;  // As far to a side as it goes: there the iris is near the corner.
+inline constexpr float LookWide = 0.40f;  // As far to a side as it goes: there the iris is in the corner.
 inline constexpr float LookUp   = 0.24f;
 inline constexpr float LookDown = 0.30f;
 // In a fight the look goes much further up and down than a calm eye ever looks: half of the iris goes behind a lid,
