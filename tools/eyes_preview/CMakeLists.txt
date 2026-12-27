@@ -91,7 +91,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
     eyes_given_shaken eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning eyes_many_outlines
-    eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare
+    eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_many_characters
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -197,8 +197,8 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
 # they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
 # shaken some eyes answer to shaking with something else than a fight, and in fingers three do not let a finger turn
-# their pattern.
-foreach(pack same_characters three_characters own_lists bare shaken fingers)
+# their pattern. In many_characters each of 32 eyes has one of its own.
+foreach(pack same_characters three_characters own_lists bare shaken fingers many_characters)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -229,7 +229,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists standing bare shaken fingers many_outlines other_tags)
+    own_lists standing bare shaken fingers many_outlines other_tags many_characters)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -542,6 +542,8 @@ add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_char
 add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
 add_eye_test(eye_characters_test_bare eyes_bare eye_characters_test)
+# As many characters as a pack can name.
+add_eye_test(eye_many_characters_test eyes_many_characters eye_many_characters_test)
 add_eye_test(eye_pack_test_bare eyes_bare eye_pack_test)
 add_eye_test(effect_effects_test_bare eyes_bare effects/effects_test)
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
