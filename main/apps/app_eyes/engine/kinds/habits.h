@@ -207,6 +207,7 @@ inline constexpr Power Powers[] = {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) inline constexpr type Name = own;
 EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
+inline constexpr Listed Effects[] = {{EveryEffect}};  // Of its power: listed.h. No number: it lies beside the value.
 
 template <std::size_t count>
 constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])
