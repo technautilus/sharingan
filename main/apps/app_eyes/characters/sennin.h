@@ -74,6 +74,12 @@ inline constexpr float LockTo      = 0.25f;
 inline constexpr float FightNear   = 0.40f;
 inline constexpr float GlareGlow   = 0.0f;
 
+// How far his lids go with a face. They are level: he is never angry and never smiles. Only hard shaking may worry him,
+// by a half; until the engine can give a fight a face, nothing shows it.
+inline constexpr float SmileMost  = 0.0f;
+inline constexpr float LaughMost  = 0.0f;
+inline constexpr float WorryMost  = 0.5f;
+inline constexpr float AngerMost  = 0.0f;
 inline constexpr Listed Effects[] = {{"Gather"}};
 
 }  // namespace eyes::feel
