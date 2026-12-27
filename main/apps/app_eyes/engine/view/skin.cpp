@@ -39,8 +39,9 @@ void Skin::set(const Lids& lids, float white)
     const bool goes  = white < _white;
     const int wanted = !styles::has_skin(*_style) || goes ? 0 : int(Steps * std::clamp(white, 0.0f, 1.0f) + 0.5f);
     _white           = white;
-    // The tones of two styles have the same numbers: between them there is the night, for a picture at least.
-    const int next = another ? 0 : _changed ? _step : wanted;
+    // The tones of two styles have the same numbers: between them there is the night, for a picture at least. Where the
+    // last picture had no skin, that was it.
+    const int next = another && _step > 0 ? 0 : _changed ? _step : wanted;
     _changed       = next != _step;
     _step          = next;
     if (_changed && _step > 0) mix();

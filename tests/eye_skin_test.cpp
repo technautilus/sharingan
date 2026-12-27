@@ -135,6 +135,21 @@ void around(int which)
     }
 }
 
+// An eye that is drawn at once, as on a sheet of poses, has its skin in the first picture, whether its style is that of
+// the pack or its own.
+void at_once(int which)
+{
+    if constexpr (styles::Skinned) {
+        PosedEye eye(which);
+        const Pose pose{.upper = 0.2f, .lower = 0.4f, .white = 1.0f};
+        Picture first, second;
+        eye.draw(pose, first);
+        need(eye.skin->step() == Skin::Steps, "the first picture of an eye that is drawn at once has its skin");
+        eye.draw(pose, second);
+        need(first == second, "and the second one is the same");
+    }
+}
+
 // It comes in no more than Steps tones, never two in pictures that follow each other, and goes in one. Whatever the
 // white does, that holds.
 void steps(int which)
@@ -288,15 +303,36 @@ void others()
         Eye eye(eyes[0]);
         for (const int next : {1, 0, 2, 1, 2, 0}) {
             for (int i = 0; i < 3; ++i) eye.pose(pose);
+            const bool had = eye.skin->step() > 0;
             eye.iris->wear(designs()[eyes[next]]);
             eye.pose(pose);
-            need(eye.skin->step() == 0, "the first picture of another skin has none");
+            need(!had || eye.skin->step() == 0, "the first picture of another skin has none");
             for (int i = 0; i < 3; ++i) eye.pose(pose);
             Eye first(eyes[next]);
             for (int i = 0; i < 3; ++i) first.pose(pose);
             need(skin_of(eye) == skin_of(first),
                  "an eye has the skin of its own style, whichever eye was there before");
         }
+        // The eyes and the white change as on no watch. No tone follows another one at once, not even that of another
+        // eye, and between the tones of two styles there is a picture without a skin. Only to that one the skin goes at
+        // once: what it was is of the last eye.
+        int tone = 0, met = 0;
+        bool changed        = false;
+        const Style* before = nullptr;
+        uint32_t dice       = 1;
+        for (int i = 0; i < 6000; ++i) {
+            dice = dice * 1664525u + 1013904223u;
+            if ((dice >> 16 & 3) == 0) eye.iris->wear(designs()[eyes[(dice >> 20) % eyes.size()]]);
+            eye.pose({.upper = 0.2f, .lower = 0.4f, .white = dice >> 31 ? 1.0f : float(dice >> 24 & 127) / 127.0f});
+            const int now      = eye.skin->step();
+            const Style* style = &eye.lids->style();
+            need(!(now != tone && changed) || (style != before && now == 0),
+                 "no two pictures that follow each other change the tone, whichever eye comes");
+            need(style == before || tone == 0 || now == 0, "between the skins of two eyes there is the night");
+            met += style != before && tone == 0 && now > 0;
+            changed = now != tone, tone = now, before = style;
+        }
+        need(met > 50, "an eye that comes after the night has its skin at once");
     }
 }
 
@@ -326,7 +362,7 @@ int main()
             nothing(which), ++plain;
             continue;
         }
-        around(which), steps(which), over(which);
+        around(which), at_once(which), steps(which), over(which);
         living(which);
         ++skinned;
     }
