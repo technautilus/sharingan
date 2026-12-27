@@ -60,17 +60,16 @@ inline constexpr float CastHoldFrom = 0.45f;
 inline constexpr float CastHoldTo   = 0.55f;
 inline constexpr float PaceVaries   = 0.03f;
 
-// Shaking does not move him. Only when it is as hard as can be he looks to one place after the other where he senses
-// something, slowly and exactly, and rests there.
-inline constexpr float FightFrom  = 1.0f;
-inline constexpr float FightUntil = 0.9f;
-inline constexpr float LockFrom   = 0.50f;
-inline constexpr float LockTo     = 0.70f;
-inline constexpr float FightNear  = 0.50f;
-inline constexpr float GlareFrom  = 0.2f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float AlertTime  = 0.0f;
-inline constexpr float GlareGlow  = 0.0f;
+// Shaking does not move him, weak or hard. When it is over he looks at you for a moment, blinks, and looks away to
+// something that he has sensed.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake  = After::Gaze;
+inline constexpr float AfterFrom   = 0.4f;
+inline constexpr float AfterTo     = 0.7f;
+inline constexpr float FightFrom   = 0.15f;
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float GlareGlow   = 0.0f;
 
 // The chakra of the Sage of Six Paths and of the tailed beasts wells up in him.
 inline constexpr Listed Effects[] = {{"ChakraSurge"}};

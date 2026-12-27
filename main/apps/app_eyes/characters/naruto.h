@@ -130,7 +130,7 @@ inline constexpr float AlertTime = 4.0f;  // So long after a fight the eye stays
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
+inline constexpr After AfterShake = After::Blink;  // No cold look at the end: he blinks, and is himself again.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.

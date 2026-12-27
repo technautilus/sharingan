@@ -66,6 +66,8 @@ inline constexpr float NarrowLeast = 0.70f;
 inline constexpr float CastEvery   = 30.0f;
 
 // A little shaking is enough. The look hits one point after the other, far apart. Then he has found you.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
 inline constexpr float FightFrom  = 0.08f;
 inline constexpr float FightUntil = 0.04f;
 inline constexpr float LockFrom   = 0.07f;

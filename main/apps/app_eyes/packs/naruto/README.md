@@ -17,10 +17,10 @@ Each eye is Naruto in another state, and each behaves so:
 
 | | Left alone | Tapped | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | The lids fly open, and the chakra wells up in three waves. | Fights at once, and is soon himself again. |
+| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | The lids fly open, and the chakra wells up in three waves. | Fights at once. When it is over he blinks, without a glare, and is himself again. |
 | `kyuubi` | Has fixed you. He hardly blinks, and his iris trembles. | The lids narrow, the iris shrinks and trembles harder, and then it breaks open. Now and then it thumps like a heart instead. Afterwards he is tired. | A little is enough. He fights, and then glares at you for a long time. |
-| `sennin` | Nothing moves. He blinks twice in a minute, slowly. | The lids open once, slowly, and the iris comes nearer with them in one wave. | Weakly: nothing. Hard: he loses his stillness and looks about, and then he is still again. |
-| `rikudo_sennin` | Calm and awake, with even blinks. Now and then he looks aside to one place, holds it for a moment, and is back. | The eye is a little wider, and the chakra wells up. | Nothing. Only when it is as hard as can be he looks from one place to the next, slowly, and stays at each. |
+| `sennin` | Nothing moves. He blinks twice in a minute, slowly. | The lids open once, slowly, and the iris comes nearer with them in one wave. | Weakly: nothing. Hard: he loses his stillness and looks about. Then he blinks once, slowly, and is still again. |
+| `rikudo_sennin` | Calm and awake, with even blinks. Now and then he looks aside to one place, holds it for a moment, and is back. | The eye is a little wider, and the chakra wells up. | Nothing, weakly or hard. When it is over he looks at you, blinks, and looks away to something that he has sensed. |
 
 ![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles and clenches, the third stands still and opens once, the fourth looks aside once](characters.gif)
 
@@ -52,7 +52,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `ChakraSurge`: the great strength of his own body. [1] It comes less often than the grin. |
 | Never | A cold or a bored look, a slow and heavy blink, a slit, red, a light in the glare. |
 | Not known | How he blinks. Whether his eyes close when he grins: the picture of the official site has a smirk with open eyes. [3] A scene in which he is dizzy. |
-| Not possible yet | Lids that smile, and so the grin; being dizzy; a fight without the glare at its end; an eye that a finger does not turn, and a look that follows the finger. |
+| Not possible yet | Lids that smile, and so the grin; being dizzy; an eye that a finger does not turn, and a look that follows the finger. |
 
 **Sources.** [1] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), which names for these traits chapter 648 page 5, chapter 4 page 6 and chapter 579 page 12. [2] [Naruto Uzumaki on Wikipedia](https://en.wikipedia.org/wiki/Naruto_Uzumaki), with what critics wrote. [3] [The official site](https://naruto-official.com/en).
 
@@ -88,7 +88,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Effects | `Gather`: the one opening after the stillness. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
-| Not possible yet | An eye that never blinks: the test asks for 20 blinks in ten minutes, and he has 23. A bar that a finger does not turn, worried lids, and a fight without the glare at its end. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. |
+| Not possible yet | An eye that never blinks: the test asks for 20 blinks in ten minutes, and he has 23. A bar that a finger does not turn, and worried lids. One time in four the engine lets every eye blink before its power, and one time in four look aside: he should do neither. |
 
 **Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), which names chapter 409 page 12. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420.
 
@@ -102,7 +102,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Habits | Calm, but awake: he rests on you for a long time, with open lids. Whole, even blinks, neither fast nor heavy. The lids are firm: angry by a quarter at rest, as in the still, and by a half at most with his power. He looks aside seldom, and always for a reason, never to and fro. A conclusion. |
 | A tap | He has sensed it before it comes: no start. The eye is at once a little wider, and the power wells up evenly. |
 | A finger | The cross stays upright, without an effort. He looks at the finger and back at you. A choice of the maker. |
-| Shaking | Weakly: unmoved. Hard: unmoved too, with one short look aside to where he senses something. When the unseen blow of Madara comes, he deflects it. [10] Today he does not look aside for it. |
+| Shaking | Weakly: unmoved. Hard: unmoved too, with one short look aside to where he senses something. When the unseen blow of Madara comes, he deflects it. [10] Today he looks aside when it is over. |
 | Effects | `ChakraSurge`: the chakra of the Sage of Six Paths and of the tailed beasts wells up in him. [9] [10] The look aside is no effect of the pack yet. |
 | Never | Rage, a worried look, a laughing eye, trembling, a heartbeat, a start, a restless look, a tired eye, the long motionless gathering of the sage. The light is that of his cloak and not of the eye, so no `Glow`. |
 | Not known | How he blinks. Which way he looks when he senses a shadow. |
@@ -118,10 +118,10 @@ Each signature has a part in the lids or in the look that none of the others has
 
 | | At rest | The signature, moment by moment | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Smile 0.15, slant 0. | The lids fly open. The smile goes to 1 in 0.15 s and is held for 0.8 s; one time in five it is the laughing bow. Then the smile is 0, the lids are wide open, the slant is 0.4, and he looks straight at you for 1.5 s without a blink. | Slant 0.5, then dizzy, a fast double blink, and the grin. No glare. |
+| `naruto` | Smile 0.15, slant 0. | The lids fly open. The smile goes to 1 in 0.15 s and is held for 0.8 s; one time in five it is the laughing bow. Then the smile is 0, the lids are wide open, the slant is 0.4, and he looks straight at you for 1.5 s without a blink. | Slant 0.5, then dizzy, a fast double blink, and the grin. |
 | `kyuubi` | Slant 0.5. | The slant goes to 1 while the lids narrow and the iris shrinks and trembles. At the break they are torn wide open in 0.05 s, and at the height everything stops for 0.4 s, the look on you. Now and then the smile is 0.5 before it, as a sneer. | Slant 1, and it stays for the whole glare. |
-| `sennin` | Level, smile 0. No blink. | For 2 s nothing moves, no lid and no look. Then the lids open once, over 1.2 s, and sink back over 2 s. No blink before it or after it. | Weakly: nothing. Hard: the lids fly open, the slant is -0.5, two fast blinks, looks to three places. Then he is level and still. No glare. |
-| `rikudo_sennin` | Slant 0.25. | The look goes aside once, 0.6 of the way to a corner, in 0.05 s. It rests there for 0.7 s, and the lids do not move. It comes back to you, the slant goes to 0.5, the lids open by a third, and only then the chakra wells up. | Weakly: nothing. Hard: the same look aside, once, and back. No glare. |
+| `sennin` | Level, smile 0. No blink. | For 2 s nothing moves, no lid and no look. Then the lids open once, over 1.2 s, and sink back over 2 s. No blink before it or after it. | Weakly: nothing. Hard: the lids fly open, the slant is -0.5, two fast blinks, looks to three places. Then he is level and still. |
+| `rikudo_sennin` | Slant 0.25. | The look goes aside once, 0.6 of the way to a corner, in 0.05 s. It rests there for 0.7 s, and the lids do not move. It comes back to you, the slant goes to 0.5, the lids open by a third, and only then the chakra wells up. | Weakly: nothing. Hard: the same look aside, once, and back. |
 
 ## What is missing
 

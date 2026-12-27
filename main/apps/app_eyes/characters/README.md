@@ -90,8 +90,8 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 | --- | --- | --- | --- |
 | `naruto` | He never rests, and is glad of a tap: his lids fly open. | 26 times, fast | 10 times |
 | `kyuubi` | Rage held back. He has fixed you, and his iris trembles all the time. | 8 times, fast | less than 1 time |
-| `sennin` | He does not move at all. Weak shaking does not reach him. | 2 times, slowly | never |
-| `rikudo_sennin` | Calm and certain. He looks aside for a moment, always as far, and is back. | 8 times, evenly | 2 times |
+| `sennin` | He does not move at all. Weak shaking does not reach him, hard shaking breaks his stillness. | 2 times, slowly | never |
+| `rikudo_sennin` | Calm and certain. He looks aside for a moment, always as far, and is back. No shaking moves him. | 8 times, evenly | 2 times |
 
 The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring one upon the other. `sennin` has 0 for `TinyJump`, `SideFrom` and `SideTo`, so not even the look around after the first blink is seen.
 

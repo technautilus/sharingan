@@ -59,18 +59,17 @@ inline constexpr float CastHoldFrom = 0.7f;
 inline constexpr float CastHoldTo   = 0.9f;
 inline constexpr float PaceVaries   = 0.03f;
 
-// Rain does not move him. When he loses his stillness he looks about, short and fast, and then he gathers it again:
-// no long glare, no light in it, and soon he is calm.
-inline constexpr float FightFrom  = 0.60f;
-inline constexpr float FightUntil = 0.25f;
-inline constexpr float LockFrom   = 0.08f;
-inline constexpr float LockTo     = 0.25f;
-inline constexpr float FightNear  = 0.40f;
-inline constexpr float GlarePace  = 5.0f;
-inline constexpr float GlareFrom  = 0.2f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float AlertTime  = 2.0f;
-inline constexpr float GlareGlow  = 0.0f;
+// Rain does not move him. Hard shaking breaks his stillness: he looks about, short and fast. Then he blinks once,
+// slowly, and is still again, without a glare.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr After AfterShake  = After::SlowBlink;
+inline constexpr float FightFrom   = 0.15f;
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float LockFrom    = 0.08f;
+inline constexpr float LockTo      = 0.25f;
+inline constexpr float FightNear   = 0.40f;
+inline constexpr float GlareGlow   = 0.0f;
 
 inline constexpr Listed Effects[] = {{"Gather"}};
 
