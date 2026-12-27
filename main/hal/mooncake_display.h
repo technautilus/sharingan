@@ -7,6 +7,7 @@
 
 #include <hal/hal.h>
 #include <m5gfx_backend.h>
+#include <mooncake_ui/render/compositor.h>
 #include <utility>
 
 namespace {

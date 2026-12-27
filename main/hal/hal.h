@@ -11,14 +11,12 @@
 #include <memory>
 #include <cstdint>
 #include <string>
-#include <functional>
 #include <i2c_bus.h>
 #include <string_view>
 #include <array>
 #include <atomic>
 #include <freertos/FreeRTOS.h>
 #include <M5GFX.h>
-#include <mooncake_ui/render/owned_surface.h>
 
 /**
  * @brief
@@ -73,6 +71,7 @@ struct DateYmd {
  *
  */
 namespace mcui::render {
+class Compositor;
 class IDisplayBackend;
 }
 
@@ -216,10 +215,6 @@ public:
     void setWifiEnabled(bool enabled, bool saveToSettings = true);
     bool isWifiEnabled(bool loadFromSettings = false);
     WifiStatus getWifiStatus();
-
-    /* ---------------------------------- Badge --------------------------------- */
-    bool loadBadgeImage(mcui::render::OwnedSurface& image, mcui::render::PixelFormat format, int direction);
-    void startBadgeEditModeViaAp(std::function<void(std::string_view)> onLog);
 
     /* ---------------------------------- Guide --------------------------------- */
     bool shouldShowGuide();
