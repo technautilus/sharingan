@@ -98,6 +98,27 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 .slider output { text-align: right; font-variant-numeric: tabular-nums; }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
+
+#posed-top { position: sticky; top: -4px; z-index: 1; background: var(--ground); padding-bottom: 6px; }
+#poses { gap: 2px; margin-bottom: 8px; }
+#poses button { padding: 4px 10px; border-radius: 99px; font-size: 13px; color: var(--quiet); }
+#poses button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+#posed { position: relative; width: 260px; margin: 0 auto; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px var(--line); }
+#posed canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+#posed button { position: absolute; width: 28px; height: 28px; margin: -14px; padding: 0; touch-action: none; cursor: grab; }
+#posed button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #000, 0 0 0 3px #6f9bd8; }
+#posed .above::after { top: 20%; }
+#posed .below::after { top: 80%; }
+#posed button:active { cursor: grabbing; }
+#style-text { margin: 6px 0 0; font-size: 13px; min-height: 2.9em; }
+#style-wrong { color: #ffb454; margin: 6px 0 0; font-size: 13px; }
+#style-wrong:empty { display: none; }
+#style p { margin: 4px 0; font-size: 13px; }
+#style .slider { grid-template-columns: 112px 1fr 48px; }
+#style > div { margin-top: 10px; }
+.tint { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.tint input { width: 48px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+input[type=range]:disabled { opacity: .4; }
 input[type=range] { width: 100%; accent-color: var(--text); }
 
 #verdict { margin: 0 0 8px; }
@@ -128,5 +149,6 @@ pre { margin: 0; padding: 12px; background: var(--ground); border-radius: 10px; 
   .editing #stage { flex: none; width: 100%; position: sticky; top: 0; background: var(--ground); z-index: 2; }
   .editing #watch { width: 250px; }
   .editing #controls, .editing #hints, .editing #eyes { display: none; }
+  #posed-top { position: static; }
   #editor { width: 100%; max-width: 480px; max-height: none; padding: 4px 18px 16px; }
 }

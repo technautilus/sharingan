@@ -50,14 +50,18 @@ const placed = new Map();  // Which eye that was made is at a place.
 
 const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
 let made = [];
+let unread = [];  // What no eye can be made of here, as it was: another pack or another version may read it.
 
 function keep() {
-  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+  try { localStorage.setItem(Kept, `[${[...made.map(Own.save), ...unread].join(",")}]`); } catch { /* Then they live as long as the page. */ }
 }
 function remember() {
-  try {
-    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
-  } catch { /* What another version has kept is no eye here. */ }
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
+  for (const eye of kept) {
+    const text = JSON.stringify(eye);
+    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+  }
 }
 
 const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);

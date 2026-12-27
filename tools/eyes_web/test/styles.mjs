@@ -1,0 +1,174 @@
+// The style of an eye can change while the page runs, which no build for the watch can. So what is seen must be shown to
+// be what the ordinary build draws, and what the editor writes to be what is seen.
+//
+//   node tools/eyes_web/test/styles.mjs write <folder of the page> <folder for the packs>
+//   node tools/eyes_web/test/styles.mjs compare <folder of the page> <folder of the build without Emscripten>
+//
+// write: in every pack an eye gets a style in which every number of the table is another one, if the build takes it. The
+// editor writes that style as a file, and a pack is made that names it. Between the two calls CMake builds these packs
+// (-DEYES_WEB_WRITTEN=<folder for the packs>).
+//
+// compare: every picture of the scene, of programs that this computer has compiled:
+//   - every pack with styles that can change (scene_<pack>), and without (plain_<pack>);
+//   - the eye with its style given while the program runs, and the pack that names the written file (written_<pack>).
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { lines, scene } from "./scene.mjs";
+
+const app = resolve(dirname(fileURLToPath(import.meta.url)), "../../../main/apps/app_eyes"), require = createRequire(import.meta.url);
+const [what, ...folders] = process.argv.slice(2), [page, folder] = folders.map((one) => resolve(one));
+const Own = require(join(page, "own.js")), Name = "written_eye", Seed = 2463534242;
+const packs = readdirSync(page).filter((file) => /^pack_\w+\.js$/.test(file)).map((file) => basename(file, ".js").slice(5));
+
+let faults = 0;
+const need = (kept, words) => { if (!kept) console.log(words), ++faults; };
+
+// The first eye of a pack in another style: every number goes a part of the way to the middle of its range, and a colour to
+// a grey. What the build would refuse stays as it was. Every other pack changes what is on or off as well.
+function dressed(engine, odd) {
+  const { fields } = Own.table(engine), eye = Own.from(engine, engine.UTF8ToString(engine._eye_name(0)), "Written", 0);
+  // Its lengths are those of the drawing, which has 150 units from the middle to the rim, and not rounded as in a saved eye.
+  const exact = (value) => Own.round(value * 150, 2) / 150;
+  eye.pupil = exact(eye.pupil), eye.core = eye.core.map(exact);
+  eye.rings = eye.rings.map(([radius, width, strength]) => [exact(radius), exact(width), strength]);
+  let kept = 0;
+  for (const { name, type, least, greatest, pull, fixed } of fields) {
+    if (fixed || (type === "flag" && !odd)) { ++kept; continue; }
+    const now = Own.whole(engine, eye)[name], mean = (least + greatest) / 2;
+    const on = (value, middle, part) => Own.round(value + (middle - value) * part, 4);
+    const other = (part) => type === "flag" ? !now : type === "colour" ? Own.ofPanel(now === "#000000" ? "#a07860" : "#b0a898") :
+      type === "number" ? on(now, mean, part) : type === "point" ? now.map((value) => on(value, 0, part)) :
+      [on(now[0], 0, part), on(now[1], 0, part), on(now[2], (pull[0] + pull[1]) / 2, part / 3)];
+    const before = eye.style;
+    let taken = false;
+    for (const part of [0.15, 0.05, 0.02]) {
+      Own.restyle(engine, eye, [[name, other(part)]]);
+      if ((taken = !Own.wrong(engine, eye))) break;
+      eye.style = before;
+    }
+    kept += !taken;
+  }
+  // A skin that is seen: up to the rim, or fading before it.
+  Own.restyle(engine, eye, [["skin_full", odd ? 1.5 : 8], ["skin_end", odd ? 2.2 : 8]]);
+  need(!Own.wrong(engine, eye), `a skin is refused: ${Own.wrong(engine, eye)}`);
+  return { eye, kept, of: fields.length };
+}
+
+// ---------------------------------------------------- Written --------------------------------------------------------
+
+const engineOf = (pack) => require(join(page, `pack_${pack}.js`))();
+
+async function write(pack, i) {
+  const engine = await engineOf(pack), { eye, kept, of } = dressed(engine, i % 2);
+  need(kept <= of / 3, `${pack}: the build would refuse most of the numbers: ${kept} of ${of}`);
+  need(Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), `${pack}: another eye after saving and opening it`);
+  const style = Own.style(engine, eye, Name), line = Own.pack(engine, eye, Name, 0).match(/^#define EYES_STYLES .*$/m)?.[0];
+  need(style && line === `#define EYES_STYLES (${Name}, ${Name})`, `${pack}: the pack does not name the style: ${line}`);
+  // The eye itself is a drawing of the pack: what the drawing tool makes of a new one is looked at in written_files.mjs.
+  const to = join(folder, pack), file = engine.UTF8ToString(engine._eye_name(0)), from = (at) => relative(at, to).replaceAll("\\", "/");
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  writeFileSync(join(to, `${Name}.h`), style.replace(/"\.\.\//g, `"${relative(to, app).replaceAll("\\", "/")}/`));
+  writeFileSync(join(to, "pack.h"), `#include "${relative(to, join(app, "packs", pack)).replaceAll("\\", "/")}/pack.h"
+#undef EYES_ORDER
+#undef EYES_FIRST
+#undef EYES_MEASURED
+#undef EYES_CHARACTERS
+#undef EYES_STYLES
+#define EYES_ORDER ${file}
+${line?.replace(`(${Name}, ${Name})`, `(${from(join(app, "styles"))}/${Name}, ${file})`)}
+`);
+  return `${pack}: ${of - kept} of ${of}`;
+}
+
+// What the page says no to, in the words of the build.
+async function refusals() {
+  const engine = await engineOf(packs[0]), eye = () => Own.from(engine, engine.UTF8ToString(engine._eye_name(0)), "Refused", 0);
+  const says = (numbers, words) => {
+    const one = eye();
+    Own.restyle(engine, one, numbers);
+    const said = Own.wrong(engine, one);
+    need(said.includes(words), `${JSON.stringify(numbers)} gives: ${said || "nothing"}`);
+    return said;
+  };
+  need(Own.wrong(engine, eye()) === "", "the style of a pack is refused");
+  need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name, 0).includes("EYES_STYLES"), "a style that says nothing has a file");
+  const size = says([["iris_size", 0.3]], "IrisSize"), text = readFileSync(join(app, "styles/styles.h"), "utf8").replace(/"\s*\n\s*"/g, "");
+  need(text.includes(size), "styles/styles.h does not refuse another IrisSize with this sentence any more. If an eye can have one now, " +
+       "take it out of fixed() in tools/eyes_web/own_style.cpp, and the page has a control for it: " + size);
+  says([["white", "#010203"]], "White is a colour that the panel has");
+  says([["shadow_deep", 1.5]], "a number of the style is outside its range: shadow_deep (field 21) is 1.5, and may be 0 to 1.");
+  says([["inner", [-3, 0]]], "both corners of Shape lie on the round screen");
+  says([["skin_full", 8], ["skin_end", 1]], "SkinEnd is no less than SkinFull");
+  says([["wide_upper", [0, -0.5, 1]]], "wide open, the upper lid stands clear of the iris");
+  const file = JSON.parse(Own.save(eye()));
+  const refused = (style, words) => {
+    try {
+      Own.read(engine, JSON.stringify({ ...file, style }));
+      need(false, `taken: ${JSON.stringify(style)}`);
+    } catch (error) { need(error.message.includes(words), `${JSON.stringify(style)} gives: ${error.message}`); }
+  };
+  refused({ shadow_deep: 1.5 }, "outside its range");
+  refused({ shadow_deep: "1" }, "no sound");
+  refused({ white: "white" }, "no sound");
+  refused({ inner: [-2, 0.3] }, "not whole");
+  refused({ eyelashes: 3 }, "not known here");
+  refused([], "no sound style");
+}
+
+// ---------------------------------------------------- Compared -------------------------------------------------------
+
+const Bytes = 466 * 466 * 2;
+// One number for each picture that a program draws.
+function pictures(program, calls) {
+  return new Promise((done, failed) => {
+    const child = spawn(join(folder, program), { stdio: ["pipe", "pipe", "inherit"] }), all = [];
+    let hash = createHash("sha1"), room = Bytes;
+    child.on("error", failed);
+    child.stdout.on("data", (data) => {
+      while (data.length) {
+        const part = data.subarray(0, room);
+        hash.update(part), room -= part.length, data = data.subarray(part.length);
+        if (!room) all.push(hash.digest("hex")), hash = createHash("sha1"), room = Bytes;
+      }
+    });
+    child.on("close", (code) => code ? failed(new Error(`${program} failed`)) : done(all));
+    child.stdin.end(lines(calls));
+  });
+}
+function compare(name, one, other) {
+  const others = one.filter((hash, i) => hash !== other[i]).length + Math.abs(one.length - other.length);
+  need(one.length > 1000 && !others, `${name}: ${others} of ${one.length} pictures are not the same`);
+  need(new Set(one).size > one.length / 4, `${name}: the eye hardly moves in these pictures`);
+  return one.length;
+}
+async function look(pack, i) {
+  const engine = await engineOf(pack), count = engine._eye_count(), calls = scene(count);
+  compare(`${pack} with styles that can change, and without`, await pictures(`scene_${pack}`, calls), await pictures(`plain_${pack}`, calls));
+
+  // The eye twice, as the first picture turns in from the one before it: on a watch that has it alone, from itself.
+  const made = [], { eye } = dressed(engine, i % 2);
+  const told = new Proxy(engine, { get: (its, name) => typeof name === "string" && /^_own_(begin|colour|shape|ring|stand|style)$/.test(name) ?
+    (...values) => (made.push([name.slice(1), ...values]), its[name](...values)) : its[name] });
+  for (let k = 0; k < 2; ++k) Own.give(told, eye), made.push(["own_place"]);
+  const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);
+  return compare(`${pack} with a style that is given, and with the file of it`,
+                 await pictures(`scene_${pack}`, live), await pictures(`written_${pack}`, scene(1)));
+}
+
+if (what === "write") {
+  const written = [];
+  for (const [i, pack] of packs.entries()) written.push(await write(pack, i));
+  await refusals();
+  if (!faults) console.log(`A style is written for each pack, with so many numbers that are not those of the pack: ${written.join(", ")}`);
+} else {
+  const left = [...packs.entries()], counted = [];
+  await Promise.all([0, 1, 2].map(async () => { while (left.length) { const [i, pack] = left.shift(); counted.push(await look(pack, i)); } }));
+  if (!faults) console.log(`${packs.length} packs: styles that can change draw what the ordinary build draws, and the files of the editor ` +
+                           `what the page shows, in each of ${counted[0]} pictures`);
+}
+process.exit(faults ? 1 : 0);
