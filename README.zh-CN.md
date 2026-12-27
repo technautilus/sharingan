@@ -179,7 +179,7 @@ idf.py -DIDF_TARGET=esp32s3 build
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 ```
 
-默认包已在手表上实测，没有迟到的帧。其他包大多尚未实测，各包的状态见[包的列表](main/apps/app_eyes/packs/README.md)（英文）。
+默认包已在手表上实测，没有迟到的帧。另有五个包也已实测，同样没有迟到的帧，其中两个的重场景以每秒 30 帧显示；其余的包尚未实测。各包的状态见[包的列表](main/apps/app_eyes/packs/README.md)（英文）。
 
 ### 烧录
 

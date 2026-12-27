@@ -166,9 +166,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**Not measured** as it is now: with a line along the lids, a skin around the eye, a style and a character for each eye, the effects `SoftBeats`, `Tide` and `Omen`, and changes that do not turn. A line and a skin cost time in every picture. In the first pack that a watch has measured with them, pictures were late in every scene, and this pack has less time to give.
+**Measured** on 27 December 2026, at commit 6b5ffe76, in one run of the measuring firmware on a C152. Not measured on a C152-V11. The fight of Neji has been changed since then, so that it is seen. That is **not measured**.
 
-What a watch has measured is this pack without them. In two runs of the measuring firmware on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne; a pack should have half a millisecond at least:
+No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.25 ms more work. 27,839 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
+
+Before it had a line and a skin it was in time without that line. In two runs on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne then; a pack should have half a millisecond at least:
 
 | | Far sight, heartbeat | Glow | Negative | Fight |
 | --- | --- | --- | --- | --- |
@@ -177,7 +179,7 @@ What a watch has measured is this pack without them. In two runs of the measurin
 | `tenseigan` | 4 ms or more | 1 ms | 1.5 ms | 1.25 ms |
 | `jogan` | 4 ms or more | 2.75 ms | 3.5 ms | 2.75 ms |
 
-The glow of the activated Byakugan has the heaviest picture: 17.05 ms. The first run, at commit 8c976d9, left it and the Tenseigan only 0.25 ms in a glow. So their patterns were made lighter: the flower is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63.
+The glow of the activated Byakugan had the heaviest picture then: 17.05 ms. The first run, at commit 8c976d9, left it and the Tenseigan only 0.25 ms in a glow. So their patterns were made lighter: the flower is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63.
 
 The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack asks for now:
 
@@ -185,17 +187,17 @@ The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack 
 | --- | --- | --- | --- |
 | Pixels of the skin around the eye | 163,597 | none | new |
 | Pixels of the line along the lids | 15,184 | none | new |
-| Pixels of the halo, when the Tenseigan glows | 22,236 | 14,032 | 58 % more |
-| Pixels dimmed by the lids | 15,293 | 9,837 | 55 % more |
-| Lit pixels, as the skin fills the screen | 170,580 | 89,831 | 90 % more |
+| Pixels of the halo, when the Tenseigan glows | 22,236 | 13,664 | 63 % more |
+| Pixels dimmed by the lids | 15,293 | 9,831 | 56 % more |
+| Lit pixels, as the skin fills the screen | 170,580 | 89,072 | 92 % more |
 | Strips sent in ten pictures, when the Jōgan is shaken hard | 261 | 205 | 27 % more |
-| Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 90,755 | 86 % more |
+| Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 92,290 | 83 % more |
 | Pixels from the table of the fast spin, as nothing turns | none | 30,100 | none |
 | Outlines, when the Tenseigan becomes another eye | 12 | 30 | 60 % less |
-| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,612 | 70 % less |
-| Bytes of the fast memory, for all tables | 143,712 | 131,328 | 12,384 more |
+| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,613 | 70 % less |
+| Bytes of the fast memory, for all tables | 124,092 | 131,372 | 7,280 less, as the figure lies in the slow memory |
 
-Without the line and the skin most of what is more comes from the large iris: that pack left 19,983 bytes of the fast memory, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+[Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

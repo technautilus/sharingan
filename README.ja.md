@@ -177,7 +177,7 @@ idf.py -DIDF_TARGET=esp32s3 build
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 ```
 
-標準のパックは腕時計で実測済みで、遅れたコマはありませんでした。ほかのパックの多くは未測定です。各パックの状態は[パックの表](main/apps/app_eyes/packs/README.md)（英語）にあります。
+標準のパックは腕時計で実測済みで、遅れたコマはありませんでした。ほかに五つのパックも実測し、遅れはありませんでした（うち二つは重い場面を毎秒 30 コマで表示）。残りは未測定です。各パックの状態は[パックの表](main/apps/app_eyes/packs/README.md)（英語）にあります。
 
 ### 書き込み
 

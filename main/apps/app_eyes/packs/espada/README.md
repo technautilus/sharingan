@@ -99,23 +99,23 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## Measured on the watch
 
-**No.** Its tests pass, but nobody has measured it on a watch. This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says against the watch as it comes:
+**Measured** on 28 December 2026, at commit f0b9404f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its nine scenes, all at 59 pictures a second. The heaviest took 16.53 ms, in the Cero. There the least room was left: every picture could have borne 1 ms more work, and in the fights 4 ms. 15,035 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
+
+This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says against the watch as it comes:
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 154,627 | 89,831 | **72 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
+| Lit pixels | 154,627 | 89,072 | **74 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
 | Strips sent in ten pictures | 238 | 205 | **16 % more** |
-| Pixels of the halo in the night | 14,219 | 14,032 | 1 % more |
-| Pixels dimmed by the lids | 8,109 | 9,837 | 18 % less |
-| Pixels filled with colour | 67,061 | 90,755 | 26 % less |
+| Pixels of the halo in the night | 14,219 | 13,664 | 4 % more |
+| Pixels dimmed by the lids | 8,109 | 9,831 | 18 % less |
+| Pixels filled with colour | 67,061 | 92,290 | 27 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 137,842 bytes | 131,328 bytes | 5 % more |
+| Fast memory of its tables | 137,842 bytes | 131,372 bytes | 5 % more |
 | Pixels of the skin | 154,522 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The watch as it comes leaves 28,463 bytes of the fast memory free, and the tables of this pack take 6,514 of them; the code for the line and the skin comes on top.
-
-[Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. This pack needs no `EYES_AT_30`. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

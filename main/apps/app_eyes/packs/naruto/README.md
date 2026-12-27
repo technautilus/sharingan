@@ -177,16 +177,16 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 | The largest in one picture | This pack | The watch as it comes |
 | --- | --- | --- |
-| Pixels filled with colour | 57,127 | 90,755 |
-| Lit pixels | 170,580 | 89,831 |
-| Rows with light in them | 466 | 297 |
+| Pixels filled with colour | 57,127 | 92,290 |
+| Lit pixels | 170,580 | 89,072 |
+| Rows with light in them | 466 | 299 |
 | Strips sent in ten pictures | 242 | 205 |
-| Pixels dimmed by the lids | 9,689 | 9,837 |
+| Pixels dimmed by the lids | 9,689 | 9,831 |
 | Pixels of the line along the lids | 27,118 | 0 |
 | Pixels of the skin | 161,591 | 0 |
-| Pixels of the halo in the night | 12,670 | 14,032 |
+| Pixels of the halo in the night | 12,670 | 13,664 |
 | Outlines drawn | 6 | 30 |
-| Fast memory for the tables | 137,040 bytes | 131,328 bytes |
+| Fast memory for the tables | 137,040 bytes | 131,372 bytes |
 
 The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is `Grin` in the eye of Naruto himself, the largest halo is that of `ChakraSurge` in the same eye, and the longest line is that of the sage in `Gather`: these three and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 

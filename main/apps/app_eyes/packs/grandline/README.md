@@ -143,14 +143,14 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | The largest in one picture | This pack | The default |
 | --- | --- | --- |
 | Strips sent, in ten pictures | 229 | 205 |
-| Lit rows | 466 | 297 |
-| Lit pixels | 163,730 | 89,831 |
-| Pixels filled with colour | 74,989 | 90,755 |
+| Lit rows | 466 | 299 |
+| Lit pixels | 163,730 | 89,072 |
+| Pixels filled with colour | 74,989 | 92,290 |
 | Pixels of the skin | 163,497 | 0 |
 | Outlines drawn | 4 | 30 |
-| Pixels dimmed by the lids | 9,080 | 9,837 |
-| Pixels of the halo in the night | 0 | 14,032 |
-| Tables in the fast memory, in bytes | 135,238 | 131,328 |
+| Pixels dimmed by the lids | 9,080 | 9,831 |
+| Pixels of the halo in the night | 0 | 13,664 |
+| Tables in the fast memory, in bytes | 135,238 | 131,372 |
 
 So the eyes themselves ask for less than those of the default. The skin lights the whole screen, which is 82 % more pixels than the default lights in any picture. The line along the lids is black and lights nothing.
 

@@ -40,7 +40,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,068 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,024 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## In the list of the README
 

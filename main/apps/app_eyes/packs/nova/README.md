@@ -6,7 +6,7 @@ A pale compass rose opens in a pink and violet iris. Four curved strokes frame t
 
 ## What it does
 
-The [`curious` character](../../characters/curious.h) glances aside and blinks under the wide [`kimetsu` lids](../../styles/kimetsu.h). A tap starts either a sustained [`Glow`](../../effects/glow.h) or [`Twinkle`](../../effects/twinkle.h). In Twinkle a small glint dies down before a brighter one spreads the pattern towards the rim. The light and the pattern settle together. The [drawing](../../../../../tools/eyes/patterns/nova.py) stands upright and does not turn: the eye looks at a finger.
+The [`curious` character](../../characters/curious.h) glances aside and blinks under the wide [`kimetsu` lids](../../styles/kimetsu.h). A tap starts either a sustained [`Glow`](../../effects/glow.h) or [`Twinkle`](../../effects/twinkle.h). In Twinkle a small glint dies down before a brighter one spreads the pattern towards the rim. The light and the pattern settle together. Turn the [drawing](../../../../../tools/eyes/patterns/nova.py) with a finger and it returns to the nearest upright position.
 
 ## What is missing
 
@@ -36,16 +36,16 @@ The cost tool counted 10,493 pictures on a computer. Each row gives a maximum, s
 | Work | Nova | Default |
 | --- | ---: | ---: |
 | Strips sent in ten pictures | 215 | 205 |
-| Lit rows | 322 | 297 |
-| Lit pixels | 73,577 | 89,831 |
-| Pixels filled with colour | 76,429 | 90,755 |
+| Lit rows | 322 | 299 |
+| Lit pixels | 73,577 | 89,072 |
+| Pixels filled with colour | 76,429 | 92,290 |
 | Outlines drawn | 8 | 30 |
-| Pixels dimmed by the lids | 17,629 | 9,837 |
-| Pixels in the halo outside the lids | 19,568 | 14,032 |
+| Pixels dimmed by the lids | 17,629 | 9,831 |
+| Pixels in the halo outside the lids | 19,568 | 13,664 |
 | Pixels from the fast spin table | 49,732 | 30,100 |
-| Tables in fast memory, bytes | 136,914 | 131,328 |
+| Tables in fast memory, bytes | 136,914 | 131,372 |
 
-The largest increases are in lid shading, fast spin and the halo. The tables need 5,586 more bytes of fast memory. Only a run on a watch can tell whether the allocations fit and each picture arrives in time.
+The largest increases are in lid shading, fast spin and the halo. The tables need 5,542 more bytes of fast memory. Only a run on a watch can tell whether the allocations fit and each picture arrives in time.
 
 ## In the list of the README
 
@@ -61,7 +61,7 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
 | `nova` | Signature | It looks at everything, and at you between two looks. With its power it glows, or twinkles: first faintly, then brightly. | 它什么都要看一看，看完一处就回到你身上。发动力量时，它会发光，或者闪两下：先弱后强。 | 何でも見て、そのたびにあなたへ戻ります。力を使うと、光り続けるか、二度きらめきます。一度目は弱く、二度目は強く光ります。 |
-| | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
+| | Never | Turns its pattern with its power. | 用力量转动花纹。 | 力で模様を回すこと。 |
 | | Shaken | Its look jumps from point to point. Then it narrows its lids and glows. | 视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 視線が点から点へ跳びます。収まると目を細めて光ります。 |
 
 ## Made by

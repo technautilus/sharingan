@@ -76,14 +76,14 @@ A shade beside the ring is not missing. A style can have one ([A shade and a fol
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 243 | 205 | **19 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
-| Lit pixels | 170,227 | 89,831 | **89 % more** |
-| Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
+| Lit pixels | 170,227 | 89,072 | **91 % more** |
+| Pixels dimmed by the lids | 10,427 | 9,831 | **6 % more** |
 | Pixels of the line along the lids | 29,080 | none | new |
 | Pixels of the skin | 127,608 | none | new |
-| Pixels filled with colour | 57,176 | 90,755 | 37 % less |
+| Pixels filled with colour | 57,176 | 92,290 | 38 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
-| Tables in the fast memory | 130,744 bytes | 131,328 bytes | 584 bytes less |
+| Tables in the fast memory | 130,744 bytes | 131,372 bytes | 628 bytes less |
 
 The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at it shaken hard first: his trembling look sends the most strips. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 

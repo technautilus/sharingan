@@ -177,7 +177,11 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 90 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 21 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,270 bytes more of the fast memory, of which the watch has 28,463 left, and the code of the line and the skin takes about 6.5 KB more: the log of the watch has to say whether all of it finds room. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it. With both it is **not measured**.
+
+No picture was late or torn in its 23 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 20.41 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 2.75 ms more work. 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
+
+Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Where the designs come from
 
