@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These three are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These four are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -52,6 +52,17 @@ Light gathers in the eye while the iris is drawn in, for one second or for more 
 - **Which eyes:** all
 - **To have it:** name `Cero` in the list of a pack, as below. The packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md) have it.
 - **Its file:** [`cero.h`](cero.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `farsight`
+
+<img src="../../../../docs/images/farsight.gif" width="233" alt="The Byakugan: the iris comes nearer in two short pulls, looks for a moment, and goes back softly">
+
+The eye sees far away, like a telescope. The iris comes nearer in two short pulls, each with a rest behind it, looks at what it has found, and goes back softly. With each pull the pattern draws together a little, as an eye does that focuses. It needs no pattern at all, so a plain eye can show it, too.
+
+- **Which eyes:** all
+- **To have it:** name `Farsight` in the list of a pack, as below. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`farsight.h`](farsight.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects

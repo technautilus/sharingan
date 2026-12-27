@@ -10,6 +10,7 @@
 #include "cero.h"
 #include "clench.h"
 #include "effect.h"
+#include "farsight.h"
 #include "glow.h"
 #include "heartbeat.h"
 #include "negative.h"
