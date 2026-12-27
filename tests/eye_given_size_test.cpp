@@ -1,0 +1,128 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// A build that is given its styles while it runs draws the pattern in the size of the style of the pack that is given
+// (engine/model/sized.h), and has room for the smallest and for the largest one. Here one program gives itself one pack
+// after another. That each size gives the very pictures of a build of that size is asked of real packs: eye_sizes_given
+// and the tests beside it in tools/eyes_preview/CMakeLists.txt.
+#include "eye_pictures.h"
+#include <array>
+#include <cmath>
+
+using namespace eyes;
+
+namespace {
+Style given_now = styles::All[0];
+}
+const Style& styles::given(const EyeDesign&)
+{
+    return given_now;
+}
+const Style& styles::given_pack()
+{
+    return given_now;
+}
+
+namespace {
+
+// How far from the middle something is lit, in pixels.
+float reach(const Picture& picture)
+{
+    float most = 0.0f;
+    for (int y = 0; y < ScreenSize; ++y)
+        for (int x = 0; x < ScreenSize; ++x)
+            if (brightness(picture[y * ScreenSize + x]) > 12)
+                most = std::max(most, std::hypot(x + 0.5f - Radius, y + 0.5f - Radius));
+    return most;
+}
+
+// How bright it is on the way from the middle to the rim of an iris of this size: the mean of each piece of the way.
+constexpr int Pieces = 12;
+using Along          = std::array<float, Pieces>;
+Along along(const Picture& picture, float size)
+{
+    Along sum{}, count{};
+    for (int y = 0; y < ScreenSize; ++y) {
+        for (int x = 0; x < ScreenSize; ++x) {
+            const int piece = int(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) / (Radius * size) * Pieces);
+            if (piece >= Pieces) continue;
+            sum[piece] += float(brightness(picture[y * ScreenSize + x]));
+            count[piece] += 1.0f;
+        }
+    }
+    for (int i = 0; i < Pieces; ++i) sum[i] /= count[i];
+    return sum;
+}
+
+struct Drawn {
+    float reach;
+    Along way;
+    int links;
+    int copies;
+};
+// The pattern alone, which turns so fast.
+Drawn pattern(const EyeDesign& eye, float speed)
+{
+    const auto figure = std::make_unique<EyeFigure>();
+    const auto iris   = std::make_unique<Iris>();
+    const auto raster = std::make_unique<EyeRaster>();
+    iris->show(eye);
+    iris->set(1.0f, 1.0f, 0.0f);
+    for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
+    figure->show(eye, 1,
+                 {.turn = 0.01f, .pace = 60.0f, .bounce = 0.0f, .morph = 0.9f, .shutter = 1.0f, .spread = 0.9f});
+    while (figure->changing()) figure->update(Refresh);
+    figure->turn(0.0f, speed, Refresh);
+    raster->begin(*figure, 1.0f, speed * Refresh);
+    for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, *figure, *iris);
+    raster->end();
+    Picture picture;
+    assemble(picture, [&](int strip, uint16_t* pixels) {
+        for (int half = 0; half < EyeRaster::Halves; ++half) raster->draw(strip, half, *iris, pixels);
+    });
+    return {reach(picture), along(picture, pattern_size()), raster->links(), raster->copies()};
+}
+
+}  // namespace
+
+// What is made for a size has room for every size that a pack may have.
+static_assert(SmallestSize <= styles::PackSizeLeast && LargestSize >= styles::PackSizeMost);
+static_assert(EyeRaster::MaxLinks >= int(12000 * styles::PackSizeMost));
+
+int main()
+{
+    int most    = 0;
+    float apart = 0.0f;
+    // The fast spin of each eye at the size of this build, whose tables no size may leave.
+    std::vector<Along> own;
+    for (const EyeDesign& eye : designs()) own.push_back(pattern(eye, 1.05f * EyeRaster::turnArc() / Refresh).way);
+    for (const float size : {styles::PackSizeLeast, 0.42f, 0.58f, styles::PackSizeMost}) {
+        given_now.iris_size  = size;
+        const std::string at = "at a size of " + std::to_string(size) + " ";
+        need(pattern_size() == size, at + "the pattern has the size of the style that is given");
+        float least = Radius, largest = 0.0f;
+        for (const EyeDesign& eye : designs()) {
+            const Drawn still = pattern(eye, 0.0f);
+            const Drawn fast  = pattern(eye, 1.05f * EyeRaster::turnArc() / Refresh);
+            const Along& same = own[&eye - designs().data()];
+            for (int i = 0; i < Pieces; ++i) apart = std::max(apart, std::fabs(fast.way[i] - same[i]));
+            need(fast.copies == 0, at + "a fast eye is drawn from the table");
+            // Just too slow for the table, it has the most edges: those of all its copies.
+            const Drawn slow = pattern(eye, 0.95f * EyeRaster::turnArc() / Refresh);
+            need(slow.copies > 0 && slow.links < EyeRaster::MaxLinks, at + "the edges of " + eye.name + " have room");
+            most    = std::max(most, slow.links);
+            least   = std::min({least, still.reach, fast.reach});
+            largest = std::max({largest, still.reach, fast.reach});
+        }
+        std::printf("%s the iris ends %.1f to %.1f pixels from the middle, and should at %.1f\n", at.c_str(), least,
+                    largest, Radius * size);
+        // The last pixels of an iris with a dark rim are too dark to count.
+        need(least > Radius * size * 0.9f && largest < Radius * size + 3.0f,
+             at + "the iris ends where it should, at rest and in the fast spin");
+    }
+    std::printf("at most %d of %d edges, and a fast eye is as bright as at another size within %.1f of 190\n", most,
+                EyeRaster::MaxLinks, apart);
+    need(apart < 10.0f, "the table of the fast spin reaches the rim of every size");
+}

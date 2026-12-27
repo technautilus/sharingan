@@ -111,7 +111,7 @@ int eye_size()
 }
 float eye_iris()
 {
-    return feel::Size;
+    return pattern_size();
 }
 int eye_count()
 {

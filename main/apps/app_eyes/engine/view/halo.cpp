@@ -76,7 +76,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
     Eyeball ball;
     ball.wear(lids);
     ball.set(look);
-    constexpr float Rim = Radius * feel::Size, Way = Rim * feel::HaloReach;
+    EYES_FROM_SIZE float Rim = Radius * pattern_size(), Way = Rim * feel::HaloReach;
     const Eyeball::Form form = ball.form();
     const float middle_x = Radius + ball.middleX() * Rim, middle_y = Radius + ball.middleY() * Rim;
     const auto distance = [&](int x, int edge) {
@@ -97,7 +97,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
         far[i] = {distance(x, met ? point : edges.upper), distance(x, met ? point : edges.lower)};
     }
     // The halo ends so many steps from the middle of the iris, and so many beyond its rim.
-    constexpr int End = int((Rim + Way) * Far), Reach = int(Way * Far);
+    EYES_FROM_SIZE int End = int((Rim + Way) * Far), Reach = int(Way * Far);
     // The round screen is so many rows high above its middle in a column, and as many below it: the light ends at
     // its rim. That is a few rows more or fewer from one column to the next. In halves of a pixel all are whole
     // numbers: the middle of a column lies an odd number of them beside the middle of the screen.

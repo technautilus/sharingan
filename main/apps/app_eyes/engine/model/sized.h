@@ -20,6 +20,33 @@
 // who draw make of it the part by which the ball and the lids are larger than the pattern (EyeScreen::place()).
 namespace eyes {
 
+// The size of the round pattern: the part of the screen that the iris of the pack takes. Whoever draws asks here and
+// not for feel::Size. In a build it is that constant. In one that is given packs of any size while it runs
+// (EYES_ANY_SIZE, styles.h) it is a value: that of the style of the pack that is given, and all that is made for a size
+// has room for every size that a pack may have. A number inside a function that follows from the size begins with
+// EYES_FROM_SIZE. In a build it is a constant for the compiler of the watch, which makes the same code of it as before.
+#ifdef EYES_ANY_SIZE
+#define EYES_FROM_SIZE const
+inline float pattern_size()
+{
+    return feel::Alive ? styles::of_pack().iris_size : 1.0f;
+}
+#else
+#define EYES_FROM_SIZE static constexpr
+constexpr float pattern_size()
+{
+    return feel::Size;
+}
+#endif
+// The smallest and the largest size that this build can come to draw the pattern in.
+#ifdef EYES_ANY_SIZE
+inline constexpr bool AnySize = feel::Alive;
+#else
+inline constexpr bool AnySize = false;
+#endif
+inline constexpr float SmallestSize = AnySize ? styles::PackSizeLeast : feel::Size;
+inline constexpr float LargestSize  = AnySize ? styles::PackSizeMost : feel::Size;
+
 namespace styles {
 
 // Whether a style has a size of its own: another one than the pattern of the pack. Where the iris fills the screen
@@ -32,20 +59,24 @@ constexpr bool has_size(const Style& style)
 // number in a pose, and no line of code. A switch of the build like Lined and Skinned (engine/view/lid_line.h, skin.h).
 inline constexpr bool Sized = Live || std::any_of(All.begin(), All.end(), has_size);
 
-// By which part the whole eye of a style is larger than the pattern. It is smaller: the part is below zero.
-constexpr float larger(const Style& style)
+// By which part the whole eye of a style is larger than the pattern, which has the size of the pack's style. It is
+// smaller: the part is below zero.
+constexpr float larger(const Style& style, const Style& pack)
 {
     // The difference first: so it is nothing at all for an eye of the size of its pack, and not a rounding.
-    if constexpr (Sized) return (style.iris_size - All[0].iris_size) * (1.0f / All[0].iris_size);
+    if constexpr (Sized) return (style.iris_size - pack.iris_size) * (1.0f / pack.iris_size);
     return 0.0f;
 }
-// The radius of its iris in pixels: the lengths of a style count in it.
-constexpr float iris_radius(const Style& style)
+inline float larger(const Style& style)
 {
-    if constexpr (Sized) return Radius * feel::Size * (1.0f + larger(style));
-    return Radius * feel::Size;
+    return larger(style, of_pack());
 }
-
+// The radius of its iris in pixels: the lengths of a style count in it.
+inline float iris_radius(const Style& style)
+{
+    if constexpr (Sized) return Radius * pattern_size() * (1.0f + larger(style));
+    return Radius * pattern_size();
+}
 
 // Whether the iris of a style is a tall oval: higher than wide. Only the iris of a whole eye is: the pattern alone is
 // round in every style, and so is an iris that fills the screen.
