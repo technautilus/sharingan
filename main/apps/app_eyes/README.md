@@ -584,11 +584,12 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 
 - What you leave out is 0, and there is none of it. Without a skin neither is drawn.
 - The widths and the distance count straight up and down, not across the lid. So the shade is a little thinner beside a steep lid: give the corners more there.
-- A patch at one side only: leave the widths at the other corner at 0. `styles/sennin.h` does so.
+- A patch at one side only: leave the widths at the other corner at 0.
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
 - In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
-- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories. No watch has measured it yet.
+- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories.
+- **Do not use a shade yet.** On the watch the one of `muzan` took about 12 ms of each picture, and calm scenes came late. It is switched off there and in `sennin`. A fold with a skin and a line takes 3 to 4 ms.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 

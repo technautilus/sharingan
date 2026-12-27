@@ -46,7 +46,7 @@ Each eye has a skin and a line of its own. The widths were measured in stills, i
 
 Over a shut eye it lies at the same distance. That is a conclusion: in the one still of Nezuko asleep that was opened ([episode 21](https://demonslayer-anime.com/risshihen/story/21.html)) no fold is seen.
 
-**Muzan's shade.** In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it is 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he has it here all the time, because a style says how an eye looks and not when.
+**Muzan's shade is switched off** for now, and the pictures here still show it: it takes the watch too long, see [Measured on the watch](#measured-on-the-watch). In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it was 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he had it here all the time, because a style says how an eye looks and not when.
 
 Shut, each eye is one stroke, as the series draws a sleeping or laughing face (Nezuko in [episode 21](https://demonslayer-anime.com/risshihen/story/21.html)), but for Muzan and Rengoku, whose stroke is a little heavier.
 
@@ -177,11 +177,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it. With both it is **not measured**.
+**Measured** on 27 December 2026, at commit a2364776, in one run of the measuring firmware on a C152. Not measured on a C152-V11. That was without the fold above the lids and Muzan's shade around them, which came after it. 
+
+With both it was measured on 28 December 2026, Rengoku and Muzan only. Fold and skin took Rengoku 3.1 to 3.8 ms for a picture. With his shade it was 14.7 to 17.5 ms for Muzan, both cores together, and 28 to 32 of a hundred of his calm pictures came one refresh late. None was torn. So the shade is switched off. Without it he is **not measured**.
 
 No picture was late or torn in its 23 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 20.41 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 2.75 ms more work. 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
 
-Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with the shade of Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Where the designs come from
 
