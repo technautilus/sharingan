@@ -7,11 +7,11 @@
 // A style for the tests, which no part of the app has: what an eye with the bright ball is in the pack of the tests
 // (tests/packs/three_styles), written out as one complete style. A build that has it as its only style draws those
 // eyes with constants, and the pack draws them with variables: the pictures are the same.
-#define White WhiteOfGentle
-#define RimLine RimLineOfGentle
-#define PressMost PressMostOfGentle
-#define BallDeep BallDeepOfGentle
-#include "eye_gentle.h"
+#define White WhiteOfCold
+#define RimLine RimLineOfCold
+#define PressMost PressMostOfCold
+#define BallDeep BallDeepOfCold
+#include "../main/apps/app_eyes/styles/cold.h"
 #undef White
 #undef RimLine
 #undef PressMost

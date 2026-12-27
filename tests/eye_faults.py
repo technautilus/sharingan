@@ -54,15 +54,15 @@ STYLES = "styles/styles.h"
 # bright ball, beside a build whose only style is theirs.
 STYLES_TEST = "eye_styles_test"
 THREE_STYLES = ["-DEYES_PACK=../../../../tests/packs/three_styles", "-DEYES_STYLES_OF_THE_TEST"]
-BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
+BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_cold_bright_ball"]
 BRIGHT_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
     "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
     "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
     "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
-    "the drawing never puts on the style of the next eye": (SCREEN, "    if (!_lidded) _iris->wear(_life);\n", ""),
-    "the drawing puts on the next style under lids that are seen": (SCREEN, "if (!_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
+    "the drawing never puts on the style of the next eye": (SCREEN, "    if (styles::Beside > 0 && !_lidded) _iris->wear(_life);\n", ""),
+    "the drawing puts on the next style under lids that are seen": (SCREEN, "if (styles::Beside > 0 && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
     "lids that put on another style stand as they stood": (LIDS, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
     "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
@@ -387,7 +387,7 @@ def attempt(name):
     return name, result
 
 
-names = sys.argv[1:] or [*FAULTS, *STYLE_FAULTS, *ELSEWHERE]
+names = sys.argv[1:] or [*FAULTS, *ELSEWHERE, *STYLE_FAULTS]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):

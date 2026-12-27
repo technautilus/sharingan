@@ -117,8 +117,9 @@ void EyeScreen::move(float seconds)
     // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without
     // lids: so the lids of the last eye are never seen with the numbers of this one, and those of this one stand
     // where they belong when they come. The iris is told first, before its tables are made, and the lids take it
-    // from there.
-    if (!_lidded) _iris->wear(_life);
+    // from there. With one style in the build there is nothing to put on, and the constant says so before the compiler
+    // reads the rest: the code of the watch as it comes stays, to the byte, what was measured.
+    if (styles::Beside > 0 && !_lidded) _iris->wear(_life);
     // The hand turns the pattern, and with its power the eye turns it by itself.
     const float own = seconds > 0.0f ? _pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
