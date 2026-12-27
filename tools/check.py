@@ -3,6 +3,7 @@
 
     python3 tools/check.py                    everything; what needs a tool that is not there is named
     python3 tools/check.py tests drawings     only these parts
+    python3 tools/check.py tests 2/4          the second of four shares of the tests, as GitHub runs them side by side
 
 What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler, and the page with the living eye
 needs Emscripten. All of it takes about ten minutes on a computer with twelve cores, and half of that without the
@@ -11,22 +12,28 @@ firmware.
 It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
 
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as xml
 
 from compare_objects import sections
+import test_shares
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
 TESTS = OUT / "tests"
+SHARES = OUT / "shares"  # What each share of the tests has run.
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
 PACKS = ROOT / "main/apps/app_eyes/packs"
 WATCH = "uchiha"  # The pack of the watch as it comes.
+
+SHARE = []  # Which share of the tests, and of how many: from the command line.
 
 JOBS = os.environ.get("CHECK_JOBS", "")
 if JOBS:
@@ -41,17 +48,36 @@ def run(*command, **more):
     subprocess.run([str(part) for part in command], cwd=ROOT, check=True, **more)
 
 
-def build_tests():
+def configure_tests():
     # ESP-IDF brings a CMake of its own, and one does not find zlib with what the other has noted here.
     (TESTS / "CMakeCache.txt").unlink(missing_ok=True)
+    test_shares.ask(TESTS)
     run("cmake", "-S", "tests", "-B", TESTS, "-G", "Ninja")
-    run("cmake", "--build", TESTS)
+
+
+def shares_of_tests(count):
+    """The names of the tests and of the programs of each share. Those of the sheets are all in the first one."""
+    return test_shares.shares(TESTS, count, list(sheet_programs().values()))
 
 
 def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
-    build_tests()
-    run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
+    configure_tests()
+    build, ctest = [], []
+    if SHARE:
+        number, count = SHARE
+        names, programs = shares_of_tests(count)[number - 1]
+        build = ["--target", *programs]
+        ctest = ["-R", f"^({'|'.join(map(re.escape, names))})$"]
+    run("cmake", "--build", TESTS, *build)
+    result = TESTS / "result.xml"
+    result.unlink(missing_ok=True)
+    run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure", "--output-junit", result,
+        *ctest)
+    if SHARE:
+        ran = [test.get("name") for test in xml.parse(result).iter("testcase") if test.get("status") == "run"]
+        SHARES.mkdir(parents=True, exist_ok=True)
+        (SHARES / f"{number}-of-{count}.json").write_text(json.dumps({"tests": ran, "programs": programs}), encoding="utf-8")
     # What a test has to say to the maker of a pack is no failure, and ctest shows nothing of a test that has passed.
     test = ""
     for line in (TESTS / "Testing/Temporary/LastTest.log").read_text(encoding="utf-8", errors="replace").splitlines():
@@ -61,12 +87,34 @@ def tests():
             print(f"{test}: {line.removeprefix('NOTICE: ')}", flush=True)
 
 
+def sum_of_shares():
+    """The shares that have run, `tests 1/4` and so on, are all tests: each of them has run once, and no program is left out."""
+    files = sorted(SHARES.glob("*.json"))
+    counts = {file.stem.split("-of-")[1] for file in files}
+    if len(counts) != 1 or len(files) != int(*counts):
+        sys.exit(f"{SHARES} has not one file for each share, but: {', '.join(file.name for file in files) or 'none'}. "
+                 "A share that has failed leaves none.")
+    configure_tests()
+    listed = [test_shares.all_tests(TESTS), [name for name, _, _ in test_shares.programs(TESTS)[0].values()]]
+    for kind, whole in zip(("tests", "programs"), listed):
+        done = [name for file in files for name in json.loads(file.read_text(encoding="utf-8"))[kind]]
+        if sorted(done) != sorted(whole):
+            twice = sorted({name for name in done if done.count(name) > 1})
+            sys.exit(f"The shares are not all {kind}. In none: {', '.join(sorted(set(whole) - set(done))) or '-'}. "
+                     f"In two: {', '.join(twice) or '-'}. Not in the list: {', '.join(sorted(set(done) - set(whole))) or '-'}.")
+        print(f"The {len(files)} shares have all {len(whole)} {kind}, each one once.", flush=True)
+
+
+def sheet_programs():
+    """The program that writes the sheet of each pack."""
+    return {pack: "eye_sheet" if pack == WATCH else f"eye_sheet_pack_{pack}"
+            for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h"))}
+
+
 def sheets():
     """Every eye has a character and a style that somebody has chosen for it: see tests/eye_sheet.cpp."""
-    (TESTS / "CMakeCache.txt").unlink(missing_ok=True)
-    run("cmake", "-S", "tests", "-B", TESTS, "-G", "Ninja")
-    packs = sorted(file.parent.name for file in PACKS.glob("*/pack.h"))
-    programs = {pack: "eye_sheet" if pack == WATCH else f"eye_sheet_pack_{pack}" for pack in packs}
+    configure_tests()
+    programs = sheet_programs()
     run("cmake", "--build", TESTS, "--target", *programs.values())
     refused, files = [], {}
     for pack, program in programs.items():
@@ -94,7 +142,8 @@ def sheets():
 def previews():
     """What needs the component mooncake-ui: the preview that writes PNG files."""
     run(sys.executable, "fetch_repos.py", "mooncake-ui")
-    build_tests()
+    configure_tests()
+    run("cmake", "--build", TESTS, "--target", "eyes_preview", "gaze_preview")  # `tests` has built the others.
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures")
     run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures/itachi", "itachi")
     film = OUT / "pictures/poses.rgb"
@@ -269,7 +318,9 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
+# The part `sum` belongs to a run in shares: it is not among those that run when none is named.
 PARTS = {part.__name__: part for part in (folders, tests, sheets, previews, readme, site, drawings, page, firmware, soak)}
+PARTS["sum"] = sum_of_shares
 NEEDS = {"page": (emscripten_is_there, "Emscripten"),
          "firmware": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active"),
          "soak": (idf_is_active, "a shell where ESP-IDF v5.5.5 is active")}
@@ -277,11 +328,16 @@ NEEDS = {"page": (emscripten_is_there, "Emscripten"),
 
 def main():
     names = sys.argv[1:]
+    for share in [name for name in names if re.fullmatch(r"\d+/\d+", name)]:
+        names.remove(share)
+        SHARE[:] = map(int, share.split("/"))
+        if not 1 <= SHARE[0] <= SHARE[1] or "tests" not in names:
+            sys.exit(f"{share} is no share of the tests. The second of four is: tests 2/4")
     if unknown := [name for name in names if name not in PARTS]:
         sys.exit(f"{__doc__}\nThere is no part {', '.join(unknown)}. The parts are:\n"
                  + "\n".join(f"    {name:10}{part.__doc__}" for name, part in PARTS.items()))
     left_out = [] if names else [name for name, (is_there, _) in NEEDS.items() if not is_there()]
-    for name in names or [name for name in PARTS if name not in left_out]:
+    for name in names or [name for name in PARTS if name not in (*left_out, "sum")]:
         print(f"\n== {name}: {PARTS[name].__doc__}", flush=True)
         try:
             PARTS[name]()
