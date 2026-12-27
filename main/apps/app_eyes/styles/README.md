@@ -1,0 +1,62 @@
+# The styles
+
+A style is what the eye looks like around its pattern: the outline of the lids, how much of the iris they cover, the shadow under the upper lid, and the white. Each one is a file of numbers in this folder, and one of them is built. They change nothing that the eye does, and nothing about the keys, the tap, the finger or the shaking.
+
+| Name | What it is | Made by |
+| --- | --- | --- |
+| `uchiha` | **The style of the watch.** A long, low, slanted eye, measured from a picture of Itachi's. | Yunho Ding |
+| `round` | The example of another style: a rounder, wide-awake eye with a warmer white. | Yunho Ding |
+| [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Claude |
+| [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Claude |
+| [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Claude |
+
+## Choose one
+
+In [`../choice.h`](../choice.h), write its name, here `cold`, and build the firmware as always:
+
+```c
+#define EYES_STYLE cold
+```
+
+Or leave the file as it is and give the name to one build. It gets a folder of its own, so that your usual build stays what it is:
+
+```bash
+EXTRA_CXXFLAGS=-DEYES_STYLE=cold idf.py -B build/cold -DIDF_TARGET=esp32s3 build
+```
+
+To see it on the computer, without a watch:
+
+```bash
+cmake -S tools/eyes_preview -B build/preview_cold -G Ninja -DCMAKE_CXX_FLAGS=-DEYES_STYLE=cold
+cmake --build build/preview_cold --target gaze_preview eye_style_test_eyes
+build/preview_cold/gaze_preview film build/out.rgb itachi 20
+magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
+```
+
+[The guide of the app](../README.md#make-a-style) says how to make a style of your own.
+
+## cold
+
+<img src="images/cold.gif" width="233" alt="Itachi's pattern in a narrow, slanted eye: it blinks, glances aside, fights, and glares through a slit">
+
+A narrow eye that is not impressed. The upper lid is one long, nearly straight line just above the pupil, the shadow under it is thin and hard, and the outer corner is a point drawn far up. The white is cool. It moves its look and hardly its lids, and its glare is a slit. Made by Claude.
+
+## gentle
+
+<img src="images/gentle.gif" width="233" alt="Itachi's pattern in a tall, round eye whose outer corner hangs lower than the inner one">
+
+A young, soft eye. The upper lid is a high arch that leaves nearly all of the iris to be seen, and falls in one bow to an outer corner that lies lower than the inner one. The white is light and warm. Even its glare looks more sulky than dangerous. Made by Claude.
+
+## sleepy
+
+<img src="images/sleepy.gif" width="233" alt="Itachi's pattern below a heavy upper lid with a broad shadow; in the fight the lid lifts">
+
+An eye that would rather be left alone. The upper lid hangs flat across the iris, so low that the pupil lies in its broad, dark shadow, and the white is a tired grey. Shake the watch and the lid lifts for the fight. When it is over, it sinks again. Made by Claude.
+
+## The right eye
+
+![Each of the three styles as a pair, at rest and in the glare](images/pairs.png)
+
+Every style here is a left eye. `cold_right`, `gentle_right` and `sleepy_right` are the right eyes that belong to them: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Claude.
+
+A new style gets its right eye from [`mirror.h`](mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.
