@@ -67,25 +67,34 @@ const uint8_t* rgba(const std::vector<uint16_t>& picture)
  */
 class Hand {
 public:
-    void shake(bool shaking)
+    void shake(float force)
     {
-        _shakes = shaking;
+        _force = force;
+    }
+    void feel(const Shaking::Motion& motion)
+    {
+        _felt = motion;
     }
     // How hard the watch is shaken, as the app asks for every picture: in use, it does not count.
     float strength(float seconds, bool in_use)
     {
-        constexpr float Force = 2.0f, Strokes = 4.0f;  // In g, and so many times to and fro in a second.
-        _time = _shakes ? _time + seconds : 0.0f;
-        Shaking::Motion motion;
-        motion.force = {Force * std::sin(2.0f * std::numbers::pi_v<float> * Strokes * _time), 0.0f, 1.0f};
+        constexpr float Strokes = 4.0f;  // So many times to and fro in a second.
+        _time = _force > 0.0f ? _time + seconds : 0.0f;
+        Shaking::Motion motion = _felt;
+        if (_force > 0.0f)
+            motion = {{_force * std::sin(2.0f * std::numbers::pi_v<float> * Strokes * _time), 0.0f, 1.0f}, {}};
         _sensor.update(seconds, motion, in_use);
-        return _sensor.strength();
+        return _strength = _sensor.strength();
+    }
+    float strength() const
+    {
+        return _strength;
     }
 
 private:
     Shaking _sensor;
-    bool _shakes = false;
-    float _time  = 0.0f;
+    Shaking::Motion _felt{{0.0f, 0.0f, 1.0f}, {}};  // At rest there is the weight alone.
+    float _force = 0.0f, _time = 0.0f, _strength = 0.0f;
 };
 
 std::unique_ptr<EyeScreen> screen;
@@ -149,9 +158,17 @@ void eye_touch(int down, int x, int y, uint32_t now)
     touched = down != 0;
     screen->touch(touched, x, y, now);
 }
-void eye_shake(int shaking)
+void eye_shake(float force)
 {
-    hand.shake(shaking != 0);
+    hand.shake(force);
+}
+void eye_feel(float x, float y, float z, float turn_x, float turn_y, float turn_z)
+{
+    hand.feel({{x, y, z}, {turn_x, turn_y, turn_z}});
+}
+float eye_shaken()
+{
+    return hand.strength();
 }
 
 int eye_fights()

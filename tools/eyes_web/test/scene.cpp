@@ -25,7 +25,7 @@ int main()
         } else if (call == "eye_touch") {
             eye_touch(int(value[0]), int(value[1]), int(value[2]), uint32_t(value[3]));
         } else if (call == "eye_shake") {
-            eye_shake(int(value[0]));
+            eye_shake(float(value[0]));
         } else if (call == "eye_go") {
             eye_go(int(value[0]), int(value[1]));
         } else if (call == "own_begin") {

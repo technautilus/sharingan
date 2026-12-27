@@ -58,8 +58,8 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 - The editor cannot change the size of the iris, and its skin goes to the rim in one tone. By hand both can be changed.
 - A lid is one arc. A lid with a corner is not possible yet.
-- A skin works, but is still slow on the watch: the heaviest pictures may stutter. Its repair is in work.
-- All eyes of a pack have irises of one size. A size for single eyes is in work.
+- A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
+- A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing can be drawn on the skin, such as marks or veins.
 
 ## How it behaves

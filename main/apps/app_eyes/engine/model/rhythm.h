@@ -10,6 +10,16 @@
 namespace eyes {
 
 /**
+ * @brief Which scenes of a pack have a picture in every second refresh, 30 in a second, whatever they cost. A pack says
+ * it in its line EYES_AT_30. An even slower rhythm looks better than the full one with gaps in it.
+ */
+enum class At30 : uint8_t {
+    Never,   // A picture in every refresh.
+    Heavy,   // The heavy scenes, each as a whole: the power, a fight up to the end of its glare, the eye's own light.
+    Always,  // All that the eye does. For a pack whose calm eye is too much work for one refresh already.
+};
+
+/**
  * @brief When each picture is drawn, and in which refresh of the panel it is sent. Times are in microseconds, from a
  * clock that starts again at 0 after 71 minutes.
  *
@@ -40,13 +50,14 @@ public:
     }
 
     // After a picture: the time to begin with the next one, which may belong to the fast part of a change. The work
-    // before the first strip takes a while: that strip is ready when its refresh begins.
-    uint32_t next(uint32_t now, bool fast)
+    // before the first strip takes a while: that strip is ready when its refresh begins. At 30 the picture has two
+    // refreshes, whatever the last one cost.
+    uint32_t next(uint32_t now, bool fast, bool at_30 = false)
     {
         const uint32_t cost = now - _woke - _waited;
         _too_much           = _fast && cost > TooMuch ? _too_much + 1 : 0;
         _fast               = fast;
-        _refreshes          = _fast && (_too_much >= 2 || _refreshes == 2) ? 2 : 1;
+        _refreshes          = at_30 || (_fast && (_too_much >= 2 || _refreshes == 2)) ? 2 : 1;
         return _shown + _refreshes * Refresh - _lead;
     }
 
