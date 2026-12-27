@@ -313,6 +313,9 @@ void AppEyes::draw()
         // does. One tone over the same tone shows no seam: such a strip would only make the picture wait for the line.
         const bool change   = sending == eyes::Sending::Change;
         const uint32_t line = change ? _display->waitForLine(top + rows, start) : 0;
+        // A strip that the line had already passed shows that the picture has no time. From then on the other core
+        // stays awake from one piece of the work to the next, until a strip has to wait again.
+        if (change) _partner->expect(line == 0);
         _rhythm.waited(line);
         waiting += line;
 #ifdef STOPWATCH_EYES_PROFILE
@@ -346,6 +349,7 @@ void AppEyes::draw()
                                    .here    = times.here,
                                    .there   = times.there,
                                    .partner = times.waiting,
+                                   .awake   = times.awake,
                                    .dma     = dma,
                                    .strips  = sent,
                                    .slot    = _slot,
