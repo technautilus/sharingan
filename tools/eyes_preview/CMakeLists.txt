@@ -17,16 +17,17 @@ option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
 # another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
-# app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too; and eyes_six_effects
-# with the six effects that the test of the life is written for, whatever the watch has by now.
+# app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too, and
+# eyes_still_all_changes with them in the iris that fills the screen; and eyes_six_effects with the six effects that the
+# test of the life is written for, whatever the watch has by now.
 # The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
 # watch, and eyes_character_<name> with its style. A style and a character may have the same name.
 set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
 set(characters curious konpeito renzu sleepy tokage veteran)
 list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_six_effects ${style_libraries}
-        ${character_libraries})
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_six_effects
+        ${style_libraries} ${character_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -42,7 +43,9 @@ foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_s
     endif()
     target_include_directories(${library} PUBLIC "${repo}/main")
 endforeach()
-target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
+foreach(library eyes_still eyes_still_all_changes)
+    target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
+endforeach()
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
 foreach(style ${styles})
@@ -51,8 +54,10 @@ endforeach()
 foreach(character ${characters})
     target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
 endforeach()
-target_compile_definitions(eyes_all_changes PUBLIC
-                           EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
+foreach(library eyes_all_changes eyes_still_all_changes)
+    target_compile_definitions(${library} PUBLIC
+                               EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
+endforeach()
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 
 foreach(changes "" _all_changes)
@@ -79,6 +84,12 @@ foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iri
     add_executable(${test}_still "${repo}/tests/${test}.cpp")
     target_link_libraries(${test}_still PRIVATE eyes_still)
     add_test(NAME ${test}_still COMMAND ${test}_still)
+endforeach()
+# Those in which one eye becomes another, with all changes: in the iris that fills the screen, where a fault is larger.
+foreach(test eye_rest_test eye_change_test eye_screen_test)
+    add_executable(${test}_still_all_changes "${repo}/tests/${test}.cpp")
+    target_link_libraries(${test}_still_all_changes PRIVATE eyes_still_all_changes)
+    add_test(NAME ${test}_still_all_changes COMMAND ${test}_still_all_changes)
 endforeach()
 # What every shape of the eye must keep: for the one that is chosen, for the example, and for those that wait.
 foreach(style eyes eyes_round ${style_libraries})
