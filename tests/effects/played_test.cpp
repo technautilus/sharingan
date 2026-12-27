@@ -4,65 +4,24 @@
  * SPDX-License-Identifier: MIT
  */
 // The player of descriptions (main/apps/app_eyes/engine/play/). An effect that is a description must be what its
-// class was, in every picture: so two effects that are still classes are written as descriptions here, and played
-// beside their classes. And what a description cannot be is refused by the compiler.
+// class was, in every picture: so effects are played here beside classes that are written by hand and do the same with
+// the same numbers. And what a description cannot be is refused by the compiler.
 #undef NDEBUG  // The checks stay in, whatever the build is.
-#include "../../main/apps/app_eyes/effects/afterimage.h"
-#include "../../main/apps/app_eyes/effects/heartbeat.h"
 #include "../../main/apps/app_eyes/engine/play/played.h"
+#include "by_hand.h"
 #include "effect_check.h"
 #include <cstring>
 
 using namespace eyes;
-using play::Channel, play::Cut, play::Mix, play::Per;
+using play::Channel, play::Character, play::Cut, play::Mix, play::Per;
 
 namespace {
 
-// clang-format off
-// The afterimage and the heartbeat as descriptions, with the numbers of their classes. They stand here until they
-// take the place of those classes in effects/.
-constexpr play::Effect AfterimageDescribed = {
-    .name   = "afterimage",
-    .tracks = {{
-        .keys = {
-            {.to = {.times = Afterimage::Far, .of = {Afterimage::FarFrom, Afterimage::FarTo}}, .pace = Afterimage::Pace},
-            {.at = {.times = 1.0f, .varies = {Afterimage::HeldFrom, Afterimage::HeldTo}},
-             .to = {.of = {0.0f, 0.0f}}, .pace = Afterimage::MergePace, .pace_per = Per::Pace},
-        },
-        .outs     = {{Channel::Split, Mix::Most, 1.0f}},
-        .cut      = Cut::Rest,
-        .cut_pace = Afterimage::StopPace,
-        .gone     = Afterimage::Gone,
-        .after    = {.held = Afterimage::MergeHeld, .over = Afterimage::MergeDone,
-                     .left = Afterimage::MergeHeld + Afterimage::MergeLeft, .left_gone = Afterimage::MergeLeft,
-                     .per  = Per::Key},
-    }},
-};
-constexpr play::Range About = {1.0f - Heartbeat::Varies, 1.0f + Heartbeat::Varies};
-constexpr play::Effect HeartbeatDescribed = {
-    .name   = "heartbeat",
-    .tracks = {{
-        .beats = {2, Heartbeat::MostBeats},
-        .every = {.times = Heartbeat::Every, .varies = About, .per = Per::Pace},
-        .keys  = {
-            {.to = {.of = {Heartbeat::LeastThump, 1.0f}}, .pace = Heartbeat::RisePace,
-             .held = Heartbeat::RiseTime, .back = Heartbeat::SinkPace},
-            {.at = {.times = Heartbeat::Apart, .varies = About, .per = Per::Pace},
-             .to = {.times = Heartbeat::Second, .like = 0}, .pace = Heartbeat::RisePace,
-             .held = Heartbeat::RiseTime, .back = Heartbeat::SinkPace},
-        },
-        .outs  = {{Channel::Near, Mix::Add, Heartbeat::Near}, {Channel::Tight, Mix::Add, -Heartbeat::Wide}},
-        .cut   = Cut::Finish,
-        .gone  = Heartbeat::Gone,
-        .after = {.held = Heartbeat::SinkHeld, .over = Heartbeat::SinkTime, .left = Heartbeat::SinkTime},
-    }},
-};
 // Both of them at once, as two tracks of one effect.
 constexpr play::Effect BothDescribed = {
     .name   = "both",
-    .tracks = {AfterimageDescribed.tracks[0], HeartbeatDescribed.tracks[0]},
+    .tracks = {effects::afterimage.tracks[0], effects::heartbeat.tracks[0]},
 };
-// clang-format on
 
 bool same(float a, float b)
 {
@@ -81,6 +40,14 @@ Pose found()
     return pose;
 }
 
+// They have one name, and the same eyes can show them.
+bool alike(const Effect& real, const Effect& played)
+{
+    for (const EyeDesign& eye : designs())
+        if (real.fits(eye) != played.fits(eye)) return false;
+    return std::strcmp(real.name(), played.name()) == 0;
+}
+
 // One use of a class and of its description, from the same dice, picture by picture: the times that they plan, where
 // the dice stand then, what is left, whether it is over, and the pose. Bit for bit.
 int beside(Effect& real, Effect& played, uint32_t seed, float pace, float step, int stop_at)
@@ -94,6 +61,12 @@ int beside(Effect& real, Effect& played, uint32_t seed, float pace, float step, 
     int pictures = 0;
     for (;; ++pictures) {
         if (pictures == stop_at) real.stop(), played.stop();
+        if (pictures == 0 && played.over()) {
+            // Cut short before its first picture. A class may need that picture to see that nothing is there.
+            if (!real.over()) real.update(step);
+            assert(real.over());
+            break;
+        }
         assert(same(real.left(), played.left()) && real.over() == played.over());
         if (real.over()) break;
         real.update(step), played.update(step);
@@ -121,21 +94,27 @@ void uses(const char* what, Use&& use)
             }
         }
     }
-    std::printf("%s: %ld uses, %ld pictures, each as the classes give it\n", what, count, pictures);
+    std::printf("%s: %ld uses, %ld pictures, each as it must be\n", what, count, pictures);
 }
 
 void as_their_classes()
 {
-    Afterimage afterimage;
-    Heartbeat heartbeat;
-    play::PlayedAs<AfterimageDescribed> afterimage_played;
-    play::PlayedAs<HeartbeatDescribed> heartbeat_played;
-    assert(std::strcmp(afterimage_played.name(), afterimage.name()) == 0);
+    by_hand::Afterimage afterimage;
+    by_hand::Heartbeat heartbeat;
+    Afterimage afterimage_played;
+    Heartbeat heartbeat_played;
+    by_hand::RingPush ring_push;
+    RingPush ring_push_played;
+    assert(alike(afterimage, afterimage_played) && alike(heartbeat, heartbeat_played));
+    assert(alike(ring_push, ring_push_played));
     uses("afterimage", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(afterimage, afterimage_played, seed, pace, step, stop_at);
     });
     uses("heartbeat", [&](uint32_t seed, float pace, float step, int stop_at) {
         return beside(heartbeat, heartbeat_played, seed, pace, step, stop_at);
+    });
+    uses("ring_push", [&](uint32_t seed, float pace, float step, int stop_at) {
+        return beside(ring_push, ring_push_played, seed, pace, step, stop_at);
     });
 }
 
@@ -143,8 +122,8 @@ void as_their_classes()
 // and the effect takes as long as the longer of them.
 void two_tracks()
 {
-    Afterimage afterimage;
-    Heartbeat heartbeat;
+    by_hand::Afterimage afterimage;
+    by_hand::Heartbeat heartbeat;
     play::PlayedAs<BothDescribed> both;
     uses("two tracks", [&](uint32_t seed, float pace, float step, int stop_at) {
         const EyeDesign& eye = eye_of(Level::Tomoe);
@@ -175,23 +154,337 @@ void two_tracks()
     });
 }
 
-// What the compiler refuses: a description that the player could not carry out, or that would never end.
+// A number of the character by its name is that number: an effect that comes on top of the stare, and goes back as the
+// stare does, once with the names and once with the numbers of the character that is built.
+constexpr play::Effect on_top(play::Amount to, play::Pace back)
+{
+    return {.name   = "on top of the stare",
+            .tracks = {{.keys     = {{.to = to, .pace = 40.0f, .held = 0.15f, .back = back}},
+                        .outs     = {{play::Channel::Near}},
+                        .cut_pace = back,
+                        .gone     = 0.0005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Effect NearNamed    = on_top({.times = 0.12f, .less = Character::StareNear}, Character::SettlePace);
+constexpr play::Effect NearWritten  = on_top({.times = 0.12f - feel::StareNear}, feel::SettlePace);
+constexpr play::Effect TightNamed   = on_top({.times = 0.16f, .less = Character::StareTight}, Character::SettlePace);
+constexpr play::Effect TightWritten = on_top({.times = 0.16f - feel::StareTight}, feel::SettlePace);
+// Two numbers of the pose that get the same value, each less what the stare has done to it.
+constexpr play::Effect both_less(play::Out near, play::Out tight)
+{
+    return {.name   = "each less its stare",
+            .tracks = {{.keys     = {{.to = {.of = {0.8f, 1.0f}}, .pace = 3.0f, .held = 0.5f, .back = 9.0f}},
+                        .outs     = {near, tight},
+                        .cut_pace = 20.0f,
+                        .gone     = 0.005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Effect OutsNamed   = both_less({Channel::Near, Mix::Add, -0.25f, Character::StareNear},
+                                               {Channel::Tight, Mix::Add, 0.165f, Character::StareTight});
+constexpr play::Effect OutsWritten = both_less({Channel::Near, Mix::Add, -0.25f - feel::StareNear},
+                                               {Channel::Tight, Mix::Add, 0.165f - feel::StareTight});
+void numbers_of_the_character()
+{
+    play::PlayedAs<OutsNamed> outs;
+    play::PlayedAs<OutsWritten> outs_written;
+    play::PlayedAs<NearNamed> near;
+    play::PlayedAs<NearWritten> near_written;
+    play::PlayedAs<TightNamed> tight;
+    play::PlayedAs<TightWritten> tight_written;
+    uses("names of the character", [&](uint32_t seed, float pace, float step, int stop_at) {
+        return beside(near_written, near, seed, pace, step, stop_at) +
+               beside(tight_written, tight, seed, pace, step, stop_at) +
+               beside(outs_written, outs, seed, pace, step, stop_at);
+    });
+}
+
+// How long it takes yet: a track that a cut sends to rest counts the seconds down, from its beginning and from the cut.
+void counts_down()
+{
+    play::PlayedAs<NearNamed> near;
+    for (const int stop_at : {-1, 3, 12, 30}) {
+        Dice dice(1);
+        const Times times = near.plan({eye_of(Level::Tomoe), 5.6f}, dice);
+        near.begin();
+        float before = times.over;
+        assert(near.left() == before);
+        for (int picture = 0; !near.over(); ++picture) {
+            if (picture == stop_at) {
+                near.stop();
+                // Before the key has let go, the cut brings that forward. After it, there is nothing to bring forward.
+                assert(picture < 9 ? near.left() < before && std::fabs(near.left() - 0.6f) < 1e-6f
+                                   : near.left() == before);
+                before = near.left();
+            }
+            near.update(Refresh);
+            if (!near.over()) assert(std::fabs(near.left() - std::max(before - Refresh, 0.0f)) < 1e-6f);
+            before = near.left();
+        }
+        assert(before == 0.0f);
+    }
+}
+
+// A key that sends the value to rest and is held changes only its pace after that: as two keys would. The value comes
+// back so fast that it swings past its rest when it is slowed down, and that is not its end.
+constexpr play::Effect let_go(play::List<play::Key, play::MostKeys> keys)
+{
+    return {.name   = "let go",
+            .tracks = {{.keys     = keys,
+                        .outs     = {{play::Channel::Tight}},
+                        .cut_pace = 9.0f,
+                        .gone     = 0.0005f,
+                        .after    = {.held = 0.3f, .over = 0.6f, .left = 0.6f}}}};
+}
+constexpr play::Key Gather = {.to = {.times = 0.12f}, .pace = 3.5f};
+constexpr play::Range Rest = {0.0f, 0.0f};
+constexpr play::Effect LetGoHeld =
+    let_go({Gather, {.at = {1.5f}, .to = {.of = Rest}, .pace = 40.0f, .held = 0.125f, .back = 7.0f}});
+constexpr play::Effect LetGoKeys = let_go(
+    {Gather, {.at = {1.5f}, .to = {.of = Rest}, .pace = 40.0f}, {.at = {1.625f}, .to = {.of = Rest}, .pace = 7.0f}});
+void held_at_rest()
+{
+    play::PlayedAs<LetGoHeld> held;
+    play::PlayedAs<LetGoKeys> keys;
+    uses("held at rest", [&](uint32_t seed, float pace, float step, int stop_at) {
+        // A cut while it is held is not what the two keys do: see below.
+        if (stop_at * step > 1.5f && stop_at * step < 1.75f) return 0;
+        return beside(keys, held, seed, pace, step, stop_at);
+    });
+    // Alone, and cut short while it is held: then it goes on at the pace of the cut at once.
+    for (const int stop_at : {-1, 92}) {
+        Dice dice(1);
+        held.plan({eye_of(Level::Tomoe), 5.6f}, dice), held.begin();
+        Soft by_hand;
+        float time = 0.0f, least = 0.0f;
+        for (int picture = 0;; ++picture) {
+            if (picture == stop_at) assert(time > 1.5f && time < 1.625f), held.stop();
+            time += Refresh, held.update(Refresh);
+            const bool cut = stop_at >= 0 && picture >= stop_at;
+            by_hand.go(time > 1.5f ? 0.0f : 0.12f,
+                       cut             ? 9.0f
+                       : time > 1.625f ? 7.0f
+                       : time > 1.5f   ? 40.0f
+                                       : 3.5f,
+                       Refresh);
+            if (held.over()) break;
+            Pose pose;
+            held.show(pose);
+            assert(same(pose.tight, by_hand.value));
+            least = std::min(least, pose.tight);
+        }
+        assert(std::fabs(by_hand.value) < 0.0005f && least < -0.001f);
+    }
+}
+
+// Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
+constexpr play::Effect for_eyes(play::Fits fits)
+{
+    return {.name = "for some eyes", .fits = fits, .tracks = effects::afterimage.tracks};
+}
+constexpr play::Effect ForAll    = for_eyes({});
+constexpr play::Effect ForShapes = for_eyes({.shapes = true});
+constexpr play::Effect ForMiddle = for_eyes({.least = Level::Mangekyo, .greatest = Level::Eternal});
+constexpr play::Effect ForBoth   = for_eyes({.shapes = true, .least = Level::Rinnegan});
+void which_eyes()
+{
+    const play::PlayedAs<ForAll> all;
+    const play::PlayedAs<ForShapes> shapes;
+    const play::PlayedAs<ForMiddle> middle;
+    const play::PlayedAs<ForBoth> both;
+    int seen[4] = {};
+    for (const EyeDesign& eye : designs()) {
+        const bool drawn = !eye.contours.empty(), last = eye.level == Level::Rinnegan;
+        assert(all.fits(eye) && shapes.fits(eye) == drawn && both.fits(eye) == (drawn && last));
+        assert(middle.fits(eye) == (eye.level == Level::Mangekyo || eye.level == Level::Eternal));
+        ++seen[2 * last + drawn];
+    }
+    assert(seen[1] > 0 && seen[2] > 0 && seen[3] > 0);  // The eyes of the watch ask all of it.
+}
+
+// A track with something changed in it.
 constexpr play::Track with(play::Track track, void (*change)(play::Track&))
 {
     change(track);
     return track;
 }
-static_assert(play::sound(AfterimageDescribed) && play::sound(HeartbeatDescribed) && play::sound(BothDescribed));
+
+// One time in so many a value goes to the other side of rest, and is there what it is on this side: the dice are
+// thrown once more for that, after the target. It comes back from there as softly, also when it is cut short.
+constexpr play::Effect OneSide  = {.name   = "one side",
+                                   .tracks = {with(effects::afterimage.tracks[0], [](play::Track& track) {
+                                      track.outs = {{Channel::Near, Mix::Add, 1.0f}};
+                                  })}};
+constexpr play::Effect TwoSides = {
+    .name   = "two sides",
+    .tracks = {with(OneSide.tracks[0], [](play::Track& track) { track.keys.items[0].to.other_way = 4; })}};
+
+void other_way()
+{
+    play::PlayedAs<OneSide> one;
+    play::PlayedAs<TwoSides> two;
+    constexpr play::Time Held = OneSide.tracks[0].keys[1].at;
+    constexpr float HeldFrom  = Held.times * Held.varies.from;
+    int count = 0, turned = 0;
+    uses("two sides", [&](uint32_t use, float pace, float step, int stop_at) {
+        const EyeDesign& eye = eye_of(Level::Tomoe);
+        const uint32_t seed  = use * 2654435761u;  // The first throws of small seeds are alike.
+        // What the dice give the target is the first throw, whether it is turned round the second: so the two effects
+        // have the same target, and their times are not the same.
+        Dice dice(seed), dice_one(seed), dice_two(seed);
+        dice.next();
+        const bool round = dice.next() % 4 == 0;
+        one.plan({eye, pace}, dice_one), two.plan({eye, pace}, dice_two);
+        dice.next();
+        assert(dice.state() == dice_two.state());
+        one.begin(), two.begin();
+        ++count, turned += round;
+        // They are alike until the first of them goes back.
+        int pictures = 0;
+        bool alike   = true;
+        float last   = 0.0f;
+        for (; !two.over(); ++pictures) {
+            if (pictures == stop_at) one.stop(), two.stop();
+            one.update(step), two.update(step);
+            Pose pose, pose_two;
+            one.show(pose), two.show(pose_two);
+            alike = alike && (pictures + 1) * step < HeldFrom;
+            if (alike) assert(pose_two.near == (round ? -pose.near : pose.near));
+            // Never a jump, also at the end: what is left when it is over is less than nobody sees.
+            if (two.over()) assert(std::fabs(last) < 3.0f * OneSide.tracks[0].gone);
+            assert(round ? pose_two.near <= 0.0f : pose_two.near >= 0.0f);
+            last = pose_two.near;
+            assert(pictures < 2000);
+        }
+        while (!one.over()) one.update(step);
+        return pictures;
+    });
+    assert(turned > count / 6 && turned < count / 3);
+}
+
+// The same value as a place and as steps: the steps up to any picture add up to the place in it. The last step, with
+// which it is at rest again, is still shown, in a picture that the place does not need.
+constexpr play::Effect Place = {
+    .name   = "place",
+    .tracks = {with(OneSide.tracks[0], [](play::Track& track) { track.outs = {{Channel::Near, Mix::Add, 0.7f}}; })}};
+constexpr play::Effect Stepped = {.name = "steps", .tracks = {with(OneSide.tracks[0], [](play::Track& track) {
+                                                       track.outs = {{Channel::Turn, Mix::Step, 0.7f},
+                                                                     {Channel::Near, Mix::Add, 0.7f}};
+                                                   })}};
+
+void step_by_step()
+{
+    play::PlayedAs<Place> place;
+    play::PlayedAs<Stepped> stepped;
+    uses("steps", [&](uint32_t seed, float pace, float step, int stop_at) {
+        const EyeDesign& eye = eye_of(Level::Tomoe);
+        Dice dice(seed), dice_stepped(seed);
+        const Times times = place.plan({eye, pace}, dice), times_stepped = stepped.plan({eye, pace}, dice_stepped);
+        assert(same(times.held, times_stepped.held) && same(times.over, times_stepped.over));
+        place.begin(), stepped.begin();
+        float all    = 0.0f;
+        int pictures = 0;
+        for (;; ++pictures) {
+            if (pictures == stop_at) place.stop(), stepped.stop();
+            const bool was_over = place.over();
+            if (stepped.over()) break;
+            place.update(step), stepped.update(step);
+            Pose pose, pose_stepped;
+            if (!place.over()) place.show(pose);
+            stepped.show(pose_stepped);
+            all += pose_stepped.turn;
+            assert(same(pose.near, pose_stepped.near) && std::fabs(all - pose.near) < 1e-5f);
+            assert(was_over ? stepped.over() && pose_stepped.turn == 0.0f : !stepped.over());
+            assert(pictures < 2000);
+        }
+        assert(place.over() && std::fabs(all) < 1e-5f);
+        return pictures;
+    });
+}
+
+// A value that settles is after its time exactly where its key sends it, however long a picture is and whatever cuts it
+// short, also before its first picture. On the way it is where the spring of the other keys would be, but for the
+// three thousandths that the spring still lacks at that time.
+constexpr play::Effect Settling = {
+    .name   = "settling",
+    .tracks = {{
+        .keys  = {{.to = {.other_way = 2}, .pace = 1.0f, .pace_per = Per::Pace, .curve = play::Curve::Settle}},
+        .outs  = {{Channel::Turn, Mix::Step, 1.0f}},
+        .cut   = Cut::Finish,
+        .after = {.held = 4.5f, .over = play::SettleEnd, .left = play::SettleEnd, .per = Per::Key},
+    }},
+};
+static_assert(play::sound(Settling));
+
+void settles()
+{
+    play::PlayedAs<Settling> settling;
+    int count = 0, turned = 0;
+    uses("settling", [&](uint32_t use, float pace, float step, int stop_at) {
+        const uint32_t seed = use * 2654435761u;
+        Dice dice(seed), thrown(seed);
+        const float to    = thrown.next() % 2 == 0 ? -1.0f : 1.0f;
+        const Times times = settling.plan({eye_of(Level::Tomoe), pace}, dice);
+        assert(same(times.over, play::SettleEnd / pace) && dice.state() == thrown.state());
+        settling.begin();
+        ++count, turned += to < 0.0f;
+        double all   = 0.0;
+        int pictures = 0;
+        Soft spring;
+        for (;; ++pictures) {
+            if (pictures == stop_at) settling.stop();
+            const float left = settling.left();
+            settling.update(step);
+            Pose pose;
+            settling.show(pose);
+            if (settling.over()) {
+                assert(left == 0.0f && pose.turn == 0.0f);
+                break;
+            }
+            assert(std::fabs(left - (times.over - pictures * step)) < 1e-3f);
+            spring.go(to, pace, step), all += pose.turn;
+            assert(pose.turn * to > 0.0f && std::fabs(all - spring.value) < 0.0031f);
+            assert(pictures < 2000);
+        }
+        assert(std::fabs(all - to) < 1e-6 && pictures == int(std::ceil(times.over / step)));
+        return pictures;
+    });
+    assert(turned > count / 3 && turned < 2 * count / 3);
+    // Here a picture falls so shortly before the end that the value is there already, to its last bit. Then the picture
+    // of the end has nothing to show, and the track is over with it.
+    constexpr int Most   = 64;
+    constexpr float Step = 0.999999f * play::SettleEnd / Most;
+    Dice dice(1);
+    settling.plan({eye_of(Level::Tomoe), 1.0f}, dice);
+    settling.begin();
+    int pictures = 0;
+    for (settling.update(Step); !settling.over(); settling.update(Step)) {
+        Pose pose;
+        settling.show(pose);
+        assert(pose.turn != 0.0f && settling.left() > 0.0f);
+        ++pictures;
+    }
+    assert(pictures == Most);
+}
+
+// What the compiler refuses: a description that the player could not carry out, or that would never end.
+static_assert(play::sound(effects::afterimage) && play::sound(effects::heartbeat) && play::sound(BothDescribed) &&
+              play::sound(effects::ring_push));
 // A track that can be played: each line below spoils one thing in it.
-constexpr const play::Track& Good = AfterimageDescribed.tracks[0];
+constexpr const play::Track& Good = effects::afterimage.tracks[0];
 static_assert(!play::sound(play::Effect{.name = "nothing"}));
 static_assert(!play::sound(play::Effect{.tracks = {Good}}));
 static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
+// Its first track follows, and there is none before it.
+static_assert(!play::sound(play::Effect{.name = "follows", .tracks = {effects::ring_push.tracks[1]}}));
+// It is for no eye.
+static_assert(!play::sound(for_eyes({.least = Level::Eternal, .greatest = Level::Mangekyo})));
 // It has no key, or nothing to write.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {}; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {}; })));
 // It never comes to rest: its last key sends it somewhere, and does not let it go back.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {track.keys[0]}; })));
+// Cut short after its first key it would stay where that sends it: no other key comes that lets it go.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut = play::Cut::Finish; })));
 // At rest it is never over.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.gone = 0.0f; })));
 // Cut short, it has no pace to go to rest at.
@@ -206,11 +499,51 @@ static_assert(!play::sound(with(Good,
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].pace = 0.0f; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.like = 0; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].held = 0.1f; })));
+// A name of the character in the wrong place: a pace that is none, a target or a part that is a pace, a rest that is
+// none, and a target that may lie on the side of rest where the stare has done nothing.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; })));
+static_assert(!play::sound(with(Good,
+                                [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].to.less = Character::StareNear; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs.items[0].less = Character::SettlePace; })));
+static_assert(!play::sound(with(Good, [](play::Track& track) {
+    track.keys.items[0].to.less = Character::StareNear, track.keys.items[0].to.other_way = 2;
+})));
 // A time in paces of a key, before any key has a pace; dice that pick from the larger to the smaller.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; })));
+// A turn that is the value itself, and not its steps: it would turn on and on.
+static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Add, 1.0f}}; })));
+static_assert(play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Step, 1.0f}}; })));
+// What settles is one key from the beginning on: not a second one, no later moment, no way back. It has its own end,
+// which nothing cuts short. And it is seen by its steps, because where it ends is no rest.
+constexpr const play::Track& Once = Settling.tracks[0];
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys = {track.keys[0], track.keys[0]}; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys = {Good.keys[1], track.keys[0]}; })));
+static_assert(!play::sound(with(Once,
+                                [](play::Track& track) { track.beats = {2, 2}, track.every = {.times = 1.0f}; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys.items[0].at.times = 0.1f; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) {
+    track.keys.items[0].held = 0.1f, track.keys.items[0].back = 1.0f;
+})));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.cut = Cut::Rest, track.cut_pace = 20.0f; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.gone = 0.1f; })));
+static_assert(!play::sound(with(Once, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Most, 1.0f}}; })));
+// It goes with no other track: neither follows the other.
+constexpr play::Track After = with(Good, [](play::Track& track) { track.follows = true; });
+constexpr play::Track Later = with(Once, [](play::Track& track) { track.follows = true; });
+static_assert(play::sound(play::Effect{.name = "two", .tracks = {Once, Good}}));
+static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Once, After}}));
+static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Good, Later}}));
 // The lids let go after another effect may follow.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; })));
+
+// How often it closes a use of the power is a number of the description. Without it, it is none of those that do.
+constexpr play::Effect ClosingDescribed = {.name = "closing", .tracks = {Good}, .closes_of = 5};
+void closing()
+{
+    assert(play::PlayedAs<ClosingDescribed>().closes() == 5 && Afterimage().closes() == 0);
+}
 
 }  // namespace
 
@@ -218,10 +551,13 @@ int main()
 {
     as_their_classes();
     two_tracks();
-    // What every effect keeps, for the two as descriptions too.
-    play::PlayedAs<AfterimageDescribed> afterimage;
-    play::PlayedAs<HeartbeatDescribed> heartbeat;
-    check(afterimage, eye_of(Level::Tomoe));
-    check(heartbeat, eye_of(Level::Tomoe));
+    numbers_of_the_character();
+    counts_down();
+    held_at_rest();
+    which_eyes();
+    closing();
+    other_way();
+    step_by_step();
+    settles();
     std::puts("ok");
 }

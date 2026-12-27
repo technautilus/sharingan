@@ -9,6 +9,14 @@
 
 using namespace eyes;
 
+// What the description of the heartbeat says: it has one track, and each beat a strong thump and a weaker one.
+constexpr const play::Track& Beating = effects::heartbeat.tracks[0];
+constexpr float Near                 = Beating.outs[0].times;   // The iris is so much larger,
+constexpr float Wide                 = -Beating.outs[1].times;  // and its pattern driven out so far.
+constexpr int MostBeats              = Beating.beats.to;
+constexpr float RiseTime             = Beating.keys[0].held;  // It swells for so long,
+constexpr float SinkTime             = Beating.after.left;    // and so long after that nothing is seen of it.
+
 // The iris swells and sinks back, in pairs of thumps: a strong one and right behind it a weaker one, then a longer
 // pause. It is up much sooner than it is down again, and it never gets smaller than it was.
 int main()
@@ -30,16 +38,15 @@ int main()
             const auto near = [&](int i) { return i < 0 || i >= int(shown.poses.size()) ? 0.0f : shown.poses[i].near; };
             for (int i = 0; i < int(shown.poses.size()); ++i) {
                 Pose pose = shown.poses[i];
-                assert(pose.near > -1e-4f && pose.near <= Heartbeat::Near);
+                assert(pose.near > -1e-4f && pose.near <= Near);
                 // What the drawing can still show truly: see EyeRaster::Seen, and Eyeball::seen().
-                assert(std::fabs(pose.tight + pose.near * (Heartbeat::Wide / Heartbeat::Near)) < 1e-5f &&
-                       pose.tight > -0.2f);
+                assert(std::fabs(pose.tight + pose.near * (Wide / Near)) < 1e-5f && pose.tight > -0.2f);
                 if (near(i) > near(i - 1) && near(i) >= near(i + 1)) peaks.push_back({i, near(i)});
                 pose.near = pose.tight = 0.0f;
                 assert(pose == Pose{});  // It changes nothing else.
             }
             const int count = int(peaks.size());
-            assert(count == 4 || count == 2 * Heartbeat::MostBeats);
+            assert(count == 4 || count == 2 * MostBeats);
             longer += count > 4;
             for (int i = 0; i < count; i += 2) {
                 const Peak &first = peaks[i], &second = peaks[i + 1];
@@ -48,17 +55,17 @@ int main()
                 if (i + 2 < count) assert(peaks[i + 2].at - second.at > 1.4f * (second.at - first.at));
                 least = std::min(least, first.high), most = std::max(most, first.high);
                 // Up in a few pictures; half of it is still there after as many.
-                const int begun = first.at - int(Heartbeat::RiseTime / Refresh) - 2;
+                const int begun = first.at - int(RiseTime / Refresh) - 2;
                 assert(near(begun) < 0.25f * first.high && near(first.at + 3) > 0.5f * first.high);
             }
             assert(shown.took() < shown.times.over + 2.0f * Refresh && shown.took() > shown.times.over - 0.2f);
         }
     }
     std::printf("heartbeat: %d of %d beat %d times; a strong thump makes the iris %.3f..%.3f larger\n", longer, uses,
-                Heartbeat::MostBeats, least, most);
+                MostBeats, least, most);
     assert(longer > uses / 3 && longer < 2 * uses / 3 && most - least > 0.008f);
     // Cut short, no other thump comes, and what there is sinks back soon.
     const Shown cut = show(heart, eye_of(Level::Tomoe), 3, 4.6f, 0.05f);
-    assert(cut.took() < 0.05f + Heartbeat::RiseTime + Heartbeat::SinkTime + 2.0f * Refresh);
+    assert(cut.took() < 0.05f + RiseTime + SinkTime + 2.0f * Refresh);
     std::puts("ok");
 }

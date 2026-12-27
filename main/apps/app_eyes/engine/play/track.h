@@ -4,16 +4,19 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../model/eye_design.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 
 // What the description of an effect is made of. A description is a constant: numbers and names, and no code.
 // played.h carries it out, and effects/glow.h is one.
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
 // key sends the value to a target at a pace, through the spring that the lids use (model/soft.h). Its outs say which
-// numbers of the pose get the value. Two tracks are two effects at once.
+// numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
+// first.
 namespace eyes::play {
 
 // A number of the pose that a track can write.
@@ -22,12 +25,15 @@ enum class Channel : uint8_t {
     Glow,   // The eye glows, 0..1.
     Near,   // The ball is this part nearer.
     Tight,  // Its pattern is drawn together by this part.
+    Turn,   // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
 };
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
     Add,   // On top of what is there.
     Most,  // The larger of the two.
+    Step,  // On top of what is there, but only what the value has moved since the last picture: for a number that is
+           // a step and not a place. At rest again, all steps together are nothing.
 };
 
 // What a time or a pace is counted in.
@@ -42,6 +48,14 @@ enum class Cut : uint8_t {
     Rest,    // Its value goes to rest at once, at the pace `cut_pace`.
     Finish,  // No further key is taken, and what is under way ends as it would by itself.
 };
+
+// How a key brings its value to the target.
+enum class Curve : uint8_t {
+    Spring,  // Through the spring that the lids use. It comes as near as one likes, and is never quite there.
+    Settle,  // The way of that spring from rest, but with an end: after SettleEnd times 1 / its pace the value is there
+             // exactly, and the track is over. For a pattern that must lie as it lay: nothing cuts it short.
+};
+inline constexpr float SettleEnd = 8.0f;
 
 // What a list of a description holds beyond its room. It is declared and nowhere defined: a constant that calls it is
 // no constant, and the compiler says so with this name.
@@ -85,12 +99,36 @@ struct Time {
     Per per      = Per::Second;
 };
 
+// A number of the character of the eye (characters/), by its name: each character has its own. The power begins with
+// the stare, so these are what an effect finds when it begins, and how fast the life takes that back.
+enum class Character : uint8_t {
+    None,
+    StareNear,   // The ball is this part nearer already,
+    StareTight,  // and its pattern is drawn together by this part.
+    SettlePace,  // Both go back at this pace, per second.
+};
+
+// A pace per second: a number, or that of the character.
+struct Pace {
+    float number    = 0.0f;
+    Character named = Character::None;
+
+    constexpr Pace(float number) : number(number)
+    {
+    }
+    constexpr Pace(Character named) : named(named)
+    {
+    }
+};
+
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
-// the same beat, which `like` names by its place.
+// the same beat, which `like` names by its place. And less by what the stare has done already, if that is named.
 struct Amount {
-    float times = 1.0f;
-    Range of    = {};
-    int8_t like = -1;
+    float times       = 1.0f;
+    Range of          = {};
+    int8_t like       = -1;
+    uint8_t other_way = 0;  // One time in so many the dice turn it round, to the other side of rest. 0: never.
+    Character less    = Character::None;
 };
 
 struct Key {
@@ -99,7 +137,8 @@ struct Key {
     float pace   = 1.0f;  // at this pace, per second or in paces of the eye.
     Per pace_per = Per::Second;
     float held   = 0.0f;  // Above zero: so many seconds after its moment the value goes back to rest,
-    float back   = 0.0f;  // at this pace, per second.
+    Pace back    = 0.0f;  // at this pace, per second. A key that sends it to rest goes on there at this pace.
+    Curve curve  = Curve::Spring;
 };
 
 // A number of the pose gets so many times the value.
@@ -107,10 +146,12 @@ struct Out {
     Channel channel = Channel::Glow;
     Mix mix         = Mix::Add;
     float times     = 1.0f;
+    Character less  = Character::None;  // Taken off `times`: with the stare, the value 1 comes to `times`.
 };
 
 // What a track says about its time, counted from its last key: from when that one is there, if it is held, and else
-// from its moment. In seconds, or in 1 / the pace of that key.
+// from its moment. In seconds, or in 1 / the pace of that key. A cut that sends the track to rest is as good as the end
+// of that key: in seconds, the track counts down to `left` from there. One that finishes says `left` until it is over.
 struct After {
     float held      = 0.0f;  // The lids hold their pose of the power until here.
     float over      = 0.0f;  // Another effect may follow.
@@ -124,33 +165,89 @@ struct Beats {
     uint8_t from = 1, to = 1;
 };
 
-inline constexpr int MostKeys    = 4;
+inline constexpr int MostKeys    = 8;
 inline constexpr int MostOuts    = 4;
 inline constexpr int MostTracks  = 2;
 inline constexpr int MostPlanned = 8;  // Of the keys of all beats of a track, as the player lays them out for one use.
 
 struct Track {
+    // It goes on where the track before it ends: its time begins with the last key of that one, and the two are over
+    // together, when less than their `gone` is left of both.
+    bool follows             = false;
     Beats beats              = {};
     Time every               = {};  // From the beginning of one beat to that of the next.
     List<Key, MostKeys> keys = {};
     List<Out, MostOuts> outs = {};
     Cut cut                  = Cut::Rest;
-    float cut_pace           = 0.0f;  // Per second.
+    Pace cut_pace            = 0.0f;  // Per second.
     float gone               = 0.0f;  // At rest again, the track is over when less than this is left of its value.
     After after              = {};
 };
 
-// An effect of the power, as its description. It fits every eye: none says yet which eyes it is for.
+// Which eyes can show an effect. Nothing said: every eye.
+struct Fits {
+    bool shapes    = false;            // Only those with shapes in their pattern: rings alone cannot show it.
+    Level least    = Level::Tomoe;     // Only the kinds from this one
+    Level greatest = Level::Rinnegan;  // to this one.
+};
+
+// Whether this eye is one of those.
+constexpr bool fits(const Fits& those, const EyeDesign& eye)
+{
+    return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
+}
+
+// A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
+// the panel. The engine knows its way, and which number of the pose it writes. moved.h carries it out.
+enum class Motion : uint8_t {
+    None,
+    Burst,  // Out and back: the ring of the negative bursts out to the rim of the screen, and then the picture comes
+            // back the same way, from the middle. See Zone::burst().
+    Flow,   // Down and off: blood runs from the lower lid to the rim of the screen, hangs there, and runs off. Both
+            // of its ends go evenly, and one that is cut short runs on while the last of it follows, and faster.
+};
+
+// A motion and its numbers, all in seconds. It comes, stays for a while, and leaves.
+struct Moves {
+    Motion motion = Motion::None;
+    // Until it has come. An edge that bursts sends the whole screen in one picture only if it comes to the rim right
+    // before a picture: a few refreshes of the panel, less a little. This is for both ways of it.
+    float out  = 0.0f;
+    Range held = {0.0f, 0.0f};  // It stays for so long: the dice pick.
+    float back = 0.0f;          // Until it has left, also when something cuts it short.
+};
+
+// An effect of the power, as its description: tracks, or a motion of the engine.
 struct Effect {
     const char* name               = nullptr;  // For films and tests: no two effects share it.
+    Fits fits                      = {};
     List<Track, MostTracks> tracks = {};
+    uint8_t closes_of              = 0;  // One time in so many it closes a use of the power: see Effect::closes().
+    Moves moves                    = {};
 };
+
+// Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
+constexpr bool steps(const Track& track)
+{
+    for (const Out& out : track.outs)
+        if (out.mix == Mix::Step) return true;
+    return false;
+}
+
+// Whether the value goes once to its target and is there: the only key of such a track settles.
+constexpr bool settles(const Track& track)
+{
+    return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
+}
 
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
 {
     const auto range = [](const Range& of) { return of.from <= of.to; };
+    const auto runs  = [](const Pace& pace) {
+        return pace.named == Character::None ? pace.number > 0.0f : pace.named == Character::SettlePace;
+    };
     // A length that the plan can lay out: not counted in the pace of a key, which is not known before the plan.
     const auto length = [&](const Time& time) {
         return time.times >= 0.0f && range(time.varies) && time.per != Per::Key;
@@ -164,25 +261,63 @@ constexpr bool sound(const Track& track)
         const Key& key = track.keys[at];
         if (!length(key.at) || !range(key.to.of) || key.to.like >= at || key.to.like < -1) return false;
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
-        if (key.held < 0.0f || (key.held > 0.0f && key.back <= 0.0f)) return false;
+        if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
+        if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
+        // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
+        if (key.to.less != Character::None && key.to.other_way > 0) return false;
     }
-    // It comes to rest by itself: its last key sends it there, or lets it go back.
-    const Key& last = track.keys[track.keys.count - 1];
-    const bool rests =
-        last.to.like < 0 && (last.to.times == 0.0f || (last.to.of.from == 0.0f && last.to.of.to == 0.0f));
-    if (!rests && last.held <= 0.0f) return false;
+    // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
+    // under way, any key may be the last.
+    for (int at = track.cut == Cut::Finish ? 0 : track.keys.count - 1; at < track.keys.count; ++at) {
+        const Amount& to = track.keys[at].to;
+        const bool rests =
+            to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
+        if (!rests && track.keys[at].held <= 0.0f && !settles(track)) return false;
+    }
+    // A turn is a step: the value itself, added in every picture, would turn on and on.
+    for (const Out& out : track.outs)
+        if ((out.channel == Channel::Turn && out.mix != Mix::Step) || out.less == Character::SettlePace) return false;
+    // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
+    // is then is no rest, so only its steps may be seen.
+    if (settles(track)) {
+        const Key& key = track.keys[0];
+        for (const Out& out : track.outs)
+            if (out.mix != Mix::Step) return false;
+        if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
+        if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+    }
+    for (const Key& key : track.keys)
+        if (key.curve == Curve::Settle && !settles(track)) return false;
     // And then it is over: a value on a spring never is zero.
-    if (track.gone <= 0.0f || (track.cut == Cut::Rest && track.cut_pace <= 0.0f)) return false;
+    if ((track.gone <= 0.0f && !settles(track)) || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
     const After& after = track.after;
     return after.per != Per::Pace && after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f &&
            after.left_gone >= 0.0f;
 }
 
+// The same for a motion: it comes, and it leaves, in a time that ends.
+constexpr bool sound(const Moves& moves)
+{
+    const auto ends = [](float seconds) { return seconds > 0.0f && seconds < std::numeric_limits<float>::infinity(); };
+    // The end of a flow would never catch up with its head.
+    if (moves.motion == Motion::Flow && moves.back >= moves.out) return false;
+    return ends(moves.out) && moves.held.from >= 0.0f && moves.held.from <= moves.held.to && ends(moves.held.to) &&
+           ends(moves.back);
+}
+
 constexpr bool sound(const Effect& effect)
 {
-    if (effect.name == nullptr || effect.name[0] == 0 || effect.tracks.count == 0) return false;
+    if (effect.name == nullptr || effect.name[0] == 0) return false;
+    if (effect.fits.least > effect.fits.greatest) return false;  // No eye could show it.
+    // It has tracks or a motion, and not both: one player carries it out.
+    if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
+    if (effect.tracks.count == 0) return false;
+    if (effect.tracks[0].follows) return false;  // There is none before it.
     for (const Track& track : effect.tracks)
         if (!sound(track)) return false;
+    // What settles has its own end, and shares it with no other track.
+    for (int i = 1; i < effect.tracks.count; ++i)
+        if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
     return true;
 }
 

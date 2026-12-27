@@ -23,8 +23,9 @@ option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_all_changes with the changes
 # that are not on the watch too, and eyes_still_all_changes with them in the iris that fills the screen;
-# eyes_all_effects with the effects that are not on the watch too; and eyes_six_effects with the six effects that the
-# test of the life is written for, whatever the watch has by now.
+# eyes_all_effects with the effects that are not on the watch too; eyes_few_effects with so few that every eye has only
+# one to begin with, and none that glows; and eyes_six_effects with the six effects that the test of the life is written
+# for, whatever the watch has by now.
 #
 # Every part has a library of its own, and nobody writes its name here: a new file in app_eyes/styles/, characters/ or
 # changes/, and a new folder in packs/, is found by itself, with its previews and its tests.
@@ -84,8 +85,8 @@ list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
-foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
-        eyes_without_white eyes_steep eyes_lined eyes_two_lines eyes_skinned eyes_all_skin eyes_two_skins
+foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
+        eyes_six_effects eyes_without_white eyes_steep eyes_lined eyes_two_lines eyes_skinned eyes_all_skin eyes_two_skins
         eyes_same_styles eyes_three_styles eyes_bright_ball
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
@@ -123,6 +124,7 @@ foreach(name ${waiting_changes})
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_all_effects PUBLIC ${new_effects})
+target_compile_definitions(eyes_few_effects PUBLIC EYES_EFFECTS=Turn,RingPush,Negative,Blood)
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 # A style that no part of the app has: see tests/eye_without_white.h. The path is from styles/.
 target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
@@ -306,3 +308,5 @@ foreach(source ${effect_tests})
         add_eye_test(effect_${name}${effects} eyes${effects} effects/${name})
     endforeach()
 endforeach()
+# What is picked from a list that is short: a pack may give any.
+add_eye_test(effect_effects_test_few_effects eyes_few_effects effects/effects_test)

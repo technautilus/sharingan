@@ -41,7 +41,7 @@ constexpr int8_t place_of(const std::tuple<All...>*)
  * and its #include above, and its name in the list EYES_EFFECTS of a pack: nothing else changes for it.
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
- * last time; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
+ * last time, if it can show another; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
  * two belong together: what turns in them turns when their rings are pushed out, and never alone. And now and then
  * an effect that closes the power comes at the very end: each of them that the eye can show throws the dice for it,
  * in their order here, and says itself how often it comes: see Effect::closes(). Not after a glow, of which a tenth
@@ -118,14 +118,15 @@ public:
             program.add(effect);
             if (effect == Rings && fits(Turns)) program.add(Turns, true);
         };
-        const int8_t first = one(fits(last) ? last : None);
+        int8_t first = one(fits(last) ? last : None);
+        if (first == None) first = one(None);  // It has no other: the same again.
         if (first == None) return program;
         add(first);
         const bool follows  = dice.next() % FollowOf == 0;
         const int8_t second = follows ? one(first) : None;
         if (second != None) add(second);
         // What closes it: the first that throws its number.
-        const bool glows = first == Glows || second == Glows;
+        const bool glows = Glows != None && (first == Glows || second == Glows);
         for (int8_t i = 0; i < Count; ++i) {
             const int of = (*this)[i].closes();
             if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;

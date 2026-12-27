@@ -292,6 +292,7 @@ void count(const char* name, float minutes, uint32_t seed)
 // The poses of the lids and the looks of the ball, one picture each.
 void poses(const char* path, const char* name)
 {
+    constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     Film film(path, 1);
     Notes notes(path);
     PosedEye eye(eye_named(name));
@@ -346,14 +347,14 @@ void poses(const char* path, const char* name)
           .white = 1,
           .near  = feel::StareNear,
           .tight = feel::StareTight,
-          .split = Afterimage::Far}},
+          .split = Apart}},
         {"the afterimage, going together again",
          {.upper = feel::UpperWide,
           .lower = feel::LowerWide,
           .white = 1,
           .near  = feel::StareNear,
           .tight = feel::StareTight,
-          .split = 0.4f * Afterimage::Far}},
+          .split = 0.4f * Apart}},
         {"the glow of the power",
          {.upper = feel::UpperWide,
           .lower = feel::LowerWide,
