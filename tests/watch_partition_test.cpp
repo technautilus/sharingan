@@ -148,6 +148,11 @@ int main(int count, char** arguments)
     assert(effects.effects.size() == meant.effects.effects.size() && !effects.effects.empty());
     for (std::size_t i = 0; i < effects.effects.size(); ++i)
         assert(std::string_view(effects.effects[i].effect.name) == meant.effects.effects[i].name);
+    // And so are its changes.
+    const GivenChanges& ways = given_changes();
+    assert(ways.given && ways.even == (meant.changes.at_30 != 0) && !ways.changes.empty());
+    assert(ways.changes.size() == meant.changes.changes.size() && ways.place(meant.changes.common) == ways.common);
+    int own_ways = 0;
     for (std::size_t i = 0; i < designs().size(); ++i) {
         const EyeDesign& eye      = designs()[i];
         const pack::Eye& its      = meant.eyes.eyes[i];
@@ -158,8 +163,14 @@ int main(int count, char** arguments)
         const Shares shares = play::shares_given(is.effects);
         assert(characters::shares_of(eye).share == shares.share);
         assert(characters::moves_of(eye).share == play::shares_given(is.gestures).share);
-        assert(characters::ways_of(eye).at == places_in<Places>(is.changes, EYES_TEXT(EYES_CHANGES)).at);
+        // An eye that names changes means those of its file, whatever the build has.
+        for (std::size_t k = 0; k < is.changes.size(); ++k, ++own_ways) {
+            const int place = characters::ways_of(eye).at[k] - changes::Roster::Count;
+            assert(place >= 0 && meant.changes.changes[std::size_t(place)].name == is.changes[k].change);
+        }
+        assert(characters::ways_of(eye).at[is.changes.size()] == Places::None);
     }
+    assert(shown != &other || own_ways > 0);
     const EyeDesign* const first = designs().data();
     erase();
     assert(open_pack() && designs().data() == first && chip_rooms == 1);

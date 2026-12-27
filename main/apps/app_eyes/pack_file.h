@@ -25,9 +25,9 @@ std::span<const uint8_t> pack_bytes();
 namespace pack {
 
 // Puts the eyes of a file into a table (Table::fill()), gives its words to the effects and the changes
-// (take_words()), and its own effects to a build that plays them (take_effects()). Any sound file, with any number of
-// eyes: for whoever has all that these eyes wear from the file too. If it cannot, the table and the words are as they
-// were, and `why` says why.
+// (take_words()), and its own effects and changes to a build that plays them (take_effects(), take_changes()). Any
+// sound file, with any number of eyes: for whoever has all that these eyes wear from the file too. If it cannot, the
+// table and the words are as they were, and `why` says why.
 template <typename Room>
 bool take_any(std::span<const uint8_t> bytes, const Room& room, Table& table, char* why, std::size_t size, int eyes = 0)
 {
@@ -44,6 +44,10 @@ bool take_any(std::span<const uint8_t> bytes, const Room& room, Table& table, ch
     table = made;
     take_words({made.words().kinds, made.words().tags});
     take_effects(made.effects(), made.at_30() != NoWordAt30, At30(made.at_30()));
+    if constexpr (characters::Live) {
+        const ChangesOfFile changes{made.changes().changes, made.changes().common, made.changes().at_30 != 0};
+        take_changes(&changes);
+    }
     return true;
 }
 // The same for the file of the pack of the build: it must have as many eyes.

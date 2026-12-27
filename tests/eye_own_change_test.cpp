@@ -27,7 +27,10 @@ void have(const char* one, const char* other, const Change& change, bool turns, 
 {
     const changes::Pick there = changes::between(eye(one), eye(other)), back = changes::between(eye(other), eye(one));
     const std::string who = std::string(one) + " and " + other + ": " + why;
-    need(Roster::place(there.change) == Roster::place(change) && Roster::place(change) >= 0, who);
+    need(changes::name_of(there.change) == changes::name_of(change) && !changes::name_of(change).empty(), who);
+#ifdef EYES_CHARACTERS_LIVE
+    need(Roster::place(there.change) < 0, who + ", and it is that of the file");
+#endif
     need(&there.change == &back.change && there.backward != back.backward && there.needs == back.needs,
          who + ", and the way back is the same one");
     need(characters::both_turn(eye(one), eye(other)) == turns && there.change.turn == (turns ? change.turn : 0.0f),

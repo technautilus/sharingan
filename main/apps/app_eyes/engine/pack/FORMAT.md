@@ -430,7 +430,7 @@ order of the effects is that in which their values are added to a pose.
 | Field | Name | Type | What |
 |---|---|---|---|
 | 1 | at_30 | u8 | The pace of the changes. 1, the default: each has 30 pictures in a second, evenly, from its first picture to its last. 0: it has 59, and falls back to 30 where that is too much. `tools/eyes/write_packs.py` writes 0. |
-| 2 | common | text | The name of the change that every two eyes get when nothing says another one. Empty: a quiet one of the engine, which does not turn. |
+| 2 | common | text | The name of the change that every two eyes get when nothing says another one. Empty: a quiet one of the engine. |
 | 3 | changes | list | The changes, in the order in which they are asked. |
 
 A change has the numbers of [`change.h`](../kinds/change.h), which says what each of them does. The way goes from 0, the
@@ -474,7 +474,17 @@ A change that leaves out a number has the usual one: a pace of 7, a shutter of 0
 - two changes have one name, or one is called `none`;
 - the one for every two eyes is not in the pack, or not every two eyes can have it, because it has ripples or guests.
 
-A pack without this record has the changes of the engine that shows it.
+Which change two eyes get, on an engine that plays them:
+
+1. The first that one of the two names in its list `changes` and that both can have. The lesser of them is asked first. A
+   name is looked for in the file, and then in the build.
+2. Else the first of this record with `asked` that is meant for them. The rule is that of the change of the build by the same
+   name. If the build has none, it is passed over.
+3. Else `common`. If that spins into rings and one of the two eyes does not turn, they get the quiet one.
+
+The quiet one opens the pupil as wide as it goes, and closes it over the new eye. Nothing turns. A pack that has no `common`,
+or that is without this record, has it too: the changes of the pack in the build belong to the eyes of that pack, and are
+never shown on others. Such a pack has the pace that `at_30` has by default.
 
 ## Two places on the watch
 
@@ -490,7 +500,7 @@ A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
   `characters`: else its eyes would wear those of the pack in the firmware.
-- Its effects come from the file too, and its changes from the firmware. See below.
+- Its effects and its changes come from the file too. See below.
 - The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
 
 Who writes a new file never leaves the watch without a sound one:
@@ -513,9 +523,11 @@ was built with.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
   does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
   built with. The run named above played the effects of the file, too.
-- **Nobody plays the changes of a file yet.** Every engine checks them, and shows those that it was built with.
-- **Changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so a file may
-  list any words. But a change that the build does not have is not shown, whatever the file says.
+- **Only a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON` plays the changes of a file.** The watch of today and the living page
+  check them, and show those that they were built with. This has not run on a watch yet.
+- **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
+  list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
+  `common`.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
   eyes by it: `effects/blood.h` and `changes/kamui.h`.
 - **The seed of the life** is not in the file: it belongs to the device.

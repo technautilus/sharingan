@@ -75,7 +75,7 @@ void EyeScreen::show(int direction)
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
+    const Change& change     = possible ? kind.change : changes::plain(turns);
     const bool backward      = possible && kind.backward;
     uncover(_shown);
     if constexpr (!characters::AllTurn) {
@@ -118,7 +118,7 @@ void EyeScreen::step(int eyes)
 {
     if (eyes == 0 || _leaving) return;
     _wheel.stop();  // The figure has its speed already and goes on with it.
-    if constexpr (styles::Evened) _from_even = even(_index) || (_from_even && _figure->changing());
+    if constexpr (styles::Evened) _from_even = changes::even() || even(_index) || (_from_even && _figure->changing());
     show(eyes);
 }
 
@@ -142,6 +142,7 @@ void EyeScreen::move(float seconds)
     if (first) {
         _started = true;
         _index -= 1;
+        if constexpr (styles::Evened) _from_even = changes::even();
         show(1);
     }
     seconds = std::min(seconds, LongestStep);

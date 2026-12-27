@@ -8,11 +8,11 @@
 // by the eyes that name it, and by the file.
 #include "../model/feel.h"
 #include "change.h"
+#include "listed.h"
+#include <span>
 #include <string_view>
 
 namespace eyes {
-
-inline constexpr int MostOwnChanges = 16;  // Of a pack.
 
 struct OwnChange {
     std::string_view name;
@@ -30,6 +30,40 @@ constexpr Needs needs_of(const Change& change)
     return change.guests.to > change.guests.from ? Needs::Own
            : change.colours == Colours::Ripples  ? Needs::Whole
                                                  : Needs::Nothing;
+}
+
+// The changes of the file that is shown. changes/changes.h asks them before its own.
+struct GivenChanges {
+    std::span<const OwnChange> changes;
+    int common = -1;  // The place of the one that every two eyes get when nothing says another one. -1: the quiet one.
+    bool even  = false;  // Every change has an even 30 pictures in a second, from the first one to the last.
+    bool given = false;  // A file is shown. Else the build has its own changes, and this is empty.
+
+    // The place of the one with this name, or -1.
+    int place(std::string_view name) const
+    {
+        for (std::size_t i = 0; i < changes.size(); ++i)
+            if (name == changes[i].name) return int(i);
+        return -1;
+    }
+};
+namespace taken {
+inline constinit GivenChanges changes;
+}
+inline const GivenChanges& given_changes()
+{
+    return taken::changes;
+}
+
+// The changes that a character of the file names for itself, in the numbers of this build: first those of EYES_CHANGES,
+// then those of the file. Of two with one name that of the file is meant.
+inline Places places_given(std::span<const Named> list)
+{
+    constexpr std::string_view Built = EYES_TEXT(EYES_CHANGES);
+    return places_by<Places>(list, [&](std::string_view name) {
+        const int place = given_changes().place(name);
+        return place >= 0 ? names_in(Built) + place : place_in(Built, name);
+    });
 }
 
 }  // namespace eyes
