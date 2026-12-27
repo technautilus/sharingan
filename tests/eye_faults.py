@@ -528,6 +528,9 @@ STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 GESTURES = ["-DEYES_PACK=../../../../tests/packs/gestures", "-include", "../tests/eye_leaning.h"]
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
+# Two that take light from the iris, as the library eyes_dims has them.
+DIMS = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,Dusk,Nightfall", "-include", "../tests/eye_dims.h"]
+IRIS_H = "engine/view/iris.h"
 # And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
 FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 SLANTS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/slants", "-include", "../tests/eye_faces.h"]
@@ -721,6 +724,13 @@ ELSEWHERE = {
     "the slant of the lids stays under a finger": ((LIFE, " pose.slant *= held;", " pose.slant *= 1.0f;"), "eye_slant_test", SLANTS),
     "a gesture after a fight is shown with the anger of the fight": ((LIFE, "ending(_slant, false);  // A face", "ending(_slant, true);  // A face"), "eye_slant_test", SLANTS),
     "a blink ends the fight in place of the gesture": ((LIFE, "if (!gesture(_gesture)) blink();", "blink();"), "eye_slant_test", SLANTS),
+    "an effect takes no light from the iris": ((IRIS, "? _light * _shine * _shade : _light * _shine;", "? _light * _shine : _light * _shine;"), "eye_dims_test", DIMS),
+    "rings that go on beyond the iris keep their light": ((IRIS, " * (Effects::Dims ? _shade : 1.0f)", ""), "eye_dims_test", DIMS),
+    "the dark leaves the red inside a black shape": ((IRIS, "Effects::Dims && s < night ? darkened(s, this->core(s)) : this->core(s)", "this->core(s)"), "eye_dims_test", DIMS),
+    "the dark stays in the tables of the iris": ((IRIS_H, "if (night != _night) _made = {};", ""), "eye_dims_test", DIMS),
+    "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
+    "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
+    "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
     "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),

@@ -6,7 +6,9 @@
 #include "iris.h"
 #include "fast_math.h"
 #include "panel.h"
+#include "../../choice.h"
 #include "../model/sized.h"
+#include EYES_FILE(../../effects, effects)
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -162,6 +164,12 @@ Rgb Iris::swollen(int s, const Rgb& colour) const
     return {uint8_t(colour.r * light >> 8), uint8_t(colour.g * light >> 8), uint8_t(colour.b * light >> 8)};
 }
 
+Rgb Iris::darkened(int s, const Rgb& colour) const
+{
+    const int light = 256 - std::min(_night - s, DuskSteps) * (256 / DuskSteps);
+    return {uint8_t(colour.r * light >> 8), uint8_t(colour.g * light >> 8), uint8_t(colour.b * light >> 8)};
+}
+
 Rgb Iris::core(int s) const
 {
     const Rgb& from = _from.core[s];
@@ -288,6 +296,8 @@ void Iris::set(float progress, float light, float phase, bool hurry)
     _light    = light;
     _phase    = phase;
     _hurry    = hurry && _swell <= WideSwell && !(_wide && progress < 1.0f);
+    // The dark runs by many pixels in a picture, too.
+    if constexpr (Effects::Dims) _hurry = _hurry && _night == 0;
     // Where the front of the ripples is. The colours beyond it are those of the whole eye, pressed together.
     constexpr int Reach = int(feel::Reach) * StepsEach;
     _front              = int(feel::front(progress, _inward) * StepsEach);
@@ -398,9 +408,11 @@ void Iris::make(int job)
     // The glow is hottest where the iris is brightest, and leaves the pupil and the rim as they are.
     constexpr int HotStep = int(MiddleAt * Steps), HotSteps = Steps - HotStep;
     const int heat        = _heat;
-    const float shining   = _light * _shine;
+    const float shining   = Effects::Dims ? _light * _shine * _shade : _light * _shine;
     // An eye without an iris is one even tone, like the white beyond the rim.
     const bool bare = _bare.on && whole > 0;
+    // An eye without an iris has nothing that could go dark.
+    const int night = bare ? 0 : _night;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
@@ -432,6 +444,9 @@ void Iris::make(int job)
         if (near_end > near.at || far_end > far.at) {
             Rgb colour = s < swell ? swollen(s, base(s)) : base(s);
             if (lifted && !bare && s >= LiftStep) colour = mixed(colour, _lifted[s - LiftStep], whole);
+            if constexpr (Effects::Dims) {
+                if (s < night) colour = darkened(s, colour);
+            }
             if (heat > 0 && std::abs(s - HotStep) < HotSteps) {
                 const int off = (s - HotStep) * 256 / HotSteps, hot = 65536 - off * off;
                 colour        = heated(colour, heat * (hot >> 8) * (hot >> 8) >> 16);
@@ -439,7 +454,8 @@ void Iris::make(int job)
             write(near, near_end, colour);
             write(far, far_end, colour);
         }
-        if (s < CoreSteps && write(core, end(s, CoreShift, CoreCount), this->core(s))) {
+        const auto inside = [&] { return Effects::Dims && s < night ? darkened(s, this->core(s)) : this->core(s); };
+        if (s < CoreSteps && write(core, end(s, CoreShift, CoreCount), inside())) {
             reach                  = std::min(int(s * pattern_size() / StepsEach) + 2, NearRadius);
             reached[s / LightEach] = uint8_t(reach);
         }
@@ -473,7 +489,7 @@ void Iris::make(int job)
             if (_ringed && i % LightEach == 0) {
                 // Rings are as much lighter in the halo as those in the iris are, where it begins.
                 const float way   = left * (1.0f / HaloSteps);
-                const float shine = 1.0f + (_shine - 1.0f) * way * way;
+                const float shine = (1.0f + (_shine - 1.0f) * way * way) * (Effects::Dims ? _shade : 1.0f);
                 const float turn  = _phase - (s / StepsEach) * (WaveLag / Radius);
                 piece = uint32_t(256.0f * amount * shine * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
                 if (stands(outer_stands, Pieces + i / LightEach, piece)) {

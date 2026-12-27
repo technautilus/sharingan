@@ -1,6 +1,6 @@
 # espada: both forms of Ulquiorra, of Bleach
 
-![A heavy black lid lies flat over a green iris with a slit, in a face as white as chalk; light gathers in the iris and bursts out while the lid does not move; at a key the iris turns yellow in a green ball, and at a tap it draws back until it is a small point](preview.gif)
+![A heavy black lid lies flat over a green iris with a slit, in a face as white as chalk; light gathers in the iris and bursts out while the lid does not move; at a key the iris turns yellow in a green ball, and at a tap the dark runs over it until only a thin ring is left](preview.gif)
 
 The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he comes, and in his second release.
 
@@ -17,7 +17,7 @@ The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he co
 
 **A key** changes one eye into the other without a turn: the slit flows into the other one, and the new colour runs out from the middle to the rim.
 
-**A tap** changes nothing in his face: no blink and no look aside comes before the power or after it. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the iris draws far back in its dark ball, stays there as a small point, and comes back as slowly.
+**A tap** changes nothing in his face: no blink and no look aside comes before the power or after it. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the dark runs from the slit over the iris until only a thin yellow ring is left, stays for a breath, and the yellow comes back from the rim.
 
 Seldom the second release is also too fast to be followed: then his slit is seen twice for a moment.
 
@@ -61,7 +61,7 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Effects | The light that goes out, as above. `Afterimage`, seldom: released he is so fast that Ichigo cannot follow. [2] [5] |
 | Never | A glow, or a `Cero` that shines: his is black. Anger, wide lids, trembling, a glare, dizziness. |
 | Not known | How he blinks. How his eyes look while he fires. What he feels in this form before his end; that he looks sad is read from one still. |
-| Not possible yet | An iris that goes dark from the pupil: an effect can add light today, and cannot take it away. `Recede` is the nearest: the iris draws back to a little more than half its size. |
+| Not possible yet | A slit that opens by itself: the dark that runs from it is round. |
 
 **Sources.** [1] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; his last words to Ichigo are from chapter 353, page 18. [2] Episode 270 (chapters 346 to 348), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Beginning-of-DespairIchigo-the-Unreachable-Blade). [3] Episode 272, Wikipedia, [Bleach season 14](https://en.wikipedia.org/wiki/Bleach_season_14). [4] Episode 271, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Ichigo-Dies-Orihime-the-Cry-of-Sorrow). [5] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer".
 
@@ -71,7 +71,7 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | --- | --- |
 | The shape of the eye | [`styles/ulquiorra.h`](../../styles/ulquiorra.h), and for the second release [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h): its lids, its green ball, its line and its skin |
 | Its character | [`characters/ulquiorra.h`](../../characters/ulquiorra.h), and for the second release [`characters/ulquiorra_segunda.h`](../../characters/ulquiorra_segunda.h), which says only what he does otherwise |
-| What its power shows | `Cero, Recede, Afterimage`. The characters say whose they are: Ulquiorra has `Cero` alone, and his second release `Recede` and, one time in thirteen, `Afterimage` in its place. No effect follows another one (`FollowOf` 0). [`Cero`](../../effects/cero.h) and [`Recede`](../../effects/recede.h) were made for this pack. |
+| What its power shows | `Cero, Eclipse, Afterimage`. The characters say whose they are: Ulquiorra has `Cero` alone, and his second release `Eclipse` and, one time in thirteen, `Afterimage` in its place. No effect follows another one (`FollowOf` 0). [`Cero`](../../effects/cero.h) and [`Eclipse`](../../effects/eclipse.h) were made for this pack. |
 | What it does by itself | The gestures [`Appraise`](../../effects/appraise.h) of Ulquiorra and [`Sorrow`](../../effects/sorrow.h) of his second release. Both were made for this pack. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil): his slit does not turn. |
 | The eyes | [`ulquiorra`](../../../../../tools/eyes/patterns/ulquiorra.py), [`ulquiorra_segunda`](../../../../../tools/eyes/patterns/ulquiorra_segunda.py) |
@@ -99,7 +99,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## Measured on the watch
 
-**Measured** on 28 December 2026, at commit f0b9404f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its nine scenes, all at 59 pictures a second. The heaviest took 16.53 ms, in the Cero. There the least room was left: every picture could have borne 1 ms more work, and in the fights 4 ms. 15,035 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
+**Measured** on 28 December 2026, at commit f0b9404f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its nine scenes, all at 59 pictures a second. The heaviest took 16.53 ms, in the Cero. There the least room was left: every picture could have borne 1 ms more work, and in the fights 4 ms. 15,035 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it. The power of the second release was `Recede` then. `Eclipse`, which it has now, is not measured.
 
 This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says against the watch as it comes:
 
@@ -112,7 +112,7 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says aga
 | Pixels dimmed by the lids | 8,109 | 9,819 | 17 % less |
 | Pixels filled with colour | 67,061 | 92,290 | 27 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 137,842 bytes | 131,372 bytes | 5 % more |
+| Fast memory of its tables | 137,850 bytes | 131,372 bytes | 5 % more |
 | Pixels of the skin | 154,522 | 0 | new |
 
 The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. This pack needs no `EYES_AT_30`. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
@@ -134,7 +134,7 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | `ulquiorra` | Signature | Its lids answer to nothing. Now and then it looks you over in three jumps. With its power, light gathers in the iris and is let go. | 它的眼睑对什么都没有反应。它不时跳动三下视线，把你打量一遍。发动力量时，光在虹膜里聚集，再放出去。 | まぶたは何にも反応しません。ときどき視線を三度跳ばして、あなたを見定めます。力を使うと、虹彩に光が集まって放たれます。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
-| `ulquiorra_segunda` | Signature | Its lids sink part of the way, hang there and come back. Now and then the upper one slants as in sorrow. With its power the iris draws far back, until it is a small point. | 眼睑下沉一段，停住，再回来。上眼睑不时斜垂，显出悲伤。发动力量时，虹膜向深处退去，直到只剩一个小点。 | まぶたが途中まで下がって止まり、また戻ります。ときどき上まぶたが悲しげに傾きます。力を使うと、虹彩が小さな点になるまで奥へ退きます。 |
+| `ulquiorra_segunda` | Signature | Its lids sink part of the way, hang there and come back. Now and then the upper one slants as in sorrow. With its power the light goes out: the dark runs from the slit over the iris, until only a thin yellow ring is left. | 眼睑下沉一段，停住，再回来。上眼睑不时斜垂，显出悲伤。发动力量时，光会熄灭：黑暗从竖瞳漫过虹膜，直到只剩一圈细细的黄边。 | まぶたが途中まで下がって止まり、また戻ります。ときどき上まぶたが悲しげに傾きます。力を使うと光が消えます。縦長の瞳から闇が虹彩に広がり、細い黄色の輪だけが残ります。 |
 | | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
 

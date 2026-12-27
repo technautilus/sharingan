@@ -64,11 +64,22 @@ Light gathers in the eye while the iris is drawn in, for one second or for more 
 
 <img src="../../../../docs/images/recede.gif" width="260" alt="A yellow iris with a slit draws far back in its dark green ball until it is a small point, stays there, and comes back">
 
-The eye goes out. The iris draws far back, slowly and without a tremble, while the pupil opens in it. It stays a small point in its ball for a moment and comes back as slowly. There is no light in it, and it was made for lids that do not move: for the second release of Ulquiorra in Bleach, whose Cero is black.
+The eye goes out. The iris draws far back, slowly and without a tremble, while the pupil opens in it. It stays a small point in its ball for a moment and comes back as slowly. There is no light in it. It was made for the second release of Ulquiorra in Bleach, before an effect could take light from the iris: he has [`eclipse`](#eclipse) now.
 
 - **Which eyes:** all with a white
-- **To have it:** name `Recede` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
+- **To have it:** name `Recede` in the list of a pack, as below. No pack has it today.
 - **Its file:** [`recede.h`](recede.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `eclipse`
+
+<img src="../../../../docs/images/eclipse.gif" width="233" alt="The dark runs from a slit over a yellow iris until only a thin ring is left at its rim, stays there, and the yellow comes back from the rim">
+
+The light goes out. The dark runs slowly from the pupil over the iris until only a thin ring is left at the rim. It stays for a breath, and then the colour comes back from the rim. The eye does not move. It was made for the second release of Ulquiorra in Bleach, whose Cero is black.
+
+- **Which eyes:** all with a white
+- **To have it:** name `Eclipse` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
+- **Its file:** [`eclipse.h`](eclipse.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
 ### `laugh`

@@ -14,7 +14,7 @@ namespace effects {
  * @brief The eye goes out. The iris draws far back, slowly and without a tremble, while the pupil opens in it. It stays
  * a small point in its ball for a breath or longer, and comes back as slowly. No light, and the lids do nothing.
  *
- * It is the nearest that the engine has to an iris that goes dark: an effect can add light and take none away.
+ * For an iris that goes dark where it stands there is eclipse.h.
  */
 inline constexpr play::Effect recede = {
     .name   = "recede",
