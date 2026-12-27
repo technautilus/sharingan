@@ -6,7 +6,7 @@
 // The eye gathers its strength in stillness, and lets it go once (effects/gather.h).
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../../main/apps/app_eyes/effects/gather.h"
-#include "effect_check.h"
+#include "with_lids.h"
 
 using namespace eyes;
 
@@ -61,5 +61,16 @@ int main()
         "at most\n",
         shortest, longest, soonest, latest, fastest * Radius * feel::Size);
     assert(shortest > 2.0f && longest < 3.0f && fastest < 0.03f * full);
+    // No lid moves while it gathers. Then they open once, all the way and slowly.
+    for (uint32_t seed = 1; seed <= 50; ++seed) {
+        float before = 0.0f, widest = 0.0f;
+        for (const Moment& now : moments(gather, eye, seed, 3.4f)) {
+            if (now.at < 2.0f) assert(now.lean == Lean{});
+            assert(now.lean.upper == now.lean.lower && now.lean.look_x == 0.0f && now.lean.look_y == 0.0f);
+            assert(std::fabs(now.lean.upper - before) < 0.05f);
+            before = now.lean.upper, widest = std::min(widest, now.lean.upper);
+        }
+        assert(widest < -0.9f);
+    }
     std::puts("ok");
 }

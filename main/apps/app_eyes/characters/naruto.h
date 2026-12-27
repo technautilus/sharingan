@@ -95,8 +95,9 @@ inline constexpr Power Powers[] = {
     {0.95f, 0.30f, 5.4f, false},
     {0.95f, 0.30f, 5.4f, false},
 };
-inline constexpr Listed Effects[]   = {{"ChakraSurge"}};  // The great strength of his own body wells up.
-inline constexpr float CastHoldFrom = 0.25f;              // The stare before the power, in seconds.
+// He grins, and then he means it. Less often the great strength of his own body wells up.
+inline constexpr Listed Effects[]   = {{"Grin", 3}, {"ChakraSurge"}};
+inline constexpr float CastHoldFrom = 0.25f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 0.70f;
 // No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and is
 // the slowest, every time.

@@ -43,19 +43,17 @@ inline constexpr float SideTo       = 0.50f;
 inline constexpr float SideLockFrom = 1.0f;
 inline constexpr float SideLockTo   = 1.8f;
 
-// For his power the lids open once, all the way that his kind opens them, and so slowly that one hardly sees them go:
-// that begins at once, with the gathering. The ball does not come nearer before its time, and nothing tires him.
+// Before his power no lid moves and the ball does not come nearer: the effect does all of it, and the gathering begins
+// at once. Nothing tires him.
 inline constexpr Power Powers[] = {
     {1.00f, 0.00f, 3.4f, false},
     {1.00f, 0.00f, 3.4f, false},
     {1.00f, 0.00f, 3.4f, false},
     {1.00f, 0.00f, 3.4f, false},
 };
-inline constexpr int OpenOf         = 100;
-inline constexpr int StillOf        = 0;
-inline constexpr float OpenLeast    = 1.0f;
-inline constexpr float SnapPace     = 1.2f;
-inline constexpr float LidPace      = 1.2f;
+inline constexpr int OpenOf         = 0;
+inline constexpr int StillOf        = 100;
+inline constexpr float StillMost    = 0.0f;
 inline constexpr float SettlePace   = 2.0f;
 inline constexpr float StareNear    = 0.0f;
 inline constexpr float StareTight   = 0.0f;

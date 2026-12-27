@@ -18,7 +18,7 @@
 #define EYES_CHARACTERS (kyuubi, kyuubi), (sennin, sennin), (rikudo_sennin, rikudo_sennin)
 
 // What is built. Which of them an eye shows is on the list of its character.
-#define EYES_EFFECTS ChakraSurge, Clench, Heartbeat, Gather
+#define EYES_EFFECTS Grin, ChakraSurge, Outbreak, Heartbeat, Gather, Sense
 
 // The pupil takes its new form where it stands, without a spin.
 #define EYES_CHANGES NewPupil

@@ -41,23 +41,24 @@ inline constexpr float SideLockFrom = 0.80f;
 inline constexpr float SideLockTo   = 1.20f;
 inline constexpr float TinyJump     = 0.006f;
 
-// For his power the eye is a little wider, every time, and it costs him nothing.
+// A tap does not startle him: the effect moves the lids, and begins almost at once. It costs him nothing. How long he
+// holds the look aside is thrown with the pace.
 inline constexpr Power Powers[] = {
     {0.60f, 0.00f, 3.2f, false},
     {0.60f, 0.00f, 3.2f, false},
     {0.60f, 0.00f, 3.2f, false},
     {0.60f, 0.00f, 3.2f, false},
 };
-inline constexpr int OpenOf         = 100;
-inline constexpr int StillOf        = 0;
-inline constexpr float OpenLeast    = 0.85f;
+inline constexpr int OpenOf         = 0;
+inline constexpr int StillOf        = 100;
+inline constexpr float StillMost    = 0.0f;
 inline constexpr float SnapPace     = 24.0f;
 inline constexpr float SettlePace   = 4.0f;
-inline constexpr float StareNear    = 0.015f;
+inline constexpr float StareNear    = 0.0f;
 inline constexpr float StareTight   = 0.0f;
-inline constexpr float CastHoldFrom = 0.45f;
-inline constexpr float CastHoldTo   = 0.55f;
-inline constexpr float PaceVaries   = 0.03f;
+inline constexpr float CastHoldFrom = 0.10f;
+inline constexpr float CastHoldTo   = 0.30f;
+inline constexpr float PaceVaries   = 0.15f;
 
 // Shaking does not move him, weak or hard. When it is over he looks at you for a moment, blinks, and looks away to
 // something that he has sensed.
@@ -70,7 +71,7 @@ inline constexpr float FightFrom   = 0.15f;
 inline constexpr float FightUntil  = 0.08f;
 inline constexpr float GlareGlow   = 0.0f;
 
-// The chakra of the Sage of Six Paths and of the tailed beasts wells up in him.
-inline constexpr Listed Effects[] = {{"ChakraSurge"}};
+// He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
+inline constexpr Listed Effects[] = {{"Sense"}};
 
 }  // namespace eyes::feel

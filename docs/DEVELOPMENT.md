@@ -72,6 +72,10 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |
+| The lower lid comes up, then the eye is wide open | `Grin` | Naruto himself | Cold and calm characters |
+| The iris shrinks and trembles, breaks open and stands still | `Outbreak` | Rage that breaks out and is stopped: Naruto with the Nine-Tails | Calm eyes |
+| The pattern draws together, then the lids open once, slowly | `Gather` | Strength out of stillness: Naruto in Sage Mode | Restless eyes |
+| The look is up and aside at once, then back on you | `Sense` | Notices what nobody sees: Naruto in Six Paths Sage Mode | An eye that never leaves you |
 | Two glints | `Twinkle` | Light, playful, magic: `nova` | |
 | A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
 | Ripples push the old eye out | the change `Ripples` | The Rinnegan | |

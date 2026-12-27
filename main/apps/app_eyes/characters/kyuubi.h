@@ -52,7 +52,7 @@ inline constexpr float StareTight = 0.10f;
 inline constexpr float StareEvery = 7.0f;
 
 // His lids narrow for his power, much, and every time: he holds it back. Afterwards he is
-// tired. At this pace Clench trembles between five and eight times in a second.
+// tired. At this pace Outbreak trembles seven times in a second.
 inline constexpr Power Powers[] = {
     {1.00f, 0.60f, 3.0f, true},
     {1.00f, 0.60f, 3.0f, true},
@@ -82,6 +82,6 @@ inline constexpr float GlareGlow  = 0.0f;
 
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.
-inline constexpr Listed Effects[] = {{"Clench", 5}, {"Heartbeat"}};
+inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};
 
 }  // namespace eyes::feel
