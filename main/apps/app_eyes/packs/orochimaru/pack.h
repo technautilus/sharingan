@@ -3,8 +3,10 @@
  *
  * SPDX-License-Identifier: MIT
  */
-#define EYES_STYLE     orochimaru
-#define EYES_CHARACTER orochimaru
-#define EYES_EFFECTS   Strike, Glow, Negative
-#define EYES_CHANGES   Rings
-#define EYES_ORDER     orochimaru
+#define EYES_STYLE      orochimaru
+#define EYES_STYLES     (sakura, sakura)
+#define EYES_CHARACTER  orochimaru
+#define EYES_CHARACTERS (sakura, sakura)
+#define EYES_EFFECTS    Strike, Heartbeat, Glow
+#define EYES_CHANGES    NewPupil
+#define EYES_ORDER      orochimaru, sakura

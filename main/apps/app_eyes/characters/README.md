@@ -19,7 +19,9 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
 
-`orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
+`orochimaru`, a snake that waits and enjoys it, comes with [the pack of its name](../packs/orochimaru/README.md): he shuts 4 times in a minute, slowly, and hardly looks aside. So does `sakura`, open and worried about others: she shuts 17 times and looks aside 10 times.
+
+`gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 

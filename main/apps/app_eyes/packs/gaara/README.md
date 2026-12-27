@@ -1,0 +1,97 @@
+# gaara: Gaara of the sand
+
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other, stands still, clenches, and springs open](preview.gif)
+
+The eye of Gaara, who does not sleep. A small, pale blue-green iris without a pupil stands alone in a large white, under a lid that is a taut, nearly straight line. Around it runs what you see first: the broad black ring around his eyes, in charcoal, running out in a long point at both corners, on his pale skin.
+
+He rests on you, and nothing moves. His lids never sink. Three times in a minute he blinks, so fast that you may miss it: he should not blink at all, but the engine has no such eye yet. Seldom his look is somewhere else at once, and stays there for some seconds. Weak shaking does not reach him. Hard shaking does, and then he is awake for half a minute.
+
+Tap it, and nothing happens at first. Then the iris shrinks, slowly, until it stands small in the white, trembles, and springs open. The lids do not move. Every second time a light wells up instead, which does not suit him: see below.
+
+![The eye at rest, half shut, shut, looking to its outer corner, wide open, and clenched](eyes.png)
+
+*From left to right: at rest, half shut, shut, looking to the outer corner, wide open, and clenched.*
+
+A watch has one eye with this pack. A key shows the same eye again: its colour runs out from the middle, and nothing turns. Gaara has a pack of his own, and not a place beside [Orochimaru and Sakura](../orochimaru/README.md), because all eyes of a pack have one size of the iris, and his is much the smallest.
+
+## Profile
+
+Who he is, and how the eye should behave because of that. The character follows it as far as the engine goes today: the habits, the lids at a tap, and how much shaking it takes to reach him. **Not so yet:** he blinks three times in a minute, and sometimes before his power or after it. He has the effect `Glow`. His sand is not made. When hard shaking ends, his lids narrow for a moment, because the test asks for it.
+
+The sources were opened on 27 December 2026. They are articles about the chapters and episodes, and stills: no chapter was read and no episode watched. A time behind an episode is that of a still. The stills lie five to eight seconds apart, so they show how the eye looks, and not how it moves.
+
+### Gaara, `gaara`
+
+| | |
+| --- | --- |
+| Who | Gaara of the first part of Naruto, up to his fight with Naruto, and not the later Kazekage: outwardly calm, "deeply unbalanced", and without sleep, because the beast in him threatens to take his body when he falls asleep [1]. |
+| Signature | The sand coffin: the edge of the iris closes in from all sides in one movement, without steps and without a stop, for two seconds or longer. Then it presses once, hard and short, and lets go slowly. The lids do not move, there is no blink before it or after it, and the eye never comes nearer. By that it differs from the three presses of Makima and from the long press of Muzan. It stands for his sand, which encloses somebody and contracts from all directions when he clenches his fist [2]. |
+| Turning | By itself: no. With its power: no. At a key: no. His iris is one plain disc, so a turn could not be seen in it. |
+| Habits | Always awake: he does not blink, and the lids never sink. His look rests on you and does not wander. Seldom it is somewhere else at once, and stays there as long. He is "withdrawn and silent" [1], and stands still in a fight while the sand moves [1]. At night he sits awake and looks at the moon; who came to kill him in his sleep finds him so [3]. |
+| A tap | Nothing at first: no blink, no lid that moves. Then the sand closes, without haste. He is "completely unmoved by others' pleas for mercy" [1]. |
+| A finger | Does not turn the eye, and he does not look at it. The sand answers for him: the edge of the iris draws in a little for as long as the finger stays. It shields him also from what he does not notice [4]. That the eye shows it so is a conclusion. |
+| Shaking | Weakly: unmoved. The sand holds it off [4]. Hard: what reaches him tears him open: the lids fly wide, and the iris stands small in the white [5]: his own iris in its own colour, with the black ring around the eye as it is, and it trembles. It is terror and no joke, so it is never a bare white with a dot. His first wound frightens him, he screams, and he loses control of himself [1]. He needs long until he is calm again. Never dizzy. |
+| Effects | One of his own for the signature, the sand. `Clench`: the beast in him, held back, with the tiny iris of [5]. It comes seldom. |
+| Never | Sleep: no lids that sink, no half-shut lids, no nod. No slow or double blinks, no smile, no curious looks, no dizziness. No `Heartbeat`: he feels for nobody but himself in this time. No `Negative`. No light by itself. |
+| Not known | How he blinks: no source says it. That he never does is a sign for "does not sleep", and not something that was seen. What the red light over his eyes is in one still, as a child who has just lost Yashamaru [6]: something in the story, or a means of the picture. He has no `Glow`: so it was decided. |
+| Not possible yet | He needs none of the faces of the lids that are in work. An eye that never blinks: the test asks for twenty blinks in ten minutes. An edge of the iris that closes in while the lids stand still. An answer of his own to a finger. An answer to shaking that is nothing when it is weak and terror when it is hard. |
+
+**Sources.** [1] [Gaara](https://naruto.fandom.com/wiki/Gaara), Narutopedia. [2] [Sand Waterfall Funeral](https://naruto.fandom.com/wiki/Sand_Waterfall_Funeral), Narutopedia, first in chapter 59 and episode 34. [3] Episode 54, [The Summoning Technique: Wisdom of the Toad Sage!](https://naruto.fandom.com/wiki/The_Summoning_Technique:_Wisdom_of_the_Toad_Sage!). [4] [Shield of Sand](https://naruto.fandom.com/wiki/Shield_of_Sand), Narutopedia. [5] Episode 77, [Light vs. Dark: The Two Faces of Gaara](https://naruto.fandom.com/wiki/Light_vs._Dark:_The_Two_Faces_of_Gaara), 03:39, when Sakura reminds him of Yashamaru, and 08:04, as a child. At rest: episode 48, 06:21 and 08:33. [6] Episode 77, 10:06.
+
+## What it names
+
+| | |
+| --- | --- |
+| The shape of the eye | [`styles/gaara.h`](../../styles/gaara.h): a wide eye with an iris of 27.5 % of the screen, against 42 % in the style of the watch, under a flat lid, with a broad line around it and a skin. |
+| Its character | [`characters/gaara.h`](../../characters/gaara.h): sleepless. |
+| What its power shows | `Clench, Glow`: the iris clenches, or a light in it. `Glow` is not his, as [his profile](#profile) says. It is there because a test asks for two effects, and it goes when he has his sand. |
+| How one eye turns into another | `NewPupil`, for a key that shows the same eye again. |
+| The eye | [`gaara`](../../../../../tools/eyes/patterns/gaara.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#gaara-of-the-sand) describes. |
+
+## Build it
+
+```bash
+idf.py -B build/gaara -DIDF_TARGET=esp32s3 -DEYES_PACK=gaara build
+idf.py -B build/gaara -p PORT flash
+```
+
+Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb gaara 20`. [The page of the packs](../README.md#see-a-pack-without-a-watch) has the rest.
+
+## What is still missing
+
+- **The red sign on his forehead.** The skin has a colour now, but a mark on it cannot be drawn yet.
+
+## Measured on the watch
+
+**No.** It is not measured on a watch. This is what its cost sheet, `build/eyes_preview/eye_cost_pack_gaara`, says against the watch as it comes:
+
+| The largest in one picture | This pack | The watch as it comes | |
+| --- | --- | --- | --- |
+| Strips sent in ten pictures | 218 | 205 | **6 % more** |
+| Lit rows | 466 | 297 | **57 % more** |
+| Lit pixels | 170,572 | 89,831 | **90 % more** |
+| Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
+| Pixels of the line along the lids | 26,390 | none | new |
+| Pixels of the skin | 145,179 | none | new |
+| Pixels filled with colour | 49,023 | 90,755 | 46 % less |
+| Outlines drawn | 2 | 30 | 93 % less |
+| Tables in the fast memory | 128,968 bytes | 131,328 bytes | 2,360 bytes less |
+
+The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at its power and at a fight first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+
+**If the watch is late with it,** take the ring in two thirds of its width. These six lines go into [`styles/gaara.h`](../../styles/gaara.h) in place of those with the same names, and nothing else changes. The eye, its long points and its skin stay as they are:
+
+```cpp
+inline constexpr float UpperLineIn  = 0.23f;
+inline constexpr float UpperLine    = 0.32f;
+inline constexpr float UpperLineOut = 0.33f;
+inline constexpr float LowerLineIn  = 0.22f;
+inline constexpr float LowerLine    = 0.28f;
+inline constexpr float LowerLineOut = 0.29f;
+```
+
+He is still known by that ring. It takes a third off the line, 17,862 pixels against 27,178, and the strips sent in ten pictures went from 224 to 213. That was counted before his character changed. The tests of the style and of the pack pass with it. A width between the two is possible as well: 0.40 above and 0.30 below at the middle. The narrower the line, the more the skin has to fill, so measure it before you say that it is in time.
+
+## Made by
+
+Yunho Ding, with Claude. The files are under the MIT licence. Gaara belongs to Masashi Kishimoto's Naruto and its publishers: this is a fan's drawing of the eye, made by looking at the series, and no picture of the series is in the repository.
