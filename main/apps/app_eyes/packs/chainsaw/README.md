@@ -89,6 +89,16 @@ The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto. This is a 
 | The pack | Chainsaw | 电锯人 | チェンソーマン |
 | `makima` | Makima | 玛奇玛 | マキマ |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `makima` | Signature | It rests on you for six to twelve seconds, blinks slowly, and hardly ever looks aside. | 它注视你六到十二秒，慢慢眨眼，几乎不看别处。 | 六秒から十二秒あなたを見つめ、ゆっくりまばたきし、ほとんど目をそらしません。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence.
