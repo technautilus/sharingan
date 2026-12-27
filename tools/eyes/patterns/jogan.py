@@ -2,11 +2,13 @@
 
 Drawn for this app after the anime. Its iris is small: it takes the inner half of the drawing, and beyond it lies the
 dark ball of the eye. Of an eye of the last level the watch carries the colour at 0.55 on to the corners.
+
+DARK is lighter than the ball that you see: on the watch, with its shade, it is about (96, 92, 88).
 """
 
 from drawing import Eye
 
-DARK = (94, 95, 100)
+DARK = (110, 104, 97)
 
 EYE = Eye(
     name="净眼",
