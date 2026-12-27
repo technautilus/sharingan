@@ -4,124 +4,78 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../model/feel.h"
-#include "effect.h"
-#include <algorithm>
-#include <cmath>
+#include "../engine/play/played.h"
 
 namespace eyes {
+namespace effects {
 
+// clang-format off
 /**
- * @brief The eye clenches: its iris shrinks, slower and slower, until it stands small in the white, its pattern drawn
+ * brief The eye clenches: its iris shrinks, slower and slower, until it stands small in the white, its pattern drawn
  * close around a narrow pupil, and trembles under the strain, harder and harder. Then it gives way: the iris springs
  * open, larger than it was, and quivers until it is as it was.
+ *
+ * All of its moments are in 1 / the pace of the eye: so the tremble ends when the iris springs open, however long that
+ * takes this time, and a strong eye holds out longer.
  *
  * Nothing here is fast along the circle: the tremble goes no further in a picture than the drawing shows without a
  * blur. So a picture of it draws the shapes once, and not twice as in a turn or an afterimage.
  */
-class Clench final : public Effect {
-public:
-    static constexpr float Small = 0.25f;     // The iris gets this part smaller at most, with the stare. What it leaves
-                                              // is the even white, which is the cheapest part of the eye to draw.
-    static constexpr float Tight = 0.165f;    // The pattern is drawn together by this part then, with the stare. The
-                                              // drawing is right to a fifth of a pixel up to 0.2, and not beyond.
-    static constexpr float Least    = 0.80f;  // This part of both at least.
-    static constexpr float PullFrom = 0.9f;   // It takes so many seconds,
-    static constexpr float PullTo   = 1.7f;
-    static constexpr float HeldTime = 0.25f;  // and holds for a moment.
-    // At last it trembles so many radians to each side: two swings that are not in step, so that it never looks like a
-    // machine. The first has this share of it, and each goes so many times a second.
-    static constexpr float Shake      = 0.024f;
-    static constexpr float ShakeShare = 0.65f;
-    static constexpr float ShakeFast  = 12.0f;
-    static constexpr float ShakeSlow  = 8.3f;
-    static constexpr float SpringRate = 5.2f;   // It springs open, and quivers so many times a second,
-    static constexpr float SpringFade = 8.0f;   // at this pace less and less.
-    static constexpr float SpringHeld = 0.30f;  // The lids let go after so many seconds of that,
-    static constexpr float SpringTime = 0.72f;  // and here nothing of it can be seen any more.
-    static constexpr float StopPace   = 20.0f;  // Cut short, it lets go at this pace, without a spring.
-    static constexpr float StopTime   = 0.35f;
-
-    const char* name() const override
-    {
-        return "clench";
-    }
-    // The last eyes have no white in which their iris could be small: their rings go on to the corners.
-    bool fits(const EyeDesign& eye) const override
-    {
-        return !eye.contours.empty() && eye.level != Level::Rinnegan;
-    }
-    Times plan(const Cue&, Dice& dice) override
-    {
-        _most = dice.between(Least, 1.0f);
-        _pull = dice.between(PullFrom, PullTo);
-        return {_pull + HeldTime + SpringHeld, _pull + HeldTime + SpringTime};
-    }
-    void begin() override
-    {
-        _time    = 0.0f;
-        _stopped = false;
-        _grip = _side = _step = 0.0f;
-    }
-    void stop() override
-    {
-        // When it springs open already it ends by itself as soon.
-        if (_time >= 0.0f && _time < _pull + HeldTime && !_stopped) _stopped = true, _from = _grip, _time = 0.0f;
-    }
-    void update(float seconds) override
-    {
-        _step = 0.0f;
-        if (_time < 0.0f) return;
-        _time += seconds;
-        float side = 0.0f;
-        if (_stopped) {
-            _grip = _from * (1.0f + StopPace * _time) * std::exp(-StopPace * _time);
-            if (_time >= StopTime) _time = -1.0f;
-        } else if (_time < _pull + HeldTime) {
-            const float part = std::min(_time / _pull, 1.0f);
-            _grip            = _most * part * (2.0f - part);
-            side             = Shake * part * part *
-                               (ShakeShare * std::sin(Circle * ShakeFast * _time) +
-                                (1.0f - ShakeShare) * std::sin(Circle * ShakeSlow * _time));
-        } else {
-            const float open = _time - _pull - HeldTime;
-            _grip            = _most * std::exp(-SpringFade * open) * std::cos(Circle * SpringRate * open);
-            if (open >= SpringTime) _time = -1.0f;
-        }
-        if (_time < 0.0f) _grip = 0.0f;
-        // The tremble is an angle, and the pose wants what is added to it: so it always comes back to where it was.
-        _step = side - _side;
-        _side = side;
-    }
-    // The way back from the tremble is still in the picture in which it ends.
-    bool over() const override
-    {
-        return _time < 0.0f && _step == 0.0f;
-    }
-    float left() const override
-    {
-        if (_time < 0.0f) return 0.0f;
-        return std::max((_stopped ? StopTime : _pull + HeldTime + SpringTime) - _time, 0.0f);
-    }
-    void show(Pose& pose) const override
-    {
-        // The stare has brought the ball nearer and drawn its pattern together: this is what is missing.
-        pose.near -= (Small + feel::StareNear) * _grip;
-        pose.tight += (Tight - feel::StareTight) * _grip;
-        pose.turn += _step;
-    }
-
-private:
-    static constexpr float Circle = 2.0f * 3.14159265f;
-
-    float _most   = 0.0f;   // This time: it clenches so hard, 0..1,
-    float _pull   = 1.0f;   // in so many seconds.
-    float _time   = -1.0f;  // Seconds since it began, or since it was cut short. Below zero when it is over.
-    bool _stopped = false;
-    float _from   = 0.0f;  // Cut short, it lets go from here.
-    float _grip   = 0.0f;  // How hard it clenches in this picture. Below zero it is wider open than it was.
-    float _side   = 0.0f;  // The angle at which the tremble has the pattern,
-    float _step   = 0.0f;  // and the angle of this picture.
+inline constexpr play::Effect clench = {
+    .name   = "clench",
+    .fits   = {.shapes = true, .greatest = Level::Eternal},  // The rings of the last eyes leave no white to be small in.
+    .tracks = {
+        {
+            // How hard it clenches. Below zero it is wider open than it was.
+            .keys = {
+                {.to = {.of = {0.80f, 1.00f}}, .pace = 0.7f, .pace_per = play::Per::Pace},
+                // It gives way, and quivers: each time to the other side, and less far.
+                {.at = {.times = 7.0f, .per = play::Per::Pace},
+                 .to = {.times = -0.75f, .like = 0}, .pace = 6.0f, .pace_per = play::Per::Pace},
+                {.at = {.times = 7.5f, .per = play::Per::Pace},
+                 .to = {.times = 0.35f, .like = 0}, .pace = 6.0f, .pace_per = play::Per::Pace},
+                {.at = {.times = 8.0f, .per = play::Per::Pace},
+                 .to = {.times = -0.15f, .like = 0}, .pace = 6.0f, .pace_per = play::Per::Pace},
+                {.at = {.times = 8.5f, .per = play::Per::Pace},
+                 .to = {.times = 0.0f}, .pace = 4.0f, .pace_per = play::Per::Pace},
+            },
+            // The iris gets a quarter smaller at most, and its pattern is drawn together. The stare has brought the
+            // ball nearer and drawn its pattern together already: less that. The drawing is right to a fifth of a
+            // pixel up to 0.2 of `Tight`, with the stare, and not beyond.
+            .outs     = {{play::Channel::Near, play::Mix::Add, -0.25f, play::Character::StareNear},
+                         {play::Channel::Tight, play::Mix::Add, 0.165f, play::Character::StareTight}},
+            .cut      = play::Cut::Rest,
+            .cut_pace = 20.0f,   // Cut short, it lets go at this pace, without a spring.
+            .gone     = 0.005f,  // A fifth of a pixel at the rim of the iris.
+            // The lids let go when it has quivered. In 1 / the pace of the last key: it is as it was.
+            .after    = {.over = 5.4f, .left = 5.4f, .left_gone = 5.4f, .per = play::Per::Key},
+        },
+        {
+            // The tremble: a jerk to one side or the other, as the dice say, and back at once. Each goes further than
+            // the one before, and comes sooner after it.
+            .keys = {
+                {.at = {.times = 3.40f, .per = play::Per::Pace}, .to = {.times = 0.20f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 3.95f, .per = play::Per::Pace}, .to = {.times = 0.30f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 4.45f, .per = play::Per::Pace}, .to = {.times = 0.40f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 4.93f, .per = play::Per::Pace}, .to = {.times = 0.52f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 5.39f, .per = play::Per::Pace}, .to = {.times = 0.64f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 5.83f, .per = play::Per::Pace}, .to = {.times = 0.76f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 6.25f, .per = play::Per::Pace}, .to = {.times = 0.88f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+                {.at = {.times = 6.65f, .per = play::Per::Pace}, .to = {.times = 1.00f, .other_way = 2}, .pace = 70.0f, .held = 0.035f, .back = 60.0f},
+            },
+            .outs     = {{play::Channel::Turn, play::Mix::Step, 0.034f}},  // So many radians, at last.
+            .cut      = play::Cut::Rest,
+            .cut_pace = 20.0f,
+            .gone     = 0.02f,
+            .after    = {.over = 0.10f, .left = 0.10f},
+        },
+    },
 };
+// clang-format on
+
+}  // namespace effects
+
+// The roster of the effects is a list of classes: this is the one that plays the description.
+using Clench = play::PlayedAs<effects::clench>;
 
 }  // namespace eyes

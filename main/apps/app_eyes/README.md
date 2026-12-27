@@ -15,7 +15,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
 | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
 | `view/` | The drawing. |
-| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, and `played.h` carries it out. |
+| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
 
@@ -154,23 +154,44 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. |
-| A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. |
+| A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
+| A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. |
+| A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` or `StareTight` takes what the stare has done off a target, or off the part that an out gives, and `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. |
+| `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Such a key is the only one of its track, and no other track follows it. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), or the larger of the two (`Mix::Most`). The numbers are `Split`, `Glow`, `Near` and `Tight`. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, which takes steps only. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). |
 
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
 
-The last line makes the class that the roster needs. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage and the heartbeat from descriptions beside their classes, and every picture of them is the same, bit for bit.
+The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks, and [`effects/turn.h`](effects/turn.h) one that settles. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
-What a description cannot say yet: which eyes it is for (it fits every eye), that it closes a use of the power, a turn that ends exactly one turn further on, and the bursts of the negative and the blood, which are timed to the panel. Such an effect is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
+Two effects are not a value that comes and goes: the negative and the blood. Their time belongs to how they are drawn and to the refresh of the panel, so their way is a **motion** of the engine, in `engine/play/moved.h`. Such a description has no tracks. It names the motion and gives its numbers, as [`effects/negative.h`](effects/negative.h) does:
+
+```cpp
+inline constexpr play::Effect negative = {
+    .name      = "negative",
+    .closes_of = 6,
+    .moves     = {.motion = play::Motion::Burst, .out = 0.10f, .held = {0.22f, 0.40f}, .back = 0.05f},
+};
+```
+
+| Part | What it says |
+| --- | --- |
+| `motion` | `Burst`: the ring of the negative bursts out from the middle to the rim, and the picture comes back the same way. `Flow`: blood runs down from the lower lid, hangs, and runs off; its `back` must be shorter than its `out`. |
+| `out`, `held`, `back` | Seconds until it is there, seconds that it stays, from which the dice pick, and seconds until it has left, also when it is cut short. |
+| `closes_of` | One time in so many it closes a use of the power: what `closes()` returns. A description with tracks can say it too. |
+
+The two times of a burst are a few refreshes of the panel, less a little: six and three. So its edge comes to the rim right before a picture, and only that one picture sends the whole screen. Another time of it plays as well, but may cost a second such picture, and nothing refuses it.
+
+What a description cannot say yet: that it is for some eyes by their names, and one throw of the dice for a length that several tracks share. The blood names its eyes in a small class on top of its description. An effect that needs more than that is a class with code of its own. None of the effects here is one any more, so write yours as a description if tracks can say it.
 
 ### Add an effect
 
-1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, copy `effects/turn.h`, rename the class and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
+1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, take a class from `tests/effects/by_hand.h`, where three effects are written by hand, rename it and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
 2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`.
 3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours. `tests/effects/glow_test.cpp` shows how a test reads the numbers of a description.
 4. Look at it, alone, on any eye that can show it:
@@ -195,7 +216,7 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
 
 An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the three eyes that have Amaterasu, the black flames that cost an eye its blood: Itachi's, and the two of Sasuke.
 

@@ -14,6 +14,15 @@ namespace {
 constexpr float Middle     = ScreenSize / 2.0f;
 constexpr float IrisRadius = Radius * feel::Size;
 
+// What the description of the afterimage says: it has one track, with a key that parts the two images and one that lets
+// them go together again.
+constexpr const play::Track& Apart = effects::afterimage.tracks[0];
+constexpr float Far                = Apart.keys[0].to.times;                                 // So far apart,
+constexpr float FarFrom            = Apart.keys[0].to.of.from;                               // a little less
+constexpr float FarTo              = Apart.keys[0].to.of.to;                                 // or more,
+constexpr float HeldFrom           = Apart.keys[1].at.times * Apart.keys[1].at.varies.from;  // for so many seconds,
+constexpr float Gone               = Apart.gone;                                             // and then nothing.
+
 // How far apart the two images are, picture by picture: apart fast, held, and together again without parting anew.
 // The slower the eye, the more slowly they go together.
 void way()
@@ -32,16 +41,16 @@ void way()
                 closing = closing || pose.split < last;
                 if (closing) assert(pose.split <= last);
                 most = std::max(most, pose.split), last = pose.split;
-                apart += pose.split > 0.8f * Afterimage::Far * Afterimage::FarFrom;
+                apart += pose.split > 0.8f * Far * FarFrom;
                 Pose rest = pose;
                 rest.split = 0.0f;
                 assert(pose.split > 0.0f && rest == Pose{});  // It changes nothing else.
             }
             // A short moment apart is over before they are quite as far apart as they would go.
-            assert(most > 0.9f * Afterimage::Far * Afterimage::FarFrom && most <= Afterimage::Far * Afterimage::FarTo);
+            assert(most > 0.9f * Far * FarFrom && most <= Far * FarTo);
             // Apart within a few pictures, and so for as long as it says.
-            assert(shown.poses[6].split > 0.8f * most && apart * Refresh > Afterimage::HeldFrom - 3.0f * Refresh);
-            assert(last < 2.0f * Afterimage::Gone);
+            assert(shown.poses[6].split > 0.8f * most && apart * Refresh > HeldFrom - 3.0f * Refresh);
+            assert(last < 2.0f * Gone);
             longest = std::max(longest, shown.took());
         }
         std::printf("afterimage at pace %.1f: at most %.2f s\n", power.pace, longest);
@@ -50,7 +59,7 @@ void way()
     }
     // Cut short while the two are apart, they are one within a moment.
     const Shown cut = show(afterimage, eye, 5, 3.2f, 0.1f);
-    assert(cut.took() < 0.1f + 0.45f && cut.poses.back().split < 2.0f * Afterimage::Gone);
+    assert(cut.took() < 0.1f + 0.45f && cut.poses.back().split < 2.0f * Gone);
 }
 
 // In the picture: the shapes of the pattern are seen twice, each half as dark, one before its place and one behind
@@ -60,7 +69,7 @@ void picture()
 {
     constexpr Pose Stare{.white = 1.0f, .near = feel::StareNear, .tight = feel::StareTight};
     Pose apart  = Stare;
-    apart.split = Afterimage::Far;
+    apart.split = Far;
     Picture one, two;
     for (const int which : {0, 2, eye_named("宇智波鼬"), eye_named("佐助 · 永恒")}) {
         PosedEye eye(which);

@@ -27,6 +27,7 @@ static_assert(std::is_same_v<Effects::Roster, std::tuple<Turn, Afterimage, RingP
 namespace {
 
 constexpr int Quick = int(feel::QuickEnd / Refresh) + 1;   // Pictures after a key or a finger until only the pattern is left.
+constexpr float TurnAngle = effects::turn.tracks[0].outs[0].times;  // Of the turn of the power: once around.
 constexpr Life::Pose Pattern{};  // Only the pattern: lids wide open, the look in the middle, night around the iris.
 
 float far(const Life::Pose& pose)
@@ -202,7 +203,7 @@ void calm()
     assert(blinks >= 60 && blinks <= 220 && glances >= 30 && stares >= 4 && tiny >= 200 && dips >= 1);
     assert(embers >= 2 && embers <= 8);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.
-    const float whole = std::fabs(Turn::Angle);
+    const float whole = std::fabs(TurnAngle);
     assert(casts >= 3 && casts < stares && std::fabs(std::remainder(turned, whole)) < 1e-3f);
     assert(int(parted) + int(glowed) + int(std::fabs(turned) > 0.5f * whole) >= 2 && std::fabs(turned) < (casts - 0.5f) * whole);
 }
@@ -412,6 +413,7 @@ Cast cast(Life& life, const EyeDesign& eye)
     int bleeding = 0;  // The same for the blood.
     Flow flow{0.0f, 0.0f};
     Life::Pose earlier = life.pose();
+    const play::Amount& parts = effects::afterimage.tracks[0].keys[0].to;
     for (;;) {
         life.update(Refresh, true);
         const float step  = life.pose().turn;
@@ -429,7 +431,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         result.turned += step;
         const Life::Pose pose = life.pose();
         // Seen twice: apart fast, and together again without parting anew. Never while the pattern turns fast.
-        assert(pose.split >= 0.0f && pose.split <= Afterimage::Far * Afterimage::FarTo && (turns && !rings ? true : pose.split == 0.0f));
+        assert(pose.split >= 0.0f && pose.split <= parts.times * parts.of.to && (turns && !rings ? true : pose.split == 0.0f));
         closing = closing || pose.split < apart - 1e-5f;
         if (closing) assert(pose.split <= apart + 1e-5f);
         if (pose.split > 0.05f) assert(speed < 2.5f);
@@ -460,7 +462,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         // it ever goes back. The eye is on you all the time and does not blink, and nothing else shows the power.
         if (const Flow blood = pose.blood; blood.to > blood.from) {
             assert(Blood().fits(eye) && bleeding != 2 && negative == 0 && blood.from >= flow.from && blood.to >= flow.to);
-            assert(blood.from >= 0.0f && blood.to <= 1.0f && (blood.from == 0.0f || pictures * Refresh > Blood::HeldFrom));
+            assert(blood.from >= 0.0f && blood.to <= 1.0f && (blood.from == 0.0f || pictures * Refresh > effects::blood.moves.held.from));
             assert(speed < 0.5f && pose.split < 0.03f && result.glow == 0.0f && far(pose) == 0.0f && pose.upper < 0.9f);
             bleeding = 1, flow = blood;
             result.blood += Refresh;
@@ -484,14 +486,14 @@ Cast cast(Life& life, const EyeDesign& eye)
     }
     result.began = shown * Refresh;
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
-    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
+    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(TurnAngle)) < 1e-4f);
     assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1 && bleeding != 1);
     assert(result.glow == 0.0f || (result.glow >= effects::glow.tracks[0].keys[0].to.of.from * 0.98f && fading));
     assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
     // It bleeds for as long as the blood takes to run down, to hang and to run off.
     if (result.blood != 0.0f) {
-        assert(result.blood > Blood::RunTime + Blood::HeldFrom + Blood::OffTime - 0.1f);
-        assert(result.blood < Blood::RunTime + Blood::HeldTo + Blood::OffTime + 0.1f);
+        assert(result.blood > effects::blood.moves.out + effects::blood.moves.held.from + effects::blood.moves.back - 0.1f);
+        assert(result.blood < effects::blood.moves.out + effects::blood.moves.held.to + effects::blood.moves.back + 0.1f);
     }
     const Life::Pose end = life.pose();
     const int shows      = result.shows();
@@ -501,8 +503,9 @@ Cast cast(Life& life, const EyeDesign& eye)
         // that, and never alone. Or they glow.
         assert(!(shows & Cast::Parted) && bool(shows & Cast::Turned) == (turns && (shows & Cast::Pushed)));
         if (shows & Cast::Pushed) {
-            assert(result.tight > 0.9f * RingPush::GatherTight && result.near > 0.7f * RingPush::PushNear);
-            assert(result.near <= RingPush::PushNear);
+            const float together = effects::ring_push.tracks[0].keys[0].to.times;
+            const float out      = effects::ring_push.tracks[1].keys[0].to.times;
+            assert(result.tight > 0.9f * together && result.near > 0.7f * out && result.near <= out);
         }
         assert(end.tight < feel::StareTight + 0.01f && end.near < feel::StareNear + 0.01f);
     } else {
@@ -586,7 +589,7 @@ void power()
             else if (open <= feel::StillMost * feel::Powers[level].open + 0.005f) ++kind.still;
             if (one.turned != 0.0f) {
                 range(kind.fastest, one.fastest), range(kind.lasted, one.lasted);
-                ++(one.turned * Turn::Angle > 0.0f ? kind.forward : kind.backward);
+                ++(one.turned * TurnAngle > 0.0f ? kind.forward : kind.backward);
             }
             ++kind.shows[one.shows()];
             kind.blinked += one.blinked, kind.aside += one.aside, kind.tired += one.tired;
@@ -624,8 +627,8 @@ void power()
         assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
         // Only now and then, of the times without a glow. And blood only in an eye that has Amaterasu, of the times
         // that the negative leaves to it.
-        assert(dark > 40 && kind.closed > dark / (3 * Negative::Of) && kind.closed < 2 * dark / Negative::Of);
-        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * Blood::Of) && kind.bled < 2 * dark / Blood::Of);
+        assert(dark > 40 && kind.closed > dark / (3 * effects::negative.closes_of) && kind.closed < 2 * dark / effects::negative.closes_of);
+        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * effects::blood.closes_of) && kind.bled < 2 * dark / effects::blood.closes_of);
         else assert(kind.bled == 0);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
         // From hardly anything to all that the kind opens them, and open only now and then.
@@ -691,7 +694,8 @@ void power()
                 assert(key ? life.pose().turn == 0.0f : life.fighting());
                 if (i >= (key ? Quick : 40)) assert(life.pose().split == 0.0f && life.pose().glow == 0.0f);
             }
-            if (turns) assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(Turn::Angle)) < 1e-4f);
+            if (turns)
+                assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(TurnAngle)) < 1e-4f);
         }
     }
     assert(turning > 10 && parted > 10 && glowing > 10);
@@ -729,7 +733,7 @@ void power()
                 assert(now.from > before.from && now.to >= before.to && now.to <= 1.0f);
                 before = now, left = i;
             }
-            assert(key ? left < Quick : left * Refresh > 0.4f && left * Refresh < Blood::OffTime + 0.05f);
+            assert(key ? left < Quick : left * Refresh > 0.4f && left * Refresh < effects::blood.moves.back + 0.05f);
         }
     }
 }
@@ -1488,8 +1492,8 @@ int main()
     std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes, the screen without its parts %zu bytes\n",
                 sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
     // The life may grow, but not without a word. An effect that is played from its description keeps what the dice
-    // gave each of its keys: some 200 bytes, in the slow memory of the watch, where the life lies with its screen.
-    assert(sizeof(Life) <= 1150 && sizeof(Lids) <= 8700);
+    // gave each of its keys: some 230 bytes, in the slow memory of the watch, where the life lies with its screen.
+    assert(sizeof(Life) <= 1750 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();

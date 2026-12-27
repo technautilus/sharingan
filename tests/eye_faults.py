@@ -18,7 +18,8 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
+                 "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
 # with these.
@@ -28,8 +29,11 @@ FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhy
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
+CLENCH = "effects/clench.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
-PLAYED, ROOM = "engine/play/played.h", "model/room.h"
+PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
+HEARTBEAT, RING_PUSH = "effects/heartbeat.h", "effects/ring_push.h"
+ROOM = "model/room.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
@@ -100,14 +104,40 @@ FAULTS = {
     "the eye lives while it is used": (SCREEN, "_life.update(seconds, idle(), _shaken);", "_life.update(seconds, true, _shaken);"),
     "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
     "the eye uses its power while it does so already": (LIFE, "_fight || casting() ||", "_fight ||"),
-    "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
-    "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
+    "the pattern does not come back to where it lay": (PLAYED, "_last                 = x >= SettleEnd;", "_last                 = x >= SettleEnd - 4.0f;"),
+    "the pattern never turns with the clock": (TURN, ".to = {.other_way = 4}, ", ""),
+    "the pattern turns a little more than once around": (TURN, "-6.2831853f", "-6.2931853f"),
+    "rings that are only rings turn": (TURN, "    .fits   = {.shapes = true},\n", ""),
+    "a turn that is cut short stays where it is": (PLAYED, "if (settles(track)) return;  // Also before its first picture: it goes all the way.", "if (settles(track)) return void(_on = false);"),
+    "the last step of a value is not in the picture": (PLAYED, "_on = _last = _on && !_last && steps(track) && _before != 0.0f;", "_on = _last = false;"),
+    "a value on the other side of rest ends with a jump": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
+    "the iris springs open no larger than it was": (CLENCH, ".to = {.times = -0.75f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the iris does not quiver": (CLENCH, ".to = {.times = 0.35f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the tremble does not get harder": (CLENCH, ".to = {.times = 0.20f, .other_way = 2}", ".to = {.times = 1.00f, .other_way = 2}"),
+    "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
+    "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
+    "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
+    "the last eyes clench": (CLENCH, "{.shapes = true, .greatest = Level::Eternal}", "{.shapes = true}"),
+    "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
-    "a track that is gone is not over": (PLAYED, "_value.set(0.0f), _on = false;", "_value.set(0.0f);"),
-    "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;", ""),
+    "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
+    "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;", ""),
     "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
+    "both thumps of a heart are as strong": (HEARTBEAT, ".to = {.times = 0.55f, .like = 0}", ".to = {.times = 1.0f, .like = 0}"),
+    "a heart that is cut short sinks back slowly": (HEARTBEAT, "play::Cut::Finish,", "play::Cut::Rest, .cut_pace = 1.0f,"),
+    "the rings are pushed out while they draw together": (RING_PUSH, ".follows = true,", ".follows = false,"),
+    "the rings stay pushed out": (RING_PUSH, ".pace = 40.0f, .held = 0.15f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near", ".pace = 40.0f, .held = 1000.0f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near"),
+    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.least = Level::Rinnegan},", ""),
+    "an effect forgets what the stare has done already": (PLAYED, "const float less = number(key.to.less);", "const float less = 0.0f;"),
+    "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
+    "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),
+    "a track that is cut short counts on from where it was": (PLAYED, "            _time = std::max(_time, _end);\n", ""),
+    "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? _tracks[i - 1].last() : 0.0f", "0.0f"),
+    "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
+    "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
+    "an effect for some kinds of eyes is shown by all greater ones": (TRACK, " && eye.level <= those.greatest", ""),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
@@ -136,9 +166,9 @@ FAULTS = {
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
-    "the last eyes are seen twice": (AFTERIMAGE, " && eye.level != Level::Rinnegan", ""),
+    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .greatest = Level::Eternal", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
-    "an old look is kept at rest": (RASTER, " || !_kept || moved;", " || !_kept;"),
+    "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, feel::UpperRest);", "way(pose.upper + 0.2f, feel::UpperRest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
@@ -168,8 +198,8 @@ FAULTS = {
     "the red part of a piece that stands is written over": (IRIS, "                    core.at = std::max(core.at, end(s, CoreShift, CoreCount));\n", ""),
     "the red part of a piece that stands is forgotten": (IRIS, "if (reached[piece] != 0) reach = reached[piece];", ""),
     "rings beyond the rim that stand are written over": (IRIS, "                    far.at = std::max(far.at, end(s, FarShift, FarCount));\n", ""),
-    "the inner part trusts places that the outer part has taken": (IRIS, "const bool taken = _taken[half];", "const bool taken = false;"),
-    "the first piece of an outer part alone may stand": (IRIS, "bool taking      = !inner;", "bool taking      = false;"),
+    "the inner part trusts places that the outer part has taken": (IRIS, "const bool taken = !second && _taken[half];", "const bool taken = false;"),
+    "the first piece of an outer part alone may stand": (IRIS, "bool taking      = !second && !inner;", "bool taking      = false;"),
     "rings that the night has taken still stand": (IRIS, "        _made[half][1] = {};  // The rings that were there do not stand any more.\n", ""),
     "lids of which only the lower one moves are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && asked.upper == _asked[place].upper;"),
     "lids that move far from the inner corner are left as they stand": (LIDS, "stand             = stand && asked == _asked[place];", "stand             = stand && (place > 8 || asked == _asked[place]);"),
@@ -180,10 +210,12 @@ FAULTS = {
     "the negative has the full light": (INVERSION, "    return (pair >> 1 & 0x6F7B6F7Bu) | (pair << 15 & 0x80008000u);", "    return pair;"),
     "the negative loses a bit of its green": (INVERSION, "(pair << 15 & 0x80008000u)", "(pair << 15 & 0x00000000u)"),
     "the negative goes on beyond its ring": (INVERSION, "const int last    = std::min(int(Middle + outer + 0.5f), left + width);", "const int last    = left + width;"),
-    "the picture comes back from the rim": (NEGATIVE, "_zone = {_returning ? Zone::burst(_back - _time) : 0.0f, Zone::burst(OutTime - _time)};", "_zone = {0.0f, _returning ? 1.0f - Zone::burst(_back - _time) : Zone::burst(OutTime - _time)};"),
+    "the picture comes back from the rim": (MOVED, "_from = _leaving ? Zone::burst(_left - _time) : 0.0f;", "_to   = _leaving ? 1.0f - Zone::burst(_left - _time) : _to;"),
     "the edge of a negative goes evenly": (POSE, "return left > 0.0f ? std::exp2(-left / Doubling) : 1.0f;", "return left > 0.0f ? std::max(1.0f - left / (6.0f * Doubling), 0.0f) : 1.0f;"),
-    "the negative is at the rim between two pictures": (NEGATIVE, "OutTime  = 0.10f;", "OutTime  = 0.108f;"),
-    "a negative that is cut short stays": (NEGATIVE, "if (_on && !_returning) _returning = true, _back = _time + BackTime;", ""),
+    "the negative is at the rim between two pictures": (NEGATIVE, ".out    = 0.10f,", ".out    = 0.108f,"),
+    "the negative begins to come back a picture late": (MOVED, "leave(before);", "leave(_time);"),
+    "the negative does not say that it closes the power": (NEGATIVE, "    .closes_of = 6,\n", ""),
+    "a negative that is cut short stays": (MOVED, "if (_on && !_leaving) leave(_time);", ""),
     "a key leaves the negative where it is": (LIFE, "pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);", ""),
     "what closes the power closes a glow": (EFFECTS, "if (!glows) add(i);", "add(i);"),
     "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == 0 && ", ""),
@@ -195,10 +227,12 @@ FAULTS = {
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
     "a ring is not asked where its edge still lies": (IRIS, "if (std::fabs(d - radius) > like.width / 2 + Reach) return;", "if (std::fabs(d - radius) > like.width / 2 - 0.5f * Reach) return;"),
     "any eye bleeds": (BLOOD, "return std::find(Eyes.begin(), Eyes.end(), std::string_view(eye.name)) != Eyes.end();", "return true;"),
-    "all of the blood is there at once": (BLOOD, "_blood.to = std::min(_blood.to + seconds / RunTime, 1.0f);", "_blood.to = 1.0f;"),
-    "the blood never runs off": (BLOOD, "        if (_time > RunTime + _hold) _off = true;\n", ""),
-    "blood that is cut short stays": (BLOOD, "    void stop() override\n    {\n        _off = true;\n    }", "    void stop() override\n    {\n    }"),
-    "the blood says that it is gone when it begins to run off": (BLOOD, "return (_off ? 0.0f : std::max(RunTime + _hold - _time, 0.0f)) + running;", "return _off ? 0.0f : std::max(RunTime + _hold - _time, 0.0f) + running;"),
+    "all of the blood is there at once": (MOVED, "_to = std::min(_to + seconds / moves().out, 1.0f);", "_to = 1.0f;"),
+    "the blood never runs off": (BLOOD, ".held   = {0.9f, 2.0f},", ".held   = {1000.0f, 1000.0f},"),
+    "blood that is cut short stays": (MOVED, "if (_leaving) _from += seconds / moves().back;", "if (_time > _leave) _from += seconds / moves().back;"),
+    "the blood says that it is gone when it begins to run off": (MOVED, "            if (!_leaving) return", "            if (_leaving) return 0.0f;\n            return"),
+    "blood that is cut short on its way says that all of it is still to run off": (MOVED, "std::min((_to - _from) / (1.0f / moves().back - 1.0f / moves().out), (1.0f - _from) * moves().back)", "(1.0f - _from) * moves().back"),
+    "the blood does not say that it closes the power": (BLOOD, "    .closes_of = 4,\n", ""),
     "a key leaves the blood where it is": (LIFE, "            pose.blood.from += (pose.blood.to - pose.blood.from) * (1.0f - part);\n", ""),
     "the screen draws no blood": (SCREEN, "    _tears->draw(top, rows, left, width, first);\n", ""),
     "an eye that is only its pattern bleeds": (SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, pose.blood);"),
