@@ -15,7 +15,6 @@
 namespace {
 
 std::vector<Scene> plays;
-std::map<Like, Largest> sheet;
 Measured measured_watch;
 
 std::string in_quotes(const std::string& text)
@@ -32,7 +31,6 @@ extern "C" {
 EYE_API int cost_begin(int eye)
 {
     if (measured_watch.likes.empty()) measured_watch = Measured::read(COST_MEASURED, true);
-    sheet.clear();
     plays.clear();
     own::only_pack(eye < own::pack_size());
     const int eyes = int(designs().size());
@@ -57,11 +55,11 @@ EYE_API int cost_seconds(int scene)
     }
 }
 
-// Plays one of them.
+// Plays one of them. The test ends the program if a scene goes by without what it is about. That is no mistake of an eye
+// in a file, whose character may never fight: the page goes on, and the sheet has the pictures up to there.
 EYE_API void cost_play(int scene)
 {
     Play play(plays[scene]);
-    for (const auto& [like, largest] : plays[scene].likes) sheet[like].add(largest);
 }
 
 // What was counted up to now, beside the watch as it comes, as the text of an object of JavaScript. `share` is 1 for as
@@ -70,6 +68,9 @@ EYE_API const char* cost_sheet()
 {
     static std::string text;
     std::vector<std::string> beyond;
+    std::map<Like, Largest> sheet;
+    for (const Scene& scene : plays)
+        for (const auto& [like, largest] : scene.likes) sheet[like].add(largest);
     compare(sheet, measured_watch, Told, beyond);
     const Counts most = measured_watch.largest();
     text              = "{\"beyond\": [";

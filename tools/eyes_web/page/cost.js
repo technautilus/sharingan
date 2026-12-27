@@ -27,7 +27,9 @@ const Counting = (() => {
       const all = seconds.reduce((sum, one) => sum + one, 0);
       let done = 0;
       for (let i = 0; i < scenes; ++i) {
-        engine._cost_play(i);
+        try { engine._cost_play(i); } catch (error) {
+          if (error?.name !== "ExitStatus") throw error;  // The scene went by without what it is about: ../cost.cpp.
+        }
         done += seconds[i];
         postMessage({ place, part: done / all, ...JSON.parse(engine.UTF8ToString(engine._cost_sheet())) });
         await new Promise((go) => setTimeout(go));  // A message may have come.

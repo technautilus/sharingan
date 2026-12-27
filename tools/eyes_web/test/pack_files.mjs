@@ -203,16 +203,29 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   const [built, its, another] = await Promise.all([sheet(null, 0), sheet(good[PACKS[0]], 0), sheet(good[PACKS[0]], 1)]);
   need(built === its, `the first eye of ${PACKS[0]}/pack.bin costs other than in the build:\n${built}\n${its}`);
   need(its !== another, "two eyes of a file cost the same");
+
+  // An eye that never fights: the scene of the fight ends there, and the sheet goes on.
+  const calm = good[PACKS[0]].slice();
+  new DataView(calm.buffer).setFloat32(placeOf(calm, 7, 83), 1, true), seal(calm);
+  const engine = await require(join(page, `cost_${PACKS[0]}.js`))();
+  let ended = "";
+  need(!PackFile.read(engine, calm).fault, "an eye that never fights is refused"), engine._file_show();
+  engine._cost_begin(0);
+  try { engine._cost_play(2); } catch (error) { ended = error.name; }
+  need(ended === "ExitStatus", `the fight of an eye that never fights ends with "${ended}"`);
+  engine._cost_play(0), engine._cost_play(1);
+  const counts = (sheet) => JSON.parse(sheet).counts, most = counts(engine.UTF8ToString(engine._cost_sheet()));
+  need(counts(its).every(({ value }, i) => value <= most[i].value) && most.some(({ value }) => value > 0), "after a scene that ended the sheet is another one");
 }
 
 // The worker: one eye after the other, another one first if the page says so, and a new engine after an eye that broke off.
 {
-  // Such an engine is given to the worker as text, as the real one is. Eye 2 breaks off.
+  // Such an engine is given to the worker as text, as the real one is. Eye 2 breaks off, and the first scene of eye 1 ends early.
   const make = async () => {
     let eye = -1, shown = 0;
     post({ made: true });
     return { HEAPU8: new Uint8Array(8), _file_room: () => 4, _file_open: (size) => { shown = size; }, _file_show() {}, _cost_begin: (at) => (eye = at, 2),
-             _cost_seconds: () => 5, _cost_play() { if (eye === 2) throw new Error("it broke off"); }, _cost_sheet: () => `{ "eye": ${eye}, "bytes": ${shown} }`, UTF8ToString: (text) => text };
+             _cost_seconds: () => 5, _cost_play(i) { if (eye === 2) throw new Error("it broke off"); if (eye === 1 && !i) throw { name: "ExitStatus" }; }, _cost_sheet: () => `{ "eye": ${eye}, "bytes": ${shown} }`, UTF8ToString: (text) => text };
   };
   const browser = openPage(page, { hash: `#${PACKS[0]}` });
   browser.ask("(name, make) => { modules[name] = Promise.resolve(make); }")(`cost_${PACKS[0]}`, make);
