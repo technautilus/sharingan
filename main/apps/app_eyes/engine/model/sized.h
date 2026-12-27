@@ -45,6 +45,23 @@ constexpr float iris_radius(const Style& style)
     return Radius * feel::Size;
 }
 
+
+// Whether the iris of a style is a tall oval: higher than wide. Only the iris of a whole eye is: the pattern alone is
+// round in every style, and so is an iris that fills the screen.
+constexpr bool has_tall(const Style& style)
+{
+    return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;
+}
+// Whether an eye of the build has one: a switch of the build like Sized. A watch without one has nothing of it, and
+// the pose of its ball is the value that it was (engine/view/eyeball.h).
+inline constexpr bool Tall = std::any_of(All.begin(), All.end(), has_tall);
+// By which part the iris of a whole eye of a style is higher than wide.
+constexpr float taller(const Style& style)
+{
+    if constexpr (Tall) return has_tall(style) ? style.iris_tall - 1.0f : 0.0f;
+    return 0.0f;
+}
+
 }  // namespace styles
 
 /**

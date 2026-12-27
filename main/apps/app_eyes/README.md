@@ -456,7 +456,7 @@ A style must keep these things, because the drawing relies on them, or because t
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
 - The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
-- The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
+- The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1. A tall iris, below, also at its furthest looks up and down.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
@@ -500,6 +500,22 @@ inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes about another 3 KB of the fast memory: 1.5 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
+**A tall iris.** The iris of many drawn eyes is an upright oval that both lids touch. A style says how many times as high as wide its iris is: 1 is round, and 1.4 is the most. [`tests/eye_tall.h`](../../../tests/eye_tall.h) is a file with this one line:
+
+```cpp
+inline constexpr float IrisTall = 1.25f;  // The iris of the whole eye is so many times as high as wide.
+```
+
+- It is the ball that is stretched from above, about the middle of the iris, and all that is drawn on it with it: the pattern with its pupil, the light on it, and the black line around it. From side to side nothing changes: the iris is as wide as `IrisSize` says.
+- So what lies across gets thicker, and what stands upright does not. A ring of the pattern and the black line `RimLine` are 1.25 times as wide above and below as at the sides. Look at a still before you give such an eye fine rings.
+- The lids stand where the style puts them. The engine does not move them for a tall iris, which reaches 1.25 radii up and down from its middle: lids that leave a round iris free cut this one. That is the look of such an eye, and the numbers of the lids are yours to set for it.
+- The look up and down counts in half heights of the iris, as the look aside counts in half widths. An eye that looks 0.3 down moves its iris 1.25 times as far as a round one: `LookUp`, `LookDown`, `FightUp` and `FightDown` reach that much further.
+- The iris must stay on the round screen, and a tall one leaves it sooner. `eye_style_test_<name>` tries the furthest looks aside, up and down with the nearest stare, and says which number to make smaller.
+- The pattern alone is round: before the first blink, while it turns from one eye to the next, and with `WholeEye = false`. The iris gets its height with its white, by the same part, and loses it with it: after a key it is round again within three pictures.
+- A pack can say it in the style of all its eyes, or in a [style for single eyes](packs/README.md#a-tall-iris).
+- What it costs. A build without a tall iris is byte for byte what it was. With one, the drawing is asked for more where the iris is. For the eye of the tests at 1.25, and at 1.4 in brackets: up to 7 % (12 %) more edges of the outlines in the strips, 11 % (18 %) more pixels that the outlines run through, 24 % (32 %) more pixels looked up in the colour tables where the lids leave the iris free, a halo of up to 18 % (21 %) more pixels, and a red middle that is larger by the height. No more pixels are lit, since the lids hold what is lit. The ball of a tall iris is drawn as a ball is that a lid presses flat, only the other way: no way of drawing is new, and the pattern alone, which has a short way of its own, stays round.
+- An afterimage draws every outline twice. For the eye of the watch with the most edges that has no room when its iris is tall and the eye is also as near as an effect may bring it: its outlines are drawn once then, as the engine does with every eye that has too many edges for two copies.
 
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 

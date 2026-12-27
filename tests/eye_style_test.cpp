@@ -39,6 +39,25 @@ std::string said(float number)
     return text;
 }
 
+// How far from the middle of the screen the rim of a tall iris comes when the eye looks so far and is so near, with
+// all of its height: in parts of the way to the edge of the round screen. The pose of a ball is a parameter, so that a
+// build without a tall iris does not have to compile this.
+template <typename Posed>
+float tall_rim(float x, float y, float near)
+{
+    Posed pose{x, y, near};
+    heighten(pose, styles::taller(styles::All[0]));
+    Eyeball ball;
+    ball.set(pose);
+    float furthest = 0.0f;
+    for (int i = 0; i < 64; ++i) {
+        const float angle       = 2.0f * 3.14159265f * float(i) / 64.0f;
+        const Eyeball::Place at = ball.project(std::cos(angle), std::sin(angle));
+        furthest                = std::max(furthest, std::hypot(at.x, at.y) * feel::Size);
+    }
+    return furthest;
+}
+
 // What the drawing relies on, whatever the style is.
 void shape()
 {
@@ -72,6 +91,18 @@ void shape()
         need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
                                said(edge) +
                                " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
+    }
+    // A tall iris reaches further up and down than a round one, and the screen is round: all of its rim stays on the
+    // screen at those looks and straight up and down, with all of its height.
+    if constexpr (styles::Tall) {
+        for (const auto& [x, y] : {std::pair{most, 0.0f}, {-most, 0.0f}, {most, feel::FightDown}, {-most, -feel::FightUp},
+                                   {0.0f, feel::FightDown}, {0.0f, -feel::FightUp}}) {
+            const float edge = tall_rim<Eyeball::Pose>(x, y, near);
+            need(edge <= 1.0f, "the tall iris stays on the round screen wherever the eye looks: at a look of " + said(x) +
+                                   " aside and " + said(y) + " down its rim comes to " + said(edge) +
+                                   " of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or "
+                                   "FightDown smaller.");
+        }
     }
 
     const auto lids = std::make_unique<Lids>();
@@ -131,6 +162,9 @@ void aside()
     const auto lids = std::make_unique<Lids>();  // The same lids, over the whole screen.
     Eyeball seen;
     Picture picture, ball;
+    // Without its lids an eye is the pattern alone, and round. A tall iris is compared with a ball of its height.
+    const float taller = styles::taller(styles::of(eye_of(kinds::Mangekyo)));
+    eye.taller_alone   = taller;
     for (const float near : {0.0f, feel::StareNear}) {
         for (const float x : {-1.0f, -0.5f, 0.0f, 0.5f, 1.0f}) {
             for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
@@ -143,7 +177,9 @@ void aside()
                 eye.draw(pose, ball, false);
                 eye.draw(pose, picture);
                 lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
-                seen.set({pose.look.x, pose.look.y, pose.near});
+                Eyeball::Pose looks{pose.look.x, pose.look.y, pose.near};
+                heighten(looks, taller * pose.white);
+                seen.set(looks);
                 int cut = 0;
                 for (int column = 0; column < ScreenSize; ++column) {
                     const Rows at = rows(*lids, column);

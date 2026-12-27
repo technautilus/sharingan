@@ -45,7 +45,7 @@ In the usual build, without a choice, every style has a preview of its own: `gaz
 
 ## For single eyes
 
-A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (cold, sarada)`. Any style of this folder can be named there, if its iris is no larger than that of the pack and at least half of it: such an eye is [drawn smaller](../packs/README.md#a-smaller-eye) than the others.
+A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (cold, sarada)`. Any style of this folder can be named there, if its iris is no larger than that of the pack and at least 0.6 of it: such an eye is [drawn smaller](../packs/README.md#a-smaller-eye) than the others.
 
 A file that is made for single eyes says only what it changes. [`dark.h`](dark.h) has two lines, `White` and `RimLine`: the eye keeps the lids, the shadow and the look of its pack, and the ball around its iris is dark. A number that such a file leaves out is that of the style of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_STYLE=dark`, it is the style of the watch with a dark ball.
 
