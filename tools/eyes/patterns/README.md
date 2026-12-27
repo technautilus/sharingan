@@ -51,6 +51,19 @@ The pack [`chainsaw`](../../../main/apps/app_eyes/packs/chainsaw/README.md) is a
 
 Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto.
 
+### Bleach
+
+![Ulquiorra and Grimmjow, at rest, half covered, turned by a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+
+![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
+
+- **[`ulquiorra.py`](ulquiorra.py):** green, darker in the middle, with a slit.
+- **[`grimmjow.py`](grimmjow.py):** light blue, indigo around a small pupil, in a heavy black ring.
+- **[`hollow_ichigo.py`](hollow_ichigo.py):** dark yellow with a small round pupil.
+- **[`ulquiorra_segunda.py`](ulquiorra_segunda.py):** yellow with the slit of `ulquiorra.py` and a heavy line around it.
+
+The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
+
 ## The eyes of the series
 
 ![The 27 eyes of the series with their names](../../../docs/images/eyes.png)
