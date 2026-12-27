@@ -86,6 +86,11 @@
     <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="grandline 包里的眼睛"></td>
     <td>鹰眼米霍克</td>
   </tr>
+  <tr>
+    <td><b>原创设计</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
+    <td width="400"><img src="docs/images/eyes/nova.png" width="58" alt="nova 包里的眼睛"></td>
+    <td>新星</td>
+  </tr>
 </table>
 <!-- The end of the list. -->
 

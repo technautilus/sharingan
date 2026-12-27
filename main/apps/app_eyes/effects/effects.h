@@ -20,6 +20,7 @@
 #include "ring_wave.h"
 #include "strike.h"
 #include "turn.h"
+#include "twinkle.h"
 #include <array>
 #include <cstdint>
 #include <string_view>
