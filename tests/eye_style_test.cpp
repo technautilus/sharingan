@@ -5,10 +5,14 @@
  */
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
+#include "eye_style_ranges.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace eyes;
 
@@ -38,6 +42,8 @@ std::string said(float number)
 // What the drawing relies on, whatever the style is.
 void shape()
 {
+    // Every number of the style is in the range that the table of its fields gives it (engine/kinds/style.h).
+    for (const Style& style : styles::All) need(outside(style).empty(), "a number of the style is outside its range: " + outside(style) + ".");
     const Outline& o = feel::Shape;
     // Both corners lie on the round screen, and the inner one is at the left.
     need(o.inner_x < 0.0f && o.outer_x > 0.0f,
@@ -50,6 +56,11 @@ void shape()
     // The white needs no pattern of thresholds: it is a colour of the panel.
     need(feel::White.r % 8 == 0 && feel::White.g % 4 == 0 && feel::White.b % 8 == 0,
          "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::LidLine.r % 8 == 0 && feel::LidLine.g % 4 == 0 && feel::LidLine.b % 8 == 0,
+         "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::Skin.r % 8 == 0 && feel::Skin.g % 4 == 0 && feel::Skin.b % 8 == 0,
+         "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::SkinFull <= feel::SkinEnd, "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.");
     // The iris stays on the screen wherever the eye looks. A row whose rim crosses the edge of the screen is drawn
     // flat, and beside the others that is a band across the picture.
     const float most = feel::LookWide + feel::TinyJump, near = feel::StareNear;
@@ -154,6 +165,24 @@ void aside()
     std::puts("nothing but the lids cuts the iris off, wherever the eye looks");
 }
 
+// However wide the lids open, light ends at the rim of the round screen.
+void round_screen()
+{
+    PosedEye eye(eye_of(Level::Mangekyo));
+    Picture picture;
+    for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
+        eye.draw({.look = {0.0f, y}, .follow = y, .white = 1.0f}, picture);
+        for (int i = 0; i < ScreenSize * ScreenSize; ++i) {
+            const int column = i % ScreenSize, row = i / ScreenSize;
+            if (picture[i] == 0 || std::hypot(column + 0.5f - Radius, row + 0.5f - Radius) <= Radius + 1.0f) continue;
+            need(false, "wide open, light between the lids ends at the rim of the round screen: column " +
+                            std::to_string(column) + ", row " + std::to_string(row) + " is lit when the eye looks to " +
+                            said(y) + ".");
+        }
+    }
+    std::puts("wide open, the light ends at the rim of the round screen");
+}
+
 // The lids come before an eye that rests and looks straight ahead, and go again: each time it is drawn as an eye is
 // that was never drawn another way. Its ball does not move then, and still the drawing changes: between the lids
 // the part of its shapes that stays red is looked for where it is seen on the ball.
@@ -198,7 +227,9 @@ void living()
                 for (int x = 0; x < ScreenSize; ++x) {
                     const bool on = picture[y * ScreenSize + x] != 0;
                     lit += on;
-                    if (on) assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
+                    if (on && std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) > Radius + 1.0f)
+                        need(false, "light between the lids ends at the rim of the round screen: column " +
+                                        std::to_string(x) + ", row " + std::to_string(y) + " is lit.");
                 }
             }
             // The first blink shuts the round pattern: the eye is open once its white is there.
@@ -226,30 +257,84 @@ void bleeding()
     Picture picture;
     Panel panel;
     uint32_t now = 0;
-    long most    = 0;
-    bool asked   = false;
+    long most = 0, room = 0;  // The most pixels of blood in a picture, and the night below the lids in that one.
+    bool asked = false;
     for (int i = 0; i < 1500; ++i) {
         if (i >= 500 && !asked) asked = screen->cast(screen->life().effects().named("blood"));
         screen->touch(false, 233, 300, now += 17);
         panel.show(*screen, picture);
-        assert(panel.wrong(picture).empty());
+        need(panel.wrong(picture).empty(),
+             "the panel shows an eye that bleeds as it was drawn: picture " + std::to_string(i));
         const Life::Pose pose = screen->life().pose();
         if (pose.blood.to <= pose.blood.from) continue;
         posed.pose(pose);
-        long red = 0;
+        long red = 0, night = 0;
         for (int x = 0; x < ScreenSize; ++x) {
-            for (int y = posed.lids->at(x).lower / Sub + 2; y < ScreenSize; ++y) {
+            // The edge of a lid is soft for half a pixel across it, and that is more rows along a column where the lid
+            // is steep. Below those rows only blood is lit.
+            const int steep = posed.lids->across(x).lower, soft = steep > 0 ? (Sub / 2 + steep - 1) / steep : Sub / 2;
+            int edge = posed.lids->at(x).lower;
+            // A line along the lids lies below that. In the next column it is as much lower as its edge is soft here.
+            if (styles::has_line(posed.lids->style()))
+                for (const int beside : {-1, 0, 1})
+                    edge = std::max(edge, posed.lids->outer(std::clamp(x + beside, 0, ScreenSize - 1)).lower);
+            for (int y = std::max(edge / Sub + soft + 1, 0); y < ScreenSize; ++y) {
+                night += std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius;
                 const int c = __builtin_bswap16(picture[y * ScreenSize + x]);
                 if (c == 0) continue;
-                assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
-                assert((c >> 11) <= 15 && (c >> 5 & 63) <= 2 && (c & 31) <= 1);
+                // With a skin around the eye the blood runs over that, and all else is skin.
+                const bool blood = (c >> 11) <= 15 && (c >> 5 & 63) <= 2 && (c & 31) <= 1;
+                if (styles::has_skin(posed.lids->style()) && !blood) continue;
+                const std::string where = " (column " + std::to_string(x) + ", row " + std::to_string(y) +
+                                          ", picture " + std::to_string(i) + ")";
+                need(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f,
+                     "blood stays on the round screen" + where);
+                need(blood, "below the soft edge of the lower lid, which lies " + std::to_string(soft) +
+                                " rows below the row that Lids::at() says, nothing is lit but blood" + where);
                 ++red;
             }
         }
-        most = std::max(most, red);
+        if (red > most) most = red, room = night;
     }
     std::printf("an eye bleeds in it: %ld pixels of blood at most\n", most);
-    assert(asked && most > 5000 && panel.seams == 0 && !screen->life().casting());
+    // An eye that fills the screen leaves little night for the blood to run through.
+    need(most > std::min(5000L, room / 10), "there is a good deal of blood: at most " + std::to_string(most) +
+                                                " pixels, in a night of " + std::to_string(room) + " below the lids");
+    assert(asked && panel.seams == 0 && !screen->life().casting());
+}
+
+// The blood runs down and runs off, in steps finer than those of any film, under lids that stand in three places. A
+// strip that says the same of itself in two pictures has the same blood in both: also where the end of a streak leaves
+// the round screen, one column after the other.
+void streaks_stand()
+{
+    if (!feel::WholeEye) return;
+    PosedEye posed(eye_named("佐助 · 永恒"));
+    long stood = 0;
+    for (const float shut : {0.0f, 0.5f, 1.0f}) {
+        std::map<std::pair<int, int>, std::vector<uint16_t>> strips;  // By the strip, and by what it says of itself.
+        constexpr int Fine = 1500;
+        for (int i = 0; i <= 2 * Fine; ++i) {
+            Pose pose;
+            pose.white = 1.0f;
+            pose.upper = feel::UpperRest + (1.0f - feel::UpperRest) * shut;
+            pose.lower = feel::LowerRest + (1.0f - feel::LowerRest) * shut;
+            pose.blood = {float(std::max(i - Fine, 0)) / Fine, float(std::min(i, Fine)) / Fine};
+            posed.pose(pose);
+            for (int strip = 0; strip < EyeRaster::Strips; ++strip) {
+                const Ground ground = posed.ground(strip);
+                if (ground == Ground::None) continue;
+                const int top = strip * EyeRaster::StripRows, rows = std::min(EyeRaster::StripRows, ScreenSize - top);
+                std::vector<uint16_t> blood(std::size_t(rows) * ScreenSize);
+                posed.tears.draw(top, rows, 0, ScreenSize, blood.data());
+                const auto [first, fresh] = strips.try_emplace({strip, int(ground)}, blood);
+                stood += !fresh;
+                need(first->second == blood, "a strip that says the same of itself has the same blood in it: strip " +
+                                                 std::to_string(strip) + ", step " + std::to_string(i));
+            }
+        }
+    }
+    need(stood > 0, "strips stand while the blood runs");
 }
 
 }  // namespace
@@ -258,8 +343,10 @@ int main()
 {
     shape();
     aside();
+    round_screen();
     lids_come();
     living();
     bleeding();
+    streaks_stand();
     std::puts("ok");
 }

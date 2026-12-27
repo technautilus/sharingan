@@ -86,7 +86,8 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_without_white eyes_never_stares eyes_standing
+        eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
+        eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
     if(library STREQUAL "eyes_standing")
@@ -130,6 +131,17 @@ target_compile_definitions(eyes_few_effects PUBLIC EYES_EFFECTS=Turn,RingPush,Ne
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 # A style that no part of the app has: see tests/eye_without_white.h. The path is from styles/.
 target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
+# Nor has one lids as steep as these: see tests/eye_steep.h.
+target_compile_definitions(eyes_steep PUBLIC EYES_STYLE=../../../../tests/eye_steep)
+# Nor a line along its lids, as this one has: see tests/eye_lined.h. In the pack two_lines one eye has this line, another
+# one another line, and all others none. The path is from packs/.
+target_compile_definitions(eyes_lined PUBLIC EYES_STYLE=../../../../tests/eye_lined)
+target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/packs/two_lines)
+# Nor a skin around the eye: tests/eye_skinned.h has a patch of it, with the line of eye_lined.h, and tests/eye_all_skin.h
+# fills the screen with one. In the pack two_skins one eye has the first of them, another one the second.
+target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
+target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
+target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
 # And a character that no part of the app has: see tests/eye_never_stares.h.
 target_compile_definitions(eyes_never_stares PUBLIC EYES_CHARACTER=../../../../tests/eye_never_stares)
 foreach(pack ${packs})
@@ -140,6 +152,16 @@ endforeach()
 target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_standing PUBLIC ${new_effects})
 target_include_directories(eyes_standing PRIVATE "${eyes}/packs")
+# Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
+# a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: cold, which
+# is that of the pack, that of the watch, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
+# such an eye is, eyes_bright_ball has as the one style of all its eyes. See tests/packs. The paths are from packs/
+# and from styles/.
+foreach(pack same_styles three_styles)
+    target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
+endforeach()
+target_compile_definitions(eyes_three_styles PUBLIC EYES_STYLES_OF_THE_TEST)
+target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/eye_cold_bright_ball)
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -224,6 +246,42 @@ foreach(style ${styles})
     add_eye_test(eye_style_test_${style} eyes_style_${style} eye_style_test)
 endforeach()
 add_eye_test(eye_style_test_without_white eyes_without_white eye_style_test)
+add_eye_test(eye_style_test_steep eyes_steep eye_style_test)
+add_eye_test(eye_style_test_lined eyes_lined eye_style_test)
+# The line along the lids: for the eye as it is, which has none, and for the style and the pack that have it.
+add_eye_test(eye_lid_line_test eyes eye_lid_line_test)
+add_eye_test(eye_lid_line_test_lined eyes_lined eye_lid_line_test)
+add_eye_test(eye_lid_line_test_two_lines eyes_two_lines eye_lid_line_test)
+# The skin around the eye, in the same way.
+add_eye_test(eye_skin_test eyes eye_skin_test)
+add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
+add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
+add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
+# The styles of single eyes: for the eye as it is, for every pack, and for the two packs of the tests.
+add_eye_test(eye_styles_test eyes eye_styles_test)
+foreach(pack ${packs})
+    add_eye_test(eye_styles_test_${pack} eyes_pack_${pack} eye_styles_test)
+endforeach()
+add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
+add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
+add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
+add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
+# A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.
+# A pack whose eyes have a second style with the numbers of the first shows the pictures and lives the life of the
+# watch as it comes. And an eye of the pack with three styles is the eye of a pack whose only style is its own: the
+# eyes at the places 0, 3, 6, ... of that pack are cold, those at 1, 4, 7, ... are the eyes of the watch as it comes,
+# and those at 2, 5, 8, ... have the bright ball.
+function(add_same_films name one other)
+    add_test(NAME ${name}
+             COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:${one}> -DOTHER=$<TARGET_FILE:${other}> "-DSAY=films;${ARGN}"
+                     -P "${repo}/tests/same_output.cmake")
+endfunction()
+if(NOT eyes_chosen)
+    add_same_films(eye_styles_same eye_styles_test eye_styles_test_same_styles)
+    add_same_films(eye_styles_alike_watch eye_styles_test eye_styles_test_three_styles 1 3)
+endif()
+add_same_films(eye_styles_alike_cold eye_styles_test_cold eye_styles_test_three_styles 0 3)
+add_same_films(eye_styles_alike_bright_ball eye_styles_test_bright_ball eye_styles_test_three_styles 2 3)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
 # Eyes that stand upright, and those that their power may not turn.

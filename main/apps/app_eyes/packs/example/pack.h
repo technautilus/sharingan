@@ -9,6 +9,10 @@
 // The shape of the eye: a file of styles/.
 #define EYES_STYLE round
 
+// Eyes with a shape of their own: for each a file of styles/ and the eyes that have it, in brackets. Such a file says
+// only what it changes; all else is as in the style of the line above. An eye that is not named here has that one.
+#define EYES_STYLES (dark, sasuke_eternal)
+
 // Its character, what it does and how often: a file of characters/.
 #define EYES_CHARACTER restless
 

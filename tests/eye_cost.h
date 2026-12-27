@@ -7,9 +7,9 @@
 // The clock of the computer says nothing about the watch, but these numbers are the same on both.
 //
 // Nothing here knows a style, an effect or an eye by its name. The numbers come from the parts of the screen after
-// they have made the picture: from what they say of themselves, and by letting the lids, the halo, the blood and the
-// negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new number here: until it
-// has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
+// they have made the picture: from what they say of themselves, and by letting the lids, their line, the skin, the
+// halo, the blood and the negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new
+// number here: until it has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
 #pragma once
 #include "../main/apps/app_eyes/engine/model/night.h"
 #include "../main/apps/app_eyes/engine/view/eye_screen.h"
@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <memory>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace eyes {
@@ -37,6 +38,9 @@ enum class Asked : int {
     Crossed,     // Pixels that the outlines run through.
     Red,         // Pixels near the middle where a shape is not black, but has a colour of its own.
     Dimmed,      // Pixels from which the lids and their shadow take light.
+    Lined,       // Pixels of the line along the lids.
+    Around,      // Pixels of the skin around the eye,
+    Tones,       // and how often its tone changed in this picture and the nine before it: then all its strips are sent.
     Beyond,      // Pixels of the halo in the night beyond the lids.
     Blood,       // Pixels of blood.
     Turned,      // Pixels of the negative.
@@ -58,6 +62,9 @@ inline constexpr std::array<const char*, AskedCount> AskedNames = {
     "pixels that the outlines run through",
     "pixels in the red middle",
     "pixels dimmed by the lids",
+    "pixels of the line along the lids",
+    "pixels of the skin around the eye",
+    "changes of its tone in ten pictures",
     "pixels of the halo in the night",
     "pixels of blood",
     "pixels of the negative",
@@ -106,10 +113,10 @@ public:
 
         const Pose pose   = screen.life().pose();
         const bool lidded = !screen.life().quiet();
-        const bool whole  = feel::WholeEye && lidded && pose.white > 0.0f;
+        const bool whole  = lids.style().whole_eye && lidded && pose.white > 0.0f;
         // The disc of the iris on its ball: a pixel has a squared distance from the middle of the pattern.
         Disc disc;
-        disc.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press});
+        disc.set({pose.look.x, pose.look.y, pose.near, pose.tight, pose.press}, lids);
         constexpr float Rim = Radius * feel::Size;
         const float looked  = whole && iris.even() ? iris.evenFrom() : float(Iris::MostSquare);
         const float red     = float(iris.coreRadius() * iris.coreRadius());
@@ -154,6 +161,23 @@ public:
             strips([&](int top, int rows, uint16_t* pixels) { _tears->draw(top, rows, 0, ScreenSize, pixels); }, _over);
             cost[Asked::Blood] = lit(_over);
             for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
+            _over.assign(_over.size(), 0);
+            strips([&](int top, int rows, uint16_t* pixels) { lids.drawLine(top, rows, 0, ScreenSize, pixels); },
+                   _over);
+            cost[Asked::Lined] = lit(_over);
+            for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
+        }
+        if constexpr (styles::Skinned) {
+            const Skin& skin = *parts.skin;
+            _over.assign(_over.size(), 0);
+            if (lidded)
+                strips([&](int top, int rows,
+                           uint16_t* pixels) { skin.draw(lids, false, top, rows, 0, ScreenSize, pixels); },
+                       _over);
+            cost[Asked::Around] = lit(_over);
+            for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
+            _toned[_drawn % Pictures] = std::exchange(_tone, skin.step()) != skin.step();
+            cost[Asked::Tones]        = int(std::count(_toned.begin(), _toned.end(), true));
         }
         _over.assign(_over.size(), 0);
         _inversion.set(lidded ? pose.negative : Zone{});
@@ -198,9 +222,10 @@ private:
     // Where the ball shows the flat pattern, as EyeRaster finds it beside the iris.
     class Disc {
     public:
-        void set(const Eyeball::Pose& pose)
+        void set(const Eyeball::Pose& pose, const Lids& whose)
         {
             constexpr float Rim = Radius * feel::Size;
+            _ball.wear(whose);
             _ball.set(pose);
             _form = _ball.form();
             _x = Radius + _ball.middleX() * Rim, _y = Radius + _ball.middleY() * Rim;
@@ -227,6 +252,8 @@ private:
     Night<EyeRaster::Strips> _panel;
     std::array<int, Pictures> _sent{};
     int _drawn                     = 0;
+    std::array<bool, Pictures> _toned{};  // Whether the skin got another tone,
+    int _tone                      = 0;   // and the one that it has.
     std::vector<uint16_t> _picture = std::vector<uint16_t>(ScreenSize * ScreenSize);
     std::vector<uint16_t> _night = _picture, _over = _picture,
                           _strip  = std::vector<uint16_t>(ScreenSize * EyeRaster::StripRows);
@@ -239,6 +266,7 @@ private:
         const Iris* iris               = nullptr;
         const Lids* lids               = nullptr;
         const Halo* halo               = nullptr;
+        const Skin* skin               = nullptr;  // In a build that has one.
         const EyeFigure::Point* points = nullptr;  // Of the outlines, as the ball shows them: not in a fast spin.
     };
     static Parts parts_of(const EyeScreen& screen)
@@ -252,6 +280,8 @@ private:
                 parts.lids = part;
             } else if constexpr (std::is_same_v<Part, Halo>) {
                 parts.halo = part;
+            } else if constexpr (std::is_same_v<Part, Skin>) {
+                parts.skin = part;
             } else if constexpr (requires { part->outlines.points; }) {
                 parts.points = part->outlines.points.data();
             }

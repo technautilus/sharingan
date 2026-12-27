@@ -16,16 +16,20 @@ namespace eyes {
  * a place on the screen.
  *
  * The iris is a round disc on the front of a ball that turns about its middle, and not quite flat: a low dome, or a
- * shallow bowl if feel::BallBowl is above zero. Its rim is a circle of radius 1 at some distance from that middle,
+ * shallow bowl if BallBowl of its style is above zero. Its rim is a circle of radius 1 at some distance from that middle,
  * and its own middle lies a little before the rim or behind it. It is seen from far away. One rotation gives all
  * that is seen of it: where the iris is, how narrow it is, and how far the pupil leads the rim or stays behind it.
  *
  * At rest the ball is exactly the flat round pattern: every point is seen where it is drawn.
  *
+ * How deep the ball is, and how far it turns, is a matter of the style that it wears.
+ *
  * Lengths are in radii of the iris. On the screen they count from its middle, with down and right positive. Nothing
  * here divides or takes a root for a point, except the quick ones of fast_math.h.
  */
 class Eyeball {
+    EYES_WEARS_A_STYLE
+
 public:
     struct Pose {
         float x = 0.0f, y = 0.0f;  // Where the middle of the rim is seen: the look.
@@ -51,16 +55,16 @@ public:
         const bool away = far > 1e-5f;
         _nx     = away ? pose.x / far : 1.0f;
         _ny     = away ? pose.y / far : 0.0f;
-        _sine   = away ? std::min(far * (1.0f / feel::BallDeep), feel::BallMost) : 0.0f;
+        _sine   = away ? std::min(far * (1.0f / _style->ball_deep), _style->ball_most) : 0.0f;
         _cosine = quick_root(1.0f - _sine * _sine);
         if (!away) _cosine = 1.0f;
         _uncosine = 1.0f / _cosine;
         _size     = 1.0f + pose.near;
         _flat     = 1.0f - pose.press;
         _unsize = 1.0f / _size, _unflat = 1.0f / _flat;
-        _drop   = pose.press * feel::PressDrop;
-        _middle = feel::BallDeep * _sine;
-        _lag    = feel::BallBowl * _sine;
+        _drop   = pose.press * _style->press_drop;
+        _middle = _style->ball_deep * _sine;
+        _lag    = _style->ball_bowl * _sine;
         _bowl   = _lag * _uncosine;
     }
 

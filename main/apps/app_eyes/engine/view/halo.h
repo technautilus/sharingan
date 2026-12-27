@@ -22,6 +22,8 @@ namespace eyes {
  * It begins well below the tone of the eye: so the edge of a lid is as clean a line as it is without the halo. Where
  * the eye is narrow there is less of it; a shut eye has none. It ends at the rim of the round screen.
  *
+ * A line along the lids stands before it: then it begins where the line ends.
+ *
  * It is light in the black, so it needs no mixing: a pixel is one look into a table of tones. It follows each lid
  * column by column: how far a pixel is from the lid is taken along its column, and made shorter where the lid is
  * steep there.

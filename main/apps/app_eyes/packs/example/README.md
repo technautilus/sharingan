@@ -11,6 +11,7 @@ The example of a pack, with every line that a pack can have. It is a small watch
 | Line of [`pack.h`](pack.h) | | |
 | --- | --- | --- |
 | `EYES_STYLE` | `round` | The example of a shape of the eye: [`styles/round.h`](../../styles/round.h). |
+| `EYES_STYLES` | `(dark, sasuke_eternal)` | One eye with a shape of its own: [`styles/dark.h`](../../styles/dark.h) says that the ball is dark around the iris, and all else is `round`. |
 | `EYES_CHARACTER` | `restless` | The example of a character: [`characters/restless.h`](../../characters/restless.h). |
 | `EYES_EFFECTS` | `Turn, Glow` | The pattern turns once around, or the eye glows. |
 | `EYES_CHANGES` | `Awakening, Rings` | `Awakening` between the Sharingan and each of the two others, `Rings` between those two. |
@@ -36,7 +37,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,036 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**No.** The firmware compiles with it, and its test passes; nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_example`, says what to look at there: the lids of the round eye dim 19,300 pixels in one picture, 96 % more than the heaviest measured picture of the watch as it comes, and its tables take 1,068 bytes more of the fast memory. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Made by
 

@@ -14,6 +14,7 @@
 #include "inversion.h"
 #include "iris.h"
 #include "lids.h"
+#include "skin.h"
 #include "tears.h"
 #include <cstdint>
 
@@ -110,7 +111,9 @@ public:
     // else into it.
     Ground ground(int strip) const
     {
-        return ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
+        const Ground night = ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
+        if constexpr (styles::Skinned) return _skin->ground(night, strip * EyeRaster::StripRows, EyeRaster::StripRows);
+        return night;
     }
     // The same for parts that put() has posed.
     static Ground ground(int strip, bool lidded, const Lids& lids, const EyeRaster& raster, const Halo& halo,
@@ -150,6 +153,7 @@ public:
         each("figure", _figure.get());
         each("lids", _lids.get());
         each("halo", _halo.get());
+        if constexpr (styles::Skinned) each("skin", _skin.get());
     }
     // For the measurement: where the time went since the last call. Not while a half is at work.
     PartTimes takeTimes()
@@ -208,6 +212,7 @@ private:
     // measured): so it leaves the fast one to the parts that are always at work.
     const Fast<Tears> _tears = make_slow<Tears>();
     Inversion _inversion;
+    [[no_unique_address]] decltype(skin_of_the_build()) _skin = skin_of_the_build();
 
     std::array<PartTimes, Halves> _times{};
     std::array<uint32_t, TintJobs> _tinted{};  // Each job for itself: two cores may be at two jobs of one half.
