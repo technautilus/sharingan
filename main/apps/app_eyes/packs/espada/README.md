@@ -7,8 +7,6 @@ The eyes of two enemies in Bleach, as the anime paints them:
 - **Ulquiorra Cifer:** a flat emerald iris in a thin dark line, with a slit that is wider above than below. The upper lid is one flat line just above it, and a little white is seen below the iris. He looks as if nothing could matter.
 - **Grimmjow Jaegerjaquez:** a light blue iris, a darker shade of the same blue around a small pupil, with a heavy black ring around it all.
 
-Ulquiorra's tear line and Grimmjow's green mark at the corner are missing: the watch cannot draw on the skin yet.
-
 ![Both eyes in five states](states.png)
 
 *From left to right: at rest, half covered, turned by a finger, the light of a Cero gathering, and the Cero.*
@@ -46,9 +44,12 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 `preview.gif` is that film from 3.5 s on, with every third picture and 64 colours, so that the file stays small.
 
-## Grimmjow in his own lids
+## What is still missing
 
-A pack has one shape of the eye, so here Grimmjow looks out of Ulquiorra's lids. His own are drawn too, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them.
+- **Ulquiorra's tear line,** which runs from the lower lid down his cheek. Nothing can be drawn on the skin yet.
+- **Grimmjow's green mark** behind the outer corner, for the same reason.
+- **Grimmjow's own lids.** A pack has one shape of the eye, so here he looks out of Ulquiorra's lids. His own are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
+- **The slit after a finger.** When a finger turns the eye and lets go, the slit stays as it lies, also on its side. A key sets it upright again. No power of this pack turns it.
 
 ## Measured on the watch
 

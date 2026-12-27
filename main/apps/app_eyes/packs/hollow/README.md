@@ -44,9 +44,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 `preview.gif` is that film from 3.5 s on, with every third picture and 64 colours, so that the file stays small.
 
-## The second release in green
+## What is still missing
 
-In the anime the ball of Ulquiorra's eye is a deep green then, and not black. A pack has one colour for the ball, so here it is that of the Hollow. His own lids with the green are drawn too, in [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h). `-DEYES_STYLE=ulquiorra_segunda` behind the line above builds the pack with them; then the Hollow has a green ball as well.
+- **The green ball of the second release.** In the anime the ball of Ulquiorra's eye is a deep green then, and not black. A pack has one colour for the ball and one shape of the eye, so here both are those of the Hollow. His own lids with the green are drawn already, in [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h). `-DEYES_STYLE=ulquiorra_segunda` behind the line above builds the pack with them; then the Hollow has them as well.
+- **His tear line,** which is broad and black in this form. Nothing can be drawn on the skin yet.
+- **The slit after a finger.** When a finger turns the eye and lets go, the slit stays as it lies, also on its side. A key sets it upright again. No power of this pack turns it.
 
 ## Measured on the watch
 
