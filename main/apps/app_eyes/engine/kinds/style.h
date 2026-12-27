@@ -103,7 +103,9 @@
     number(51, float, skin_full, SkinFull, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 8.0f,                                    \
            "The skin has its full tone so far from the middle of the screen")                                          \
     number(52, float, skin_end, SkinEnd, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 8.0f,                                      \
-           "And from there it fades into the night, which begins so far from the middle: 0 is no skin")
+           "And from there it fades into the night, which begins so far from the middle: 0 is no skin")                \
+    number(53, float, lower_line_shut, LowerLineShut, 1.0f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                         \
+           "So much of the width of the line of the lower lid is left when the upper one is shut")
 
 namespace eyes {
 

@@ -63,8 +63,12 @@ public:
 
     // So much of the light, 0..1, in the colour of the style.
     void light(const Style& style, float light);
-    // For lids that stand in another way: what their arcs say, from the first column of the screen on.
-    void make(const Style& style, const LidPlace* lids, const LidSlopes& slopes);
+    // How much of its width the line of the lower lid has, for an upper lid that is so far on its way from its rest to
+    // shut, 0..1: all of it up to the half of that way, and from there it falls to what the style leaves.
+    static float share(const Style& style, float closed);
+    // For lids that stand in another way: what their arcs say, from the first column of the screen on. The line of the
+    // lower one has such a share of its width.
+    void make(const Style& style, const LidPlace* lids, const LidSlopes& slopes, float share);
     // The lids have another style: what was made is of the old one.
     void forget()
     {
@@ -127,7 +131,11 @@ struct NoLidLine {
     void light(const Style&, float)
     {
     }
-    void make(const Style&, const LidPlace*, const LidSlopes&)
+    static float share(const Style&, float)
+    {
+        return 1.0f;
+    }
+    void make(const Style&, const LidPlace*, const LidSlopes&, float)
     {
     }
     void forget()

@@ -120,7 +120,13 @@ void LidLine::light(const Style& style, float light)
     }
 }
 
-void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& slopes)
+float LidLine::share(const Style& style, float closed)
+{
+    const float part = std::clamp(2.0f * closed - 1.0f, 0.0f, 1.0f);
+    return 1.0f - (1.0f - style.lower_line_shut) * part * part * (3.0f - 2.0f * part);
+}
+
+void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& slopes, float share)
 {
     _stale = false;
     _first = ScreenSize, _last = 0;
@@ -130,11 +136,12 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
     }
     const Outline& o = style.shape;
     const auto row   = [](float y) { return Middle + y * Unit; };
+    const float in = style.lower_line_in * share, middle = style.lower_line * share, out = style.lower_line_out * share;
     // The rows of a tip go away from its corner, to the left at the inner one.
     const Tip inner(Radius + o.inner_x * IrisRadius, row(o.inner_y), style.tip_in, 0.0f, style.upper_line_in,
-                    style.lower_line_in, -slopes.upper_in, -slopes.lower_in);
+                    in, -slopes.upper_in, -slopes.lower_in);
     const Tip outer(Radius + o.outer_x * IrisRadius, row(o.outer_y), style.tip_out, style.tip_out_drop,
-                    style.upper_line_out, style.lower_line_out, slopes.upper_out, slopes.lower_out);
+                    style.upper_line_out, out, slopes.upper_out, slopes.lower_out);
     const float length = 1.0f / (outer.x - inner.x);
     constexpr int Last = int(std::tuple_size_v<decltype(_places)>) - 1;
     for (int i = 0; i <= Last; ++i) {
@@ -153,7 +160,7 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
             const float upper = met ? 0.5f * (here.upper + here.lower) : here.upper, lower = met ? upper : here.lower;
             top    = upper - width(style.upper_line_in, style.upper_line, style.upper_line_out, part) *
                                  along((after.upper - before.upper) * each) * Unit;
-            bottom = lower + width(style.lower_line_in, style.lower_line, style.lower_line_out, part) *
+            bottom = lower + width(in, middle, out, part) *
                                  along((after.lower - before.lower) * each) * Unit;
         }
         constexpr float Least = -8.0f * Sub, Most = (ScreenSize + 8.0f) * Sub;
