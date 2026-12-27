@@ -1,6 +1,6 @@
-# Sharingan
+# The eye of Irisling
 
-The app that turns the round screen into an eye. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
+The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
 
 Nothing of the eye is a stored picture or a film. For every refresh of the panel, 59 times a second, the app works out a **pose**: where the eye looks, how its lids stand, what its power shows. Then it draws the eye in that pose. A picture has to be ready within one refresh, 16.8 ms, on both cores of an ESP32-S3.
 
@@ -27,7 +27,7 @@ In `model/`:
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
 | `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
-| `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
+| `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. And the way back of an eye that stands upright. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
 | `room.h` | How near the pictures of a scene came to being late, and how much more work they could bear. The measuring firmware fills it in. |
@@ -156,16 +156,19 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
 | A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
-| A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. |
+| A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. A target may lie below zero: below zero `Tight` drives the pattern outwards. |
 | A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` or `StareTight` takes what the stare has done off a target, or off the part that an out gives, and `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. |
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Such a key is the only one of its track, and no other track follows it. |
+| Room | A track has up to 8 keys and 4 outs, and an effect up to 2 tracks. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
 | An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, which takes steps only. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). |
+
+**`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
 
@@ -293,6 +296,8 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
+Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
    ```python
@@ -321,12 +326,14 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
-   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes, as in `juzu.py`. The pupil is round, and another one is a shape, as in `tokage.py`, with `pupil` left out.
+   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
+
+   If the pattern must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
 
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
-2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:
+2. The tool needs Python 3.12 or newer, with numpy and shapely. This makes an environment for it in `build/`, once:
 
    ```bash
    python3 -m venv build/eyes_tool
@@ -351,6 +358,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
    build/preview_<pack>/eyes_preview build/out <name>              # build/out/eye-02.png, kind-01-02.png, kind-02-03.png and their ways back, for the second eye of the pack
    build/preview_<pack>/gaze_preview film build/out.rgb <name> 20  # 20 seconds of its life, at half size
    build/preview_<pack>/gaze_preview finger build/turn.rgb <name>  # a finger turns it, and lets go
+   build/preview_<pack>/gaze_preview finger build/back.rgb <name> 2 80  # the same slowly, by 80 degrees
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
@@ -358,6 +366,40 @@ The app takes a new eye as it comes, by what it is and not by its number:
 8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. Two tests go over the eyes of your pack, and `ctest --test-dir build/eyes_preview -R _<pack> --output-on-failure` runs them in the usual build, with a third one that is about its effects. In `eye_pack_test_<pack>` each eye lives, is shaken, uses its power, and is reached by the keys. `eye_change_test_<pack>` compares the pictures of every fast change with the exact outlines, and says what to do if one is wrong; with the names of eyes behind it, it looks only at the changes to and from these. In the watch as it comes, the other tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it; the tests that need a certain eye name it. If `eye_cost_test` fails there, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
 
 What an eye puts into the table is named after its file and stands in lines of its own, and the order of a watch stands in its pack. So two people who add an eye change different lines, and git merges both. If it does not, do not solve the conflict in the table by hand: take either side, run the tool again and commit what it writes. The table is made from the drawings and from the order of the watch as it comes alone.
+
+### An eye that stands upright
+
+A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Three lines of a drawing say how it stands, and each may be left out:
+
+| Line | Values | Without it | What it says |
+| --- | --- | --- | --- |
+| `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
+| `upright_pace` | 1 to 20 | 6 | How fast it swings back. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that. |
+| `turns` | `True`, `False` | `True` | Whether its power may turn the pattern. With `False` an effect that turns it further than a tremble is not for this eye. Its other effects are. |
+
+A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
+
+```python
+EYE = Eye(
+    name="...",
+    level="Mangekyo",
+    shapes=[(SLIT, 1)],
+    colours=[...],
+    upright=2,
+)
+```
+
+| The pattern | For example | Its lines |
+| --- | --- | --- |
+| A lying bar | `sennin.py` | `upright=2, turns=False` |
+| A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
+| A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
+
+Under the finger such an eye is as heavy as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
+
+Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
+
+How the way back feels is the same for all eyes, but for the pace: the numbers are in `model/feel.h`, `UprightCatch` and those below it.
 
 ## The shape of the eye
 
@@ -370,6 +412,8 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
 ### Make a style
+
+The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
 1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
@@ -518,11 +562,13 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 | `film` | Some seconds of its life, with taps, a key or shaking. |
 | `effect` | One use of the power, with one effect. |
 | `change` | The way from one eye to others, at the seconds that you say. |
-| `finger` | A finger that turns it and lets go. |
+| `finger` | A finger that turns it, faster and faster, and lets go. Or slowly, by so many degrees. |
 | `poses` | The lids and the looks, one by one. |
 | `count` | No picture: how often it does what in a minute. |
 
 `python3 tools/eyes_preview/sheet.py out.png <films>` puts pictures of one or more films on one sheet, and needs nothing but Python. All of them take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
+
+[`tools/eyes_web`](../../../tools/eyes_web/README.md) is the living eye in a browser, from the same code: tap it, drag it, press the arrow keys, shake it.
 
 The tools and tests without a name behind theirs are the watch as it comes. For every part that waits, and every pack, there are more of them, with its name:
 
@@ -546,8 +592,8 @@ A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/eye_cost_test                  # the watch as it comes: the pack uchiha
-build/eyes_preview/eye_cost_pack_konpeito         # a pack
-build/eyes_preview/eye_cost_style_gentle          # a style that waits in the folder, with the character of the watch
+build/eyes_preview/eye_cost_pack_kimetsu          # a pack
+build/eyes_preview/eye_cost_style_cold            # a style that waits in the folder, with the character of the watch
 build/eyes_preview/eye_cost_character_veteran     # a character that waits, with the style of the watch
 build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait too, and a sheet for each scene
 build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes
@@ -557,7 +603,7 @@ A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name
 
 **How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
 
-> style gentle, at rest (momoshiki, its power): 50,958 lit pixels, 33 % more than a picture of the default that is alike (38,331).
+> style cold, at rest, with blood (sasuke_eternal, effect blood): 11,379 pixels of blood, 10 % more than a picture of the default that is alike (10,301).
 
 - *Than the heaviest measured picture of the default* is the serious one: no watch has ever drawn so much in time.
 - *Than a picture of the default that is alike* means that the default has heavier pictures, but not in this state. The states are at rest, alive (the lids or the look are somewhere else) and in a change, each with what is laid over the eye: a glow, outlines drawn twice, a negative, blood. An eye rests for most of its time, so more at rest is more current, and less room for what comes on top.

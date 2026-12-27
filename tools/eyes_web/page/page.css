@@ -1,0 +1,132 @@
+:root {
+  --ground: #08080a;
+  --raised: #17171b;
+  --line: #2a2a31;
+  --quiet: #92929e;
+  --text: #ececf1;
+  --accent: #e5322d;
+  font: 15px/1.45 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--ground);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 12px 20px; }
+h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
+#packs { display: flex; flex-wrap: wrap; gap: 2px; }
+#packs button { padding: 6px 12px; border-radius: 99px; color: var(--quiet); }
+#packs button:hover { color: var(--text); }
+#packs button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+
+main { flex: 1; display: flex; justify-content: center; min-width: 0; }
+#stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 16px 8px; }
+
+/* As large as the window lets it be. */
+#watch {
+  width: min(100%, 720px, max(280px, 100dvh - 330px)); aspect-ratio: 1; border-radius: 50%;
+  background: #000; box-shadow: 0 0 0 1px #24242a, 0 0 0 10px #101013, 0 0 0 11px #24242a; margin: 12px;
+}
+#eye { display: block; width: 100%; height: 100%; border-radius: 50%; touch-action: none; cursor: grab; }
+#eye:active { cursor: grabbing; }
+#watch.shaken { animation: shaken .25s linear infinite; }
+@keyframes shaken { 25% { transform: translateX(-9px) rotate(-1.5deg); } 75% { transform: translateX(9px) rotate(1.5deg); } }
+
+#controls { display: flex; align-items: center; gap: 8px; }
+#controls button { font-size: 28px; line-height: 1; width: 44px; height: 40px; padding-bottom: 5px; border-radius: 8px; color: var(--quiet); }
+#controls button:hover { background: var(--raised); color: var(--text); }
+#name { min-width: 11em; text-align: center; font-size: 18px; }
+
+#hints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; color: var(--quiet); }
+#hints b { color: var(--text); font-weight: 600; margin-right: 3px; }
+#shake { border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; color: var(--text); touch-action: none; user-select: none; -webkit-user-select: none; }
+#shake:hover { background: var(--raised); }
+
+#eyes { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#eyes button { flex: none; padding: 3px; border-radius: 50%; }
+#eyes canvas { display: block; width: 52px; height: 52px; border-radius: 50%; background: #141417; }
+#eyes button:hover { box-shadow: 0 0 0 2px var(--line); }
+#eyes button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--text); }
+
+footer { padding: 6px 20px 12px; color: var(--quiet); font-size: 13px; text-align: center; }
+footer a { margin-left: 10px; }
+
+#rate { position: fixed; left: 12px; top: 62px; padding: 8px 12px; border-radius: 8px; background: var(--raised);
+  font-size: 13px; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
+
+@media (pointer: coarse) { #keys { display: none; } }
+
+.round { border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; }
+.round:hover { background: var(--raised); }
+.strong { background: var(--text); color: #111; border-color: var(--text); }
+.strong:hover { background: #fff; }
+.small { padding: 4px 6px; color: var(--quiet); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.small:hover { color: var(--text); }
+.quiet { color: var(--quiet); }
+.line { display: flex; align-items: center; gap: 10px; }
+.wrap { flex-wrap: wrap; }
+
+#editor { flex: none; width: 350px; padding: 4px 20px 16px 4px; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#editor section { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+#editor > .line:first-child { padding-bottom: 12px; }
+h2 { font-size: 13px; font-weight: 600; color: var(--quiet); margin: 0 0 8px; }
+input:not([type]), input[type=text] { font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; flex: 1; }
+
+#bar { position: relative; height: 26px; border-radius: 13px; margin: 4px 10px 14px; cursor: copy; }
+#bar button { position: absolute; top: -3px; width: 20px; height: 32px; margin-left: -10px; border-radius: 10px; border: 2px solid #d0d0d6; box-shadow: 0 0 0 1px #000; touch-action: none; padding: 0; }
+#bar button[aria-pressed=true] { border-color: #fff; box-shadow: 0 0 0 1px #000, 0 0 0 3px #fff; z-index: 1; }
+#colour { width: 48px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+#colour-off { margin-left: auto; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { width: 50px; height: 50px; border-radius: 50%; padding: 3px; }
+.chips button:hover { box-shadow: 0 0 0 2px var(--line); }
+.chips button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--text); }
+.chips canvas { display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--raised); }
+.chips .plus { border: 1px dashed var(--quiet); font-size: 22px; line-height: 1; color: var(--quiet); }
+.chips button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+#rings button { width: 36px; height: 36px; border-radius: 10px; background: var(--raised); }
+#rings .plus { background: none; }
+#shape, #ring { margin-top: 10px; }
+#shelf { max-height: 236px; overflow-y: auto; margin-top: 10px; padding: 8px; background: #0f0f12; border-radius: 12px; }
+
+.slider { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; min-height: 30px; }
+.slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.tick { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
+input[type=range] { width: 100%; accent-color: var(--text); }
+
+#verdict { margin: 0 0 8px; }
+.heavy { color: #ffb454; }
+#cost.old { opacity: .4; }
+.count { display: grid; grid-template-columns: 1fr auto; font-size: 13px; color: var(--quiet); margin-top: 6px; }
+.count span { font-variant-numeric: tabular-nums; }
+.count b { grid-column: 1 / 3; position: relative; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--raised); }
+.count b::after { content: ""; position: absolute; left: 66.67%; top: -2px; height: 8px; width: 1px; background: var(--quiet); }
+.count i { display: block; height: 100%; border-radius: 2px; background: #6f9bd8; }
+.count.heavy { color: #ffb454; }
+.count.heavy i { background: #ffb454; }
+summary { font-size: 13px; color: var(--quiet); cursor: pointer; margin-top: 10px; }
+#wrong, #file-wrong { color: #ffb454; margin: 8px 0 0; }
+#wrong:empty, #file-wrong:empty { display: none; }
+
+dialog { background: #101013; color: inherit; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; width: min(760px, 94vw); }
+dialog::backdrop { background: #000a; }
+dialog h2 { flex: 1; margin: 0; font-size: 17px; color: var(--text); }
+dialog .line { margin-bottom: 10px; }
+dialog code { font-size: 13px; overflow-wrap: anywhere; }
+#texts .line { justify-content: space-between; margin: 14px 0 6px; }
+pre { margin: 0; padding: 12px; background: var(--ground); border-radius: 10px; font-size: 12px; line-height: 1.5; overflow: auto; max-height: 240px; }
+
+/* On a small screen the eye stays in view above the controls. */
+@media (max-width: 860px) {
+  .editing main { flex-direction: column; align-items: center; justify-content: flex-start; }
+  .editing #stage { flex: none; width: 100%; position: sticky; top: 0; background: var(--ground); z-index: 2; }
+  .editing #watch { width: 250px; }
+  .editing #controls, .editing #hints, .editing #eyes { display: none; }
+  #editor { width: 100%; max-width: 480px; max-height: none; padding: 4px 18px 16px; }
+}

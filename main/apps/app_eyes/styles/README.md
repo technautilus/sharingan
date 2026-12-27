@@ -7,11 +7,19 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | `uchiha` | **The style of the watch.** A long, low, slanted eye, measured from a picture of Itachi's. | Yunho Ding |
 | `round` | The example of another style: a rounder, wide-awake eye with a warmer white. | Yunho Ding |
 | [`cold`](#cold), `cold_right` | Narrow and sharp, with a flat upper lid and a pointed outer corner. | Yunho Ding, with Claude |
-| [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Yunho Ding, with Claude |
-| [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Yunho Ding, with Claude |
 | [`dark`](#for-single-eyes) | For single eyes of a pack: the ball is dark around the iris, and the iris has no line around it. All else is the style of its pack. | Yunho Ding, with Claude |
 
-Three more styles belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
+Two more styles belong each to the eyes of a series, and come with its [pack](../packs/README.md): `kimetsu` and `makima`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-series) shows them.
+
+Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (with a green ball), `grimmjow` and `hollow_ichigo` (with a black one). They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+
+One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
+
+`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md).
+
+`orochimaru`, a slanted almond with a low, pointed inner corner and a grey white, comes with [the pack of its name](../packs/orochimaru/README.md).
+
+`hawk`, a very long slit under a nearly straight lid, comes with the pack [`grandline`](../packs/grandline/README.md).
 
 ## Choose one
 
@@ -37,7 +45,7 @@ In the usual build, without a choice, every style has a preview of its own: `gaz
 
 ## For single eyes
 
-A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (gentle, sarada)`. Any style of this folder can be named there, if its iris is as large as that of the pack.
+A [pack](../packs/README.md#a-style-for-single-eyes) has one style for its eyes, and may give single eyes another one: `#define EYES_STYLES (dark, madara), (cold, sarada)`. Any style of this folder can be named there, if its iris is as large as that of the pack.
 
 A file that is made for single eyes says only what it changes. [`dark.h`](dark.h) has two lines, `White` and `RimLine`: the eye keeps the lids, the shadow and the look of its pack, and the ball around its iris is dark. A number that such a file leaves out is that of the style of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_STYLE=dark`, it is the style of the watch with a dark ball.
 
@@ -47,23 +55,11 @@ A file that is made for single eyes says only what it changes. [`dark.h`](dark.h
 
 A narrow eye that is not impressed. The upper lid is one long, nearly straight line just above the pupil, the shadow under it is thin and hard, and the outer corner is a point drawn far up. The white is cool. It moves its look and hardly its lids, and its glare is a slit. Made by Yunho Ding, with Claude.
 
-## gentle
-
-<img src="images/gentle.gif" width="233" alt="Itachi's pattern in a tall, round eye whose outer corner hangs lower than the inner one">
-
-A young, soft eye. The upper lid is a high arch that leaves nearly all of the iris to be seen, and falls in one bow to an outer corner that lies lower than the inner one. The white is light and warm. Even its glare looks more sulky than dangerous. Made by Yunho Ding, with Claude.
-
-## sleepy
-
-<img src="images/sleepy.gif" width="233" alt="Itachi's pattern below a heavy upper lid with a broad shadow; in the fight the lid lifts">
-
-An eye that would rather be left alone. The upper lid hangs flat across the iris, so low that the pupil lies in its broad, dark shadow, and the white is a tired grey. Shake the watch and the lid lifts for the fight. When it is over, it sinks again. Made by Yunho Ding, with Claude.
-
 ## The right eye
 
-![Each of the three styles as a pair, at rest and in the glare](images/pairs.png)
+![The style cold as a pair, at rest and in the glare](images/pairs.png)
 
-Every style on this page is a left eye. `cold_right`, `gentle_right` and `sleepy_right` are the right eyes that belong to them: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
+Every style on this page is a left eye. `cold_right` is the right eye that belongs to `cold`: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
 
 A pack cannot name both eyes of a pair yet, one for its eyes and one for a single eye: the build says so.
 

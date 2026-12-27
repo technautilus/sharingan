@@ -88,6 +88,11 @@ public:
     {
         return _angle + _hand;
     }
+    // Of it, what the hand has turned it by since the last change began. Without a change all eyes stand as they are drawn.
+    float turnedByHand() const
+    {
+        return _hand;
+    }
     // Another number whenever the outlines are not the same any more, apart from the angle of the whole eye.
     uint32_t version() const
     {

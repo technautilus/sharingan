@@ -10,7 +10,7 @@
 //   build/eyes_preview/gaze_preview film   out.rgb itachi 20 [shrink [seed [shake_from shake_to [how_hard [key_at
 //   [taps]]]]]] build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
 //   build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
-//   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink]
+//   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink [degrees]]
 //   build/eyes_preview/gaze_preview poses  out.rgb itachi
 //   build/eyes_preview/gaze_preview count  itachi [minutes [seed]]
 //   build/eyes_preview/gaze_preview work
@@ -210,8 +210,9 @@ void change(const char* path, const char* from, const std::vector<std::string>& 
     std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / 2, film.count() * Refresh);
 }
 
-// An eye that has its lids, turned by a finger around the middle, faster and faster, and let go.
-void finger(const char* path, const char* name, int shrink)
+// An eye that has its lids, turned by a finger around the middle, faster and faster, and let go. Or slowly by so many
+// degrees, held for a moment, and let go. That film, and any of an eye that stands upright, lasts until its lids are back.
+void finger(const char* path, const char* name, int shrink, float degrees)
 {
     constexpr float Middle = ScreenSize / 2, Out = 160.0f;  // Pixels: where the finger goes.
     constexpr float Faster = 0.008f, Fastest = 0.24f;       // Of a turn in radians, from picture to picture.
@@ -229,11 +230,16 @@ void finger(const char* path, const char* name, int shrink)
     };
     while (screen->life().pose().white < 1.0f && time < 60.0f) next(false, false);
     for (int i = 0; i < 60; ++i) next(false, i >= 48);
-    for (int i = 0; i < 45; ++i) {
+    constexpr int Slow = 60;  // Pictures.
+    for (int i = 0; i < Slow && degrees != 0.0f; ++i) angle += degrees * feel::Degree / Slow, next(true, true);
+    for (int i = 0; i < 18 && degrees != 0.0f; ++i) next(true, true);
+    for (int i = 0; i < 45 && degrees == 0.0f; ++i) {
         pace = std::min(pace + Faster, Fastest), angle += pace;
         next(true, true);
     }
     for (int i = 0; i < 150; ++i) next(false, true);
+    const bool on = degrees != 0.0f || designs()[screen->current()].upright > 0;
+    while (on && screen->life().pose().white < 1.0f && film.count() < 2000) next(false, true);
     std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / shrink,
                 film.count() * Refresh);
 }
@@ -425,7 +431,7 @@ int main(int argc, char** argv)
     } else if (what == "change" && argc >= 5) {
         change(argv[2], argv[3], {argv + 4, argv + argc});
     } else if (what == "finger" && argc >= 4) {
-        finger(argv[2], argv[3], int(number(4, 2.0f)));
+        finger(argv[2], argv[3], int(number(4, 2.0f)), number(5, 0.0f));
     } else if (what == "count" && argc >= 3) {
         count(argv[2], number(3, 80.0f), argc > 4 ? uint32_t(std::strtoul(argv[4], nullptr, 10)) : feel::LifeSeed);
     } else if (what == "poses" && argc >= 4) {

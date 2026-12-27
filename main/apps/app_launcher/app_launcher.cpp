@@ -56,7 +56,7 @@ void AppLauncher::onLauncherRunning()
     int app_id = -1;
     if (AppEyes::soakOpens()) {
         for (const auto& app : getAppProps())
-            if (app.info.name == "Sharingan") app_id = app.appID;
+            if (app.info.name == "Irisling") app_id = app.appID;
     }
 #else
     const int app_id = _view->update();

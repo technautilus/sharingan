@@ -58,6 +58,12 @@ struct EyeDesign {
     // The iris of an eye that has more than these three colours, or has them at other distances: from the middle to
     // the rim, and even from one to the next. The three colours above are then those that it has at their distances.
     std::span<const Stop> stops = {};
+    // How the pattern stands: for one that must not lie aslant, as a slit.
+    uint8_t upright = 0;  // In how many positions, evenly around, it stands as it should, 0..12. One of them is that
+                          // of its drawing. 0: it is free, and stays where the finger leaves it.
+    bool turns = true;    // Its power may turn it: see play::fits() in engine/play/track.h.
+    // How fast it swings back when the finger has gone (model/turntable.h), 1..20 per second.
+    float upright_pace = 6.0f;
 };
 
 // The eyes of the watch, in their order.

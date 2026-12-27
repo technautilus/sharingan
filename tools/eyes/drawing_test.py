@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """What path() of drawing.py makes of the paths of an SVG file, and what it says to those that it cannot read. And how
-the colours of an iris are read.
+the colours of an iris are read, and how a pattern stands.
 
     python tools/eyes/drawing_test.py
 """
 
 import math
+from pathlib import Path
+import tempfile
 
+from bake_eyes import bake, load
 from drawing import MIDDLE_AT, RED, Wrong, path, stops, three
 
 
@@ -121,6 +124,34 @@ def colours():
     assert three(line) == ((0, 0, 0), (150, 25, 0), (0, 0, 255))
 
 
+def stands():
+    """An eye that says nothing of how it stands gives the line that it always gave, and what cannot be is refused."""
+    text = """from drawing import RED, Eye, disc
+EYE = Eye(name="one", level="Tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RED, {})
+"""
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "tests") as folder:
+        folder = Path(folder)
+
+        def line(more):
+            (folder / "one.py").write_text(text.format(more), encoding="utf-8")
+            return next(line for line in bake(["one"], folder)[0].splitlines() if "EyeDesign one" in line)
+
+        assert line("") == line("upright=0, upright_pace=6, turns=True") and line("").endswith("0.000f, 0.000f};")
+        assert line("upright=2").endswith("0.000f, {}, 2, true, 6.00f};")
+        assert line("upright=1, upright_pace=7.5, turns=False").endswith(", {}, 1, false, 7.50f};")
+        assert line("turns=False").endswith(", {}, 0, false, 6.00f};")
+        for more, word in [("upright=13", "upright"), ("upright=-1", "upright"), ("upright=1.5", "upright"),
+                           ("upright=True", "upright"), ("upright_pace=0", "upright_pace"),
+                           ("upright_pace=21", "upright_pace"), ("turns=2", "turns")]:
+            (folder / "one.py").write_text(text.format(more), encoding="utf-8")
+            try:
+                load("one", folder)
+            except Wrong as wrong:
+                assert str(wrong).startswith(word + " is"), str(wrong)
+            else:
+                raise AssertionError(f"the tool took {more}")
+
+
 if __name__ == "__main__":
     lines()
     curves()
@@ -128,4 +159,5 @@ if __name__ == "__main__":
     ellipses()
     refused()
     colours()
+    stands()
     print("ok")

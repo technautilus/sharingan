@@ -11,9 +11,9 @@ and names for the debugger do not count. Both must be built in the same folder o
 A function or a constant that only has another name is the same on the watch: such an object is told apart, as "renamed
 only", and does not count as one that differs.
 
-    python3 tools/compare_objects.py build/before.bin build/stopwatch.bin
+    python3 tools/compare_objects.py build/before.bin build/irisling.bin
 
-With two linked images of the firmware (build/<project>.bin) it compares what the watch is flashed with, segment by
+With two linked images of the firmware (build/irisling.bin) it compares what the watch is flashed with, segment by
 segment. The hash of the ELF file in the head, and the checksum and the hash at the end, say nothing by themselves: they
 follow from everything else, and from what is there for the debugger only.
 

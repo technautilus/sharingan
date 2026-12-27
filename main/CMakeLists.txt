@@ -7,8 +7,6 @@ file(GLOB_RECURSE MY_SRCS
     "hal/*.cc"
     "hal/*.cpp"
 )
-# This program runs on the Mac: see tools/asset_baker/assets.cmake.
-list(FILTER MY_SRCS EXCLUDE REGEX "/apps/app_monitor/mac/")
 
 set(MY_INCS
     "."
@@ -22,8 +20,6 @@ idf_component_register(
         ${MY_INCS}
     EMBED_FILES
         "assets/sfx/boot_sfx.bin"
-    EMBED_TXTFILES
-        "hal/utils/config_ap/assets/badge_config_ap.html"
 )
 
 idf_build_get_property(asset_python PYTHON)
@@ -34,11 +30,11 @@ target_include_directories(${COMPONENT_LIB} PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/arc_top_clock"
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/status_bar")
 
-option(STOPWATCH_EYES_PROFILE "Only the app Sharingan, which switches by itself and measures" OFF)
+option(STOPWATCH_EYES_PROFILE "Only the app with the eye, which switches by itself and measures" OFF)
 if(STOPWATCH_EYES_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1)
 endif()
-set(STOPWATCH_EYES_SOAK 0 CACHE STRING "One of the long tests of Sharingan, 1 to 6 (app_eyes/soak.h)")
+set(STOPWATCH_EYES_SOAK 0 CACHE STRING "One of the long tests of the eye, 1 to 6 (app_eyes/soak.h)")
 if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
@@ -63,16 +59,12 @@ set(STOPWATCH_LAUNCHER_STRIP_ROWS 16 CACHE STRING "Launcher RGB565 strip height"
 set_source_files_properties("apps/app_launcher/view/view.cpp" PROPERTIES
     COMPILE_DEFINITIONS "STOPWATCH_LAUNCHER_STRIP_ROWS=${STOPWATCH_LAUNCHER_STRIP_ROWS}")
 
-# TinyUSB is configured by its application: here for Talk and Monitor.
-idf_component_get_property(tinyusb_lib espressif__tinyusb COMPONENT_LIB)
-target_include_directories(${tinyusb_lib} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/apps/common/usb")
-
 target_compile_options(${COMPONENT_LIB} PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++20>
     # A field that an initializer leaves out is zero, and the configurations of the drivers rely on that.
     -Wno-missing-field-initializers
 )
 
-# The firmware is built for debugging. The screens of Talk and Sharingan need full speed for a smooth picture.
-file(GLOB_RECURSE fast_sources "apps/app_talk/view/*.cpp" "apps/app_eyes/view/*.cpp")
+# The firmware is built for debugging. The screen of the eye needs full speed for a smooth picture.
+file(GLOB_RECURSE fast_sources "apps/app_eyes/view/*.cpp")
 set_property(SOURCE ${fast_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)

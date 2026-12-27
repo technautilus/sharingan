@@ -129,6 +129,30 @@ void living()
          "SideLockTo and AwayHeldTo for how long.");
 }
 
+// What a character has a share of none for, it never does: also not when something else that the dice have picked
+// cannot be now, as a stare so soon after the last one, or losing interest after a fight.
+void never()
+{
+    if (f::StareOf > 0 && f::EmberOf > 0) return;
+    for (const uint32_t seed : Seeds) {
+        Life life(seed);
+        life.be(eye_of(Level::Mangekyo));
+        // Shaken for a second, again and again. The glare after a fight glows, and that is no matter of these shares:
+        // it is over long before the next one.
+        constexpr float Every = 40.0f, Glares = 12.0f;
+        for (int i = 0; i < int(2400.0f / Refresh); ++i) {
+            const float since = std::fmod(i * Refresh, Every);
+            life.update(Refresh, true, i * Refresh > Every && since < 1.0f ? 0.9f : 0.0f);
+            const Pose pose = life.pose();
+            const bool won  = since < Glares;
+            if (life.casting()) continue;
+            if (f::StareOf == 0) need(pose.tight == 0.0f, "with StareOf = 0 it never stares by itself");
+            if (f::EmberOf == 0 && !won) need(pose.glow == 0.0f, "with EmberOf = 0 it never glows by itself");
+        }
+    }
+    std::puts("what it has a share of none for, it never does");
+}
+
 // The same seed gives the same life again: the films and the tests rely on it.
 void again()
 {
@@ -246,6 +270,7 @@ void drawn()
 int main()
 {
     living();
+    never();
     again();
     asked();
     shaken();

@@ -1,0 +1,21 @@
+name: An eye or an idea
+description: An eye, a pack or an effect that you would like to see, or want to make.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to see
+      description: Words are enough. A sketch or a picture helps; say who drew it.
+    validations:
+      required: true
+  - type: dropdown
+    id: maker
+    attributes:
+      label: Do you want to make it yourself?
+      options:
+        - "Yes"
+        - Yes, with help
+        - No, it is an idea for anybody
+    validations:
+      required: true

@@ -11,7 +11,7 @@
 #define RimLine RimLineOfGentle
 #define PressMost PressMostOfGentle
 #define BallDeep BallDeepOfGentle
-#include "../main/apps/app_eyes/styles/gentle.h"
+#include "eye_gentle.h"
 #undef White
 #undef RimLine
 #undef PressMost

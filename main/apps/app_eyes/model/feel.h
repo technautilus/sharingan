@@ -33,6 +33,17 @@ inline constexpr float Brake    = 0.35f;   // and what one in the other directio
 inline constexpr float Lead     = 0.024f;  // The picture is seen a little later: so far the wheel goes ahead of the finger.
 inline constexpr bool Circles   = true;    // Small circles beside the middle turn the wheel, too.
 
+// An eye that stands upright (EyeDesign::upright) swings back when the finger has gone. The pace of it is that of the
+// eye. The three to turn first if it feels wrong: Catch, Bounce and Ease, in this order.
+inline constexpr float UprightCatch  = 2.5f;    // A wheel that runs is let run, and taken over when it is this slow.
+                                                // Lower: it nearly stops before it turns home. Higher: it is held back.
+inline constexpr float UprightBounce = 0.046f;  // Part of the way that it runs past the end, once, before it comes
+                                                // back: as Bounce, below. 0.2 is a toy, and 0.001 a door that closes.
+inline constexpr float UprightEase   = 0.15f;   // Its pull comes in over this time, as that of a muscle does. A spring
+                                                // that was held and let go would be 0.
+inline constexpr float UprightFar    = 1.5708f;  // From further away than this it takes longer: twice as long from four
+                                                 // times as far. So half a turn is no whirl.
+
 // The spin from one eye to the next: the same spring for every kind of change. The kinds themselves are files in
 // changes/.
 inline constexpr float Pace    = 9.6f;    // Higher is faster: it reaches the end after about 2.8 / Pace.

@@ -1,13 +1,3 @@
-config STOPWATCH_FFT_VECTOR
-    bool
-    default y
-    select MCUI_RENDER_VECTOR
-
-config STOPWATCH_BADGE_CODECS
-    bool
-    default y
-    select MCUI_RENDER_CODEC_JPEG
-
 menu "StopWatch diagnostics"
 
     config STOPWATCH_DISPLAY_PROBE
