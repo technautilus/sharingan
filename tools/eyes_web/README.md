@@ -30,6 +30,10 @@ open build/eyes_web/page/index.html
 - **Save** writes a small JSON file, and **Open** reads it, in the pack in which it was made. This form is a **trial**: a later version of the page may not read it. This one still reads the files of the two versions before it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
 - **For a pull request** gives the files that the repository wants of a new eye: its drawing, `tools/eyes/patterns/<name>.py`, and a pack with this eye alone, `packs/<name>/pack.h`. If you have changed what is around it, there is a third one, `styles/<name>.h`: it says only what is not as in the style of the pack, and the pack names it ([a style for single eyes](../../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes)). Put them into your copy and run `tools/eyes/bake_eyes.py`. [Add an eye](../../main/apps/app_eyes/README.md#add-an-eye) says what is left to do.
 
+![The page with the editor: on the left an eye with skin and a dark line along its lids, on the right the controls for the eye around the iris, with four points to drag on a small picture of it](../../docs/images/editor-style.png)
+
+*A trial made in the editor: rounder lids, a line along them and a skin, around the iris of Nezuko. It is an example of the controls, not a drawing of the character.*
+
 A shape of your own cannot be drawn here: that is a file of [`tools/eyes/patterns/`](../eyes/patterns/README.md).
 
 ## The words of the page
