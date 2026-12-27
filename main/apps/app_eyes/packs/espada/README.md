@@ -73,6 +73,7 @@ The outlines, which take most of the time in the watch as it comes, are nearly n
 
 | Eye | Bleach | 死神 | BLEACH |
 | --- | --- | --- | --- |
+| The pack | Espada | 十刃 | 十刃 |
 | `ulquiorra` | Ulquiorra | 乌尔奇奥拉 | ウルキオラ・シファー |
 | `grimmjow` | Grimmjow | 葛力姆乔 | グリムジョー・ジャガージャック |
 

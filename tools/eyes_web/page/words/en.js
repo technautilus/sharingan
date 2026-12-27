@@ -118,8 +118,6 @@ WORDS.en = {
   // With ?rate in the address.
   rate: "{rate} pictures a second\nlongest gap {gap} ms, {late} over {limit} ms\nready after {ready} ms at most\nin the last {seconds} seconds",
 
-  // The names of the packs. One without a line here is called as its folder.
-  packs: {},
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},
 };

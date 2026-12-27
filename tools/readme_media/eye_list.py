@@ -5,9 +5,10 @@
     python3 tools/readme_media/eye_list.py --check     writes nothing, and says whether the list is what the packs say
 
 Which eyes a pack has, and in which order, is its line EYES_ORDER. What they are called stands on the page of the pack,
-in the table under "In the list of the README": the first line has the series in English, in Chinese and in Japanese, and
-each other line an eye. The Chinese and the Japanese name may be left out: the English one stands for it. An eye without
-a line there is listed all the same, by the name of its file and the name in its drawing.
+in the table under "In the list of the README": the first line has the series in English, in Chinese and in Japanese, the
+line "The pack" the name of the pack, and each other line an eye. The Chinese and the Japanese name may be left out: the
+English one stands for it. An eye without a line there is listed all the same, by the name of its file and the name in its
+drawing. The list calls a pack by its folder, which is its name for a build; the living page shows its name.
 
 The check needs nothing but Python. The pictures need what make_media.py needs, which calls this.
 """
@@ -32,6 +33,7 @@ PAGES = {  # Each page with the list: the column of its language, what is betwee
 }
 NOT_LISTED = {"example"}  # It is there to be copied, and its eye is nobody's.
 HEADING = "In the list of the README"
+THE_PACK = "The pack"  # The line of the table with the name of the pack. An eye has the name of its file there.
 BEGIN = f"<!-- The list of the eyes, made by `{COMMAND}`: do not change it here. -->"
 END = "<!-- The end of the list. -->"
 
@@ -50,6 +52,7 @@ class Eye:
 @dataclass
 class Pack:
     name: str
+    called: tuple  # In each of LANGUAGES, as the series and the names of the eyes.
     series: tuple
     eyes: list
     nameless: list  # The files of the eyes for which the page of the pack has no line.
@@ -95,11 +98,15 @@ def read_pack(name):
         sys.exit(f"packs/{name}/README.md, {HEADING}: each line has the eye, its English name, and its Chinese and its "
                  f"Japanese one if there are any, and not {wrong[0]}")
     rows = [row + [""] * (1 + len(LANGUAGES) - len(row)) for row in rows]
-    english = {language: [row[0].strip("`") if at else "the series" for at, row in enumerate(rows)
-                          if at != 1 and not row[column]] for column, language in enumerate(LANGUAGES, 1)}
     heading = re.match(rf"# {re.escape(name)}: ([^,\n]+)", text)
-    series = in_all(rows[0][1:]) if rows else (heading[1] if heading else name,) * len(LANGUAGES)
-    names = {row[0].strip("`"): in_all(row[1:]) for row in rows[2:]}
+    none = [""] * (len(LANGUAGES) - 1)
+    first = ["the series", *(rows[0][1:] if rows else [heading[1] if heading else name, *none])]
+    # Without its line a pack has the name of its folder.
+    its = next((row for row in rows[2:] if row[0] == THE_PACK), [THE_PACK, name.replace("_", " ").capitalize(), *none])
+    of_eyes = [[row[0].strip("`"), *row[1:]] for row in rows[2:] if row[0] != THE_PACK]
+    english = {language: [row[0] for row in (first, its, *of_eyes) if not row[column]]
+               for column, language in enumerate(LANGUAGES, 1)}
+    names = {row[0]: in_all(row[1:]) for row in of_eyes}
     eyes, nameless = [], []
     for file in order(name):
         if file not in names:
@@ -110,7 +117,7 @@ def read_pack(name):
         eyes.append(Eye(file, names[file]))
     if gone := names.keys() - {eye.file for eye in eyes}:
         sys.exit(f"packs/{name}/README.md, {HEADING}: the pack has no eye {', '.join(sorted(gone))}")
-    return Pack(name, series, eyes, nameless, english)
+    return Pack(name, in_all(its[1:]), in_all(first[1:]), eyes, nameless, english)
 
 
 def read_packs():
