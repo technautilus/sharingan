@@ -17,7 +17,7 @@ Two eyes of Naruto that have no power of the eye, each close by, as the anime dr
 
 **Shaken,** Orochimaru looks at you and does not move. When it gets hard, his lids spring open once and come back. When it is over, he shuts once, slowly, or he smiles with narrowed eyes if it was hard. Sakura is worried by the least of it: her lids slant, she looks quickly to all sides, and with each look her lids twitch and fly open wide. When it gets hard she is dizzy: a spiral turns in her eye. When it is over, she blinks it away and looks at you.
 
-![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once and he smiles when it is over, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
 
 *From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 

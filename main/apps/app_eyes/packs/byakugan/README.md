@@ -36,7 +36,7 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 
 **When you shake the watch:** weak shaking does not move Neji and Toneri. Hinata gets dizzy: her look swims, and then a spiral turns in her eye until she blinks it away. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with one exact jump, far enough to be seen in an eye that its iris nearly fills, and when it is over he glares at you, without a light. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
 
-![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once and he smiles when it is over, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
 
 *From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 

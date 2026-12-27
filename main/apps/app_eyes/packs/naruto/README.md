@@ -30,7 +30,7 @@ Each eye is Naruto in another state, and each behaves so:
 
 *What each of them does by itself, now and then: [`Cheer`](../../effects/README.md#cheer), [`Sneer`](../../effects/README.md#sneer), [`DeepBreath`](../../effects/README.md#deep_breath) and [`Notice`](../../effects/README.md#notice). No two of them are alike, and none is a use of the power.*
 
-![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and rolls its look far aside below, with lids a little worried; the yellow one stays still](shaken.gif)
+![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and rolls its look far aside below, with lids a little worried, and then takes a deep breath; the yellow one stays still, and after hard shaking looks up and aside once](shaken.gif)
 
 *The four eyes shaken for as long as the bar is white: above at 1.5 g, below at 3 g.*
 
