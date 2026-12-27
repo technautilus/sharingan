@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <utility>
+#include <vector>
 
 using namespace eyes;
 
@@ -178,6 +179,89 @@ void night()
     }
 }
 
+// What a scene could bear (model/room.h) is what it bears. Scenes of light and heavy pictures are played, and what
+// the meter of the app would be told of them goes into the room. Then each scene is played again with more work in
+// every picture, before the first strip or in the strips: with as much as the room says no picture is late or torn,
+// and with a little more one is.
+struct Played {
+    int late = 0, torn = 0;
+    Room room;
+};
+
+Played play(const std::vector<Work>& scene, int before = 0, int in_strips = 0)
+{
+    Watch watch;
+    watch.run(30, scene.front());
+    watch.reset();
+    Played played;
+    for (Work work : scene) {
+        const int strips = std::max(std::min(work.to, work.eye_to) - std::max(work.from, work.eye_from), 1);
+        work.before += before;
+        work.strip += in_strips / strips;
+        watch.picture(work);
+        played.room.add(watch.told);
+    }
+    played.late = watch.late, played.torn = watch.torn;
+    return played;
+}
+
+void room()
+{
+    const Work open{.before = 3700, .strip = 800, .from = 10, .to = 21};
+    std::vector<std::vector<Work>> scenes;
+    // A row of heavy pictures between light ones: so many, and each so much work.
+    for (const int row : {1, 4, 12, 40, 120}) {
+        for (const int strip : {600, 720, 790, 830, 880, 960}) {
+            std::vector<Work> scene(40, open);
+            scene.insert(scene.end(), row, Work{.before = 5500, .strip = strip, .from = 8, .to = 22});
+            scene.insert(scene.end(), 40, open);
+            scenes.push_back(scene);
+        }
+    }
+    scenes.push_back(std::vector<Work>(200, open));
+    scenes.push_back(std::vector<Work>(200, Work{.before = 2000, .strip = 300, .from = 10, .to = 21}));  // Light.
+    // All of the screen and little work, as a negative over the night: the bus sets its pace.
+    scenes.push_back(std::vector<Work>(200, Work{.before = 2300, .strip = 250, .from = 0, .to = Strips}));
+    // Heavy and light in turns, and a heavy eye with a negative over it.
+    std::vector<Work> turns;
+    const Work heavy{.before = 6000, .strip = 850, .from = 8, .to = 22};
+    for (int i = 0; i < 200; ++i) turns.push_back(i % 3 == 0 ? open : heavy);
+    scenes.push_back(turns);
+    const Work negative{.before = 5200, .strip = 420, .from = 0, .to = Strips, .eye_from = 8, .eye_to = 22};
+    scenes.push_back(std::vector<Work>(120, negative));
+
+    int with_room = 0, without = 0, late_as_it_is = 0;
+    for (const auto& scene : scenes) {
+        const Played as_it_is = play(scene);
+        assert(as_it_is.torn == 0);
+        if (as_it_is.late > 0) {
+            ++late_as_it_is;
+            continue;
+        }
+        const int bears = as_it_is.room.bears();
+        ++(bears >= Room::Limit ? with_room : without);
+        // The least work with which a picture is late, in the place where it is worse.
+        int too_much = 3 * Room::Limit;
+        for (const bool in_strips : {false, true}) {
+            const auto fine = [&](int more) {
+                const Played with = in_strips ? play(scene, 0, more) : play(scene, more, 0);
+                return with.late == 0 && with.torn == 0;
+            };
+            assert(fine(bears));
+            int more = bears + Room::Step;
+            while (more < too_much && fine(more)) more += Room::Step;
+            too_much = std::min(too_much, more);
+        }
+        // The room is careful, since it does not know where the work would be, but not by much.
+        if (bears < Room::Limit) assert(too_much - bears <= 3 * Room::Step);
+    }
+    std::printf(
+        "the room: %d scenes are late as they are; of the others %d bear %.1f ms more work in every picture or more "
+        "and %d less, and none is late with what it is said to bear\n",
+        late_as_it_is, with_room, Room::Limit / 1000.0, without);
+    assert(late_as_it_is > 2 && with_room > 0 && without > 5);
+}
+
 }  // namespace
 
 int main()
@@ -188,5 +272,6 @@ int main()
     stalls();
     behind();
     night();
+    room();
     std::puts("ok");
 }

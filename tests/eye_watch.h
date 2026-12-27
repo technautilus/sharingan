@@ -7,6 +7,7 @@
 // of AppEyes. It tells which pictures would be late or torn, for work that takes as long as the test says.
 #pragma once
 #include "../main/apps/app_eyes/model/rhythm.h"
+#include "../main/apps/app_eyes/model/room.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -51,6 +52,7 @@ struct Watch : PanelTimes {
     double ended = 0.0;  // So long after its refresh began the last picture was sent, all of it.
     int steps = 0;       // Refreshes that the movement went on in all.
     int least = 100, most = 0;
+    Room::Picture told;  // What the meter of the app is told about the last picture.
 
     explicit Watch(double start = 5e6) : now(start) {}
 
@@ -72,21 +74,24 @@ struct Watch : PanelTimes {
     }
     void picture(const Work& work)
     {
-        if (rhythm.inStep()) wait(rhythm.next(clock(), work.fast));
+        const double slot = rhythm.inStep() ? wait(rhythm.next(clock(), work.fast)) : 0.0;
         rhythm.woke(clock());
-        now += 200;  // The keys and the finger.
-        const int step = rhythm.begin(clock(), start());
+        constexpr int Between = 200;  // The keys and the finger.
+        now += Between;
+        const double work_began = now;
+        const int step          = rhythm.begin(clock(), start());
         steps += step;
         least = std::min(least, step), most = std::max(most, step);
         now += work.before + (work.at < 0 ? work.stall : 0);
-        double low = 1e18, high = -1e18, sending = now, first = 0.0, waiting = 0.0, behind = 0.0;
+        double low = 1e18, high = -1e18, sending = now, first = 0.0, waiting = 0.0, behind = 0.0, spare = 0.0;
         uint32_t refresh = 0;
         int sent         = 0;
         for (int strip = 0; strip < Strips; ++strip) {
             const bool change = work.only != 0 ? (work.only >> strip & 1) != 0 : strip >= work.from && strip < work.to;
             if (!change && strip != work.again) continue;
-            const bool eye = change && strip >= work.eye_from && strip < work.eye_to;
-            now += (eye ? work.strip : work.plain) + (strip == work.at ? work.stall : 0);
+            const bool eye       = change && strip >= work.eye_from && strip < work.eye_to;
+            const double drawing = (eye ? work.strip : work.plain) + (strip == work.at ? work.stall : 0);
+            now += drawing;
             // Ten strips take longer than the line needs for them. The ten before them were quicker than the line, by all
             // but the time to send them.
             if (work.behind > 0 && strip >= 10 && strip < 20)
@@ -95,9 +100,12 @@ struct Watch : PanelTimes {
             const int top = strip * 16, bottom = std::min(top + 16, 466);
             // A tone over the same tone shows no seam: only a strip that changes the picture waits for the
             // reading line.
-            const double line = change ? wait(refresh + uint32_t((bottom + 4) * Line)) : 0.0;
+            const double ready = now;
+            const double line  = change ? wait(refresh + uint32_t((bottom + 4) * Line)) : 0.0;
             rhythm.waited(uint32_t(line));
             waiting += line;
+            // While the bus still sends the strip before it, it would have waited for the bus instead.
+            spare += line - std::clamp(sending - ready, 0.0, line);
             now            = std::max(now, sending);
             const double a = now, b = now + (bottom - top) * 466 * 2 / 40.0;
             sending        = b;
@@ -109,8 +117,15 @@ struct Watch : PanelTimes {
         }
         now = sending;
         // A picture that is all night, on a panel that shows it: there was nothing to send.
-        if (sent == 0) refresh = rhythm.ready(clock(), start());
+        if (sent == 0) refresh = rhythm.ready(clock(), start()), first = now;
         rhythm.sent(int32_t(behind));
+        told = {.total     = uint32_t(now - work_began),
+                .line      = uint32_t(spare),
+                .between   = Between,
+                .slot      = uint32_t(slot),
+                .left      = int32_t(refresh + Rhythm::Refresh - uint32_t(int64_t(first))),
+                .behind    = int32_t(behind),
+                .refreshes = rhythm.refreshes()};
         // Its refresh by the clock of the panel, which is what the rhythm has to hit.
         const double began = now - int32_t(clock() - refresh);
         const double seen  = low <= high ? std::ceil(high) : std::round(began / Period) + 1.0;
