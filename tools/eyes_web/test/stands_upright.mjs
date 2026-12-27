@@ -1,6 +1,6 @@
 // What the editor says of how an eye stands is what the eye does: a finger turns it a little and goes, and it
-// swings back upright, or stays aslant if it is free. And its power turns it only if it may. In a pack whose character
-// does not let a pattern turn, a finger never does.
+// swings back upright, or stays aslant if it is free. If its pattern may not turn, neither a finger nor its power turns
+// it, and it has all else of its pack. In a pack whose character does not let a pattern turn, none does.
 //
 //   node tools/eyes_web/test/stands_upright.mjs <folder of the page>
 import { createHash } from "node:crypto";
@@ -94,15 +94,28 @@ for (const pack of packs) {
     const answers = lives(true) !== lives(false);
     need(engine._eye_on_finger() === 3 || answers, `${pack}: ${engine.UTF8ToString(engine._eye_name(eye))} does not answer a finger, and the page says that it does`);
   }
+  if (turns) {
+    const angles = turned({ upright: 0, turns: false });
+    if (!angles.every((angle) => Math.abs(angle) <= 3)) wrong(`${pack}: it may not turn, and lies at ${angles.join(", ")} degrees before, under and after a finger`);
+    need(engine._eye_on_finger() !== 0 && engine._eye_could_turn() === 1, `${pack}: it may not turn, and the page says otherwise`);
+  }
   const powers = (turns) => Own.powers(engine, make({ turns }));
   const free = powers(true), still = powers(false);
+  // Its files say it: a character of its own, which the pack names, or nothing if there is nothing to say.
+  for (const may of [true, false]) {
+    const eye = { ...Own.from(engine, "sennin", "a lying bar"), turns: may }, place = make({ turns: may });
+    const character = Own.character(engine, eye, "a_bar"), names = Own.pack(engine, eye, "a_bar", place).includes("\n#define EYES_CHARACTERS (a_bar, a_bar)\n");
+    need(character.includes("\ninline constexpr bool Turns = false;") === (turns && !may) && names === (turns && !may) && !!character === names,
+         `${pack}: with turns=${may} its character is "${character}", and the pack ${names ? "names" : "does not name"} it`);
+    need(!Own.pattern(engine, eye, "a_bar").includes("turns"), "the drawing says whether it turns");
+  }
   if (still.includes("Turn") || still.some((power) => !free.includes(power))) wrong(`${pack}: it may not turn, and has ${still}`);
 }
 // The file of an eye from before there were these lines: it is free.
 const engine = await require(join(page, `pack_${packs[0]}.js`))();
 const { upright, turns, ...old } = JSON.parse(Own.save(Own.from(engine, "sennin", "old")));
 const read = Own.read(engine, JSON.stringify(old));
-if (upright !== 2 || turns !== false) wrong("sennin does not stand as its drawing says");
+if (upright !== 2 || turns !== true) wrong("sennin does not stand as its drawing says");
 if (read.upright !== 0 || read.turns !== true) wrong("an old file is not read as an eye that is free");
 for (const bad of [{ upright: 13 }, { upright: 1.5 }, { turns: 1 }]) {
   let refused = false;

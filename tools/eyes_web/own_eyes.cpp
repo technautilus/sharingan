@@ -30,6 +30,7 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 #include <array>
 #include <cmath>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 namespace eyes::own {
@@ -67,7 +68,14 @@ int put(int room)
 {
     rooms[room]                 = finished();
     rooms[room].style           = drawable(rooms[room].style);
-    table()[pack_size() + room] = rooms[room].design;
+    EyeDesign& eye              = table()[pack_size() + room];
+    eye                         = rooms[room].design;
+    // Until it stays, it has the character that it stands for.
+    const bool stays   = std::exchange(rooms[room].stays, false);
+    Habits habits      = characters::of(eye);
+    rooms[room].could  = habits.turns != 0;
+    habits.turns       = 0;
+    rooms[room].habits = habits, rooms[room].stays = stays;
     return pack_size() + room;
 }
 
@@ -165,6 +173,8 @@ const eyes::Style& eyes::styles::given_pack()
 const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 {
     static constexpr Habits Engine{};
+    const int made = own::place_of(eye) - own::pack_size();
+    if (made >= 0 && made < int(own::rooms.size()) && own::rooms[made].stays) return own::rooms[made].habits;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->table.characters()[its].habits;
     return own::visitor ? Engine : built(eye);
@@ -282,9 +292,9 @@ void ring(float radius, float width, float strength)
 {
     making.rings.push_back({radius * Radius, width * Radius, strength});
 }
-void stand(int upright, bool turns)
+void stand(int upright)
 {
-    making.design.upright = uint8_t(upright), making.design.turns = turns;
+    making.design.upright = uint8_t(upright);
 }
 Style& style()
 {
@@ -293,6 +303,15 @@ Style& style()
 void behave_as(int eye)
 {
     making.behaves_as = eye < pack_size() ? eye : -1;
+}
+void stay()
+{
+    making.stays = true;
+}
+bool could_turn(int eye)
+{
+    const int made = eye - pack_size();
+    return made >= 0 && made < int(rooms.size()) ? rooms[made].could : characters::of(designs()[eye]).turns != 0;
 }
 float shape(int eye, int number, int times, float out, float turn)
 {
