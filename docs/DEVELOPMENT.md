@@ -102,7 +102,7 @@ For example Madara and Grimmjow.
 | Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
 | The lids rise slowly with pleasure for the power | `OpenOf` 80 to 100, `StillOf` 0 to 20, `SnapPace` 3 to 6 | `madara` |
 | One heavy thrust | An effect of one push in the list `Effects`: `Pounce` is the one of a big cat | `grimmjow` |
-| Smiles at rest, from above | *Not possible yet:* lids can smile in an effect only | |
+| Smiles at rest, from above | `SmileMost` with `RestSmile`: together 0.15 is just seen, 0.4 is a clear smile | `naruto`, who is not proud but glad |
 
 **Rather not:** dizziness, an X in the eye, fast blinks, worry.
 
