@@ -280,7 +280,7 @@ These numbers of a character are kept (issue 9):
 | Field | What |
 |---|---|
 | 102 to 109 | Whether its pattern turns, what a finger does, its signature and how often that comes |
-| 110 to 139 | What shaking does |
+| 116 to 139 | More of what shaking does |
 | 140 to 149 | What a tap does |
 | 150 | Its effects: a list of values, each with 1 the name of the effect (text), 2 its share (u16) and 3 how often it closes the power (u16) |
 | 151 | What it never does: a list of values, each with 1 a name (text) |
