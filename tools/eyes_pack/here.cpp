@@ -26,7 +26,12 @@ pack::Table read_here()
         room.resize(size / sizeof(pack::Eye) + 1);
         return reinterpret_cast<std::byte*>(room.data());
     };
-    if (!pack::take(pack_bytes(), place, table, why, sizeof why)) {
+#ifdef EYES_FILE_BY_NAME
+    const bool taken = pack::take_any(pack_bytes(), place, table, why, sizeof why);  // Of a program that is given one.
+#else
+    const bool taken = pack::take(pack_bytes(), place, table, why, sizeof why);
+#endif
+    if (!taken) {
         std::fprintf(stderr, "The eyes of this build cannot be shown: %s.\nIn the file pack.bin of the pack. Is it up to "
                              "date? python3 tools/eyes/write_packs.py writes it.\n", why);
         std::exit(1);
@@ -69,7 +74,7 @@ const Habits& characters::given(const EyeDesign& eye)
 static std::vector<Shares> looked_up(std::span<const Listed> pack::Character::* list)
 {
     std::vector<Shares> made;
-    for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.*list, EYES_TEXT(EYES_EFFECTS)));
+    for (const auto& one : here().characters()) made.push_back(play::shares_given(one.*list));
     return made;
 }
 const Shares& characters::given_shares(const EyeDesign& eye)

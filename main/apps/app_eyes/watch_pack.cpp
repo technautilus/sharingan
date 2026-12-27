@@ -26,21 +26,39 @@ namespace {
 
 pack::Table table;
 
-// A build with STOPWATCH_EYES_FROM_FILE: the styles and the characters are those of the file, too.
+// A build with STOPWATCH_EYES_FROM_FILE: the styles, the characters and the effects are those of the file, too.
 #ifdef EYES_CHARACTERS_LIVE
 // The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, their
-// gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key.
-std::array<Shares, pack::MostCharacters> shares, moves;
-std::array<Places, pack::MostCharacters> ways;
+// gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key. They are 5
+// KB, too many for the fast memory: they lie behind the table, in the same room.
+struct Lists {
+    std::array<Shares, pack::MostCharacters> shares, moves;
+    std::array<Places, pack::MostCharacters> ways;
+};
+Lists* lists = nullptr;
 void share_out()
 {
     for (std::size_t i = 0; i < table.characters().size(); ++i) {
-        shares[i] = shares_in<Shares>(table.characters()[i].effects, EYES_TEXT(EYES_EFFECTS));
-        moves[i]  = shares_in<Shares>(table.characters()[i].gestures, EYES_TEXT(EYES_EFFECTS));
-        ways[i]   = places_in<Places>(table.characters()[i].changes, EYES_TEXT(EYES_CHANGES));
+        lists->shares[i] = play::shares_given(table.characters()[i].effects);
+        lists->moves[i]  = play::shares_given(table.characters()[i].gestures);
+        lists->ways[i]   = places_in<Places>(table.characters()[i].changes, EYES_TEXT(EYES_CHANGES));
     }
 }
 #endif
+
+// The table is small and is read once for a picture. The fast memory has no room to give away: it lies in the other
+// one.
+std::byte* make_room(std::size_t size)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    size             = (size + alignof(Lists) - 1) / alignof(Lists) * alignof(Lists);
+    void* const room = heap_caps_malloc(size + sizeof(Lists), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (room) lists = new (static_cast<std::byte*>(room) + size) Lists;
+#else
+    void* const room = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+#endif
+    return static_cast<std::byte*>(room);
+}
 
 #ifdef EYES_FROM_PARTITION
 // The partition has two places of the same size, and the file in the first of them that holds a sound one is shown. So
@@ -68,14 +86,12 @@ bool open_place(const esp_partition_t* partition, int place)
         return false;
     }
     const std::size_t length = bytes[8] | bytes[9] << 8 | bytes[10] << 16 | std::size_t(bytes[11]) << 24;
-    void* room               = nullptr;
-    const auto make_room     = [&](std::size_t size) {
-        room = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-        return static_cast<std::byte*>(room);
-    };
+    std::byte* room          = nullptr;
     char why[200];
     pack::Table made;
-    const bool sound = pack::take_any({bytes, std::min(length, most)}, make_room, made, why, sizeof why);
+    const bool sound = pack::take_any(
+        {bytes, std::min(length, most)}, [&](std::size_t size) { return room = make_room(size); }, made, why,
+        sizeof why);
     if (sound && (made.looks().empty() || made.characters().empty())) {
         // Else its eyes would wear what the pack of the build has, each that of another eye.
         std::snprintf(why, sizeof why, "it does not say how its eyes look and behave");
@@ -128,17 +144,17 @@ const Habits& characters::given(const EyeDesign& eye)
 const Shares& characters::given_shares(const EyeDesign& eye)
 {
     const auto* const its = table.character(eye);
-    return its ? shares[std::size_t(its - table.characters().data())] : built_shares(eye);
+    return its ? lists->shares[std::size_t(its - table.characters().data())] : built_shares(eye);
 }
 const Shares& characters::given_moves(const EyeDesign& eye)
 {
     const auto* const its = table.character(eye);
-    return its ? moves[std::size_t(its - table.characters().data())] : built_moves(eye);
+    return its ? lists->moves[std::size_t(its - table.characters().data())] : built_moves(eye);
 }
 const Places& characters::given_ways(const EyeDesign& eye)
 {
     const auto* const its = table.character(eye);
-    return its ? ways[std::size_t(its - table.characters().data())] : built_ways(eye);
+    return its ? lists->ways[std::size_t(its - table.characters().data())] : built_ways(eye);
 }
 #endif
 
@@ -154,14 +170,10 @@ bool open_pack()
     if (open_partition()) return true;
 #endif
     const int64_t begin = esp_timer_get_time();
-    // The table is small and is read once for a picture. The fast memory has no room to give away: it lies in the other one.
-    void* room       = nullptr;
-    const auto place = [&](std::size_t size) {
-        room = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-        return static_cast<std::byte*>(room);
-    };
+    std::byte* room     = nullptr;
     char why[200];
-    const bool taken = pack::take(pack_bytes(), place, table, why, sizeof why);
+    const bool taken =
+        pack::take(pack_bytes(), [&](std::size_t size) { return room = make_room(size); }, table, why, sizeof why);
     if (!taken) {
         heap_caps_free(room);
         mclog::tagError("Irisling", "the eyes of this pack cannot be shown: {}", why);
@@ -170,8 +182,9 @@ bool open_pack()
 #ifdef EYES_CHARACTERS_LIVE
     share_out();
 #endif
-    mclog::tagInfo("Irisling", "{} eyes from a pack of {} bytes: a table of {} bytes at {}, in {} us", table.eyes().size(),
-                   pack_bytes().size(), table.size(), room, esp_timer_get_time() - begin);
+    mclog::tagInfo("Irisling", "{} eyes from a pack of {} bytes: a table of {} bytes at {}, in {} us",
+                   table.eyes().size(), pack_bytes().size(), table.size(), static_cast<void*>(room),
+                   esp_timer_get_time() - begin);
     return true;
 }
 

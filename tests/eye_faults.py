@@ -152,7 +152,7 @@ FAULTS = {
     "a turn alone in the last eyes": (EFFECTS, "with[i] == None && has(i)", "has(i)"),
     "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
     "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && has(i)) program.add(i, true);", ";"),
-    "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
+    "a glow that is not the whole of it is none": (TRACK, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;", ""),
@@ -835,6 +835,24 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
     ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
+)})
+
+# And in a build that is given its file while it runs.
+OWN, OWN_FILE = "engine/play/own.h", ["-DEYES_STYLES_LIVE", "-DEYES_CHARACTERS_LIVE", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"]
+ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for name, file, old, new in (
+    ("the build has a name before the file does", OWN, "return place >= 0 ? First + place : place_in(Built, name);", "return place_in(Built, name) >= 0 ? place_in(Built, name) : place >= 0 ? First + place : -1;"),
+    ("a name that only the build has is that of nobody", OWN, "First + place : place_in(Built, name)", "First + place : -1"),
+    ("every effect of a file is every effect of the build", OWN, "(list, First, int(own.effects.size()),", "(list, 0, First,"),
+    ("an effect of a file takes the player of one that was just planned", OWN, "over : one.asked < other.asked", "over : one.asked > other.asked"),
+    ("an effect of a file takes the player of one that runs", OWN, "return over != other.effect().over() ? over : one", "return one"),
+    ("a row of a small ball that has no room for its numbers has no shapes", RASTER, "return std::min({part_of(Start, flat, grow(at)),", "return 1.0f + 0.0f * std::min({part_of(Start, flat, grow(at)),"),
+    ("the end of a row is not asked whether its numbers have room", RASTER, "part_of(End, 0.0f, bend(end))", "1.0f"),
+    ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
+    ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
+    ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
+    ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
+    ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
+    ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.

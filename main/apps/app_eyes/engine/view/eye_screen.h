@@ -157,9 +157,14 @@ public:
     // The next frame has two refreshes of the panel, because the pack asks for it: EYES_AT_30.
     bool at30() const
     {
+#ifdef EYES_CHARACTERS_LIVE
+        const At30 which = play::own_effects().at_30;  // The word of the file.
+        return which == At30::Always || (which == At30::Heavy && _life.heavy());
+#else
         constexpr At30 Which = At30::EYES_AT_30;
         if constexpr (Which == At30::Heavy) return _life.heavy();
         return Which == At30::Always;
+#endif
     }
     // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
     // with a part in one of them may not be ready in time.

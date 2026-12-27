@@ -39,7 +39,7 @@ static_assert(LateOnes.share[3] == 1 && LateOnes.share[39] == 7 && LateOnes.clos
                   LateOnes.share[38] == 0,
               "the last of forty effects is found as the first ones are");
 static_assert(EveryOne.every && EveryOne.share[0] == 1 && EveryOne.share[39] == 1, "every one of forty is every one");
-static_assert(Shares::Room == Effects::Count, "a character has a share for each effect of the build, and no more");
+static_assert(Shares::Room == Effects::Count, "a character has a share for each effect that there can be, and no more");
 
 // So many uses of the power of an eye, one after the other.
 struct Counted {
@@ -52,6 +52,14 @@ const EyeDesign& eye_of(const char* file)
     const int at = place_in(Order, file);
     need(at >= 0, std::string("the pack of this test has the eye ") + file);
     return designs()[at];
+}
+// The name that an effect has in its description. One that comes from the file has only that of the lists, and stands
+// for the one that the build has by that name.
+std::string name_of(const Effects& effects, int which)
+{
+    for (int i = 0; which >= Effects::Built && i < Effects::Built; ++i)
+        if (name_in(EYES_TEXT(EYES_EFFECTS), i) == effects[which].name()) return effects[i].name();
+    return effects[which].name();
 }
 Counted count(const char* file)
 {
@@ -67,13 +75,13 @@ Counted count(const char* file)
             continue;
         }
         for (int i = 0; i < program.count; ++i) {
-            const std::string name = effects[program.parts[i].effect].name();
+            const std::string name = name_of(effects, program.parts[i].effect);
             ++all.any[name], all.names.insert(name);
         }
         const int8_t first = program.parts[0].effect;
         all.twice += first == last;
-        ++all.first[effects[first].name()];
-        ++all.last[effects[program.parts[program.count - 1].effect].name()];
+        ++all.first[name_of(effects, first)];
+        ++all.last[name_of(effects, program.parts[program.count - 1].effect)];
         last = first;
     }
     return all;

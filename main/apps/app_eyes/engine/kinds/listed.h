@@ -53,26 +53,39 @@ struct SharesOf {
     std::array<uint8_t, Room> closes_of{};              // 0: as the effect says itself.
     bool every = false;                                 // The character says no list of its own.
 };
+// A file may bring so many effects of its own. In a build that is given a file while it runs they have the numbers
+// behind those of EYES_EFFECTS: engine/play/own.h.
+inline constexpr int MostOwnEffects = 32;
+#ifdef EYES_CHARACTERS_LIVE
+using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS)) + MostOwnEffects>;
+#else
 using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
+#endif
 
-template <typename Numbers>
-constexpr Numbers shares_in(std::span<const Listed> list, std::string_view built)
+// `place` gives the number of a name, or -1, and "every" is each of `count` numbers from `first` on.
+template <typename Numbers, typename Place>
+constexpr Numbers shares_by(std::span<const Listed> list, int first, int count, const Place& place)
 {
     Numbers all;
     if (list.size() == 1 && list[0].effect == EveryEffect) {
         all.every = true;
-        for (int i = 0; i < names_in(built) && i < Numbers::Room; ++i) all.share[i] = 1;
+        for (int i = first; i < first + count && i < Numbers::Room; ++i) all.share[i] = 1;
         return all;
     }
     for (const Listed& one : list) {
         // What the pack does not build cannot be shown: a character of the shelf may be tried on in any watch. That a
         // pack builds all that its characters name is asked by its test (tests/eye_pack_test.cpp).
-        const int at = place_in(built, one.effect);
+        const int at = place(one.effect);
         if (at < 0 || at >= Numbers::Room) continue;
         all.share[at]     = uint8_t(one.share);
         all.closes_of[at] = uint8_t(one.closes_of);
     }
     return all;
+}
+template <typename Numbers>
+constexpr Numbers shares_in(std::span<const Listed> list, std::string_view built)
+{
+    return shares_by<Numbers>(list, 0, names_in(built), [&](std::string_view name) { return place_in(built, name); });
 }
 
 // The first name of a list that the pack does not build, or an empty one.
