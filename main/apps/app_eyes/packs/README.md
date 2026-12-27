@@ -147,6 +147,10 @@ A file for single eyes may say a size too, and its eyes are drawn that much smal
 inline constexpr float IrisSize = 0.34f;
 ```
 
+<img src="../../../../docs/images/size-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are of one size. After the first blink the second eye is three quarters as large as the first, and the third six tenths, each with its lids, its line and its skin">
+
+The three are eyes of [`tests/packs/three_sizes`](../../../../tests/packs/three_sizes/pack.h), with the style of the tests, whose line and skin are made to be seen.
+
 In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34 of the screen wide. All of the eye is smaller by the same part, around the middle of the screen: the ball with its pattern, the lids with their shadow and the line along them, the skin, and the blood. Whatever a style says in radii of the iris counts in radii of the eye's own iris. The black line around the iris, `RimLine`, stays as many pixels wide as the style says.
 
 What a pack must know of it:

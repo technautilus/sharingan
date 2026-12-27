@@ -7,6 +7,17 @@
 
 ### A pack, or a part for one
 
+For an eye or a character:
+
+- **Who it is, and what it does that no other eye does:**
+- **Sources** (episode, chapter, page; not the stills themselves):
+- **Not known, or not possible yet:**
+- [ ] The page of the pack has the profile of each eye, and each answer in it has a source or says *not known*.
+- [ ] Each effect stands for something in its story. No value was taken over from another eye without a reason.
+- [ ] With the pattern covered one could tell who it is.
+
+For every pack or part:
+
 - [ ] It touches nothing in `engine/` and nothing in `packs/uchiha/`.
 - [ ] The tests with its name pass: `ctest --test-dir build/eyes_preview -R _<name>`
 - [ ] Its page says what is seen, what is missing, and whether a watch has measured it.

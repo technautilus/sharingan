@@ -145,6 +145,8 @@ There are two kinds of pull request:
 - **Pack:** adds or changes eyes. It contains content only and does not change the engine or the default pack.
 - **Engine:** adds something that packs can use. Packs that do not use it look the same and do not become slower.
 
+An eye behaves like its character and not like another eye. A pull request with an eye contains a [profile](CONTRIBUTING.md#what-an-eye-is-reviewed-by): who it is, what only this eye does, how it reacts, and the sources.
+
 If the engine cannot draw something that an eye needs, open an [issue](https://github.com/yunho7687/irisling/issues) and attach a still that shows it. [CONTRIBUTING.md](CONTRIBUTING.md#two-kinds-of-pull-request) has the rules and the checks.
 
 ## Build and flash
