@@ -11,8 +11,26 @@
 <header>
   <h1 data-word="title">Irisling</h1>
   <nav id="packs" data-label="packList"></nav>
+  <button id="open-pack" class="round" data-word="openPack"></button>
+  <input type="file" id="pack-file" accept=".bin" hidden>
   <div id="languages" role="group" data-label="languages"></div>
 </header>
+<section id="visitor" hidden>
+  <div>
+    <b id="visitor-title"></b>
+    <p id="visitor-wrong" role="alert"></p>
+    <p id="visitor-lines" role="status"></p>
+    <div id="visitor-cost" hidden>
+      <h2 data-word="onWatch"></h2>
+      <p id="visitor-verdict" role="status"></p>
+      <p id="visitor-uncounted"></p>
+      <details><summary data-word="wholeSheet"></summary><div id="visitor-sheet"></div></details>
+    </div>
+    <p id="visitor-place" class="quiet" data-word="packPlace"><code></code></p>
+    <details id="visitor-credits"><summary data-word="packCredits"></summary><pre></pre></details>
+  </div>
+  <button id="visitor-close" class="round" data-word="close"></button>
+</section>
 <main>
   <section id="stage">
     <div id="watch"><canvas id="eye" tabindex="0" data-label="livingEye"></canvas></div>
@@ -79,6 +97,7 @@
     <div class="line wrap">
       <button id="save" class="round" data-word="save"></button>
       <button id="load" class="round" data-word="open"></button>
+      <button id="save-pack" class="round" data-word="savePack"></button>
       <button id="request" class="round" data-word="request"></button>
       <button id="delete" class="small" data-word="delete"></button>
       <input type="file" id="file" accept=".json,application/json" hidden>
@@ -101,12 +120,29 @@
     <a href="https://github.com/yunho7687/irisling/blob/main/main/apps/app_eyes/README.md#add-an-eye" data-word="guide"></a></p>
 </dialog>
 
+<dialog id="saving" aria-labelledby="saving-title">
+  <div class="line"><h2 id="saving-title" data-word="savePack"></h2><button id="saving-done" class="round" data-word="close"></button></div>
+  <label class="line"><span data-word="packTitle"></span> <input id="save-title" maxlength="60" spellcheck="false" autocomplete="off"></label>
+  <label class="line"><span data-word="yourName"></span> <input id="save-author" maxlength="60" spellcheck="false" autocomplete="off"></label>
+  <label class="line"><span data-word="yourLicence"></span> <input id="save-licence" maxlength="60" spellcheck="false" autocomplete="off"></label>
+  <p class="quiet" data-word="mayBeEmpty"></p>
+  <label class="tick"><input type="checkbox" id="save-all"> <span id="save-all-text"></span></label>
+  <p id="save-shown"></p>
+  <div id="save-credits"><p data-word="creditsWritten"></p><pre></pre></div>
+  <p id="save-wrong" role="alert"></p>
+  <p id="save-place" class="quiet" data-word="packPlace" hidden><code></code></p>
+  <button id="save-file" class="round strong" data-word="download"></button>
+</dialog>
+
 <script src="packs.js"></script>
 <script src="words.js"></script>
 <script src="language.js"></script>
 <script src="own.js"></script>
+<script src="packfile.js"></script>
 <script src="page.js"></script>
+<script src="cost.js"></script>
 <script src="editor.js"></script>
+<script src="visitor.js"></script>
 <script>start();</script>
 </body>
 </html>

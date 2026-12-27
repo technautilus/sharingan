@@ -119,7 +119,7 @@ int eye_count()
 }
 int eye_first()
 {
-    return FirstEye;
+    return own::pack_first();
 }
 const char* eye_name(int eye)
 {
@@ -132,6 +132,10 @@ void eye_open(int eye, uint32_t seed)
     hand    = {};
     touched = false;
     opens   = true;
+}
+void eye_close()
+{
+    screen = nullptr;
 }
 int eye_current()
 {
@@ -205,7 +209,7 @@ const uint8_t* eye_still(int eye)
 
 int shelf_size()
 {
-    return int(own::shelf().size());
+    return own::shelf_size();
 }
 const char* shelf_name(int drawing)
 {
@@ -225,7 +229,10 @@ int shelf_known(int drawing, int piece)
     for (int i = 0; i <= drawing; ++i) {
         for (int k = 0; k < (i < drawing ? own::pieces(i) : piece); ++k) {
             const Contour& other = own::piece(i, k)[0];
-            if (other.points == mine.points && other.radius == mine.radius && other.angle == mine.angle) return 1;
+            // A file has its own copy of an outline that a drawing has too.
+            if (other.radius == mine.radius && other.angle == mine.angle &&
+                std::equal(mine.points, mine.points + 2 * PointsEach, other.points))
+                return 1;
         }
     }
     return 0;
@@ -264,7 +271,7 @@ std::string listed(const List& list, Text text)
 const char* shelf_eye(int drawing)
 {
     static std::string text;
-    const EyeDesign& eye = own::shelf()[drawing];
+    const EyeDesign& eye = own::shelf(drawing);
     const std::vector<Stop> three{{0.0f, eye.inner}, {0.55f, eye.middle}, {1.0f, eye.outer}};
     std::vector<Stop> stops(eye.stops.begin(), eye.stops.end());
     if (stops.empty()) stops = three;
@@ -340,6 +347,10 @@ void own_stand(int upright, int turns)
 {
     own::stand(upright, turns != 0);
 }
+void own_behave(int eye)
+{
+    own::behave_as(eye);
+}
 void own_style(int field, float first, float second, float third)
 {
     own::write(own::style(), field, {first, second, third});
@@ -393,7 +404,7 @@ const char* style_fields()
 const char* style_numbers(int eye)
 {
     static std::string text;
-    text = own::numbers(eye < 0 ? styles::All[0] : styles::of(designs()[eye]));
+    text = own::numbers(eye < 0 ? own::pack_style() : styles::of(designs()[eye]));
     return text.c_str();
 }
 const char* style_files()

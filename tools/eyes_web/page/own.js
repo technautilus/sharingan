@@ -13,6 +13,9 @@
 // in the style of the pack, by the names of the table in engine/kinds/style.h. The numbers are those that such a file has.
 // `pack` is the pack in which that was said, so that a saved eye is opened among the same others.
 //
+// An eye that takes the place of one in the file of a visitor has one more: `place`, where that one stands. Its shapes may
+// be those of the file, "file/" and the id of an eye there. So it is saved with that file, and not as a file of its own.
+//
 // The file of an eye is this object with two more lines, and is a trial: another version may not read it. This one also
 // reads version 1, which had no style and no pack, and version 0, which had a `level` in place of kind, white and tags.
 "use strict";
@@ -42,6 +45,8 @@ function makeOwn() {
       shelves.set(engine, all(engine._shelf_size(), (i) => engine.UTF8ToString(engine._shelf_name(i))));
     return shelves.get(engine);
   }
+  // Other eyes have come, those of a file or those of the pack: the shelf and the style of the pack are others too.
+  const forget = (engine) => { shelves.delete(engine), styles.delete(engine); };
   // The words of the pack.
   const kinds = (engine) => all(engine._own_kinds(), (i) => engine.UTF8ToString(engine._own_kind(i)));
   const tags = (engine) => all(engine._own_tags(), (i) => engine.UTF8ToString(engine._own_tag(i)));
@@ -91,18 +96,22 @@ function makeOwn() {
   const ofPanel = (colour) => "#" + rgbOf(colour)
     .map((value, i) => Math.min(Math.round(value / [8, 4, 8][i]) * [8, 4, 8][i], [248, 252, 248][i]).toString(16).padStart(2, "0")).join("");
 
+  // The rings of a drawing go from the inner one to the outer one, in whatever order they were made.
+  const outward = (rings) => [...rings].sort((one, other) => one[0] - other[0]);
+
   // Gives an eye to the engine: own_place() or own_still() ends it. What went further out than the engine allows is
   // set back in the eye, too.
   function give(engine, eye) {
     const bits = tags(engine).reduce((sum, tag, i) => sum | (eye.tags.includes(tag) ? 1 << i : 0), 0);
     engine._own_begin(kinds(engine).indexOf(eye.kind), eye.white ? 1 : 0, bits, eye.pupil, ...eye.core);
+    engine._own_behave(eye.place ?? -1);
     for (const [at, colour] of eye.colours)
       engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
     for (const shape of eye.shapes) {
       const out = engine._own_shape(shelf(engine).indexOf(shape.from), shape.piece, shape.times, shape.out, shape.turn);
       if (Math.abs(out - shape.out) > 1e-4) shape.out = round(out, 3);
     }
-    for (const ring of eye.rings) engine._own_ring(...ring);
+    for (const ring of outward(eye.rings)) engine._own_ring(...ring);
     engine._own_stand(eye.upright, eye.turns ? 1 : 0);
     for (const { number, name, type } of eye.style ? table(engine).fields : []) {
       if (!(name in eye.style)) continue;
@@ -276,7 +285,7 @@ EYE = Eye(
     about="Made in the editor",
 ${what}    shapes=[${eye.shapes.map((shape, i) => `(${names[i]}, ${shape.times})`).join(", ")}],
     colours=[${colours}],
-${eye.rings.length ? `    rings=[${eye.rings.map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
+${eye.rings.length ? `    rings=[${outward(eye.rings).map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
 `    pupil=${units(eye.pupil)},
 ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""}` +
 `${eye.upright ? `    upright=${eye.upright},\n` : ""}` +
@@ -339,7 +348,7 @@ ${heavy ? `
 `;
   }
 
-  return { shelf, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, ofPanel, save, packOf, read, trouble,
+  return { shelf, forget, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, ofPanel, save, packOf, read, trouble,
            fileName, badFile, pattern, style, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.

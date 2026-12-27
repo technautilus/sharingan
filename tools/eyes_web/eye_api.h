@@ -21,13 +21,15 @@ extern "C" {
 // The screen is a square of so many pixels, and the iris takes this part of its width.
 EYE_API int eye_size();
 EYE_API float eye_iris();
-// The eyes of this pack: how many, which one the watch begins with, and the file of tools/eyes/patterns/ of each.
+// The eyes of this pack, or of the file that is shown in its place: how many, which one the watch begins with, and the file of tools/eyes/patterns/ of each.
 EYE_API int eye_count();
 EYE_API int eye_first();
 EYE_API const char* eye_name(int eye);
 
 // Switches the watch on, with this eye. The seed throws its dice.
 EYE_API void eye_open(int eye, uint32_t seed);
+// Switches it off, before file_show() or file_hide().
+EYE_API void eye_close();
 EYE_API int eye_current();
 // The keys: 1 is the right one, -1 the left one.
 EYE_API void eye_step(int eyes);
@@ -62,6 +64,7 @@ EYE_API const uint8_t* eye_still(int eye);
 // ---- Eyes that are made here: see own_eyes.h. Lengths are in radii of the iris, and angles in degrees.
 
 // The shelf of shapes: the drawings of the repository, by the names of their files, and how many black pieces each has.
+// Behind them, while a file is shown, its eyes, by "file/" and their ids.
 EYE_API int shelf_size();
 EYE_API const char* shelf_name(int drawing);
 EYE_API int shelf_pieces(int drawing);
@@ -89,6 +92,8 @@ EYE_API float own_shape(int drawing, int piece, int times, float out, float turn
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright (0: free), and whether its power may turn it (0 or 1).
 EYE_API void own_stand(int upright, int turns);
+// It stands for this eye of the file that is shown, and has its character. Without this it has that of the pack.
+EYE_API void own_behave(int eye);
 // Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
 // three as it has, as a file of styles/ writes them.
 EYE_API void own_style(int field, float first, float second, float third);
@@ -120,4 +125,36 @@ EYE_API const char* pack_style();
 EYE_API const char* pack_character();
 EYE_API const char* pack_effects(int eye);
 EYE_API const char* pack_change();
+
+// ---- The file of a pack, main/apps/app_eyes/engine/pack/FORMAT.md: pack_api.cpp. It is read by the reader of the watch.
+
+// A place for so many bytes, for a file or for a text. It is the same one each time.
+EYE_API uint8_t* file_room(int size);
+// Reads the file that lies there. A text of an object of JavaScript: page/packfile.js says what is in it.
+EYE_API const char* file_open(int size);
+// All that may be wrong with a file, in the words of the engine: a text of an array. The page has its own for each.
+EYE_API const char* file_reasons();
+// Puts the eyes of the file that was opened last in the place of those of the pack, with their styles and characters. The
+// effects and the changes stay those of the pack. file_hide() brings the eyes of the pack back. After both the watch is
+// off: eye_open() switches it on.
+EYE_API void file_show();
+EYE_API void file_hide();
+// For the test: whether the file that was opened last, written again, is the same.
+EYE_API int file_again();
+
+// Writes a file: file_begin(), then its texts and its eyes, and file_write(). A text lies in file_room(): 0 to 4 are the
+// title, the author, the licence, the credits and the tool, and 5 and 6 the id and the name of the next eye.
+EYE_API void file_begin();
+EYE_API void file_text(int which, int size);
+// Adds the eye that was made by own_begin() and what belongs to it.
+EYE_API void file_eye();
+// Puts the file into file_room() and reads it there: the answer is that of file_open(). `first` is the eye that is shown
+// first, by its place among those of the file.
+EYE_API const char* file_write(int first);
+
+// Or the file that is shown, with other eyes: file_begin(), then its texts, and for every eye that is another now its name
+// (6), the eye by own_begin() and what belongs to it, and file_change() with the place of the one that it takes. That one
+// keeps its id and its character, and all others stay as they are. file_save() answers as file_write() does.
+EYE_API void file_change(int place);
+EYE_API const char* file_save();
 }
