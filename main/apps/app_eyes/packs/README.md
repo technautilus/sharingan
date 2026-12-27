@@ -7,6 +7,8 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
 | [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | Not yet |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
+| [`espada`](espada/README.md) | Bleach: Ulquiorra and Grimmjow, two of the Espada. | 2 | No |
+| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack

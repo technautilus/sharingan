@@ -12,6 +12,8 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same. `gaze_preview count` counts them: see [Make a character](../README.md#make-a-character).
 
+Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises, and `hollow_ichigo`, who cannot wait. They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+
 ## Choose one
 
 Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:

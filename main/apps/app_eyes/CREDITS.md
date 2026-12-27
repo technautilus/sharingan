@@ -22,4 +22,6 @@ The names and designs belong to Naruto and Boruto by Masashi Kishimoto. This is 
 
 The eyes of the packs `kimetsu` and `chainsaw` were drawn for this app after stills of the anime and pictures of the characters. Proportions, counts and colours were measured from them; no picture of a series is in the repository, and no outline was traced from one.
 
-The names and designs of Tanjiro, Nezuko, Rengoku and Muzan belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge. The name and design of Makima belong to *Chainsaw Man* by Tatsuki Fujimoto. This is a fan project. It is not affiliated with, or endorsed by, their rights holders.
+The eyes of the packs `espada` and `hollow` were drawn for this app after what the anime Bleach shows.
+
+The names and designs of Tanjiro, Nezuko, Rengoku and Muzan belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Gotouge. The name and design of Makima belong to *Chainsaw Man* by Tatsuki Fujimoto. Those of the packs `espada` and `hollow` belong to *Bleach* by Tite Kubo. This is a fan project. It is not affiliated with, or endorsed by, their rights holders.

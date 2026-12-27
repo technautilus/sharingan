@@ -10,6 +10,8 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 
 Two more styles belong each to the eyes of a series, and come with its [pack](../packs/README.md): `kimetsu` and `makima`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-series) shows them.
 
+Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (with a green ball), `grimmjow` and `hollow_ichigo` (with a black one). They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+
 ## Choose one
 
 Name it when you build, here `cold`. Give that build a folder of its own, so that your usual build stays what it is:

@@ -19,7 +19,7 @@ All of these were made by Yunho Ding.
 
 ## To choose from
 
-These two are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+These three are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
 
 ### `heartbeat`
 
@@ -41,6 +41,17 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Which eyes:** all but the Rinnegan, which have no white around their iris
 - **To have it:** name `Clench` in the list of a pack, as below
 - **Its file:** [`clench.h`](clench.h), with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
+### `cero`
+
+<img src="../../../../docs/images/cero.gif" width="260" alt="A yellow iris in a black eye draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back">
+
+Light gathers in the eye while the iris is drawn in, for one second or for more than two: nobody knows how long. Then it is let go. The iris is thrown forward and all of its light with it, and both sink back. The light has the colour of the iris. It is named after the shot of the Hollows in Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Cero` in the list of a pack, as below. The packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md) have it.
+- **Its file:** [`cero.h`](cero.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects
