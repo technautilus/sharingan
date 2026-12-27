@@ -314,6 +314,37 @@ FAULTS = {
     "the rings of a ring wave draw together at once": (RING_WAVE, ".pace = 3.5f}", ".pace = 35.0f}"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# The sizes of single eyes: eye_sizes_test looks for these in the pack of the tests whose eyes have three sizes, as in
+# tools/eyes_preview/CMakeLists.txt.
+SIZED = "engine/view/sized.h"
+THREE_SIZES = ("EYES_PACK=../../../../tests/packs/three_sizes", ["eye_sizes_test"])
+GROWS = "std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)"
+FAULTS.update({
+    "a single eye may be larger than the pattern": (STYLES, "if (one.iris_size > pack.iris_size) return SizeOf::Larger;", "", THREE_SIZES),
+    "a single eye may be as small as it likes": (STYLES, "if (one.iris_size < 0.5f * pack.iris_size) return SizeOf::Small;", "", THREE_SIZES),
+    "an eye without a white may have a size of its own": (STYLES, "if (!one.whole_eye) return SizeOf::NoWhite;", "", THREE_SIZES),
+    "a build with sizes is taken for one without": (SIZED, "feel::Alive && std::any_of(", "false && std::any_of(", THREE_SIZES),
+    "an eye is as much larger as it should be smaller": (SIZED, "return style.iris_size * (1.0f / All[0].iris_size) - 1.0f;", "return 1.0f - style.iris_size * (1.0f / All[0].iris_size);", THREE_SIZES),
+    "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
+    "the screen does not tell the ball the size of its eye": (SCREEN, f"enlarge(look, styles::larger(lids.style()) * {GROWS});", ";", THREE_SIZES),
+    "an eye has its size with the first bit of its white": (SCREEN, GROWS, "1.0f", THREE_SIZES),
+    "an eye shrinks for as long as its white comes": (SCREEN, GROWS, "pose.white", THREE_SIZES),
+    "the pattern alone has the size of its style": (SCREEN, f"        if (whole)\n            enlarge(look, styles::larger(lids.style()) * {GROWS});", "        enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
+    "an eye without lids draws to its size": (SCREEN, "        if (whole)\n            enlarge(look,", "        enlarge(look,", THREE_SIZES),
+    "a ball takes no size": (BALL, "if constexpr (styles::Sized) _size *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "a pressing lid pushes a small ball down as far as a large one": (BALL, "if constexpr (styles::Sized) _drop *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "the lids are not told the size of the eye": (SCREEN, "        enlarge(stand, look.larger);\n", "", THREE_SIZES),
+    "the lids of a small eye are those of the pattern": (LIDS, "line->grow(1.0f + pose.larger);", "line->grow(1.0f);", THREE_SIZES),
+    "the upper lid of a small eye throws the shadow of a large one": (LIDS, "{&upper_line, &lower_line, &shade_line}) line->grow", "{&upper_line, &lower_line}) line->grow", THREE_SIZES),
+    "the line along the lids of a small eye is as heavy as the pattern's": (LIDS, "            enlarge(slopes, pose.larger);\n", "", THREE_SIZES),
+    "the line of a small eye is made for the corners of the pattern": (LINE, "    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;\n", "", THREE_SIZES),
+    "the line of a small eye has the widths of the pattern's": (LINE, "&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,\n          &Style::lower_line_out, &Style::tip_in", "&Style::tip_in", THREE_SIZES),
+    "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
+    "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * feel::Size;", THREE_SIZES),
+    "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
+    "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
+    "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
+})
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
 CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
