@@ -6,8 +6,10 @@
 // The Byakugan and its family: the pale eye of the Hyuga at rest and at work, the Tenseigan that grows out of it, and
 // the Jogan. README.md beside this file says what you see.
 
-#define EYES_STYLE     byakugan
-#define EYES_CHARACTER hyuga
+// Every eye has the shape of the first one. The others have their own line along the lids and their own skin.
+#define EYES_STYLE      byakugan
+#define EYES_STYLES     (byakugan_active, byakugan_active), (tenseigan, tenseigan), (jogan, jogan)
+#define EYES_CHARACTER  hyuga
 
 // The eye sees far away, or beats with the chakra that runs into it, or shines. Now and then the picture is its
 // negative at the end: so the world looks through these eyes. Turn is not among them, as the first eye has no pattern.

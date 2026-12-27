@@ -64,6 +64,23 @@ inline constexpr float FightDown = 0.40f;
 // see styles/uchiha.h.
 inline constexpr Rgb White     = {240, 244, 248};
 inline constexpr float RimLine = 6.0f;  // Pixels of the clean black line around the iris, when the white is there.
+
+// The line along the lids: a bold bow above, wider towards the outer corner, and a thin line below. It has no point
+// beyond the corners, which lie near the rim of the screen already.
+inline constexpr Rgb LidLine        = {32, 24, 24};
+inline constexpr float UpperLineIn  = 0.04f;
+inline constexpr float UpperLine    = 0.10f;
+inline constexpr float UpperLineOut = 0.12f;
+inline constexpr float LowerLineIn  = 0.00f;
+inline constexpr float LowerLine    = 0.02f;
+inline constexpr float LowerLineOut = 0.03f;
+inline constexpr float TipOut       = 0.05f;
+// The skin of the face, in one tone to the rim of the screen, which is 1 / IrisSize from the middle. It is very light,
+// and the ball is still lighter and cooler.
+inline constexpr Rgb Skin       = {248, 228, 208};
+inline constexpr float SkinFull = 1.73f;
+inline constexpr float SkinEnd  = 1.73f;
+
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
 inline constexpr bool WholeEye = true;
