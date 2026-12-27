@@ -34,7 +34,7 @@ public:
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
     // The finger, before update(): every report of the panel, and once for a frame without one. A slide turns the eye,
-    // and a tap asks it for its power.
+    // or does what its character says, and a tap asks it for its power.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()

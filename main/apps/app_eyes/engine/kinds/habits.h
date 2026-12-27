@@ -206,7 +206,23 @@
     number(114, float, after_from, AfterFrom, 2.0f, Seconds, 0.0f, 60.0f,                                              \
            "After the shaking it looks at you, or sleeps, so long or longer")                                          \
     number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
-           "It does so long at most")
+           "It does so long at most")                                                                                  \
+    number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
+           "A finger turns its pattern, and its power and a change may turn it too")                                   \
+    number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
+           "What it does under a finger if its pattern does not turn: answers.h")                                      \
+    number(162, float, finger_pace, FingerPace, 14.0f, Pace, 1.0f, 50.0f,                                              \
+           "How fast the look or the iris goes to where the finger takes it")                                          \
+    number(163, float, finger_back, FingerBack, 8.0f, Pace, 0.5f, 50.0f,                                               \
+           "How fast it comes back when the finger has gone")                                                          \
+    number(164, float, finger_far, FingerFar, 0.9f, Part, 0.0f, 1.0f,                                                  \
+           "It goes with the finger this part of the way that the eye looks at most")                                  \
+    number(165, float, finger_tight, FingerTight, 0.015f, Part, 0.0f, 0.1f,                                            \
+           "Under a finger its pattern is drawn together by this part, at once")                                       \
+    number(166, uint32_t, finger_blinks, FingerBlinks, 0, None, 0, 1,                                                  \
+           "It blinks when the finger has gone")                                                                       \
+    number(167, uint32_t, finger_casts, FingerCasts, 0, None, 0, 1,                                                    \
+           "It uses its power when a finger has gone that was more than a tap")
 
 namespace eyes {
 
@@ -316,6 +332,10 @@ constexpr HabitField::Type type_of(Shake)
     return HabitField::Type::Choice;
 }
 constexpr HabitField::Type type_of(After)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(Finger)
 {
     return HabitField::Type::Choice;
 }

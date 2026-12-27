@@ -130,6 +130,10 @@ inline constexpr float GlareFrom = 2.4f;   // hold the glare for so long,
 inline constexpr float GlareTo   = 4.2f;
 inline constexpr float AlertTime = 20.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
+// engine/kinds/answers.h.
+inline constexpr bool Turns = true;
+
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake    = Shake::Fight;
 inline constexpr After AfterShake = After::Glare;

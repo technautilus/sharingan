@@ -114,6 +114,8 @@ EYE_API const char* style_files();
 // and the change that takes every pair.
 EYE_API const char* pack_style();
 EYE_API const char* pack_character();
+// Whether that character lets a pattern turn.
+EYE_API int pack_turns();
 EYE_API const char* pack_effects(int eye);
 EYE_API const char* pack_change();
 }

@@ -11,6 +11,7 @@
 //   [taps]]]]]] build/eyes_preview/gaze_preview effect out.rgb itachi afterimage [shrink [seed]]
 //   build/eyes_preview/gaze_preview change out.rgb itachi sasuke@0.4 nagato@0.9
 //   build/eyes_preview/gaze_preview finger out.rgb itachi [shrink [degrees]]
+//   build/eyes_preview/gaze_preview slide out.rgb itachi [shrink]
 //   build/eyes_preview/gaze_preview poses  out.rgb itachi
 //   build/eyes_preview/gaze_preview count  itachi [minutes [seed]]
 //   build/eyes_preview/gaze_preview work
@@ -150,10 +151,10 @@ void effect(const char* path, const char* name, const char* which, int shrink, u
     const int eye = eye_named(name);
     const Effects effects;
     const int8_t number = effects.named(which);
-    if (number == Effects::None || !effects[number].fits(designs()[eye])) {
+    if (number == Effects::None || !effects.fits(number, designs()[eye])) {
         std::printf("%s cannot show \"%s\". It can show:", name, which);
         for (int i = 0; i < Effects::Count; ++i)
-            if (effects[i].fits(designs()[eye])) std::printf(" %s", effects[i].name());
+            if (effects.fits(i, designs()[eye])) std::printf(" %s", effects[i].name());
         std::printf("\n");
         std::exit(1);
     }
@@ -208,6 +209,32 @@ void change(const char* path, const char* from, const std::vector<std::string>& 
         film.add(picture), notes.add(film.count() - 1, time, *screen);
     }
     std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / 2, film.count() * Refresh);
+}
+
+// An eye that has its lids, and a finger that comes down at its left, stays for a moment, slides below the middle to
+// the right, stays there and goes. It turns the eye, or the eye looks at it, or is pushed along, as its character says.
+void slide(const char* path, const char* name, int shrink)
+{
+    Film film(path, shrink);
+    Notes notes(path);
+    const auto screen = std::make_unique<EyeScreen>(eye_named(name));
+    Picture picture;
+    float time      = 0.0f;
+    const auto next = [&](bool down, float way, bool keep) {
+        const float gone = way * way * (3.0f - 2.0f * way);
+        screen->touch(down, int(75.0f + 310.0f * gone), int(320.0f - 50.0f * gone), uint32_t(time * 1000.0f));
+        draw(*screen, picture);
+        if (keep) film.add(picture), notes.add(film.count() - 1, time, *screen);
+        time += Refresh;
+    };
+    while (screen->life().pose().white < 1.0f && time < 60.0f) next(false, 0.0f, false);
+    for (int i = 0; i < 60; ++i) next(false, 0.0f, i >= 30);
+    for (int i = 0; i < 40; ++i) next(true, 0.0f, true);
+    for (int i = 0; i < 90; ++i) next(true, i / 90.0f, true);
+    for (int i = 0; i < 40; ++i) next(true, 1.0f, true);
+    for (int i = 0; i < 150; ++i) next(false, 1.0f, true);
+    std::printf("%s: %d pictures of %d pixels, %.1f s\n", path, film.count(), ScreenSize / shrink,
+                film.count() * Refresh);
 }
 
 // An eye that has its lids, turned by a finger around the middle, faster and faster, and let go. Or slowly by so many
@@ -435,6 +462,8 @@ int main(int argc, char** argv)
         effect(argv[2], argv[3], argv[4], int(number(5, 2.0f)), argc > 6 ? uint32_t(std::strtoul(argv[6], nullptr, 10)) : feel::LifeSeed);
     } else if (what == "change" && argc >= 5) {
         change(argv[2], argv[3], {argv + 4, argv + argc});
+    } else if (what == "slide" && argc >= 4) {
+        slide(argv[2], argv[3], int(number(4, 2.0f)));
     } else if (what == "finger" && argc >= 4) {
         finger(argv[2], argv[3], int(number(4, 2.0f)), number(5, 0.0f));
     } else if (what == "count" && argc >= 3) {
@@ -449,6 +478,7 @@ int main(int argc, char** argv)
             "gaze_preview effect out.rgb eye effect [shrink [seed]]\n"
             "gaze_preview change out.rgb eye other_eye[@second] ...\n"
             "gaze_preview finger out.rgb eye [shrink]\n"
+            "gaze_preview slide out.rgb eye [shrink]\n"
             "gaze_preview poses out.rgb eye\n"
             "gaze_preview count eye [minutes [seed]]\ngaze_preview work\n");
         return 1;
