@@ -18,7 +18,6 @@ struct NewPupil {
         .turn    = 0.0f,
         .pace    = 7.0f,
         .bounce  = 0.0f,
-        .flare   = 0.30f,
         .morph   = {0.24f, 0.90f},
         .shutter = feel::Shutter,
         .spread  = {0.00f, 0.66f},
