@@ -87,9 +87,9 @@
 
 - M5Stack StopWatch Dev Kit（C152 或 C152-V11）：ESP32-S3、16 MB 闪存、8 MB PSRAM、466 x 466 像素的圆形 AMOLED 屏。
 - 一根能传数据的 USB-C 线。
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。要自己画眼睛，需要 Python 3.12。
 
-目前只在 macOS 上编译过。在其他系统上编译时，固件里不会包含 Monitor 在 Mac 上需要的小程序。
+在 macOS 上编译，每次改动也会在 Linux 上[自动检查](CONTRIBUTING.md#the-check-of-a-pull-request)。Windows 还没有试过。不在 Mac 上编译时，固件里不会包含 Monitor 在 Mac 上需要的小程序。
 
 ## 编译
 
@@ -122,11 +122,17 @@ esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 idf.py -p PORT flash
 ```
 
+手表开机后先进入启动器，在那里打开 **Sharingan**。
+
 原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
+
+**WorkOS init() 大会发的胸牌是例外。** 它是同一款手表，但闪存的分区不同，这个固件会格式化胸牌存放个人资料的那一块。只有上面的备份能把它恢复回来。
 
 如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。打开 Talk 或 Monitor 时，USB 口由应用占用，请先退出应用。
 
-恢复备份：
+最简单的退路是 M5Stack 的官方固件：[他们的教程](https://docs.m5stack.com/zh_CN/guide/restore_factory/stopwatch)用 M5Burner 把它重新写进手表，随时都可以，也不需要备份。之后手表就像新的一样，原来的设置不会保留。
+
+如果要恢复自己的备份：
 
 ```bash
 esptool.py --chip esp32s3 -p PORT write_flash \
@@ -149,11 +155,15 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 没有手表也可以修改眼睛。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
 
 ```bash
-cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+python3 fetch_repos.py mooncake-ui      # 只需一次
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target eyes_preview gaze_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
 
-`python tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow。
+需要 CMake、Ninja、zlib 和支持 C++20 的编译器，不需要 ESP-IDF。去掉 `--target` 会把眼睛的测试也一起编译，时间长得多。
+
+`python3 tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow，要运行几分钟。
 
 `platformio.ini` 来自 M5Stack 的源码，这个版本没有用它试过。
 

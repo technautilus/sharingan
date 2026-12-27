@@ -25,7 +25,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 
 ## Tests
 
-They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes a minute or two.
+They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes about four minutes on four cores, and a minute or two on twelve.
 
 ```bash
 cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
@@ -34,7 +34,7 @@ ctest --test-dir build/tests -j 8 --output-on-failure    # as many at a time as 
 
 Three tests of Talk, and the previews that write PNG files, also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
 
-The slowest ones compare thousands of pictures. All of them together take a minute and a half on twelve cores, and longer on fewer; a single one can take as long as that while the others run beside it. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
+The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
 To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
 
@@ -43,7 +43,7 @@ To look at a screen instead of testing it, use the previews: `tools/eyes_preview
 GitHub runs this for every pull request:
 
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
 One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell. The first run fetches the components of the firmware, which takes some minutes more:

@@ -85,9 +85,9 @@ The firmware is based on M5Stack's own, with the launcher and **Settings** from 
 
 - An M5Stack StopWatch Dev Kit (C152 or C152-V11): ESP32-S3, 16 MB flash, 8 MB PSRAM, round AMOLED screen with 466 x 466 pixels.
 - A USB-C cable that carries data.
-- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git.
+- [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html), Python 3.8 or newer, and Git. Drawing an eye of your own takes Python 3.12.
 
-It has been built on macOS only. On another system the build leaves out the small program that Monitor needs on the Mac.
+It is built on macOS, and on Linux by the [check of every change](CONTRIBUTING.md#the-check-of-a-pull-request). Windows has not been tried. Anywhere but on a Mac the build leaves out the small program that Monitor needs there.
 
 ## Build
 
@@ -120,11 +120,17 @@ Then flash:
 idf.py -p PORT flash
 ```
 
+The watch starts in its launcher. Open **Sharingan** there.
+
 Your settings stay. Do not use `erase-flash`: it deletes them.
+
+**A badge from the WorkOS conference init() is another case.** It is the same watch, but its flash is laid out differently, and this firmware formats the part in which the badge keeps its profile. Only the copy from above brings that back.
 
 If the watch is not found, hold the power button for about 2 seconds until the green LED lights, and let go. It is then in download mode. While Talk or Monitor is open, the USB port belongs to the app: leave the app first.
 
-To go back to your copy:
+The easy way back is M5Stack's own firmware: [their guide](https://docs.m5stack.com/en/guide/restore_factory/stopwatch) puts it on again with their program M5Burner, at any time and without a copy. The watch then begins anew, without your settings.
+
+To go back to your copy instead:
 
 ```bash
 esptool.py --chip esp32s3 -p PORT write_flash \
@@ -147,11 +153,15 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 You do not need a watch to work on the eyes. This draws all of them, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
 
 ```bash
-cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+python3 fetch_repos.py mooncake-ui      # once
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target eyes_preview gaze_preview
 build/eyes_preview/eyes_preview build/eyes_preview/out
 ```
 
-`python tools/readme_media/make_media.py` makes the animations of this page again. It needs numpy and Pillow.
+It needs CMake, Ninja, zlib and a C++20 compiler, and no ESP-IDF. Without `--target` the tests of the eyes are built too, which takes much longer.
+
+`python3 tools/readme_media/make_media.py` makes the animations of this page again. It needs numpy and Pillow, and takes some minutes.
 
 `platformio.ini` comes from M5Stack's source and has not been tried with this version.
 

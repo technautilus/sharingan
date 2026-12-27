@@ -300,7 +300,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
-2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:
+2. The tool needs Python 3.12 or newer, with numpy and shapely. This makes an environment for it in `build/`, once:
 
    ```bash
    python3 -m venv build/eyes_tool

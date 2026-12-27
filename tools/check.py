@@ -55,6 +55,32 @@ def previews():
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
+def readme():
+    """The commands of the READMEs that draw the eyes, in a copy of the repository without a component."""
+    blocks = {}
+    for page in ("README.md", "README.zh-CN.md"):
+        found = [block for block in re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
+                 if "eyes_preview" in block]
+        if len(found) != 1:
+            sys.exit(f"{page} has {len(found)} blocks of commands with eyes_preview, and not one.")
+        blocks[page] = [line.split(" #")[0].rstrip() for line in found[0].splitlines()]
+    if blocks["README.md"] != blocks["README.zh-CN.md"]:
+        sys.exit("The two READMEs do not draw the eyes with the same commands.")
+    copy = OUT / "readme"
+    shutil.rmtree(copy, ignore_errors=True)
+    files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
+                           stdout=subprocess.PIPE).stdout.decode().split("\0")
+    for file in filter(None, files):
+        if (ROOT / file).is_file():  # Not one that is deleted, but not yet in a commit.
+            (copy / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / file, copy / file)
+    for line in blocks["README.md"]:
+        print("+", line, flush=True)
+        subprocess.run(line, shell=True, cwd=copy, check=True)
+    if not list((copy / "build").glob("*/out/eye-*.png")):
+        sys.exit("The commands of the README draw no eye.")
+
+
 def drawings():
     """The table of the eyes is what the drawings give, and the drawing tools work."""
     folder = OUT / "drawings"
@@ -111,7 +137,7 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, drawings, firmware, soak)}
+PARTS = {part.__name__: part for part in (tests, previews, readme, drawings, firmware, soak)}
 NEED_IDF = ("firmware", "soak")
 
 

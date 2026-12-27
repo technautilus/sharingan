@@ -13,7 +13,7 @@ For a watch with the eyes that you choose, make a pack. One file with one line i
 ```
 
 - **Which eyes:** every file of this folder can be named, without `.py`.
-- **Which eye comes first:** the first of the line. The watch shows that eye after it is switched on. A second line, `#define EYES_FIRST kaguya`, makes it another one and leaves the order of the keys.
+- **Which eye comes first:** the first of the line. The app shows that eye when it is opened after the watch was switched on. A second line, `#define EYES_FIRST kaguya`, makes it another one and leaves the order of the keys.
 
 Then build with your pack, in a folder of its own:
 
