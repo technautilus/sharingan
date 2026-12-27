@@ -164,6 +164,17 @@ The eye grins, and then it means it. The lower lid is pushed up for a second, as
 - **Its file:** [`grin.h`](grin.h), a description
 - **Made by:** Yunho Ding, with Claude
 
+### `beam`
+
+<img src="../../../../docs/images/beam.gif" width="233" alt="A golden eye with a red pupil: the lower lid is pushed up to the pupil for a second and the iris is light, then the lid sinks and the light goes out">
+
+The eye beams at you. The lower lid comes up at once, as cheeks push it, the upper one stays high, and a light is in the look for as long. Then the smile sinks, and the light goes out after it. It is small, and made for the list `Gestures` of a character: Kyojuro Rengoku, who is bright and cheerful, does it when a fight is over. How far the lid comes up is said by the character, with `SmileMost`. An eye without a smile only shines.
+
+- **Which eyes:** all
+- **To have it:** name `Beam` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`kimetsu`](../packs/kimetsu/README.md) has it.
+- **Its file:** [`beam.h`](beam.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ### `outbreak`
 
 <img src="../../../../docs/images/outbreak.gif" width="233" alt="A red eye with an upright slit: the iris shrinks and trembles, breaks open with the lids torn apart, stands still, and sinks back">

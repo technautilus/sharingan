@@ -122,7 +122,10 @@ inline constexpr float AlertTime  = 0.0f;
 // What he does when it is shaken.
 inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
 inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: short, exact jumps, one for each blow.
-inline constexpr After AfterShake  = After::Blink;    // One quick blink. A glare would come after weak shaking as well.
+inline constexpr After AfterShake  = After::Blink;    // After weak shaking one quick blink.
+
+// After hard shaking he has you again: a cold glare, without a light.
+inline constexpr After AfterShakeHard = After::Glare;
 
 // A finger does nothing. He has seen it coming.
 inline constexpr int Turns         = 0;

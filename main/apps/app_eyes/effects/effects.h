@@ -6,6 +6,7 @@
 #pragma once
 #include "../choice.h"
 #include "afterimage.h"
+#include "beam.h"
 #include "blood.h"
 #include "cero.h"
 #include "chakra_surge.h"

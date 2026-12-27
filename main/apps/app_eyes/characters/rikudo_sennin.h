@@ -73,5 +73,6 @@ inline constexpr float GlareGlow   = 0.0f;
 
 // He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
 inline constexpr Listed Effects[] = {{"Sense"}};
+inline constexpr Listed Gestures[] = {{"none"}};  // The grin after the shaking is that of Naruto himself.
 
 }  // namespace eyes::feel

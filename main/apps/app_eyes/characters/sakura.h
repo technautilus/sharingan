@@ -116,8 +116,8 @@ inline constexpr int AsideBefore     = 1;
 inline constexpr int BlinkAfterPower = 2;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
-// Shaking worries her, also a little of it: quick looks to all sides, near ones, and further when it is harder. That
-// she gets dizzy when it is hard is not possible yet: her answer to that is Shake::Dizzy, when the engine has it.
+// Shaking worries her, also a little of it: quick looks to all sides, near ones, and further when it is harder. When
+// it is hard she gets dizzy: the look swims, and a spiral turns in her eye until she blinks it away.
 inline constexpr float FightFrom  = 0.08f;  // From here on the eye fights,
 inline constexpr float FightUntil = 0.04f;  // until the shaking is weaker than this.
 inline constexpr float LockFrom   = 0.08f;  // The look stays locked on a point this long when the shaking is hardest,
@@ -131,7 +131,7 @@ inline constexpr float AlertTime = 12.0f;  // So long after a fight the eye stay
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr Shake OnShakeHard = Shake::Dizzy;
 inline constexpr After AfterShake  = After::Blink;
 
 // No light, neither in the glare after a fight nor by itself: her power lies in her hands.
