@@ -279,10 +279,12 @@ template <typename Kept>
 inline constexpr Values AnEye = [] {
     Values eye = values<Eye, Kept>("eye", EyeFields);
     eye.holds  = [](const void* value) {
-        const EyeDesign& design = static_cast<const Eye*>(value)->design;
-        return design.core_in <= design.core_out;
+        const Eye& eye = *static_cast<const Eye*>(value);
+        for (const char letter : eye.id)
+            if (!(letter >= 'a' && letter <= 'z') && !(letter >= '0' && letter <= '9') && letter != '_') return false;
+        return eye.design.core_in <= eye.design.core_out;
     };
-    eye.rule = "the core of an eye goes from the smaller to the larger";
+    eye.rule = "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger";
     return eye;
 }();
 

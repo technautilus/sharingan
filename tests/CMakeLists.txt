@@ -37,3 +37,7 @@ add_small_test(panel_brightness_test "${repo}/main/apps/common/panel_brightness.
 # The file of a pack: main/apps/app_eyes/engine/pack/FORMAT.md.
 add_small_test(pack_fields_test)
 target_compile_definitions(pack_fields_test PRIVATE PACK_PAGE="${repo}/main/apps/app_eyes/engine/pack/FORMAT.md")
+# Eyes with all that an eye can have, as a pack that is then broken in every way.
+add_small_test(pack_broken_test "${repo}/main/apps/app_eyes/packs/eye_designs.cpp")
+target_include_directories(pack_broken_test PRIVATE "${repo}")
+target_compile_definitions(pack_broken_test PRIVATE EYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal)

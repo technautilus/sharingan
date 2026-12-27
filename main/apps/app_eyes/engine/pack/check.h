@@ -218,13 +218,11 @@ private:
         return taken;
     }
 
-    // Zeros up to the next multiple of 4.
+    // Zeros up to the next multiple of 4. They are there: the file and every value end at one.
     bool rest()
     {
-        for (; _at % 4 != 0; ++_at) {
-            if (left() < 1) return wrong(Wrong::Length);
+        for (; _at % 4 != 0; ++_at)
             if (_bytes[_at] != 0) return wrong(Wrong::Rest);
-        }
         return true;
     }
 
@@ -253,6 +251,7 @@ private:
         };
         int last = 0;
         for (uint32_t i = 0; i < count; ++i) {
+            _here = {};
             if (left() < RecordBytes) return wrong(Wrong::Length);
             const int kind    = int(number(_at, 2));
             const bool needed = number(_at + 2, 2) & Needed;
@@ -342,7 +341,7 @@ private:
                 }
                 return true;
             }
-            if (many > left()) return wrong(Wrong::Length);
+            if (many > left()) return wrong(Wrong::Length);  // Where a size has 32 bits, twice as many could be few.
             length = many * (type == Type::Row ? 2 : 1);
         } else if (size_of(type) == 0) {
             return wrong(Wrong::Type);
