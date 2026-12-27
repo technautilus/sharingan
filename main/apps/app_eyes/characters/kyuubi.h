@@ -5,16 +5,16 @@
  */
 #pragma once
 // The character of a single eye: Naruto Uzumaki when anger lets out the chakra of the Nine-Tails. It is rage held back.
-// He has fixed you and does not look about, and while he does, his iris trembles. He blinks seldom, and then fast. He
-// is soon provoked, fights longer than others and glares long, and his power costs him much: afterwards he is spent.
-// The profile on the page of the pack naruto says why.
+// He has fixed you, and his look does not leave you, not once. His iris trembles, and now and then it draws tight by
+// itself for a moment. He blinks seldom, and then fast. He is soon provoked, fights longer than others and glares long,
+// and his power costs him much: afterwards he is spent. The profile on the page of the pack naruto says why.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 
-inline constexpr int GlanceOf = 5;   // Of a hundred times he looks aside only so often,
+inline constexpr int GlanceOf = 0;   // He never looks aside,
 inline constexpr int AwayOf   = 0;   // he never loses interest,
-inline constexpr int StareOf  = 34;  // and so often his lids are torn open and he comes nearer.
+inline constexpr int StareOf  = 34;  // and of a hundred times his iris draws tight so often.
 inline constexpr int EmberOf  = 0;   // His chakra is a cloak around him. No source speaks of a light in the eye.
 
 // He blinks seldom, as a hunter does, and always fast. No blink is slow or half, and none comes twice.
@@ -32,35 +32,36 @@ inline constexpr int BriefOf     = 0;
 inline constexpr int LongOf      = 15;
 inline constexpr float LongTo    = 17.0f;
 
-// The rage under the surface: while he rests on you, tiny jumps come one upon the other, so his iris trembles. They are
-// so small that the look stays on you.
+// The rage under the surface: while he rests on you, tiny jumps come one after the other, six or seven in a second, so
+// his iris trembles. They are so small that the look stays on you.
 inline constexpr float TinyJump = 0.022f;
-inline constexpr float TinyFrom = 0.03f;
-inline constexpr float TinyTo   = 0.22f;
+inline constexpr float TinyFrom = 0.09f;
+inline constexpr float TinyTo   = 0.21f;
 
-// When he looks aside he goes for a point, and is back at once.
-inline constexpr float JumpEach     = 0.030f;
-inline constexpr float SideFrom     = 0.60f;
-inline constexpr float SideTo       = 0.95f;
-inline constexpr float SideLockFrom = 0.25f;
-inline constexpr float SideLockTo   = 0.50f;
+// No look around after the first blink either.
+inline constexpr float SideFrom     = 0.0f;
+inline constexpr float SideTo       = 0.0f;
+inline constexpr float SideLockFrom = 0.0f;
+inline constexpr float SideLockTo   = 0.0f;
 
-inline constexpr float StareFrom  = 1.6f;
-inline constexpr float StareTo    = 3.2f;
-inline constexpr float StareNear  = 0.055f;
-inline constexpr float StareTight = 0.030f;
-inline constexpr float StareEvery = 11.0f;
+// The iris draws tight for a moment and lets go. It does not come nearer, and his style keeps the lids where they are.
+inline constexpr float StareFrom  = 0.5f;
+inline constexpr float StareTo    = 0.9f;
+inline constexpr float StareNear  = 0.0f;
+inline constexpr float StareTight = 0.10f;
+inline constexpr float StareEvery = 7.0f;
 
-// His lids narrow for his power, much: he holds it back. Only now and then they are torn open. Afterwards he is tired.
+// His lids narrow for his power, much, and every time: he holds it back. Afterwards he is
+// tired. At this pace Clench trembles between five and eight times in a second.
 inline constexpr Power Powers[] = {
-    {1.00f, 0.60f, 4.4f, true},
-    {1.00f, 0.60f, 4.4f, true},
-    {1.00f, 0.60f, 4.4f, true},
-    {1.00f, 0.60f, 4.4f, true},
+    {1.00f, 0.60f, 3.0f, true},
+    {1.00f, 0.60f, 3.0f, true},
+    {1.00f, 0.60f, 3.0f, true},
+    {1.00f, 0.60f, 3.0f, true},
 };
-inline constexpr int OpenOf        = 20;
+inline constexpr int OpenOf        = 0;
 inline constexpr int StillOf       = 0;
-inline constexpr float OpenLeast   = 0.80f;
+inline constexpr float PaceVaries  = 0.05f;
 inline constexpr float NarrowWeak  = 0.75f;
 inline constexpr float NarrowLeast = 0.70f;
 inline constexpr float CastEvery   = 30.0f;

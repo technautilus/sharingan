@@ -309,7 +309,9 @@ void lids_are_never_of_the_other_eye()
         need(at == 0 || (&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old),
              "before the key all is of the eye that is shown");
         ++runs, with_lids += lidded;
-        blinks += before.press > 0.0f, glares += before.glare > 0.5f, stares += before.near > 0.0f;
+        // A stare is an iris that has come nearer, gone back, or drawn tight.
+        stares += before.near != 0.0f || before.tight != 0.0f;
+        blinks += before.press > 0.0f, glares += before.glare > 0.5f;
         fights += screen.life().fighting(), pressed += before.press > 0.0f && old.press_most != young.press_most;
         screen.shake(0.0f);
         screen.step(key.by);

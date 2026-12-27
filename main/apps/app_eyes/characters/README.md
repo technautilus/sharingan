@@ -89,11 +89,11 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
 | --- | --- | --- | --- |
 | `naruto` | He never rests, and is glad of a tap: his lids fly open. | 26 times, fast | 10 times |
-| `kyuubi` | Rage held back. He has fixed you, and his iris trembles all the time. | 8 times, fast | less than 1 time |
-| `sennin` | He does not move at all. Weak shaking does not reach him, hard shaking breaks his stillness. | 2 times, slowly | never |
-| `rikudo_sennin` | Calm and certain. He looks aside for a moment, always as far, and is back. No shaking moves him. | 8 times, evenly | 2 times |
+| `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. | 8 times, fast | never |
+| `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. | 7 times, slowly | 8 times, a little way, gliding |
+| `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
 
-The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring one upon the other. `sennin` has 0 for `TinyJump`, `SideFrom` and `SideTo`, so not even the look around after the first blink is seen.
+The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`.
 
 ---
 

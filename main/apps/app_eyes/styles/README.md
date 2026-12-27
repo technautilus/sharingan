@@ -16,7 +16,7 @@ Four are the lids of characters of Bleach: `ulquiorra`, `ulquiorra_segunda` (wit
 
 One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) of the same name: a wide almond with a very large iris, a white that is almost white, and a strong line around the iris.
 
-`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md). Three more are for single eyes of that pack: `kyuubi` has heavy black rims, `sennin` narrower lids and orange around the eye, and `rikudo_sennin` a greyish brown outline on light skin.
+`naruto`, large, open and nearly level, comes with the four eyes of [its pack](../packs/naruto/README.md). Three more are for single eyes of that pack: `kyuubi` has heavy black rims, `sennin` narrower lids and orange around the eye, and `rikudo_sennin` an upper lid that stands clear of the iris, and a greyish brown outline on light skin.
 
 `orochimaru`, a slanted almond with a low, pointed inner corner and a grey white, comes with [the pack of its name](../packs/orochimaru/README.md).
 

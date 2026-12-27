@@ -84,9 +84,9 @@ The chakra wells up in three waves, each larger and brighter than the one before
 
 ### `gather`
 
-<img src="../../../../docs/images/gather.gif" width="233" alt="A golden eye with a lying bar as its pupil, orange skin around it: the lids open slowly, the iris comes nearer in one slow wave and sinks back">
+<img src="../../../../docs/images/gather.gif" width="233" alt="A golden eye with a lying bar as its pupil, orange skin around it: the bar slowly draws together, then the iris comes nearer in one slow wave and sinks back">
 
-Strength that was gathered in stillness opens the eye once. The iris comes nearer in one slow wave, its pattern widens a little, stands for a moment and sinks back as slowly. Nothing jumps, trembles or shines. It was made for the Sage Mode of Naruto, who must not move while he gathers the energy of nature.
+The eye gathers its strength in stillness and lets it go once. For two to three seconds the pattern draws together, slowly and evenly, and nothing else moves. Then it widens again while the iris comes nearer in one slow wave, stands for a moment and sinks back. Nothing jumps, trembles or shines. It was made for the Sage Mode of Naruto, who must not move while he gathers the energy of nature.
 
 - **Which eyes:** all
 - **To have it:** name `Gather` in the list of a pack, as below

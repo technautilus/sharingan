@@ -10,6 +10,10 @@
 
 namespace eyes::feel {
 
+// When his iris draws tight by itself, the lids hardly move: he holds it back.
+inline constexpr float UpperWide = 0.17f;
+inline constexpr float LowerWide = 0.37f;
+
 // Black rims all around the eye, as a fox has them: heavy above and below, and pointed at both corners. The outer point
 // climbs.
 inline constexpr Rgb LidLine        = {0, 0, 0};
