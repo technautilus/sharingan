@@ -89,7 +89,7 @@ An eye is a character, and its traits are its own. Before you add an eye, a char
 - [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
-Two things still come from the Uchiha today, and are [in work](https://github.com/yunho7687/irisling/issues/9): what a file or a pack leaves out is theirs, and a finger turns the pattern of every eye.
+What a file or a pack leaves out is nobody's, and nothing of the Uchiha.
 
 ## What you can add
 
@@ -147,7 +147,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
 
-The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye).
+The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
 What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `engine/model/feel.h`.
 
@@ -437,12 +437,12 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out. An eye that never turns in its story, such as a Byakugan, says `turns=False`: its power leaves the pattern alone then. A finger still turns it, and so does every change but `NewPupil`. An eye that a finger does not turn is [in work](https://github.com/yunho7687/irisling/issues/9).
+Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out.
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `turns` | `True`, `False` | `True` | Whether its power may turn the pattern. With `False` an effect that turns it further than a tremble is not for this eye. Its other effects are. |
+| `turns` | `True`, `False` | `True` | `False`: its power never turns this pattern, whatever its character says. An effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
 A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
 
@@ -462,7 +462,7 @@ EYE = Eye(
 | A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
 | A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
 
-Under the finger such an eye is as heavy as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
+If its character lets it turn, such an eye is as heavy under the finger as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
 
 Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
 
@@ -482,7 +482,7 @@ An arc leaves each corner towards its point and never reaches it. Its middle lie
 
 The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
-1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
+1. Copy `styles/plain.h` to `styles/<name>.h` and change the numbers. `styles/uchiha.h` explains each of them. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
@@ -570,9 +570,9 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h`. It is copied for its list of numbers, and not for their values: go through all of them with [the profile](packs/README.md#the-profile-of-an-eye) beside you. [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, and [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers. For what no source says take [the quiet values](characters/README.md#quiet-values). A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
+1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
-3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has all of them, as every other eye of the pack, and that is how eyes come to look alike.
+3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has none, and a tap only makes the eye look at you.
 4. Look at it for a while. Pauses say more than movement:
 
    ```bash
@@ -593,7 +593,7 @@ A character must keep this, and the test says which of it yours does not:
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
-- A tap makes every kind of eye use its power, and a key ends that at once.
+- A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
 
@@ -619,6 +619,34 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 
 A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
+#### The finger, and who turns
+
+<img src="../../../docs/images/finger-answers.gif" width="699" alt="A finger comes down at the left of three eyes, slides below the middle to the right and goes: the pattern of the first turns with it and only the pattern is left, the second looks at the finger, and the iris of the third is pushed along and springs back">
+
+*The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
+
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+
+An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
+
+| `OnFinger` | |
+| --- | --- |
+| `Finger::Look` | It looks at the finger and goes with it. So does an eye that says nothing. |
+| `Finger::Push` | The finger pushes the iris along, wherever it is put down. |
+| `Finger::Nothing` | The eye goes on with what it does. |
+
+```cpp
+inline constexpr Finger OnFinger   = Finger::Push;
+inline constexpr float FingerPace  = 40.0f;   // How fast it goes with the finger: at 40 it is there at once, at 2 slowly.
+inline constexpr float FingerBack  = 20.0f;   // How fast it comes back.
+inline constexpr float FingerFar   = 1.0f;    // How far it goes at most, of the way that the eye looks.
+inline constexpr float FingerTight = 0.015f;  // How much the pattern draws together under the finger.
+inline constexpr bool FingerBlinks = true;    // It blinks when the finger has gone.
+inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
+```
+
+A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
+
 #### The effects of a character
 
 <img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
@@ -632,15 +660,16 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 ```
 
 - The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
-- The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1. The one with the largest share is what people will know the eye by.
+- The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1.
+- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
-- `{{"none"}}` is no effect: a tap only makes the eye look at you. Without a list, or with `{{"every"}}`, an eye has every effect of its pack that it can show, each as often as the others.
+- `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
 
-**A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
+**A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
@@ -682,7 +711,8 @@ All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has t
 | `film` | Some seconds of its life, with taps, a key or shaking. |
 | `effect` | One use of the power, with one effect. |
 | `change` | The way from one eye to others, at the seconds that you say. |
-| `finger` | A finger that turns it, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `finger` | A finger that goes round, faster and faster, and lets go. Or slowly, by so many degrees. |
+| `slide` | A finger that comes down at the left, slides to the right and goes. |
 | `poses` | The lids and the looks, one by one. |
 | `count` | No picture: how often it does what in a minute. |
 

@@ -33,6 +33,11 @@ inline constexpr float Brake    = 0.35f;   // and what one in the other directio
 inline constexpr float Lead     = 0.024f;  // The picture is seen a little later: so far the wheel goes ahead of the finger.
 inline constexpr bool Circles   = true;    // Small circles beside the middle turn the wheel, too.
 
+// An eye whose pattern does not turn may look at the finger. So far from the middle, in parts of the way to the rim of
+// the screen, the finger has taken the look as far as it goes: an eye that is hardly longer than its iris moves enough
+// to be seen.
+inline constexpr float FingerRim = 0.6f;
+
 // An eye that stands upright (EyeDesign::upright) swings back when the finger has gone. The pace of it is that of the
 // eye. The three to turn first if it feels wrong: Catch, Bounce and Ease, in this order.
 inline constexpr float UprightCatch  = 2.5f;    // A wheel that runs is let run, and taken over when it is this slow.
@@ -145,7 +150,6 @@ inline constexpr float SleepOut = 0.90f;  // and open again.
 // much lighter, and its colour so much of the way to white where it is brightest.
 inline constexpr float GlowLight   = 0.30f;
 inline constexpr float GlowHeat    = 0.30f;
-inline constexpr float GlareLight  = 0.30f;  // In the glare after a fight the iris is so much lighter.
 // The eye glows with its power (effects/glow.h), and by itself: how much and how often is a matter of its character.
 // Then the light comes and goes slowly.
 inline constexpr float GlowIn      = 5.0f;   // The light comes at this pace,

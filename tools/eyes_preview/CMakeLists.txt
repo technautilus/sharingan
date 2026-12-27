@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond eyes_leaning eyes_many_outlines eyes_scrambled
-    eyes_other_tags eyes_own_lists eyes_shaken eyes_one_character
+    eyes_other_tags eyes_own_lists eyes_bare eyes_shaken eyes_fingers eyes_one_character
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     set(eyes_from "${repo}/tools/eyes_pack/here.cpp")
@@ -132,7 +132,8 @@ endforeach()
 # Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-        eyes_six_effects eyes_beyond eyes_leaning eyes_two_lines eyes_two_skins)
+        eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
+        eyes_two_lines eyes_two_skins)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -198,11 +199,14 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
 # eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
-# they have, and nothing else. In shaken some eyes answer to shaking with something else than a fight.
-foreach(pack same_characters three_characters own_lists shaken)
+# they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
+# shaken four eyes answer to shaking with something else than a fight, and in fingers three do not let a finger turn
+# their pattern.
+foreach(pack same_characters three_characters own_lists bare shaken fingers)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
+target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
 # The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
@@ -225,7 +229,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles two_lines two_skins drawn six_eyes same_characters three_characters own_lists
-    standing many_outlines shaken)
+    standing many_outlines bare shaken fingers)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -283,8 +287,10 @@ endif()
 # gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
 # gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_three_sizes those of the pack
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
-# gaze_preview_one_character shows the eyes of the watch with one character for all of them.
-foreach(library eyes eyes_all_effects eyes_standing eyes_three_sizes eyes_small eyes_smallest eyes_one_character
+# gaze_preview_fingers shows those that do not turn under a finger, and gaze_preview_one_character the eyes of
+# the watch with one character for all of them.
+foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_three_sizes eyes_small eyes_smallest
+        eyes_one_character
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -506,11 +512,19 @@ add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_charac
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
 add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
+add_eye_test(eye_characters_test_bare eyes_bare eye_characters_test)
+add_eye_test(eye_pack_test_bare eyes_bare eye_pack_test)
+add_eye_test(effect_effects_test_bare eyes_bare effects/effects_test)
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
 add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 add_eye_test(eye_characters_test_shaken eyes_shaken eye_characters_test)
 # What an eye does while the watch is shaken, if that is not a fight.
 add_eye_test(eye_shaken_test eyes_shaken eye_shaken_test)
+# And what one does under a finger, if its pattern does not turn.
+add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
+add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
+# Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
+add_eye_test(eye_turns_test eyes eye_turns_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library one_character same_characters three_characters short_temper)

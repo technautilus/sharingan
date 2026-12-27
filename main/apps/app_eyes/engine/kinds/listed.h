@@ -16,6 +16,9 @@
 //
 //     inline constexpr Listed Effects[] = {{"Heartbeat", 3}, {"Glow"}, {.effect = "Negative", .closes_of = 2}};
 //
+// The first name is the signature: what people know this eye by. The place says it, and not the share, because a
+// signature may be the rare one.
+//
 // An eye shows nothing that is not on the list of its character. A list with the one word "every" is every effect of
 // the pack, each as often as the others, and one with the one word "none" is no effect at all.
 

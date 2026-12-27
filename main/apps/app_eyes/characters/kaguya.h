@@ -10,6 +10,9 @@
 
 namespace eyes::feel {
 
+// Her pattern turns under a finger. It has tomoe on its rings, so one sees it.
+inline constexpr bool Turns = true;
+
 // She looks away, slowly and for a long time. It never stares: a stare tears the lids open. So its power comes at a
 // tap, and by itself it only glows.
 inline constexpr int GlanceOf       = 0;

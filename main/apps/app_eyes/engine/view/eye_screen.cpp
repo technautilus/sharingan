@@ -67,6 +67,7 @@ void EyeScreen::show(int direction)
                                                           : true;
     const Change& change     = possible ? kind.change : changes::Roster::plain();
     const bool backward      = possible && kind.backward;
+    if constexpr (!characters::AllTurn) _wheel.turns(characters::of(to).turns);
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
 }
@@ -111,6 +112,10 @@ void EyeScreen::move(float seconds)
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.be(eye);
+    if constexpr (!characters::AllTurn) {
+        const auto [x, y] = _wheel.place();
+        _life.touch({_wheel.touched(), _wheel.held(), {x, y}});
+    }
     _life.update(seconds, idle(), _shaken);
     _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
@@ -163,7 +168,7 @@ void EyeScreen::pose()
 
 void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
 {
-    // The glare makes the iris lighter, not the white.
+    // The glare may make the iris lighter, not the white.
     iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);

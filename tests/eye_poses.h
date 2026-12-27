@@ -19,6 +19,7 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
     constexpr float Apart = effects::afterimage.tracks[0].keys[0].to.times;  // The two images of an afterimage, at most.
     const Style& style    = styles::of(eye);
     const Habits& habits  = characters::of(eye);
+    const float Lights    = habits.glare_light;  // In the glare its iris is so much lighter.
     const float U = style.upper_rest, L = style.lower_rest;
     // The looks are those of an eye that looks far. One that does not goes to the end of its own way.
     const float side = style.look_wide * habits.side_to;
@@ -40,8 +41,8 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
           .white = 1,
           .near  = habits.stare_near,
           .tight = habits.stare_tight}},
-        {"the glare", {.upper = U, .lower = L, .glare = 1, .white = 1}},
-        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .white = 1}},
+        {"the glare", {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1}},
+        {"half way to the glare", {.upper = U, .lower = L, .glare = 0.5f, .bright = 0.5f * Lights, .white = 1}},
         {"bored", {.upper = style.upper_bored, .lower = style.lower_bored, .white = 1}},
         {"half shut", {.upper = 0.55f, .lower = L, .white = 1, .press = 0.01f}},
         {"nearly shut", {.upper = 0.85f, .lower = L, .white = 1, .press = 0.02f}},
@@ -90,7 +91,8 @@ inline std::vector<std::pair<const char*, Life::Pose>> poses_of(const EyeDesign&
           .near  = habits.stare_near,
           .tight = habits.stare_tight,
           .glow  = 1}},
-        {"the glare glows", {.upper = U, .lower = L, .glare = 1, .white = 1, .glow = habits.glare_glow}},
+        {"the glare glows",
+         {.upper = U, .lower = L, .glare = 1, .bright = Lights, .white = 1, .glow = habits.glare_glow}},
         {"the eye glows by itself", {.upper = U, .lower = L, .glare = 0.2f, .white = 1, .glow = 0.6f}},
         {"the negative of the power", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 1.0f}}},
         {"the negative, as it bursts out", {.upper = U, .lower = L, .white = 1, .negative = {0.0f, 0.5f}}},

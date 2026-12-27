@@ -409,6 +409,10 @@ const char* pack_character()
 {
     return EYES_TEXT(EYES_CHARACTER);
 }
+int pack_turns()
+{
+    return characters::All[0].turns != 0;
+}
 const char* pack_effects(int eye)
 {
     static std::string text;

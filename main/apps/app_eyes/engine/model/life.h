@@ -36,6 +36,10 @@ namespace eyes {
  * hard for it and what it does then, and how it ends: OnShake, OnShakeHard and AfterShake (engine/kinds/answers.h).
  * Whoever says nothing is only a little disturbed.
  *
+ * A finger turns the pattern of an eye whose character says that it turns, and ends all that the eye does. Any other
+ * eye stays alive under it: it looks at the finger, or its iris is pushed along, or it goes on with what it does
+ * (OnFinger). When the finger has gone the look comes back, and the eye may blink or use its power.
+ *
  * Nothing of it is a film. One side decides what comes next: where to look, which pose the lids should take, when
  * to blink. The other side is the body: a jump takes the longer the further it goes, a far one may shut the lid for a
  * moment, the lids follow the ball a little late, fly open fast and come back slowly, and a look that holds a point
@@ -47,9 +51,9 @@ namespace eyes {
  * the dice say what comes before, whether the lids open, stay or narrow and how long they hold, how fast the eye
  * is this time, and how it ends.
  *
- * It takes the time and how hard the watch is shaken, and gives a pose. It knows nothing of the screen or the
- * sensor, and all its times and points come from a seed. A key or a finger ends everything within feel::QuickEnd,
- * from where it is and without a jump; the white goes out with it. The next rest begins anew.
+ * It takes the time, how hard the watch is shaken and where a finger is, and gives a pose. It knows nothing of the
+ * screen or the sensor, and all its times and points come from a seed. A key or a finger ends everything within
+ * feel::QuickEnd, from where it is and without a jump; the white goes out with it. The next rest begins anew.
  */
 class Life {
     EYES_WEARS_A_STYLE
@@ -88,6 +92,18 @@ public:
         return _effects;
     }
 
+    // The finger, before update(): whether one is on the glass, whether it is a hand and no tap any more, and where,
+    // from the middle in parts of the way to the rim. Only for an eye whose pattern does not turn: for any other one a
+    // finger is no rest.
+    struct Touch {
+        bool on = false, hand = false;
+        Look at{0.0f, 0.0f};
+    };
+    void touch(const Touch& finger)
+    {
+        take(_finger, finger);
+    }
+
     // Once for a picture. At rest: no change, no turn, no finger, not opening and not leaving. How hard the
     // watch is shaken, 0..1, counts only then.
     void update(float seconds, bool rest, float shaken = 0.0f)
@@ -108,6 +124,7 @@ public:
         }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
         answer(_answering, seconds);
+        mind(_finger, seconds);
         if (_count == 0 || _asked) plan();
         _alert = std::max(_alert - seconds, 0.0f);
         _since_stare += seconds;
@@ -143,7 +160,7 @@ public:
             pose.blood.from += (pose.blood.to - pose.blood.from) * (1.0f - part);
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
-            pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.follow *= held;
+            pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.bright *= held, pose.follow *= held;
             return pose;
         }
         // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
@@ -163,6 +180,8 @@ public:
                   .near   = _near.value,
                   .tight  = _tight.value,
                   .glow   = _glow.value};
+        pose.bright = _habits->glare_light * pose.glare;
+        tighten(_finger, pose);
         size_with_white(pose);
         _effects.show(pose);
         return pose;
@@ -235,18 +254,20 @@ public:
 
 private:
     enum class Act : uint8_t {
-        Wait,   // The look holds its point, and is never quite still.
-        Lock,   // It holds it exactly.
+        Wait,  // The look holds its point, and is never quite still.
+        Lock,  // It holds it exactly.
         Shut,
         Held,
         Open,
         Jump,
-        Away,   // The look wanders to a point, slowly.
-        Lids,   // The lids get another pose to go to. No time.
-        Wake,   // Behind the shut lids: the eye becomes a whole eye, and the lids will open to their rest. No time.
-        See,    // It has seen you, or lets go again: the ball comes nearer and its pattern draws together. No time.
-        Show,   // An effect of the power begins. No time.
-        Glow,   // The eye glows by itself, so much, or stops. No time.
+        Away,  // The look wanders to a point, slowly.
+        Go,    // It goes with the finger,
+        Back,  // and comes back when that has gone.
+        Lids,  // The lids get another pose to go to. No time.
+        Wake,  // Behind the shut lids: the eye becomes a whole eye, and the lids will open to their rest. No time.
+        See,   // It has seen you, or lets go again: the ball comes nearer and its pattern draws together. No time.
+        Show,  // An effect of the power begins. No time.
+        Glow,  // The eye glows by itself, so much, or stops. No time.
     };
     // The poses that the lids go to. Narrow is a part of the way to the glare. The last two are those of the power,
     // and depend on the eye.
@@ -319,6 +340,20 @@ private:
         float worn = 0.0f;  // How much of the shaking has got to it: feel::WornIn.
     };
     [[no_unique_address]] std::conditional_t<characters::Answers, Answering, Fights> _answering;
+
+    // The finger on an eye whose pattern does not turn. In a build in which every pattern turns there is nothing of it.
+    struct Turning {};
+    struct Touched {
+        Touch now;
+        bool was  = false;        // One was on the glass in the last picture,
+        bool hand = false;        // and has been more than a tap.
+        bool goes = false;        // The look or the iris goes with it.
+        bool back = false;        // It has gone, and what follows that has not been shown.
+        Look from{0.0f, 0.0f};    // Where the finger came down,
+        Look looked{0.0f, 0.0f};  // and the look when it began to go with it.
+        Soft tight;               // The pattern draws together a little under it.
+    };
+    [[no_unique_address]] std::conditional_t<characters::AllTurn, Turning, Touched> _finger;
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -482,6 +517,107 @@ private:
         _seen = true;
         return true;
     }
+    static void take(Turning&, const Touch&)
+    {
+    }
+    static void take(Touched& my, const Touch& finger)
+    {
+        if (finger.on && !my.now.on) my.from = finger.at;
+        my.now = finger;
+    }
+    // A finger comes, or goes. An answer to shaking has its end first, and so has the power, unless it is a hand.
+    void mind(Turning&, float)
+    {
+    }
+    void mind(Touched& my, float seconds)
+    {
+        const bool takes  = !_habits->turns && !_fight && !_won && !waits(_answering);
+        const bool counts = takes && my.now.on && (my.now.hand || !casting());
+        const bool moves  = _habits->on_finger != Finger::Nothing;
+        const bool left   = my.was && !my.now.on;
+        my.was            = my.now.on;
+        my.hand           = my.now.on ? my.hand || my.now.hand : my.hand && left;
+        // What says at once that the eye has felt it.
+        my.tight.go(counts ? _habits->finger_tight : 0.0f, counts ? _habits->snap_pace : _habits->finger_back, seconds);
+        if (!counts && my.tight.value < 0.0001f) my.tight.set(0.0f);
+        if (counts && moves && !my.goes) {
+            my.goes   = true;
+            my.looked = _look;
+            return plan();
+        }
+        const bool went = my.goes && !counts;
+        if (went) my.goes = false;
+        if (!takes || (!went && !left)) return;
+        if (left && my.hand && _habits->finger_casts) cast();
+        my.back = went || (_habits->finger_blinks && !casting());
+        if (my.back && !_asked) plan();
+    }
+    static bool waits(const Fights&)
+    {
+        return false;
+    }
+    static bool waits(const Answering& my)
+    {
+        return my.over || begun(my);
+    }
+    static void tighten(const Turning&, Pose&)
+    {
+    }
+    static void tighten(const Touched& my, Pose& pose)
+    {
+        pose.tight += my.tight.value;
+    }
+    // What it does next because of a finger. False: nothing of that kind.
+    bool felt(Turning&)
+    {
+        return false;
+    }
+    bool felt(Touched& my)
+    {
+        if (my.goes) {
+            // An eye that was only a pattern is lit at once, as for its power.
+            _awake = _seen = true;
+            lids(Lid::Calm, _habits->lid_pace);
+            add(Act::See, 0.0f);
+            add(Act::Go, 0.25f);
+            _last = 0;
+            return true;
+        }
+        if (!my.back) return false;
+        my.back = false;
+        if (_look.x != 0.0f || _look.y != 0.0f) add(Act::Back, 5.0f / _habits->finger_back);
+        if (_habits->finger_blinks) blink();
+        add(Act::Wait, between(0.4f, 1.0f));
+        _last = 0;
+        return true;
+    }
+    // One picture of the way with the finger, or back.
+    void go(Turning&, Act, float)
+    {
+    }
+    void go(Touched& my, Act now, float seconds)
+    {
+        if (now != Act::Go && now != Act::Back) return;
+        Look to{0.0f, 0.0f};
+        const float far = _habits->finger_far, wide = far * _style->look_wide;
+        const float up = far * _style->look_up, down = far * _style->look_down;
+        if (now == Act::Go && _habits->on_finger == Finger::Push) {
+            // First as far as the finger goes, and then less and less, up to where the eye looks at most.
+            const auto pushed = [](float from, float by, float before, float after) {
+                const float room = by < 0.0f ? before : after;
+                const float to   = room > 0.0f ? from + room * by / (room + std::fabs(by)) : from;
+                return std::clamp(to, std::min(from, -before), std::max(from, after));
+            };
+            to = {pushed(my.looked.x, (my.now.at.x - my.from.x) / feel::Size, wide, wide),
+                  pushed(my.looked.y, (my.now.at.y - my.from.y) / feel::Size, up, down)};
+        } else if (now == Act::Go) {
+            const float x = std::clamp(my.now.at.x / feel::FingerRim, -1.0f, 1.0f);
+            const float y = std::clamp(my.now.at.y / feel::FingerRim, -1.0f, 1.0f);
+            to            = {x * wide, y * (y < 0.0f ? up : down)};
+        }
+        const float part = 1.0f - std::exp(-(now == Act::Go ? _habits->finger_pace : _habits->finger_back) * seconds);
+        _look            = {_look.x + (to.x - _look.x) * part, _look.y + (to.y - _look.y) * part};
+    }
     // The upper lid sinks this part of the way from its rest to shut.
     void sink(float part, float pace)
     {
@@ -579,6 +715,13 @@ private:
             _tiny = _tiny_to = {0.0f, 0.0f};
             break;
         }
+        case Act::Go:
+        case Act::Back:
+            _still = true;
+            _tiny = _tiny_to = {0.0f, 0.0f};
+            if (step.act == Act::Back && part >= 1.0f)
+                _look = {0.0f, 0.0f};  // Less than a hundredth of the way is left.
+            break;
         case Act::Lids:
             aim(step.lid, step.pace);
             break;
@@ -661,6 +804,7 @@ private:
         if (_awake && _blink < 1.0f) _white = std::min(_white + seconds / feel::WhiteIn, 1.0f);
         // A blink that something has cut short opens fast.
         const Act now = _steps[_at].act;
+        go(_finger, now, seconds);
         if (now != Act::Shut && now != Act::Held && now != Act::Open && now != Act::Wake) {
             _blink = std::max(_blink - seconds / feel::QuickEnd, 0.0f);
         }
@@ -792,7 +936,7 @@ private:
             _asked = false;
             return power(true);
         }
-        if (answers(_answering)) return;
+        if (answers(_answering) || felt(_finger)) return;
         if (spent) {
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
