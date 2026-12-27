@@ -184,10 +184,12 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     if constexpr (styles::Sized) {
         if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
     }
-    // And the iris of a style with a tall one is higher than wide by as much as its white is there: the pattern
-    // alone is round. Only the ball is told, and the lids stand where their style puts them.
+    // And the iris of a style with a tall one is higher than wide by as much of its height as the life says it has,
+    // which comes as the size does. The pose of the life says that beside its press, and the ball got the press
+    // alone: here its style says by which part it is taller, for a whole eye. The pattern alone is round. Only the
+    // ball is told, and the lids stand where their style puts them.
     if constexpr (styles::Tall) {
-        if (whole) heighten(look, styles::taller(lids.style()) * pose.white);
+        if (whole) heighten(look, styles::taller(lids.style()) * taller_of(pose));
     }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);

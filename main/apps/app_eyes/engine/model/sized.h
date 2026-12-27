@@ -53,7 +53,7 @@ constexpr bool has_tall(const Style& style)
     return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;
 }
 // Whether an eye of the build has one: a switch of the build like Sized. A watch without one has nothing of it, and
-// the pose of its ball is the value that it was (engine/view/eyeball.h).
+// its poses are the values that they were (PressedAndTall, below).
 inline constexpr bool Tall = std::any_of(All.begin(), All.end(), has_tall);
 // By which part the iris of a whole eye of a style is higher than wide.
 constexpr float taller(const Style& style)
@@ -79,20 +79,96 @@ struct NoNumber {
 // A number of a pose that only a build with such eyes holds.
 using SizeNumber = std::conditional_t<styles::Sized, float, NoNumber>;
 
+/**
+ * @brief The press of a pose with the height of its iris beside it, in a build with tall irises.
+ *
+ * It stands where a pose has its number `press`, and whoever reads or writes that number reads and writes a float,
+ * as in every other build. The second number says of the height what a pose of its kind has to say. In the pose of
+ * the life (InLife): how much of its height the eye has, 0..1, as `sized` says of its size. In the pose of a ball
+ * (InBall): by which part its iris is higher than wide, which the screen works out from that and from the style of
+ * the eye. The two are different types, so that the press of one pose given to the other takes the press alone.
+ *
+ * It is not a member of its own in the pose because of the watch as it comes. Its compiler lays out a value with a
+ * member that holds nothing in another way than a value without it, as the size of single eyes showed, so a number
+ * that only some builds have cannot be a member that the others hold empty. A line of the preprocessor, as `sized`
+ * has one, cannot decide it either: a build with one style can be tall, and the preprocessor does not see whether
+ * it is. So a build without a tall iris has the plain float here, token for token, and keeps its objects; a build
+ * with one is among the tests, and a line that this pair does not carry does not build there.
+ */
+template <typename In>
+struct PressedAndTall {
+    float press  = 0.0f;  // A lid presses the ball: it is this part flatter from above, and that much lower.
+    float taller = 0.0f;  // Of the height: see above. The ball is stretched by it, and no lower for it.
+
+    constexpr PressedAndTall() = default;
+    constexpr PressedAndTall(float pressed) : press(pressed) {}
+    // Of a pose of the other kind only the press is taken: its second number says something else.
+    template <typename Other>
+    constexpr PressedAndTall(const PressedAndTall<Other>& other) : press(other.press)
+    {
+    }
+    constexpr operator float() const
+    {
+        return press;
+    }
+    // Who writes how far the ball is pressed leaves its height alone,
+    constexpr PressedAndTall& operator=(float pressed)
+    {
+        press = pressed;
+        return *this;
+    }
+    // and so does who takes a part of the press, as the end of all that an eye does.
+    constexpr PressedAndTall& operator*=(float part)
+    {
+        press *= part;
+        return *this;
+    }
+    bool operator==(const PressedAndTall&) const = default;
+    // Beside a float it is its first number, as when it is read.
+    constexpr bool operator==(float pressed) const
+    {
+        return press == pressed;
+    }
+};
+struct InLife;
+struct InBall;
+// What the pose of the life has for its number `press`, and what the pose of a ball has.
+using PressedInLife = std::conditional_t<styles::Tall, PressedAndTall<InLife>, float>;
+using PressedInBall = std::conditional_t<styles::Tall, PressedAndTall<InBall>, float>;
+
+// What a pose says of the height of its iris, and telling a pose that. In a build without tall irises there is
+// nothing to tell.
+template <typename Pose>
+constexpr float taller_of(const Pose& pose)
+{
+    if constexpr (styles::Tall)
+        return pose.press.taller;
+    else
+        return 0.0f;
+}
+template <typename Pose>
+constexpr void heighten(Pose& pose, float by)
+{
+    if constexpr (styles::Tall) pose.press.taller = by;
+}
+
 // How much of its own size an eye has while its white comes: all of it with the first part of the white, feel::SizeIn,
 // behind the lids of its first blink. The life says so in every pose that does not end, and whoever writes a pose by
-// hand asks here. In a build without such eyes there is nothing to say.
+// hand asks here. In a build without such eyes there is nothing to say. An eye with a tall iris has as much of its
+// height: with all of the white the open eye would be seen to stretch.
 template <typename Pose>
 constexpr void size_with_white(Pose& pose)
 {
     if constexpr (styles::Sized) pose.sized = std::min(pose.white * (1.0f / feel::SizeIn), 1.0f);
+    if constexpr (styles::Tall) heighten(pose, std::min(pose.white * (1.0f / feel::SizeIn), 1.0f));
 }
 // And where all that the eye does ends, at a key: its size goes with the rest, by even steps, and the eye is the
-// pattern again when the end is through. So much of the end is left, 1..0.
+// pattern again when the end is through. So much of the end is left, 1..0. Its height goes the same way.
 template <typename Pose>
 constexpr void end_size(Pose& pose, float left)
 {
     if constexpr (styles::Sized) pose.sized *= left;
+    if constexpr (styles::Tall) heighten(pose, taller_of(pose) * left);
 }
 
 // By which part a whole eye is larger than the pattern, in the pose of its ball and of its lids: tells a pose that.

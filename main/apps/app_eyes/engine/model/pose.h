@@ -50,7 +50,9 @@ struct Pose {
     float glare  = 0.0f;  // How far they are narrowed to the glare, 0..1. The iris is lighter by as much.
     float follow = 0.0f;  // How far the lids have gone down with the look, in radii.
     float white  = 0.0f;  // How much of the eye around the iris is lit, 0..1: nothing before the first blink.
-    float press  = 0.0f;  // A shut lid presses the ball flat by this part.
+    // A shut lid presses the ball flat by this part. In a build with tall irises the same member also says how much
+    // of its height the eye has (sized.h).
+    PressedInLife press = 0.0f;
     float near   = 0.0f;  // The ball is this part nearer,
     float tight  = 0.0f;  // and its pattern is drawn together by this part: it has seen you.
     float split  = 0.0f;  // The pattern is seen twice, so many radians apart.
@@ -88,6 +90,12 @@ constexpr void hold_size(Pose& pose)
 {
     if constexpr (styles::Sized) pose.sized = SizedBounds.hold(pose.sized);
 }
+// Nor has an eye more than all of its height, or less than none.
+template <typename Pose>
+constexpr void hold_height(Pose& pose)
+{
+    if constexpr (styles::Tall) heighten(pose, SizedBounds.hold(taller_of(pose)));
+}
 
 constexpr Pose held(Pose pose)
 {
@@ -96,6 +104,7 @@ constexpr Pose held(Pose pose)
     pose.glow  = GlowBounds.hold(pose.glow);
     pose.split = SplitBounds.hold(pose.split);
     hold_size(pose);
+    hold_height(pose);
     return pose;
 }
 
