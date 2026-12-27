@@ -138,6 +138,14 @@ void around(int which)
 }
 
 // The line is as wide as the style says, measured across the lid: at both corners and in the middle.
+// What is left of the width of the lower line, by the way of the upper lid from its rest to shut: up to the half of it
+// all, and then it falls evenly, flat at both ends.
+float left_of(const Style& style, float upper)
+{
+    const float way = (upper - style.upper_rest) / (1.0f - style.upper_rest), part = std::clamp(2.0f * way - 1.0f, 0.0f, 1.0f);
+    return 1.0f - (1.0f - style.lower_line_shut) * part * part * (3.0f - 2.0f * part);
+}
+
 void widths(int which)
 {
     Eye eye(which);
@@ -149,7 +157,8 @@ void widths(int which)
         const float inner = Radius + style.shape.inner_x * iris, outer = Radius + style.shape.outer_x * iris;
         const auto check = [&](bool upper, float part, float corner, float half_way) {
             // Between the places where the style says it, the width goes in one curve.
-            const float want = half_way + (corner - half_way) * (2.0f * part - 1.0f) * (2.0f * part - 1.0f);
+            const float whole = half_way + (corner - half_way) * (2.0f * part - 1.0f) * (2.0f * part - 1.0f);
+            const float want  = upper ? whole : whole * left_of(style, pose.upper);
             // From a point of the lid to the nearest one of the outer edge.
             const int x      = int(inner + (outer - inner) * part);
             const auto row   = [&](const Lids::Edges& edges) { return float(upper ? edges.upper : edges.lower) / Sub; };
@@ -198,6 +207,42 @@ void tips(int which)
 }
 
 // Shut, the two lines are one: no light of the eye, one piece in every column, and as wide as both together.
+// As the eye shuts, the lower line gives way to what its style leaves of it, and nothing else of the line does. It goes
+// by the upper lid alone, and no picture of a blink shows a step of it.
+void gives_way(int which)
+{
+    Eye eye(which);
+    const Style& style = eye.lids->style();
+    const float iris   = Radius * feel::Size;
+    const int middle   = int(Radius);
+    const auto wide    = [&](const Eye& of, int x) {
+        // Across the lid, where it goes nearly straight.
+        const float slope = (of.lids->at(x + 8).lower - of.lids->at(x - 8).lower) / (16.0f * Sub);
+        return (of.lids->outer(x).lower - of.lids->at(x).lower) / (Sub * std::hypot(1.0f, slope));
+    };
+    float last = 0.0f;
+    for (int i = 0; i <= 200; ++i) {
+        const float way = i / 200.0f;
+        Pose pose{.upper = style.upper_rest + (1.0f - style.upper_rest) * way, .lower = style.lower_rest, .white = 1.0f};
+        eye.pose(pose);
+        if (way > 0.90f) break;  // From here on the lids meet, and the line lies around the middle of both.
+        const float now = wide(eye, middle), want = style.lower_line * left_of(style, pose.upper) * iris;
+        need(std::fabs(now - want) < 0.5f, "the lower line is " + said(want) + " pixels wide at " + said(way) +
+                                               " of the way to shut, not " + said(now));
+        need(i == 0 || std::fabs(now - last) < 0.5f, "the lower line gives way without a step");
+        last = now;
+    }
+    // In the glare the lids are as near to each other, and both lines are whole.
+    eye.pose({.upper = style.upper_rest, .lower = style.lower_rest, .glare = 1.0f, .white = 1.0f});
+    need(std::fabs(wide(eye, middle) - style.lower_line * iris) < 0.5f, "in the glare the lower line is whole");
+    // Shut, the line is as wide just beyond a corner as just before it.
+    eye.pose(poses(style).back().pose);
+    const auto high = [&](int x) { return (eye.lids->outer(x).lower - eye.lids->outer(x).upper) / float(Sub); };
+    for (const float corner : {style.shape.inner_x, style.shape.outer_x}) {
+        const int x = int(Radius + corner * iris);
+        need(std::fabs(high(x - 1) - high(x + 1)) < 3.0f, "a point of a shut eye begins as wide as its line ends" + at(x, 0));
+    }
+}
 void shut(int which)
 {
     Eye eye(which);
@@ -223,7 +268,7 @@ void shut(int which)
         if (x != int(Radius)) continue;
         const Lids::Edges before = eye.lids->at(x - 8), after = eye.lids->at(x + 8);
         const float slope = (after.lower - before.lower) / (16.0f * Sub),
-                    want  = (style.upper_line + style.lower_line) * iris * std::hypot(1.0f, slope);
+                    want  = (style.upper_line + style.lower_line * style.lower_line_shut) * iris * std::hypot(1.0f, slope);
         need(std::fabs(all - want) < 1.5f,
              "shut, the line is as wide as both together: " + said(want) + " rows in the middle, not " + said(all));
     }
@@ -418,7 +463,7 @@ int main()
             nothing(which), ++plain;
             continue;
         }
-        around(which), widths(which), tips(which), shut(which), light(which), beside_the_lids(which), night(which),
+        around(which), widths(which), gives_way(which), tips(which), shut(which), light(which), beside_the_lids(which), night(which),
             leaving(which);
         std::printf("%s: the line lies around the eye, as wide as its style says, and shut it is one line\n",
                     design_file(which)),

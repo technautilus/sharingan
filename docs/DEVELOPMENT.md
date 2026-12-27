@@ -31,6 +31,97 @@ done
 
 Both films have the same eye, and only the habits differ. Look at the films and not at single pictures: pauses say more than positions. If the film of your character could be that of another one, the character is not finished.
 
+### What suits whom
+
+This table is a place to begin, not a choice to take over. Two characters of one kind still differ. Read about yours first, and where the material says something else, the material is right.
+
+The names in code are numbers of a character, a file in `characters/`. [`characters/uchiha.h`](../main/apps/app_eyes/characters/uchiha.h) explains each of them. *In work* and *not possible yet* mark what the engine cannot do today.
+
+| Kind of character | For example | Suggested | Numbers to begin with | Rather not |
+| --- | --- | --- | --- | --- |
+| Calm, in control | Itachi, Makima | Few and slow blinks, a long look at you, small movements. Shaken: unmoved | `HoldFrom`, `HoldTo` and `SlowOf` up; `GlanceOf` and `TinyJump` down; `StillOf` near 100 | Wide lids, trembling, `Heartbeat` |
+| Proud, enjoys a fight | Madara, Grimmjow | Lids half lowered, a slow look, then one strong push. Shaken: fights and glares | The lids at rest are a matter of the style. `JumpEach`, `GlareFrom` and `GlareTo` up; `GlarePace` down | Dizziness |
+| Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: fights first, then dizzy (*in work*) | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
+| Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: dizzy (*in work*) | `LidOpen` up; `GlareGlow` 0 and `GlareTo` down; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
+| Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: dizzy, then an X (*in work*) | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
+| Hunter, animal | Orochimaru, Mihawk | Hardly blinks, waits, then strikes at once. A slit that narrows (*not possible yet*). Shaken: keeps its target | `HoldTo` and `LongOf` up; `TinyJump` near 0; `LockFrom` and `LockTo` up. The effects `Strike`, `HawkStrike` | Restless looks |
+| Empty, without feeling | Ulquiorra | Nothing moves without need, and the lids take no part in the power. Shaken: unmoved | `StillOf` 100; `StareOf` 0; `GlanceOf` low | Trembling, a grin |
+| Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter (*in work*). Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
+| Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. The test asks for twenty blinks in ten minutes | Half-shut lids |
+| Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
+
+**Shaking.** Today every eye fights when the watch is shaken, and the numbers say how. An eye that is *unmoved* sets `FightFrom` to 1: then only the hardest shaking starts a fight. Dizziness, the spiral and the X are in work.
+
+### Whose trait it is
+
+An effect or a change stands for something: a power, a feeling, a kind of eye. Name one in a pack if that is part of the story of your eye.
+
+| What is seen | Part | Whose trait, or what for | Not for |
+| --- | --- | --- | --- |
+| The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. `turns=False` in the drawing keeps it away |
+| Blood runs from the lid | `Blood` | Amaterasu: Itachi and Sasuke. Only eyes with the tag `bleeds` can show it | Everybody else |
+| The picture becomes its negative | `Negative` | Another world: Tsukuyomi, Itachi | An ending for any eye |
+| The rings are pushed out | `RingPush` | The Rinnegan. Only eyes without a white can show it | Eyes with a white |
+| The pattern is seen twice | `Afterimage` | Great speed, such as that of Ulquiorra | Calm eyes, eyes without shapes |
+| The iris shines | `Glow` | A power that is seen as light in the story | What every eye does |
+| Comes nearer in two pulls | `Farsight` | Sees far: the Byakugan | |
+| Draws back, then is there | `Strike` | A snake: Orochimaru | Kind characters |
+| Takes aim, then one thrust and a flash | `HawkStrike` | A hawk: Mihawk | Kind characters |
+| Three waves run out inside the iris | `RingWave` | An eye with rings and a white, made for Mihawk | The Rinnegan, which has `RingPush` |
+| The iris thumps | `Heartbeat` | Fear, love, life, or a beast that wakes | Cold and empty characters |
+| The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
+| Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
+| Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |
+| Two glints | `Twinkle` | Light, playful, magic: `nova` | |
+| A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
+| Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
+| The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
+| The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn. `NewPupil` has no turn, and `Dilate` a small one of 60 degrees |
+| A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `EmberOf` in the character | The Uchiha | Eyes whose power is no light: set both to 0 |
+
+A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
+
+### From a source to a number
+
+An example: Makima of *Chainsaw Man*. The pack [`chainsaw`](../main/apps/app_eyes/packs/chainsaw/README.md) does not behave like this yet. It still names no character, and has `Glow`, `Heartbeat` and `Negative`.
+
+| What the source says | What it means for the eye | What it becomes |
+| --- | --- | --- |
+| "Usually quiet and stoic", and an "extremely stoic and calm demeanor" while she kills. [Slashfilm on episode 9](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/) | She rests on you, blinks seldom and slowly, and a tap does not startle her. That she blinks seldom is a conclusion: no source says how she blinks. | `HoldFrom` 6, `HoldTo` 12, `SlowOf` 100, `GlanceOf` 4, `StillOf` 100 |
+| Shot on the way to Kyoto, she survives, and "she denies getting shot at all". [List of episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Slashfilm | Shaking does not move her. | `FightFrom` 1 |
+| She has prisoners recite names and makes signs with her hands. Far away her enemies are crushed, and the prisoners fall dead "one by one". The same two pages | Her signature is a grip: the rings draw in around the pupil in steps, and nothing else moves. There is no light in the scene. | An effect of her own with the channel `Tight`, not made yet. No `Glow`, no `Heartbeat`, no `Negative`; `EmberOf` 0, `GlareGlow` 0 |
+
+As a file of `characters/`:
+
+```c++
+#pragma once
+#include "../engine/kinds/character.h"
+
+namespace eyes::feel {
+
+inline constexpr float HoldFrom   = 6.0f;   // She rests on you for so long,
+inline constexpr float HoldTo     = 12.0f;
+inline constexpr int GlanceOf     = 4;      // hardly ever looks aside,
+inline constexpr int AwayOf       = 0;      // never loses interest,
+inline constexpr int StareOf      = 0;      // and never tears her lids open.
+inline constexpr int QuickOf      = 0;      // Every blink is slow and whole,
+inline constexpr int HalfOf       = 0;
+inline constexpr int SlowOf       = 100;
+inline constexpr int BriefOf      = 0;      // and comes alone.
+inline constexpr int TwiceOf      = 1000;
+inline constexpr int LongTwiceOf  = 1000;
+inline constexpr int OpenOf       = 0;      // A tap does not move her lids.
+inline constexpr int StillOf      = 100;
+inline constexpr int EmberOf      = 0;      // No light by itself, and none in the glare.
+inline constexpr float GlareGlow  = 0.0f;
+inline constexpr float FightFrom  = 1.0f;   // Only the hardest shaking moves her.
+inline constexpr float FightUntil = 0.9f;
+
+}  // namespace eyes::feel
+```
+
+`eye_character_test` passes with it, and `count` gives 6.1 blinks and 0.4 glances aside in a minute. The Uchiha have 11 and 7.
+
 ## How a change is proven
 
 Two questions decide which proofs a change needs:
@@ -107,7 +198,55 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
 
+## When something goes wrong
+
+What tools say, what it most likely is, and what to do. The messages are those of the tools in December 2026. A picture that comes late is another matter: [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs).
+
+### A pack or an eye
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `README.zh-CN.md does not list, or not as the pack says now: …` and `There is no docs/images/eyes/<pack>.png` | The pack is new, or its eyes or their names have changed. The list in the READMEs was not made again. This also comes when a name was taken out of one language only. | `python3 tools/readme_media/make_media.py list`, which needs numpy and Pillow. Commit the READMEs and the picture |
+| `packs/<name>/README.md: it must begin with '# <name>: ' and what the pack is called` | The pack has no page, or its page is a copy that still has the heading of the other pack | Write the page: [Make a pack](../main/apps/app_eyes/packs/README.md#make-a-pack) |
+| The check *Page* fails with `zh, the shelf: "…" is left in "…"` | A word of the living page is missing or still English in Chinese (`zh`) or Japanese (`ja`) | Translate it in `tools/eyes_web/page/words/`. The name of a pack or of an eye is not this case: without a translation the page shows the English one. |
+| `eye_designs.cpp is not what the drawings give: run the tool without --check, and commit what it writes` | A drawing has changed and the table was not baked again, or somebody edited the table by hand | `build/eyes_tool/bin/python tools/eyes/bake_eyes.py` |
+| `packs/<name>/pack.h names an eye that has no file in patterns/: …` | A name in `EYES_ORDER` is misspelt, or the drawing is not in the commit | Compare it with the files of `tools/eyes/patterns/`, without `.py` |
+| `Not kept: EYES_EFFECTS has only one effect that the eye … can show first. It needs two` | The other effects are not for this eye, or they only close the power, such as `Negative` | Look at *Which eyes* on [the page of the effects](../main/apps/app_eyes/effects/README.md) |
+| `engine/…: it names the eye …: only a pack does that` | Something for one eye was written into the engine | Move it into the pack or a part. If the engine lacks something: [How the two meet](../CONTRIBUTING.md#how-the-two-meet) |
+
+### A build or a check on the computer
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
+| `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
+| `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
+| `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
+| `ninja: error: unknown target 'eyes_preview'` | The component that writes PNG files is missing. CMake said so in a line: `Without eyes_preview, which writes PNG files`. | `python3 fetch_repos.py mooncake-ui`, then run CMake again |
+| `(Not Run)` behind the names of tests, and `tests failed` | These tests were not built. `ctest` counts them as failed. | Name them behind `--target`, or build everything |
+| M5GFX does not build, or the component manager does not find a component | A space in the path, or `IDF_COMPONENT_LOCAL_STORAGE_URL` is set | [If the build fails](FLASH.md#build) |
+
+### Git and GitHub
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `CONFLICT (content): Merge conflict in main/apps/app_eyes/packs/eye_designs.cpp` | Two branches each added or changed an eye. A tool writes this file. | Solve a conflict in a drawing by hand first. Of `eye_designs.cpp` take either side, run `tools/eyes/bake_eyes.py`, which writes the whole file anew, and `git add` it. |
+| The Check of a pull request does not start, and GitHub says that a maintainer has to approve it | It is the first pull request of its author. GitHub waits then. Nothing is wrong with the change. | Wait. The maintainer starts it. |
+
+### The watch
+
+An AI agent stops here and asks: flashing, opening the port and resetting need [a clear yes](../AGENTS.md#never-without-a-person) each time.
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| No serial port | The cable only charges, an older firmware uses the port for Talk or Monitor, or the firmware on the watch gives no port | [Find the serial port](FLASH.md#find-the-serial-port): leave these apps, or start the download mode with the power button |
+| The port is listed, but `esptool.py` says `No serial data received` | The connection hangs on the side of the computer. Seen on macOS on 26 December 2026: the watch was in order. | Connect the device anew. Do not take the watch for broken, and do not erase it. |
+| The watch restarts when a log is opened, or its screen stays dark and the log is empty | Opening the port sets two lines that can reset the chip or start the download mode. Seen on macOS with `pyserial` on 26 and 27 December 2026. | Open the port only when nobody uses the watch, and expect a restart |
+
 ## Lessons
+
+If pictures are late or torn, begin with [When a picture takes too long](PERFORMANCE.md): it is ordered by what you see.
 
 `git show <id>` shows the commit with the details of each.
 
@@ -118,6 +257,8 @@ If you have no watch, say so in the pull request. Packs that have not been measu
 **A call for every two pixels** (`c86ce68`). The white of the eye was filled with `std::memcpy`, two pixels at a time. On a computer that is one instruction. The SDK of the chip builds with `-fno-builtin-memcpy`, so there it was a call each time: about 30 cycles for a pixel, more than a pixel of the whole iris. No count and no test on a computer could show it. The skin had the same calls again later (`c10ccdc`). *Use `__builtin_memcpy` in the drawing. The check of the firmware looks for such calls now (`63d5223`).*
 
 **A division in a table** (`f22ecc3`). The chip divides floats in software. A table with two divisions for each of 800 steps made one picture take 18 ms: the one in which the lids of an eye with rings appear for the first time. *Divide before the loop. Also count the first picture of a scene: the measurement had left it out.*
+
+**More numbers than registers.** The drawing of the outlines was one large function, and its loops had more numbers in work than the chip has registers: many instructions in them only fetched a number from the stack or put it back. The first version that did less work was hardly faster than the old one. *A function of its own for each loop that goes over every edge or every pixel, and one more for what is rare. Look at what the compiler of the watch makes of it, and not at the C++.*
 
 **Memory that is called internal** (`e6164ea`). The stack of the task on the other core got a piece of the slow memory of the clock, because no piece of the fast one was left. Nothing failed. That core took up to 1.7 times as long, and 42 to 49 pictures of a run came late. *Read the line `fast memory left` in the log after each change that keeps something in memory.*
 

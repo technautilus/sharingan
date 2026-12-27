@@ -55,10 +55,60 @@ The three options of the watch work here too. With one of them the whole build i
 cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sleepy
 ```
 
+## The profile of an eye
+
+An eye is a character. Before a pack gets its numbers, its page says for each eye who that is. [Understand the character first](../../../../AGENTS.md#understand-the-character-first) has the rule and the questions, and [CONTRIBUTING.md](../../../../CONTRIBUTING.md#what-an-eye-is-reviewed-by) says how it is reviewed. The form, to copy into the page of the pack under a heading *Profiles*:
+
+```markdown
+### Name, `eye`
+
+| | |
+| --- | --- |
+| Who | One sentence: the form or season, and what kind of person. [1] |
+| Signature | What this eye does and no other does, and what it stands for. [2] |
+| Turning | By itself: . With its power: . At a key: . |
+| Habits | How it blinks, where it looks, how long it holds a look. |
+| A tap | What is seen, and in which mood. |
+| A finger | Whether it lets itself be turned, and what it does if not. |
+| Shaking | Weakly: . Hard: . |
+| Effects | `Effect`: what it stands for. One after the other. |
+| Never | What would be wrong for this character. |
+| Not known | What no source says. "Nothing" if nothing is open. |
+| Not possible yet | What the engine cannot do. |
+
+**Sources.** [1] series, chapter or episode, or a link. [2] ...
+```
+
+- The heading has the name of the file of the eye in backquotes.
+- A number in brackets behind an answer names its source. A conclusion of your own says so.
+- An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
+- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` is there.
+
+An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
+
+| | |
+| --- | --- |
+| Who | A gentle superior who wants to control the world: "a Machiavellian manipulator" behind a gentle façade. [1] |
+| Signature | The grip: the rings draw in around the pupil in three steps, are held, and let go slowly. It stands for the scene in which she makes signs with her hands and her enemies are crushed far away. [2] |
+| Turning | By itself: no. With its power: no. At a key: no. Her pattern is rings, so a turn could not be seen in it. |
+| Habits | Rests on you for a long time and hardly looks aside. Few, slow, whole blinks: a conclusion from "usually quiet and stoic". [2] |
+| A tap | Does not startle her. The lids stay, and after half a second the grip comes. |
+| A finger | The rings draw in a little for as long as it stays. A choice of the maker, without a source. |
+| Shaking | Weakly and hard: unmoved. She "denies getting shot at all". [2] |
+| Effects | One of her own, for the grip. |
+| Never | Surprise, wide lids, fast blinks, a glare. No glow, heartbeat, negative or afterimage: no source shows her eyes shining, and a heartbeat shows a feeling. |
+| Not known | How she blinks. A scene in which she is surprised. |
+| Not possible yet | Rings that close one after the other, an answer of her own to a finger. The test asks for two effects, and she has one. |
+
+**Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
+
+[From a source to a number](../../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes on from here to the file of her character.
+
 ## Make a pack
 
-1. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
-2. In `pack.h`, keep the lines in which your watch differs from the watch as it comes, and delete the others:
+1. Write [the profile](#the-profile-of-an-eye) of each eye first. The lines of the pack follow from it. A pack has one list of effects for all its eyes today. So eyes with different effects belong in different packs, unless the effect that differs [asks for a tag](#the-words-of-a-pack).
+2. Copy the folder [`example/`](example) to `packs/<name>/`. The name is the one that you build with: small letters, digits and `_`.
+3. In `pack.h`, write the lines `EYES_STYLE`, `EYES_CHARACTER`, `EYES_EFFECTS`, `EYES_CHANGES` and `EYES_ORDER`, each with what the profiles say. Replace what the example has. A line that you leave out is that of the Uchiha: their lids, their habits, a pattern that turns, a negative. That is right only for a pack of their eyes. A pack that takes nothing from them by default is [in work](https://github.com/yunho7687/irisling/issues/9). `EYES_KINDS` and `EYES_TAGS` name the words that your drawings say. The other lines may be left out:
 
    | Line | What it names | Without the line |
    | --- | --- | --- |
@@ -71,19 +121,20 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
-3. In `README.md` beside it, write the first line, `# <name>: ` and the title of your pack, and the part "Made by": who made it, and its licence. Then write the file of the pack, and commit it with the others:
+4. In `README.md` beside it, write the first line, `# <name>: ` and the title of your pack, and the part "Made by": who made it, and its licence. Then write the file of the pack, and commit it with the others:
 
    ```bash
    python3 tools/eyes/write_packs.py <name>
    ```
 
    That is `pack.bin`: the eyes of the pack as bytes, with the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h` or these lines change: a test says when it is out of date.
-4. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
-5. Look at it: film every eye of it, and read its cost sheet.
-6. Write the rest of `README.md`: what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
+5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
+6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
+7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
 
 Every eye that is drawn is in the table of the eyes already, and `pack.bin` has those that the pack names: the others take no room in a watch. So a pack of eyes that exist needs no drawing tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 
@@ -141,9 +192,32 @@ Every number of a style can be written so, under the name that it has in [`style
 
 A key that brings the next eye ends what the last one does within a twentieth of a second, with its own lids and its own numbers. The lids of the next eye come in its style. No picture has the lids of one eye with the numbers of another.
 
+### A smaller eye
+
+A file for single eyes may say a size too, and its eyes are drawn that much smaller than the others of the pack. [`tests/eye_small.h`](../../../../tests/eye_small.h) is such a file, with this one line in it:
+
+```c++
+inline constexpr float IrisSize = 0.34f;
+```
+
+<img src="../../../../docs/images/size-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are of one size. After the first blink the second eye is three quarters as large as the first, and the third six tenths, each with its lids, its line and its skin">
+
+The three are eyes of [`tests/packs/three_sizes`](../../../../tests/packs/three_sizes/pack.h), with the style of the tests, whose line and skin are made to be seen.
+
+In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34 of the screen wide. All of the eye is smaller by the same part, around the middle of the screen: the ball with its pattern, the lids with their shadow and the line along them, the skin, and the blood. Whatever a style says in radii of the iris counts in radii of the eye's own iris. The black line around the iris, `RimLine`, stays as many pixels wide as the style says.
+
+What a pack must know of it:
+
+- The style that `EYES_STYLE` names has the largest `IrisSize` of the pack, between 0.27 and 0.76. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between 0.6 of the pack's size and all of it. Below 0.6 the eye that opens in the first blink is so much smaller than the pattern that closed that it reads as another eye.
+- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So a smaller eye closes its first blink over the pattern of the pack and opens it at its own size.
+- Only a style with the whole eye has a size of its own. A file with `WholeEye = false` leaves the line out.
+- The lines of the pattern get thinner with the eye. A ring of 2 pixels at the size of the pack is 1.3 pixels wide at two thirds of it: look at the smallest eye of a pack before you give it a fine pattern.
+- The code of a pack with styles for single eyes is laid out a little differently since such eyes can have sizes, also when all of its styles have one size: a few bytes in what runs once for a picture, and nothing for a row or a pixel. A pack with one style is byte for byte what it was.
+
+`eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
+
 What a pack cannot do yet:
 
-- All its styles have one `IrisSize`. A file for single eyes leaves that line out, and has the size of the pack.
 - A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
 - There is room for 16 styles beside that of the pack.
 
@@ -213,6 +287,28 @@ Four more tests are built for it. `eye_change_test_<name>` compares every fast c
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## Heavy scenes at 30
+
+The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack asks for more, some pictures come late, and the eye stutters. An even 30 looks better than that:
+
+```c++
+#define EYES_AT_30 Heavy
+```
+
+| The word | What has 30 pictures in a second | For which pack |
+| --- | --- | --- |
+| `Never`, or no line | Nothing | One that is in time |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
+
+- The movement is as fast as before: each picture goes on by two refreshes.
+- On the computer such scenes are even and whole up to 31 ms for a picture. Watches have shown pictures of up to 23 ms at this pace. More is not measured.
+- The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
+- The word is for all eyes of a pack. The previews, the films and the living page always show 59.
+- A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
+
+First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
 
 ## Measured, or not
 

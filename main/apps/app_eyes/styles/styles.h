@@ -115,6 +115,17 @@ namespace eyes {
 namespace styles {
 
 inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside its own.
+#ifdef EYES_STYLES_LIVE
+// A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): the style of an eye
+// that is not one of the pack. Who gives the styles says it. The watch is never built so.
+const Style& given(const EyeDesign& eye);
+// Any number can change here, so nothing may be left out because no style of the pack has it. Every switch that is asked
+// of All when the code is compiled begins with "Live ||": Lined (lid_line.h), Skinned (skin.h) and RimCuts (lids.cpp)
+// in engine/view/, and each one that comes after them.
+inline constexpr bool Live = true;
+#else
+inline constexpr bool Live = false;
+#endif
 // All of them, complete: that of the pack first.
 template <std::size_t... place>
 constexpr std::array<Style, sizeof...(place)> all(std::index_sequence<place...>)
@@ -133,18 +144,44 @@ inline constexpr Wearers Worn_by = wearers(EYES_TEXT(EYES_STYLES), Order);
 inline constexpr Wearers Worn_by{};
 #endif
 EYES_WORN_WELL(Worn_by, Beside, "EYES_STYLES", "style");
-// The tables of the iris are made for one size of it. Until the engine can change that from eye to eye, a pack has
-// one size: a style of a single eye leaves the line IrisSize out, and has that of the pack.
-static_assert(std::all_of(All.begin(), All.end(), [](const Style& one) { return one.iris_size == All[0].iris_size; }),
-              "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot "
-              "change from eye to eye yet: leave the line out of that style.");
+// The round pattern of a pack has one size, that of the pack's style: the tables of the iris, its rows and its fast
+// spin are made for it. A style of a single eye may say a size of its own, IrisSize: then the whole eye draws to that
+// size when its white comes (engine/model/sized.h). What the engine can draw of that is said beside the table of
+// fields (engine/kinds/style.h), for a pack that is built and for one that is read from a file alike. Here is what the
+// build tells a pack that asks for more.
+static_assert(All[0].iris_size >= PackSizeLeast,
+              "The style that EYES_STYLE names has an IrisSize below 0.27. The round pattern has the size of that "
+              "style, and a smaller one has no room for the edges of its shapes: make it 0.27 or more.");
+static_assert(All[0].iris_size <= PackSizeMost,
+              "The style that EYES_STYLE names has an IrisSize above 0.76. The round pattern has the size of that "
+              "style, and the light around a larger one would not end before the corner of the screen: make it 0.76 "
+              "or less.");
+constexpr bool sizes_are(SizeOf what)
+{
+    return std::any_of(All.begin(), All.end(), [what](const Style& one) { return size_of(All[0], one) == what; });
+}
+static_assert(!sizes_are(SizeOf::Larger),
+              "A style of EYES_STYLES has a larger IrisSize than the style of the pack. The pattern has the size of the "
+              "pack's style, and a single eye can be smaller than it, not larger: give the largest IrisSize to the "
+              "style that EYES_STYLE names, and the smaller ones to the styles of EYES_STYLES.");
+static_assert(!sizes_are(SizeOf::Small),
+              "A style of EYES_STYLES has an IrisSize of less than 0.6 of that of the style of the pack. A single eye "
+              "can be as small as 0.6 of the pattern, which stands alone at the size of the pack until the first "
+              "blink: make that IrisSize larger, or the IrisSize of the style that EYES_STYLE names smaller.");
+static_assert(!sizes_are(SizeOf::NoWhite),
+              "A style of EYES_STYLES without the whole eye (WholeEye = false) has an IrisSize of its own. Only a whole "
+              "eye has a size of its own, as it draws to it when its white comes: leave the line IrisSize out of that "
+              "style.");
 
-// The style of an eye of the build. An eye that is not one of designs() has that of the pack.
+// The style of an eye of the build. An eye that is not one of the pack has that of the pack, or the one it is given.
 inline const Style& of(const EyeDesign& eye)
 {
     const auto eyes = designs();
     const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
     const std::size_t place = (at - first) / sizeof(EyeDesign);
+#ifdef EYES_STYLES_LIVE
+    if (at < first || place >= eyes.size() || place >= Worn_by.of.size()) return given(eye);
+#endif
     return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
 }
 
@@ -158,9 +195,9 @@ inline const Style& of(const EyeDesign& eye)
  * styles/; it puts on the style of an eye or of another part with wear(), and tells with style() which one it has.
  *
  * A build with one style has the numbers as constants: the part holds nothing, and every number is folded into its
- * code as if it were written there. A build whose eyes have styles of their own holds a pointer, and the part reads
- * the numbers as variables. This is the only place that knows which of the two a build is. It will be one way for all
- * when the watch as it comes has been measured with variables.
+ * code as if it were written there. A build whose eyes have styles of their own, or are given them while it runs,
+ * holds a pointer, and the part reads the numbers as variables. This is the only place that knows which of the two a
+ * build is. It will be one way for all when the watch as it comes has been measured with variables.
  *
  * It is a line in the class and not a class to inherit from, because of the first kind of build: the compiler of the
  * watch lays out a value that has a base, even an empty one, in another order than a value without, and the code of
@@ -174,7 +211,7 @@ inline const Style& of(const EyeDesign& eye)
  *   renewed()               whether another style has been put on since this was asked: then what the part has made
  *                           from the numbers of the old one is to be made again.
  */
-#if EYES_SLOTS == 0
+#if EYES_SLOTS == 0 && !defined(EYES_STYLES_LIVE)
 #define EYES_WEARS_A_STYLE                                                                                             \
 public:                                                                                                                \
     template <typename Whose>                                                                                          \

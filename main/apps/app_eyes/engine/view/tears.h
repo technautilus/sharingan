@@ -51,6 +51,7 @@ public:
     }
 
 private:
+    // The radius of the iris in pixels: of the pattern of the pack. No eye of the pack is larger.
     static constexpr float IrisRadius = Radius * feel::Size;
     // Where a streak runs: its middle, in radii of the iris from the middle of the eye, and half of its width. And
     // the part of the way of the blood in which it runs from the lid to the rim.
@@ -78,15 +79,33 @@ private:
     struct Span {
         int from, to;
     };
-    static constexpr std::array<Span, Streaks> Spans = [] {
-        const auto column = [](float radii) {
-            return std::clamp(int(Radius + radii * IrisRadius + 0.5f), 0, ScreenSize);
+    static constexpr auto Around = [](float radius) {
+        const auto column = [radius](float radii) {
+            return std::clamp(int(Radius + radii * radius + 0.5f), 0, ScreenSize);
         };
         std::array<Span, Streaks> spans{};
         for (int i = 0; i < Streaks; ++i)
             spans[i] = {column(Runs[i].middle - Runs[i].half), column(Runs[i].middle + Runs[i].half)};
         return spans;
+    };
+    static constexpr std::array<Span, Streaks> Spans = Around(IrisRadius);
+    // An eye with a size of its own bleeds in radii of its own iris, as its lids are: nearer to the middle, in
+    // columns that are among those of the pack. The streaks of each style of the build, and what the eye that
+    // bleeds now has: it is the eye of the lids that set() was given.
+    static constexpr auto SpansOf = [] {
+        std::array<std::array<Span, Streaks>, std::tuple_size_v<decltype(styles::All)>> all{};
+        for (std::size_t i = 0; i < all.size(); ++i) all[i] = Around(styles::iris_radius(styles::All[i]));
+        return all;
     }();
+    float irisRadius() const
+    {
+        if constexpr (styles::Sized) return styles::iris_radius(_lids->style());
+        return IrisRadius;
+    }
+    const std::array<Span, Streaks>& streaks() const
+    {
+        return SpansOf[&_lids->style() - styles::All.data()];
+    }
     static constexpr int Beside =
         int(std::max(Inner.along, Outer.along) * IrisRadius) + 1;  // Columns of a bow at most.
     static constexpr int From = std::max(Spans[0].from - Beside, 0);

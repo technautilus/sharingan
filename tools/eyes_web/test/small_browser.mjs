@@ -9,15 +9,18 @@ import { createContext, runInContext } from "node:vm";
 const Alone = new Set(["meta", "link", "input"]);  // Elements without an end.
 const entities = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace("&larr;", "←").replace("&rarr;", "→");
 
-export function openPage(folder, { search = "", hash = "", kept = {}, languages = ["en"], painted = () => {} }) {
+export function openPage(folder, { search = "", hash = "", kept = {}, languages = ["en"], painted = () => {}, motion = null }) {
   let now = 1000, frame = null;
   const timers = new Map(), workers = [], require = createRequire(import.meta.url);
 
   class Element {
-    childNodes = []; attributes = {}; listeners = {}; dataset = {}; style = {}; parentElement = null;
+    childNodes = []; attributes = {}; listeners = {}; dataset = {}; style = { setProperty(name, value) { this[name] = value; } }; parentElement = null;
     hidden = false; disabled = false; title = ""; placeholder = ""; value = ""; checked = false; open = false; className = ""; type = "";
     constructor(tag) { this.tag = tag; }
     get children() { return this.childNodes.filter((one) => one instanceof Element); }
+    get firstElementChild() { return this.children[0] ?? null; }
+    get id() { return this.attributes.id ?? ""; }
+    set id(name) { this.attributes.id = name; }
     get lastChild() { return this.childNodes.at(-1); }
     get textContent() { return this.childNodes.map((one) => one instanceof Element ? one.textContent : one).join(""); }
     set textContent(text) { this.replaceChildren(...text === "" ? [] : [String(text)]); }
@@ -33,6 +36,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
       }
     }
     appendChild(node) { this.append(node); return node; }
+    remove() { this.parentElement?.drop(this), this.parentElement = null; }
     drop(node) { this.childNodes = this.childNodes.filter((one) => one !== node); }
     replaceChildren(...nodes) {
       for (const one of this.children) one.parentElement = null;
@@ -48,12 +52,15 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     get everything() { return this.children.flatMap((one) => [one, ...one.everything]); }
     querySelectorAll(what) {
       if (what === "*") return this.everything;
+      if (/^\w+$/.test(what)) return this.everything.filter((one) => one.tag === what);
+      if (what === "details[open]") return this.everything.filter((one) => one.tag === "details" && one.open);
       const names = [...what.matchAll(/\[data-(\w+)\]/g)].map(([, name]) => name);
       return this.everything.filter((one) => names.some((name) => name in one.dataset));
     }
     querySelector(tag) { return this.everything.find((one) => one.tag === tag) ?? null; }
     closest() { return null; }
     addEventListener(kind, use) { (this.listeners[kind] ??= []).push(use); }
+    removeEventListener(kind, use) { this.listeners[kind] = this.listeners[kind]?.filter((one) => one !== use); }
     send(kind, event = {}) {
       const whole = { target: this, timeStamp: now, button: 0, buttons: 1, detail: 1, preventDefault() {}, stopPropagation() {}, ...event };
       for (const use of [...this.listeners[kind] ?? [], ...this[`on${kind}`] ? [this[`on${kind}`]] : []]) use.call(this, whole);
@@ -107,6 +114,8 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     clearTimeout: (id) => { if (timers.has(id)) timers.get(id).use = null; },
     Worker: class { constructor() { workers.push(this); } postMessage() {} terminate() {} },
   });
+  // `motion` is the DeviceMotionEvent of a phone. Without it this is a computer with a mouse: its browser has the event, too.
+  Object.assign(window, { isSecureContext: true, matchMedia: () => ({ matches: !!motion }), DeviceMotionEvent: motion ?? class {} });
   // It keeps what is asked of it only by name: a window is no plain object.
   window.addEventListener = window.addEventListener.bind(window);
   const context = createContext(window);
