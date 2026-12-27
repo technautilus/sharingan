@@ -4,7 +4,7 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
-| `uchiha` | **The one that the watch has.** It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
+| `uchiha` | **The one that the watch has**, for 17 of its eyes. It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
 | `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
 | `still` | The example of one that says only what it changes: it rests on you and hardly moves. | 10 times | 1 time | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy) | Its lids sink again and again, and it has to be woken. | 4 times, slowly, and 10 times half way | 5 times, slowly | Yunho Ding, with Claude |
@@ -68,7 +68,7 @@ A file that is made for single eyes says only what it changes. [`still.h`](still
 
 Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own.
 
-**No pack of the watch names them yet**: all eyes of the pack [`uchiha`](../packs/uchiha/README.md) still have the character `uchiha`. The pack [`own_people`](../../../../tests/packs/own_people/pack.h) of the tests gives them to their eyes. None of them is measured on a watch.
+The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so does the watch as it comes. Its other 17 eyes have the character `uchiha`. None of the ten is measured on a watch.
 
 | Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
 | --- | --- | --- | --- | --- | --- |
