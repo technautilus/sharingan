@@ -16,6 +16,8 @@ Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises,
 
 One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
 
+`naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
+
 ## Choose one
 
 Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:

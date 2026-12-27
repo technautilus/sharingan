@@ -8,6 +8,7 @@
 #include "afterimage.h"
 #include "blood.h"
 #include "cero.h"
+#include "chakra_surge.h"
 #include "clench.h"
 #include "effect.h"
 #include "farsight.h"
