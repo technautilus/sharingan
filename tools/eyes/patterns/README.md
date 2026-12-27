@@ -66,11 +66,15 @@ The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/R
 
 ### One Piece
 
-![The hawk eye of Mihawk four times: at rest, half covered by the lid, under a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
+![Mihawk, the shadow of Imu, and Imu, one in each row: at rest, half covered by the lid, under a finger, and in a cast](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
 **[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
 
-It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime. The character belongs to One Piece by Eiichiro Oda.
+**[`imu_shadow.py`](imu_shadow.py):** Imu as a shadow on the throne, a flat red with a thin pale ring and a small upright mark.
+
+**[`imu.py`](imu.py):** Imu as on the cover of volume 116, a black pupil in red, and amber around it with one bold line between them. The yellow of this eye is no part of the drawing. It is the ball of the eye, in [`styles/imu.h`](../../../main/apps/app_eyes/styles/imu.h), so it reaches from corner to corner.
+
+They are the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime and the cover. The characters belong to One Piece by Eiichiro Oda.
 
 ## The Byakugan and its family
 

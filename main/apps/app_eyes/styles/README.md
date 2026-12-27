@@ -19,7 +19,7 @@ One more style, `byakugan`, comes with the [pack](../packs/byakugan/README.md) o
 
 `orochimaru`, a slanted almond with a low, pointed inner corner and a grey white, comes with [the pack of its name](../packs/orochimaru/README.md).
 
-`hawk`, a very long slit under a nearly straight lid, comes with the pack [`grandline`](../packs/grandline/README.md).
+`hawk`, a very long slit under a nearly straight lid with a heavy black line, comes with the pack [`grandline`](../packs/grandline/README.md). So do two for single eyes: `imu`, whose ball is yellow, and `imu_shadow`, a short eye in the night.
 
 ## Choose one
 

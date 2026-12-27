@@ -12,7 +12,7 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | No |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
 | [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
-| [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
+| [`grandline`](grandline/README.md) | Two rulers of One Piece: the hawk eyes of Mihawk, gold with two bold rings, and Imu, first as a shadow and then in yellow, amber and red. | 3 | No |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
 ## Build a pack
