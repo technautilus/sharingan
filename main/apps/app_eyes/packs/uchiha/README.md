@@ -108,10 +108,10 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 
 | | Rests on you | Blinks | Looks aside | A tap | Shaken |
 | --- | --- | --- | --- | --- | --- |
-| Itachi | Very long | Seldom, mostly slow | Hardly | The lids do not move, and the negative comes | Unmoved |
+| Itachi | Very long | Seldom, mostly slow | Hardly | The lids do not move, and the negative comes | Weakly: unmoved. Hard: few, exact jumps |
 | Sasuke | Short | Quick ones among them | Often and briefly | The lids narrow at once, a hard stare, blood | Fights, then a long glare |
 | Sasuke (Eternal) | Long | Seldom, whole, even | Seldom, and exactly | A steady stare, two patterns become one | Fights exactly, then rests |
-| Shisui | Ordinary | Ordinary, soft | Now and then, very fast | Nothing seems to happen: the pattern turns almost unseen | Follows every blow, faster than the others |
+| Shisui | Ordinary | Ordinary, soft | Now and then, very fast | One soft blink, and the pattern turns almost unseen | Follows every blow, faster than the others |
 | Obito and Kakashi | Long, lids half down | Slow, some only half | Slowly | The lids stay half down, the pattern winds into the pupil | The blows pass through |
 | Madara | Ordinary, on watch | Ordinary, a slow one now and then | To one side, and back to you | He faces you, and the lids narrow a little | Fights blow for blow, then one long blink |
 | Madara (Eternal) | Long, from above | Few and slow | Slowly, at his ease | Lets you wait, then the lid rises and one heavy push comes | Enjoys it: wide open, no blink, a glow at the end |
@@ -146,11 +146,11 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Habits | Rests on you for a long time and hardly looks aside. Few blinks, more slow ones than quick ones, never two in a row. Now and then the upper lid sinks a little and comes back: he is tired. The habits are a conclusion from [1] and [2]. |
 | A tap | Does not startle him. The lids do not move, there is a short stillness, and the power comes. |
 | A finger | Turns the pattern. It runs on for long and slows down by itself. |
-| Shaking | Weakly and hard: unmoved. The look stays on you, and when it is over comes one slow blink. A conclusion from the poker face [1] and from his first fight, in which he "does not make any remarkable move". [3] |
+| Shaking | Weakly: unmoved, the look stays on you. A conclusion from the poker face [1] and from his first fight, in which he "does not make any remarkable move". [3] Hard: his eye follows with few, exact jumps, and when it is over comes no glare, but one slow blink. That a shaken eye moves fast is set by the maker of the pack for the Sharingan. |
 | Effects | `Turn` and `Negative` together: Tsukuyomi, most of the time. `Blood`: Amaterasu, which more often than not made his eye bleed [4], seldom. One streak instead of two is a choice. |
 | Never | Haste, wide lids, trembling, a glare, two blinks in a row. No `Afterimage`, no `Heartbeat`. |
 | Not known | How he blinks. |
-| Not possible yet | A negative that comes with every use of Tsukuyomi and stays longer: today it closes one power in six at most, for 0.2 to 0.4 seconds. A negative in greys. Blood in one streak. An eye that stays unmoved however hard it is shaken. |
+| Not possible yet | A negative that comes with every use of Tsukuyomi and stays longer: today it closes one power in six at most, for 0.2 to 0.4 seconds. A negative in greys. Blood in one streak. The end of a fight without the short narrowing of the lids before the blink. |
 
 **Sources.** [1] [Birthday column on Itachi](https://naruto-official.com/en/news/01_1814), the official site of the series; the poker face stands beside chapter 576, the illness beside chapter 393. [2] [Tsukuyomi, Explained](https://gamerant.com/naruto-tsukuyomi-explained/), Game Rant. [3] [Itachi Uchiha](https://en.wikipedia.org/wiki/Itachi_Uchiha), Wikipedia, which quotes a reader of IGN. [4] [Amaterasu, Explained](https://gamerant.com/naruto-amaterasu-explained/), Game Rant.
 
@@ -195,16 +195,16 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | | |
 | --- | --- |
 | Who | "Shisui the Teleporter", the friend whom Itachi looks up to like an older brother: feared by other lands for his speed, and a man who says that a true ninja protects from the shadows. [1] He is "unwavering in his determination to stop the fighting". [2] |
-| Signature | Kotoamatsukami, which changes the will of others "without them realizing that anything is amiss". [1] The pattern turns by one step of its star so slowly that you notice it only when it is over. No stare before it, no light, no movement of the lids. Then the eye goes on as before. |
-| Turning | By itself: no. With its power: a quarter turn, hardly to be seen. At a key: yes. |
+| Signature | Kotoamatsukami, which changes the will of others "without them realizing that anything is amiss". [1] The pattern turns by half a step of its star, in eight to ten seconds: not to be seen at a glance, but by somebody who watches. No stare before it and no light. When it is over the star stands otherwise than before, and the next use completes the step. |
+| Turning | By itself: no. With its power: an eighth of a turn, which is half a step of a star with four points, hardly to be seen. At a key: yes. |
 | Habits | Open and steady, with ordinary, soft blinks. Now and then a look aside that is there and back faster than that of any other eye: the Teleporter. A conclusion from [1]. |
-| A tap | Seems to do nothing: he goes on looking at you, and the signature has begun. |
+| A tap | One of his ordinary, soft blinks at once, so that you know that the tap was taken. The signature begins behind it. The blink is a choice. |
 | A finger | Turns the pattern easily, and it runs on lightly. A choice. |
 | Shaking | Weakly: he follows without effort. Hard: he follows every blow, faster than all others, and is back on you as soon as it ends. No glare. A conclusion from his speed. [1] |
 | Effects | His own slow turn: most of the time. `Afterimage`: his speed, seldom, and together with a fast look aside. |
 | Never | A warning before the power, a glare, menace. No `Negative`, no `Blood`, no `Heartbeat`. No glow together with the signature. |
 | Not known | How he blinks. Relaxed or gentle lids: no source says so. |
-| Not possible yet | A turn of a quarter, over four seconds or so: `Turn` always goes once around. A power without the stare before it. |
+| Not possible yet | An eighth of a turn: `Turn` always goes once around. A blink that comes before the power every time: today it comes in one use of four. |
 
 **Sources.** [1] [Birthday column on Shisui](https://naruto-official.com/en/news/01_1625), the official site, with chapters 459, 550 and 590. [2] Naruto: Shippuden, episode 454, on the [official site](https://naruto-official.com/en/anime/naruto2/list/01_898), which counts it as 674.
 
