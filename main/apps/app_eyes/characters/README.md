@@ -4,7 +4,7 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
-| `uchiha` | **The one that the watch has**, for 17 of its eyes. It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
+| `uchiha` | **The one that the watch has**, for 5 of its eyes. It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
 | `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
 | `still` | The example of one that says only what it changes: it rests on you and hardly moves. | 10 times | 1 time | Yunho Ding, with Claude |
 | [`plain`](#plain) | Nobody's: what an eye has whose pack gives it no character. It rests on you and blinks, now fast and now slow, and has no trait, no mood and no effect. | 12 times | 3 times | Yunho Ding, with Claude |
@@ -44,7 +44,7 @@ These five say what the power costs an eye in four equal lines: they are no Uchi
 
 *The same five, shaken for as long as the bar is white: above at 0.9 g, as a hand does it that is not in earnest, below at 3 g. [Make a character](../README.md#make-a-character) says which answers there are.*
 
-Ten more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
+22 more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
@@ -87,11 +87,11 @@ The picture shows why. Both are Tanjiro's eye, tapped at the same times. On the 
 
 ## For the eyes of the pack `uchiha`
 
-Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own. In another pack, or built alone as `-DEYES_CHARACTER=itachi`, what a file leaves out is that of the other pack or nobody's, so it is not the same eye there.
+22 characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own. In another pack, or built alone as `-DEYES_CHARACTER=itachi`, what a file leaves out is that of the other pack or nobody's, so it is not the same eye there.
 
-Nine of them say `Turns = true`: the eight Sharingan, and `kaguya`, whose pattern has tomoe too. `nagato` says nothing of it, because his rings are the same all around. In the pack `uchiha` he turns like the others, and nobody can see it.
+18 of them say `Turns = true`: every Sharingan, and `kaguya`, `sasuke_rinnegan` and `urashiki`, whose rings carry tomoe. The rings of `nagato`, `momoshiki`, `momoshiki_gold` and `urashiki_blue` are the same all around, so nobody could see them turn. These four do not turn, and a finger does something else: `nagato` looks at it, late and slowly, and `urashiki_blue` at once. `momoshiki` draws the rings in, and `momoshiki_gold` uses his power when it has gone.
 
-The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so does the watch as it comes. Its other 17 eyes have the character `uchiha`. None of the ten is measured on a watch.
+The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so does the watch as it comes. Its other 5 eyes have the character `uchiha`: too little is told of `naori`, `naka`, `rai` and `baru`, and nobody knows what the first Mangekyo of `madara` can do. None of the 22 is measured on a watch.
 
 | Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
 | --- | --- | --- | --- | --- | --- |
@@ -105,10 +105,22 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 | `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
 | `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
 | `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, the look glides, and shaking does not reach her. | 3 times, very slowly | Once, for long | `Glow` |
+| `sasuke` | `sasuke` | A cold anger: rests on you only briefly and is back at once. A tap narrows his lids, and he holds you with them. | 17 times, half of them fast | 7 times, briefly | Every second time `Blood`; `Turn` |
+| `izuna` | `izuna` | Does not trust you: keeps you in sight, and for his power the lids draw together to a slit for two seconds. | 7 times, fast | Once, briefly | `Turn`; seldom `Afterimage` |
+| `indra` | `indra` | Alone: looks past you for long, in one straight movement, and all his blinks are alike. | 7 times | 5 times, for 3 to 6 seconds | `Turn`, slowly; seldom `Glow` |
+| `fugaku` | `fugaku` | Stern: slow looks aside, and he does not strike back when he is shaken. What he shows is short. | 10 times | 2 times, slowly | `Afterimage`; very seldom `Glow` |
+| `sarada` | `sarada` | What she feels comes first: a tap makes the lids go up and the pattern draw together. In a fight she comes back to you after nearly every second jump. | 16 times, rather fast | 5 times | `Turn`; seldom `Glow` |
+| `shin` | `shin` | Obsessed: looks to place after place, always with short stops. | 12 times, fast | 9 times, briefly | `Afterimage`; seldom `Glow` |
+| `nanashi` | `nanashi` | Guarded: the lids sink a little, and she looks away when you have looked for long. | 8 times, and twice a little | 5 times | `Turn`, slowly; seldom `Negative` after it, or `Glow` |
+| `sasuke_rinnegan` | `sasuke_rinnegan` | Changes places: a look aside is there with the next picture, without a way. Shaken hard, he stands somewhere else at each blow. | 6 times, fast | Once | `RingPush` |
+| `momoshiki` | `momoshiki` | Takes: at a tap the rings draw in and stay so, and the light comes after that. Under a finger they draw in too. After shaking he glows. | 3 times | Hardly ever | `Glow` |
+| `momoshiki_gold` | `momoshiki_gold` | Gives back: a tap is answered at once, and a finger when it has gone. | 3 times, slowly | Hardly ever | `RingPush`; seldom `Glow` |
+| `urashiki` | `urashiki` | Plays: looks everywhere, is bored, and is suddenly close in front of you. Shaking is a game. | 10 times, and 5 times half way | 14 times | `RingPush`, `Glow` |
+| `urashiki_blue` | `urashiki_blue` | Waits: he lets a tap happen and answers more than a second later. Under a finger his look is there at once. | 9 times, and twice half way | 2 times | `RingPush`; seldom `Glow` |
 
 ![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)
 
-*Each eye after a tap, in the order of the table, about six seconds from left to right.*
+*The first ten after a tap, in the order of the table, about six seconds from left to right.*
 
 [The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
@@ -116,7 +128,9 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
 - **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
 - **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
-- **Up or down.** Kaguya looks aside to any side, and not up.
+- **Up or down.** Kaguya and Indra look aside to any side, and not up.
+- **The powers of the twelve others.** Amenotejikara, a jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. The change of places of `sasuke_rinnegan` is only in his looks. Sarada has `Turn` in place of `Clench`, which this pack does not build.
+- **An eye that mostly looks past you.** Every eye has to look at you for half of its time (`eye_character_test`), so Indra does that more often than his profile says.
 
 ## sleepy
 

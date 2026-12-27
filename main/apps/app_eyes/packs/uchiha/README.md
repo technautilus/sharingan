@@ -17,7 +17,7 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
   <tr>
     <td align="center"><img src="../../../../../docs/images/rest.gif" width="240" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
     <td align="center"><img src="../../../../../docs/images/fight.gif" width="240" alt="Madara's Eternal Mangekyo jumps from point to point while the watch is shaken, and glares and glows at the end"><br>Shaken</td>
-    <td align="center"><img src="../../../../../docs/images/rinnegan.gif" width="240" alt="The rings of Sasuke's Rinnegan draw together and are pushed out, while its tomoe turn"><br>A tap: the power of the Rinnegan</td>
+    <td align="center"><img src="../../../../../docs/images/rinnegan.gif" width="240" alt="Sasuke's Rinnegan looks aside and is back without a way between; at a tap its rings draw together and are pushed out"><br>A tap: the power of the Rinnegan</td>
   </tr>
   <tr>
     <td align="center"><img src="../../../../../docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a soft red light around its iris"><br>A tap: the eye glows</td>
@@ -28,15 +28,15 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
 
 **The keys.** The right one takes you to the next eye, the left one back, and after the last eye comes the first. How one eye turns into another depends on the two. A new tomoe splits off from an old one. The three tomoe draw together and are flung out into the first Mangekyo. A brother's pattern turns in from the rim and joins the own one to make the Eternal Mangekyo. The Rinnegan pushes the old colours out with ripples. The way back is the same in reverse.
 
-**A finger.** Slide round the middle, and the eye turns like a heavy turntable. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
+**A finger.** Slide round the middle, and the eye turns like a heavy turntable. Four eyes that are nothing but rings do not turn: Nagato and the blue eye of Urashiki look at the finger, the red one of Momoshiki draws its rings in, and the golden one answers when the finger has gone. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
 
-**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next. How often each of it comes depends on whose eye it is: [ten eyes have a character of their own](#ten-eyes-with-a-character-of-their-own).
+**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next. How often each of it comes depends on whose eye it is: [22 eyes have a character of their own](#22-eyes-with-a-character-of-their-own).
 
 **Its power.** When you tap, and now and then by itself, the eye looks straight at you. Its lids stay about as they were, or narrow, or, seldom, open wide. Then something shows its power: the pattern turns once around, or is seen twice for a moment, or the eye glows. In the Rinnegan the rings draw together and are pushed out. Sometimes a second one of these follows. An eye with a character of its own shows only what is on its list.
 
-When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward: of the ten, only Itachi's, and there every second time. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
+When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward: of the 22 with a character of their own, only Itachi's, there every second time, and seldom Nanashi's. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
 
-**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. Not everybody does: Itachi, Sasuke with the eternal eye and Madara with his fight only when the shaking is hard, and Obito and Kakashi, Nagato and Kaguya are not moved at all.
+**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. Not everybody does. Itachi, Sasuke from his first Mangekyo on, Madara with the eternal eye, Izuna, Indra and the blue eye of Urashiki fight only when the shaking is hard. So does Nanashi, who is disturbed by a weak one. Obito and Kakashi, Fugaku, Nagato, Kaguya and Momoshiki are not moved at all. What each does after it is its own too: many only blink.
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
 
@@ -46,14 +46,14 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 | --- | --- |
 | The shape of the eye | [`uchiha`](../../styles/README.md): measured from a picture of Itachi's eye. |
 | Its character | [`uchiha`](../../characters/README.md): it rests on you, and now and then does something sudden. |
-| Characters of single eyes | Ten: [see below](#ten-eyes-with-a-character-of-their-own). |
+| Characters of single eyes | 22: [see below](#22-eyes-with-a-character-of-their-own). |
 | What its power shows | `Turn, Afterimage, RingPush, Glow, Negative, Blood`: [the effects](../../effects/README.md). |
 | How one eye turns into another | `Ripples, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
 | The eyes | [The 27 eyes of the series](../../../../../tools/eyes/patterns/README.md#the-eyes-of-the-series), and the watch begins with the first tomoe. |
 
 This is the watch of everybody: please open an issue before you change a line of [`pack.h`](pack.h). No other pack takes anything from it.
 
-## Ten eyes with a character of their own
+## 22 eyes with a character of their own
 
 | Eye | Its character |
 | --- | --- |
@@ -65,8 +65,11 @@ This is the watch of everybody: please open an issue before you change a line of
 | `madara_eternal` | `madara` |
 | `nagato` | `nagato` |
 | `kaguya` | `kaguya` |
+| `sasuke`, `sasuke_rinnegan` | of the same name: Sasuke with his first Mangekyo, and with the Rinnegan |
+| `izuna`, `indra`, `fugaku`, `sarada`, `shin`, `nanashi` | of the same name |
+| `momoshiki`, `momoshiki_gold`, `urashiki`, `urashiki_blue` | of the same name |
 
-[The characters](../../characters/README.md#for-the-eyes-of-the-pack-uchiha) says what each of them is like, which effects are its own, and what it cannot do yet. The other 17 eyes have the character `uchiha`, and every effect of the pack that they can show. A build with `-DEYES_CHARACTER=<name>` has that one character in all 27.
+[The characters](../../characters/README.md#for-the-eyes-of-the-pack-uchiha) says what each of them is like, which effects are its own, and what it cannot do yet. The other five, `madara`, `naori`, `naka`, `rai` and `baru`, have the character `uchiha`, and every effect of the pack that they can show. A build with `-DEYES_CHARACTER=<name>` has that one character in all 27.
 
 ## Build it
 
@@ -79,7 +82,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Not since ten of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 2 % more now than in that run.
+**Not since 22 of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 3 % more now than in that run.
 
 In that run no picture of this pack was late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
@@ -118,7 +121,7 @@ In that run no picture of this pack was late. Its heaviest pictures cost about a
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for ten of them**, as far as numbers can say it: [ten eyes with a character of their own](#ten-eyes-with-a-character-of-their-own). The other 17 eyes still share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for 22 of them**, as far as numbers can say it: [22 eyes with a character of their own](#22-eyes-with-a-character-of-their-own). The other five share the character of the pack and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short. What the first Mangekyo of Madara can do is not known.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
@@ -379,7 +382,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Turning | By itself: no. With its power: no. At a key: no, the rings change by waves (`Ripples`). Nobody could see a turn: the rings are the same all around. |
 | Habits | Weary, and hardly any movement. The longest rests of all eyes of this pack, slow blinks far apart, lids that are heavy but do not sink. Now and then the look goes to a place where nothing is and stays there: he sees something through other eyes. A conclusion from [1]. |
 | A tap | No fright and no hurry. The lids stay, and the rings begin to draw in. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. His look goes to the finger, late and slowly, and not all the way. A choice of the maker of the pack. |
 | Shaking | Weakly: unmoved. Hard: he does not jump. He lets it happen for a while, and then he pushes it all away with a single push of the rings. |
 | Effects | `RingPush`: Almighty Push, nearly always. `Glow`: Planetary Devastation, his greatest [3], very seldom and slowly. |
 | Never | Hurry, quick looks, jumps, a glare. No `Negative`, no `Blood`. |
@@ -402,7 +405,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | The change of places: most of the time. `RingPush`, seldom: he has the powers of an ordinary Rinnegan too. [1] After a strong use the six tomoe fade for a while and come back: the eye has to recover. [1] [5] |
 | Never | A glare, haste, searching looks. No `Blood`, though he still has Amaterasu [5]: this eye is that of the Sage's gift. No `Negative`. |
 | Not known | How he blinks. How long the tomoe are gone. |
-| Not possible yet | A look that changes its place without a way: the fastest look today is still a movement. Tomoe that fade and come back. |
+| Not possible yet | A change of places as an answer to a tap: his looks aside do it already, there with the next picture. Tomoe that fade and come back. |
 
 **Sources.** [1] [The Different Kinds Of Rinnegan, Explained](https://gamerant.com/naruto-different-kind-rinnegan-explained/), Game Rant. [2] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site. [3] [Sasuke Uchiha](https://en.wikipedia.org/wiki/Sasuke_Uchiha), Wikipedia, on how he was received. [4] [7 Best Rinnegan Abilities, Ranked](https://gamerant.com/naruto-best-rinnegan-abilities/), Game Rant. [5] [うちはサスケ](https://ja.wikipedia.org/wiki/%E3%81%86%E3%81%A1%E3%81%AF%E3%82%B5%E3%82%B9%E3%82%B1), Japanese Wikipedia: after too much use the eye hurts and the tomoe vanish.
 
@@ -415,7 +418,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | A hand that is held out to you. The eye looks straight ahead and hardly ever aside, and measures you for a long time. Blinks as seldom as an eye may: a palm does not tire. A conclusion from [2] and [3]. |
 | A tap | What touches him, he takes: the rings begin to draw in at the place and in the moment of the tap, without a stare before it. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. They draw in while the finger is there: what touches him, he takes. A choice. |
 | Shaking | Weakly: takes no notice. Hard: he takes that too. With each blow the rings draw in a little further, the look does not move, and at the end the eye glows with all that he has gathered. |
 | Effects | The rings that only draw in: most of the time. `Glow`: what he has taken, seldom, and best after hard shaking. |
 | Never | Fright, tiredness, lids that sink, a look that searches. No `RingPush`: that is Nagato's, and this hand does not push. No `Negative`, no `Blood`. |
@@ -625,7 +628,7 @@ Three Uchiha from the story that Itachi tells of Izanagi. One source could be op
 | Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | As those of the red eye, but he looks down on you now: the lids are a little lower, and the look rests longer. A conclusion from [2]. |
 | A tap | The answer comes at once and is greater than the tap. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. Nothing happens while the finger is there. When it has gone he uses his power: he gives back. A choice. |
 | Shaking | Weakly: takes no notice. Hard: gives each blow back, with a push of the rings for each. |
 | Effects | `RingPush`: most of the time. `Glow`: seldom, and stronger than that of the red eye. |
 | Never | Fright, tiredness, a look that searches. No `Negative`, no `Blood`. |
@@ -643,7 +646,7 @@ Three Uchiha from the story that Itachi tells of Izanagi. One source could be op
 | Turning | By itself: no. With its power: no whole turn. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | As those of his red eye, but with fewer looks, and he waits: he already knows what you will do. [3] The lids are not bored any more. |
 | A tap | He lets it happen, and then he undoes it: the lids and the look go the way back. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. His look is at the finger at once and goes with it, and he blinks when it has gone. A choice, made from [3]. |
 | Shaking | Weakly: he waits. Hard: he fights, and afterwards the last jump runs back once. |
 | Effects | The way back: most of the time. `RingPush`: seldom. `Glow`: seldom. |
 | Never | Fright, weariness. No `Negative`, no `Blood`. |

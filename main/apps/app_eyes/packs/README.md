@@ -290,7 +290,7 @@ Every number of a character can be written so, under the name that it has in [`c
 
 A key that brings the next eye ends what the last one does, and the next one begins anew with its own numbers. An effect of the power goes on from the stare of its eye, and goes back at the pace of that eye.
 
-A file is named once, with all the eyes that have it, and there is room for 16 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
+A file is named once, with all the eyes that have it, and there is room for 32 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
 
 `eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are. Only in the watch as it comes all eyes get it.
 
