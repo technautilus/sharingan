@@ -63,7 +63,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | --- | --- | --- | --- |
 | Pixels filled with colour | 73,037 | 90,755 | 20 % fewer |
 | Lit pixels | 76,617 | 89,831 | 15 % fewer |
-| Lit pixels, at rest | 55,061 | 38,331 | 44 % more |
+| Lit pixels, at rest | 54,896 | 38,331 | 43 % more |
 | Rows with light in them | 320 | 297 | 8 % more |
 | Rows with light in them, at rest | 249 | 133 | 87 % more |
 | Strips sent in ten pictures | 215 | 205 | 5 % more |
