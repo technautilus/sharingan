@@ -84,6 +84,12 @@ inline constexpr float GlareTo     = 4.0f;
 inline constexpr float AlertTime   = 20.0f;
 inline constexpr float GlareGlow   = 0.0f;
 
+// How far his lids go with a face that an effect gives them. He is angry with all of his lid, never worries and never
+// laughs; a lower lid that comes up half way is a sneer.
+inline constexpr float SmileMost = 0.5f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 1.0f;
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.
 inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};

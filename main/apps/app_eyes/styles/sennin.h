@@ -22,7 +22,7 @@ inline constexpr Outline Shape = {-1.62f,
                                   {0.70f, 1.50f, 1.60f},
                                   {0.40f, -0.98f, 0.70f},
                                   {0.75f, 1.28f, 1.60f},
-                                  {0.70f, 1.22f, 1.10f}};
+                                  {0.15f, 0.85f, 1.10f}};
 
 inline constexpr float ShadowOut  = 0.00f;  // As in the style of the pack: these lids are drawn for it.
 inline constexpr float UpperBored = 0.36f;  // From so low a rest a shorter way is enough.
