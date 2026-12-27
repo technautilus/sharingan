@@ -152,6 +152,7 @@ int main(int count, char** arguments)
         const Shares shares = shares_in<Shares>(is.effects, EYES_TEXT(EYES_EFFECTS));
         assert(characters::shares_of(eye).share == shares.share);
         assert(characters::moves_of(eye).share == shares_in<Shares>(is.gestures, EYES_TEXT(EYES_EFFECTS)).share);
+        assert(characters::ways_of(eye).at == places_in<Places>(is.changes, EYES_TEXT(EYES_CHANGES)).at);
     }
     const EyeDesign* const first = designs().data();
     erase();
