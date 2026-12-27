@@ -127,6 +127,23 @@ What a pack must know of it:
 
 `eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
 
+### A tall iris
+
+A file for single eyes may say that its iris is higher than wide, and so may the style of the pack. [`tests/eye_tall.h`](../../../../tests/eye_tall.h) is such a file, with this one line in it:
+
+```c++
+inline constexpr float IrisTall = 1.25f;
+```
+
+The iris of such an eye is a quarter higher than wide, with its pattern, and as wide as the others of the pack. [Make a style](../README.md#make-a-style) says what is stretched, what the lids do, and what it costs. What a pack must know of it:
+
+- The height is between 1 and 1.4. A style that leaves the line out has the height of the style of the pack, as with every number; a round eye in a pack of tall ones says `IrisTall = 1.0f`.
+- The pattern alone is round, as it has the size of the pack: an eye draws to its height as its white comes, and is round again when the white has gone.
+- A tall style brings its own lids. The lids of the pack that hold a round iris cut a tall one above and below.
+- A pack with a tall iris has other code in the ball than a pack without one, and its styles are 4 bytes larger each. A pack without one is byte for byte what it was.
+
+`eye_tall_test_<name>` is built for the pack: it measures the height of each tall eye in the picture, and whether the edges of its outlines have room when the eye is as near as it comes.
+
 What a pack cannot do yet:
 
 - A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
@@ -136,7 +153,7 @@ A line that breaks one of these, names an eye that the pack does not have, gives
 
 `eye_styles_test_<name>` is built for the pack: it looks at each eye for the lids, the white and the line of its style, and presses the key in the middle of a fight, a glare, a blink and a stare. A build that names one style in place of the pack's, `-DEYES_STYLE=<name>`, leaves the eyes of `EYES_STYLES` as they are.
 
-**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 256 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
+**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 260 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
 
 ## A character for single eyes
 
