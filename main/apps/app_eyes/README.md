@@ -421,6 +421,8 @@ python3 tools/compare_objects.py build/objects-before build/esp-idf/main
 
 It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/view/`, to see only those.
 
+A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
+
 ## On the watch
 
 `idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent, and the `MOST` line is the one picture of the scene that took the most work, with the same parts. A picture is `late` when it goes out more refreshes after the one before it than the rhythm gives it, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
