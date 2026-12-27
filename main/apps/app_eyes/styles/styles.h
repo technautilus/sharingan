@@ -226,7 +226,7 @@ public:
     {
         return false;
     }
-    constexpr const Style& style() const
+    static constexpr const Style& style()
     {
         return *_style;
     }
