@@ -1,6 +1,6 @@
 # naruto: the four eyes of Naruto Uzumaki
 
-![A clear blue eye blinks and looks around; after a tap its lower lid is pushed up in a grin, then both lids fly open, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
+![A clear blue eye blinks and looks around; after a tap its lower lid is pushed up in a grin, then both lids fly open, and at a key its round pupil becomes an upright slit in a red iris, which then opens with angry lids](preview.gif)
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
@@ -19,7 +19,7 @@ Each eye is Naruto in another state, and each behaves so:
 | --- | --- | --- | --- |
 | `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. Now and then he laughs at you with shut lids, and grins. | He grins: the lower lid is pushed up for a second, over half of the pupil. Then he means it: the lids fly open, a little angry, and he is nearer and does not blink. Now and then the chakra wells up in three waves instead. | Gets dizzy: his look swims, and then a black spiral turns in the iris. Hard: he is knocked out for a moment, with an X. When it is over the spiral slows down, he blinks it away, laughs, and is himself again. |
 | `kyuubi` | His look never leaves you, and his lids are angry by a half. His iris trembles, and now and then it draws tight for a moment. He seldom blinks, and fast. Now and then the lower lid creeps up: he sneers. | The lids narrow and get angry, the iris shrinks and trembles, harder and harder. Then it breaks open, the lids are torn apart, and at the height everything stops. Now and then it thumps like a heart instead. Afterwards he is tired. | A little is enough. He fights with wholly angry lids, and then glares at you for a long time. |
-| `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. Now and then he takes a deep breath: the lid sinks half way, and rises. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness and looks about, with worried lids. Then he takes a deep breath, and is still again. |
+| `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. Now and then he takes a deep breath: the lid sinks half way, and rises. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness, but nothing gets fast: with worried lids that sink he rolls his look far aside, and there the lids fly open. Then he takes a deep breath, and is still again. |
 | `rikudo_sennin` | Open lids and even blinks. His look jumps far aside and up, the lids narrow a little while it holds the place, and it jumps back. | He has sensed something: the look is up and aside at once, stays there for a second while the lid sinks a little, and is back on you. Then the lids are wider than at rest, and the chakra wells up once, evenly. | Nothing, weakly or hard. When it is over he blinks. After hard shaking he looks aside once instead, to something that he has sensed. |
 
 ![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles, shrinks and breaks open, the third glides and gathers, the fourth looks far aside and up and is back](characters.gif)
@@ -30,7 +30,7 @@ Each eye is Naruto in another state, and each behaves so:
 
 *What each of them does by itself, now and then: [`Cheer`](../../effects/README.md#cheer), [`Sneer`](../../effects/README.md#sneer), [`DeepBreath`](../../effects/README.md#deep_breath) and [`Notice`](../../effects/README.md#notice). No two of them are alike, and none is a use of the power.*
 
-![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and looks about below, a little worried; the yellow one stays still](shaken.gif)
+![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and rolls its look far aside below, with lids a little worried; the yellow one stays still](shaken.gif)
 
 *The four eyes shaken for as long as the bar is white: above at 1.5 g, below at 3 g.*
 
@@ -94,7 +94,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Habits | No jump at all. When his look moves, it glides a little way, slowly, and glides back. Slow, whole blinks. He is never a still picture for longer than about six seconds, because a watch on which nothing moves looks stopped; the stillness in which nothing moves belongs to the signature. Once or twice in a minute he takes a deep breath: the upper lid sinks half way, slowly, and rises (`DeepBreath`). The lids do not shut, as no source says that they do. A conclusion from the stillness: "The first challenge is 'Don't move'", and to take in the energy of nature takes a long time (episode 155 [17]). His lids are level: no smile, and no anger, also not in a fight. |
 | A tap | Does not startle him. The eye stays as it is, and gathers; then comes the one opening. |
 | A finger | Nothing gives way: the bar stays where it lies, for as long as the finger does. A conclusion from the stillness. |
-| Shaking | Weakly: unmoved, as in the rain. Hard: he loses it. A bird lands on his shoulder, his concentration is gone and he falls (episode 156 [8]): the eye flies open, blinks fast, looks about, worried by a half, for a moment the boy again. It is the only worry in this pack. Then he gathers himself with a deep breath, and is still. |
+| Shaking | Weakly: unmoved, as in the rain. Hard: he loses it. A bird lands on his shoulder, his concentration is gone and he falls (episode 156 [8]): the eye flies open, blinks fast, looks about, worried by a half, for a moment the boy again. It is the only worry in this pack. Then he gathers himself with a deep breath, and is still. Today he does not look about fast: each look takes most of a second, because his look has one speed for all that it does. The lids sink for it and fly open when it has arrived. |
 | Effects | `Gather`: the bar draws together, and the one opening lets it go. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
@@ -132,7 +132,7 @@ Each signature has a part in the lids or in the look that none of the others has
 | --- | --- | --- | --- |
 | `naruto` | Smile 0.15, slant 0: the smile is not there. The laughing bow is, now and then, by itself. | Nothing. The laughing bow one time in five was a wish of the art director. It is a gesture now, because in the stills of his grin the eyes are open. | Dizzy, then a fast double blink, and the grin: all of it is there. The second blink is the laugh. |
 | `kyuubi` | Slant 0.5, which is there. The iris draws tight for a moment, and the lids do not move. Now and then the smile is 0.5, as a sneer: this is there. | The slant is there: it goes to 1 while the iris shrinks, and 0.6 of it stays through the stop, because all of it would hide that the lid is torn open. Lids that are torn all the way open. | Slant 1, and it stays for the whole glare: this is there. |
-| `sennin` | Level, smile 0. | Nothing: no blink before it or after it, which is there. | Weakly: nothing. Hard: the lids fly open and the slant is -0.5, which is there. Two fast blinks are not. Looks to three places. Then he is level and still. Slant 0 in every fight. |
+| `sennin` | Level, smile 0. | Nothing: no blink before it or after it, which is there. | Weakly: nothing. Hard: the lids fly open and the slant is -0.5, which is there. Looks to two or three places, slowly and far. Two fast blinks are not there. Then he is level and still. Slant 0 in every fight. |
 | `rikudo_sennin` | The upper lid high. Slant 0, smile 0. The lids narrow by a fifth when he looks aside, which is there. | Nothing. | Weakly: nothing. Hard: the look aside of the signature, once, which is there. |
 
 ## What is missing
@@ -167,11 +167,11 @@ Without a watch, and as the preview above was made:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview --target gaze_preview_pack_naruto
-build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 13 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
+build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 1 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif                          # with ImageMagick
 ```
 
-`preview.gif` is that film from 2.6 s to 11.6 s, with every second picture and 96 colours.
+`preview.gif` is that film from 2.6 s to 13.4 s, with every second picture and 96 colours.
 
 ## Measured on the watch
 
