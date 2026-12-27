@@ -172,6 +172,9 @@ struct PosedEye {
     // A pose that is written by hand says nothing of a size: an eye with one of its own gets what the life gives an
     // eye with this white (engine/model/sized.h). Unless the pose says it itself.
     bool sized_as_posed = false;
+    // An eye without its lids is the pattern alone, and round. For a look at the ball of a tall eye without them, it
+    // is drawn this part higher than wide: what the screen tells the ball of the whole eye (engine/model/sized.h).
+    float taller_alone = 0.0f;
 
     explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
     explicit PosedEye(const EyeDesign& design)
@@ -194,6 +197,13 @@ struct PosedEye {
     {
         if (!sized_as_posed) size_with_white(pose);
         EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, tears, inversion);
+        if constexpr (styles::Tall) {
+            if (!lidded && taller_alone != 0.0f) {
+                Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+                heighten(look, taller_alone);
+                raster->look(look);
+            }
+        }
         if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f);
     }
     // With the lids before it, or the ball alone.

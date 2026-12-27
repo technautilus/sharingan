@@ -88,7 +88,7 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
         eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
-        eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes
+        eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_tall eyes_skinned_tall
         eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
@@ -179,6 +179,11 @@ target_compile_definitions(eyes_smallest PUBLIC EYES_STYLE=../../../../tests/eye
 # (tests/eye_beyond.h): how much of its own size an eye has is such a number.
 target_compile_definitions(eyes_beyond_sizes PUBLIC EYES_PACK=../../../../tests/packs/three_sizes EYES_EFFECTS=Beyond)
 target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/eye_beyond.h\"")
+# One whose eyes have three heights of the iris: round as its own style, a quarter higher than wide
+# (tests/eye_tall.h), and as tall as an iris can be (tests/eye_tallest.h). And a watch whose one style is tall
+# (tests/eye_skinned_tall.h): the pose of its ball holds the number for it, though it has one style.
+target_compile_definitions(eyes_tall PUBLIC EYES_PACK=../../../../tests/packs/tall)
+target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned_tall)
 # And two with characters for single eyes, in the same way. In same_characters every second eye has a character of its
 # own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
@@ -381,6 +386,23 @@ foreach(library skinned three_sizes)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
 add_same_films(eye_sizes_same_pattern eye_styles_test_skinned eye_styles_test_three_sizes 0 3)
+# The tall iris: for the eye as it is, which has none, for every pack, for the pack of the tests whose eyes have three
+# heights, and for the watch whose one style is tall. What a pack with styles is tested for holds for that pack too,
+# and its eyes with the round iris of the pack are those of a pack whose only style is the pack's, to the pixel and to
+# the bit of their life.
+add_eye_test(eye_tall_test eyes eye_tall_test)
+foreach(pack ${packs})
+    add_eye_test(eye_tall_test_${pack} eyes_pack_${pack} eye_tall_test)
+endforeach()
+foreach(library tall skinned_tall)
+    add_eye_test(eye_tall_test_${library} eyes_${library} eye_tall_test)
+endforeach()
+add_eye_test(eye_style_test_skinned_tall eyes_skinned_tall eye_style_test)
+add_eye_test(eye_pack_test_tall eyes_tall eye_pack_test)
+add_eye_test(eye_change_test_tall eyes_tall eye_change_test)
+add_eye_test(effect_effects_test_tall eyes_tall effects/effects_test)
+add_eye_test(eye_styles_test_tall eyes_tall eye_styles_test)
+add_same_films(eye_tall_same_pattern eye_styles_test_skinned eye_styles_test_tall 0 3)
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_characters_test eyes eye_characters_test)
 foreach(pack ${packs})
