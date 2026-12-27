@@ -339,6 +339,15 @@ constexpr bool one_beats()
 }
 inline constexpr bool Beats = Live || one_beats();
 
+// Whether some eye of the build looks to the place of a tap. If not, the build does not even keep where that was.
+constexpr bool one_looks_there()
+{
+    for (const Habits& habits : All)
+        if (habits.tap_look > 0.0f) return true;
+    return false;
+}
+inline constexpr bool LooksThere = Live || one_looks_there();
+
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
 inline constexpr beside::Wearers Worn_by = beside::wearers(EYES_TEXT(EYES_CHARACTERS), Order);
