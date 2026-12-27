@@ -112,7 +112,7 @@ A line that breaks one of these, names an eye that the pack does not have, gives
 
 `eye_styles_test_<name>` is built for the pack: it looks at each eye for the lids, the white and the line of its style, and presses the key in the middle of a fight, a glare, a blink and a stare. A build that names one style in place of the pack's, `-DEYES_STYLE=<name>`, leaves the eyes of `EYES_STYLES` as they are.
 
-**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 204 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
+**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 256 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
 
 ## What the test asks
 

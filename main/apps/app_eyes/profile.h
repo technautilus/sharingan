@@ -479,6 +479,8 @@ private:
                 p.iris * each, p.outlines * each, p.sort * each, p.fill * each, p.edges * each, p.lay * each,
                 p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each,
                 p.lookup * each, p.dim * each);
+            if constexpr (styles::Skinned)
+                std::printf("PARTS %s, ms for one, of both cores: skin=%.2f\n", which[i], uint32_t(p.skin) * each);
         }
         // The room of the scene: see model/room.h. With a late picture in it there is none to tell.
         const Room::Row row = _room.worst();
@@ -516,6 +518,7 @@ private:
             f.speed, f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, f.bus, s.slot,
             f.between, f.loop);
         const PartTimes& p = s.parts;
+        if constexpr (styles::Skinned) std::printf(" skin=%lu", uint32_t(p.skin));
         std::printf(" figure=%lu pose=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu blood=%lu negative=%lu\n",
                     p.figure, p.pose, p.iris, p.table, p.blur, p.outlines, p.sort, p.fill, p.lookup, p.dim, p.edges, p.lay,

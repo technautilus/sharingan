@@ -55,6 +55,9 @@ void shape()
          "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
     need(feel::LidLine.r % 8 == 0 && feel::LidLine.g % 4 == 0 && feel::LidLine.b % 8 == 0,
          "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::Skin.r % 8 == 0 && feel::Skin.g % 4 == 0 && feel::Skin.b % 8 == 0,
+         "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::SkinFull <= feel::SkinEnd, "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.");
     // The iris stays on the screen wherever the eye looks. A row whose rim crosses the edge of the screen is drawn
     // flat, and beside the others that is a band across the picture.
     const float most = feel::LookWide + feel::TinyJump, near = feel::StareNear;
@@ -276,13 +279,15 @@ void bleeding()
                 night += std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius;
                 const int c = __builtin_bswap16(picture[y * ScreenSize + x]);
                 if (c == 0) continue;
+                // With a skin around the eye the blood runs over that, and all else is skin.
+                const bool blood = (c >> 11) <= 15 && (c >> 5 & 63) <= 2 && (c & 31) <= 1;
+                if (styles::has_skin(posed.lids->style()) && !blood) continue;
                 const std::string where = " (column " + std::to_string(x) + ", row " + std::to_string(y) +
                                           ", picture " + std::to_string(i) + ")";
                 need(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f,
                      "blood stays on the round screen" + where);
-                need((c >> 11) <= 15 && (c >> 5 & 63) <= 2 && (c & 31) <= 1,
-                     "below the soft edge of the lower lid, which lies " + std::to_string(soft) +
-                         " rows below the row that Lids::at() says, nothing is lit but blood" + where);
+                need(blood, "below the soft edge of the lower lid, which lies " + std::to_string(soft) +
+                                " rows below the row that Lids::at() says, nothing is lit but blood" + where);
                 ++red;
             }
         }

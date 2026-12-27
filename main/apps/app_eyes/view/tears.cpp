@@ -6,6 +6,7 @@
 #include "tears.h"
 #include "fast_math.h"
 #include "fast_memory.h"
+#include "skin.h"
 #include <algorithm>
 #include <cmath>
 
@@ -193,7 +194,11 @@ FAST_CODE void Tears::paint(int top, int rows, int left, int width, uint16_t* pi
                 // A pixel that an edge of the blood runs through has as much of the colour as lies in it.
                 const int part =
                     std::min<int>(column.bottom, (y + 1) * Lids::Sub) - std::max<int>(column.top, y * Lids::Sub);
-                *pixel = Tones[part];
+                // The rest of it is what lies there: the night, or the skin.
+                if constexpr (styles::Skinned)
+                    *pixel = sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1));
+                else
+                    *pixel = Tones[part];
             }
         }
     }

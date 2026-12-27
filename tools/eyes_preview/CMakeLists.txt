@@ -85,12 +85,13 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
-        eyes_without_white eyes_steep eyes_lined eyes_two_lines eyes_same_styles eyes_three_styles eyes_bright_ball
+        eyes_without_white eyes_steep eyes_lined eyes_two_lines eyes_skinned eyes_all_skin eyes_two_skins
+        eyes_same_styles eyes_three_styles eyes_bright_ball
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lid_line.cpp" "${eyes}/view/lids.cpp"
-                "${eyes}/view/tears.cpp")
+                "${eyes}/view/skin.cpp" "${eyes}/view/tears.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra)
     if(SANITIZE)
@@ -131,6 +132,11 @@ target_compile_definitions(eyes_steep PUBLIC EYES_STYLE=../../../../tests/eye_st
 # one another line, and all others none. The path is from packs/.
 target_compile_definitions(eyes_lined PUBLIC EYES_STYLE=../../../../tests/eye_lined)
 target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/packs/two_lines)
+# Nor a skin around the eye: tests/eye_skinned.h has a patch of it, with the line of eye_lined.h, and tests/eye_all_skin.h
+# fills the screen with one. In the pack two_skins one eye has the first of them, another one the second.
+target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
+target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
+target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
@@ -233,6 +239,11 @@ add_eye_test(eye_style_test_lined eyes_lined eye_style_test)
 add_eye_test(eye_lid_line_test eyes eye_lid_line_test)
 add_eye_test(eye_lid_line_test_lined eyes_lined eye_lid_line_test)
 add_eye_test(eye_lid_line_test_two_lines eyes_two_lines eye_lid_line_test)
+# The skin around the eye, in the same way.
+add_eye_test(eye_skin_test eyes eye_skin_test)
+add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
+add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
+add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
 # The styles of single eyes: for the eye as it is, for every pack, and for the two packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})

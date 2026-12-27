@@ -97,7 +97,13 @@
     number(48, float, tip_out, TipOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                        \
            "The line runs out to a point so far beyond the outer corner")                                              \
     number(49, float, tip_out_drop, TipOutDrop, 0.0f, EYES_AS_WRITTEN, Iris, -1.0f, 1.0f,                              \
-           "That point lies so much lower than half way between the two lids: higher, if below zero")
+           "That point lies so much lower than half way between the two lids: higher, if below zero")                  \
+    number(50, Rgb, skin, Skin, (::eyes::Rgb{0, 0, 0}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                         \
+           "The skin around the eye, beyond the lids and their line: black is the night, as without it")               \
+    number(51, float, skin_full, SkinFull, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 8.0f,                                    \
+           "The skin has its full tone so far from the middle of the screen")                                          \
+    number(52, float, skin_end, SkinEnd, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 8.0f,                                      \
+           "And from there it fades into the night, which begins so far from the middle: 0 is no skin")
 
 namespace eyes {
 

@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
-           "view/lids", "view/lid_line", "view/tears"]
+           "view/lids", "view/lid_line", "view/skin", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
@@ -39,6 +39,9 @@ LINE, LIDS_H = "view/lid_line.cpp", "view/lids.h"
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
+SKIN, SKIN_H = "view/skin.cpp", "view/skin.h"
+SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
+TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 STYLES = "styles/styles.h"
@@ -248,6 +251,16 @@ FAULTS = {
     "lids that stand keep the line of the eye before": (LIDS_H, "        if constexpr (styles::Lined) _line.forget();\n", "", TWO_LINES),
     "the edges of the line cross before its point": (LINE, "if (top_bend - bottom_bend > most) {", "if (false && most > 0.0f) {", LINED),
     "an eye without a line ends where the line of the eye before did": (LINE, "        _places = {};", "", TWO_LINES),
+    "the tone of the skin is not in the number of a strip": (SKIN_H, "return Ground(unsigned(ground) + _step * Kinds);", "return Ground(unsigned(ground) + Kinds);", SKINNED),
+    "a strip with skin in it is taken for night": (SKIN_H, "return Ground(unsigned(ground) + _step * Kinds);", "return ground;", SKINNED),
+    "the tone of the skin changes in every picture": (SKIN, "another ? 0 : _changed ? _step : wanted;", "another ? 0 : wanted;", SKINNED),
+    "the skin goes in as many tones as it comes": (SKIN, "!styles::has_skin(*_style) || goes ? 0", "!styles::has_skin(*_style) ? 0", SKINNED),
+    "a skin takes over the tone of the eye before": (SKIN, "another ? 0 : _changed ? _step : wanted;", "_changed ? _step : wanted;", TWO_SKINS),
+    "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
+    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone", "tone", SKINNED),
+    "the halo is lost in the skin": (SKIN, "            if (halo) {", "            if (false) {", SKINNED),
+    "the skin does not fade": (SKIN, "return square <= _from ? 0", "return square <= 1 << 30 ? 0", SKINNED),
+    "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }

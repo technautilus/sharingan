@@ -4,12 +4,26 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "skin.h"
 #include <cstdint>
+#include <type_traits>
 #ifdef STOPWATCH_EYES_PROFILE
 #include <esp_timer.h>
 #endif
 
 namespace eyes {
+
+// The time of a part that only some builds have. The others have nothing in its place.
+struct NoTime {
+    NoTime& operator+=(NoTime)
+    {
+        return *this;
+    }
+    constexpr operator uint32_t() const
+    {
+        return 0;
+    }
+};
 
 /**
  * @brief Where the work of a frame goes, in microseconds of both cores together. Only the measurement fills it in.
@@ -33,6 +47,8 @@ struct PartTimes {
     uint32_t halo     = 0;  // the halo of an eye that glows, where it lies in the night,
     uint32_t blood    = 0;  // the blood below one that bleeds,
     uint32_t negative = 0;  // and the part of all that which is turned into its negative.
+    // The skin around the eye, in a build that has one.
+    [[no_unique_address]] std::conditional_t<styles::Skinned, uint32_t, NoTime> skin{};
 
     PartTimes& operator+=(const PartTimes& other)
     {
@@ -40,6 +56,7 @@ struct PartTimes {
         outlines += other.outlines, sort += other.sort;
         fill += other.fill, lookup += other.lookup, dim += other.dim, edges += other.edges, lay += other.lay;
         lids += other.lids, halo += other.halo, blood += other.blood, negative += other.negative;
+        skin += other.skin;
         return *this;
     }
 };
@@ -57,6 +74,9 @@ public:
         const uint32_t time = now();
         part += time - _last;
         _last = time;
+    }
+    void to(NoTime&)
+    {
     }
 
 private:

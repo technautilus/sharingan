@@ -44,7 +44,8 @@ In `view/`:
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
-| `halo` | The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them. |
+| `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
+| `halo` | The halo of an eye that glows, where it lies beyond the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
@@ -369,7 +370,7 @@ A style must keep these things, because the drawing relies on them, or because t
 
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
-- The white is one colour of the panel: red and blue in steps of 8, green in steps of 4.
+- The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
@@ -396,13 +397,27 @@ inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lo
 - A point goes on in the direction half way between its two lids: straight outwards from an open eye, and along the lid from a shut one.
 - The line ends at the rim of the round screen. For a point that is to be seen whole, leave room between the corner and the rim: `IrisSize` × (the corner's distance from the middle + `TipOut`) below 1.
 - It is lit with the white: it comes with the first blink, goes out after a key, and `WholeEye = false` has none. A glow begins at its outer edge, and blood hangs from it.
-- A black line is no line here: the night is black already.
+- A black line is no line in the night, which is black already. Around an eye with a skin, below, it is the line of a drawing.
 - "In" is always the corner at the left of the screen, also in an outline that `mirrored()` has turned into a right eye: exchange the numbers of the two corners there by hand.
 - What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes about 1.3 KB more of the fast memory, in the table `lids`. Have a pack with a line measured on a watch before you say that it is in time.
 
+**A skin around the eye.** Beyond the lids there is the night. A style can put a colour there: a round patch about the middle of the screen, which has its full tone at first and then fades into the night. Copy this into your style:
+
+```cpp
+inline constexpr Rgb Skin       = {232, 188, 160};  // One colour of the panel, as LidLine. It need not be the colour of a skin.
+inline constexpr float SkinFull = 1.40f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
+inline constexpr float SkinEnd  = 2.00f;  // and from here on there is the night. 0: no skin.
+```
+
+- The patch stands still, and the lids move over it. So its size does not follow the opening: it can end before the corners of a long eye, which then lies half in the night. Shut, the eye is all skin, with the line of the lids if there is one.
+- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, it fills the round screen in one tone.
+- It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
+- The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
+- What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes another 1.5 KB of the fast memory, as a piece of its own, `skin`. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`styles/style.h`](styles/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
-`WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
+`WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no line along its lids, no skin around it, and no halo when it glows, and it does not bleed.
 
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
@@ -574,7 +589,7 @@ The chip has no instruction that divides two floating-point numbers either: a di
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
-The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
+The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. A style with a line along its lids or with a skin adds to what lies there: 1.3 KB to the table `lids`, and 1.5 KB as a piece of its own, `skin`. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 
 The chip has a third memory: 8 KB that belong to its clock (RTC). The SDK counts them as internal, and hands them out without a word when the fast memory has no piece that is large enough. They are several times slower. The stack of the task on the other core once lay there, and that core took one and a half times as long for all that it did: in a measuring run of 200 seconds, 42 pictures came late. So that task is made before the picture, while the fast memory is at its emptiest; `make_fast()` gives such a piece back, and takes the other memory; and nothing in the memory of the clock counts as fast.
 
