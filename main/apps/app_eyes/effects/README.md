@@ -36,7 +36,7 @@ The eye beats like a heart that you hear in the silence. The whole iris thumps t
 
 <img src="../../../../docs/images/clench.gif" width="260" alt="Itachi's eye: the iris shrinks until it stands small in the white, trembles, and springs open again">
 
-The eye clenches with rage. Its iris shrinks until it stands small in the white, and trembles, harder and harder. Then it gives way: the iris springs open, larger than it was, and quivers until it is calm again. How long it holds out is different every time.
+The eye clenches with rage. Its iris shrinks until it stands small in the white, and trembles, harder and harder. Then it gives way: the iris springs open, larger than it was, and quivers until it is calm again. The stronger the eye, the longer it holds out, and it is never quite as long as the last time.
 
 - **Which eyes:** all but the Rinnegan, which have no white around their iris
 - **To have it:** name `Clench` in the list of a pack, as below

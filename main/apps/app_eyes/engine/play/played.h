@@ -22,7 +22,8 @@ namespace eyes::play {
  *
  * An effect that is a description has no code of its own: it is played here. From the same dice it is the same
  * again, because the plan throws them in the order of the description: for each track the number of its beats, then
- * for each key of each beat its moment and its target, and after each beat the time to the next.
+ * for each key of each beat its moment, its target and whether that lies on the other side, and after each beat the
+ * time to the next.
  *
  * It runs once for a picture and asks nothing of the drawing: what a description costs is what its channels cost
  * there, as with an effect that is a class.
@@ -123,7 +124,8 @@ private:
                     now.at           = key.at.times == 0.0f ? base : base + seconds(key.at);
                     now.to           = key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times - less
                                                         : pick(key.to.times, key.to.of, less);
-                    _keys[_count++]  = now;
+                    if (key.to.other_way > 0 && dice.next() % key.to.other_way == 0) now.to = -now.to;
+                    _keys[_count++] = now;
                 }
                 if (track.every.times != 0.0f) base += seconds(track.every);
             }
@@ -135,14 +137,17 @@ private:
         }
         void begin()
         {
-            _time  = 0.0f;
-            _next  = 0;
-            _to    = 0.0f;
-            _until = Never;
-            _on    = true;
+            _time   = 0.0f;
+            _next   = 0;
+            _to     = 0.0f;
+            _until  = Never;
+            _on     = true;
+            _last   = false;
+            _before = _value.value;
         }
         void stop(const Track& track)
         {
+            if (settles(track)) return;  // Also before its first picture: it goes all the way.
             _next = _count;
             if (track.cut == Cut::Finish) return;
             if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;
@@ -152,9 +157,12 @@ private:
         void update(const Track& track, float seconds)
         {
             if (!_on) return;
+            if (_last) return end(track);
+            _before = _value.value;
             _time += seconds;
             if (_next < _count && _time > _keys[_next].at) take(track);
             if (_time > _until) _to = 0.0f, _pace = _back, _until = Never;
+            if (settles(track)) return settle(track);
             _value.go(_to, _pace, seconds);
         }
         // The moment of its last key.
@@ -173,9 +181,13 @@ private:
         {
             return _to == 0.0f && _until == Never && _next == _count && std::fabs(_value.value) < track.gone;
         }
-        void end()
+        // It is at rest. If the pose gets the steps of the value, the last one is still to be seen: then it is over
+        // with the next picture.
+        void end(const Track& track)
         {
-            _value.set(0.0f), _on = false;
+            _on = _last = _on && !_last && steps(track) && _before != 0.0f;
+            _value.set(0.0f);
+            if (!_on) _before = 0.0f;
         }
         bool over() const
         {
@@ -185,6 +197,7 @@ private:
         {
             if (!_on) return 0.0f;
             const After& after = track.after;
+            if (settles(track)) return _last ? 0.0f : std::max(after.left / _unit - _time, 0.0f);
             if (after.per == Per::Key) {
                 return _next < _count ? std::max(_end - _time, 0.0f) + after.left / _unit : after.left_gone / _pace;
             }
@@ -196,8 +209,13 @@ private:
         {
             for (const Out& out : track.outs) {
                 float& number = pose.*place(out.channel);
-                number        = out.mix == Mix::Most ? std::max(number, out.times * _value.value)
-                                                     : number + out.times * _value.value;
+                if (out.mix == Mix::Step) {
+                    const float step = out.times * (_value.value - _before);
+                    number += step;
+                    continue;
+                }
+                number = out.mix == Mix::Most ? std::max(number, out.times * _value.value)
+                                              : number + out.times * _value.value;
             }
         }
 
@@ -213,9 +231,11 @@ private:
                 case Channel::Near:
                     return &Pose::near;
                 case Channel::Tight:
+                    return &Pose::tight;
+                case Channel::Turn:
                     break;
             }
-            return &Pose::tight;
+            return &Pose::turn;
         }
         // What the character of this build has under a name.
         static constexpr float number(Character named)
@@ -257,10 +277,22 @@ private:
             _to = now.to, _pace = pace(key), _until = there(key, now.at), _back = pace(key.back);
         }
 
+        // The way of a spring from rest, in closed form: from its time alone, so that it is there exactly at its end.
+        void settle(const Track& track)
+        {
+            constexpr float Whole = 0.99698084f;  // Of the way of a spring, at SettleEnd.
+            const float x         = _time * _pace;
+            _last                 = x >= SettleEnd;
+            _value.set(_to * (_last ? 1.0f : (1.0f - (1.0f + x) * std::exp(-x)) * (1.0f / Whole)));
+            // The last thousandth of a pixel may have been too small to be a step.
+            if (_last && _value.value == _before) end(track);
+        }
+
         std::array<Thrown, MostPlanned> _keys{};
         uint8_t _count  = 0;      // Of the keys that are laid out,
         uint8_t _next   = 0;      // and the next of them to come.
         bool _on        = false;  // Something of it is in the picture, or will be.
+        bool _last      = false;  // This picture shows its last step, and with the next one it is over.
         float _eye_pace = 1.0f;   // The pace of the eye in this use.
         float _end      = 0.0f;   // When the last key has come, and is there if it is held.
         float _unit     = 1.0f;   // What the track counts its time after that in.
@@ -269,6 +301,7 @@ private:
         float _pace     = 1.0f;   // how fast,
         float _until    = Never;  // until when,
         float _back     = 0.0f;   // and how fast back to rest then.
+        float _before   = 0.0f;   // Where the value was in the picture before this one.
         Soft _value;
     };
 
@@ -282,7 +315,7 @@ private:
             for (; next < tracks().count && tracks()[next].follows; ++next)
                 all = all && over(_tracks[next], tracks()[next]);
             for (; i < next; ++i)
-                if (all) _tracks[i].end();
+                if (all) _tracks[i].end(tracks()[i]);
         }
     }
     const List<Track, MostTracks>& tracks() const

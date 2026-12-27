@@ -18,7 +18,7 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/played_test", "effects/moved_test",
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
                  "effects/effects_test",
                  "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
@@ -29,6 +29,7 @@ FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhy
 LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
+CLENCH = "effects/clench.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
 HEARTBEAT, RING_PUSH = "effects/heartbeat.h", "effects/ring_push.h"
@@ -79,12 +80,24 @@ FAULTS = {
     "the eye lives while it is used": (SCREEN, "_life.update(seconds, idle(), _shaken);", "_life.update(seconds, true, _shaken);"),
     "a fight goes to the same point again": (LIFE, "(_point + 1 + next() % (Points - 1)) % Points", "next() % Points"),
     "the eye uses its power while it does so already": (LIFE, "_fight || casting() ||", "_fight ||"),
-    "the pattern does not come back to where it lay": (TURN, "const bool done  = x >= End;", "const bool done  = x >= End - 4.0f;"),
+    "the pattern does not come back to where it lay": (PLAYED, "_last                 = x >= SettleEnd;", "_last                 = x >= SettleEnd - 4.0f;"),
+    "the pattern never turns with the clock": (TURN, ".to = {.other_way = 4}, ", ""),
+    "the pattern turns a little more than once around": (TURN, "-6.2831853f", "-6.2931853f"),
+    "rings that are only rings turn": (TURN, "    .fits   = {.shapes = true},\n", ""),
+    "a turn that is cut short stays where it is": (PLAYED, "if (settles(track)) return;  // Also before its first picture: it goes all the way.", "if (settles(track)) return void(_on = false);"),
+    "the last step of a value is not in the picture": (PLAYED, "_on = _last = _on && !_last && steps(track) && _before != 0.0f;", "_on = _last = false;"),
+    "a value on the other side of rest ends with a jump": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
+    "the iris springs open no larger than it was": (CLENCH, ".to = {.times = -0.75f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the iris does not quiver": (CLENCH, ".to = {.times = 0.35f, .like = 0}", ".to = {.times = 0.0f}"),
+    "the tremble does not get harder": (CLENCH, ".to = {.times = 0.20f, .other_way = 2}", ".to = {.times = 1.00f, .other_way = 2}"),
+    "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
+    "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
+    "the last eyes clench": (CLENCH, "{.shapes = true, .greatest = Level::Eternal}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
-    "a track that is gone is not over": (PLAYED, "_value.set(0.0f), _on = false;", "_value.set(0.0f);"),
+    "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;", ""),
     "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
     "both thumps of a heart are as strong": (HEARTBEAT, ".to = {.times = 0.55f, .like = 0}", ".to = {.times = 1.0f, .like = 0}"),

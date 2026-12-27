@@ -27,6 +27,7 @@ static_assert(std::is_same_v<Effects::Roster, std::tuple<Turn, Afterimage, RingP
 namespace {
 
 constexpr int Quick = int(feel::QuickEnd / Refresh) + 1;   // Pictures after a key or a finger until only the pattern is left.
+constexpr float TurnAngle = effects::turn.tracks[0].outs[0].times;  // Of the turn of the power: once around.
 constexpr Life::Pose Pattern{};  // Only the pattern: lids wide open, the look in the middle, night around the iris.
 
 float far(const Life::Pose& pose)
@@ -202,7 +203,7 @@ void calm()
     assert(blinks >= 60 && blinks <= 220 && glances >= 30 && stares >= 4 && tiny >= 200 && dips >= 1);
     assert(embers >= 2 && embers <= 8);
     // Each time the pattern turned once around or not at all, and what shows the power takes turns.
-    const float whole = std::fabs(Turn::Angle);
+    const float whole = std::fabs(TurnAngle);
     assert(casts >= 3 && casts < stares && std::fabs(std::remainder(turned, whole)) < 1e-3f);
     assert(int(parted) + int(glowed) + int(std::fabs(turned) > 0.5f * whole) >= 2 && std::fabs(turned) < (casts - 0.5f) * whole);
 }
@@ -485,7 +486,7 @@ Cast cast(Life& life, const EyeDesign& eye)
     }
     result.began = shown * Refresh;
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
-    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
+    assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(TurnAngle)) < 1e-4f);
     assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1 && bleeding != 1);
     assert(result.glow == 0.0f || (result.glow >= effects::glow.tracks[0].keys[0].to.of.from * 0.98f && fading));
     assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
@@ -588,7 +589,7 @@ void power()
             else if (open <= feel::StillMost * feel::Powers[level].open + 0.005f) ++kind.still;
             if (one.turned != 0.0f) {
                 range(kind.fastest, one.fastest), range(kind.lasted, one.lasted);
-                ++(one.turned * Turn::Angle > 0.0f ? kind.forward : kind.backward);
+                ++(one.turned * TurnAngle > 0.0f ? kind.forward : kind.backward);
             }
             ++kind.shows[one.shows()];
             kind.blinked += one.blinked, kind.aside += one.aside, kind.tired += one.tired;
@@ -693,7 +694,8 @@ void power()
                 assert(key ? life.pose().turn == 0.0f : life.fighting());
                 if (i >= (key ? Quick : 40)) assert(life.pose().split == 0.0f && life.pose().glow == 0.0f);
             }
-            if (turns) assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(Turn::Angle)) < 1e-4f);
+            if (turns)
+                assert(key ? std::fabs(turned) < 2.5f : std::fabs(std::fabs(turned) - std::fabs(TurnAngle)) < 1e-4f);
         }
     }
     assert(turning > 10 && parted > 10 && glowing > 10);
@@ -1491,7 +1493,7 @@ int main()
                 sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
     // The life may grow, but not without a word. An effect that is played from its description keeps what the dice
     // gave each of its keys: some 230 bytes, in the slow memory of the watch, where the life lies with its screen.
-    assert(sizeof(Life) <= 1550 && sizeof(Lids) <= 8700);
+    assert(sizeof(Life) <= 1750 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();

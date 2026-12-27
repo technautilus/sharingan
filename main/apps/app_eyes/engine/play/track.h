@@ -25,12 +25,15 @@ enum class Channel : uint8_t {
     Glow,   // The eye glows, 0..1.
     Near,   // The ball is this part nearer.
     Tight,  // Its pattern is drawn together by this part.
+    Turn,   // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
 };
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
     Add,   // On top of what is there.
     Most,  // The larger of the two.
+    Step,  // On top of what is there, but only what the value has moved since the last picture: for a number that is
+           // a step and not a place. At rest again, all steps together are nothing.
 };
 
 // What a time or a pace is counted in.
@@ -45,6 +48,14 @@ enum class Cut : uint8_t {
     Rest,    // Its value goes to rest at once, at the pace `cut_pace`.
     Finish,  // No further key is taken, and what is under way ends as it would by itself.
 };
+
+// How a key brings its value to the target.
+enum class Curve : uint8_t {
+    Spring,  // Through the spring that the lids use. It comes as near as one likes, and is never quite there.
+    Settle,  // The way of that spring from rest, but with an end: after SettleEnd times 1 / its pace the value is there
+             // exactly, and the track is over. For a pattern that must lie as it lay: nothing cuts it short.
+};
+inline constexpr float SettleEnd = 8.0f;
 
 // What a list of a description holds beyond its room. It is declared and nowhere defined: a constant that calls it is
 // no constant, and the compiler says so with this name.
@@ -113,10 +124,11 @@ struct Pace {
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
 // the same beat, which `like` names by its place. And less by what the stare has done already, if that is named.
 struct Amount {
-    float times    = 1.0f;
-    Range of       = {};
-    int8_t like    = -1;
-    Character less = Character::None;
+    float times       = 1.0f;
+    Range of          = {};
+    int8_t like       = -1;
+    uint8_t other_way = 0;  // One time in so many the dice turn it round, to the other side of rest. 0: never.
+    Character less    = Character::None;
 };
 
 struct Key {
@@ -126,6 +138,7 @@ struct Key {
     Per pace_per = Per::Second;
     float held   = 0.0f;  // Above zero: so many seconds after its moment the value goes back to rest,
     Pace back    = 0.0f;  // at this pace, per second. A key that sends it to rest goes on there at this pace.
+    Curve curve  = Curve::Spring;
 };
 
 // A number of the pose gets so many times the value.
@@ -151,7 +164,7 @@ struct Beats {
     uint8_t from = 1, to = 1;
 };
 
-inline constexpr int MostKeys    = 4;
+inline constexpr int MostKeys    = 8;
 inline constexpr int MostOuts    = 4;
 inline constexpr int MostTracks  = 2;
 inline constexpr int MostPlanned = 8;  // Of the keys of all beats of a track, as the player lays them out for one use.
@@ -212,6 +225,20 @@ struct Effect {
     Moves moves                    = {};
 };
 
+// Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
+constexpr bool steps(const Track& track)
+{
+    for (const Out& out : track.outs)
+        if (out.mix == Mix::Step) return true;
+    return false;
+}
+
+// Whether the value goes once to its target and is there: the only key of such a track settles.
+constexpr bool settles(const Track& track)
+{
+    return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
+}
+
 // Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
 // (PlayedAs in played.h); this is the list of what it must keep.
 constexpr bool sound(const Track& track)
@@ -235,6 +262,8 @@ constexpr bool sound(const Track& track)
         if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
         if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
         if (key.to.less == Character::SettlePace) return false;  // A pace is nothing to go to.
+        // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
+        if (key.to.less != Character::None && key.to.other_way > 0) return false;
     }
     // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
     // under way, any key may be the last.
@@ -242,10 +271,24 @@ constexpr bool sound(const Track& track)
         const Amount& to = track.keys[at].to;
         const bool rests =
             to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
-        if (!rests && track.keys[at].held <= 0.0f) return false;
+        if (!rests && track.keys[at].held <= 0.0f && !settles(track)) return false;
     }
+    // A turn is a step: the value itself, added in every picture, would turn on and on.
+    for (const Out& out : track.outs)
+        if (out.channel == Channel::Turn && out.mix != Mix::Step) return false;
+    // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
+    // is then is no rest, so only its steps may be seen.
+    if (settles(track)) {
+        const Key& key = track.keys[0];
+        for (const Out& out : track.outs)
+            if (out.mix != Mix::Step) return false;
+        if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
+        if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+    }
+    for (const Key& key : track.keys)
+        if (key.curve == Curve::Settle && !settles(track)) return false;
     // And then it is over: a value on a spring never is zero.
-    if (track.gone <= 0.0f || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
+    if ((track.gone <= 0.0f && !settles(track)) || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
     const After& after = track.after;
     return after.per != Per::Pace && after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f &&
            after.left_gone >= 0.0f;
@@ -271,6 +314,9 @@ constexpr bool sound(const Effect& effect)
     if (effect.tracks[0].follows) return false;  // There is none before it.
     for (const Track& track : effect.tracks)
         if (!sound(track)) return false;
+    // What settles has its own end, and shares it with no other track.
+    for (int i = 1; i < effect.tracks.count; ++i)
+        if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
     return true;
 }
 
