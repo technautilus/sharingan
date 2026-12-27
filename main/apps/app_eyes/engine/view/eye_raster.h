@@ -180,6 +180,12 @@ private:
         int core_left = 0, core_right = 0, core_top = 0, core_bottom = 0;
 
         Run flat(int x, int y) const;
+        // Whether an effect can make the iris so small that the numbers of a row have no room. A build that is given
+        // its pack must expect it. Of those that are compiled, one with a small iris.
+        static constexpr bool Eased = styles::Live || feel::Size < 0.3f;
+        struct Bulge;
+        template <typename Any>  // So a build without need has nothing of it.
+        static float part_with_room(const Any& row, float disc, float length, float before, int pixels);
         void within(int y, float square, int& from, int& to) const;
     };
 
