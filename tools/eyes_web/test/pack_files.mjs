@@ -62,10 +62,16 @@ function placeOf(bytes, record, field) {
   for (at += 8 + 4 + 4 + 4 + 4; view.getUint16(at, true) !== field;) at += 4 + Math.ceil(sizes[bytes[at + 2]] * bytes[at + 3] / 4) * 4;
   return at + 4;
 }
+// A character of a build can name a change of its own, and a file cannot say it yet: such a pack changes its eyes otherwise.
+const itsOwn = (pack) => {
+  const app = join(root, "main/apps/app_eyes"), lines = readFileSync(join(app, `packs/${pack}/pack.h`), "utf8").replace(/\\\n/g, " ");
+  const names = [...(lines.match(/^#define EYES_CHARACTERS .*$/m)?.[0] ?? "").matchAll(/\((\w+),/g)].map(([, name]) => name);
+  return [lines.match(/^#define EYES_CHARACTER +(\w+)/m)[1], ...names].some((name) => /Named Changes\[\] *= *\{\{"(?!none")/.test(readFileSync(join(app, `characters/${name}.h`), "utf8")));
+};
 for (const pack of PACKS) {
-  const engine = engines[pack], built = played(engine);
-  need(shownAs(engine, good[pack]) === built, `${pack}/pack.bin shows other pictures than the build`);
-  need(shownAs(engine, good[pack]) === built, `${pack}/pack.bin shows other pictures the second time`);
+  const engine = engines[pack], built = played(engine), shown = shownAs(engine, good[pack]);
+  need((shown === built) !== itsOwn(pack), `${pack}/pack.bin shows ${shown === built ? "the changes that a file cannot say" : "other pictures than the build"}`);
+  need(shownAs(engine, good[pack]) === shown, `${pack}/pack.bin shows other pictures the second time`);
   engine._file_hide();
   need(played(engine) === built, `${pack}: the pack is another one after a file was shown`);
 }
