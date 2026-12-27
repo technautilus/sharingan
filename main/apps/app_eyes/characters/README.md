@@ -77,12 +77,13 @@ Four people, each with a character and a style of their own. The [page of their 
 
 | | `hinata` | `neji` | `toneri` | `boruto` |
 | --- | --- | --- | --- | --- |
-| Shuts | 18 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
-| Looks away | 13 times, mostly down | never | never | 4 times, far to a side, for two seconds |
-| Comes nearer by itself | never | 2 times | once, with lids that open slowly | never |
+| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
+| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
 | Lights up by itself | never | never | 4 times | 2 times |
-| Is on you without a blink, at most | 3.5 s | 15 s | 9 s | 9 s |
-| After a tap | holds your look for 8 s | hardly moves | opens slowly | narrows, and is bright at once |
+| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
+| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
 | Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
 
 They are made for the styles of that pack. How far a lid sinks and a look goes is said there.

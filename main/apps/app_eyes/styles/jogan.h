@@ -32,7 +32,7 @@ inline constexpr Outline Shape = {-1.62f,
                                   -0.18f,
                                   {0.00f, -2.74f, 1.00f},
                                   {0.10f, 2.16f, 1.00f},
-                                  {-0.35f, -1.12f, 0.80f},
+                                  {-0.35f, -0.94f, 0.80f},
                                   {0.25f, 1.84f, 0.90f},
                                   {-0.45f, -0.62f, 0.80f},
                                   {0.30f, 1.25f, 0.90f},
@@ -47,7 +47,8 @@ inline constexpr float ShadowDeep = 0.16f;
 inline constexpr float ShadowOut  = 0.00f;
 
 // His iris is small, so there is room for a look that is far away.
-inline constexpr float LookWide = 0.60f;
+// As far as an iris of this pack may go. The place where he sees something is about half way there.
+inline constexpr float LookWide = 0.69f;
 inline constexpr float LookUp   = 0.22f;
 inline constexpr float LookDown = 0.26f;
 

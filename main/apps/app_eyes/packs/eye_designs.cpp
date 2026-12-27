@@ -197,12 +197,12 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign urashiki_blue = {"浦式 · 蓝色", kind_of("rinnegan"), false, 0, {}, {144, 168, 228}, {104, 132, 208}, {60, 80, 160}, urashiki_blue_Rings, 11.029f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign kaguya = {"辉夜 · 十尾 · 斑", kind_of("rinnegan"), false, 0, kaguya_Shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, kaguya_Rings, 21.591f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign bijuu_sennin = {"九尾仙人", kind_of("high"), true, 0, bijuu_sennin_Shapes, {255, 236, 110}, {255, 232, 89}, {16, 8, 0}, {}, 0.000f, 0.000f, 0.000f, bijuu_sennin_Stops, 2, false};
-[[maybe_unused]] constexpr EyeDesign byakugan = {"白眼", kind_of("tomoe"), true, 0, {}, {208, 194, 226}, {254, 244, 255}, {204, 186, 218}, {}, 0.000f, 0.000f, 0.000f, byakugan_Stops, 0, false};
-[[maybe_unused]] constexpr EyeDesign byakugan_active = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_active_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_active_Stops, 1, false};
+[[maybe_unused]] constexpr EyeDesign byakugan = {"白眼", kind_of("low"), true, 0, {}, {208, 194, 226}, {254, 244, 255}, {204, 186, 218}, {}, 0.000f, 0.000f, 0.000f, byakugan_Stops, 0, false};
+[[maybe_unused]] constexpr EyeDesign byakugan_active = {"白眼 · 开", kind_of("low"), true, 0, byakugan_active_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_active_Stops, 1, false};
 [[maybe_unused]] constexpr EyeDesign example = {"example", kind_of("mangekyo"), true, 0, example_Shapes, {92, 0, 0}, {216, 12, 8}, {154, 4, 2}, {}, 40.387f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign grimmjow = {"グリムジョー", kind_of("middle"), true, 0, {}, {32, 92, 176}, {91, 170, 232}, {6, 8, 14}, {}, 40.387f, 0.000f, 0.000f, grimmjow_Stops};
 [[maybe_unused]] constexpr EyeDesign hollow_ichigo = {"内なる虚", kind_of("middle"), true, 0, {}, {250, 226, 92}, {245, 217, 76}, {44, 32, 8}, {}, 41.940f, 0.000f, 0.000f, hollow_ichigo_Stops};
-[[maybe_unused]] constexpr EyeDesign jogan = {"净眼", kind_of("rinnegan"), false, 0, {}, {190, 226, 246}, {110, 104, 97}, {110, 104, 97}, jogan_Rings, 0.000f, 0.000f, 0.000f, jogan_Stops, 0, false};
+[[maybe_unused]] constexpr EyeDesign jogan = {"净眼", kind_of("highest"), false, 0, {}, {190, 226, 246}, {110, 104, 97}, {110, 104, 97}, jogan_Rings, 0.000f, 0.000f, 0.000f, jogan_Stops, 0, false};
 [[maybe_unused]] constexpr EyeDesign kyuubi = {"九尾", kind_of("middle"), true, 0, kyuubi_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, kyuubi_Stops, 2, false};
 [[maybe_unused]] constexpr EyeDesign makima = {"玛奇玛", kind_of("middle"), true, 0, {}, {84, 14, 10}, {255, 214, 81}, {132, 28, 14}, {}, 0.000f, 0.000f, 0.000f, makima_Stops};
 [[maybe_unused]] constexpr EyeDesign mihawk = {"鷹の目", kind_of("middle"), true, 0, mihawk_Shapes, {255, 232, 72}, {252, 180, 18}, {8, 4, 0}, {}, 43.493f, 0.000f, 0.000f, mihawk_Stops};
@@ -214,7 +214,7 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign rengoku = {"炼狱杏寿郎", kind_of("middle"), true, 0, {}, {255, 255, 255}, {255, 214, 101}, {104, 44, 6}, {}, 0.000f, 0.000f, 0.000f, rengoku_Stops};
 [[maybe_unused]] constexpr EyeDesign sennin = {"仙人", kind_of("high"), true, 0, sennin_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, sennin_Stops, 2, false};
 [[maybe_unused]] constexpr EyeDesign tanjiro = {"灶门炭治郎", kind_of("middle"), true, 0, tanjiro_Shapes, {255, 255, 255}, {210, 31, 87}, {104, 10, 38}, {}, 0.000f, 0.000f, 0.000f, tanjiro_Stops, 1, true};
-[[maybe_unused]] constexpr EyeDesign tenseigan = {"转生眼", kind_of("eternal"), true, 0, tenseigan_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_Stops, 6, false};
+[[maybe_unused]] constexpr EyeDesign tenseigan = {"转生眼", kind_of("high"), true, 0, tenseigan_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_Stops, 6, false};
 [[maybe_unused]] constexpr EyeDesign ulquiorra = {"ウルキオラ", kind_of("middle"), true, 0, ulquiorra_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_Stops, 1, false};
 [[maybe_unused]] constexpr EyeDesign ulquiorra_segunda = {"ウルキオラ · 第二階層", kind_of("high"), true, 0, ulquiorra_segunda_Shapes, {150, 128, 20}, {228, 206, 51}, {12, 18, 12}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_segunda_Stops, 1, false};
 

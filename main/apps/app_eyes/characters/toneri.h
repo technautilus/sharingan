@@ -17,8 +17,8 @@ namespace eyes::feel {
 // other times it rests on you, and blinks.
 inline constexpr int GlanceOf = 0;   // Never.
 inline constexpr int AwayOf   = 0;   // Never.
-inline constexpr int StareOf  = 20;  // So often the lids open, for a long look.
-inline constexpr int EmberOf  = 68;  // The light in the slit beats: this is what he mostly does.
+inline constexpr int StareOf  = 88;  // The lids open, for a long look: as soon as StareEvery is over.
+inline constexpr int EmberOf = 2;  // The light in the slit beats: this is what he does while the lids may not open yet.
 
 // A blink, in seconds: the lids shut, stay shut, and open. Then how long it rests on you before the next one.
 inline constexpr float LidShut = 0.34f;  // Slow, whole blinks,
@@ -75,10 +75,10 @@ inline constexpr float AwayHeldTo   = 1.0f;
 
 // The stare.
 inline constexpr float StareFrom  = 4.0f;  // The long look.
-inline constexpr float StareTo    = 6.5f;
+inline constexpr float StareTo    = 5.0f;
 inline constexpr float StareNear  = 0.02f;
 inline constexpr float StareTight = 0.0f;
-inline constexpr float StareEvery = 24.0f;
+inline constexpr float StareEvery = 11.0f;  // So the whole flower is seen every 12 to 15 seconds.
 
 // The power. The four lines are the same: this is one person, whatever kind the eye is of.
 inline constexpr Power Powers[] = {
@@ -109,21 +109,25 @@ inline constexpr float FightUntil = 0.2f;
 inline constexpr float LockFrom   = 0.3f;
 inline constexpr float LockTo     = 0.6f;
 inline constexpr float FightNear  = 0.6f;
-inline constexpr float GlarePace  = 2.0f;  // Late: in the glare the engine makes every iris lighter.
+inline constexpr float GlarePace  = 6.0f;
 inline constexpr float GlareFrom  = 1.4f;  // With 0.6 seconds more the lids are down at the slit for two, and dark.
 inline constexpr float GlareTo    = 1.4f;
 inline constexpr float AlertTime  = 0.0f;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;  // One blow has put the light out.
+inline constexpr float GlareLight    = 0.0f;  // So nothing makes the iris lighter after it.
 inline constexpr float EmberEvery    = 4.0f;  // Not sooner than so many seconds after the last time,
 inline constexpr float EmberFrom     = 0.3f;
 inline constexpr float EmberTo       = 0.5f;
-inline constexpr float EmberHeldFrom = 2.5f;
-inline constexpr float EmberHeldTo   = 3.4f;
-inline constexpr float EmberOutFrom  = 1.8f;
-inline constexpr float EmberOutTo    = 2.4f;
+inline constexpr float EmberHeldFrom = 2.0f;
+inline constexpr float EmberHeldTo   = 2.6f;
+inline constexpr float EmberOutFrom  = 1.4f;
+inline constexpr float EmberOutTo    = 1.8f;
 inline constexpr float EmberNarrow   = 0.0f;  // and the lids do not move for it.
 inline constexpr float UprightPace   = 3.0f;
+
+// What his power shows: mostly the pulse that grows, and now and then the light of his Chakra Mode.
+inline constexpr Listed Effects[] = {{"Tide", 3}, {"Glow"}};
 
 }  // namespace eyes::feel

@@ -114,6 +114,7 @@ inline constexpr float AlertTime  = 0.0f;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
+inline constexpr float GlareLight    = 0.0f;     // Not in his glare either.
 inline constexpr float EmberEvery    = 3600.0f;  // Never: EmberOf is 0. So the others down here say nothing.
 inline constexpr float EmberFrom     = 0.0f;
 inline constexpr float EmberTo       = 0.0f;
@@ -123,5 +124,8 @@ inline constexpr float EmberOutFrom  = 1.0f;
 inline constexpr float EmberOutTo    = 1.0f;
 inline constexpr float EmberNarrow   = 0.0f;
 inline constexpr float UprightPace   = 9.0f;  // His pupil is upright again soon.
+
+// What his power shows: he sees far, and nothing else. No light, ever.
+inline constexpr Listed Effects[] = {{"Farsight"}};
 
 }  // namespace eyes::feel

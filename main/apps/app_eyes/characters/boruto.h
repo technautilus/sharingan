@@ -14,9 +14,9 @@ namespace eyes::feel {
 
 // What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
 // other times it rests on you, and blinks.
-inline constexpr int GlanceOf = 36;  // He sees something there. With the rests between it is about every 15 seconds.
-inline constexpr int AwayOf   = 0;   // Never.
-inline constexpr int StareOf  = 0;   // Never.
+inline constexpr int GlanceOf = 0;   // Never: a glance may go to both sides, and that is looking about.
+inline constexpr int AwayOf   = 45;  // He sees something there: to one place, and back. Every 15 seconds or so.
+inline constexpr int StareOf  = 10;  // Never a stare: it is always the beginning of his power, see CastEvery.
 inline constexpr int EmberOf  = 26;  // It lights up by itself: not sooner than EmberEvery.
 
 // A blink, in seconds: the lids shut, stay shut, and open. Then how long it rests on you before the next one.
@@ -56,26 +56,26 @@ inline constexpr float BlinkDip     = 0.0f;
 inline constexpr float DipTime      = 0.15f;
 inline constexpr float PauseFrom    = 0.4f;
 inline constexpr float PauseTo      = 0.8f;
-inline constexpr float SideFrom     = 0.7f;  // Far to the side,
-inline constexpr float SideTo       = 1.0f;
-inline constexpr float SideLockFrom = 1.4f;  // and he stays there: there is something.
-inline constexpr float SideLockTo   = 2.2f;
+inline constexpr float SideFrom     = 0.0f;  // The glance after the first blink of an eye goes nowhere, too.
+inline constexpr float SideTo       = 0.0f;
+inline constexpr float SideLockFrom = 0.3f;
+inline constexpr float SideLockTo   = 0.5f;
 inline constexpr float TinyJump     = 0.022f;
 inline constexpr float TinyFrom     = 0.9f;
 inline constexpr float TinyTo       = 2.2f;
 
 // The look goes away slowly, the lids sink with it, and one jump brings it back.
-inline constexpr float AwayFrom     = 1.0f;
-inline constexpr float AwayTo       = 1.0f;
-inline constexpr float AwayHeldFrom = 1.0f;
-inline constexpr float AwayHeldTo   = 1.0f;
+inline constexpr float AwayFrom     = 0.12f;  // In him it is no loss of interest: the look goes there fast,
+inline constexpr float AwayTo       = 0.16f;
+inline constexpr float AwayHeldFrom = 1.7f;  // and stays: there is something.
+inline constexpr float AwayHeldTo   = 2.3f;
 
 // The stare.
 inline constexpr float StareFrom  = 1.0f;
 inline constexpr float StareTo    = 1.0f;
 inline constexpr float StareNear  = 0.02f;
 inline constexpr float StareTight = 0.02f;
-inline constexpr float StareEvery = 3600.0f;
+inline constexpr float StareEvery = 55.0f;  // Later than CastEvery, so that it becomes the power.
 
 // The power. The four lines are the same: this is one person, whatever kind the eye is of.
 inline constexpr Power Powers[] = {
@@ -96,8 +96,8 @@ inline constexpr float NarrowWeak   = 0.5f;  // They narrow a little, every time
 inline constexpr float NarrowStrong = 0.5f;
 inline constexpr float NarrowLeast  = 0.7f;
 inline constexpr float PaceVaries   = 0.06f;
-inline constexpr float CastEvery    = 3600.0f;  // By himself only the light comes: EmberOf.
-inline constexpr int CastOf         = 1000;
+inline constexpr float CastEvery    = 40.0f;  // By himself too, about once in a minute: danger is near.
+inline constexpr int CastOf         = 1;
 inline constexpr float CastAgain    = 0.2f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
@@ -113,6 +113,7 @@ inline constexpr float AlertTime  = 6.0f;  // And he stays awake.
 
 // Its light.
 inline constexpr float GlareGlow     = 0.85f;  // Bright.
+inline constexpr float GlareLight    = 0.30f;  // It is the eye that lights up: also whenever its lids narrow.
 inline constexpr float EmberEvery    = 18.0f;
 inline constexpr float EmberFrom     = 0.55f;
 inline constexpr float EmberTo       = 0.85f;
@@ -122,5 +123,8 @@ inline constexpr float EmberOutFrom  = 1.2f;
 inline constexpr float EmberOutTo    = 1.8f;
 inline constexpr float EmberNarrow   = 0.45f;  // The lids narrow with it, up to this.
 inline constexpr float UprightPace   = 6.0f;
+
+// What his power shows: mostly the light and the look at something that you do not see, and else the light alone.
+inline constexpr Listed Effects[] = {{"Omen", 2}, {"Glow"}};
 
 }  // namespace eyes::feel

@@ -15,8 +15,8 @@ namespace eyes::feel {
 
 // What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
 // other times it rests on you, and blinks.
-inline constexpr int GlanceOf = 12;  // Aside only now and then:
-inline constexpr int AwayOf   = 50;  // mostly down, with sinking lids.
+inline constexpr int GlanceOf = 0;   // Never only aside:
+inline constexpr int AwayOf   = 90;  // always down, with a sinking lid.
 inline constexpr int StareOf  = 0;   // Never.
 inline constexpr int EmberOf  = 0;   // Never.
 
@@ -24,9 +24,9 @@ inline constexpr int EmberOf  = 0;   // Never.
 inline constexpr float LidShut     = 0.11f;
 inline constexpr float LidHeld     = 0.06f;
 inline constexpr float LidOpen     = 0.3f;
-inline constexpr float HoldFrom    = 1.0f;
-inline constexpr float HoldTo      = 2.2f;  // With the moment after a slip it is on you for 3.4 seconds at most.
-inline constexpr int TwiceOf       = 7;
+inline constexpr float HoldFrom    = 1.8f;
+inline constexpr float HoldTo      = 2.25f;  // With the moment after a slip it is on you for 3.5 seconds at most.
+inline constexpr int TwiceOf       = 1000;   // Her lids are calm. Her unrest is in the look.
 inline constexpr float BlinkVaries = 0.15f;
 inline constexpr int QuickOf       = 0;  // Her blinks are soft: none is quick, and none only half.
 inline constexpr float QuickFrom   = 0.8f;
@@ -57,8 +57,8 @@ inline constexpr float BlinkDip     = 0.35f;  // and a small one.
 inline constexpr float DipTime      = 0.22f;
 inline constexpr float PauseFrom    = 0.3f;
 inline constexpr float PauseTo      = 0.6f;
-inline constexpr float SideFrom     = 0.6f;
-inline constexpr float SideTo       = 1.0f;
+inline constexpr float SideFrom     = 0.0f;  // The glance after the first blink of an eye goes nowhere, too.
+inline constexpr float SideTo       = 0.0f;
 inline constexpr float SideLockFrom = 0.4f;
 inline constexpr float SideLockTo   = 0.8f;
 inline constexpr float TinyJump     = 0.03f;  // She is not still while she looks at you,
@@ -68,8 +68,8 @@ inline constexpr float TinyTo       = 0.9f;
 // The look goes away slowly, the lids sink with it, and one jump brings it back.
 inline constexpr float AwayFrom     = 0.22f;  // A slip is quick, but no jump.
 inline constexpr float AwayTo       = 0.38f;
-inline constexpr float AwayHeldFrom = 0.6f;
-inline constexpr float AwayHeldTo   = 1.3f;
+inline constexpr float AwayHeldFrom = 1.2f;  // And she stays down there for a moment.
+inline constexpr float AwayHeldTo   = 2.2f;
 
 // The stare.
 inline constexpr float StareFrom  = 0.9f;
@@ -86,8 +86,8 @@ inline constexpr Power Powers[] = {
     {0.55f, 0.0f, 4.4f, false},
     {0.55f, 0.0f, 4.4f, false},
 };
-inline constexpr float CastHoldFrom = 3.7f;  // So long before her heart is felt: 7 seconds with it.
-inline constexpr float CastHoldTo   = 4.3f;
+inline constexpr float CastHoldFrom = 0.05f;  // At once: her effect begins with the slip, and holds your look then.
+inline constexpr float CastHoldTo   = 0.15f;
 inline constexpr int OpenOf         = 100;  // Always this face: she never narrows her lids at you.
 inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.8f;
@@ -107,14 +107,15 @@ inline constexpr float FightUntil = 0.07f;
 inline constexpr float LockFrom   = 0.16f;
 inline constexpr float LockTo     = 0.34f;
 inline constexpr float FightNear  = 0.55f;
-inline constexpr float GlarePace  = 1.3f;  // Late: in the glare the engine makes every iris lighter.
-inline constexpr float GlareFrom  = 3.4f;  // Then she looks at you again and holds that. No glare: her style has none.
+inline constexpr float GlarePace  = 3.0f;  // The lids come up slowly,
+inline constexpr float GlareFrom  = 3.4f;  // and she looks at you again and holds that. No glare: her style has none.
 inline constexpr float GlareTo    = 4.2f;
 inline constexpr float AlertTime =
     0.0f;  // Her lids are down in a fight (UpperAlert), and up again before this look ends.
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
+inline constexpr float GlareLight    = 0.0f;     // Not in the look after the shaking either.
 inline constexpr float EmberEvery    = 3600.0f;  // Never: EmberOf is 0. So the others down here say nothing.
 inline constexpr float EmberFrom     = 0.0f;
 inline constexpr float EmberTo       = 0.0f;
@@ -124,5 +125,8 @@ inline constexpr float EmberOutFrom  = 1.0f;
 inline constexpr float EmberOutTo    = 1.0f;
 inline constexpr float EmberNarrow   = 0.0f;
 inline constexpr float UprightPace   = 6.0f;
+
+// What her power shows: the two soft beats, and nothing else.
+inline constexpr Listed Effects[] = {{"SoftBeats"}};
 
 }  // namespace eyes::feel

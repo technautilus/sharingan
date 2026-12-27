@@ -14,15 +14,12 @@
 #define EYES_CHARACTER  hinata
 #define EYES_CHARACTERS (neji, byakugan_active), (toneri, tenseigan), (boruto, jogan)
 
-// One for each of them: the two soft beats are Hinata's, the far sight is Neji's, the pulse with light is Toneri's, and
-// the glow Boruto's. The engine cannot give an effect to a single eye yet, so today every eye shows all four in turn.
-#define EYES_EFFECTS SoftBeats, Farsight, Tide, Glow
+// Each of the four has a list of its own, in its character: the two soft beats are Hinata's, the far sight is Neji's,
+// the pulse with light is Toneri's, and the omen Boruto's. The last two glow as well.
+#define EYES_EFFECTS SoftBeats, Farsight, Tide, Omen, Glow
 
-// The Jogan is pushed out from the pupil. When the Byakugan wakes up, its pupil and the wreath around it grow out of
-// the pale eye in one calm turn. The flower of the Tenseigan comes out of rings.
-#define EYES_CHANGES Ripples, Tomoe, Rings
-
-// Tomoe is for the least of these kinds, and Ripples for two eyes of which one is of the greatest.
-#define EYES_KINDS tomoe, mangekyo, eternal, rinnegan
+// No eye of this family turns. The ring of the Jogan lights up in the dark, the pupil and the wreath of the Byakugan
+// come out of the pale iris where they stand, and the flower of the Tenseigan grows out of the pupil.
+#define EYES_CHANGES Kindle, Surface, Bloom
 
 #define EYES_ORDER byakugan, byakugan_active, tenseigan, jogan
