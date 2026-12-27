@@ -22,7 +22,7 @@ The names and designs belong to Naruto and Boruto by Masashi Kishimoto. This is 
 
 ## Eyes of other series
 
-The eyes of the packs `kimetsu` and `chainsaw` were drawn for this app after stills of the anime and pictures of the characters. Proportions, counts and colours were measured from them; no picture of a series is in the repository, and no outline was traced from one.
+The eyes of the packs `kimetsu` and `chainsaw` were drawn for this app after stills of the anime and pictures of the characters. Proportions, counts and colours were measured from them, and so were the lids, the lines along them and the skin: the pages of [`kimetsu`](packs/kimetsu/README.md#the-skin-and-the-line) and [`chainsaw`](packs/chainsaw/README.md#the-skin-and-the-line) name the pictures; no picture of a series is in the repository, and no outline was traced from one.
 
 The eyes of the packs `espada` and `hollow` were drawn for this app after what the anime Bleach shows, and those of the pack `grandline` after the anime One Piece and the cover of its volume 116.
 

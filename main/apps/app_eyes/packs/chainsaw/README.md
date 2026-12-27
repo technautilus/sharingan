@@ -1,10 +1,16 @@
 # chainsaw: the eye of Makima
 
-![Makima's eye: a gold iris with two rings of red around a small dark pupil, between calm lids, looking about and blinking](../../../../../docs/images/patterns/makima.gif)
+![Makima's eye: a gold iris with two rings of red around a small dark pupil, between calm lids under a dark band, in light skin, looking about and blinking](../../../../../docs/images/patterns/makima.gif)
 
 The eye of Makima in *Chainsaw Man*: a small dark pupil, two rings of red in a gold iris, and a dark outline. The lids are long and calm, and the upper one lies over the top of the iris, so the eye gives nothing away.
 
 A watch has one eye with this pack. It rests on you and hardly moves, blinks seldom and slowly, and neither a tap nor shaking startles it: the [profile](#profiles) says who she is. A key shows the same eye again.
+
+## The skin and the line
+
+Measured on 28 December 2026 in a close view of her in the anime, the fourth picture of [an article of Fiction Horizon](https://fictionhorizon.com/?p=319893), in radii of the iris. The upper line is a dark brown band, 0.38 to 0.43 wide towards the inner corner and 0.2 at the outer one, where it runs far out of the eye as one straight lash. Below there is hardly a line, only a few lashes as thin as a hair. The skin is the tone of the same still.
+
+Here the band is 0.34 wide over the iris, and the lash leaves the eye by a quarter of a radius, because the round screen ends there. Below there is a line of 0.03. The still has the upper lid lower yet, over nearly half of the iris: here it hides a quarter, so that the pupil is seen. [The page of `kimetsu`](../kimetsu/README.md#the-skin-and-the-line) shows her with a smile, shut and worried.
 
 ## Profiles
 
@@ -43,11 +49,17 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/makima.h`](../../styles/makima.h): long and low, with an upper lid that covers the top of the iris. The iris takes 46 % of the screen. |
+| The shape of the eye | [`styles/makima.h`](../../styles/makima.h): long and low, with an upper lid that covers the top of the iris, a heavy line above and a light skin. The iris takes 46 % of the screen. |
+| Its pace | `EYES_AT_30 Heavy`: the power and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | Its character | [`makima`](../../characters/makima.h), as the [profile](#profiles) says. |
 | What its power shows | `Glow, Heartbeat, Negative`. The eye is colours alone, so it has no shape that could turn or be seen twice. |
 | How one eye turns into another | `Bloom`, for a key that shows the same eye again: the lids open wide and the rings stand still. `Dilate` would open her pupil as in surprise, and `Kindle` take the light from her eye. Neither is hers. |
 | The eyes | [`makima`](../../../../../tools/eyes/patterns/makima.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
+
+## What the watch cannot draw yet
+
+- **Her lower lashes:** five or six short ones, each as thin as a hair, that stand free of the lid.
+- **The fold above the lid,** a thin line, **and the shade of the fringe** over the eye.
 
 ## What is not certain
 
@@ -64,7 +76,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. At rest a picture lights 49,417 pixels, 29 % more than a picture of the watch as it comes that is alike. Its lids dim 17,217 pixels in one picture, 75 % more than the heaviest measured picture of the watch as it comes, and its halo has 5 % more pixels. It draws no outline at all, and its tables take 1,858 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_chainsaw`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 90 % more than the heaviest measured picture of the watch as it comes. The line has up to 16,255 pixels. No more than 72,194 pixels are filled with colour, 20 % less than in that picture. It draws no outline at all. Its tables take 6,486 bytes more of the fast memory, of which the watch has 19,875 left, and the code of the line and the skin takes about 6.5 KB more. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the design comes from
 
