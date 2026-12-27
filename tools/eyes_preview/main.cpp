@@ -224,19 +224,21 @@ int main(int argc, char** argv)
     }
 
     // Every kind of change, frame by frame: forward and backward, between simple and complex eyes.
+    // In the words of the watch as it comes. In a pack with others there are none of these sheets.
+    constexpr uint8_t Tomoe = kind_of("tomoe"), Mangekyo = kind_of("mangekyo"), Eternal = kind_of("eternal"),
+                      Rinnegan = kind_of("rinnegan");
     FILE* numbers = std::fopen((out / "brightness.txt").string().c_str(), "w");
-    // Between two levels the first and the last pair of neighbours, and every pair with a brother's part.
-    const auto pairs = [&](Level one, Level other) {
+    // Between two kinds the first and the last pair of neighbours, and every pair with a brother's part.
+    const auto pairs = [&](uint8_t one, uint8_t other) {
         std::vector<int> found;
         for (int i = 0; count > 1 && i < count; ++i)
-            if (designs()[i].level == one && designs()[(i + 1) % count].level == other) found.push_back(i);
-        if (found.size() > 2 && other != Level::Eternal) found = {found.front(), found.back()};
+            if (designs()[i].kind == one && designs()[(i + 1) % count].kind == other) found.push_back(i);
+        if (found.size() > 2 && other != Eternal) found = {found.front(), found.back()};
         return found;
     };
     std::set<int> changes;  // From the eye with this number to the next one, and back.
-    constexpr std::array Levels = {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan};
-    for (const Level one : Levels)
-        for (const Level other : Levels)
+    for (const uint8_t one : {Tomoe, Mangekyo, Eternal, Rinnegan})
+        for (const uint8_t other : {Tomoe, Mangekyo, Eternal, Rinnegan})
             for (const int eye : pairs(one, other))
                 if (given.empty()) changes.insert(eye);
     // Or all changes to and from the eyes that are given.
@@ -255,11 +257,10 @@ int main(int argc, char** argv)
     if (given.empty()) {
         Scene scene("kind-presses", numbers);
         struct Press {
-            Level one, other;  // The first pair of neighbours of these levels, if the build has one,
-            int past;          // or so many eyes after it.
+            uint8_t one, other;  // The first pair of neighbours of these kinds, if the build has one,
+            int past;            // or so many eyes after it.
             int first, wait, second;
         };
-        using enum Level;
         for (const Press& press : {Press{Tomoe, Tomoe, 0, 1, 6, 1},
                                    {Tomoe, Mangekyo, 0, 1, 8, 1},
                                    {Mangekyo, Mangekyo, 0, 1, 10, -1},

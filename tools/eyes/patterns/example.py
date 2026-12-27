@@ -6,7 +6,7 @@ BLADE = path("M 150,22 L 176,104 L 124,104 z")  # As the `d` of a path in an SVG
 
 EYE = Eye(
     name="example",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=[(BLADE, 3)],
     colours=RED,
     pupil=26,

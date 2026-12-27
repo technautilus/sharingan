@@ -397,7 +397,7 @@ private:
         case Lid::Strain: {
             // Open as far as this eye needs it for its power, from where the lids rest now. While it works the lower
             // lid is tense: it comes back up.
-            const Power& power = _habits->powers[int(_eye->level)];
+            const Power& power = _habits->power(_eye->kind);
             const float left         = 1.0f - power.open * _open;
             const float upper = alert ? _style->upper_alert : _style->upper_rest, lower = alert ? _style->lower_alert : _style->lower_rest;
             _upper_to = _style->upper_wide + (upper - _style->upper_wide) * left;
@@ -568,7 +568,7 @@ private:
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
-            const bool tired    = _habits->powers[int(_eye->level)].tires && dice % 3 != 0;
+            const bool tired    = _habits->power(_eye->kind).tires && dice % 3 != 0;
             lids(tired ? Lid::Bored : Lid::Calm, _habits->settle_pace);
             add(Act::See, 0.0f);
             // The look stays locked for as long as something of the power is left in the picture.
@@ -671,7 +671,7 @@ private:
     // The power: the stare, and then what shows it. Asked for, it begins at once.
     void power(bool at_once)
     {
-        const Power& power = _habits->powers[int(_eye->level)];
+        const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;

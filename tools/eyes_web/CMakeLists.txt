@@ -26,7 +26,6 @@ elseif("uchiha" IN_LIST packs)
 endif()
 
 # own_eyes.cpp brings the table of the eyes. The shelf of the editor is every drawing of the repository.
-list(FILTER eyes_engine EXCLUDE REGEX "/eye_designs\\.cpp$")
 file(GLOB shelf CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../eyes/patterns/*.py")
 list(TRANSFORM shelf REPLACE "^.*/(.*)\\.py$" "\\1")
 list(REMOVE_ITEM shelf __init__)

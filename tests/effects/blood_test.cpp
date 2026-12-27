@@ -43,14 +43,16 @@ const Pose Poses[] = {
     {.upper = 0.6f, .lower = L, .white = 1.0f},
 };
 
-// Only the eyes that have Amaterasu bleed.
+// The eyes of the watch that have Amaterasu, the black flames that burn what the eye looks at, by the files of their
+// drawings: Itachi's, and the two of Sasuke. Only they bleed.
+constexpr std::array<std::string_view, 3> Bleeding = {"itachi", "sasuke", "sasuke_eternal"};
 void eyes_that_bleed()
 {
     Blood blood;
     assert(blood.closes() == effects::blood.closes_of);
     std::set<int> bleeding;
-    for (const std::string_view name : Blood::Eyes) bleeding.insert(eye_named(name));
-    assert(bleeding.size() == Blood::Eyes.size());
+    for (const std::string_view name : Bleeding) bleeding.insert(eye_named(name));
+    assert(bleeding.size() == Bleeding.size());
     for (int i = 0; i < int(designs().size()); ++i) assert(blood.fits(designs()[i]) == (bleeding.count(i) != 0));
     for (const int eye : bleeding) check(blood, designs()[eye]);
 }
@@ -121,7 +123,7 @@ void picture()
 {
     Picture plain, bled, moved;
     long most = 0;
-    for (const std::string_view name : Blood::Eyes) {
+    for (const std::string_view name : Bleeding) {
         PosedEye eye(eye_named(name));
         // This one bleeds in every picture, with all of its blood, while its lids go from pose to pose.
         PosedEye bleeding(eye_named(name));

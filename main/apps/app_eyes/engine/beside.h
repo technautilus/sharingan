@@ -7,7 +7,7 @@
 // How a pack gives something to single eyes, beside what it has for all of them. Its styles are written so, and each
 // such line of a pack has the same form:
 //
-//     #define EYES_STYLES (cold, itachi, shisui), (dark, madara)      (a file, the eyes that have it), ...
+//     #define EYES_STYLES (cold, one_eye, another), (dark, a_third)      (a file, the eyes that have it), ...
 //
 // Here is what reads such a line: the macros that take one file out of it, for an #include, and wearers(), which finds
 // the eyes of each. What a file says, and what an eye without one has, is a matter of its folder: styles/styles.h.

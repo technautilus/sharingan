@@ -1,8 +1,35 @@
 # Development
 
-This page is for people and AI agents who change the code. It describes how a change is proven, the lessons of earlier changes, and how several people work at the same time. [AGENTS.md](../AGENTS.md) has the rules in short, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the engine.
+This page is for people and AI agents who change the code. It describes what comes before a new eye, how a change is proven, the lessons of earlier changes, and how several people work at the same time. [AGENTS.md](../AGENTS.md) has the rules in short, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the engine.
 
 The terms are in the [glossary](ARCHITECTURE.md#glossary). *The default* is the firmware of a build that names no pack.
+
+## The character of an eye
+
+An eye is a character. How it blinks, looks, answers a tap and shows its power comes from its own story, and not from another eye. A turning pattern belongs to the Sharingan: a Byakugan does not turn. Blood belongs to Amaterasu, and the negative to Tsukuyomi.
+
+This applies to people and to AI agents. An AI agent that is asked for an eye tends to copy the nearest pack. The result has the pattern of one character and the behaviour of another. So the order of work is fixed:
+
+1. **Material.** Look for the series, the scenes and stills, and open them. Whoever has no access asks for it.
+2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*.
+3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
+4. **Numbers and code.**
+
+[AGENTS.md](../AGENTS.md#understand-the-character-first) has the full rule: the questions of the profile, what to do when nobody answers, and what still comes from the Uchiha in the engine of today.
+
+**The test: the pattern covered.** Could one tell who it is without the pattern? To see it, film one plain eye with two characters and compare:
+
+```bash
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target gaze_preview_character_hyuga gaze_preview_character_curious
+for character in hyuga curious; do
+    build/eyes_preview/gaze_preview_character_$character count three_tomoe      # how often it does what in a minute
+    build/eyes_preview/gaze_preview_character_$character film build/$character.rgb three_tomoe 30
+    magick -delay 2 -size 233x233 -depth 8 rgb:build/$character.rgb build/$character.gif    # with ImageMagick
+done
+```
+
+Both films have the same eye, and only the habits differ. Look at the films and not at single pictures: pauses say more than positions. If the film of your character could be that of another one, the character is not finished.
 
 ## How a change is proven
 
@@ -62,6 +89,14 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 
 `build/eyes_preview/eye_cost_test` counts what the default asks of the drawing, and fails if that is more than a watch has ever drawn in time. For a pack or a part, `eye_cost_pack_<name>` and the similar programs only report. Put their output into the pull request. [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs) says how to read them.
 
+**The work of the processor, without a watch.** The cost sheet counts edges and pixels, and not what the compiler of the watch makes of the code. `tools/watch_count/count.py` takes the objects of a measuring firmware and runs one eye with one power on a machine that knows the instructions of the chip. It says how many cycles each part of a picture takes, and writes beside each instruction how often it is done. You need ESP-IDF and a C++ compiler, and nothing is installed:
+
+```bash
+python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
+```
+
+Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
+
 ### 5. A run on the watch
 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:
@@ -71,6 +106,52 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
+
+## When something goes wrong
+
+What tools say, what it most likely is, and what to do. The messages are those of the tools in December 2026. A picture that comes late is another matter: [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs).
+
+### A pack or an eye
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `README.zh-CN.md does not list, or not as the pack says now: …` and `There is no docs/images/eyes/<pack>.png` | The pack is new, or its eyes or their names have changed. The list in the READMEs was not made again. This also comes when a name was taken out of one language only. | `python3 tools/readme_media/make_media.py list`, which needs numpy and Pillow. Commit the READMEs and the picture |
+| `packs/<name>/README.md: it must begin with '# <name>: ' and what the pack is called` | The pack has no page, or its page is a copy that still has the heading of the other pack | Write the page: [Make a pack](../main/apps/app_eyes/packs/README.md#make-a-pack) |
+| The check *Page* fails with `zh, the shelf: "…" is left in "…"` | A word of the living page is missing or still English in Chinese (`zh`) or Japanese (`ja`) | Translate it in `tools/eyes_web/page/words/`. The name of a pack or of an eye is not this case: without a translation the page shows the English one. |
+| `eye_designs.cpp is not what the drawings give: run the tool without --check, and commit what it writes` | A drawing has changed and the table was not baked again, or somebody edited the table by hand | `build/eyes_tool/bin/python tools/eyes/bake_eyes.py` |
+| `packs/<name>/pack.h names an eye that has no file in patterns/: …` | A name in `EYES_ORDER` is misspelt, or the drawing is not in the commit | Compare it with the files of `tools/eyes/patterns/`, without `.py` |
+| `Not kept: EYES_EFFECTS has only one effect that the eye … can show first. It needs two` | The other effects are not for this eye, or they only close the power, such as `Negative` | Look at *Which eyes* on [the page of the effects](../main/apps/app_eyes/effects/README.md) |
+| `engine/…: it names the eye …: only a pack does that` | Something for one eye was written into the engine | Move it into the pack or a part. If the engine lacks something: [How the two meet](../CONTRIBUTING.md#how-the-two-meet) |
+
+### A build or a check on the computer
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
+| `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
+| `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
+| `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
+| `ninja: error: unknown target 'eyes_preview'` | The component that writes PNG files is missing. CMake said so in a line: `Without eyes_preview, which writes PNG files`. | `python3 fetch_repos.py mooncake-ui`, then run CMake again |
+| `(Not Run)` behind the names of tests, and `tests failed` | These tests were not built. `ctest` counts them as failed. | Name them behind `--target`, or build everything |
+| M5GFX does not build, or the component manager does not find a component | A space in the path, or `IDF_COMPONENT_LOCAL_STORAGE_URL` is set | [If the build fails](FLASH.md#build) |
+
+### Git and GitHub
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `CONFLICT (content): Merge conflict in main/apps/app_eyes/packs/eye_designs.cpp` | Two branches each added or changed an eye. A tool writes this file. | Solve a conflict in a drawing by hand first. Of `eye_designs.cpp` take either side, run `tools/eyes/bake_eyes.py`, which writes the whole file anew, and `git add` it. |
+| The Check of a pull request does not start, and GitHub says that a maintainer has to approve it | It is the first pull request of its author. GitHub waits then. Nothing is wrong with the change. | Wait. The maintainer starts it. |
+
+### The watch
+
+An AI agent stops here and asks: flashing, opening the port and resetting need [a clear yes](../AGENTS.md#never-without-a-person) each time.
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| No serial port | The cable only charges, an older firmware uses the port for Talk or Monitor, or the firmware on the watch gives no port | [Find the serial port](FLASH.md#find-the-serial-port): leave these apps, or start the download mode with the power button |
+| The port is listed, but `esptool.py` says `No serial data received` | The connection hangs on the side of the computer. Seen on macOS on 26 December 2026: the watch was in order. | Connect the device anew. Do not take the watch for broken, and do not erase it. |
+| The watch restarts when a log is opened, or its screen stays dark and the log is empty | Opening the port sets two lines that can reset the chip or start the download mode. Seen on macOS with `pyserial` on 26 and 27 December 2026. | Open the port only when nobody uses the watch, and expect a restart |
 
 ## Lessons
 
@@ -104,7 +185,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp`, run `tools/eyes/bake_eyes.py`, and commit what it writes.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin`, run `tools/eyes/bake_eyes.py`, and commit what it writes: the table, and the file of each pack.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 

@@ -18,7 +18,7 @@ int main()
     static_assert(Out.at.times > Shot.at.varies.to && Shot.to.of.from > Light.to.of.to);
 
     Cero cero;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     check(cero, eye);
     for (uint32_t seed = 1; seed <= 200; ++seed) {
         const Shown shown = show(cero, eye, seed, 5.0f);

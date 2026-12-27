@@ -24,9 +24,9 @@ constexpr int BackwardOf         = Way.keys[0].to.other_way;
 int main()
 {
     Turn turn;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     assert(Angle == -2.0f * 3.14159265f && End == play::SettleEnd);
-    assert(turn.fits(eye) && turn.fits(eye_of(Level::Rinnegan)) && !turn.fits(eye_of(Level::Rinnegan, false)));
+    assert(turn.fits(eye) && turn.fits(eye_of(kinds::Rinnegan)) && !turn.fits(eye_of(kinds::Rinnegan, false)));
     check(turn, eye);
     int backward = 0, turns = 0;
     float slowest = 0.0f;

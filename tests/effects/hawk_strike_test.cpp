@@ -15,7 +15,7 @@ namespace {
 void hawk()
 {
     HawkStrike strike;
-    const EyeDesign& eye = eye_of(Level::Mangekyo);
+    const EyeDesign& eye = eye_of(kinds::Mangekyo);
     float least = 1.0f, most = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
         const Shown shown = show(strike, eye, seed, 4.6f);
@@ -43,6 +43,6 @@ void hawk()
 int main()
 {
     HawkStrike strike;
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Rinnegan}) check(strike, eye_of(level));
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Rinnegan}) check(strike, eye_of(kind));
     hawk();
 }

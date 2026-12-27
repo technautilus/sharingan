@@ -175,11 +175,11 @@ std::span<const Contour> piece(int eye, int number)
     return from < all.size() ? all.subspan(from, to - from) : all.first(0);
 }
 
-void begin(Level level, float pupil, float core_in, float core_out)
+void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out)
 {
     making = {};
     making.points.reserve(MostOutlines);  // The contours point into it.
-    making.design.level   = level;
+    making.design.kind = kind, making.design.white = white, making.design.tags = tags;
     making.design.pupil   = pupil * Radius;
     making.design.core_in = core_in * Radius, making.design.core_out = core_out * Radius;
 }
