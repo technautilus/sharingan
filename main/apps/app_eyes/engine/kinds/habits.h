@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "answers.h"
 #include "character.h"
 #include <array>
 #include <cstddef>
@@ -154,9 +155,9 @@
     number(82, float, cast_again, CastAgain, 0.20f, Seconds, 0.0f, 60.0f,                                              \
            "A tap counts again so long after the power has been used")                                                 \
     number(83, float, fight_from, FightFrom, 0.15f, Part, 0.01f, 1.0f,                                                 \
-           "It fights when the watch is shaken so hard: 0 not at all, 1 as hard as can be")                            \
+           "It answers when the watch is shaken so hard: 0 not at all, 1 as hard as can be")                           \
     number(84, float, fight_until, FightUntil, 0.08f, Part, 0.001f, 1.0f,                                              \
-           "It fights until the shaking is weaker than this")                                                          \
+           "It does so until the shaking is weaker than this")                                                         \
     number(85, float, lock_from, LockFrom, 0.10f, Seconds, 0.0f, 10.0f,                                                \
            "In a fight the look stays on a point so long when the shaking is hardest")                                 \
     number(86, float, lock_to, LockTo, 0.35f, Seconds, 0.0f, 10.0f,                                                    \
@@ -190,7 +191,19 @@
     number(100, float, ember_narrow, EmberNarrow, 0.35f, Part, 0.0f, 1.0f,                                             \
            "While it glows its lids narrow so far on the way to the glare at most")                                    \
     number(101, float, upright_pace, UprightPace, 6.0f, Pace, 1.0f, 20.0f,                                             \
-           "How fast an eye that stands upright swings back to that when the finger has gone")
+           "How fast an eye that stands upright swings back to that when the finger has gone")                         \
+    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
+           "What it does while the watch is shaken: answers.h")                                                        \
+    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \
+           "What it does from the moment the shaking has been hard for a while, until it is over")                     \
+    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 4,                                            \
+           "What it does when the shaking is over")                                                                    \
+    number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
+           "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
+    number(114, float, after_from, AfterFrom, 2.0f, Seconds, 0.0f, 60.0f,                                              \
+           "After the shaking it looks at you, or sleeps, so long or longer")                                          \
+    number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
+           "It does so long at most")
 
 namespace eyes {
 
@@ -256,6 +269,7 @@ struct HabitField {
         Number,  // One float.
         Count,   // One whole number, four bytes.
         Flag,    // One byte: 0 or 1.
+        Choice,  // One of the names of answers.h, by its number: four bytes.
     };
     enum class Unit : uint8_t {
         None,
@@ -266,6 +280,7 @@ struct HabitField {
         Part,     // Parts of one.
         Times,    // So many times something else.
         Iris,     // Parts of the radius of the iris.
+        Choice,   // A name and no measure.
     };
     uint16_t number;
     const char* name;
@@ -290,6 +305,14 @@ constexpr HabitField::Type type_of(float)
 constexpr HabitField::Type type_of(uint32_t)
 {
     return HabitField::Type::Count;
+}
+constexpr HabitField::Type type_of(Shake)
+{
+    return HabitField::Type::Choice;
+}
+constexpr HabitField::Type type_of(After)
+{
+    return HabitField::Type::Choice;
 }
 }  // namespace characters
 

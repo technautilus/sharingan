@@ -225,7 +225,7 @@ The engine includes only itself, standard C++ and `choice.h`. Two files are seam
 
 `Life` (`engine/model/life.h`) has a list of at most 20 steps: wait, jump, shut the lids, open them, begin an effect, and so on. When the list is done, `plan()` writes a new one. The engine has its own dice (`engine/model/dice.h`): the same seed gives the same life on a watch, on a computer and in a browser. All tests that compare pictures rely on this.
 
-It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
+It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
 
 `held()` in `engine/model/pose.h` keeps the numbers within what the drawing can follow, for example `near` from -0.5 to 0.5. The stare and two effects together may ask for more than each of them alone.
 
@@ -256,6 +256,8 @@ A **style** is what lies around the pattern: outline and rest of the lids, white
 In the engine each is one plain value, `Style` (`engine/kinds/style.h`) and `Habits` (`engine/kinds/habits.h`), made from a list with one line for each number: its number in the table, its type, its name, its default, its unit, its limits, and a sentence. The value, the checks and the reading of a file are all made from that list, so they always agree. **A new number is one new line at the end, whose default means "as before".** Existing files of styles need no change.
 
 A pack names one style for all its eyes with `EYES_STYLE`, and others for single eyes with `EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. `EYES_CHARACTER` and `EYES_CHARACTERS` work the same way.
+
+**What is left out.** The defaults in these lists are the numbers of the default pack, the Uchiha. A pack that names no character, or a character that leaves out a number, gets theirs. An eye of another series writes out what differs: [the profile of an eye](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) comes first, and its numbers follow from it. A fallback that belongs to nobody is in work.
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
@@ -335,7 +337,7 @@ State of December 2026. `git log` has the current state.
 | | What |
 | --- | --- |
 | **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
+| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** a neutral fallback in place of the numbers of the Uchiha, effects for single eyes, a choice for each eye whether its pattern turns, gestures, and other answers to shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

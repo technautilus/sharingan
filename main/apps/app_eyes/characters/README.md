@@ -1,6 +1,6 @@
 # The characters of the eye
 
-A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and how it fights. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
+A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and what it does when the watch is shaken. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,24 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 Ten more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
+
+## Whose habits
+
+A character of this folder belongs to somebody, or was made as an example. For an eye of a series, do not choose the one that comes near: write one from [the profile](../packs/README.md#the-profile-of-an-eye) of that eye. [What suits whom](../../../../docs/DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters which numbers to begin with.
+
+### Quiet values
+
+A number that a file leaves out is that of the Uchiha today: their glances, their stare, the light in their glare. A fallback that belongs to nobody is [in work](https://github.com/yunho7687/irisling/issues/9). Until then, a character of which some habits are not known says these five, and its page lists them as open:
+
+```c++
+inline constexpr int GlanceOf    = 8;     // It hardly looks aside,
+inline constexpr int AwayOf      = 0;     // never loses interest,
+inline constexpr int StareOf     = 0;     // and never stares, or uses its power, by itself.
+inline constexpr int EmberOf     = 0;     // It never glows by itself,
+inline constexpr float GlareGlow = 0.0f;  // and its glare after shaking has no light.
+```
+
+With these alone it shuts 14 times in a minute and looks aside 2 times, and the test of a character passes.
 
 ## Choose one
 
