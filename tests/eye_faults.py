@@ -900,6 +900,7 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
     ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
     ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
+    ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),

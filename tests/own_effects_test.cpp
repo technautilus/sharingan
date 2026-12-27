@@ -97,6 +97,7 @@ void a_name_is_that_of_the_file()
 {
     const Effects effects;
     static_assert(Effects::Built == 6 && Effects::Count == Effects::Built + MostOwnEffects);
+    need(Effects::Leans && Effects::Dims, "one of a file may move the lids, and take light from the iris");
     const int glow = place_in(EYES_TEXT(EYES_EFFECTS), "Glow"), blood = place_in(EYES_TEXT(EYES_EFFECTS), "Blood");
     const Listed list[]  = {{"Glow", 3}, {"Mine", 2}, {"Blood", 1, 4}, {"Nobody's"}};
     const Listed every[] = {{"every"}};
