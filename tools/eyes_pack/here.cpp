@@ -66,15 +66,23 @@ const Habits& characters::given(const EyeDesign& eye)
     return its ? its->habits : built(eye);
 }
 // The file has names, and an effect is asked for by its place in this build: so they are looked up once.
+static std::vector<Shares> looked_up(std::span<const Listed> pack::Character::* list)
+{
+    std::vector<Shares> made;
+    for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.*list, EYES_TEXT(EYES_EFFECTS)));
+    return made;
+}
 const Shares& characters::given_shares(const EyeDesign& eye)
 {
-    static const std::vector<Shares> all = [] {
-        std::vector<Shares> made;
-        for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
-        return made;
-    }();
+    static const std::vector<Shares> all = looked_up(&eyes::pack::Character::effects);
     const auto* const its = here().character(eye);
     return its ? all[std::size_t(its - here().characters().data())] : built_shares(eye);
+}
+const Shares& characters::given_moves(const EyeDesign& eye)
+{
+    static const std::vector<Shares> all = looked_up(&eyes::pack::Character::gestures);
+    const auto* const its                = here().character(eye);
+    return its ? all[std::size_t(its - here().characters().data())] : built_moves(eye);
 }
 #endif
 

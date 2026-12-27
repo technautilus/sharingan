@@ -151,6 +151,7 @@ int main(int count, char** arguments)
         assert(characters::of(eye).lid_shut == is.habits.lid_shut && characters::of(eye).turns == is.habits.turns);
         const Shares shares = shares_in<Shares>(is.effects, EYES_TEXT(EYES_EFFECTS));
         assert(characters::shares_of(eye).share == shares.share);
+        assert(characters::moves_of(eye).share == shares_in<Shares>(is.gestures, EYES_TEXT(EYES_EFFECTS)).share);
     }
     const EyeDesign* const first = designs().data();
     erase();

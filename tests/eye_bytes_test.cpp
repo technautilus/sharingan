@@ -86,12 +86,13 @@ void same_look(const Style& a, const Style& b, const std::string& which)
 void same_character(const Character& its, const Habits& b, const characters::Lists& lists, const std::string& which)
 {
     const Habits& a = its.habits;
-    need(std::equal(its.effects.begin(), its.effects.end(), lists.effects.begin(), lists.effects.end(),
-                    [](const Listed& one, const Listed& other) {
-                        return one.effect == other.effect && one.share == other.share &&
-                               one.closes_of == other.closes_of;
-                    }),
-         which + ": its list of effects");
+    const auto same_list = [](std::span<const Listed> one, std::span<const Listed> other) {
+        return std::equal(one.begin(), one.end(), other.begin(), other.end(), [](const Listed& a, const Listed& b) {
+            return a.effect == b.effect && a.share == b.share && a.closes_of == b.closes_of;
+        });
+    };
+    need(same_list(its.effects, lists.effects), which + ": its list of effects");
+    need(same_list(its.gestures, lists.gestures), which + ": its list of gestures");
     std::vector<std::string_view> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back(word);

@@ -319,7 +319,7 @@ void parts()
     refused("the number 0", [](File& f) { f.eye(0).fields[0].number = 0; }, Wrong::Order, 5);
 }
 
-// The two lists of a character: its effects, and what it never does.
+// The lists of a character: its effects, what it never does, and its gestures.
 void lists()
 {
     const auto text = [](int number, const std::string& said) {
@@ -370,6 +370,32 @@ void lists()
     refused(
         "more words than sizes says", [&](File& f) { with({glow})(f), f.at(2).at(11).data[0] = 0; }, Wrong::Sizes, 7,
         "never");
+    // Its gestures are such a list too, but nothing on it closes the power, and it is never every effect.
+    const auto moving = [&](std::vector<tree::Value> gestures) {
+        return [=](File& f) {
+            with({glow})(f);
+            f.at(2).at(10).data                    = {uint8_t(std::max<std::size_t>(gestures.size(), 1)), 0};
+            f.at(7).at(1).values[0].at(152).values = gestures;
+        };
+    };
+    const tree::Value nod{{text(1, "NodOff"), small(2, 4)}}, light{{text(1, "Glow")}};
+    moving({nod, light})(file = File(sound()));
+    const Tried moves(file.bytes());
+    need(!moves.fault, "a character with gestures is sound: " + said(moves.fault));
+    const Character& mover = moves.pack.characters.characters[0];
+    need(mover.gestures.size() == 2 && mover.gestures[0].effect == "NodOff" && mover.gestures[0].share == 4 &&
+             mover.gestures[1].effect == "Glow" && mover.gestures[1].share == 1 && mover.effects.size() == 1,
+         "and has them beside its effects");
+    moving({none})(file = File(sound()));
+    need(!Tried(file.bytes()).fault, "none is a list of gestures");
+    refused("every effect as a gesture", moving({every}), Wrong::Rule, 7);
+    refused("every behind a gesture", moving({nod, every}), Wrong::Rule, 7);
+    refused("none in front of a gesture", moving({none, nod}), Wrong::Rule, 7);
+    refused("none behind a gesture", moving({nod, none}), Wrong::Rule, 7);
+    refused("a gesture that never comes", moving({{{text(1, "Glow"), small(2, 0)}}}), Wrong::Range, 7, "share");
+    refused(
+        "more gestures than sizes says", [&](File& f) { moving({nod, light})(f), f.at(2).at(10).data[0] = 1; },
+        Wrong::Sizes, 7, "gestures");
     refused("a sizes with too many of them", [](File& f) { f.at(2).at(10).data[0] = 33; }, Wrong::Range, 2, "listed");
 }
 

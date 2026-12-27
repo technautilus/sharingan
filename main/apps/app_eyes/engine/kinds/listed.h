@@ -171,6 +171,13 @@ constexpr bool sound_list(const Named (&list)[count])
     return true;
 }
 
+// The gestures as a file says them. {{"none"}} is what a character has that says nothing of them, and then the file
+// says nothing either.
+constexpr std::span<const Listed> gestures_said(std::span<const Listed> list)
+{
+    return list.size() == 1 && list[0].effect == NoEffect ? std::span<const Listed>{} : list;
+}
+
 // The same for a list of gestures.
 template <std::size_t count>
 constexpr bool sound_gestures(const Listed (&list)[count])
