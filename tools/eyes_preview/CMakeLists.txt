@@ -343,7 +343,7 @@ add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* a
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
 add_sheet_test(eye_sheet_test_hardly_seen eye_sheet_pack_nova
-               "left out: characters/curious.h, for all eyes: its fight is hardly seen")
+               "left out: characters/curious.h, for nova: its fight is hardly seen")
 add_sheet(eye_sheet_answers eyes_shaken shaken)
 add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_answers idle)
 add_sheet_test(eye_sheet_test_unsaid eye_sheet_character_still
