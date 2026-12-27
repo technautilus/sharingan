@@ -123,13 +123,8 @@ inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside 
 // eyes wear what the file of the pack says (watch_pack.cpp).
 const Style& given(const EyeDesign& eye);
 // And which one is that of the pack: the pattern has its size. It may be another one when no EyeScreen is there, whose
-// tables are made for that size (engine/model/sized.h). A build with EYES_ONE_SIZE does not ask: whoever gives the
-// styles takes only packs with an iris of the size that its own has. So is the watch, whose fast memory has no room for
-// a larger one.
-#ifndef EYES_ONE_SIZE
-#define EYES_ANY_SIZE
+// tables are made for that size (engine/model/sized.h).
 const Style& given_pack();
-#endif
 // Any number can change here, so nothing may be left out because no style of the pack has it. Every switch that is
 // asked of All when the code is compiled begins with "Live ||": Sized and Tall in engine/model/sized.h, Lined
 // (lid_line.h), Skinned (skin.h) and RimCuts (lids.cpp) in engine/view/, and each one that comes after them.
@@ -193,7 +188,7 @@ inline const Style& built(const EyeDesign& eye)
     return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
 }
 // The style of the pack.
-#ifdef EYES_ANY_SIZE
+#ifdef EYES_STYLES_LIVE
 inline const Style& of_pack()
 {
     return given_pack();

@@ -230,8 +230,8 @@ FAULTS = {
     "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
-    "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = 3300"),
-    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * LargestSize) - 3"),
+    "an eye fills the room for its edges": (RASTER_H, "return int(12000 * size)", "return 3300"),
+    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * size) + 3", "int(Centre * size) - 3"),
     "a strip with the halo in it counts as night": (SCREEN, " || halo.in(top, rows)) return Ground::None;", ") return Ground::None;"),
     "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= irisFrom() || top >= irisTo()", "top + rows <= irisFrom() + 9 || top >= irisTo()"),
     "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
@@ -309,7 +309,7 @@ FAULTS = {
     "one streak on the panel is taken for the other": (NIGHT, "Ground(unsigned(Ground::Bled) + streaks - 1)", "Ground::Bled"),
     "the way back to the own pattern goes through the rings": (ETERNAL, "contains(from, to) ? Way::Backward : Way::None", "Way::None"),
     "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
-    "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
+    "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Waves, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Waves, Tomoe, Awakening, Eternal"),
     "a change that fits does not say what it needs": (CHANGES, "change = turns ? &how : &Unturned[place], way = its, needs = asks;", "change = turns ? &how : &Unturned[place], way = its;"),
     "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
     "the job of the outer iris begins where the last job ended": (IRIS, "    if (second) far.at = std::max(FarBegin, end(NearSteps - 1, FarShift, FarCount));\n", ""),
@@ -535,6 +535,7 @@ TAPS = ["-DEYES_PACK=../../../../tests/packs/taps"]
 TAP_TEST = "eye_tap_test"
 DROOPING = ["-DEYES_CHARACTER=../../../../tests/eye_drooping"]
 DROOP_TEST = "eye_droop_test"
+LIFT_TEST = "eye_lift_test"
 OWN_CHANGES = ["-DEYES_PACK=../../../../tests/packs/own_changes"]
 OWN_CHANGE_TEST = "eye_own_change_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
@@ -569,8 +570,15 @@ ELSEWHERE = {
     "a gesture turns a pattern that does not turn": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "uint32_t(given.share[i]);"), GESTURE_TEST, GESTURES),
     "a lid that hangs is up at rest": ((LIFE, "return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;", "return rest;"), DROOP_TEST, DROOPING),
     "the lid that hangs waits for a blink to sink": ((LIFE, "aim(Lid::Calm, feel::DroopPace);", ";"), DROOP_TEST, DROOPING),
-    "a tap does not wake a lid that hangs": ((LIFE, "if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);", ""), DROOP_TEST, DROOPING),
+    "a tap does not wake a lid that hangs": ((LIFE, "_alert = std::max(_alert, _habits->alert_time);", ";"), DROOP_TEST, DROOPING),
     "an eye that loses interest lifts the lid that hangs": ((LIFE, "if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));", ""), DROOP_TEST, DROOPING),
+    "a tap always takes up a lid that hangs": ((LIFE, "lift(at_once ? _habits->lift_at_tap : _habits->lift_at_power);", "lift(1.0f);"), LIFT_TEST, THREE_CHARACTERS),
+    "a power that comes by itself lifts the lid as a tap does": ((LIFE, "lift(at_once ? _habits->lift_at_tap : _habits->lift_at_power);", "lift(_habits->lift_at_tap);"), LIFT_TEST, THREE_CHARACTERS),
+    "the power leaves the lid where the tap has taken it": ((LIFE, "if (lid == Lid::Strain) lift(_habits->lift_at_power);", ""), LIFT_TEST, THREE_CHARACTERS),
+    "a lid that is up sinks at a tap": ((LIFE, "_alert > 0.0f ? std::max(_lifted, part) : part;", "part;"), LIFT_TEST, THREE_CHARACTERS),
+    "a fight always takes up a lid that hangs": ((LIFE, "lift(_habits->lift_in_fight);", "lift(1.0f);"), LIFT_TEST, THREE_CHARACTERS),
+    "a blow throws open a lid that hangs, whatever the character says": ((LIFE, "lids(Lid::Apart, ", "lids(Lid::Wide, "), LIFT_TEST, THREE_CHARACTERS),
+    "a glare takes up a lid that hangs, whatever the character says": ((LIFE, "lifted(_style->upper_rest), _lower_to = _style->lower_rest, _glare_to = 1.0f;", "_style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;"), LIFT_TEST, THREE_CHARACTERS),
     "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
     "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
     "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),
@@ -613,6 +621,10 @@ ELSEWHERE = {
     "a finger cuts off the blink behind which a sign goes": ((LIFE, "characters::Signs && (my.sign != Sign::None || my.out != Answering::Out::No || changing(my))", "false"), SHAKEN_TEST, SHAKEN),
     "it ends as after weak shaking however hard it was": ((LIFE, "my.hard && hard != After::AsWeak ? hard : _habits->after_shake", "_habits->after_shake"), SHAKEN_TEST, SHAKEN),
     "the end of hard shaking comes after weak shaking too": ((LIFE, "my.hard && hard != After::AsWeak ? hard", "hard != After::AsWeak ? hard"), SHAKEN_TEST, SHAKEN),
+    "the answer to hard shaking is what a tap mostly shows": ((LIFE, "                _wish = answer;\n                return power(false);", "                return power(false);"), SHAKEN_TEST, SHAKEN),
+    "it answers to the shaking though it has only just used its power": ((LIFE, " || _since_cast < _habits->cast_again) return false;\n        if (_awake)", ") return false;\n        if (_awake)"), SHAKEN_TEST, SHAKEN),
+    "the answer to the shaking outlives a key": ((LIFE, "if (!_asked) fresh._wish = Effects::None;", ""), SHAKEN_TEST, SHAKEN),
+    "the answer to the shaking comes when a finger has gone": ((LIFE, "answer = std::exchange(_wish, Effects::None);", "answer = _wish;"), SHAKEN_TEST, SHAKEN),
     "the lids do not spring open": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "false && my.hard"), SHAKEN_TEST, SHAKEN),
     "the lids spring open again and again": ((LIFE, "my.sprung = _seen = true;", "_seen = true;"), SHAKEN_TEST, SHAKEN),
     "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = false, my.drawn", "if (!was) my.drawn"), SHAKEN_TEST, SHAKEN),
@@ -648,7 +660,6 @@ ELSEWHERE = {
     "the white eye with the dot has the line around the iris": ((IRIS, "const bool bare = _bare.on && whole > 0;", "const bool bare = false;"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || _life.gesturing() || covered(_shown) ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
-    "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
     "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),
@@ -795,8 +806,8 @@ MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
 CROWDED = ["-DEYES_STYLE=../../../../tests/eye_crowded", "-DFIGURE_IN_FAST=false"]
 ELSEWHERE.update({name: ((file, old, new), "eye_tables_test", flags) for name, file, old, new, flags in (
     ("the figure stays in the fast memory although it is crowded", SCREEN_H, "if (taken > MostTaken) sizes[FigureTable] = 0;", "", CROWDED),
-    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "FigureInFast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
-    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if constexpr (FigureInFast) each(", "each(", CROWDED),
+    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "_figure_in_fast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
+    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if (_figure_in_fast) each(", "each(", CROWDED),
     ("the figure of the watch as it comes lies in the slow memory", SCREEN_H, "= 144 * 1024;", "= 128 * 1024;", ["-DFIGURE_IN_FAST=true"]),
     ("a table takes only its own bytes", MEMORY, "return (whole + step - 1) / step * step + 4;", "return whole + 4;", ["-DFIGURE_IN_FAST=true"]),
 )})
@@ -820,13 +831,18 @@ ELSEWHERE.update({
 })
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
-LIVE = ["-DEYES_STYLES_LIVE"]
+# The compiler watches the memory: the tables are only as long as the size asks for.
+LIVE = ["-DEYES_STYLES_LIVE", "-fsanitize=address"]
 ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name, file, old, new in (
     ("the pattern of a pack that is given has the size of the build", SIZED, "return feel::Alive ? styles::of_pack().iris_size : 1.0f;", "return feel::Size;"),
     ("a large pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeMost : feel::Size", "feel::Size"),
     ("a small pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeLeast : feel::Size", "feel::Size"),
-    ("the edges of a pack that is given have the room of the build", RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = int(12000 * feel::Size)"),
-    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * feel::Size) + 3"),
+    ("the edges of a pack that is given have the room of the build", RASTER_H, "return int(12000 * size)", "return int(12000 * feel::Size)"),
+    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * size) + 3", "int(Centre * feel::Size) + 3"),
+    ("the memory of the edges ends too soon", RASTER_H, "offsetof(Outlines, edges) + links_at", "offsetof(Outlines, cover) + links_at"),
+    ("the places of the fast spin end too soon", RASTER_H, "(reach_at(size) + 1) * (reach_at(size) + 2) / 2", "(reach_at(size) + 1) * reach_at(size) / 2"),
+    ("the figure of a pack that is given lies where that of the build does", SCREEN_H, "tables_at(pattern_size())[FigureTable] > 0", "FigureInFast"),
+    ("the shades of the fast spin end too soon", RASTER_H, "distances_at(size) * sizeof(Shades::value_type)", "rings_at(size) * sizeof(Shades::value_type)"),
 )})
 
 

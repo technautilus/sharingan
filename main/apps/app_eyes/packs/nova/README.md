@@ -37,10 +37,10 @@ The cost tool counted 10,493 pictures on a computer. Each row gives a maximum, s
 | --- | ---: | ---: |
 | Strips sent in ten pictures | 215 | 205 |
 | Lit rows | 322 | 299 |
-| Lit pixels | 73,577 | 89,072 |
+| Lit pixels | 73,577 | 89,071 |
 | Pixels filled with colour | 76,429 | 92,290 |
 | Outlines drawn | 8 | 30 |
-| Pixels dimmed by the lids | 17,629 | 9,831 |
+| Pixels dimmed by the lids | 17,629 | 9,819 |
 | Pixels in the halo outside the lids | 19,568 | 13,664 |
 | Pixels from the fast spin table | 49,732 | 30,100 |
 | Tables in fast memory, bytes | 136,914 | 131,372 |

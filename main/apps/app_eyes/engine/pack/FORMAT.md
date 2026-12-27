@@ -120,7 +120,7 @@ The JSON spelling of a pack is the same content with the names of the table in p
 people, and for comparing two packs; an engine reads bytes.
 
 A field that is *kept* has its number, and is not in a file yet: it stands in the tables below so that nobody else takes
-the number.
+the number. A field that is *gone* was in files once: a reader skips it, and its number is never given again.
 
 ## Units
 
@@ -162,7 +162,7 @@ the number.
 | 11 | never | u16 | The most words of one character for what it never does. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 17 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 effects and 32 words on the lists of a character, and an iris of 0.76. Later
 records add their own fields here (tracks of an effect).
 
 ### kinds (3)
@@ -211,7 +211,7 @@ An eye:
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
-| 17 | turns | u8 | | 1, the default: its power may turn it. |
+| 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
 | 18 | white | u8 | | 1, the default: it has a white. 0: it has none, and if it has two rings or more they go on to the corners of the eye. |
 
 A stop. The first is at 0 and the last at 1, and each is further out than the one before:
@@ -277,7 +277,7 @@ A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind them is 168:
+These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 177:
 
 | Field | What |
 |---|---|
@@ -320,17 +320,40 @@ name that the build does not have is skipped, as a word that nobody has is. If a
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
 
+## Two places on the watch
+
+The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
+file lies in a place from its first byte on, with nothing before it.
+
+A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the app is opened for the first time:
+
+1. The file in the first place is shown, if it is sound.
+2. Else the file in the second place, if that is sound.
+3. Else the file that was compiled into the firmware.
+
+- A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
+- The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
+  `characters`: else its eyes would wear those of the pack in the firmware.
+- Its effects and changes are those of the firmware. See below.
+- The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
+
+Who writes a new file never leaves the watch without a sound one:
+
+- **The first place is empty or broken:** write the first place, and its first 4 KB last. As soon as they are there, the
+  new file is the one that counts. The old one stays behind it.
+- **The first place has the file that is shown:** write the second place. Then erase the first 4 KB of the first one.
+
+Nothing writes there yet. The measuring firmware does not look there: it names the eyes that it measures by the pack that it
+was built with.
+
 ## What is open
 
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
-  styles and the characters that were compiled with it. A build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file. It has not been measured on a watch. A pack of this repository has the same in its file. So a file with
-  as many eyes and with other looks is not refused, and its eyes are shown in the looks of the build.
-
+  styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
+  and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
+  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch.
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
   a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
   eyes by it: `effects/blood.h` and `changes/kamui.h`.
-- **Two places in the partition.** The file does not know of them. The front end of the watch keeps two places,
-  each with a counter before the file, and shows the sound file with the higher counter.
 - **The seed of the life** is not in the file: it belongs to the device.

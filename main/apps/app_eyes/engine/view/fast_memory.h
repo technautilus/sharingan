@@ -7,9 +7,11 @@
 #include <algorithm>
 #include <bit>
 #include <cstddef>
+#include <cstring>
 #include <memory>
 #include <new>
 #include <string>
+#include <type_traits>
 #include <utility>
 #ifdef ESP_PLATFORM
 #include <esp_heap_caps.h>
@@ -118,6 +120,15 @@ template <typename T, typename... Arguments>
 Fast<T> make_fast(Arguments&&... arguments)
 {
     return Fast<T>(new (fast_room(sizeof(T))) T(std::forward<Arguments>(arguments)...));
+}
+
+// A part whose last table is as long as the size of the iris asks for (EYES_STYLES_LIVE, model/sized.h): of T only so
+// many bytes are there, from its beginning, and all of them are 0. Nobody may read or write behind them.
+template <typename T>
+Fast<T> make_fast_beginning(std::size_t bytes)
+{
+    static_assert(std::is_trivially_destructible_v<T>);
+    return Fast<T>(static_cast<T*>(std::memset(fast_room(bytes), 0, bytes)));
 }
 
 // For what is seldom read, or was measured to be as quick there: the other memory, so that the fast one is left to

@@ -59,14 +59,12 @@ int main()
     other.eyes.eyes = other.eyes.eyes.first(1);
     refused(pack::write(other), "another pack");
 #ifdef EYES_STYLES_LIVE
-    // The engine makes its tables for one size of the iris: a file with another one is refused.
+    // A file with other styles and characters is shown with these: the eyes wear what the file says, and not the build.
+    // So it is with an iris of another size: the tables of the drawing are made for the one that the file has.
     std::vector<Style> looks(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
     for (Style& one : looks) one.iris_size = 0.5f;
-    other = compiled.pack, other.looks.looks = looks, other.sizes.iris = 0.5f;
-    refused(pack::write(other), "its iris has another size");
-    // One with other styles and characters is shown with these: the eyes wear what the file says, and not the build.
-    looks.assign(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
     looks[0].upper_rest += 0.05f;
+    assert(pattern_size() == styles::All[0].iris_size && pattern_size() != 0.5f);
     std::vector<pack::Character> characters(compiled.characters);
     for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
     const Listed glow[]   = {{"Glow", 3}};
@@ -90,6 +88,7 @@ int main()
     for (std::size_t i = 0; i < designs().size(); ++i)
         assert(std::string_view(designs()[i].name) == compiled.eyes[i].design.name);
 #ifdef EYES_STYLES_LIVE
+    assert(pattern_size() == 0.5f && &styles::of_pack() == &styles::of(*first));
     for (const EyeDesign& eye : designs()) {
         assert(&styles::of(eye) == &styles::of(*first) && styles::of(eye).upper_rest == looks[0].upper_rest);
         assert(&characters::of(eye) != &characters::built(eye) &&

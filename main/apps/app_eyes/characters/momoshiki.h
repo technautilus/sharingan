@@ -52,6 +52,10 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// It begins in the moment of the tap. A palm does not tire: no blink before it or after it.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
 
 // He takes no notice of weak shaking. When it is hard he takes that too: with each blow his rings draw in a little
 // further, and when it is over he glows with all of it.

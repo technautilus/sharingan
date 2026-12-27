@@ -100,36 +100,46 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 | `sasuke_team` | `two_tomoe` | Alert: quick blinks, short looks, always back to you. | 16 times, fast | 7 times | `Turn`, `Glow` |
 | `sasuke_leaving` | `three_tomoe` | Angry and sure: a tap narrows his lids, and the power is there at once. | 13 times, fast | 2 times, far | `Turn`, `Afterimage`, `Glow` |
 | `sasuke_eternal` | `sasuke_eternal` | Quiet and exact. A steady stare before the power, and few, exact jumps when he fights. | 9 times | 2 times | `Afterimage`, `Turn`; seldom `Blood` after them |
-| `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. His power is one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
+| `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. A tap is answered with one soft blink, and behind it begins his power, one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
 | `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him: hard blows only draw his pattern in a little, one by one. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
 | `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long, and after weak shaking he only blinks. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
-| `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
-| `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, the look glides, and shaking does not reach her. | 3 times, very slowly | Once, for long | `Glow` |
+| `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. When hard shaking is over he pushes it away with one push of the rings. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
+| `kaguya` | `kaguya` | Not human: looks over you and up, and now and then glides down to you for some seconds. The lids go down and come up slowly, and a tap is answered after about a second. Shaking does not reach her. | 3 times, very slowly | Looks up most of the time | `Glow` |
 | `sasuke` | `sasuke` | A cold anger: rests on you only briefly and is back at once. A tap narrows his lids, and he holds you with them. | 17 times, half of them fast | 7 times, briefly | Every second time `Blood`; `Turn` |
 | `izuna` | `izuna` | Does not trust you: keeps you in sight, and for his power the lids draw together to a slit for two seconds. | 7 times, fast | Once, briefly | `Turn`; seldom `Afterimage` |
-| `indra` | `indra` | Alone: looks past you for long, in one straight movement, and all his blinks are alike. | 7 times | 5 times, for 3 to 6 seconds | `Turn`, slowly; seldom `Glow` |
+| `indra` | `indra` | Alone: looks past you, up and to the side, and comes to you only for about a second. A tap brings him to you in one straight movement. | 7 times | Comes to you 2 times | `Turn`, slowly; seldom `Glow` |
 | `fugaku` | `fugaku` | Stern: slow looks aside, and he does not strike back when he is shaken. What he shows is short. | 10 times | 2 times, slowly | `Afterimage`; very seldom `Glow` |
 | `sarada` | `sarada` | What she feels comes first: a tap makes the lids go up and the pattern draw together. In a fight she comes back to you after nearly every second jump. | 16 times, rather fast | 5 times | `Turn`; seldom `Glow` |
 | `shin` | `shin` | Obsessed: looks to place after place, always with short stops. | 12 times, fast | 9 times, briefly | `Afterimage`; seldom `Glow` |
-| `nanashi` | `nanashi` | Guarded: the lids sink a little, and she looks away when you have looked for long. | 8 times, and twice a little | 5 times | `Turn`, slowly; seldom `Negative` after it, or `Glow` |
-| `sasuke_rinnegan` | `sasuke_rinnegan` | Changes places: a look aside is there with the next picture, without a way. Shaken hard, he stands somewhere else at each blow. | 6 times, fast | Once | `RingPush` |
+| `nanashi` | `nanashi` | Guarded: the lids hang a little, and she looks away when you have looked for long. | 9 times, and once a little | 5 times | `Turn`, slowly; seldom `Negative` after it, or `Glow` |
+| `sasuke_rinnegan` | `sasuke_rinnegan` | Changes places: a look aside is there with the next picture, without a way. After a tap nothing happens for half a second, and then he stands somewhere else. Shaken hard, he stands somewhere else at each blow. | 6 times, fast | Once | `RingPush` |
 | `momoshiki` | `momoshiki` | Takes: at a tap the rings draw in and stay so, and the light comes after that. Under a finger they draw in too. Hard blows draw them in further and further, and then he glows. | 3 times | Hardly ever | `Glow` |
 | `momoshiki_gold` | `momoshiki_gold` | Gives back: a tap is answered at once, a finger when it has gone, and each hard blow with a push of the rings. | 3 times, slowly | Hardly ever | `RingPush`; seldom `Glow` |
-| `urashiki` | `urashiki` | Plays: looks everywhere, is bored, and is suddenly close in front of you. Shaking is a game. | 10 times, and 5 times half way | 14 times | `RingPush`, `Glow` |
+| `urashiki` | `urashiki` | Plays: looks everywhere, is bored, looks aside at a tap and is then suddenly close in front of you. Shaking is a game. | 10 times, and 5 times half way | 14 times | `RingPush`, `Glow` |
 | `urashiki_blue` | `urashiki_blue` | Waits: he lets a tap happen and answers more than a second later. Under a finger his look is there at once. | 9 times, and twice half way | 2 times | `RingPush`; seldom `Glow` |
 
 ![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)
 
 *The first ten after a tap, in the order of the table, about six seconds from left to right.*
 
-[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files do not say yet:
+What the lids and the look do before the power and after it, for all 22:
+
+| | Which |
+| --- | --- |
+| The power begins later than the tap | `madara` 0.5 to 0.9 s, `kaguya` 0.8 to 1.4 s, `urashiki_blue` 1.0 to 1.5 s, `sasuke_rinnegan` 0.4 to 0.6 s |
+| A blink before the power every time | `shisui`, softly |
+| A look aside before it every time | `urashiki`, `sasuke_rinnegan` |
+| Neither of the two | All others, but for `sasuke_team`, who looks aside in one use of four, and `shin`, who blinks or looks aside so often |
+| A blink after it every time | `sasuke`, `kakashi` |
+| None that belongs to it | `itachi`, `kaguya`, `momoshiki`, `momoshiki_gold` |
+| The upper lid hangs | `kakashi`, about half down, also while he uses his power. `madara` nearly as much: it rises for his power and stays up for three seconds. A little: `nanashi`, `izuna`, `momoshiki_gold`, `sasuke_leaving`, `fugaku`, `sasuke` |
+| It stays there at a tap | `kakashi`, `sasuke`, `sasuke_leaving`, `izuna`, `fugaku`, `momoshiki_gold`, also with the power. `nanashi`, until her power begins. That of `izuna` stays there in a fight too |
+
+[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
-- **A blink before the power every time.** `BlinkBefore = 4` says it now. Shisui has it in one use of four, and sinks his lids a little as the sign that the tap was taken.
-- **How the lids stand at rest.** `Droop` says it now: [A lid that hangs](../README.md#a-lid-that-hangs). The lids of Kakashi do not stand half down here yet.
-- **Up or down.** Kaguya and Indra look aside to any side, and not up.
-- **The powers of the twelve others.** Amenotejikara, a jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. The change of places of `sasuke_rinnegan` is only in his looks. Sarada has `Turn` in place of `Clench`, which this pack does not build.
-- **An eye that mostly looks past you.** Every eye has to look at you for half of its time (`eye_character_test`), so Indra does that more often than his profile says.
+- **The place of a tap.** `sasuke_team` and `shin` are to look to where the finger was. An eye knows only that it was tapped.
+- **The powers of the twelve others.** A jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. Amenotejikara, the change of places of `sasuke_rinnegan`, is in his looks and not an effect. Sarada has `Turn` in place of `Clench`, which this pack does not build.
 
 ## sleepy
 
@@ -170,15 +180,17 @@ Four people, each with a character and a style of their own. The [page of their 
 
 | | `hinata` | `neji` | `toneri` | `boruto` |
 | --- | --- | --- | --- | --- |
-| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Shuts | 11 times, softly | 8 times, fast and always alike | 8 to 9 times, slowly | 8 times, heavily |
 | Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
-| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
-| Lights up by itself | never | never | 4 times | 2 times |
-| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
-| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Comes nearer by itself | never | 2 times | 3 to 4 times, with lids that open slowly | only a little, with its gesture |
+| Lights up by itself | never | never | 3 to 4 times | 2 times |
+| Its gesture | `ShySmile`, once: looks down with worry, then smiles a little | `Verdict`, once: the lids go cold | `Pang`, every second minute: the lids press twice | `Discern`, once or twice: narrows and studies you |
+| Is on you without a blink, at most | 5.6 s, when it smiles | 16 s | 11 s | 12 s |
+| After a tap | flits aside, slips down, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Around its power | aside before it, a blink after it | nothing | nothing | a blink after it |
 | Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
-| Shaken weakly | gets dizzy | nothing | nothing | is wide awake |
-| Shaken hard | the same | short, exact jumps, then a glare | falls to the slit, without a light | the same |
+| Shaken weakly | gets dizzy, then looks at you for four seconds | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps under cold lids, then a glare | falls to the slit, without a light | the same |
 | Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
 
 They are made for the styles of that pack. How far a lid sinks and a look goes is said there.

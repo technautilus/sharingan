@@ -47,7 +47,8 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 
 - The lids open for the power only as far as the first number of each line in `Powers` says, from 0 to 1. Whoever leaves out `Powers` has 0 there, and then `OpenOf` shows nothing.
 - `OpenOf` and `StillOf` are parts of the same hundred, and `StillOf` is 100 if it is left out. So `OpenOf` 100 needs `StillOf` 0. What is left of the hundred narrows the lids.
-- With `Droop` the upper lid does not stay at a tap, also with `OpenOf` 0 and with no effect: a tap and a fight take it up, and it hangs again after `AlertTime`, which is 9 seconds if it is left out. For somebody whom nothing startles that looks like surprise: take `AlertTime` 1.5 to 3.
+- With `Droop` a tap, the power and a fight take the upper lid all the way up, also with `OpenOf` 0, and it hangs again after `AlertTime`, which is 9 seconds if it is left out. In somebody whom nothing startles that looks like surprise. `LiftAtTap` 0 leaves the lid where it is until the power shows, `LiftAtPower` 0 while it shows, and `LiftInFight` 0 in a fight. A number between 0 and 1 takes it a part of the way.
+- `OpenOf` opens the lids from where they are then. So with `LiftAtPower` 0 the lid still goes up when `Powers` and `OpenOf` say so.
 - The power comes by itself only out of a stare. So `CastEvery` and `CastOf` do nothing without `StareOf`.
 - With `AwayOf` the look goes aside and down. The lids sink with it only if the style says `UpperBored`.
 - `QuickOf`, `SlowOf` and `HalfOf` together are 100 at most.
@@ -94,7 +95,8 @@ For example Madara and Grimmjow.
 
 | What is seen | The lines that say it | Who does it |
 | --- | --- | --- |
-| Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | No eye yet |
+| Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | `madara` |
+| A tap does not startle: the lid goes up only with the power, or not at all | `LiftAtTap` 0, and `LiftAtPower` 0 for "not at all" | `momoshiki_gold` |
 | Looks aside slowly, and stays there | `JumpEach` 0.06 to 0.1, `SideLockFrom` 1 to 1.5, `SideLockTo` 2 to 3 | `madara` |
 | Light shaking is beneath him, hard shaking is a fight | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `madara`, `grimmjow` |
 | Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
@@ -129,7 +131,7 @@ For example Tanjiro and Sakura.
 | Soft, ordinary blinks | `LidOpen` 0.2 to 0.3, `QuickOf` 0 to 20, `HalfOf` 0 | `sakura` |
 | Short looks aside, and always back to you | `AwayOf` 0, `SideTo` 0.4 to 0.6, `SideLockTo` 0.5 to 0.8 | `tanjiro` |
 | A clear change at a tap: the lids open | `OpenOf` 100, `StillOf` 0, `OpenLeast` 0.7 to 0.9 | `tanjiro`, `sakura` |
-| Or they narrow a little, and the eye is focused | `OpenOf` 0, `StillOf` 0, `NarrowWeak` 0.2 to 0.4, `NarrowStrong` 0.2 to 0.4 | `shisui` |
+| Or they narrow a little, and the eye is focused | `OpenOf` 0, `StillOf` 0, `NarrowWeak` 0.2 to 0.4, `NarrowStrong` 0.2 to 0.4 | No eye yet |
 | Worries about somebody, and is relieved | `WorryMost` 0.5 to 1, `SmileMost` 0.3 to 0.6, `Gestures` with `Concern` | `sakura` |
 | Shaken: fights with worried lids, and gets dizzy when it is hard | `OnShake` `Shake::Fight`, `FightSlant` -1 to -0.4, `OnShakeHard` `Shake::Dizzy` | `sakura` |
 | Afterwards no menace: a short look without a light | `GlareGlow` 0, `GlareLight` 0, `GlareTo` 1 to 1.8 | `tanjiro` |
@@ -197,6 +199,7 @@ For example Orochimaru and Mihawk.
 | Then strikes at once | `Effects` with `Strike`, `HawkStrike` or `Pounce` | `orochimaru`, `hawk`, `grimmjow` |
 | Follows a finger slowly, as something that moves | `OnFinger` `Finger::Look`, `FingerPace` 2 to 4 | `orochimaru`, `hawk` |
 | Shaken: keeps its eye on you, and the lids spring open when it is hard | `OnShake` `Shake::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
+| Answers hard shaking with its power, when it is over | `AfterShakeHard` `After::Power` | `hawk` |
 | Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `Gestures` with `Relish` | `orochimaru` |
 | A slit that narrows and opens | *Not possible yet* | |
 
@@ -263,7 +266,7 @@ For example Nagato and Kakashi.
 | Or hardly any look, and then for long | `GlanceOf` 5 to 12, `SideLockFrom` 2 to 3, `SideLockTo` 4 to 6 | `nagato` |
 | After the power there is none for a while | `CastAgain` 1.5 to 3 | `nagato` |
 | The lids sink after the power | `Powers`, with `true` at the end of each line | `nezuko` |
-| Heavy lids at rest | `Droop` 0.15 to 0.35, `AlertTime` 1.5 to 3 | No eye yet |
+| Heavy lids at rest, and too tired to lift them for the power | `Droop` 0.15 to 0.4, `LiftAtTap` 0, `LiftAtPower` 0 | `kakashi` |
 | Lets shaking happen | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `nagato`, `kakashi` |
 
 **Rather not:** haste, wide lids, double blinks.
@@ -357,6 +360,10 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | A gesture: looks up for some seconds without a move | `MoonGaze` | Somebody who sits awake at night: Gaara | Lively eyes |
 | A gesture: a small smile with narrowed lids, slowly | `Relish` | Somebody who enjoys it: Orochimaru | Kind characters |
 | A gesture: a worried look aside, then a small smile | `Concern` | Somebody who worries about others: Sakura | Cold characters |
+| A gesture: looks down with worried lids, then a small smile | `ShySmile` | Somebody shy who cares for others: Hinata | Proud and cold characters |
+| A gesture: the lids go cold at once and stay so | `Verdict` | Somebody who judges: Neji | Kind characters |
+| A gesture: the lids press twice, the second time harder | `Pang` | An eye that hurts: Toneri | An eye at peace |
+| A gesture: the lids narrow, and the iris draws together slowly | `Discern` | Somebody who looks for what you hide: the grown Boruto | Dreamy eyes |
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Shakes with laughter, then is there | `Laugh` | The Hollow in Ichigo | Cold and gentle characters |
@@ -378,7 +385,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The look goes up and aside, with narrower lids, and is back | `Notice`, as a gesture | Naruto in Six Paths Sage Mode | An eye that never leaves you |
 | Two glints | `Twinkle` | Light, playful, magic: `nova` | |
 | A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
-| Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
+| Ripples push the old eye out | the change `Ripples`, and `Waves` for an eye that does not turn | The Rinnegan | |
 | The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
 | The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn: it never gets this change, also if its pack names it |
 | The blades fold over and snap shut | the change `Snap` | Two Mangekyo of three simple blades, such as Shin and Naori | An eye that does not turn |
@@ -501,7 +508,7 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
-- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Not measured on a watch yet.
+- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Not measured on a watch yet.
 - **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 

@@ -322,8 +322,7 @@ inline constexpr auto EyeFields = std::to_array<Field>({
      &Sizes::characters},
     {16, "upright", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 12.0f, offsetof(Eye, design.upright),
      "In how many positions its pattern stands as it should: 0 is in every one"},
-    {17, "turns", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(Eye, design.turns),
-     "1: its power may turn it"},
+    // 17 was once whether its power may turn it. A file may still have it, and it is skipped: the character says it.
     {18, "white", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(Eye, design.white),
      "0: it has no white, and two rings or more go on to the corners of the eye"},
 });

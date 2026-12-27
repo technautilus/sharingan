@@ -446,14 +446,13 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out.
+Whether a pattern turns at all is a trait, and [the character](#the-finger-and-who-turns) says it. Of those that turn, a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. One line of a drawing says how it stands, and it may be left out.
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
 | `upright` | 0 to 12 | 0 | In how many positions, evenly around, the pattern stands as it should. One of them is that of the drawing. With 0 it is free, and stays where the finger leaves it. |
-| `turns` | `True`, `False` | `True` | `False`: its power never turns this pattern, whatever its character says. An effect that turns it further than a tremble is not for this eye. Its other effects are. |
 
-A slit that is the same above and below, which may show a whole turn with its power, as in `kyuubi.py`:
+A slit that is the same above and below, as in `kyuubi.py`:
 
 ```python
 EYE = Eye(
@@ -467,13 +466,13 @@ EYE = Eye(
 
 | The pattern | For example | Its lines |
 | --- | --- | --- |
-| A lying bar | `sennin.py` | `upright=2, turns=False` |
-| A slit that is wider at one end | `ulquiorra.py` | `upright=1, turns=False` |
-| A dark upper part, which may show the whole turn | `tanjiro.py` | `upright=1` |
+| A lying bar | `sennin.py` | `upright=2` |
+| A slit that is wider at one end | `ulquiorra.py` | `upright=1` |
+| A dark upper part | `tanjiro.py` | `upright=1` |
 
 If its character lets it turn, such an eye is as heavy under the finger as any other. After a flick it runs as far as it would, and when it has become slow it does not stop, but swings on or back to the upright position nearest to where it was going, runs a little past it, once, and stands. A finger can stop it on its way. The lids stay away until it stands, so it never blinks aslant. A key needs no line: every change ends upright.
 
-Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
+Until the end of 2026 a drawing had a second line, `turns=False`, for a pattern that its power must not turn. It is gone: an effect that turns the pattern further than a tremble is only for an eye whose character says `Turns = true`, and without a word no eye turns. The drawing tool refuses the line and says so. A pack file that still has it opens, and what its character says counts.
 
 How fast it swings back is a matter of its [character](characters/README.md): `UprightPace`, from 1 to 20 and 6 without a word. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that. All else of the way back is the same for all eyes: the numbers are in `engine/model/feel.h`, `UprightCatch` and those below it.
 
@@ -699,7 +698,7 @@ A character must keep this, and the test says which of it yours does not:
 | --- | --- |
 | `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example. `Power`: it uses its power, and shows its signature |
 | `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
@@ -712,6 +711,18 @@ inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shut
 inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
 inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+**An eye that answers with its power** has `After::Power`, for `AfterShake`, for `AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows the first name of its list `Effects`, alone, also if a tap mostly shows another. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if `Effects` is `every` or `none`, if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
+
+![Mihawk, shaken weakly and then hard: after the weak shaking he blinks slowly, after the hard one his lids narrow and the iris thrusts forward once](../../../docs/images/power-after-shaking.gif)
+
+Mihawk of the pack [`grandline`](packs/grandline/README.md) says it for hard shaking.
+
+```cpp
+inline constexpr Shake OnShake        = Shake::Unmoved;    // Nothing moves him.
+inline constexpr After AfterShake     = After::SlowBlink;  // After weak shaking one slow blink,
+inline constexpr After AfterShakeHard = After::Power;      // after hard shaking his one cut.
 ```
 
 **A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.
@@ -907,7 +918,25 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 `Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
 
-- When the eye has answered a tap, with an effect or without one, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- At a tap, with its power and in a fight the lid goes up, also if the power shows no effect. After the power and after a glare it stays up for `AlertTime` seconds, where `UpperAlert` of the style says, and then sinks again, in about two seconds.
+- How far it goes up are three numbers of the character, from 0 to 1. 1 is all the way, and what an eye has that leaves them out. 0 leaves the lid where it hangs:
+
+| Number | When |
+| --- | --- |
+| `LiftAtTap` | From a tap until the first effect of the power begins |
+| `LiftAtPower` | While effects show the power, and for `AlertTime` after it. A power that comes by itself has this number from its beginning |
+| `LiftInFight` | In a fight, and in the glare after it |
+
+```cpp
+// kakashi: half asleep, whatever happens.
+inline constexpr float Droop       = 0.4f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+```
+
+- They say how much of `Droop` goes away. What the power itself does to the lids comes on top: `OpenOf` opens them from there, and the lids narrow from there.
+- A lid that is up already does not sink at a tap.
+- A lid that swims because the eye is dizzy, and one that springs open (`SpringOpen`), do that as before.
 - A stare opens the eye as before. When it loses interest, the lid never goes up for that.
 - With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 
@@ -1111,6 +1140,8 @@ The SDK builds for this chip with `-fno-builtin-memcpy` and `-fno-builtin-memset
 The chip has no instruction that divides two floating-point numbers either: a division is a call into the compiler's library, and takes many times as long as a multiplication. A loop that fills a table therefore divides before it begins, not for each step. `Onward` in `engine/view/iris.cpp` is such a place: the rings of the last eyes go on beyond the rim, and with two divisions for each step of that table the one picture in which the lids of such an eye came for the first time took longer than a refresh.
 
 The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `engine/view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
+
+A larger iris needs larger tables. With a pack that is compiled the compiler knows their size. A watch that wears what the file of its pack says (`STOPWATCH_EYES_FROM_FILE`) learns it when the app opens: `make_fast_beginning()` then takes only as much as this size needs, and the figure goes to the slow memory if the tables would take too much. By count the tables of such a watch take 143,648 bytes at most, whatever the size, and those of the default 134,428. Not measured on a watch yet.
 
 The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 28 KB of it are free in the measuring firmware, and the largest piece is 16 KB. A style with a line along its lids or with a skin adds to what lies there: 2 KB to the table `lids`, and 3 KB as a piece of its own, `skin`. Their code lies in the fast memory too, 6.7 KB for both. The build counts all of it and warns if less than 8 KB stay free: [Too little fast memory](../../../docs/PERFORMANCE.md#too-little-fast-memory) says what to do then. [`tests/packs/drawn`](../../../tests/packs/drawn/pack.h) is a pack with both, for a run on the watch: a line as wide as a maker draws it, in a skin of one tone to the rim, and beside it the same eye without the line. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. In a build whose tables would take too much, the figure lies there as well. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 

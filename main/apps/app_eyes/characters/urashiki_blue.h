@@ -43,12 +43,16 @@ inline constexpr int LongOf        = 16;
 // He lets a tap happen, and only then answers.
 inline constexpr Power Powers[] = {
     {0.00f, 0.00f, 3.6f, false}, {0.00f, 0.00f, 3.6f, false}, {0.00f, 0.00f, 3.6f, false}, {0.00f, 0.00f, 3.6f, false}};
-inline constexpr float CastHoldFrom = 1.0f;
-inline constexpr float CastHoldTo   = 1.5f;
+inline constexpr float CastHoldFrom = 0.0f;
+inline constexpr float CastHoldTo   = 0.1f;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+inline constexpr float TapWaitFrom  = 1.0f;
+inline constexpr float TapWaitTo    = 1.5f;
+inline constexpr int BlinkBefore    = 0;
+inline constexpr int AsideBefore    = 0;
 
 // Weak shaking: he waits. In a hard one he fights, and blinks once when it is over.
 inline constexpr Shake OnShake     = Shake::Unmoved;

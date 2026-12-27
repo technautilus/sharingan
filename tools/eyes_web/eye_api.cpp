@@ -180,6 +180,10 @@ int eye_on_finger()
     const Habits& habits = characters::of(designs()[screen->current()]);
     return habits.turns ? 0 : 1 + int(habits.on_finger);
 }
+int eye_could_turn()
+{
+    return own::could_turn(screen->current());
+}
 
 int eye_fights()
 {
@@ -292,18 +296,21 @@ const char* shelf_eye(int drawing)
            ", \"tags\": " + listed(tags, [](int tag) { return std::string("\"") + own_tag(tag) + "\""; }) +
            ", \"colours\": " +
            listed(stops, [](const Stop& stop) { return "[" + number(stop.at) + ", " + hex(stop.colour) + "]"; }) +
-           ", \"shapes\": " + listed(shapes, [&](const auto& shape) {
-               return std::string("{\"from\": \"") + shelf_name(drawing) + "\", \"piece\": " +
-                      std::to_string(shape.first) + ", \"times\": " + std::to_string(shape.second) +
-                      ", \"out\": 0, \"turn\": 0}";
-           }) +
-           ", \"rings\": " + listed(eye.rings, [](const Ring& ring) {
-               return "[" + number(ring.radius / Radius) + ", " + number(ring.width / Radius) + ", " +
-                      number(ring.strength) + "]";
-           }) +
+           ", \"shapes\": " +
+           listed(shapes,
+                  [&](const auto& shape) {
+                      return std::string("{\"from\": \"") + shelf_name(drawing) +
+                             "\", \"piece\": " + std::to_string(shape.first) +
+                             ", \"times\": " + std::to_string(shape.second) + ", \"out\": 0, \"turn\": 0}";
+                  }) +
+           ", \"rings\": " +
+           listed(eye.rings,
+                  [](const Ring& ring) {
+                      return "[" + number(ring.radius / Radius) + ", " + number(ring.width / Radius) + ", " +
+                             number(ring.strength) + "]";
+                  }) +
            ", \"pupil\": " + number(eye.pupil / Radius) + ", \"core\": [" + number(eye.core_in / Radius) + ", " +
-           number(eye.core_out / Radius) + "], \"upright\": " + std::to_string(eye.upright) + ", \"turns\": " +
-           (eye.turns ? "true" : "false") + "}";
+           number(eye.core_out / Radius) + "], \"upright\": " + std::to_string(eye.upright) + "}";
     return text.c_str();
 }
 
@@ -349,13 +356,14 @@ void own_ring(float radius, float width, float strength)
 {
     own::ring(radius, width, strength);
 }
-void own_stand(int upright, int turns)
+void own_stand(int upright)
 {
-    own::stand(upright, turns != 0);
+    own::stand(upright);
 }
-void own_behave(int eye)
+void own_behave(int eye, int turns)
 {
     own::behave_as(eye);
+    if (turns == 0) own::stay();
 }
 void own_style(int field, float first, float second, float third)
 {
@@ -394,12 +402,9 @@ const float* own_outlines(int eye)
     return all.data();
 }
 
-const float* own_stands(int eye)
+int own_stands(int eye)
 {
-    static float all[2];
-    const EyeDesign& its = designs()[eye];
-    all[0] = its.upright, all[1] = its.turns;
-    return all;
+    return designs()[eye].upright;
 }
 
 const char* style_fields()
@@ -416,6 +421,10 @@ const char* style_numbers(int eye)
 const char* style_files()
 {
     return EYES_TEXT(EYES_STYLE_FILES);
+}
+const char* character_files()
+{
+    return EYES_TEXT(EYES_CHARACTER_FILES);
 }
 
 const char* pack_style()

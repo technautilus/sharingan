@@ -45,12 +45,18 @@ inline constexpr int LongTwiceOf = 1000;
 // At first nothing. The lids do not move.
 inline constexpr Power Powers[] = {
     {0.00f, 0.00f, 4.5f, false}, {0.00f, 0.00f, 4.5f, false}, {0.00f, 0.00f, 4.5f, false}, {0.00f, 0.00f, 4.5f, false}};
-inline constexpr float CastHoldFrom = 0.6f;
-inline constexpr float CastHoldTo   = 0.9f;
+inline constexpr float CastHoldFrom = 0.1f;
+inline constexpr float CastHoldTo   = 0.3f;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// Then he is somewhere else with the next picture, and with another one back in front of you: a look aside without a
+// way.
+inline constexpr float TapWaitFrom = 0.4f;
+inline constexpr float TapWaitTo   = 0.6f;
+inline constexpr int BlinkBefore   = 0;
+inline constexpr int AsideBefore   = 4;
 
 // Weak shaking does not move him. In a hard one he stands somewhere else at each blow, and is still there each time.
 inline constexpr Shake OnShake     = Shake::Unmoved;

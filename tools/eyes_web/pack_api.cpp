@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <deque>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -91,6 +92,16 @@ uint16_t place_of(const Style& style, std::vector<Style>& looks)
     if (look != looks.end()) return uint16_t(look - looks.begin());
     looks.push_back(style);
     return uint16_t(looks.size() - 1);
+}
+
+// The place of the character of an eye whose pattern nothing turns, if it has the one at `its` in all else. A new one
+// goes to the end, and there is one for all eyes that have it: `still` keeps the places.
+uint16_t still_of(uint16_t its, std::vector<pack::Character>& all, std::map<uint16_t, uint16_t>& still)
+{
+    if (its >= all.size() || all[its].habits.turns == 0) return its;
+    const auto [at, fresh] = still.try_emplace(its, uint16_t(all.size()));
+    if (fresh) all.push_back(all[its]), all.back().habits.turns = 0;
+    return at->second;
 }
 
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.
@@ -208,6 +219,12 @@ const char* file_write(int first)
 {
     // As tools/eyes_pack/compiled.h does it for a pack of the repository, whose style and character come first.
     std::vector<Style> looks{styles::All[0]};
+    const characters::Lists& lists = characters::AllLists[0];
+    std::vector<pack::Character::Word> never;
+    for (const std::string_view word : lists.never)
+        if (!word.empty()) never.push_back({word});
+    std::vector<pack::Character> behave{{characters::All[0], lists.effects, never, lists.gestures}};
+    std::map<uint16_t, uint16_t> still;
     std::vector<pack::Eye> eyes;
     for (const Written& one : written) {
         pack::Eye eye;
@@ -215,6 +232,7 @@ const char* file_write(int first)
         eye.design.name = one.name.c_str();
         eye.id          = one.id;
         eye.look        = place_of(one.made.style, looks);
+        if (one.made.stays) eye.character = still_of(0, behave, still);
         eyes.push_back(eye);
     }
     const auto list = [](std::string_view words) {
@@ -227,12 +245,7 @@ const char* file_write(int first)
     whole.words      = {kinds, tags};
     whole.eyes       = {uint16_t(first), eyes};
     whole.looks      = {looks};
-    const characters::Lists& lists = characters::AllLists[0];
-    std::vector<pack::Character::Word> never;
-    for (const std::string_view word : lists.never)
-        if (!word.empty()) never.push_back({word});
-    const pack::Character character{characters::All[0], lists.effects, never, lists.gestures};
-    whole.characters = {{&character, 1}};
+    whole.characters = {behave};
     return sent(whole);
 }
 
@@ -249,14 +262,18 @@ const char* file_save()
     // A file without styles has that of the engine, and says so only if one of its eyes needs another beside it.
     const bool none = looks.empty();
     if (none) looks.push_back(own::pack_style());
+    std::vector<pack::Character> behave(shown.characters.characters.begin(), shown.characters.characters.end());
+    std::map<uint16_t, uint16_t> still;
     for (const Written& one : written) {
         pack::Eye& eye  = eyes[one.place];
         eye.design      = one.made.design;
         eye.design.name = one.name.c_str();
         eye.look        = place_of(one.made.style, looks);
+        if (one.made.stays) eye.character = still_of(eye.character, behave, still);
     }
     if (none && looks.size() == 1) looks.clear();
     whole.eyes  = {shown.eyes.first, eyes};
     whole.looks = {looks};
+    whole.characters = {behave};
     return sent(whole);
 }

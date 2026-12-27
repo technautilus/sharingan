@@ -7,7 +7,8 @@
 // The character of the eye: the strongest swordsman of the world, after Mihawk in One Piece. Its profile, with the
 // sources, is on the page of the pack grandline. It rests on one point for a very long time and hardly ever looks
 // aside. Now and then nothing here is worth its attention: its look drifts off, and its lids sink. For its power it
-// narrows its lids, waits, and cuts once. Nothing startles it, nothing glows by itself, and shaking leaves it as it is.
+// narrows its lids, waits, and cuts once. Nothing startles it, nothing glows by itself, and shaking does not move it.
+// After hard shaking it cuts once, too.
 //
 // The very fast blink is that of the bird, and not known of the man. What is not said here is nobody's, and
 // characters/uchiha.h says what the numbers are.
@@ -99,10 +100,11 @@ inline constexpr int BlinkBefore     = 0;
 inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 0;
 
-// Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. When that is over it waits a moment and
-// blinks once, slowly. That is the only slow blink it has.
-inline constexpr Shake OnShake    = Shake::Unmoved;
-inline constexpr After AfterShake = After::SlowBlink;
+// Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. After weak shaking it waits a moment
+// and blinks once, slowly. That is the only slow blink it has. After hard shaking it takes your measure and cuts, once.
+inline constexpr Shake OnShake        = Shake::Unmoved;
+inline constexpr After AfterShake     = After::SlowBlink;
+inline constexpr After AfterShakeHard = After::Power;
 
 // Its lids narrow, and its iris stays as bright as it is: no source shows his eyes shining.
 inline constexpr float GlareLight = 0.0f;

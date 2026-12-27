@@ -10,6 +10,7 @@
 #include <type_traits>
 
 inline std::string chip_said;
+inline std::string chip_all_said;  // Every line since the test has emptied it.
 inline int chip_errors = 0;
 
 namespace mclog {
@@ -19,6 +20,7 @@ void tagInfo(const char*, const char* form, const Values&... values)
 {
     chip_said = form;
     ([&] { if constexpr (std::is_convertible_v<Values, const char*>) chip_said += std::string(" ") + values; }(), ...);
+    chip_all_said += chip_said + "\n";
 }
 template <typename... Values>
 void tagError(const char* tag, const char* form, const Values&... values)

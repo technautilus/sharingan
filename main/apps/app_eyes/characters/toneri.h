@@ -17,7 +17,7 @@ namespace eyes::feel {
 // other times it rests on you, and blinks.
 inline constexpr int GlanceOf = 0;   // Never.
 inline constexpr int AwayOf   = 0;   // Never.
-inline constexpr int StareOf  = 88;  // The lids open, for a long look: as soon as StareEvery is over.
+inline constexpr int StareOf  = 78;  // The lids open, for a long look: as soon as StareEvery is over.
 inline constexpr int EmberOf = 2;  // The light in the slit beats: this is what he does while the lids may not open yet.
 
 // A blink, in seconds: the lids shut, stay shut, and open. Then how long it rests on you before the next one.
@@ -102,13 +102,23 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 75.0f;
 inline constexpr int CastOf         = 2;
 inline constexpr float CastAgain    = 0.4f;
-inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+inline constexpr int FollowOf       = 0;  // The pulse and the light each come alone.
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// What is around a use of his power: nothing. The lids begin to open at once, and sink back to the slit by themselves.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+
+// What he does by himself now and then: his eyes hurt while they change.
+inline constexpr int GestureOf      = 10;     // Of a hundred next things so many are this one,
+inline constexpr float GestureEvery = 50.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Pang"}};
+
+// His lids have no face: calm and cool, also in pain.
+inline constexpr float SmileMost = 0.0f;
+inline constexpr float LaughMost = 0.0f;
+inline constexpr float WorryMost = 0.0f;
+inline constexpr float AngerMost = 0.0f;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;
@@ -126,6 +136,11 @@ inline constexpr float AlertTime  = 0.0f;
 inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
 inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: one blow breaks it. The lids fall to the slit,
 inline constexpr After AfterShake  = After::Glare;    // and stay there without a light.
+
+// The lids stay level in it.
+inline constexpr float FightSlant  = 0.0f;
+inline constexpr float ShakenSlant = 0.0f;
+inline constexpr float RestSlant   = 0.0f;
 
 // A finger pushes the iris away, and it comes back slowly: he controls attraction and repulsion.
 inline constexpr int Turns         = 0;
@@ -152,5 +167,8 @@ inline constexpr float UprightPace   = 3.0f;
 
 // What his power shows: mostly the pulse that grows, and now and then the light of his Chakra Mode.
 inline constexpr Listed Effects[] = {{"Tide", 3}, {"Glow"}};
+
+// What he never does: the profile says why.
+inline constexpr std::string_view Never[] = {"Farsight", "SoftBeats", "Negative", "looks away", "tires", "turns"};
 
 }  // namespace eyes::feel

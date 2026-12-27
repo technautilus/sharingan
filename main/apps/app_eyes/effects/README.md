@@ -413,6 +413,50 @@ Somebody is on her mind. The look goes aside with wide, worried lids, to the lef
 - **Its file:** [`concern.h`](concern.h), a description
 - **Made by:** Yunho Ding, with Claude
 
+### `shy_smile`
+
+<img src="../../../../docs/images/shy_smile.gif" width="233" alt="Hinata's eye: it looks down under worried lids, comes up again, and the lower lid rises in a small smile">
+
+The look sinks to the floor with worried lids and stays there for a second and a half. Then it comes up again, softly, the worry goes, and the lower lid rises in a small smile. It is small, and made for the list `Gestures` of a character: Hinata, who is shy and afraid to be a burden. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
+
+- **Which eyes:** all
+- **To have it:** name `ShySmile` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`shy_smile.h`](shy_smile.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `verdict`
+
+<img src="../../../../docs/images/verdict.gif" width="233" alt="Neji's eye: the lids narrow at once into a cold line, stay so for two seconds and let go">
+
+It has read you, and judges. Both lids narrow at once, the upper one slants, and they stay so without a move for two seconds. It is the same each time. It is small, and made for the list `Gestures` of a character: Neji, who tells others their fate. How far the upper lid slants is said by the character, with `AngerMost`.
+
+- **Which eyes:** all
+- **To have it:** name `Verdict` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`verdict.h`](verdict.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `pang`
+
+<img src="../../../../docs/images/pang.gif" width="233" alt="Toneri's eye: the lids press a little, and then once more and harder, nearly shut, and rise slowly">
+
+The eye hurts. The lids press and let go, then they press once more and harder, nearly shut, and rise slowly. The iris draws together a little with each. It is small, and made for the list `Gestures` of a character: Toneri, whose eyes pulse and hurt while they change.
+
+- **Which eyes:** all
+- **To have it:** name `Pang` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`pang.h`](pang.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `discern`
+
+<img src="../../../../docs/images/discern.gif" width="233" alt="Boruto's eye: the lower lid comes up, the iris draws together slowly, and then both let go">
+
+It has noticed something about you. The lids narrow, the lower one most, and the iris draws together slowly for as long as it looks. Then all of it lets go at once. The look does not leave you, and there is no light and no anger in it. It is small, and made for the list `Gestures` of a character: the grown Boruto, whose eye uncovers hidden details.
+
+- **Which eyes:** all
+- **To have it:** name `Discern` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **Its file:** [`discern.h`](discern.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ## Whose effect
 
 An effect stands for something in a story. Name one in a pack if it means something for its eyes, and not because another pack has it. The profile of an eye says for each effect [what it stands for](../packs/README.md#the-profile-of-an-eye).
@@ -420,6 +464,7 @@ An effect stands for something in a story. Name one in a pack if it means someth
 - `turn` belongs to the Sharingan. The Byakugan does not turn, and neither does a slit.
 - `ring_push` belongs to the Rinnegan, `blood` to Amaterasu, and `negative` to Tsukuyomi.
 - `sand_coffin` is the sand of Gaara, `single_blow` the fist of Sakura, and `killing_intent` and `strike` are Orochimaru's. So are their gestures: `moon_gaze`, `concern` and `relish`.
+- `shy_smile` is the gesture of Hinata, `verdict` that of Neji, `pang` that of Toneri and `discern` that of Boruto.
 - `glow` is for a power that is seen as light in the story.
 
 [Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.

@@ -42,9 +42,21 @@ target_include_directories(watch_pack_test PRIVATE chip "${repo}")
 add_executable(watch_pack_test_from_file watch_pack_test.cpp "${repo}/main/apps/app_eyes/watch_pack.cpp")
 target_compile_features(watch_pack_test_from_file PRIVATE cxx_std_20)
 target_compile_options(watch_pack_test_from_file PRIVATE -Wall -Wextra)
-target_compile_definitions(watch_pack_test_from_file PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE EYES_ONE_SIZE)
+target_compile_definitions(watch_pack_test_from_file PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 target_include_directories(watch_pack_test_from_file PRIVATE "${repo}/main" chip "${repo}")
 add_test(NAME watch_pack_test_from_file COMMAND watch_pack_test_from_file)
+# Such a watch shows the pack that lies in its partition for packs, whichever that is.
+add_executable(watch_partition_test watch_partition_test.cpp "${repo}/main/apps/app_eyes/watch_pack.cpp")
+target_compile_features(watch_partition_test PRIVATE cxx_std_20)
+target_compile_options(watch_partition_test PRIVATE -Wall -Wextra -fsanitize=address)
+target_link_options(watch_partition_test PRIVATE -fsanitize=address)
+target_compile_definitions(watch_partition_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+target_include_directories(watch_partition_test PRIVATE "${repo}/main" chip "${repo}")
+foreach(places both erased torn none)
+    add_test(NAME watch_partition_test_${places}
+             COMMAND watch_partition_test "${repo}/main/apps/app_eyes/packs/gaara/pack.bin"
+                     "${repo}/main/apps/app_eyes/packs/kimetsu/pack.bin" ${places})
+endforeach()
 # The words of a pack: those of the watch as it comes, a pack with others, and one that has none.
 add_small_test(eye_words_test)
 foreach(words few none)

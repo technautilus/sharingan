@@ -663,11 +663,13 @@ add_eye_test(eye_styles_test_style_kimetsu eyes_style_kimetsu eye_styles_test)
 add_eye_test(eye_styles_test_style_gaara eyes_style_gaara eye_styles_test)
 add_same_films(eye_sizes_given_large eye_styles_test_style_kimetsu eye_styles_test_given_large)
 add_same_films(eye_sizes_given_little eye_styles_test_style_gaara eye_styles_test_given_little)
-# And one pack after another in one program. It says by itself which style is given, so it has no file of a pack.
+# And one pack after another in one program. It says by itself which style is given, so it has no file of a pack. The
+# compiler watches the memory: the tables are only as long as the size asks for, and nobody may read or write behind them.
 add_executable(eye_given_size_test "${repo}/tests/eye_given_size_test.cpp" ${eyes_engine}
                "${eyes}/packs/eye_designs.cpp")
 target_compile_features(eye_given_size_test PRIVATE cxx_std_20)
-target_compile_options(eye_given_size_test PRIVATE -Wall -Wextra ${eyes_engine_options})
+target_compile_options(eye_given_size_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address)
+target_link_options(eye_given_size_test PRIVATE -fsanitize=address)
 target_compile_definitions(eye_given_size_test PRIVATE EYES_STYLES_LIVE)
 target_include_directories(eye_given_size_test PRIVATE "${repo}/main")
 add_test(NAME eye_given_size_test COMMAND eye_given_size_test)
@@ -741,6 +743,8 @@ add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 add_eye_test(eye_character_test_drooping eyes_drooping eye_character_test)
 add_eye_test(eye_droop_test eyes_drooping eye_droop_test)
+# What takes that lid up, and how far.
+add_eye_test(eye_lift_test eyes_three_characters eye_lift_test)
 add_eye_test(effect_effects_test_drooping eyes_drooping effects/effects_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes_one_character eye_character_test)

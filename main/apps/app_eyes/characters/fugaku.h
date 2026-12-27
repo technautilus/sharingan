@@ -30,10 +30,14 @@ inline constexpr float BlinkDip     = 0.0f;
 inline constexpr float TinyJump     = 0.014f;
 
 // Ordinary blinks that close the lids fully.
-inline constexpr float LidShut   = 0.1f;
-inline constexpr float LidOpen   = 0.25f;
-inline constexpr float HoldFrom  = 3.0f;
-inline constexpr float HoldTo    = 6.5f;
+inline constexpr float LidShut  = 0.1f;
+inline constexpr float LidOpen  = 0.25f;
+inline constexpr float HoldFrom = 3.0f;
+inline constexpr float HoldTo   = 6.5f;
+// The upper lid is level and a little low, and nothing moves it: he holds his power back.
+inline constexpr float Droop       = 0.08f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
 inline constexpr int TwiceOf     = 1000;
 inline constexpr int QuickOf     = 5;
 inline constexpr int SlowOf      = 20;
@@ -50,6 +54,10 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// No blink and no look aside before it, and nothing follows it.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+inline constexpr int FollowOf    = 0;
 
 // He does not strike back. When it is over he closes the lids once, slowly.
 inline constexpr Shake OnShake     = Shake::Unmoved;
