@@ -82,6 +82,17 @@ The chakra wells up in three waves, each larger and brighter than the one before
 - **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
 - **Made by:** Yunho Ding, with Claude
 
+### `gather`
+
+<img src="../../../../docs/images/gather.gif" width="233" alt="A golden eye with a lying bar as its pupil, orange skin around it: the lids open slowly, the iris comes nearer in one slow wave and sinks back">
+
+Strength that was gathered in stillness opens the eye once. The iris comes nearer in one slow wave, its pattern widens a little, stands for a moment and sinks back as slowly. Nothing jumps, trembles or shines. It was made for the Sage Mode of Naruto, who must not move while he gathers the energy of nature.
+
+- **Which eyes:** all
+- **To have it:** name `Gather` in the list of a pack, as below
+- **Its file:** [`gather.h`](gather.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ### `strike`
 
 <img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly, is large before you at once, and sinks back">
