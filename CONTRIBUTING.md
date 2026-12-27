@@ -37,7 +37,7 @@ An eye is a character, and its traits are its own. A pull request with an eye, o
 - **The numbers.** A value that is the same as that of another eye has a reason.
 - **Open questions.** The pull request lists what is not known, and what the engine cannot do yet.
 
-Write the profile before you draw, and ask in an issue if you are not sure about the character. This also applies to an AI assistant: it shows the profile to you before it writes a file, and [AGENTS.md](AGENTS.md#understand-the-character-first) tells it so. That page also says what still comes from the Uchiha in the engine of today, and what to write in a pack until that is changed.
+Write the profile before you draw, and ask in an issue if you are not sure about the character. This also applies to an AI assistant: it shows the profile to you before it writes a file, and [AGENTS.md](AGENTS.md#understand-the-character-first) tells it so. That page also says that nothing is taken from the Uchiha: what a pack leaves out is nobody's.
 
 ### An improvement of the engine
 

@@ -74,11 +74,11 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 **What it is.** How often and how the eye blinks, like a clock or never, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, what it does when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
 
-**How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
+**How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for fifteen kinds of people what is seen and which line says it. By hand: copy `characters/plain.h`, which is nobody, and add the lines of your eye. `characters/uchiha.h` explains every number, but its traits are those of an Uchiha: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs), and [an answer of its own to a tap](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests).
 
-**Not yet:** other new kinds of behaviour. A character sets how often and how fast the existing ones happen. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
+**Not yet:** a slit that narrows, a smile at rest, a laugh while it is shaken, and some more: [issue 105](https://github.com/yunho7687/irisling/issues/105) has the list. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
