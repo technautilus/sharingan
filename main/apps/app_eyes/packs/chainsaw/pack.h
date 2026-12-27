@@ -8,6 +8,9 @@
 
 #define EYES_STYLE makima
 
+// How she behaves: README.md has her profile.
+#define EYES_CHARACTER makima
+
 // The powers that an eye of colours alone can show: it has no shape that could turn or be seen twice.
 #define EYES_EFFECTS Glow, Heartbeat, Negative
 

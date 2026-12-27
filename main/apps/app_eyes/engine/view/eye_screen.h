@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
 #include "../model/life.h"
 #include "../model/night.h"
+#include "../model/rhythm.h"
 #include "../model/turntable.h"
 #include "eye_figure.h"
 #include "eye_raster.h"
@@ -34,7 +36,7 @@ public:
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
     // The finger, before update(): every report of the panel, and once for a frame without one. A slide turns the eye,
-    // and a tap asks it for its power.
+    // or does what its character says, and a tap asks it for its power.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()
@@ -67,10 +69,11 @@ public:
     static void light(const Life::Pose& pose, bool lidded, Iris& iris);
     static void place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,
                       Tears& tears, Inversion& inversion);
-    // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
+    // An iris that lights up in the glare is so many times as light. An eye that glows is lighter already: the two do
+    // not add up.
     static float glareLight(const Life::Pose& pose)
     {
-        return 1.0f + feel::GlareLight * pose.glare * (1.0f - pose.glow);
+        return 1.0f + pose.bright * (1.0f - pose.glow);
     }
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which
@@ -143,6 +146,13 @@ public:
     {
         return _fast && _figure->changing();
     }
+    // The next frame has two refreshes of the panel, because the pack asks for it: EYES_AT_30.
+    bool at30() const
+    {
+        constexpr At30 Which = At30::EYES_AT_30;
+        if constexpr (Which == At30::Heavy) return _life.heavy();
+        return Which == At30::Always;
+    }
     // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
     // with a part in one of them may not be ready in time.
     template <typename Each>
@@ -200,6 +210,7 @@ private:
     float _light  = 0.0f;
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
     float _flare  = 0.0f;  // and by which the iris lights up.
+    float _dark   = 0.0f;  // The part by which a change has darkened it.
     float _breath = 0.0f;  // 0..1, once around for each breath.
     float _shaken = 0.0f;
     Life _life;

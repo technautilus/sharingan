@@ -53,48 +53,51 @@ public:
     {
         Times times{0.0f, 0.0f};
         for (int i = 0; i < tracks().count; ++i) {
-            const float from  = tracks()[i].follows ? _tracks[i - 1].last() : 0.0f;
-            const Times track = _tracks[i].plan(tracks()[i], cue, dice, from);
+            const float from  = tracks()[i].follows ? playing()[i - 1].last() : 0.0f;
+            const Times track = playing()[i].plan(tracks()[i], cue, dice, from);
             times             = {std::max(times.held, track.held), std::max(times.over, track.over)};
         }
         return times;
     }
     void begin() override
     {
-        for (int i = 0; i < tracks().count; ++i) _tracks[i].begin();
+        for (int i = 0; i < tracks().count; ++i) playing()[i].begin();
     }
     void stop() override
     {
-        for (int i = 0; i < tracks().count; ++i) _tracks[i].stop(tracks()[i]);
+        for (int i = 0; i < tracks().count; ++i) playing()[i].stop(tracks()[i]);
         // Cut short before anything of it was seen: there is nothing to end.
         end([](const Playing& playing, const Track& track) { return track.cut == Cut::Rest && playing.still(); });
     }
     void update(float seconds) override
     {
-        for (int i = 0; i < tracks().count; ++i) _tracks[i].update(tracks()[i], seconds);
+        for (int i = 0; i < tracks().count; ++i) playing()[i].update(tracks()[i], seconds);
         end([](const Playing& playing, const Track& track) { return playing.gone(track); });
     }
     bool over() const override
     {
         for (int i = 0; i < tracks().count; ++i)
-            if (!_tracks[i].over()) return false;
+            if (!playing()[i].over()) return false;
         return true;
     }
     float left() const override
     {
         float left = 0.0f;
-        for (int i = 0; i < tracks().count; ++i) left = std::max(left, _tracks[i].left(tracks()[i]));
+        for (int i = 0; i < tracks().count; ++i) left = std::max(left, playing()[i].left(tracks()[i]));
         return left;
     }
     void show(Pose& pose) const override
     {
-        for (int i = 0; i < tracks().count; ++i) _tracks[i].show(tracks()[i], pose);
+        for (int i = 0; i < tracks().count; ++i) playing()[i].show(tracks()[i], pose);
+    }
+    void lean(Lean& lean) const override
+    {
+        for (int i = 0; i < tracks().count; ++i) playing()[i].show(tracks()[i], lean);
     }
 
 protected:
     ~Played() = default;  // Nobody owns an effect through this.
 
-private:
     // One track of the description, in this use of the power. The eye that uses it has a character, which some numbers of
     // a description name.
     class Playing {
@@ -211,10 +214,14 @@ private:
             const float last = _next < _count ? _end : _until != Never ? _until : _time;
             return std::max(last - _time, 0.0f) + after.left;
         }
-        void show(const Track& track, Pose& pose) const
+        // Its value goes into those numbers that lie in this one: in the pose, or in where the lids and the look go.
+        template <typename Shown>
+        void show(const Track& track, Shown& shown) const
         {
             for (const Out& out : track.outs) {
-                float& number     = pose.*place(out.channel);
+                const auto place = place_in(out.channel, shown);
+                if (!place) continue;
+                float& number     = shown.*place;
                 const float times = out.times - Playing::number(out.less);
                 if (out.mix == Mix::Step) {
                     const float step = times * (_value.value - _before);
@@ -227,7 +234,7 @@ private:
 
     private:
         static constexpr float Never = std::numeric_limits<float>::infinity();
-        static constexpr float Pose::* place(Channel channel)
+        static constexpr float Pose::* place_in(Channel channel, const Pose&)
         {
             switch (channel) {
                 case Channel::Split:
@@ -239,9 +246,25 @@ private:
                 case Channel::Tight:
                     return &Pose::tight;
                 case Channel::Turn:
-                    break;
+                    return &Pose::turn;
+                default:
+                    return nullptr;
             }
-            return &Pose::turn;
+        }
+        static constexpr float Lean::* place_in(Channel channel, const Lean&)
+        {
+            switch (channel) {
+                case Channel::Upper:
+                    return &Lean::upper;
+                case Channel::Lower:
+                    return &Lean::lower;
+                case Channel::LookX:
+                    return &Lean::look_x;
+                case Channel::LookY:
+                    return &Lean::look_y;
+                default:
+                    return nullptr;
+            }
         }
         // What the character of the eye has under a name.
         float number(Character named) const
@@ -311,17 +334,22 @@ private:
         Soft _value;
     };
 
+    // The tracks as they are played, as many as the description has: they lie in the class of that description.
+    virtual Playing* playing()             = 0;
+    virtual const Playing* playing() const = 0;
+
+private:
     // Ends what is over: a track by itself, or together with those that follow it.
     template <typename Over>
     void end(Over over)
     {
         for (int i = 0; i < tracks().count;) {
             int next = i + 1;
-            bool all = over(_tracks[i], tracks()[i]);
+            bool all = over(playing()[i], tracks()[i]);
             for (; next < tracks().count && tracks()[next].follows; ++next)
-                all = all && over(_tracks[next], tracks()[next]);
+                all = all && over(playing()[next], tracks()[next]);
             for (; i < next; ++i)
-                if (all) _tracks[i].end(tracks()[i]);
+                if (all) playing()[i].end(tracks()[i]);
         }
     }
     const List<Track, MostTracks>& tracks() const
@@ -330,12 +358,32 @@ private:
     }
 
     const play::Effect* _described;  // Not a reference: the life is copied when an eye begins anew.
-    std::array<Playing, MostTracks> _tracks{};
+};
+
+// The room for so many tracks: an effect with one of them does not pay for more.
+template <int Count>
+class PlayedWith : public Played {
+public:
+    using Played::Played;
+
+protected:
+    ~PlayedWith() = default;
+    Playing* playing() final
+    {
+        return _playing.data();
+    }
+    const Playing* playing() const final
+    {
+        return _playing.data();
+    }
+
+private:
+    std::array<Playing, Count> _playing{};
 };
 
 // Who carries this description out: a motion needs none of the room that tracks do.
 template <const play::Effect& Described>
-using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Played, Moved>;
+using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, PlayedWith<Described.tracks.count>, Moved>;
 
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
@@ -366,11 +414,17 @@ public:
     {
         return play::fits(Described, eye, _tags);
     }
+    static constexpr bool Leans = leans(Described);
     // It does if one of its tracks takes the glow anywhere above rest.
     bool glows() const override
     {
         constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
         return Glows;
+    }
+    bool turns() const override
+    {
+        constexpr bool Turns = turned_by(Described.tracks) > Tremble;
+        return Turns;
     }
 
 private:

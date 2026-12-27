@@ -60,6 +60,12 @@ public:
     {
         return false;
     }
+    // Whether it turns the pattern further than a tremble. It is not for an eye whose character says that its pattern
+    // does not turn: Habits::turns.
+    virtual bool turns() const
+    {
+        return false;
+    }
     // It will be used: it throws the dice for how it will be this time, and says how long that takes.
     virtual Times plan(const Cue& cue, Dice& dice) = 0;
     // It begins, as planned. The picture in which it begins counts in full.
@@ -74,6 +80,13 @@ public:
     virtual float left() const = 0;
     // What it changes in this picture.
     virtual void show(Pose& pose) const = 0;
+    // Where it takes the lids and the look in this picture. The lids follow the look by themselves, and a blink goes
+    // on.
+    virtual void lean(Lean&) const
+    {
+    }
+    // A class of an effect that does so says it: static constexpr bool Leans = true. Nobody is asked for it else.
+    static constexpr bool Leans = false;
 
 protected:
     ~Effect() = default;  // Nobody owns an effect through this.

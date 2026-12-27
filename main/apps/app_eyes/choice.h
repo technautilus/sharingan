@@ -24,6 +24,8 @@
 
 #ifdef EYES_PACK
 #include EYES_PACK_FILE(EYES_PACK)
+#else
+#include "packs/uchiha/pack.h"
 #endif
 // What the build names itself comes before what its pack says.
 #ifdef EYES_BUILD_STYLE
@@ -34,5 +36,10 @@
 #undef EYES_CHARACTER
 #define EYES_CHARACTER EYES_BUILD_CHARACTER
 #endif
-// What a pack leaves out is as in the watch as it comes.
-#include "packs/uchiha/pack.h"
+// What a pack leaves out is that of nobody, and never that of another pack.
+#include "packs/left_out.h"
+// Which scenes have a picture in every second refresh of the panel, 30 in a second: Never, Heavy or Always. See At30 in
+// engine/model/rhythm.h.
+#ifndef EYES_AT_30
+#define EYES_AT_30 Never
+#endif

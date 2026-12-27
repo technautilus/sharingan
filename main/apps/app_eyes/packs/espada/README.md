@@ -9,7 +9,7 @@ The eyes of two enemies in Bleach, as the anime paints them.
 
 ![Both eyes in five states](states.png)
 
-*From left to right: at rest, half covered, turned by a finger, the light of a Cero gathering, and the Cero.*
+*From left to right: at rest, half covered, looking at a finger at its left, the light of a Cero gathering, and the Cero.*
 
 **Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly, and sometimes its look goes away, as you bore it. Nothing surprises it.
 
@@ -48,7 +48,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 - **Ulquiorra's tear line,** which runs from the lower lid down his cheek. Nothing can be drawn on the skin yet.
 - **Grimmjow's green mark** behind the outer corner, for the same reason.
-- **Grimmjow's own lids.** This pack has one shape of the eye, so here he looks out of Ulquiorra's lids; [a style for single eyes](../README.md#a-style-for-single-eyes) could give him his own, but with an iris as large as Ulquiorra's: all eyes of a pack share one size. His lids are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
+- **Grimmjow's own lids.** This pack has one shape of the eye, so here he looks out of Ulquiorra's lids; [a style for single eyes](../README.md#a-style-for-single-eyes) could give him his own, also with his smaller iris. His lids are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
 
 ## Measured on the watch
 

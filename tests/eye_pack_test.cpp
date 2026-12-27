@@ -80,23 +80,40 @@ void its_own_words()
     std::printf("%d effects and changes ask for words, and the pack has them\n", asked);
 }
 
-// Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
-// And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
-// them get.
+// Every eye has a power. An eye whose character says no list has all effects of the pack that it can show: then it
+// needs two that come first, or it would show the same one every time. A character with a list of its own has chosen:
+// one is enough, or none if it says so. All that it names must be built. And what the lists carry for nothing is told:
+// an effect that no eye of the pack can show, a change that no two of them get.
 void used()
 {
     const auto all    = designs();
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     const Effects& effects = screen->life().effects();
+    for (std::size_t place = 0; place < characters::NotBuilt.size(); ++place)
+        need(characters::NotBuilt[place].empty(),
+             "a character of the pack, " +
+                 (place == 0 ? std::string(EYES_TEXT(EYES_CHARACTER))
+                             : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
+                 ", has " + std::string(characters::NotBuilt[place]) +
+                 " on its list Effects, and EYES_EFFECTS does not name that. Is it misspelt?");
     for (int eye = 0; eye < int(all.size()); ++eye) {
+        const Shares& given = characters::shares_of(all[eye]);
+        if (!given.every) {
+            int listed = 0, shows = 0;
+            for (int i = 0; i < Effects::Count; ++i) listed += given.share[i] > 0, shows += effects.shows(i, all[eye]);
+            need(listed == 0 || shows > 0,
+                 std::string("the eye ") + design_file(eye) +
+                     " can show none of the effects that its character has on its list: a tap shows nothing.");
+            continue;
+        }
         // As Effects::pick() counts them: what joins another effect that the eye can show only comes together with that.
         const auto joins = [&](int8_t effect) {
             const int8_t other = effects[effect].joins() ? effects.named(effects[effect].joins()) : Effects::None;
-            return other != Effects::None && effects[other].fits(all[eye]);
+            return other != Effects::None && effects.fits(other, all[eye]);
         };
         int first = 0;
         for (int8_t i = 0; i < Effects::Count; ++i)
-            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !joins(i);
+            first += effects[i].closes() == 0 && effects.fits(i, all[eye]) && !joins(i);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
                              " can show first. It needs two: with " +
@@ -104,8 +121,9 @@ void used()
     }
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;
-        for (const EyeDesign& eye : all) fits = fits || effects[i].fits(eye);
-        if (!fits) std::printf("carried for nothing: the effect %s, which no eye of the pack can show\n", effects[i].name());
+        for (const EyeDesign& eye : all) fits = fits || effects.shows(i, eye);
+        if (!fits)
+            std::printf("carried for nothing: the effect %s, which no eye of the pack shows\n", effects[i].name());
     }
     std::array<bool, Roster::Count> taken{};
     for (const EyeDesign& from : all) {

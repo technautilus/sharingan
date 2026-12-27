@@ -20,7 +20,7 @@ inline float number_in(const Habits& habits, const HabitField& field)
 {
     const auto* bytes = reinterpret_cast<const unsigned char*>(&habits) + field.place;
     if (field.type == HabitField::Type::Flag) return *bytes;
-    if (field.type == HabitField::Type::Count) {
+    if (field.type == HabitField::Type::Count || field.type == HabitField::Type::Choice) {
         uint32_t count;
         std::memcpy(&count, bytes, sizeof(count));
         return float(count);
@@ -57,6 +57,8 @@ inline std::string broken(const Habits& habits, float picture)
         return "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom";
     if (habits.fight_until >= habits.fight_from)
         return "FightUntil is less than FightFrom, or a fight would begin and end in every picture";
+    if (habits.after_from > habits.after_to) return "AfterFrom is AfterTo at most";
+    if (habits.on_shake == Shake::AsWeak) return "OnShake names an answer: AsWeak is only for OnShakeHard";
     return {};
 }
 

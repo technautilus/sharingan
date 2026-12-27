@@ -33,6 +33,11 @@ inline constexpr float Brake    = 0.35f;   // and what one in the other directio
 inline constexpr float Lead     = 0.024f;  // The picture is seen a little later: so far the wheel goes ahead of the finger.
 inline constexpr bool Circles   = true;    // Small circles beside the middle turn the wheel, too.
 
+// An eye whose pattern does not turn may look at the finger. So far from the middle, in parts of the way to the rim of
+// the screen, the finger has taken the look as far as it goes: an eye that is hardly longer than its iris moves enough
+// to be seen.
+inline constexpr float FingerRim = 0.6f;
+
 // An eye that stands upright (EyeDesign::upright) swings back when the finger has gone. The pace of it is that of the
 // eye. The three to turn first if it feels wrong: Catch, Bounce and Ease, in this order.
 inline constexpr float UprightCatch  = 2.5f;    // A wheel that runs is let run, and taken over when it is this slow.
@@ -57,6 +62,7 @@ inline constexpr float SmearLeft = 0.3f;
 // At full speed the shapes draw together and the iris lights up. Both follow the speed this fast.
 inline constexpr float FullSpeed  = 16.0f;
 inline constexpr float StrainTime = 0.05f;
+inline constexpr float DarkTime   = 0.08f;  // Seconds in which the light comes back at the soonest after a dark change.
 
 // The ripples of an eye without a white. The front runs from the pupil to the rim, where it dies away with its waves.
 inline constexpr float Reach      = 236.0f;  // Just beyond the rim: what is pushed out is gone there.
@@ -98,6 +104,10 @@ inline constexpr float Size        = Alive ? feel::IrisSize : 1.0f;  // Always t
 inline constexpr float FirstFrom   = 2.0f;   // Seconds of rest before the first blink: nobody can guess the moment.
 inline constexpr float FirstTo     = 5.0f;
 inline constexpr float WhiteIn     = 0.35f;  // The white comes up in this time, from the moment the lids open.
+// An eye with a size of its own (engine/model/sized.h) is the pattern of the pack until its white comes, and has drawn
+// to its own size when this part of the white is there: behind the lids of its first blink, which are not yet half
+// open then. With 1 it would be seen to shrink for as long as the white comes.
+inline constexpr float SizeIn      = 0.25f;
 // A key or a finger: after this the white is out, the lids are open and the look is back. The white goes out where it
 // stands: the lids hold back at first, so that the outline of the eye is never seen to fly open.
 inline constexpr float QuickEnd    = 0.05f;
@@ -113,13 +123,34 @@ inline constexpr float StrokeGap   = 0.32f;   // The next one comes within this 
 inline constexpr float ShakeHard   = 4.5f;    // The hardest shaking: so many times ShakeForce or ShakeTurn.
 inline constexpr float ShakeFade   = 0.30f;   // The strength falls to a third in this time after a stroke.
 inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which push the watch too, nothing counts so long.
+// How much of the shaking has got to the eye, 0..1. What takes its time to come and to go follows this and not the
+// strength, which rises and falls with every stroke of a hand: so nothing flickers.
+inline constexpr float WornIn  = 0.8f;  // It comes two thirds of the way to the strength in this time,
+inline constexpr float WornOut = 3.0f;  // and all of it is gone after this one.
+
+// The answers to shaking that are no fight (engine/kinds/answers.h), in seconds and as parts of a way.
+inline constexpr float SlipFar  = 0.15f;  // Disturbed: the look slips so far of its way at most,
+inline constexpr float SlipLids = 0.12f;  // and the upper lid sinks this part of the way from its rest to shut.
+inline constexpr float RockFrom = 0.45f;  // Rocked: the lid sinks so far at first,
+inline constexpr float RockTo   = 0.80f;  // and so far just before the shaking would be hard.
+inline constexpr float RockBack = 0.16f;  // With every nod it comes up so far again,
+inline constexpr float RockDown = 1.0f;   // and the two take this long.
+inline constexpr float RockUp   = 0.6f;
+inline constexpr float RockPace = 5.0f;
+inline constexpr float ShutIn   = 0.45f;  // Shut: the lids take so long to shut. Nobody is frightened here.
+inline constexpr float ShutOn   = 2.0f;   // They stay shut so long after the end,
+inline constexpr float ShutOpen = 0.70f;  // and open in this time.
+inline constexpr float SlowShut = 0.30f;  // The slow blink that comes afterwards,
+inline constexpr float SlowHeld = 0.18f;
+inline constexpr float SlowOpen = 0.55f;
+inline constexpr float SleepIn  = 1.10f;  // and the sleep: the lids sink,
+inline constexpr float SleepOut = 0.90f;  // and open again.
 
 // An eye that glows, after the halo in the middle of the Settings icon of the launcher: a bright core, and one soft
 // light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: it is so
 // much lighter, and its colour so much of the way to white where it is brightest.
 inline constexpr float GlowLight   = 0.30f;
 inline constexpr float GlowHeat    = 0.30f;
-inline constexpr float GlareLight  = 0.30f;  // In the glare after a fight the iris is so much lighter.
 // The eye glows with its power (effects/glow.h), and by itself: how much and how often is a matter of its character.
 // Then the light comes and goes slowly.
 inline constexpr float GlowIn      = 5.0f;   // The light comes at this pace,

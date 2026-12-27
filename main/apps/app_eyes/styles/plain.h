@@ -5,8 +5,8 @@
  */
 #pragma once
 // The shape of an eye that is nobody's: level, symmetric, without a mood and without a line. It says nothing about who
-// looks at you, and is a place to begin from. It is not built unless a pack or the build names it. styles/uchiha.h says
-// what every style must keep.
+// looks at you, and is a place to begin from. An eye has it whose pack names no style. styles/uchiha.h says what
+// every style must keep.
 #include "../engine/model/eye_design.h"
 #include "../engine/kinds/outline.h"
 

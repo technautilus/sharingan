@@ -48,7 +48,7 @@ Because the engine does not depend on the chip, the same code also runs on a com
 ## Handling a tap
 
 1. **Finger.** The touch chip reports a finger. The app reads what the finger did since the last picture and passes it to `EyeScreen::touch()`.
-2. **Tap or turn.** `Turntable` decides. A finger that moves turns the pattern like a heavy record. A finger that touches for a short time and hardly moves is a tap.
+2. **Tap or turn.** `Turntable` decides. A finger that moves turns the pattern like a heavy record, if the character of the eye says that it turns. Any other eye looks at the finger, or does what its character says. A finger that touches for a short time and hardly moves is a tap.
 3. **Request.** A tap calls `Life::cast()`, which asks the eye to use its power. The eye may refuse, for example during a fight or shortly after the last use.
 4. **Plan.** `Life` is the actor that decides what the eye does. It throws dice and writes a short list of steps: jump to the middle, open or narrow the lids, hold still, show an effect, let go, blink. Because of the dice the list differs from time to time.
 5. **Pose.** For every picture the actor gives the state of the eye as 17 numbers, for example "looks 0.3 to the right, upper lid 20 % shut, glows at 0.8". This is the **pose**. The drawing gets no other information.
@@ -171,6 +171,8 @@ The panel begins a new pass every 16.82 ms: a **refresh**. That is 59 times a se
 
 **A change that is too heavy.** If two pictures in a row take more than 7/6 of a refresh while one eye spins into another, the rest of that spin gets a new picture in every *second* refresh. An even, slower rhythm looks smoother than an uneven one.
 
+**A scene that is too heavy.** A pack can ask for the same pace for all its heavy scenes: `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30). The default does not.
+
 <a name="how-a-pack-plugs-into-this"></a>
 
 ## Building a pack into the firmware
@@ -182,9 +184,9 @@ flowchart TD
     opt["EYES_PACK=kimetsu<br/>(nothing: uchiha)"] --> cmake["choice.cmake<br/>is there such a pack?"]
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
-    def["packs/uchiha/pack.h<br/>for each line that is left out"] --> choice
+    def["packs/left_out.h<br/>nobody's, for each line that is left out"] --> choice
     choice --> lids["styles/kimetsu.h"]
-    choice --> habits["characters/uchiha.h"]
+    choice --> habits["characters/plain.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
     packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>the eyes that are named"]
@@ -201,7 +203,7 @@ The engine does not open or read most of a pack at run time. The names in the pa
 | What can be changed | Its file, and its line in `pack.h` | What reads it, and when |
 | --- | --- | --- |
 | **Pattern and colours of an eye** | `tools/eyes/patterns/<name>.py`, baked into the `pack.bin` of the packs that name it. `EYES_ORDER` | *Prepare:* `Iris` makes its tables from the colours, rings and pupil. `EyeFigure` and `EyeRaster` take the outlines of the shapes. Seen in sheet 1, and in the colour of the halo, sheet 4 |
-| **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it |
+| **How the pattern stands** (`upright`, `turns`) | The same drawing | *Move:* `Turntable` lets the eye swing back. The list of the effects leaves out those that would turn it. Whether a pattern turns at all is a matter of the character: `Turns` |
 | **Shape of the eye** (a style): outline and rest of the lids, shadow | `styles/<name>.h`. `EYES_STYLE` | *Move:* `Life` asks where the lids rest and how far the look may go. *Prepare:* `Lids` makes its edges from the outline. Sheet 2 |
 | ... the white, the line around the iris | The same file | *Prepare:* `Iris` puts both into its tables, beyond the rim. Sheet 1 |
 | ... the size of the iris, how round the ball is | The same file | *Prepare:* `Eyeball` and `EyeRaster`: where each point lies. Sheet 1 |
@@ -225,7 +227,7 @@ The engine includes only itself, standard C++ and `choice.h`. Two files are seam
 
 `Life` (`engine/model/life.h`) has a list of at most 20 steps: wait, jump, shut the lids, open them, begin an effect, and so on. When the list is done, `plan()` writes a new one. The engine has its own dice (`engine/model/dice.h`): the same seed gives the same life on a watch, on a computer and in a browser. All tests that compare pictures rely on this.
 
-It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
+It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
 
 `held()` in `engine/model/pose.h` keeps the numbers within what the drawing can follow, for example `near` from -0.5 to 0.5. The stare and two effects together may ask for more than each of them alone.
 
@@ -233,8 +235,8 @@ It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *F
 
 Most **effects** are values that rise and return. So an effect is a **description** and not code: a constant that the player (`engine/play/played.h`) carries out. `effects/glow.h` is an example:
 
-- An effect has one or two **tracks**. A track is one value that rests at 0 and moves through up to 8 **keys**: *from this moment on, go to this target, at this pace*.
-- A track goes to up to 4 **outs**. An out names a **channel**, one of the numbers of the pose that an effect may move, and how it is mixed in: added, the larger of the two, or by steps.
+- An effect has one to four **tracks**. A track is one value that rests at 0 and moves through up to 8 **keys**: *from this moment on, go to this target, at this pace*.
+- A track goes to up to 4 **outs**. An out names a **channel**, one of the numbers that an effect may move: of the pose, or how far it takes the lids and the look from where they are, and how it is mixed in: added, the larger of the two, or by steps.
 - Two effects are of another kind: the negative and the blood are a **motion** of the engine with its numbers (`engine/play/moved.h`).
 
 | Channel | An effect may take it to | What happens |
@@ -257,11 +259,11 @@ In the engine each is one plain value, `Style` (`engine/kinds/style.h`) and `Hab
 
 A pack names one style for all its eyes with `EYES_STYLE`, and others for single eyes with `EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. `EYES_CHARACTER` and `EYES_CHARACTERS` work the same way.
 
-**What is left out.** The defaults in these lists are the numbers of the default pack, the Uchiha. A pack that names no character, or a character that leaves out a number, gets theirs. An eye of another series writes out what differs: [the profile of an eye](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) comes first, and its numbers follow from it. A fallback that belongs to nobody is in work.
+**What is left out.** The defaults in these lists are nobody's: a plain shape, quiet habits, no trait and no effect. A pack that names no character, or a character that leaves out a number, gets them. What an eye is comes from [its profile](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye), and its character says that and nothing else.
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
-All styles of a pack have one size of the iris today, because the tables have a fixed size. More than one is in work.
+The round pattern of all eyes of a pack has one size, because its tables have a fixed size. A style for single eyes can say a smaller iris: the whole eye is then drawn smaller, from its first blink on ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)).
 
 ## The table of the eyes
 
@@ -281,7 +283,7 @@ A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: 
 
 The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It must be larger than the eye: a smaller one looks like a hole in the dark. It does not move when the lids move, so a strip that contains only skin is the same in the next picture and is not sent again. When the eye wakes, the skin appears in eight steps and not gradually in every picture, because each step sends the whole patch.
 
-Both cost nothing in a watch whose styles have none: the code is not built. The skin works, but it is still too slow for the heaviest pictures. Its repair is in work.
+Both cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 
 ## Fast memory
 
@@ -336,8 +338,8 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** a neutral fallback in place of the numbers of the Uchiha, effects for single eyes, a choice for each eye whether its pattern turns, gestures, and other answers to shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **In work** | Irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** gestures, and an answer of its own to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary
@@ -352,7 +354,8 @@ State of December 2026. `git log` has the current state.
 | **character** | How an eye behaves, in numbers. In code: `Habits` |
 | **content** | Packs, styles, characters, effects, changes, eyes |
 | **cost** | What a picture takes of its refresh, without the waiting for the reading line |
-| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha` |
+| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha`. It is a pack like any other: no other pack takes anything from it |
+| **nobody's**, or *plain* | What an eye has that its pack does not say: a level shape, quiet habits, no effect, no trait. `packs/left_out.h`, `styles/plain.h`, `characters/plain.h` |
 | **design** | One eye as data: `EyeDesign` |
 | **dice** | The random numbers of the engine. The same seed gives the same life |
 | **effect** | What shows the power of an eye |

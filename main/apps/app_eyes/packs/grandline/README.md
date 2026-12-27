@@ -4,9 +4,9 @@
 
 Hawk Eyes: Dracule Mihawk, the best swordsman of the world. The eye is a long slit that rises to the outer corner. The upper lid is nearly one straight line and lies just above the pupil; under the iris you see white. In the golden iris are a small pupil and two bold black rings: one half way out, and one that is the rim.
 
-![The eye four times: at rest, half covered by the lid, under a finger, and at the height of a strike](eyes.png)
+![The eye four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](eyes.png)
 
-*From left to right: at rest, half covered, under a finger, and in a cast.*
+*From left to right: at rest, half covered, looking at a finger, and in a cast.*
 
 There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py).
 
@@ -14,7 +14,7 @@ There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py)
 
 - **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
 - **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment: not after a strike or a glow, whose light would still be in the picture.
-- **Turn it with a finger:** the inner ring is drawn as if with a brush, thicker on one side. So you see it turn, which a perfect ring would not show.
+- **Under a finger** the pattern does not turn. The eye looks at the finger and goes with it.
 - **Shake it:** its look jumps from point to point. Then it has found you, and glares.
 
 ## What is missing

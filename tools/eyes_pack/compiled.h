@@ -4,8 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // The eyes of the pack of this build as the compiler knows them, ready to be written as bytes: those of the table that
-// tools/eyes/bake_eyes.py writes, with the names of their files, and with the style and the character that the pack gives
-// to single eyes.
+// tools/eyes/bake_eyes.py writes, with the names of their files, and all styles and characters of the pack.
 //
 // The table is read here as text, and its two functions get other names. So whoever includes this can have the eyes that
 // the engine shows beside them, wherever those come from.
@@ -53,12 +52,14 @@ struct Compiled {
             eye.character = characters::Worn_by.of[i];
             eyes.push_back(eye);
         }
-        points         = outlines_of(eyes);
-        pack.about     = about;
-        pack.words     = {kinds, tags};
-        pack.outlines  = {points};
-        pack.eyes      = {uint16_t(FirstEye), eyes};
-        pack.sizes     = sizes_of(pack);
+        points          = outlines_of(eyes);
+        pack.about      = about;
+        pack.words      = {kinds, tags};
+        pack.outlines   = {points};
+        pack.eyes       = {uint16_t(FirstEye), eyes};
+        pack.looks      = {styles::All};
+        pack.characters = {characters::All};
+        pack.sizes      = sizes_of(pack);
     }
     Compiled(const Compiled&) = delete;  // The pack points into it.
 };

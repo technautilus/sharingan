@@ -111,6 +111,64 @@ void lids_come()
                 int(designs().size()), red);
 }
 
+// Of every pixel the lids and their shadow leave just the light that its place says: the rows with nothing but the
+// shadow, those with an edge in them, and those that are left as they are. So it is in any piece of a strip.
+void lids_take()
+{
+    std::vector<uint16_t> strip(8 * ScreenSize), lit;
+    uint32_t dice = 1;
+    long shadow = 0, edges = 0;
+    std::vector<const Style*> seen;
+    for (const EyeDesign& design : designs()) {
+        auto lids = std::make_unique<Lids>();
+        lids->wear(design);
+        const Style& style = lids->style();
+        if (std::find(seen.begin(), seen.end(), &style) != seen.end()) continue;
+        seen.push_back(&style);
+        const int tone = int(32.0f * style.shadow_light + 0.5f);
+        for (int pose = 0; pose < 24; ++pose) {
+            lids->set({.upper = (pose % 6) / 5.0f, .lower = (pose % 4) / 3.0f, .glare = pose / 12 * 0.7f,
+                       .down = (pose % 3 - 1) * 0.3f});
+            const int left = pose % 2 * 40, width = ScreenSize - 2 * left;
+            for (int top = 0; top < ScreenSize; top += 8) {
+                const int rows = std::min(8, ScreenSize - top);
+                if (lids->covers(top, rows)) continue;
+                for (int y = 0; y < rows; ++y) {
+                    for (int x = 0; x < width; ++x) {
+                        dice                 = dice * 1664525u + 1013904223u;
+                        const bool light     = x + left >= lids->from(top + y) && x + left < lids->to(top + y);
+                        strip[y * width + x] = light ? uint16_t(dice >> 16) : 0;
+                    }
+                }
+                lit = strip;
+                lids->draw(top, rows, left, width, strip.data());
+                for (int y = 0; y < rows; ++y) {
+                    for (int x = 0; x < width; ++x) {
+                        const int i = y * width + x, middle = (top + y) * Sub + Sub / 2;
+                        if (lit[i] == 0) continue;
+                        const Lids::Edges edge = lids->at(x + left);
+                        const auto across      = lids->across(x + left);
+                        const auto in          = [](int steps) { return std::clamp(steps / Sub + Sub / 2, 0, Sub); };
+                        const int open         = std::min(in((middle - edge.upper) * across.upper),
+                                                          in((edge.lower - middle) * across.lower)),
+                                  dark = in((edge.shade - middle) * across.upper),
+                                  part = open / 2 * (32 * Sub - (32 - tone) * dark) >> 11;
+                        const int before = __builtin_bswap16(lit[i]), after = __builtin_bswap16(strip[i]);
+                        const bool right = after >> 11 == (before >> 11) * part >> 5 &&
+                                           (after >> 5 & 63) == (before >> 5 & 63) * part >> 5 &&
+                                           (after & 31) == (before & 31) * part >> 5;
+                        need(right, "a pixel under a lid has the light that its edges leave: " + std::to_string(part) +
+                                        " of 32 parts (column " + std::to_string(x + left) + ", row " +
+                                        std::to_string(top + y) + ")");
+                        shadow += part == tone, edges += part > 0 && part < tone;
+                    }
+                }
+            }
+        }
+    }
+    need(shadow > 10000 && edges > 1000, "the lids of this style throw a shadow, and have edges");
+}
+
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
 // round screen, and the screen is never all dark once the eye is open.
 void living()
@@ -239,14 +297,148 @@ void streaks_stand()
     need(stood > 0, "strips stand while the blood runs");
 }
 
+// The faces of the lids: every style has them, whether it gives their arcs or not.
+void faces()
+{
+    const auto lids  = std::make_unique<Lids>();
+    const Outline& o = lids->style().shape;
+    const Lids::Pose rest{feel::UpperRest, feel::LowerRest};
+    const auto with = [&](float upper, float smile, float slant) {
+        Lids::Pose pose = rest;
+        pose.upper = upper, pose.smile = smile, pose.slant = slant;
+        lids->set(pose);
+    };
+    const int middle  = ScreenSize / 2;
+    const auto beside = [&](float part) {  // A column at a part of the way from the middle to a corner.
+        return middle + int(IrisRadius * part * (part < 0.0f ? -o.inner_x : o.outer_x));
+    };
+    lids->set(rest);
+    const Rows at_rest = rows(*lids, middle);
+    const float open   = at_rest.lower - at_rest.upper;
+    // How much higher the upper lid stands at the left than at the right, as it rests and with a face.
+    const auto lean = [&] { return rows(*lids, beside(0.55f)).upper - rows(*lids, beside(-0.55f)).upper; };
+    // The same beside a straight line between its corners: so much the lid itself is turned.
+    const auto turned = [&](const Outline& corners) {
+        return lean() - 0.55f * IrisRadius * (corners.outer_y - corners.inner_y);
+    };
+    const float level = lean();
+
+    // A smile brings the lower lid up, further the more it is, and takes most of its bend down away, or bends it up.
+    // Something stays open.
+    const auto bend = [&] {
+        return 0.5f * (rows(*lids, beside(-0.8f)).lower + rows(*lids, beside(0.8f)).lower) - rows(*lids, middle).lower;
+    };
+    const float hangs = bend();
+    float last        = at_rest.lower;
+    for (int step = 1; step <= 20; ++step) {
+        with(rest.upper, step * 0.05f, 0.0f);
+        const float now = rows(*lids, middle).lower;
+        need(now <= last + 0.02f,
+             "the lower lid goes up all the way of a smile: at " + said(step * 0.05f) + " it goes down.");
+        last = now;
+    }
+    const Rows smiles = rows(*lids, middle);
+    // A straight lid is a squint: below the iris the lid is a bow from a third of a smile on, only lower than at the
+    // whole.
+    const auto bow = [&] {
+        const int half = int(0.5f * IrisRadius);
+        return 0.5f * (rows(*lids, middle - half).lower + rows(*lids, middle + half).lower) - rows(*lids, middle).lower;
+    };
+    const float bows = bow();
+    lids->set(rest);
+    const float hung = bow();
+    for (const float smile : {0.33f, 0.5f, 0.67f, 0.85f}) {
+        with(rest.upper, smile, 0.0f);
+        need(bow() > bows - 0.35f * (bows - hung),
+             "the lower lid is a bow in " + said(smile) + " of a smile, as in a whole one: it bends up by " +
+                 said(bow()) + " pixels, at the whole by " + said(bows) + " and at rest by " + said(hung) + ".");
+    }
+    with(rest.upper, 1.0f, 0.0f);
+    need(at_rest.lower - smiles.lower > 0.30f * open, "a smile is seen: its lower lid comes up over " +
+                                                          said((at_rest.lower - smiles.lower) / open) +
+                                                          " of the opening.");
+    need(smiles.lower - smiles.upper > 0.10f * open, "an eye that smiles is not shut by it.");
+    need(hangs < 0.0f && bend() > 0.35f * hangs,
+         "in a smile the lower lid does not hang any more: at rest its middle is " + said(-hangs) +
+             " pixels below its ends, and in a smile " + said(-bend()) + ".");
+    // Shut, both lids meet in the arc of a laugh, and no light is left.
+    with(1.0f, 1.0f, 0.0f);
+    for (int x = 0; x < ScreenSize; ++x)
+        need(lids->at(x).lower <= lids->at(x).upper, "a laugh with shut lids leaves no light.");
+    need(bend() > 1.0f, "the arc of a laugh bends up in the middle: by " + said(bend()) + " pixels.");
+
+    // Angry, the upper lid goes down towards the inner corner, and leaves the pupil free. Worried, it is the other way.
+    // A style that is made with mirrored() has its inner corner at the right.
+    const float inner = o.worried_corners.inner > o.worried_corners.outer ? -1.0f : 1.0f;
+    with(rest.upper, 0.0f, 1.0f);
+    need(inner * (lean() - level) < 0.0f,
+         "the upper lid of an angry eye goes down towards the inner corner: by " + said(lean() - level) + " pixels.");
+    need(rows(*lids, middle).upper < Radius, "an angry eye sees with its pupil: now the lid is " +
+                                                 said((rows(*lids, middle).upper - Radius) / IrisRadius) +
+                                                 " radii below the middle.");
+    const float angry = turned(o);
+    with(rest.upper, 0.0f, -1.0f);
+    const float worried = turned(o.moved(o.worried_corners, 1.0f));
+    // A lid that lies low on the iris has no room for that, and its corners do it all.
+    if (at_rest.upper < Radius - 0.75f * IrisRadius)
+        need(inner * (worried - angry) > 3.0f,
+             "the upper lid of a worried eye turns nearer to the inner corner than that of an angry one, whatever its "
+             "corners do: by " +
+                 said(inner * (worried - angry)) + " pixels.");
+    need(inner * (lean() - level) > 0.0f,
+         "the upper lid of a worried eye goes down towards the outer corner: by " + said(lean() - level) + " pixels.");
+
+    // The corners stay on the screen, wherever a face moves them.
+    for (const Outline& face : {o.moved(o.smile_corners, 1.0f), o.moved(o.worried_corners, 1.0f)})
+        need(std::max(std::hypot(face.inner_x, face.inner_y), std::hypot(face.outer_x, face.outer_y)) * IrisRadius <
+                 Radius,
+             "a face leaves the corners of the eye on the screen.");
+    // Worried, the corners move as well, and the lids with them: seen at the lower lid, which has no face of its own
+    // then.
+    const auto low_ends = [&] { return rows(*lids, beside(-0.97f)).lower - rows(*lids, beside(0.97f)).lower; };
+    lids->set(rest);
+    const float leans = low_ends();
+    with(rest.upper, 0.0f, -1.0f);
+    need(inner * (low_ends() - leans) < -1.0f, "the inner corner of a worried eye rises, and the outer one sinks.");
+    // A little worry is seen: a half of it is two thirds of the way.
+    const float whole_way = low_ends() - leans;
+    with(rest.upper, 0.0f, -0.5f);
+    need(std::fabs((low_ends() - leans) / whole_way - 2.0f / 3.0f) < 0.1f,
+         "half a worry is two thirds of the way, not " + said((low_ends() - leans) / whole_way) + ".");
+
+    // A style may give one arc of a face alone: that one stays, and the others are made.
+    Outline own    = o;
+    own.smile_shut = {0.1f, -2.0f, 0.5f}, own.smile_lower = own.angry_upper = {};
+    const Outline made = faced(own);
+    need(made.smile_shut.y == -2.0f && made.smile_shut.pull == 0.5f, "an arc that a style gives is not made anew");
+    need(made.smile_lower.pull > 0.0f && made.angry_upper.pull > 0.0f, "an arc that a style leaves out is made");
+    need(made.worried_upper.y == o.worried_upper.y && made.worried_corners.inner == o.worried_corners.inner,
+         "a face that is there stays");
+
+    // An eye without a face has the lids that it had, and one that is told more than there is has the most.
+    with(rest.upper, 2.0f, -2.0f);
+    const uint32_t most = lids->made();
+    with(rest.upper, 1.0f, -1.0f);
+    need(lids->made() == most, "a face ends at its whole");
+    lids->set(rest);
+    need(rows(*lids, middle).lower == at_rest.lower && rows(*lids, middle).upper == at_rest.upper,
+         "after a face the lids rest as before");
+    std::printf(
+        "a smile brings the lower lid up over %.2f of the opening; the upper lid leans by %.0f pixels at rest, and "
+        "turns by %.1f from worry to anger\n",
+        (at_rest.lower - smiles.lower) / open, level, inner * (worried - angry));
+}
+
 }  // namespace
 
 int main()
 {
     shape();
+    faces();
     aside();
     round_screen();
     lids_come();
+    lids_take();
     living();
     bleeding();
     streaks_stand();

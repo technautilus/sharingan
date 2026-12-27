@@ -38,11 +38,16 @@
 
 // Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
 #define EYES_HABIT_PLACE(number, type, name, Name, own, unit, least, greatest, text) &Name,
-#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, EYES_HABITS(EYES_HABIT_PLACE)})
+#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, &Effects, EYES_HABITS(EYES_HABIT_PLACE)})
+
+// What a list of effects must keep, wherever a character writes one.
+#define EYES_LISTED_WELL                                                                                               \
+    static_assert(sound_list(Effects), "The list Effects of a character names an effect twice, or beside \"every\" or "   \
+                                       "\"none\", or has a share that is not 1 to 100")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
-using Written = std::array<const void*, 1 EYES_HABITS(EYES_ONE)>;
+using Written = std::array<const void*, 2 EYES_HABITS(EYES_ONE)>;
 #undef EYES_ONE
 // Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
 // while it compiles.
@@ -67,11 +72,18 @@ namespace pack {
 using namespace eyes::characters;
 inline constexpr Habits Whole   = EYES_HABITS_HERE;
 inline constexpr Written Places = EYES_HABIT_PLACES;
+inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
+EYES_LISTED_WELL;
+inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
 template <int place>
 inline constexpr Habits Slot = pack::Whole;
+template <int place>
+inline constexpr Shares SlotShare = pack::Share;
+template <int place>
+inline constexpr std::string_view SlotNotBuilt = pack::NotBuilt;
 }  // namespace eyes::characters
 
 #define EYES_SLOT 1
@@ -112,6 +124,18 @@ namespace eyes {
 namespace characters {
 
 inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack names beside its own.
+#ifdef EYES_CHARACTERS_LIVE
+// A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
+// eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same character
+// at the same place, for as long as it is the same: by the place the life knows whether the next eye has another one. The
+// watch is never built so.
+const Habits& given(const EyeDesign& eye);
+// Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
+// asked of All when the code is compiled begins with "Live ||", as with the styles.
+inline constexpr bool Live = true;
+#else
+inline constexpr bool Live = false;
+#endif
 // All of them, complete: that of the pack first.
 template <std::size_t... place>
 constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>)
@@ -119,6 +143,47 @@ constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>
     return {{Slot<int(place)>...}};
 }
 inline constexpr std::array<Habits, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
+
+// The effects of each of them, in the same order: what it shows of its power, and how often (engine/kinds/listed.h).
+// Beside its numbers and not among them, as only who picks an effect asks for it: once for a use of the power.
+template <std::size_t... place>
+constexpr std::array<Shares, sizeof...(place)> all_shares(std::index_sequence<place...>)
+{
+    return {{SlotShare<int(place)>...}};
+}
+inline constexpr std::array<Shares, 1 + Beside> Share = all_shares(std::make_index_sequence<1 + Beside>{});
+// The first name on the list of each of them that the pack does not build, or an empty one. For the test of a pack.
+template <std::size_t... place>
+constexpr std::array<std::string_view, sizeof...(place)> all_not_built(std::index_sequence<place...>)
+{
+    return {{SlotNotBuilt<int(place)>...}};
+}
+inline constexpr std::array<std::string_view, 1 + Beside> NotBuilt =
+    all_not_built(std::make_index_sequence<1 + Beside>{});
+
+// Whether some eye of the build answers to shaking with something else than a fight and its glare. If not, the build
+// has nothing of the other answers (engine/model/life.h).
+constexpr bool only_fights(const Habits& habits)
+{
+    return habits.on_shake == Shake::Fight && habits.after_shake == After::Glare &&
+           (habits.on_shake_hard == Shake::AsWeak || habits.on_shake_hard == Shake::Fight);
+}
+constexpr bool only_fight()
+{
+    for (const Habits& habits : All)
+        if (!only_fights(habits)) return false;
+    return true;
+}
+inline constexpr bool Answers = Live || !only_fight();
+// Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
+// else.
+constexpr bool all_turn()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns) return false;
+    return true;
+}
+inline constexpr bool AllTurn = !Live && all_turn();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
@@ -128,13 +193,32 @@ inline constexpr beside::Wearers Worn_by{};
 #endif
 EYES_WORN_WELL(Worn_by, Beside, "EYES_CHARACTERS", "character");
 
-// The character of an eye of the build. An eye that is not one of designs() has that of the pack.
-inline const Habits& of(const EyeDesign& eye)
+// The place in All of the character of an eye of the build. An eye that is not one of designs() has that of the pack.
+inline std::size_t place_of(const EyeDesign& eye)
 {
     const auto eyes = designs();
     const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
     const std::size_t place = (at - first) / sizeof(EyeDesign);
-    return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
+    return at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0;
+}
+// The character that the pack of the build gives an eye.
+inline const Habits& built(const EyeDesign& eye)
+{
+    return All[place_of(eye)];
+}
+// What the character of an eye shows of its power.
+inline const Shares& shares_of(const EyeDesign& eye)
+{
+    return Share[Beside > 0 ? place_of(eye) : 0];
+}
+// The character of an eye.
+inline const Habits& of(const EyeDesign& eye)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    return given(eye);
+#else
+    return built(eye);
+#endif
 }
 
 }  // namespace characters
@@ -147,8 +231,8 @@ inline const Habits& of(const EyeDesign& eye)
  *
  * As with the styles (EYES_WEARS_A_STYLE in styles/styles.h), a build with one character has them as constants: who has
  * it holds nothing, and every number is folded into the code as if it were written there. A build whose eyes have
- * characters of their own holds a pointer. This is the only place that knows which of the two a build is. And it is a
- * line in the class and not a class to inherit from, for the reason that is written there.
+ * characters of their own, or are given them while it runs, holds a pointer. This is the only place that knows which of
+ * the two a build is. And it is a line in the class and not a class to inherit from, for the reason that is written there.
  *
  * What the line gives:
  *   behave_as(whose)   takes on the character of an eye, that of somebody else who has one, or a character itself.
@@ -156,7 +240,7 @@ inline const Habits& of(const EyeDesign& eye)
  *   behaves_as(eye)    whether that is the character of this eye.
  *   _habits            the pointer to it, for the class itself.
  */
-#if EYES_CHARACTER_SLOTS == 0
+#if EYES_CHARACTER_SLOTS == 0 && !defined(EYES_CHARACTERS_LIVE)
 #define EYES_HAS_A_CHARACTER                                                                                           \
 public:                                                                                                                \
     template <typename Whose>                                                                                          \
