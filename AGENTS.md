@@ -71,7 +71,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`, which is `uchiha` today.
 
-**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. Most changes still turn every pattern ([issue 9](https://github.com/yunho7687/irisling/issues/9)): `NewPupil`, `Surface`, `Bloom` and `Kindle` do not.
+**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. If one of two eyes does not turn, the change between them does not turn either: [Changes for an eye that does not turn](main/apps/app_eyes/changes/README.md#changes-for-an-eye-that-does-not-turn).
 
 ## The map
 

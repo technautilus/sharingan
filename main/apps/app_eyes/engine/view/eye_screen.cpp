@@ -61,13 +61,18 @@ void EyeScreen::show(int direction)
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
     // out, and shapes that join a pattern need that pattern to be there: without it it goes through the rings.
-    const changes::Pick kind = changes::Roster::pick(from, to);
+    // Between two eyes of which one does not turn nothing turns, whatever the pack names, and a spin ends at once.
+    const bool turns         = characters::both_turn(from, to);
+    const changes::Pick kind = changes::between(from, to);
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain();
+    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
     const bool backward      = possible && kind.backward;
-    if constexpr (!characters::AllTurn) _wheel.turns(characters::of(to).turns);
+    if constexpr (!characters::AllTurn) {
+        _wheel.turns(characters::of(to).turns);
+        if (!turns) _figure->halt();
+    }
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
 }

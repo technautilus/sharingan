@@ -134,6 +134,35 @@ std::array<int, Roster::Count> pairs()
     return used;
 }
 
+// Between eyes that do not turn: nothing turns, nothing spins into rings and nothing swings, there and back alike.
+void unturned()
+{
+    int own = 0, plain = 0;
+    for (const EyeDesign& from : designs()) {
+        for (const EyeDesign& to : designs()) {
+            if (&from == &to) continue;
+            const changes::Pick there = Roster::pick(from, to, false), back = Roster::pick(to, from, false);
+            const changes::Pick spun = Roster::pick(from, to);
+            const Change& c          = there.change;
+            assert(c.turn == 0.0f && c.bounce == 0.0f && c.smear == 0.0f && c.swing == 0.0f);
+            assert(&c == &back.change && there.backward != back.backward && there.needs == back.needs);
+            // A change that can do without its turn stays the one of these two eyes.
+            if (spun.change.lives_by_its_turn()) {
+                ++plain;
+            } else {
+                assert(c.pace == spun.change.pace && c.morph.from == spun.change.morph.from &&
+                       there.needs == spun.needs);
+                ++own;
+            }
+        }
+    }
+    const Change& last = Roster::plain(false);
+    assert(last.turn == 0.0f && !last.lives_by_its_turn());
+    if (Roster::plain().lives_by_its_turn()) assert(last.swell == changes::Dilate::How.swell);
+    std::printf("eyes that do not turn: %d pairs keep their change without its turn, and %d get another one\n", own,
+                plain);
+}
+
 // A pair of eyes for each change: it is played there and back, and once more with a key in the middle of it. Every
 // time it ends, with the right eye, and nothing of it is drawn outside the round screen.
 void played(const std::array<int, Roster::Count>& used)
@@ -192,6 +221,7 @@ void played(const std::array<int, Roster::Count>& used)
 int main()
 {
     numbers();
+    unturned();
     played(pairs());
     std::puts("ok");
 }

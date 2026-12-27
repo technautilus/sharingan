@@ -220,6 +220,11 @@ inline const Habits& of(const EyeDesign& eye)
     return built(eye);
 #endif
 }
+// Whether a change between two eyes may turn: only if the patterns of both do.
+inline bool both_turn(const EyeDesign& one, const EyeDesign& other)
+{
+    return AllTurn || (of(one).turns && of(other).turns);
+}
 
 }  // namespace characters
 

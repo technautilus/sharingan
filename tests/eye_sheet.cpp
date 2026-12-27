@@ -14,7 +14,7 @@
 //
 //     refused: ...    the pack is not finished. The program ends with 1: python3 tools/check.py sheets asks for this.
 //     left out: ...   a number or a list that no file of the pack says, with the line that would say it. The eye has
-//                     that of the engine.
+//                     that of the engine. Or eyes for which the pack names no change that they may have.
 //     shared: ...     eyes that behave alike. Whether they are the same person is for the maker to say.
 //
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
@@ -46,6 +46,7 @@
 #define EYES_SHEET_KINDS false
 #endif
 #include "eye_habit_ranges.h"
+#include "eye_unfit.h"
 #include "../main/apps/app_eyes/changes/changes.h"
 #include "../main/apps/app_eyes/characters/characters.h"
 #include "../main/apps/app_eyes/effects/effects.h"
@@ -443,10 +444,11 @@ std::string times(int count, const char* what)
 
 std::string change(int from, int to)
 {
-    const changes::Pick pick = changes::Roster::pick(designs()[from], designs()[to]);
-    for (int i = 0; i < changes::Roster::Count; ++i)
-        if (changes::Roster::All[i] == &pick.change) return std::string(name_in(EYES_TEXT(EYES_CHANGES), i));
-    return "?";
+    const changes::Pick pick = changes::between(designs()[from], designs()[to]);
+    const int place          = changes::Roster::place(pick.change);
+    const std::string name(place < 0 ? "Dilate" : name_in(EYES_TEXT(EYES_CHANGES), place));
+    return name + (characters::both_turn(designs()[from], designs()[to]) ? "" : " without a turn") +
+           (place < 0 ? ", as the pack names none for them" : "");
 }
 
 // Where the numbers of an eye come from.
@@ -498,11 +500,14 @@ void show(int number)
                           (habits.ember_of == 0 ? "never"
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
-    line("finger",
-         "turns its pattern" + (eye.upright == 0 ? std::string(", which stays as it is left")
-                                                 : ", which swings back upright, in " + std::to_string(eye.upright) +
-                                                       (eye.upright == 1 ? " position" : " positions")));
-    line("turning", eye.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
+    line("finger", !habits.turns
+                       ? "does not turn its pattern"
+                       : "turns its pattern" + (eye.upright == 0
+                                                    ? std::string(", which stays as it is left")
+                                                    : ", which swings back upright, in " + std::to_string(eye.upright) +
+                                                          (eye.upright == 1 ? " position" : " positions")));
+    line("turning",
+         eye.turns && habits.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
     if (count > 1)
         line("next eye", change(number, (number + 1) % count) + ", into " + design_file((number + 1) % count));
     line("iris", part(style.iris_size) + " of the screen; lids rest at " + part(style.upper_rest) + " and " +
@@ -744,6 +749,7 @@ int main(int count, char** words)
     effects_are_built();
     characters_differ();
     words_are_its_own();
+    if (const std::string says = without_a_change(); !says.empty()) left_out.push_back(says);
     for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());
     for (const std::string& says : left_out) std::printf("left out: %s\n", says.c_str());
     for (const std::string& says : shared) std::printf("shared: %s\n", says.c_str());
