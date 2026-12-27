@@ -1,6 +1,6 @@
 # Build and flash, the long way
 
-**English** | [简体中文](FLASH.zh-CN.md)
+**English** | [简体中文](FLASH.zh-CN.md) | [日本語](FLASH.ja.md)
 
 The short way is in the [README](../README.md#build-and-flash). Here is the same with everything that can get in the way, and the two ways back.
 

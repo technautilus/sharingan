@@ -28,6 +28,7 @@ LANGUAGES = ("English", "Chinese", "Japanese")  # The columns of the table, afte
 PAGES = {  # Each page with the list: the column of its language, what is between two names, and the words of a picture.
     "README.md": (0, ", ", "The eyes of the pack {}"),
     "README.zh-CN.md": (1, "、", "{} 包里的眼睛"),
+    "README.ja.md": (2, "、", "パック {} の目"),
 }
 NOT_LISTED = {"example"}  # It is there to be copied, and its eye is nobody's.
 HEADING = "In the list of the README"
