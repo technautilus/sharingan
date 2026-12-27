@@ -39,6 +39,6 @@ These are not in the repository. A built firmware contains them, so whoever pass
 
 | Licence | Parts |
 | --- | --- |
-| MIT | [mooncake](https://github.com/Forairaaaaa/mooncake), [mooncake_log](https://github.com/Forairaaaaa/mooncake_log), [mooncake-ui](https://github.com/Forairaaaaa/mooncake-ui), [M5GFX](https://github.com/m5stack/M5GFX), [ArduinoJson](https://github.com/bblanchon/ArduinoJson), [M5IOE1](https://github.com/m5stack/M5IOE1), [M5PM1](https://github.com/m5stack/M5PM1), [BMI270_BMM150_Sensor](https://github.com/lbuque/BMI270_BMM150_Sensor), [esp-wifi-connect](https://github.com/78/esp-wifi-connect), [TinyUSB](https://github.com/hathach/tinyusb) |
+| MIT | [mooncake](https://github.com/Forairaaaaa/mooncake), [mooncake_log](https://github.com/Forairaaaaa/mooncake_log), [mooncake-ui](https://github.com/Forairaaaaa/mooncake-ui), [M5GFX](https://github.com/m5stack/M5GFX), [M5IOE1](https://github.com/m5stack/M5IOE1), [M5PM1](https://github.com/m5stack/M5PM1), [BMI270_BMM150_Sensor](https://github.com/lbuque/BMI270_BMM150_Sensor), [esp-wifi-connect](https://github.com/78/esp-wifi-connect), [TinyUSB](https://github.com/hathach/tinyusb) |
 | Apache 2.0 | [ESP-IDF](https://github.com/espressif/esp-idf), esp-dsp, esp_codec_dev, i2c_bus and cmake_utilities by Espressif |
 | BSD | The sensor drivers by Bosch inside BMI270_BMM150_Sensor (3-clause); LovyanGFX and the Adafruit fonts inside M5GFX (2-clause) |

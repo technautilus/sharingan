@@ -14,10 +14,5 @@
         "url": "https://github.com/m5stack/M5GFX.git",
         "path": "dependencies/M5GFX",
         "branch": "0.2.19"
-    },
-    {
-        "url": "https://github.com/bblanchon/ArduinoJson.git",
-        "path": "dependencies/ArduinoJson",
-        "branch": "v7.4.3"
     }
 ]
