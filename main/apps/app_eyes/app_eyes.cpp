@@ -42,6 +42,7 @@ static_assert(Rhythm::MaxSteps * Rhythm::Refresh <= EyeScreen::LongestStep * 1e6
 eyes::Soak profile;
 #elifdef STOPWATCH_EYES_PROFILE
 eyes::Profile profile;
+eyes::ShakingLog shaking_log;
 #endif
 
 // The tools that read what a watch has measured look for this name in the log.
@@ -254,6 +255,9 @@ void AppEyes::shake(uint32_t now, bool touched)
                     touched || !_screen->still());
     if (_shaking.shaken()) _last_active = now;
     _screen->shake(_shaking.strength());
+#if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
+    shaking_log.add((now - _now) * 0.001f, _shaking.shaken(), _shaking.strength());
+#endif
 }
 
 // Waits until it is time for the next picture.
