@@ -1,6 +1,6 @@
 # The packs
 
-A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it.
+A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, for all of them or for single ones, what its power shows, and how one eye turns into another. It is one small file of names, `packs/<name>/pack.h`, with a README beside it. A pack holds no code and draws nothing. Every name in it stands for a file that is in the repository already: a part in one of the folders beside this one, or an eye. The table of all eyes, `eye_designs.cpp`, lies here too. A tool writes it, and nobody edits it.
 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
 | [`espada`](espada/README.md) | Bleach: Ulquiorra and Grimmjow, two of the Espada. | 2 | No |
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
-| [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | No |
+| [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
 | [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
@@ -36,7 +36,7 @@ idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build
 
 ## See a pack without a watch
 
-The build on the computer makes a preview, a test and a cost sheet for every pack in this folder:
+The [living page](https://yunho7687.github.io/irisling/) has every pack of `main`, alive in a browser. For a pack of your own, and for more than a look, the build on the computer makes a preview, a test and a cost sheet for every pack in this folder:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview

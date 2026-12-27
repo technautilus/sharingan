@@ -2,13 +2,19 @@
 
 [English](README.md) | **简体中文**
 
-这个固件把 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的圆屏变成一只《火影忍者》里的眼睛。一共 27 只：手指可以转动它们，它们能互相变化，没人碰的时候会自己看来看去。
+眼灵是为 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 写的眼睛引擎：这个固件把手表的圆屏变成一只活的眼睛。手指可以转动它，点一下它会发动瞳力，没人碰的时候它会自己看来看去。
+
+手表里有哪些眼睛，由**组合包**决定。默认的组合包是写轮眼，有《火影忍者》和《博人传》里的 27 只眼睛。[其他组合包](main/apps/app_eyes/packs/README.md)（英文）里有《鬼灭之刃》《电锯人》《死神》《海贼王》里的名眼，以及《火影忍者》里的更多眼睛。你也可以[做一只自己的眼睛](#做一只自己的眼睛)。引擎本身不涉及任何一只具体的眼睛。
+
+**[在浏览器里看活的眼睛](https://yunho7687.github.io/irisling/)：** 运行的就是手表的代码，有全部组合包，还有一个编辑器可以做自己的眼睛。不需要手表。
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：第一次眨眼、瞥向一旁、睁大、图案转一圈、出现一瞬间的重影，然后平静下来"></p>
 
-眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。在手表上实测，没有一帧迟到，也没有画面撕裂。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
+眼睛没有任何一部分是预先存好的图片或动画。屏幕每刷新一次，手表就重新画一次眼睛，每秒约 59 次。默认组合包在手表上实测，没有一帧迟到，也没有画面撕裂。本页的动画不是拍摄的，而是预览工具在电脑上用固件的绘图代码渲染的，速度与手表上一致。
 
 ## 眼睛
+
+这里介绍的是默认组合包。按键、手指和摇晃在每个组合包里作用相同；眼睛、瞳力和变化则各有各的。
 
 <p align="center">
   <img src="docs/images/changes.gif" width="260" alt="十只眼睛依次变化，从一勾玉到带土和卡卡西的万花筒"><br>
@@ -53,11 +59,13 @@
 
 <p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="一只大眼睛：深红色的虹膜，上半部分近乎黑色，下缘呈锯齿状，瞳孔是白色的，它看来看去，不时眨眼"></p>
 
-后来又加入了更多内容：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中有些眼睛与写轮眼无关：它们是其他作品里的名眼，照着动画的画面画成。上面这只是《鬼灭之刃》里灶门炭治郎的眼睛。
+一块手表编译时用一个组合包。[组合包的页面](main/apps/app_eyes/packs/README.md)列出了全部组合包、编译方法，以及哪些已经在手表上实测过。
 
-默认的手表上没有这些。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
+组合包由现成的部分拼成：[眼形](main/apps/app_eyes/styles/README.md)、[性格](main/apps/app_eyes/characters/README.md)、[瞳力效果](main/apps/app_eyes/effects/README.md)、[变化](main/apps/app_eyes/changes/README.md)和[眼睛](tools/eyes/patterns/README.md)。其中许多眼睛与写轮眼无关：它们是其他作品里的名眼，照着动画的画面画成。上面这只是《鬼灭之刃》里灶门炭治郎的眼睛。每个页面都展示了有哪些内容，并说明怎样选用（目前只有英文）。
 
 ## 做一只自己的眼睛
+
+**做一只眼睛最快的办法**是用[活眼睛网页](https://yunho7687.github.io/irisling/)里的编辑器（界面是英文）。选一只眼睛，按 *Make it yours*，再改颜色、形状和瞳孔。*For a pull request* 会写出仓库需要的两个文件：眼睛的图案，和只含这一只眼睛的组合包。能选的形状都是仓库里已经画好的；新的形状要自己画。
 
 想加自己的东西，只要新建一个文件；效果和变化还要在同类的旁边加一行。不用改别人的代码。没有手表也能在电脑上看到结果。
 
@@ -66,9 +74,9 @@
 | **一只眼睛：** 图案和颜色。只画一个形状就够了，手表会把它绕着中心重复。 | `tools/eyes/patterns/<name>.py` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye) |
 | **一种瞳力效果：** 瞳力的另一种表现。 | `main/apps/app_eyes/effects/<name>.h` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) |
 | **一种变化：** 一只眼睛怎样变成另一只。 | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
-| **一种眼形：** 轮廓、眼皮、眼白和阴影。只有数字，没有代码。 | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
+| **一种眼形：** 轮廓、眼皮、眼白和阴影，还可以加上眼线和眼睛周围的肤色。只有数字，没有代码。 | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
 | **一种性格：** 多久眨眼、瞥视、凝视、发光，动作多快。只有数字，没有代码。 | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
-| **一个组合包：** 手表里有哪些眼睛，用哪种眼形、性格和瞳力。只写几个名字，没有代码。 | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
+| **一个组合包：** 手表里有哪些眼睛，用哪种眼形、性格和瞳力；单只眼睛也可以有自己的眼形和性格。只写几个名字，没有代码。 | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
 
 编译和刷进手表的就是一个组合包：手表原本的样子是其中一个，其余的见[组合包列表](main/apps/app_eyes/packs/README.md)（英文）。所以，只想从已有的内容里挑选、配出自己的手表，写一个文件就够了，不用画图。
 
@@ -146,9 +154,9 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |
 | `tests/` | 在电脑上运行的测试。 |
 | `tools/` | 眼睛的图案（`eyes/`）、用手表自己的代码在电脑上画出屏幕的预览工具、活眼睛的网页（`eyes_web/`），以及生成字体和图标的脚本。 |
-| `web/` | 从浏览器直接安装现成固件的网页，由 `tools/make_site.py` 生成。目前还没有公开。 |
+| `web/` | 将来用浏览器直接安装现成固件的网页，由 `tools/make_site.py` 生成。还没有在手表上试过，也没有公开。 |
 
-没有手表也能看到活的眼睛，也可以修改它。[`tools/eyes_web`](tools/eyes_web/README.md) 是一个网页，在任何浏览器里都能打开手表上的这只眼睛：点它、拖它、摇它。下面的命令把所有眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
+没有手表也能看到活的眼睛，也可以修改它。在任何浏览器里打开[活眼睛网页](https://yunho7687.github.io/irisling/)，就能看到手表上的眼睛：点它、拖它、摇它。它的源码在 [`tools/eyes_web`](tools/eyes_web/README.md)。下面的命令把默认组合包的眼睛和它们之间的变化画成 PNG 文件。一起编译出来的 `gaze_preview` 可以把活的眼睛录成动画：
 
 ```bash
 python3 fetch_repos.py mooncake-ui      # 只需一次
@@ -171,7 +179,7 @@ build/eyes_preview/eyes_preview build/eyes_preview/out
 
 **不属于 MIT 的部分：** 勾玉和八只万花筒的图形，是根据 ShounenSuki 和 Ju gatsu mikka 在 Wikimedia Commons 上的图画制作的，使用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans)。本页上这些眼睛的图片和启动器图标也一样。[THIRD_PARTY.md](THIRD_PARTY.md) 列出了这些图画，以及用到的字体和库各自的许可证。
 
-这是一个粉丝出于兴趣做的个人小项目，与 M5Stack 以及《火影忍者》《博人传》的权利人都没有关系，也没有得到他们的认可；名称和设计归权利人所有。
+这是一个粉丝出于兴趣做的个人小项目，与 M5Stack 以及《火影忍者》《博人传》和其他作品的权利人都没有关系，也没有得到他们的认可；名称和设计归权利人所有。
 
 ## 致谢
 

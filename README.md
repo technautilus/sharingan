@@ -2,13 +2,19 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-Firmware that turns the round screen of the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) into an eye from Naruto. There are 27 of them. They turn under your finger, change into each other, and look around when you leave them alone.
+An eye engine for the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch): firmware that turns its round screen into a living eye. The eye turns under your finger, shows its power when you tap it, and looks around when you leave it alone.
+
+Which eyes a watch has is decided by its **pack**. The default pack is the Sharingan, with 27 eyes from Naruto and Boruto. [Other packs](main/apps/app_eyes/packs/README.md) have well-known eyes of Demon Slayer, Chainsaw Man, Bleach and One Piece, and more of Naruto. You can [make an eye of your own](#make-it-your-own), too. The engine names none of them.
+
+**[See it live in your browser](https://yunho7687.github.io/irisling/):** the code of the watch with every pack, and an editor for your own eye. You need no watch for it.
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks for the first time, glances aside, opens wide, turns its pattern once around, is seen twice for a moment and calms down again"></p>
 
-No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second. In the measurements on the watch no picture came late and none was torn. The animations on this page are not filmed: the preview tool renders them on a computer with the drawing code of the firmware, at real speed.
+No part of an eye is a stored picture or a film. The watch draws the eye anew for every refresh of the panel, about 59 times a second. When the default pack was measured on the watch, no picture came late and none was torn. The animations on this page are not filmed: the preview tool renders them on a computer with the drawing code of the firmware, at real speed.
 
 ## The eyes
+
+This is the default pack. The keys, the finger and the shaking do the same in every pack; the eyes, their powers and their changes are its own.
 
 <p align="center">
   <img src="docs/images/changes.gif" width="260" alt="Ten eyes that turn into each other, from one tomoe to the eye of Obito and Kakashi"><br>
@@ -53,11 +59,13 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 
 <p align="center"><img src="docs/images/patterns/tanjiro.gif" width="233" alt="A large eye with a crimson iris that is nearly black in its upper part, with a jagged edge and a white pupil, looking about and blinking"></p>
 
-More parts have been added since: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Some of the eyes are no Sharingan at all: they are famous eyes of other series, drawn after stills of the anime. The one you see here is Tanjiro's, of Demon Slayer.
+A watch is built with one pack, and [the page of the packs](main/apps/app_eyes/packs/README.md) shows them all, how to build one, and which of them have been measured on a watch.
 
-None of them is on the watch as it comes. Each page shows what there is, and says how to choose it.
+A pack puts together parts that lie ready: [shapes of the eye](main/apps/app_eyes/styles/README.md), [characters](main/apps/app_eyes/characters/README.md), [effects of its power](main/apps/app_eyes/effects/README.md), [changes from one eye to the next](main/apps/app_eyes/changes/README.md), and [eyes](tools/eyes/patterns/README.md). Many of the eyes are no Sharingan at all: they are famous eyes of other series, drawn after stills of the anime. The one you see here is Tanjiro's, of Demon Slayer. Each page shows what there is, and says how to choose it.
 
 ## Make it your own
+
+**The quickest way to an eye** is the editor of the [living page](https://yunho7687.github.io/irisling/). Choose an eye, press *Make it yours*, and change its colours, its shapes and its pupil. *For a pull request* writes the two files that the repository needs: the drawing, and a pack with this eye alone. The shapes to choose from are those that are drawn already; a new one is a drawing of your own.
 
 You can add something of your own in a file of its own. An effect and a change need one more line, beside those of the others. You do not have to change anybody else's code, and you can look at the result on the computer, without a watch.
 
@@ -66,9 +74,9 @@ You can add something of your own in a file of its own. An effect and a change n
 | **An eye:** a pattern with its colours. One shape is enough, the watch repeats it around the middle. | `tools/eyes/patterns/<name>.py` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye) |
 | **An effect:** another way to show the power. | `main/apps/app_eyes/effects/<name>.h` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) |
 | **A change:** how one eye turns into another. | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
-| **A shape of the eye:** its outline, lids, white and shadow. All numbers, no code. | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
+| **A shape of the eye:** its outline, lids, white and shadow, and if you like a line along the lids and a skin around them. All numbers, no code. | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
 | **A character:** how often it blinks, glances, stares and glows, and how fast. All numbers, no code. | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
-| **A pack:** which eyes your watch has, in which shape, with which character and powers. A few names, no code. | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
+| **A pack:** which eyes your watch has, in which shape, with which character and powers, for all of them or for single eyes. A few names, no code. | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
 
 A pack is what you build and flash: the watch as it comes is one, and [the packs](main/apps/app_eyes/packs/README.md) shows the others. So a watch with your own choice of what is there already needs one file and no drawing.
 
@@ -146,9 +154,9 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 | [`main/assets/`](main/assets/README.md) | Fonts, icons and the startup sound. |
 | `tests/` | Tests that run on the computer. |
 | `tools/` | The drawings of the eyes (`eyes/`), previews that draw the screens on the computer with the watch's own code, the page with the living eye (`eyes_web/`), and scripts that make the fonts and icons. |
-| `web/` | A page that installs a ready firmware from the browser. `tools/make_site.py` makes it. It is not public yet. |
+| `web/` | A page that is to install a ready firmware from the browser. `tools/make_site.py` makes it. It has not been tried on a watch, and is not public yet. |
 
-You do not need a watch to see the eye alive, or to work on it. [`tools/eyes_web`](tools/eyes_web/README.md) is a page with the eye of the watch, for any browser: tap it, drag it, shake it. The command below draws all the eyes, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
+You do not need a watch to see the eye alive, or to work on it. The [living page](https://yunho7687.github.io/irisling/) has the eye of the watch, for any browser: tap it, drag it, shake it. [`tools/eyes_web`](tools/eyes_web/README.md) is its source. The commands below draw the eyes of the default pack, and the changes between them, as PNG files. `gaze_preview`, built with it, films the living eye:
 
 ```bash
 python3 fetch_repos.py mooncake-ui      # once
@@ -171,7 +179,7 @@ The code is under the [MIT licence](LICENSE), © 2026 Yunho Ding and M5Stack Tec
 
 **Not under MIT:** the shapes of the tomoe and of eight Mangekyo eyes are made from drawings on Wikimedia Commons by ShounenSuki and Ju gatsu mikka, and are under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). So are the pictures of these eyes on this page and the launcher icon. [THIRD_PARTY.md](THIRD_PARTY.md) names the drawings, and the fonts and libraries with their licences.
 
-This is a personal hobby project by a fan, made for fun. It is not affiliated with or endorsed by M5Stack or the rights holders of Naruto and Boruto, to whom the names and designs belong.
+This is a personal hobby project by a fan, made for fun. It is not affiliated with or endorsed by M5Stack or the rights holders of Naruto and Boruto or of the other series, to whom the names and designs belong.
 
 ## Thanks
 

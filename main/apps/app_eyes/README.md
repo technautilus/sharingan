@@ -1,6 +1,6 @@
 # The eye of Irisling
 
-The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. This page is for those who want to read the code, or add something of their own.
+The app that turns the round screen into an eye. The launcher calls it Irisling, whichever pack is built. Its icon is an eye of the default pack: one that comes from the pack is planned. [The README of the repository](../../../README.md) shows what it does and how to use it. The [living page](https://yunho7687.github.io/irisling/) shows the eyes of every pack in a browser, drawn by this code. This page is for those who want to read the code, or add something of their own.
 
 Nothing of the eye is a stored picture or a film. For every refresh of the panel, 59 times a second, the app works out a **pose**: where the eye looks, how its lids stand, what its power shows. Then it draws the eye in that pose. A picture has to be ready within one refresh, 16.8 ms, on both cores of an ESP32-S3.
 
@@ -19,11 +19,11 @@ The app has three places, as a game has an engine and its maps:
 | Engine | `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
 | | `engine/view/` | The drawing. |
 | | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
-| | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h`, and `outline.h` for a style. `mirror.h` makes the right eye of a style. |
+| | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h` with the table of its numbers in `habits.h`, and `outline.h` for a style with the table in `style.h`. `mirror.h` makes the right eye of a style. |
 | | `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
 | Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
 | | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |
-| | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
+| | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
 | Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
@@ -87,7 +87,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | Its `#include` in `effects/effects.h`, and its name in the list `EYES_EFFECTS` of a pack. All effects of that list are built, and the eye picks among them. |
 | A change from one eye to another | `changes/<name>.h` | Its `#include` in `changes/changes.h`, and its name in the list `EYES_CHANGES` of a pack. All changes of that list are built, and two eyes get the first in it that is theirs. |
-| A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. One style is built. |
+| A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. A pack has one for all its eyes, and may give single eyes another. |
 | A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. A pack has one for all its eyes, and may give single eyes another. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `packs/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
 | A pack, which is a watch of its own | [`packs/<name>/pack.h`](packs/README.md) | `-DEYES_PACK=<name>` for the build. |
@@ -243,7 +243,7 @@ Neither of them follows a glow: a tenth of that light is still there when the ne
 
 A key takes the eye to the next one, and what is seen then is a **change**: the pattern spins, and on its way the old shapes become the new ones. There are five kinds. Between the eyes with tomoe it is a calm turn; from three tomoe to a Mangekyo the tomoe are flung into the pattern; from one Mangekyo to another the old pattern dissolves into rings and the new one comes out of them; a Mangekyo keeps its own pattern while the brother's joins it, and is the Eternal one; and the Rinnegan push the old eye out with ripples. Each kind is one file in `changes/`.
 
-Three more lie there that are not on the watch as it comes: [`changes/README.md`](changes/README.md) shows them, and says how to select them.
+Four more lie there that are not on the watch as it comes: [`changes/README.md`](changes/README.md) shows them, and says how to select them.
 
 A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 
@@ -309,6 +309,8 @@ The app takes a new eye as it comes, by what it is and not by its number:
 ### Add an eye
 
 Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
+The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes and its pupil, and take the drawing and the `pack.h` from *For a pull request*. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
 
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
