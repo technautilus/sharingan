@@ -295,13 +295,21 @@ int main()
             return std::pair{r * std::cos(at), r * std::sin(at)};
         });
     }
+    // Over the edge of the iris on all sides: beside it is the white of the eye, and there is no shape on that. Only
+    // for the ball, as they are too large to be drawn three times as large.
+    Shapes beyond;
+    beyond.disc(-0.6f * Radius, 0.0f, 0.7f * Radius, 0.5f * Radius);
+    beyond.disc(0.6f * Radius, 20.0f, 0.7f * Radius, 0.4f * Radius);
+    beyond.disc(0.0f, 0.0f, 1.2f * Radius, 0.2f * Radius);
+    beyond.disc(10.0f, 0.0f, 0.2f * Radius, 1.2f * Radius);
     const std::pair<const char*, const Shapes*> all[] = {
-        {"large", &large}, {"small", &small}, {"flat", &flat_ones}, {"wild", &wild}};
+        {"large", &large}, {"small", &small}, {"flat", &flat_ones}, {"wild", &wild}, {"beyond", &beyond}};
     int pictures = 0;
     for (const auto& [name, shapes] : all) {
         for (const EyeDesign* eye : {&red, &black}) {
             const std::string what = std::string(name) + (eye == &red ? " over red" : "");
             for (const float scale : {1.0f, 0.9f, 3.3f}) {
+                if (shapes == &beyond) break;
                 for (const float arc : {0.0f, 0.03f}) {
                     flat(what + ", " + std::to_string(scale) + " large, turning " + std::to_string(arc), *eye, *shapes,
                          scale, arc);
