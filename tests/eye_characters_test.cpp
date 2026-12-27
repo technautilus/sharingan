@@ -243,9 +243,13 @@ void keys()
     const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
         return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
     });
-    const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
+    // This test shakes hard. Where that makes nobody fight, but light shaking does, a fight is only on the way there.
+    const bool hard = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return (one.on_shake_hard == Shake::AsWeak ? one.on_shake : one.on_shake_hard) == Shake::Fight;
+    });
+    const bool glarer = std::any_of(characters::All.begin(), characters::All.end(),
                                      [](const Habits& one) { return one.after_shake == After::Glare; });
-    need(blinks >= 40 && (fights >= least || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
+    need(blinks >= 40 && (fights >= (hard ? least : 1) || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
              std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
              std::to_string(runs));

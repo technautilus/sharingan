@@ -118,6 +118,19 @@ The skin lights the whole screen, all the time. The heaviest pictures are those 
 | `orochimaru` | Orochimaru | 大蛇丸 | 大蛇丸 |
 | `sakura` | Sakura | 春野樱 | 春野サクラ |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `orochimaru` | Signature | It waits and does not move, and now and then its lids narrow. Its power is mostly a strike: the iris draws back slowly, and is before you at once. | 它等着，一动不动，偶尔眯起眼睛。它的力量多半是突袭：虹膜慢慢后退，然后一下子到你面前。 | 動かずに待ち、ときどき目を細めます。力はたいてい襲撃です。虹彩がゆっくり退き、一瞬で目の前に来ます。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `sakura` | Signature | It blinks lightly, about 17 times a minute, and often looks aside. With its power it mostly looks aside, worried, comes back, and the iris thumps once, hard. | 它轻轻眨眼，一分钟大约 17 次，常看别处。发动力量时，它多半先担心地看向一侧，再回来，然后虹膜重重跳动一次。 | 一分間に約 17 回、軽くまばたきし、よく目をそらします。力を使うと、たいてい心配そうに横を見てから戻り、虹彩が一度強く脈打ちます。 |
+| | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
+| | Shaken | The least of it is enough: the lids go up, and its look jumps to all sides. Then it looks at you and blinks. | 稍微一摇就够了：眼睑抬起，视线向四处跳动。停下后，它看着你，眨一次眼。 | ほんの少し揺さぶるだけで目を見開き、視線があちこちへ跳びます。収まると、あなたを見てまばたきします。 |
+
 ## Made by
 
 Yunho Ding, with Claude. The files are under the MIT licence. Orochimaru and Sakura belong to Masashi Kishimoto's Naruto and its publishers: these are a fan's drawings of the eyes, made by looking at the series, and no picture of the series is in the repository.
