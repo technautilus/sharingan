@@ -167,7 +167,9 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 }
 const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 {
-    static constexpr Shares Every = shares_in<Shares>({}, EYES_TEXT(EYES_EFFECTS));
+    // An empty list would be no effect at all.
+    static constexpr Listed Any[] = {{.effect = EveryEffect}};
+    static constexpr Shares Every = shares_in<Shares>(Any, EYES_TEXT(EYES_EFFECTS));
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->shares[its];
     return own::visitor ? Every : built_shares(eye);

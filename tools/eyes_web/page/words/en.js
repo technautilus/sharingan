@@ -80,6 +80,7 @@ WORDS.en = {
   upperBend: "Upper bend",
   lowerBend: "Lower bend",
   bend: "Bend",
+  groupIris: "Iris",
   groupWhite: "White",
   groupShadow: "Shadow",
   groupSkin: "Skin",

@@ -77,6 +77,7 @@ WORDS.zh = {
   upperBend: "上眼皮弯度",
   lowerBend: "下眼皮弯度",
   bend: "弯度",
+  groupIris: "虹膜",
   groupWhite: "眼白",
   groupShadow: "影子",
   groupSkin: "肤色",
@@ -266,6 +267,7 @@ WORDS.zh = {
     skin: ["肤色", "眼睛周围、眼皮和眼线外面的皮肤：黑色就是没有皮肤，只有黑夜"],
     skin_full: ["皮肤到哪里", "从屏幕中心往外，到哪里为止还是完整的肤色"],
     skin_end: ["皮肤的尽头", "皮肤从那里开始变暗，到这里就全是黑夜：0 就是没有皮肤"],
+    iris_tall: ["虹膜高度", "完整的眼睛里，虹膜的高是宽的多少倍：大于 1 就是竖长的椭圆"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
@@ -284,6 +286,8 @@ WORDS.zh = {
       "“皮肤的尽头”不能比“皮肤到哪里”更靠里。",
     "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":
       "眼睛看得最远时，虹膜也要留在屏幕里：把中心到屏幕边算作 1，它的边现在到了 {a}。把“虹膜大小”或“左右看”调小一点。",
+    "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
+      "不管眼睛看向哪里，竖长的虹膜都要留在圆屏里：把中心到屏幕边算作 1，往旁边看 {a}、往下看 {b} 时，它的边到了 {c}。把“虹膜高度”、“虹膜大小”、“战斗往上”或“战斗往下”调小一点。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
       "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
