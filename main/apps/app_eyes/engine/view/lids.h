@@ -90,6 +90,15 @@ public:
         const Column& lid = _columns[column];
         return {lid.upper, lid.lower, lid.up, lid.down};
     }
+    // The one above the opening or the one below it, for all columns of a piece in which both lie clear of each other.
+    // This is for lids over the whole screen.
+    LidLine::Slant slant(int column, bool below) const
+    {
+        const LidPlace &here = _asked[column / Piece], &next = _asked[column / Piece + 1];
+        const Column& lid    = _columns[column];
+        return below ? _line.slant(column, true, here.lower, next.lower, lid.down)
+                     : _line.slant(column, false, here.upper, next.upper, lid.up);
+    }
     // Whether the line lies in any of these rows. It lies beyond those with light, too.
     bool lineIn(int top, int rows) const
     {

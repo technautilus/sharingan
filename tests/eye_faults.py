@@ -40,13 +40,15 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
+LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
+ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
+TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
@@ -284,8 +286,13 @@ FAULTS = {
     "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
     "a column that the end of a streak has left first is forgotten": (TEARS, "            made.whole_from =\n", "            if (bottom > top && top < (Middle + reach(x)) * Sub) made.whole_from =\n", STEEP),
     "light between the lids goes on beyond the rim of the round screen": (LIDS, "if constexpr (RimCuts) {", "if constexpr (false) {", STEEP),
-    "the line lies over the edge of the eye": (LINE, "                    line -= std::min(part(middle - eye.upper", "                    line -= 0 * std::min(part(middle - eye.upper", LINED),
-    "the line goes on beyond the rim of the round screen": (LINE, "std::max({first - up, top, ScreenSize / 2 - high});", "std::max({first - up, top, 0});", LINED),
+    "the line lies over the edge of the eye": (LINE, "line -= std::min(inside((middle - eye.upper)", "line -= 0 * std::min(inside((middle - eye.upper)", LINED),
+    "the line goes on beyond the rim of the round screen": (LINE, "std::min({last + down + 1, end, ScreenSize / 2 + rim});", "std::min({last + down + 1, end, ScreenSize});", TWO_LINES),
+    "the line of an open eye lies over the edge of the eye": (LINE, "add(pixel, inside(above) - inside(under));", "add(pixel, below ? inside(above) : inside(above) - 0 * inside(under));", LINED),
+    "the line of an open eye goes on beyond the rim of the round screen": (LINE, "if (round) y =", "if (false) y =", LINED),
+    "two lines that meet are drawn one by one": (LINE, "if (std::max(opens, ends) <= closes && opens <= begins) here.between", "here.between", LINED),
+    "the lower line begins a strip too late": (LINE, "if (end > here.between) side(", "if (top > here.between + 8) side(", LINED),
+    "the line is full one row too far": (LINE, "wholes = last - soft_end - (first + soft + 1)", "wholes = last - soft_end + 1 - (first + soft + 1)", LINED),
     "the line gets thinner where a lid is steep": (LINE, "return std::min(quick_root(1.0f + slope * slope), MostSteep);", "return std::min(1.0f + 0.0f * slope, MostSteep);", LINED),
     "the line has one width from corner to corner": (LINE, "return middle + ((side < 0.0f ? in : out) - middle) * side * side;", "return middle + 0.0f * (in + out) * side;", LINED),
     "lids that have met still have two lines": (LINE, "const bool met    = here.upper > here.lower;", "const bool met    = false;", LINED),
@@ -295,6 +302,10 @@ FAULTS = {
     "a strip with the line in it is taken for night": (SCREEN, " || lids.lineIn(top, rows)", "", LINED),
     "the halo begins at the lid, under the line": (HALO, "lids.outer(", "lids.at(", LINED),
     "the blood hangs from the lid, over the line": (TEARS, "lids.outer(x).lower", "lids.at(x).lower", LINED),
+    "the lower line stays as wide in a shut eye": (LINE, "1.0f - (1.0f - style.lower_line_shut) *", "1.0f - 0.0f *", TWO_LINES),
+    "the lower line gives way from the rest of the eye on": (LINE, "std::clamp(2.0f * closed - 1.0f, 0.0f, 1.0f)", "std::clamp(closed, 0.0f, 1.0f)", TWO_LINES),
+    "the point of the lower line stays as wide in a shut eye": (LINE, "style.upper_line_out, out, slopes", "style.upper_line_out, style.lower_line_out, slopes", TWO_LINES),
+    "the lower line gives way in a glare": (LIDS, "LidLine::share(*_style, up.closed)", "LidLine::share(*_style, std::max(up.closed, glare))", TWO_LINES),
     "the edges of the line cross before its point": (LINE, "if (top_bend - bottom_bend > most) {", "if (false && most > 0.0f) {", LINED),
     "lids that stand keep the line of the eye before": (LIDS, "        if constexpr (styles::Lined) _line.forget();\n    }\n    if (pose", "    }\n    if (pose", TWO_LINES),
     "an eye without a line ends where the line of the eye before did": (LINE, "        _places = {};", "", TWO_LINES),
@@ -306,9 +317,28 @@ FAULTS = {
     "the first picture of an eye has the night for its skin": (SKIN, "another && _step > 0 ? 0 :", "another ? 0 :", TWO_SKINS),
     "the skin of the next eye comes in the picture after the last one went": (SKIN, "another && _step > 0 ? 0 : _changed ? _step", "another && _step > 0 ? 0 : _changed && !another ? _step", TWO_SKINS),
     "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
-    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone", "tone", SKINNED),
-    "the halo is lost in the skin": (SKIN, "            if (halo) {", "            if (false) {", SKINNED),
-    "the skin does not fade": (SKIN, "return square <= _from ? 0", "return square <= 1 << 30 ? 0", SKINNED),
+    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(full, uint32_t(Sub - taken) >> 1) : full", "full", SKINNED),
+    "the skin lies over an edge that is clear of the others": (SKIN, "sum(*pixel, dimmed(tones[y & 1], part))", "tones[y & 1]", SKINNED),
+    "a pixel at an edge has the tone of the skin in the other rows": (SKIN, "dimmed(tones[y & 1], part)", "dimmed(tones[~y & 1], part)", ALL_SKIN),
+    "the skin beside an edge has the tones of the other rows": (SKIN, "const uint16_t one = tones[first & 1], other = tones[~first & 1];", "const uint16_t one = tones[~first & 1], other = tones[first & 1];", ALL_SKIN),
+    "of an odd number of rows beside an edge the last one has no skin": (SKIN, "if (last > first && ((last - first) & 1)) *pixel = one;", "", ALL_SKIN),
+    "a skin that fades is taken for one in a single tone at an edge": (SKIN, " || top < Half - full || end > Half + full) return false;", ") return false;", SKINNED),
+    "lids that nearly meet are taken for two edges clear of each other": (SKIN, "if (near.eye_from >= near.eye_to || ", "if (", TWO_LINED_SKINS),
+    "the skin below the eye has the edge of the lid above it": (LIDS_H, "return below ? _line.slant(column, true, here.lower, next.lower, lid.down)", "return below ? _line.slant(column, true, here.upper, next.upper, lid.down)", ALL_SKIN),
+    "the skin ends at the lid and not at its line": (LINE_H, "if (here.lower <= here.upper) return {from", "if (here.lower <= here.upper + 32000) return {from", SKINNED),
+    "a colour that is full runs over into the next one": (SKIN_H, "if (((a ^ b ^ all) & 0x10820) == 0) return", "if (((a ^ b ^ all) & 0x10800) == 0) return", ALL_SKIN),
+    "the halo is lost in a skin of one tone": (SKIN, "*pixel = tone[light >> 8], std::swap(tone, next);", "std::swap(tone, next);", ALL_SKIN),
+    "the halo beside the lids is lost in a skin that fades": (SKIN, "*pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);", "std::swap(tone, next);", SKINNED),
+    "the halo beside the lids has the tones of the other rows": (SKIN, "tones[2 * (y & 1) + (x & 1)][Halo::Before]", "tones[2 * (~y & 1) + (x & 1)][Halo::Before]", ALL_SKIN),
+    "the halo takes the skin away": (SKIN, "sum(halo._tones[place][i], _tones[place][0])", "halo._tones[place][i]", ALL_SKIN),
+    "the halo lies on a skin that was lighter": (SCREEN, ", _skin->over(*_halo);", ";", ALL_SKIN),
+    "the halo is laid on the edge of the eye as on its skin": (SKIN, "eye_from = std::clamp(row(middle - soft + 1), y, until);", "eye_from = std::clamp(row(middle + soft), y, until);", ALL_SKIN),
+    "the skin is laid over the edge of a lid that comes nearer": (SKIN, "(std::min(one.upper, other.upper) >> 6) - up", "(std::min(one.upper, other.upper) >> 6) + up", SKINNED),
+    "the skin stays where the lids stood": (SKIN, "_lids == &lids && _made == lids.made() && !another", "_lids == &lids && !another", SKINNED),
+    "a lid that is steep takes no more of the skin than a flat one": (SKIN, "steps[across] = uint16_t((Sub / 2 * Sub + across - 1) / across)", "steps[across] = uint16_t(Sub / 2)", SKINNED),
+    "the halo is laid on the edge below the eye as on its skin": (SKIN, "eye_to = std::clamp(row(middle + soft), y, until);", "eye_to = std::clamp(row(middle - soft), y, until);", ALL_SKIN),
+    "the halo is laid on the point of the eye as on its skin": (SKIN, "eye_from = std::clamp(here.from, y, until), ", "eye_from = std::clamp(here.to, y, until), ", TWO_LINED_SKINS),
+    "the skin does not fade": (SKIN, "square <= from ? 0", "square <= 1 << 30 ? 0", SKINNED),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),

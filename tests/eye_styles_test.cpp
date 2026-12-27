@@ -305,7 +305,8 @@ void lids_are_never_of_the_other_eye()
         for (int picture = 0; picture < at; ++picture) live(shown, picture);
         const Pose before = screen.life().pose();
         const bool lidded = !screen.life().quiet();
-        need(&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old,
+        // They put the style of the eye on in its first picture: a key that comes before it finds that of the pack.
+        need(at == 0 || (&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old),
              "before the key all is of the eye that is shown");
         ++runs, with_lids += lidded;
         blinks += before.press > 0.0f, glares += before.glare > 0.5f, stares += before.near > 0.0f;

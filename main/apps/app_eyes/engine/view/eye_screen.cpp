@@ -156,7 +156,7 @@ void EyeScreen::pose()
 {
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
-    if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f);
+    if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -242,11 +242,19 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     if (lit) _lids->draw(top, rows, left, width, first);
     _lids->drawLine(top, rows, left, width, first);
     clock.to(_times[half].lids);
-    _halo->draw(top, rows, left, width, first);
-    clock.to(_times[half].halo);
-    if constexpr (styles::Skinned) {
-        _skin->draw(*_lids, _halo->in(top, rows), top, rows, left, width, first);
+    if (styles::Skinned && _skin->in(top, rows)) {
+        const bool halo = _halo->in(top, rows);
+        _skin->lay(*_lids, halo, top, rows, left, width, first);
         clock.to(_times[half].skin);
+        if (halo) {
+            _skin->glow(*_lids, *_halo, top, rows, left, width, first);
+            clock.to(_times[half].halo);
+            _skin->soften(*_lids, top, rows, left, width, first);
+            clock.to(_times[half].skin);
+        }
+    } else {
+        _halo->draw(top, rows, left, width, first);
+        clock.to(_times[half].halo);
     }
     _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);

@@ -172,7 +172,7 @@ public:
             _over.assign(_over.size(), 0);
             if (lidded)
                 strips([&](int top, int rows,
-                           uint16_t* pixels) { skin.draw(lids, false, top, rows, 0, ScreenSize, pixels); },
+                           uint16_t* pixels) { if (skin.in(top, rows)) skin.lay(lids, false, top, rows, 0, ScreenSize, pixels); },
                        _over);
             cost[Asked::Around] = lit(_over);
             for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
