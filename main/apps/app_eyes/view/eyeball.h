@@ -116,6 +116,12 @@ public:
         const float ny = _ny * _unflat, nx = _nx * _unflat;  // Of a step down the screen.
         return {along * _nx * _nx + beside * _ny * _ny, (along - beside) * _nx * ny, along * ny * ny + beside * nx * nx};
     }
+    // The rim is an ellipse around middleX() and middleY(): so far it reaches to both sides.
+    float wide() const
+    {
+        const Form f = form();
+        return std::sqrt(f.yy / (f.xx * f.yy - f.xy * f.xy));
+    }
     float middleX() const
     {
         return _middle * _size * _nx;

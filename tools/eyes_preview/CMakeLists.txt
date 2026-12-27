@@ -85,6 +85,7 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
+        eyes_without_white
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
@@ -122,6 +123,8 @@ endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_all_effects PUBLIC ${new_effects})
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
+# A style that no part of the app has: see tests/eye_without_white.h. The path is from styles/.
+target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
@@ -207,6 +210,7 @@ add_eye_test(eye_style_test eyes eye_style_test)
 foreach(style ${styles})
     add_eye_test(eye_style_test_${style} eyes_style_${style} eye_style_test)
 endforeach()
+add_eye_test(eye_style_test_without_white eyes_without_white eye_style_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
 foreach(character ${characters})

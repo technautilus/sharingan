@@ -327,6 +327,8 @@ A style must keep these things, because the drawing relies on them, or because t
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
+`WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
+
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
 Every style of the folder is built and tested in every build on the computer, also the example `round`: so none of them breaks without a word when something else changes.

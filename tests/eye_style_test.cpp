@@ -57,10 +57,7 @@ void shape()
          {std::pair{most, 0.0f}, {-most, 0.0f}, {most, feel::FightDown}, {-most, -feel::FightUp}}) {
         Eyeball ball;
         ball.set({x, y, near});
-        const Eyeball::Form form = ball.form();
-        const float wide =
-            std::sqrt(form.yy / (form.xx * form.yy - form.xy * form.xy));  // Of the rim, seen from the side.
-        const float edge = (std::fabs(ball.middleX()) + wide) * feel::Size;
+        const float edge = (std::fabs(ball.middleX()) + ball.wide()) * feel::Size;
         need(edge <= 1.0f, "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to " +
                                said(edge) +
                                " of the way from the middle to the edge. Make IrisSize or LookWide smaller.");
@@ -116,6 +113,47 @@ void shape()
     std::puts("the corners are on the screen, the open lids are clear of the iris, and shut they leave no light");
 }
 
+// Wherever the eye looks, all of its iris is seen that the lids and the shadow leave free: nothing else cuts it off.
+void aside()
+{
+    PosedEye eye(eye_of(Level::Mangekyo)), alone(eye_of(Level::Mangekyo));  // The second is drawn without lids.
+    const auto lids = std::make_unique<Lids>();                             // The same lids, over the whole screen.
+    Eyeball seen;
+    Picture picture, ball;
+    for (const float near : {0.0f, feel::StareNear}) {
+        for (const float x : {-1.0f, -0.5f, 0.0f, 0.5f, 1.0f}) {
+            for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
+                const Pose pose{.look   = {x * feel::LookWide, y},
+                                .upper  = feel::UpperAlert,
+                                .lower  = feel::LowerAlert,
+                                .follow = y,
+                                .white  = 1.0f,
+                                .near   = near};
+                alone.draw(pose, ball, false);
+                eye.draw(pose, picture);
+                lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
+                seen.set({pose.look.x, pose.look.y, pose.near});
+                int cut = 0;
+                for (int column = 0; column < ScreenSize; ++column) {
+                    const Rows at = rows(*lids, column);
+                    for (int row = std::max(int(at.shade) + 3, 0); row < std::min(int(at.lower) - 2, ScreenSize);
+                         ++row) {
+                        const int here = row * ScreenSize + column;
+                        // At the rim itself there may be a black line, or light that fades.
+                        if (seen.seen((column + 0.5f - Radius) / IrisRadius, (row + 0.5f - Radius) / IrisRadius) > 0.9f)
+                            continue;
+                        cut += brightness(ball[here]) >= 20 && picture[here] == 0;
+                    }
+                }
+                need(cut == 0, "the iris is seen as a whole between the lids when the eye looks to " +
+                                   said(pose.look.x) + ", " + said(pose.look.y) + ": " + std::to_string(cut) +
+                                   " of its pixels are dark.");
+            }
+        }
+    }
+    std::puts("nothing but the lids cuts the iris off, wherever the eye looks");
+}
+
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
 // round screen, and the screen is never all dark once the eye is open.
 void living()
@@ -152,6 +190,10 @@ void living()
 // is a good deal of it, and the panel shows every picture of it: the strips in which it stands are kept truly.
 void bleeding()
 {
+    if (!feel::WholeEye) {
+        std::puts("without anything beside the iris, no eye bleeds in it");
+        return;
+    }
     const int eye     = eye_named("佐助 · 永恒");
     const auto screen = std::make_unique<EyeScreen>(eye);
     PosedEye posed(eye);
@@ -189,6 +231,7 @@ void bleeding()
 int main()
 {
     shape();
+    aside();
     living();
     bleeding();
     std::puts("ok");
