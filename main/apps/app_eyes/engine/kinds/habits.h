@@ -211,7 +211,7 @@
            "What it does while the watch is shaken: answers.h")                                                        \
     number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 7,                                        \
            "What it does from the moment the shaking has been hard for a while, until it is over")                     \
-    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 6,                                            \
+    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 7,                                            \
            "What it does when the shaking is over")                                                                    \
     number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
            "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
@@ -235,7 +235,7 @@
            "Knocked out: it stands there for so long")                                                                 \
     number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
            "Dizzy: it turns so many times in a second at most")                                                        \
-    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 6,                                  \
+    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 7,                                  \
            "What it does when the shaking is over and has been hard")                                                  \
     number(125, float, spring_open, SpringOpen, 0.0f, Part, 0.0f, 1.0f,                                                \
            "When the shaking becomes hard the lids spring open once, so far on the way to wide open")                  \
