@@ -23,9 +23,9 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 
 ## What is missing
 
-The engine cannot draw these yet, so the four eyes are without them:
+The four eyes are without these. The engine cannot draw the last two yet:
 
-- **The orange around the eye in Sage Mode.** The skin around every eye is black.
+- **The orange around the eye in Sage Mode.** A style can have [a skin](../../README.md#make-a-style) now, but this one has none yet: it is still slow on the watch.
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 
