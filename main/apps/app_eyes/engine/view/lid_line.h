@@ -96,7 +96,9 @@ private:
     struct Place {
         int16_t upper, lower;
         uint8_t up, down;  // Of the piece that begins here.
+        int16_t between;   // And there: a row between its two lines, all of the eye. Or Together, if there is none.
     };
+    static constexpr int16_t Together = -1;
     // The columns with something of the line in a piece of rows: left of the middle of the eye, and right of it.
     struct Band {
         struct Run {
@@ -112,6 +114,9 @@ private:
     int _last   = 0;
     int _light  = 0;  // Of 256 parts.
     bool _stale = true;
+
+    void add(uint16_t* pixel, int line) const;
+    void side(const Lids& lids, bool below, int from, int to, int top, int end, int width, uint16_t* pixels) const;
 };
 
 /**

@@ -37,6 +37,17 @@ constexpr std::array<uint8_t, ScreenSize / 2> High = [] {
     }
     return rows;
 }();
+FAST_INLINE int high(int x)
+{
+    return High[x < ScreenSize / 2 ? x : ScreenSize - 1 - x];
+}
+
+// How much of a pixel lies inside an edge that is so many steps from its middle: steps along the column, times how much
+// of each is a step across the edge.
+FAST_INLINE int inside(int steps)
+{
+    return std::clamp(steps / Sub + Sub / 2, 0, Sub);
+}
 
 // The width at a part of the way from the inner corner to the outer one: three widths, and no more than the widest of
 // them between.
@@ -160,6 +171,7 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
             return uint8_t(Sub * inverse_root(1.0f + slope * slope));
         };
         here.up = across(next.upper - here.upper), here.down = across(next.lower - here.lower);
+        here.between = Together;
         if (here.upper >= here.lower && next.upper >= next.lower) continue;
         const int x      = i * Piece;
         const auto lines = [&](int from, int to) {
@@ -179,6 +191,10 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         const auto steep = [&](int rise) { return int(SoftRows[across(rise)]) + 1; };
         const int opens  = (std::max(lid.upper, other.upper) >> 6) + steep(other.upper - lid.upper),
                   closes = (std::min(lid.lower, other.lower) >> 6) - steep(other.lower - lid.lower);
+        // Is there a row that is all the eye? Then no pixel has to do with both of the lines.
+        const int ends   = (std::max(here.upper, next.upper) >> 6) + SoftRows[here.up] + 1,
+                  begins = (std::min(here.lower, next.lower) >> 6) - SoftRows[here.down];
+        if (std::max(opens, ends) <= closes && opens <= begins) here.between = int16_t(std::max(opens, 0));
         if (opens < closes) {
             if (here.upper < lid.upper || next.upper < other.upper) lines(from, opens + 1);
             if (here.lower > lid.lower || next.lower > other.lower) lines(closes, to);
@@ -189,53 +205,112 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
     _first = std::min(_first, _last);
 }
 
+FAST_INLINE void LidLine::add(uint16_t* pixel, int line) const
+{
+    if (line > 0) *pixel = __builtin_bswap16(uint16_t(__builtin_bswap16(*pixel) + _tones[line]));
+}
+
+// The upper or the lower line alone, in columns of one piece. So of each pixel only the two edges of this line are
+// asked: of both lines it has what lies below the edge at their top, less what lies below the one at their bottom, and
+// that goes on evenly from row to row. `pixels` is where the first of these rows would have the column 0.
+FAST_CODE void LidLine::side(const Lids& lids, bool below, int from, int to, int top, int end, int width,
+                             uint16_t* pixels) const
+{
+    const Place &here = _places[from / Piece], &beyond = _places[from / Piece + 1];
+    const Lids::Across across = lids.across(from);
+    const int start = below ? here.lower : here.upper, rise = (below ? beyond.lower : beyond.upper) - start;
+    const int steep = below ? across.lower : here.up, soft = SoftRows[steep];
+    const int steep_end = below ? here.down : across.upper, soft_end = SoftRows[steep_end];
+    const uint16_t full = __builtin_bswap16(_tones[Parts]);
+    // Most pieces of rows lie within the round screen in all of these columns.
+    const int least  = std::min(high(from), high(to - 1));
+    const bool round = top < ScreenSize / 2 - least || end > ScreenSize / 2 + least;
+    int way          = rise * (2 * (from % Piece) + 1);
+    for (int x = from; x < to; ++x, way += 2 * rise) {
+        const Lids::Edges lid = lids.at(x);
+        const int outer       = start + way / (2 * Piece);
+        const int upper = below ? lid.lower : outer, lower = below ? outer : lid.upper;
+        const int first = upper >> 6, last = lower >> 6;
+        int y = std::max(first - soft, top), until = std::min(last + soft_end + 1, end);
+        if (round) y = std::max(y, ScreenSize / 2 - high(x)), until = std::min(until, ScreenSize / 2 + high(x));
+        int many = until - y;
+        if (many <= 0) continue;
+        // From the one row on and before the other there is nothing but the line.
+        int whole = y - (first + soft + 1);
+        const int wholes = last - soft_end - (first + soft + 1), middle = y * Sub + Sub / 2;
+        int above = (middle - upper) * steep, under = (middle - lower) * steep_end;
+        uint16_t* pixel = pixels + (y - top) * width + x;
+        while (many > 0) {
+            if (whole >= 0 && whole < wholes) {
+                const int fill = std::min(wholes - whole, many);
+                for (int i = 0; i < fill; ++i, pixel += width) *pixel = full;
+                many -= fill, whole += fill, above += fill * Sub * steep, under += fill * Sub * steep_end;
+                continue;
+            }
+            add(pixel, inside(above) - inside(under));
+            --many, ++whole, pixel += width, above += Sub * steep, under += Sub * steep_end;
+        }
+    }
+}
+
 FAST_CODE void LidLine::draw(const Lids& lids, int top, int rows, int left, int width, uint16_t* pixels) const
 {
     if (!in(top, rows)) return;
+    const int end       = top + rows;
     const uint16_t full = __builtin_bswap16(_tones[Parts]);
     for (const Band::Run& run : _bands[top / BandRows].runs) {
         const int to = std::min<int>(run.to, left + width);
-        for (int x = std::max<int>(run.from, left); x < to; ++x) {
-            const Edges outer = at(x);
-            if (outer.upper >= outer.lower) continue;
-            const int high = High[std::min(x, ScreenSize - 1 - x)];
-            const int up = SoftRows[outer.up], down = SoftRows[outer.down];
-            const int first = outer.upper >> 6, last = outer.lower >> 6;
-            int y           = std::max({first - up, top, ScreenSize / 2 - high});
-            const int until = std::min({last + down + 1, top + rows, ScreenSize / 2 + high});
-            if (y >= until) continue;
-            const Lids::Edges eye     = lids.at(x);
-            const Lids::Across across = lids.across(x);
-            const bool open           = eye.lower > eye.upper;
-            // From the one row and before the other all is the line, or all is the eye. Elsewhere an edge is near.
-            const int whole_from = first + up + 1, whole_to = last - down;
-            const int upper_to = open ? std::min((eye.upper >> 6) - SoftRows[across.upper], whole_to) : whole_to;
-            const int lower_from =
-                open ? std::max((eye.lower >> 6) + SoftRows[across.lower] + 1, whole_from) : whole_to;
-            const int eye_from   = open ? (eye.upper >> 6) + SoftRows[across.upper] + 1 : ScreenSize,
-                      eye_to     = open ? (eye.lower >> 6) - SoftRows[across.lower] : 0;
-            uint16_t* pixel      = pixels + (y - top) * width + (x - left);
-            while (y < until) {
-                const int fill_to = y >= whole_from && y < upper_to   ? std::min(upper_to, until)
-                                    : y >= lower_from && y < whole_to ? std::min(whole_to, until)
-                                                                      : y;
-                if (fill_to > y) {
-                    for (; y < fill_to; ++y, pixel += width) *pixel = full;
-                    continue;
+        for (int from = std::max<int>(run.from, left), next; from < to; from = next) {
+            // Each edge goes straight through a piece: so it is as steep, and as soft, in all of its columns.
+            const Place& here = _places[from / Piece];
+            next              = std::min((from / Piece + 1) * Piece, to);
+            if (here.between != Together) {
+                if (top < here.between) side(lids, false, from, next, top, end, width, pixels - left);
+                if (end > here.between) side(lids, true, from, next, top, end, width, pixels - left);
+                continue;
+            }
+            const Lids::Across across = lids.across(from);
+            const int up = SoftRows[here.up], down = SoftRows[here.down];
+            const int eye_up = SoftRows[across.upper], eye_down = SoftRows[across.lower];
+            for (int x = from; x < next; ++x) {
+                const Edges outer = at(x);
+                if (outer.upper >= outer.lower) continue;
+                const int first = outer.upper >> 6, last = outer.lower >> 6, rim = high(x);
+                int y           = std::max({first - up, top, ScreenSize / 2 - rim});
+                const int until = std::min({last + down + 1, end, ScreenSize / 2 + rim});
+                if (y >= until) continue;
+                const Lids::Edges eye = lids.at(x);
+                const bool open       = eye.lower > eye.upper;
+                // From the one row and before the other all is the line, or all is the eye. Elsewhere an edge is near.
+                const int whole_from = first + up + 1, whole_to = last - down;
+                const int upper_to   = open ? std::min((eye.upper >> 6) - eye_up, whole_to) : whole_to;
+                const int lower_from = open ? std::max((eye.lower >> 6) + eye_down + 1, whole_from) : whole_to;
+                const int eye_from   = open ? (eye.upper >> 6) + eye_up + 1 : ScreenSize,
+                          eye_to     = open ? (eye.lower >> 6) - eye_down : 0;
+                uint16_t* pixel      = pixels + (y - top) * width + (x - left);
+                while (y < until) {
+                    const int fill_to = y >= whole_from && y < upper_to   ? std::min(upper_to, until)
+                                        : y >= lower_from && y < whole_to ? std::min(whole_to, until)
+                                                                          : y;
+                    if (fill_to > y) {
+                        for (; y < fill_to; ++y, pixel += width) *pixel = full;
+                        continue;
+                    }
+                    if (y >= eye_from && y < eye_to) {
+                        const int skip = std::min(eye_to, until) - y;
+                        y += skip, pixel += skip * width;
+                        continue;
+                    }
+                    // How much of the pixel lies inside the outer edge, less what the lids leave of the eye there.
+                    const int middle = y * Sub + Sub / 2;
+                    int line = inside((middle - outer.upper) * outer.up) +
+                               inside((outer.lower - middle) * outer.down) - Sub;
+                    if (open)
+                        line -= std::min(inside((middle - eye.upper) * across.upper),
+                                         inside((eye.lower - middle) * across.lower));
+                    add(pixel, line);
+                    ++y, pixel += width;
                 }
-                if (y >= eye_from && y < eye_to) {
-                    const int skip = std::min(eye_to, until) - y;
-                    y += skip, pixel += skip * width;
-                    continue;
-                }
-                // How much of the pixel lies inside the outer edge, less what the lids leave of the eye there.
-                const int middle = y * Sub + Sub / 2;
-                const auto part  = [](int off, int across) { return std::clamp(off * across / Sub + Sub / 2, 0, Sub); };
-                int line         = part(middle - outer.upper, outer.up) + part(outer.lower - middle, outer.down) - Sub;
-                if (open)
-                    line -= std::min(part(middle - eye.upper, across.upper), part(eye.lower - middle, across.lower));
-                if (line > 0) *pixel = __builtin_bswap16(uint16_t(__builtin_bswap16(*pixel) + _tones[line]));
-                ++y, pixel += width;
             }
         }
     }
