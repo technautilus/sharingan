@@ -647,6 +647,30 @@ inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
 
 A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
 
+#### The answer to a tap, and where the look rests
+
+<img src="../../../docs/images/character-tap.gif" width="466" alt="The same eye twice, tapped once at the same time. The left one glows at once. The right one looks past you, lets you wait, brings its look to you slowly, and glows then">
+
+*The same eye twice, tapped once at the same time. The left one has the character of the watch. The right one looks past you, lets you wait, and comes when it likes.*
+
+An eye that says nothing answers a tap at once: its look jumps to you, and its power comes. These numbers change that:
+
+```cpp
+inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
+inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
+inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
+inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
+inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
+inline constexpr float HomeX = 0.6f;         // Where its look rests: so far to the right, or below 0 to the left,
+inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 0 and 0 is on you.
+```
+
+- `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
+- A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
+- `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
+
 #### The effects of a character
 
 <img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">

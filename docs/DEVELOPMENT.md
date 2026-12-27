@@ -39,7 +39,7 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 
 | Kind of character | For example | Suggested | Numbers to begin with | Rather not |
 | --- | --- | --- | --- | --- |
-| Calm, in control | Itachi, Makima | Few and slow blinks, a long look at you, small movements. Shaken: unmoved | `HoldFrom`, `HoldTo` and `SlowOf` up; `GlanceOf` and `TinyJump` down; `StillOf` near 100 | Wide lids, trembling, `Heartbeat` |
+| Calm, in control | Itachi, Makima | Few and slow blinks, a long look at you, small movements. Shaken: unmoved | `HoldFrom`, `HoldTo` and `SlowOf` up; `GlanceOf` and `TinyJump` down; `StillOf` near 100; `TapWaitFrom` and `TapWaitTo` for one who lets you wait | Wide lids, trembling, `Heartbeat` |
 | Proud, enjoys a fight | Madara, Grimmjow | Lids half lowered, a slow look, then one strong push. Shaken: fights and glares | [`Droop`](../main/apps/app_eyes/README.md#a-lid-that-hangs) for the lids at rest. `JumpEach`, `GlareFrom` and `GlareTo` up; `GlarePace` down | Dizziness |
 | Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: fights first | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
 | Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: disturbed, blinks once | `LidOpen` up; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
