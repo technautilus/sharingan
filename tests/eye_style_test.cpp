@@ -358,9 +358,13 @@ void faces()
                                                           said((at_rest.lower - smiles.lower) / open) +
                                                           " of the opening.");
     need(smiles.lower - smiles.upper > 0.10f * open, "an eye that smiles is not shut by it.");
-    need(hangs < 0.0f && bend() > 0.35f * hangs,
-         "in a smile the lower lid does not hang any more: at rest its middle is " + said(-hangs) +
-             " pixels below its ends, and in a smile " + said(-bend()) + ".");
+    // Also in a low eye, whose corners sink for it. The upper lid does not go with them.
+    need(hangs < 0.0f && bend() > 0.05f * IrisRadius, "in a smile the lower lid bends up: at rest its middle is " +
+                                                          said(-hangs) + " pixels below its ends, and in a smile " +
+                                                          said(bend()) + " above them.");
+    need(std::fabs(smiles.upper - at_rest.upper) < 0.12f * IrisRadius,
+         "the upper lid stays above the iris where it is in a smile: it moves by " +
+             said(smiles.upper - at_rest.upper) + " pixels.");
     // Shut, both lids meet in the arc of a laugh, and no light is left.
     with(1.0f, 1.0f, 0.0f);
     for (int x = 0; x < ScreenSize; ++x)
