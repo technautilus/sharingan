@@ -20,7 +20,7 @@ The app has three places, as a game has an engine and its maps:
 | | `engine/view/` | The drawing. |
 | | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h`, and `outline.h` for a style. `mirror.h` makes the right eye of a style. |
-| | `engine/pack/` | The file of a pack: its eyes as bytes. [`FORMAT.md`](engine/pack/FORMAT.md) describes it, `fields.h` has its tables, `check.h` says whether bytes are a sound pack, and `reader.h` makes the eyes of them. `writer.h` writes a pack: it is for tools on a computer. |
+| | `engine/pack/` | The file of a pack: its eyes as bytes. [`FORMAT.md`](engine/pack/FORMAT.md) describes it, `fields.h` has its tables, `check.h` says whether bytes are a sound pack, and `reader.h` makes the eyes of them. `writer.h` writes a pack, and `json.h` spells it as text and back: they are for tools on a computer. |
 | | `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
 | Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
 | | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |

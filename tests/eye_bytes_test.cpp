@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack.
+#include "apps/app_eyes/engine/pack/json.h"
 #include "apps/app_eyes/engine/pack/reader.h"
 #include "eye_pictures.h"
 #include "tools/eyes_pack/compiled.h"
@@ -110,6 +111,48 @@ void there_and_back(const std::vector<uint8_t>& bytes, const Compiled& from)
     else need(write(pack) == bytes, "what was read is written as the same bytes");
 }
 
+void as_text(const std::vector<uint8_t>& bytes, const Compiled& from)
+{
+    const std::string text = to_json(bytes);
+    std::string wrong;
+    const auto again = from_json(text, wrong);
+    need(again.has_value(), "the JSON of a pack is read: " + wrong);
+    need(*again == bytes, "a pack as JSON and back is the same bytes");
+    for (const Eye& eye : from.eyes)
+        need(text.find('"' + std::string(eye.design.name) + '"') != std::string::npos, "the JSON has the names of the eyes");
+
+    // The same text as somebody else may write it: letters by their numbers, other spaces, and fields in another order.
+    std::string other = text;
+    const auto change = [&](const std::string& what, const std::string& to) {
+        const auto at = other.find(what);
+        need(at != std::string::npos, "the JSON has " + what);
+        other.replace(at, what.size(), to);
+    };
+    change("写轮眼", "\\u5199\\u8f6e\\u773C");
+    change("\"title\": ", "\t\"title\"\r\n:");
+    change("\n    \"author\": \"\",", "");
+    change("\n    \"tool\": \"\"", "\n    \"tool\": \"\", \"author\": \"\"");
+    need(from_json(other, wrong) == bytes, "a text that is written in another way is the same pack: " + wrong);
+
+    const auto refused = [&](const std::string& what, const std::string& to, const std::string& why) {
+        other = text, wrong.clear();
+        change(what, to);
+        need(!from_json(other, wrong) && wrong.find(why) != std::string::npos, "it says what is wrong: " + why + ", and not " + wrong);
+    };
+    refused("\"title\"", "\"titel\"", "about has no field titel");
+    refused("\"title\"", "\"author\"", "about has the field author twice");
+    refused("\"sizes\"", "\"size\"", "a pack has no record size");
+    refused("\"first\": ", "\"first\": 7000", "fits");
+    refused("\"colours\": [", "\"colours\": [1, ", "colours has another number of numbers");
+    refused("\"colours\": [", "\"colours\": [x", "there must be a number");
+    refused("\n}\n", "\n}}", "there is more behind the pack");
+    // A text that ends anywhere is refused, and nothing beyond its end is read.
+    for (std::size_t end = 0; end + 2 < text.size(); end += text.size() / 500 + 1) {
+        const std::vector<char> cut(text.begin(), text.begin() + long(end));
+        need(!from_json({cut.data(), cut.size()}, wrong), "a text that is cut short is refused");
+    }
+}
+
 }  // namespace
 
 int main()
@@ -118,4 +161,5 @@ int main()
     const std::vector<uint8_t> bytes = write(from.pack);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);
+    as_text(bytes, from);
 }
