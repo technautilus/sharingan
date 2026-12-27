@@ -1,6 +1,6 @@
 # 眼灵 Irisling
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [日本語](README.ja.md)
 
 眼灵是 [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) 的固件，在手表的圆屏上绘制一只会动的眼睛，由一个引擎和多个眼睛包组成。
 

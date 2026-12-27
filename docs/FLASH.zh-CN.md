@@ -1,6 +1,6 @@
 # 编译和烧录（详细版）
 
-[English](FLASH.md) | **简体中文**
+[English](FLASH.md) | **简体中文** | [日本語](FLASH.ja.md)
 
 简短的步骤在 [README](../README.zh-CN.md#编译和烧录) 里。这一页把可能遇到的问题也写上了，还有两种恢复原样的办法。
 

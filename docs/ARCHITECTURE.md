@@ -1,6 +1,6 @@
 # How Irisling works
 
-**English** | [简体中文](ARCHITECTURE.zh-CN.md)
+**English** | [简体中文](ARCHITECTURE.zh-CN.md) | [日本語](ARCHITECTURE.ja.md)
 
 This page has two parts. [The first](#part-one-from-a-tap-to-the-light) can be read from top to bottom by anybody who is curious, also without having seen the code: it follows a tap on the glass until the light on the panel changes. [The second](#part-two-for-looking-things-up) is for looking things up: each mechanism of the engine with its reasons, what was tried and dropped, the roadmap, and a [glossary](#glossary) with the words of the project.
 

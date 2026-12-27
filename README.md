@@ -1,6 +1,6 @@
 # Irisling
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 Firmware for the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch) that draws a living eye on the round screen of the watch. It consists of an engine and of packs of eyes.
 

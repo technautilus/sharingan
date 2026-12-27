@@ -72,11 +72,12 @@ def commands(page):
 
 
 def readme():
-    """The READMEs list the eyes that the packs have. The pages give the same commands in both languages, and those of
+    """The READMEs list the eyes that the packs have. The pages give the same commands in each language, and those of
     docs/PREVIEW.md draw the eyes in a copy of the repository without a component."""
-    for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
-        if commands(page) != commands(other):
-            sys.exit(f"{page} and {other} do not give the same commands.")
+    for page in ("README", "docs/FLASH"):
+        for other in (f"{page}.zh-CN.md", f"{page}.ja.md"):
+            if commands(f"{page}.md") != commands(other):
+                sys.exit(f"{page}.md and {other} do not give the same commands.")
     run(sys.executable, "tools/readme_media/eye_list.py", "--check")
     found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
     if len(found) != 1:

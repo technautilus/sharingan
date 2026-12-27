@@ -22,10 +22,10 @@ You need CMake, Ninja, zlib and a C++20 compiler. Without `--target` the tests o
 ```bash
 python3 tools/readme_media/make_media.py                     # all of them
 python3 tools/readme_media/make_media.py kimetsu chainsaw    # only these
-python3 tools/readme_media/make_media.py list                # the list of all eyes, in both READMEs
+python3 tools/readme_media/make_media.py list                # the list of all eyes, in the READMEs
 ```
 
-It needs numpy and Pillow. All of them take some minutes. Run the last one whenever a pack gets a new eye, or there is a new pack: the list is made from the packs, and `python3 tools/check.py readme` says when it is not up to date. A pack that shall also have a moving eye in the gallery gets its line in `GALLERY`, at the top of [the script](../tools/readme_media/make_media.py), and a place in both READMEs.
+It needs numpy and Pillow. All of them take some minutes. Run the last one whenever a pack gets a new eye, or there is a new pack: the list is made from the packs, and `python3 tools/check.py readme` says when it is not up to date. A pack that shall also have a moving eye in the gallery gets its line in `GALLERY`, at the top of [the script](../tools/readme_media/make_media.py), and a place in the READMEs.
 
 ## Where the code is
 
