@@ -151,7 +151,8 @@ bool same(const play::Pace& a, const play::Pace& b)
 {
     return same(a.number, b.number) && a.named == b.named;
 }
-void same_effect(const play::Effect& a, const play::Effect& b, const std::string& which)
+// Without an effect in the pack nobody asks for this and for the two below.
+[[maybe_unused]] void same_effect(const play::Effect& a, const play::Effect& b, const std::string& which)
 {
     need(a.fits.shapes == b.fits.shapes && a.fits.white == b.fits.white && a.closes_of == b.closes_of,
          which + ": which eyes show it, and when");
@@ -187,11 +188,11 @@ void same_effect(const play::Effect& a, const play::Effect& b, const std::string
         }
     }
 }
-const OwnEffect& kept(const OwnEffect& one)
+[[maybe_unused]] const OwnEffect& kept(const OwnEffect& one)
 {
     return one;
 }
-OwnEffect kept(const EffectSaid& one)
+[[maybe_unused]] OwnEffect kept(const EffectSaid& one)
 {
     return one.kept();
 }

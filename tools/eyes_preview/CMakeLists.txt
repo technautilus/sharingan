@@ -86,7 +86,7 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
-    eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
+    eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_upright eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles
@@ -190,9 +190,10 @@ foreach(pack ${packs})
     set(eyes_of_eyes_pack_${pack} ${pack})
 endforeach()
 # A pack that no watch has, with eyes of its own that stand upright: see tests/packs/standing. The path is from packs/.
-# The effects are all that there are.
-target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
-target_compile_options(eyes_standing PUBLIC ${new_effects})
+# eyes_upright is the same pack with all effects that there are. These are more than the file of a pack may have.
+target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing)
+target_compile_definitions(eyes_upright PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
+target_compile_options(eyes_upright PUBLIC ${new_effects})
 # Two packs that no watch has: the watch as it comes with styles for single eyes. In same_styles every second eye has
 # a style of its own with the numbers of the first. In three_styles the eyes have three styles in turn: cold, which
 # is that of the pack, that of the watch, and tests/eye_bright_ball.h, which says four things and has all else of the pack. What
@@ -289,8 +290,9 @@ foreach(pack ${test_packs})
         DEPENDS pack_write_${pack}
         VERBATIM)
 endforeach()
-# This one is the pack three_characters too, only with other effects.
+# These two are packs of the tests too, only with other effects.
 set(eyes_of_eyes_drawn_back test_three_characters)
+set(eyes_of_eyes_upright test_standing)
 # The eyes of standing are in a table of their own, which includes what lies beside that of the watch.
 set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
 target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
@@ -777,7 +779,7 @@ add_eye_test(eye_slant_test eyes_slants eye_slant_test)
 add_eye_test(eye_characters_test_slants eyes_slants eye_characters_test)
 add_eye_test(eye_bounds_test_sizes eyes_beyond_sizes eye_bounds_test)
 # Eyes that stand upright, and those that their power may not turn.
-add_eye_test(eye_upright_test eyes_standing eye_upright_test)
+add_eye_test(eye_upright_test eyes_upright eye_upright_test)
 add_eye_test(eye_pack_test_standing eyes_standing eye_pack_test)
 add_eye_test(eye_character_test_never_stares eyes_never_stares eye_character_test)
 foreach(character ${characters})
