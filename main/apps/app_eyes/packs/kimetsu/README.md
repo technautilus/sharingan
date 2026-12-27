@@ -32,7 +32,6 @@ A still of the series shows more than this pack does. What is missing is missing
 
 - **The tall iris.** Tanjiro's and Nezuko's iris is an upright oval, about 1.25 times as high as wide. Here it is a circle.
 - **A lid for each eye.** Rengoku's eye is wide open, with white all around the iris, and Muzan's is narrow under a heavy lid. A pack has one shape of the eye, so all four have that of the two children.
-- **A finger turns the pattern.** The dark part then stands on its side until the finger lets go.
 - **The lid line and the lashes**, and the highlights that lie over the iris.
 
 ## Build it

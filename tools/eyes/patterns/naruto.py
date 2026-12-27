@@ -16,4 +16,5 @@ EYE = Eye(
     # Two flat tones of blue with clean edges, like a cel, and the thick black line around them.
     colours=[(0, (255, 255, 255)), (0.37, (255, 255, 255)), (0.39, (28, 78, 164)), (0.52, (28, 78, 164)),
              (0.54, (62, 132, 226)), (0.895, (62, 132, 226)), (0.915, (4, 8, 20)), (1, (4, 8, 20))],
+    upright=1,
 )

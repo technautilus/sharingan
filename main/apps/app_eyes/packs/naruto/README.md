@@ -29,7 +29,7 @@ The engine cannot draw these yet, so the four eyes are without them:
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 
-All four have the same lids, where the anime gives the sage narrower ones. And a finger turns the pattern, which stays where the finger leaves it: also a slit that then lies.
+All four have the same lids, where the anime gives the sage narrower ones.
 
 ## What it names
 

@@ -30,4 +30,6 @@ EYE = Eye(
     level="Eternal",
     shapes=[(SLIT, 1), *((one, 1) for one in FRINGE)],
     colours=[(0, BROWN), (0.52, BROWN), (0.56, GOLD), (0.80, GOLD), (0.84, BROWN), (0.90, BROWN), (0.93, DARK), (1, (0, 0, 0))],
+    upright=1,
+    turns=False,
 )

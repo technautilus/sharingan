@@ -49,7 +49,6 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 - **Ulquiorra's tear line,** which runs from the lower lid down his cheek. Nothing can be drawn on the skin yet.
 - **Grimmjow's green mark** behind the outer corner, for the same reason.
 - **Grimmjow's own lids.** A pack has one shape of the eye, so here he looks out of Ulquiorra's lids. His own are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
-- **The slit after a finger.** When a finger turns the eye and lets go, the slit stays as it lies, also on its side. A key sets it upright again. No power of this pack turns it.
 
 ## Measured on the watch
 
