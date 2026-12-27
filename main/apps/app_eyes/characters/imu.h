@@ -82,16 +82,9 @@ inline constexpr float StillHold    = 1.0f;
 inline constexpr float CastEvery    = 60.0f;
 inline constexpr int CastOf         = 3;
 
-// Shaken it stays as it is. Only the hardest shaking that there is moves it: its look wanders, and no light comes.
-inline constexpr float FightFrom  = 1.0f;
-inline constexpr float FightUntil = 0.9f;
-inline constexpr float LockFrom   = 0.30f;
-inline constexpr float LockTo     = 0.40f;
-inline constexpr float FightNear  = 0.60f;
-inline constexpr float GlarePace  = 3.0f;
-inline constexpr float GlareFrom  = 2.0f;
-inline constexpr float GlareTo    = 3.0f;
-inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float AlertTime  = 0.0f;
+// Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. When that is over it waits a moment and
+// blinks once, slowly.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::SlowBlink;
 
 }  // namespace eyes::feel

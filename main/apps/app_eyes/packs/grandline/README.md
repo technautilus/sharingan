@@ -20,12 +20,12 @@
 
 ## What it does
 
-- **Mihawk, left alone,** rests on you, up to about half a minute without a blink. A blink is over before you are sure of it. When he looks aside, he is there with one jump. Now and then you bore him: his look drifts off, his lid sinks to the middle of the pupil, and then he is back on you with one jump.
+- **Mihawk, left alone,** rests on you, up to about half a minute without a blink. A blink is over before you are sure of it, but for the slow one after shaking. When he looks aside, he is there with one jump. Now and then you bore him: his look drifts off, his lid sinks to the middle of the pupil, and then he is back on you with one jump.
 - **Imu, left alone,** is calm. Every ten to fifteen seconds the look sweeps slowly to the side and back, like a searchlight. A blink is slow and whole. Between them the eye is quite still, for six seconds at most. About once a minute the eye begins to come nearer by itself, lids and all, and goes back before it has got far.
 - **Tap Mihawk:** his lids narrow, and he waits, sometimes less than a second, sometimes two. Then the eye is there with **one thrust**, and rests as if nothing had been.
 - **Tap Imu:** for a moment nothing seems to happen. The eye **closes in**, slowly, for about three seconds: the iris grows, its rings widen, and the lids give way, so that the whole eye seems nearer. Then it goes back.
 - **A key:** the new eye runs out from the middle to the rim and covers the old one. Nothing turns.
-- **Shake it:** nothing. Only the hardest shaking that the watch can measure moves them: then they look about and narrow their lids, without a light.
+- **Shake it:** nothing, weakly or hard. The eye looks at you and does not move, and a thrust or a closing in that has begun goes on to its end. When the shaking is over, one slow blink follows.
 - **Turn it with a finger:** the rings are drawn as if with a brush, thicker on one side, so you see them turn. While the finger is on it, lids and skin are gone. Some seconds after it leaves, a blink brings them back, a slow one with Imu.
 
 Each eye shows one effect and no other: the thrust is Mihawk's, and the closing in is Imu's.
@@ -52,7 +52,7 @@ The chapters and episodes were read as the wiki and reviews tell them. The scene
 | Effects | `HawkStrike`: the cut, the only one. It is a movement, and has no light. One effect is enough for him, as he strikes once and never twice. |
 | Never | Trembling, haste, two strokes in a row, wide lids, a glow. `RingWave` goes: it was made for the rings of the drawing, and nothing in the story moves them. `Clench` goes: it is rage held back, and he shows none. `Glow` and the light by itself go: no source shows his eyes shining. `Negative` goes: it belongs to Itachi. The change `Rings` goes, as it spins the pattern. |
 | Not known | How he blinks. A hawk hardly uses its lids for that and has a third one, which sweeps across the eye [8]; the very fast blink is made after it. It is a choice from his name, and not from a scene. Whether he ever looks startled for more than a moment: Zoro, who does not step back with a knife in his chest, surprises him [3]. |
-| Not possible yet | A cut across the whole screen, which would show the signature better than a thrust of the iris. An answer of his own to a finger is open: it is to do nothing with the pattern, and today the finger turns it. Shaking that ends in his cut: today the hardest shaking gives a few long looks and a glare. The third eyelid. |
+| Not possible yet | A cut across the whole screen, which would show the signature better than a thrust of the iris. An answer of his own to a finger is open: it is to do nothing with the pattern, and today the finger turns it. Shaking that ends in his cut: today a slow blink ends it. The third eyelid. |
 
 **Sources.** [1] [Dracule Mihawk](https://onepiece.fandom.com/wiki/Dracule_Mihawk), One Piece Wiki, on his looks and his personality. [2] [Chapter 49](https://onepiece.fandom.com/wiki/Chapter_49) and [episode 23](https://onepiece.fandom.com/wiki/Episode_23). [3] [Chapter 51](https://onepiece.fandom.com/wiki/Chapter_51), [chapter 52](https://onepiece.fandom.com/wiki/Chapter_52) and [episode 24](https://onepiece.fandom.com/wiki/Episode_24). [4] [Chapter 561](https://onepiece.fandom.com/wiki/Chapter_561) and [episode 470](https://onepiece.fandom.com/wiki/Episode_470). [5] [Chapter 563](https://onepiece.fandom.com/wiki/Chapter_563), page 2. [6] [Looper](https://www.looper.com/1388538/one-piece-dracule-mihawk-strongest-swordsman-world-guide), on the actor of the series with real people. [7] [Chapter 553](https://onepiece.fandom.com/wiki/Chapter_553) and [episode 463](https://onepiece.fandom.com/wiki/Episode_463). [8] [Bird vision](https://en.wikipedia.org/wiki/Bird_vision) and [Nictitating membrane](https://en.wikipedia.org/wiki/Nictitating_membrane), Wikipedia.
 
@@ -99,7 +99,7 @@ The same person as `imu_shadow`, now with a face. Both share one character and o
 - The slit of light across the iris of Mihawk, and the white dot in the red of Imu: an eye has no highlights yet.
 - The second line below the lower lid of Mihawk, and the lashes of Imu.
 - The grey white in the corner of Imu's eye, beside the yellow: the ball of an eye has one colour.
-- The shadow of Imu is smaller than it should be. All eyes of a pack have an iris of one size, and this eye is nearly all iris.
+- The shadow of Imu is smaller than it should be, as this eye is nearly all iris. A style can now give a single eye a smaller iris than the pack has. With a larger one for the pack, and smaller ones for the other two eyes, the shadow could grow. That is not done yet.
 - A cut of Mihawk's black blade across the screen.
 
 ## What it names
@@ -135,7 +135,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 | The largest in one picture | This pack | The default |
 | --- | --- | --- |
-| Strips sent, in ten pictures | 236 | 205 |
+| Strips sent, in ten pictures | 233 | 205 |
 | Lit rows | 466 | 297 |
 | Lit pixels | 164,394 | 89,831 |
 | Pixels filled with colour | 75,200 | 90,755 |
@@ -143,11 +143,9 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Outlines drawn | 2 | 30 |
 | Pixels dimmed by the lids | 9,103 | 9,837 |
 | Pixels of the halo in the night | 0 | 14,032 |
-| Tables in the fast memory, in bytes | 133,470 | 131,328 |
+| Tables in the fast memory, in bytes | 135,206 | 131,328 |
 
 So the eyes themselves ask for less than those of the default. The skin lights the whole screen, which is 83 % more pixels than the default lights in any picture. The line along the lids is black and lights nothing.
-
-`eye_cost_pack_grandline` itself stops at these eyes for now. It shakes the watch at 0.8 and expects a fight, and they are unmoved by that. [Pull request 31](https://github.com/yunho7687/irisling/pull/31) lets the test accept such an eye. The numbers come from a copy of the test that shakes at 1.0.
 
 ## In the list of the README
 
