@@ -185,6 +185,14 @@ The test cannot say whether the pictures of a pack are ready in time. A refresh 
 
 The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure other eyes of such a pack, build a part of it, as below, with at most four eyes.
 
+If the eyes of such a larger pack have several styles (`EYES_STYLES`), it is measured in one eye of each style instead, that of the pack among them: a line along the lids or a skin costs time in every picture, and only an eye that has it can show that. Of each style it is one of the two eyes of the series, or else the eye with the most outlines, and the first of them if several have as many. The outlines are only a guess at which eye is the heaviest to draw. The `SCENES` line of the log names the eyes that were measured and the style of each, by its file:
+
+```text
+SCENES in 3 of 27 eyes: 佐助 · 永恒 (style round), 宇智波鼬 (style eye_skinned), 宇智波佐助 (style eye_all_skin)
+```
+
+Each style more is one more eye, with a scene for each effect that it can show and one for the fight, so with three styles and many effects a run can take longer than the 300 seconds that it may. Then measure a part, as below, that has an eye of each style.
+
 The README of a pack says which of the two it has: **measured**, with the result, the day and the commit, or **not measured**, with what its cost sheet tells.
 
 Measured means one run of the measuring firmware on one watch. It lets the eyes rest and turn, presses the keys through all of them, and plays each power and a fight. For each scene it counts the pictures that were late or torn, and says what the heaviest ones cost. **Cost of the heaviest picture** is what that picture took of its refresh of 16.8 ms. A picture may cost a little more than a refresh and not be late: the next one begins that much later, and only a row of such pictures makes one late. [On the watch](../README.md#on-the-watch) says how to read that, and how a run tells the room that a scene has left. Another run throws other dice, and its times differ by a few tenths of a millisecond: so a pack whose heaviest pictures cost a refresh is in time, and has nothing to give away.
@@ -198,11 +206,11 @@ idf.py -B build/byakugan_measure_1_2 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -
 idf.py -B build/byakugan_measure_3_4 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_FROM=3 build
 ```
 
-`STOPWATCH_EYES_PROFILE_FROM` is the first eye that is measured and `STOPWATCH_EYES_PROFILE_TO` the last one, by their places in `EYES_ORDER`, where the first is 1. One without the other goes from the first eye, or to the last. A number that the pack does not have stops the build. The first eye has the most scenes, so split a pack of four after its second. A part with at most four eyes is measured in each of them, and a larger one in two, which are chosen as in a whole pack.
+`STOPWATCH_EYES_PROFILE_FROM` is the first eye that is measured and `STOPWATCH_EYES_PROFILE_TO` the last one, by their places in `EYES_ORDER`, where the first is 1. One without the other goes from the first eye, or to the last. A number that the pack does not have stops the build. The first eye has the most scenes, so split a pack of four after its second. A part with at most four eyes is measured in each of them. A larger one is chosen from as a whole pack is: in one eye of each style that its own eyes have, or in two eyes if they have one style.
 
 The log of a part begins with a `PART` line, which says which eyes of how many are measured, and its `STACK` and `ALL` lines end with the same numbers. A log without them is that of a whole pack. To join the logs of all parts:
 
-- `POWER`, and the lines below it (`PARTS`, `ROOM`, `MOST`, `NEAR`, `ODD`), belong to one scene of one eye. Put the logs one after the other: together they have each scene of a whole run, as often as there.
+- `POWER`, and the lines below it (`PARTS`, `ROOM`, `MOST`, `NEAR`, `ODD`), belong to one scene of one eye. Put the logs one after the other: together they have each scene of a whole run, as often as there. A pack with more than four eyes is chosen from anew in each part, so there they can have more scenes than a whole run.
 - `PRESS`: the keys go from the first eye of the part to the one behind its last, and back. So together the parts have each change of the pack once in each direction. The numbers begin anew in each log. The sixteen quick keys after that and the two free runs (`RUN`) are in every log, from the first eye of its part.
 - `ALL` sums up the keys and not the scenes. Add `frames`, `torn` and `late`, and take the larger `max`. For an average, weigh each log by its `frames`. The quick keys count once for each part.
 - `STACK`: take the smallest number. The line of the fast memory is written before the first picture, and its tables are the same for every eye: it is no sum, and must say the same in every log.
