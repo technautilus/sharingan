@@ -44,12 +44,13 @@ inline constexpr bool one_leans<std::tuple<Kinds...>> = (Kinds::Leans || ...);
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show and that its character has on
  * its list, as often as the list says (engine/kinds/listed.h). Not the same as the last time, if there is another, but
- * for one with a greater share than others. One time in FollowOf another one follows it. They never run on top of each
- * other, but for those that belong together: an effect that joins another one begins with it, and never comes alone in
- * an eye that shows both: see Effect::joins(). And now and then an effect that closes the power comes at the very end:
- * each of them that the eye shows throws the dice for it, in their order here, and says itself how often it comes, if
- * the character does not: see Effect::closes(). Not after an effect that glows, of which a tenth is still in the
- * picture when the next one begins: the two would be seen at once, in the heaviest picture that there is.
+ * for one with a greater share than others. One time in so many another one follows it: FollowOf of the character. They
+ * never run on top of each other, but for those that belong together: an effect that joins another one begins with it,
+ * and never comes alone in an eye that shows both: see Effect::joins(). And now and then an effect that closes the
+ * power comes at the very end: each of them that the eye shows throws the dice for it, in their order here, and says
+ * itself how often it comes, if the character does not: see Effect::closes(). Not after an effect that glows, of which
+ * a tenth is still in the picture when the next one begins: the two would be seen at once, in the heaviest picture that
+ * there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
@@ -58,9 +59,8 @@ class Effects {
 public:
     using Roster = std::tuple<EYES_EFFECTS>;
 
-    static constexpr int Count    = std::tuple_size_v<Roster>;
-    static constexpr int8_t None  = -1;
-    static constexpr int FollowOf = 4;  // One of so many times a second effect follows the first.
+    static constexpr int Count   = std::tuple_size_v<Roster>;
+    static constexpr int8_t None = -1;
 
     // What one use of the power shows, in the order in which it begins. An effect begins when all before it are
     // over, or together with the one before it.
@@ -166,7 +166,8 @@ public:
         if (first == None) first = one(None);  // It has no other: the same again.
         if (first != None) {
             add(first);
-            const bool follows  = dice.next() % FollowOf == 0;
+            const uint32_t of   = characters::of(eye).follow_of;
+            const bool follows  = of > 0 && dice.next() % of == 0;
             const int8_t second = follows ? one(first) : None;
             if (second != None) add(second);
         }

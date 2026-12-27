@@ -117,6 +117,7 @@ inline constexpr float PaceVaries   = 0.08f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
+inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye fights,
@@ -165,6 +166,9 @@ inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the 
 // Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
 inline constexpr float UprightPace = 6.0f;
+
+// Its upper lid stands where the style says, and hangs no lower.
+inline constexpr float Droop = 0.0f;
 
 // Small things that it does by itself, now and then: it has none.
 inline constexpr int GestureOf      = 0;      // Of a hundred times,

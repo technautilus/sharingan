@@ -8,8 +8,8 @@
 // for a moment as if it had dropped off, and come up again slowly. Its look drifts away and forgets to come back. It
 // seldom stares, seldom uses its power by itself, and a tap has to wake it first. Not built unless a pack names it.
 //
-// How the lids get heavy: where they rest is a matter of the shape of the eye (styles/), and no character can lower
-// them there. So here a blink is long, most blinks go only half way, and the eye hardly waits for the next one.
+// How the lids get heavy: a blink is long, most blinks go only half way, and the eye hardly waits for the next one.
+// Where the lids rest is left to the shape of the eye (styles/): Droop would lower the upper one there, too.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "../engine/kinds/character.h"
 
@@ -114,6 +114,7 @@ inline constexpr float PaceVaries   = 0.12f;   // The eye is this part faster or
 inline constexpr float CastEvery    = 150.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;       // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;   // A tap counts again so long after the power has been used.
+inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.19f;  // From here on the eye fights,

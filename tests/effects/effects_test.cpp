@@ -125,7 +125,10 @@ int main()
             ++first[last];
         }
         if (can == 1) assert(followed == 0);
-        else assert(followed > uses / (2 * Effects::FollowOf) && followed < 2 * uses / Effects::FollowOf);
+        else if (const int of = int(characters::of(eye).follow_of); of == 0)
+            assert(followed == 0);
+        else
+            assert(followed > uses / (2 * of) && followed < 2 * uses / of);
         // Each thing that closes the power does so as often as it says, of the times that are left to it by those
         // before it; and never in an eye that cannot show it. It is only counted where it should come often enough.
         constexpr float Enough = 15.0f;

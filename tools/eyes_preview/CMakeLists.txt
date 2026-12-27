@@ -89,7 +89,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond eyes_leaning eyes_many_outlines eyes_scrambled
+    eyes_three_characters eyes_short_temper eyes_drooping eyes_drawn_back eyes_beyond eyes_leaning eyes_many_outlines eyes_scrambled
     eyes_other_tags eyes_own_lists eyes_bare eyes_shaken eyes_fingers eyes_gestures
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
@@ -201,6 +201,8 @@ foreach(pack same_characters three_characters own_lists bare shaken fingers gest
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
+# The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
+target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
 # The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
@@ -282,7 +284,7 @@ endif()
 # gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_three_sizes those of the pack
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
 # gaze_preview_fingers shows those that do not turn under a finger.
-foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_three_sizes eyes_small eyes_smallest
+foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_drooping eyes_three_sizes eyes_small eyes_smallest
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -528,6 +530,9 @@ add_same_films(eye_characters_alike_curious eye_styles_test_curious eye_styles_t
 add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_test_three_characters 1 3)
 add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
+add_eye_test(eye_character_test_drooping eyes_drooping eye_character_test)
+add_eye_test(eye_droop_test eyes_drooping eye_droop_test)
+add_eye_test(effect_effects_test_drooping eyes_drooping effects/effects_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
 # What is drawn is held within what the drawing can follow.

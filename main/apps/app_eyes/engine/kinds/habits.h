@@ -211,6 +211,10 @@
            "Of a hundred times it does one of its gestures: the list Gestures")                                        \
     number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \
            "It makes no gesture more often than this")                                                                 \
+    number(148, float, droop, Droop, 0.0f, Part, 0.0f, 0.6f,                                                           \
+           "At rest its upper lid hangs so far on the way to shut. Its power and a fight take it up, for AlertTime")   \
+    number(149, uint32_t, follow_of, FollowOf, 0, OneOf, 0, 1000,                                                      \
+           "One time in so many a second effect follows the first. 0: never")                                          \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
     number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \

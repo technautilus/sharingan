@@ -130,7 +130,12 @@ public:
         answer(_answering, seconds);
         mind(_finger, seconds);
         if (_count == 0 || _asked) plan();
-        _alert = std::max(_alert - seconds, 0.0f);
+        const bool alert = _alert > 0.0f;
+        _alert           = std::max(_alert - seconds, 0.0f);
+        // It is not awake any more: the lid that hangs sinks again, if nothing else has moved it.
+        if (_habits->droop > 0.0f && alert && _alert == 0.0f && !_casting && _glare_to == 0.0f &&
+            _upper_to == _style->upper_alert)
+            aim(Lid::Calm, feel::DroopPace);
         _since_stare += seconds;
         _since_ember += seconds;
         _since_cast += seconds;
@@ -718,7 +723,8 @@ private:
     // The upper lid sinks this part of the way from its rest to shut.
     void sink(float part, float pace)
     {
-        _upper_to = _style->upper_rest + (1.0f - _style->upper_rest) * part;
+        // Never less than it hangs by itself.
+        _upper_to = _style->upper_rest + (1.0f - _style->upper_rest) * std::max(part, _habits->droop);
         _lower_to = _style->lower_rest;
         _glare_to = 0.0f;
         _lid_pace = pace;
@@ -843,12 +849,19 @@ private:
             break;
         }
     }
+    // Where the upper lid stands at rest: where the style says, or lower, if it hangs.
+    float hangs(bool alert) const
+    {
+        if (alert) return _style->upper_alert;
+        const float rest = _style->upper_rest;
+        return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;
+    }
     void aim(Lid lid, float pace)
     {
         const bool alert = _alert > 0.0f;
         switch (lid) {
         case Lid::Calm:
-            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
+            _upper_to = hangs(alert), _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = 0.0f;
             break;
         case Lid::Wide:
@@ -859,12 +872,13 @@ private:
             break;
         case Lid::Bored:
             _upper_to = _style->upper_bored, _lower_to = _style->lower_bored, _glare_to = 0.0f;
+            if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));
             break;
         case Lid::Glare:
             _upper_to = _style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;
             break;
         case Lid::Narrow:
-            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
+            _upper_to = hangs(alert), _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = _narrow;
             break;
         case Lid::Stare:
@@ -1039,6 +1053,8 @@ private:
         }
         if (answers(_answering) || felt(_finger)) return;
         if (spent) {
+            // The use of its power has woken an eye whose lid hangs.
+            if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
