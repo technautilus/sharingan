@@ -62,6 +62,14 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 
 `build/eyes_preview/eye_cost_test` counts what the default asks of the drawing, and fails if that is more than a watch has ever drawn in time. For a pack or a part, `eye_cost_pack_<name>` and the similar programs only report. Put their output into the pull request. [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs) says how to read them.
 
+**The work of the processor, without a watch.** The cost sheet counts edges and pixels, and not what the compiler of the watch makes of the code. `tools/watch_count/count.py` takes the objects of a measuring firmware and runs one eye with one power on a machine that knows the instructions of the chip. It says how many cycles each part of a picture takes, and writes beside each instruction how often it is done. You need ESP-IDF and a C++ compiler, and nothing is installed:
+
+```bash
+python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
+```
+
+Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
+
 ### 5. A run on the watch
 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:

@@ -36,6 +36,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | `tools/eyes/` | The drawings (`tools/eyes/patterns/`), and the tool that bakes them into C++ | |
 | `tools/eyes_preview/` | Previews and films, built from the engine and the content as they are | A second copy of any drawing code |
 | `tools/eyes_web/` | The living page: the engine as WebAssembly, and the editor for eyes. Its words, in English, Chinese and Japanese, are in `tools/eyes_web/page/words/` | Words in its code |
+| `tools/watch_count/` | Counts the cycles of the drawing in a measuring firmware, without a watch | A number that is called measured |
 | `tools/check.py` | All checks, the same that GitHub runs. Other tools lie beside it | |
 | `tools/asset_baker/`, `tools/icons/`, `tools/readme_media/` | Scripts that make fonts, icons, the GIFs of the README and its list of eyes | |
 | `web/` | A page that is to install a ready firmware from the browser. Not public yet | |
@@ -112,6 +113,7 @@ idf.py -DIDF_TARGET=esp32s3 build                                               
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build           # a pack, in a folder of its own
 idf.py -B build/measure -DIDF_TARGET=esp32s3 -DSTOPWATCH_EYES_PROFILE=ON build   # the measuring firmware
 python3 tools/compare_objects.py build/objects-before build/esp-idf/main         # what a change did to the machine code
+python3 tools/watch_count/count.py build/measure sasuke_eternal Glow             # cycles for each part of a picture: counted, not measured
 ```
 
 If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
