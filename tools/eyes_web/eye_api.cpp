@@ -283,22 +283,22 @@ int own_most()
 }
 int own_kinds()
 {
-    return names_in(KindWords);
+    return words_in(words_taken().kinds);
 }
 const char* own_kind(int kind)
 {
     static std::string text;
-    text = kind >= 0 && kind < own_kinds() ? name_in(KindWords, kind) : "";
+    text = kind >= 0 && kind < own_kinds() ? word_in(words_taken().kinds, kind) : "";
     return text.c_str();
 }
 int own_tags()
 {
-    return names_in(TagWords);
+    return words_in(words_taken().tags);
 }
 const char* own_tag(int tag)
 {
     static std::string text;
-    text = tag >= 0 && tag < own_tags() ? name_in(TagWords, tag) : "";
+    text = tag >= 0 && tag < own_tags() ? word_in(words_taken().tags, tag) : "";
     return text.c_str();
 }
 
@@ -399,7 +399,7 @@ const char* pack_effects(int eye)
     constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
     const Effects effects;
     for (int i = 0; i < Effects::Count; ++i)
-        if (effects[i].fits(designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
+        if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
     return text.c_str();
 }
 const char* pack_change()

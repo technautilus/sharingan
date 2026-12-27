@@ -35,6 +35,8 @@ PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/pl
 HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
+LISTED = "engine/kinds/listed.h"
+TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
@@ -134,10 +136,10 @@ FAULTS = {
     "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
     "the last eyes clench": (CLENCH, "{.shapes = true, .white = 1}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
-    "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
-    "a turn alone in the last eyes": (EFFECTS, "with[i] == None && fits(i)", "fits(i)"),
+    "the same effect twice in a row": (EFFECTS, "one(again ? None : last)", "one(None)"),
+    "a turn alone in the last eyes": (EFFECTS, "with[i] == None && has(i)", "has(i)"),
     "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
-    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && fits(i)) program.add(i, true);", ";"),
+    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && has(i)) program.add(i, true);", ";"),
     "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
@@ -147,7 +149,7 @@ FAULTS = {
     "a heart that is cut short sinks back slowly": (HEARTBEAT, "play::Cut::Finish,", "play::Cut::Rest, .cut_pace = 1.0f,"),
     "the rings are pushed out while they draw together": (RING_PUSH, ".follows = true,", ".follows = false,"),
     "the rings stay pushed out": (RING_PUSH, ".pace = 40.0f, .held = 0.15f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near", ".pace = 40.0f, .held = 1000.0f, .back = play::Character::SettlePace},\n            },\n            .outs     = {{play::Channel::Near"),
-    "an effect for a tag that the pack does not list is for every eye": (WORDS, "return place < 0 ? NoTag :", "return place < 0 ? 0 :"),
+    "an effect for a tag that the pack does not list is for every eye": (WORDS, "    return NoTag;", "    return 0;"),
     "an eye carries what its pack does not list": (WORDS, "return all & ~NoTag;", "return all;"),
     "an eye without a kind is of every kind that the pack does not list": (WORDS, "return kind != NoKind && eye.kind == kind;", "return eye.kind == kind;"),
     "one of the tags that are asked for is enough": (WORDS, "return (eye.tags & tags) == tags;", "return (eye.tags & tags) != 0;"),
@@ -162,7 +164,7 @@ FAULTS = {
     "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
     "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
     "an effect for eyes without a white is shown by all": (TRACK, "eye.white == (those.white > 0)", "eye.white >= (those.white > 0)"),
-    "an effect asks for tags, and every eye shows it": (TRACK, " &&\n           has_tags(eye, those.tags);", ";"),
+    "an effect asks for tags, and every eye shows it": (TRACK, " &&\n           has_tags(eye, tags);", ";"),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
@@ -243,15 +245,15 @@ FAULTS = {
     "a negative that is cut short stays": (MOVED, "if (_on && !_leaving) leave(_time);", ""),
     "a key leaves the negative where it is": (LIFE, "pose.negative.from += (pose.negative.to - pose.negative.from) * Zone::burst(part * feel::QuickEnd);", ""),
     "what closes the power closes a glow": (EFFECTS, "if (!glows) add(i);", "add(i);"),
-    "what closes the power may show it alone": (EFFECTS, "(*this)[i].closes() == 0 && ", ""),
-    "what can close the power closes it every time": (EFFECTS, "if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;", "if (of == 0 || !fits(i)) continue;"),
+    "what closes the power may show it alone": (EFFECTS, "closes(i, eye) == 0 && ", ""),
+    "what can close the power closes it every time": (EFFECTS, "if (of == 0 || !has(i) || dice.next() % uint32_t(of) != 0) continue;", "if (of == 0 || !has(i)) continue;"),
     "all that can close the power closes it together": (EFFECTS, "            if (!glows) add(i);\n            break;\n", "            if (!glows) add(i);\n"),
     "the grey night of a negative is sent with every picture": (SCREEN, "return inversion.fills(top, rows) ? Ground::Negative : Ground::None;", "return Ground::None;"),
     "the night under a negative is taken for black": (SCREEN, "    if (plain) return Ground::Night;\n", "    return Ground::Night;\n"),
     "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
     "a ring is not asked where its edge still lies": (IRIS, "if (std::fabs(d - radius) > like.width / 2 + Reach) return;", "if (std::fabs(d - radius) > like.width / 2 - 0.5f * Reach) return;"),
-    "any eye bleeds": (BLOOD, '    .fits      = {.tags = tag_of("bleeds")},\n', ""),
+    "any eye bleeds": (BLOOD, '    .fits      = {.tags = "bleeds"},\n', ""),
     "all of the blood is there at once": (MOVED, "_to = std::min(_to + seconds / moves().out, 1.0f);", "_to = 1.0f;"),
     "the blood never runs off": (BLOOD, ".held   = {0.9f, 2.0f},", ".held   = {1000.0f, 1000.0f},"),
     "blood that is cut short stays": (MOVED, "if (_leaving) _from += seconds / moves().back;", "if (_time > _leave) _from += seconds / moves().back;"),
@@ -365,7 +367,7 @@ CHARACTERS_TEST = "eye_characters_test"
 THREE_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/three_characters", "-DEYES_CHARACTERS_OF_THE_TEST"]
 SHORT_TEMPER = ["-DEYES_CHARACTER=../../../../tests/eye_curious_short_temper"]
 CHARACTER_FAULTS = {
-    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
+    "every eye has the character of the pack": (CHARACTERS, "place < Worn_by.of.size() ? Worn_by.of[place] : 0;", "place < Worn_by.of.size() ? 0 : 0;"),
     "the life keeps the character of the last eye": (LIFE, "        behave_as(eye);\n", ""),
     "the life does not see that the next eye has another character": (LIFE, "!(wears(eye) && behaves_as(eye))", "!wears(eye)"),
     "a life that begins anew has the character of the pack": (LIFE, "        fresh.behave_as(*this);\n", ""),
@@ -384,6 +386,7 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -396,6 +399,9 @@ SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids iz
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
+# With all changes that ask for a word, and with the words of the build in an order that makes no sense.
+SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
+             "-DEYES_TAGS=kamui, bleeds"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
@@ -416,6 +422,13 @@ ELSEWHERE = {
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
     "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
     "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
+    "an eye has the list of effects of the pack": ((CHARACTERS, "Share[Beside > 0 ? place_of(eye) : 0]", "Share[0]"), "eye_lists_test", OWN_LISTS),
+    "an eye shows what is not on its list": ((EFFECTS, "characters::shares_of(eye).share[which] > 0 && ", ""), "eye_lists_test", OWN_LISTS),
+    "all effects of a list come equally often": ((EFFECTS, "shares += given.share[i];", "shares += 1;"), "eye_lists_test", OWN_LISTS),
+    "what an eye mostly shows never comes twice running": ((EFFECTS, "one(again ? None : last)", "one(last)"), "eye_lists_test", OWN_LISTS),
+    "nobody asks the list how often an effect closes the power": ((EFFECTS, "own != 0 && of != 0 ? of : own", "own"), "eye_lists_test", OWN_LISTS),
+    "an ending needs something before it": ((EFFECTS, "        // What closes it: the first", "        if (first == None) return program;\n        // What closes it: the first"), "eye_lists_test", OWN_LISTS),
+    "a list may name an effect twice": ((LISTED, "if (list[other].effect == one.effect) return false;", ";"), "eye_lists_test", OWN_LISTS),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
     "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
@@ -443,6 +456,15 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
+    "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),
+    "nobody is told the words of the pack that is taken": ((TAKE_WORDS, "    taken::lists = lists;\n", ""), "eye_taken_test", SCRAMBLED),
+    "the word of an effect is misspelt": ((BLOOD, '"bleeds"', '"bleds"'), "eye_pack_test", []),
+    "the word of a change is misspelt": ((TOMOE, '.kind = "tomoe"', '.kind = "tomo"'), "eye_pack_test", []),
+    "a change asks for the number of the build": ((TOMOE, "is_kind(from, asked.kind)", 'is_kind(from, kind_of("wild"))'), "folders_test", []),
+    "a new channel takes the number of another one": ((TRACK, "    Split = 0,", "    Wide  = 0,\n    Split = 5,"), "effects/vocabulary_test", []),
+    "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
+    "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
@@ -462,7 +484,7 @@ ELSEWHERE.update({
     "a comment of the engine speaks of one series": ((IRIS, "// An eye without a white is", "// A Rinnegan is"), "folders_test", []),
     "a comment of the engine has a word that is not Latin": ((IRIS, "// An eye without a white is", "// 轮回眼 is"), "folders_test", []),
     "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
-    "an effect asks for an eye by its name": ((BLOOD, 'tag_of("bleeds")', 'tag_of("itachi")'), "folders_test", []),
+    "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
 
 
