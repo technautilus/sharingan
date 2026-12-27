@@ -70,7 +70,21 @@ std::uint32_t Hal::millis()
 void Hal::feedTheDog()
 {
     wifi_tick();
-    vTaskDelay(1);
+    // The sleep until the next tick leaves the core to whatever else runs on it, and to the idle task, which the
+    // watchdog watches. It is up to a millisecond between two turns of the main loop. An app that draws to the
+    // rhythm of the panel waits for the panel in most of its pictures and loses nothing by it; when its next picture
+    // is due at once it asks to go on without the sleep. That is granted a number of times in a row and no more, so
+    // that nothing which asks without end keeps the core to itself.
+    constexpr int MostInARow = 30;
+    const bool skip          = _skip_rest && _rests_skipped < MostInARow;
+    _skip_rest               = false;
+    _rests_skipped           = skip ? _rests_skipped + 1 : 0;
+    if (!skip) vTaskDelay(1);
+}
+
+void Hal::skipLoopRest()
+{
+    _skip_rest = true;
 }
 
 std::array<uint8_t, 6> Hal::getFactoryMac()

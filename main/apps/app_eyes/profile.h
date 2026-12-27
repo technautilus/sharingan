@@ -31,6 +31,12 @@ public:
     // The panel: microseconds for a refresh and for a line, and when it read line 0 before the last signal.
     float period = 16821.65f, line = 34.9f;
 
+    // The app has its turn again. What lies between two pictures up to here is the main loop's, with its sleep until
+    // the next tick, and not the app's.
+    void entered()
+    {
+        _entered = uint32_t(esp_timer_get_time());
+    }
     void frame(uint32_t zero)  // The panel read line 0 at this time.
     {
         _zero  = zero;
@@ -90,8 +96,9 @@ public:
         uint32_t line = 0, bus = 0;
         // From the refresh of the last picture to its own, which tells a late picture: a picture ends with the last
         // strip that it sends, early or late in its refresh. And the time between the two pictures without the wait
-        // for the refresh: the keys, the finger and whatever else the watch does.
-        uint32_t gap = 0, between = 0;
+        // for the refresh: the keys, the finger and whatever else the watch does. So much of that passed before the
+        // app had its turn again.
+        uint32_t gap = 0, between = 0, loop = 0;
         // What it takes of its refresh, and how much later its first strip could have been ready: see model/room.h.
         uint32_t cost = 0;
         int32_t spare = 0;
@@ -115,6 +122,7 @@ protected:
         _frame.total        = now - _begin;
         _frame.gap          = _before ? shown.start - _before : 0;
         _frame.between      = _before && idle > shown.slot ? idle - shown.slot : 0;
+        _frame.loop         = std::min(_entered - _ended, _frame.between);
         const Room::Picture picture{.total     = _frame.total,
                                     .line      = _frame.line - _frame.bus,
                                     .between   = _frame.between,
@@ -141,8 +149,9 @@ protected:
 
 private:
     uint32_t _zero = 0, _begin = 0;
-    uint32_t _ended = 0;  // The last picture.
-    uint32_t _bus   = 0;  // Until then the bus sends the last strip.
+    uint32_t _ended   = 0;  // The last picture,
+    uint32_t _entered = 0;  // and the app had its turn again.
+    uint32_t _bus     = 0;  // Until then the bus sends the last strip.
     float _low = 0, _high = 0;
     Frame _frame;
 };
@@ -412,10 +421,11 @@ private:
     uint32_t _scene_time = 0;
     std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
     // Where their time went, in microseconds: before the first strip, in the strips, in sending them, in waiting for
-    // the reading line of the panel, between this picture and the one before it, and in waiting for the other core.
-    // And how many of their strips were sent.
+    // the reading line of the panel, between this picture and the one before it (and how much of that in the main
+    // loop), and in waiting for the other core. And how many of their strips were sent.
     struct Sums {
-        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, bus = 0, between = 0, partner = 0, strips = 0;
+        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, bus = 0, between = 0, loop = 0, partner = 0;
+        uint32_t strips = 0;
         PartTimes parts;
         void add(const Frame& frame)
         {
@@ -424,6 +434,7 @@ private:
             prepare += frame.prepare, draw += frame.draw, send += frame.shown.dma, line += frame.line;
             bus += frame.bus;
             between += frame.between;
+            loop += frame.loop;
             partner += frame.shown.partner;
             parts += frame.shown.parts;
         }
@@ -460,14 +471,14 @@ private:
             const PartTimes& p = s.parts;
             std::printf(
                 "PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f bus=%.2f between=%.2f "
-                "partner=%.2f; of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f "
-                "edges=%.2f lay=%.2f lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f blur=%.2f lookup=%.2f "
-                "dim=%.2f\n",
+                "loop=%.2f partner=%.2f; of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f "
+                "fill=%.2f edges=%.2f lay=%.2f lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f blur=%.2f "
+                "lookup=%.2f dim=%.2f\n",
                 which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each,
-                s.bus * each, s.between * each, s.partner * each, p.figure * each, p.pose * each, p.iris * each,
-                p.outlines * each, p.sort * each, p.fill * each, p.edges * each, p.lay * each, p.lids * each,
-                p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each, p.lookup * each,
-                p.dim * each);
+                s.bus * each, s.between * each, s.loop * each, s.partner * each, p.figure * each, p.pose * each,
+                p.iris * each, p.outlines * each, p.sort * each, p.fill * each, p.edges * each, p.lay * each,
+                p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each,
+                p.lookup * each, p.dim * each);
         }
         // The room of the scene: see model/room.h. With a late picture in it there is none to tell.
         const Room::Row row = _room.worst();
@@ -499,10 +510,11 @@ private:
         const Shown& s = f.shown;
         std::printf(
             "%s %2d cost=%lu spare=%ld prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu bus=%lu slot=%lu between=%lu",
+            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu bus=%lu slot=%lu between=%lu "
+            "loop=%lu",
             what, i, f.cost, f.spare, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "",
             f.speed, f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, f.bus, s.slot,
-            f.between);
+            f.between, f.loop);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu pose=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu blood=%lu negative=%lu\n",

@@ -132,6 +132,9 @@ bool AppEyes::soakOpens()
 
 void AppEyes::onRunning()
 {
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.entered();
+#endif
     keepRhythm();
 
     // The usual click and vibration, and the state for the launcher.
@@ -214,6 +217,9 @@ void AppEyes::onRunning()
 
     if (_panel.value() > 0) {
         draw();
+        // The main loop sleeps until its next tick before it comes back here. A picture that must begin sooner than
+        // that would begin late by the rest of the tick, and it is the pictures without time that have none to lose.
+        if (_rhythm.due(clock_us(), portTICK_PERIOD_MS * 1000)) GetHAL().skipLoopRest();
     } else {
         _rhythm.stop();
         _night.forget();
