@@ -116,6 +116,43 @@ In that run no picture of this pack was late. Its heaviest pictures cost about a
 | `urashiki_blue` | Urashiki (blue) | 浦式（蓝色） | 大筒木ウラシキ（青色） |
 | `kaguya` | Kaguya | 辉夜 | 大筒木カグヤ |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are. The other 17 eyes share one character and have no sentences.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `itachi` | Signature | It rests on you for long and blinks about six times a minute. Its power turns the pattern once, and every second time the picture becomes its negative after that. | 它长久地注视你，一分钟大约眨眼六次。发动瞳力时花纹转一圈，之后每两次有一次画面变成负片。 | 長くあなたを見つめ、まばたきは一分間に六回ほどです。瞳力を使うと模様が一回転し、そのあと二回に一回は画面がネガに反転します。 |
+| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, it fights, and then it blinks once, slowly. | 轻轻摇晃时它不动。用力摇晃时它会战斗，然后慢慢眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと一度ゆっくりまばたきします。 |
+| `one_tomoe` | Signature | It is frightened: it blinks fast, often twice, and looks everywhere. When you tap it, its lids open wide. | 它很害怕：快速眨眼，常常连眨两次，四处张望。点它一下，眼睛就睁得很大。 | おびえています。素早く、よく二度続けてまばたきし、あちこちを見ます。タップすると目を大きく見開きます。 |
+| | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
+| | Shaken | The lightest shaking is enough: its look jumps to all sides. Then it blinks once. | 最轻的摇晃就够了：视线向四处跳动。停下后眨一次眼。 | ごく軽く揺さぶるだけで、視線があちこちへ跳びます。収まると一度まばたきします。 |
+| `two_tomoe` | Signature | It is alert: quick blinks, and short looks aside, always back to you. Its power turns the pattern once, or the eye glows. | 它很警觉：快速眨眼，短暂看向别处，总会回到你身上。发动瞳力时，花纹转一圈，或者眼睛发光。 | 油断なく見ています。素早くまばたきし、短く目をそらしては必ずあなたに戻ります。瞳力を使うと、模様が一回転するか、目が光ります。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | It fights: its look jumps from point to point. Then it blinks once. | 它会战斗：视线从一点跳到另一点。停下后眨一次眼。 | 戦い始め、視線が点から点へ跳びます。収まると一度まばたきします。 |
+| `three_tomoe` | Signature | It is angry and sure of itself, and seldom looks aside. When you tap it, its lids narrow and its power is there at once. | 它愤怒而自信，很少看别处。点它一下，眼睛眯起，瞳力立刻发动。 | 怒りと自信に満ち、めったに目をそらしません。タップすると目を細め、すぐに瞳力を使います。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | It fights: its look jumps from point to point. Then it narrows its lids and glows. | 它会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 戦い始め、視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| `sasuke_eternal` | Signature | It is quiet and exact. When you tap it, it looks at you steadily, and mostly its pattern is seen twice for a moment. | 它安静而精准。点它一下，它会稳稳地看着你，多半会有一瞬能看到两重花纹。 | 静かで正確です。タップするとあなたをじっと見据え、たいてい一瞬、模様が二重に見えます。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, it fights with few, exact jumps, and then blinks once. | 轻轻摇晃时它不动。用力摇晃时，它以少而精准的跳动战斗，然后眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると、少ない正確な動きで戦い、そのあと一度まばたきします。 |
+| `shisui` | Signature | It is open and steady, and a look aside is over almost at once. Its power turns the pattern, very slowly. | 它坦然而稳定，看向别处几乎一瞬就结束。它的瞳力让花纹非常慢地转动。 | おだやかで落ち着いていて、よそ見はほとんど一瞬です。瞳力を使うと、模様がとてもゆっくり回ります。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it blinks once. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后眨一次眼。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると一度まばたきします。 |
+| `obito_kakashi` | Signature | It is distant: its look drifts away slowly, and many of its blinks stop half way. With its power its pattern is mostly seen twice for a moment. | 它很疏离：视线慢慢飘走，很多次眨眼只眨到一半。发动瞳力时，多半有一瞬能看到两重花纹。 | どこかよそよそしく、視線がゆっくり離れ、まばたきの多くは途中で止まります。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `madara_eternal` | Signature | It takes its time. When you tap it, its lids rise slowly, the eye comes nearer, and mostly it glows. | 它从容不迫。点它一下，眼睑慢慢抬起，眼睛靠近，多半会发光。 | 急ぎません。タップするとまぶたがゆっくり上がり、目が近づき、たいてい光ります。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, it fights, and then narrows its lids and glows. | 轻轻摇晃时它不动。用力摇晃时它会战斗，然后眯起眼睛并发光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと目を細めて光ります。 |
+| `nagato` | Signature | It is weary: it hardly moves, and blinks about four times a minute. Its power mostly draws the rings together slowly and pushes them out at once. | 它很疲惫：几乎不动，一分钟大约眨眼四次。它的瞳力多半是把圆环慢慢收拢，再一下子推开。 | 疲れていて、ほとんど動かず、まばたきは一分間に四回ほどです。瞳力を使うと、たいてい輪がゆっくり縮まり、一気に押し広げられます。 |
+| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `kaguya` | Signature | Its lids go down and come up very slowly, about three times a minute, and its look glides. Its power is a glow. | 眼睑非常慢地落下又抬起，一分钟大约三次，视线缓缓滑动。它的瞳力是发光。 | まぶたはとてもゆっくり閉じて開き、一分間に三回ほどです。視線は滑るように動きます。瞳力は光です。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it looks at you for a long time, blinks slowly and looks away. | 无论摇得多用力，它都不动。停下后，它久久地看着你，慢慢眨眼，再看向别处。 | どれだけ強く揺さぶっても動きません。収まると長くあなたを見つめ、ゆっくりまばたきして目をそらします。 |
+
 ## Profiles
 
 Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for ten of them**, as far as numbers can say it: [ten eyes with a character of their own](#ten-eyes-with-a-character-of-their-own). The other 17 eyes still share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
