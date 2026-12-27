@@ -285,6 +285,14 @@ void bounce()
             screen.step(direction);
             const float turn = -screen.figure().turned() * direction;
             const float asked = screen.figure().change().bounce;
+            // A change that does not turn the eye has nothing to swing over.
+            if (screen.figure().change().turn == 0.0f) {
+                for (int i = 0; i < 200; ++i) {
+                    screen.update(Refresh);
+                    assert(screen.figure().turned() == 0.0f);
+                }
+                continue;
+            }
             assert(turn > 0.5f);
             float over = 0.0f, under = 0.0f, last = -turn;
             for (int i = 0; i < 200; ++i) {

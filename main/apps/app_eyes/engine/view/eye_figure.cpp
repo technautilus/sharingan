@@ -440,7 +440,8 @@ void EyeFigure::update(float seconds)
     if (_steady > -SteadyEnd) _steady = _steady_speed = 0.0f;
     // The change follows the spin, but a spin that was fast already does not make it shorter. The shapes never go
     // back, also when the spin does.
-    const bool arrived = _angle * _side >= 0.0f;
+    // A change without a turn has no spin to follow: what still turns then is left of the hand or of the last change.
+    const bool arrived = _change.turn <= 0.0f || _angle * _side >= 0.0f;
     const float spun   = arrived ? 1.0f : 1.0f - std::fabs(_angle) / _change.turn;
     _way               = std::max(_way, std::min(spun, 1.0f + _steady));
     if (_steady == 0.0f && std::fabs(_angle) < RestAngle && std::fabs(_speed) < RestSpeed) {

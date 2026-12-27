@@ -41,7 +41,7 @@ NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inve
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
 CHANGE = "engine/kinds/change.h"
-SURFACE, KINDLE = (["-DEYES_CHANGES=" + own + ",Bloom,Rings"] for own in ("Surface", "Kindle"))
+SURFACE, KINDLE, BLOOM = ([f"-DEYES_CHANGES={own},Rings"] for own in ("Surface,Bloom", "Kindle,Bloom", "Bloom"))
 LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
@@ -433,6 +433,7 @@ ELSEWHERE = {
     "a shape that is to sink where it stands goes to the middle": ((FIGURE, "shape.hole || change.in_place ? shape.from.radius", "shape.hole ? shape.from.radius"), "changes/surface_test", SURFACE),
     "shapes turn into each other in a change in which each stays in its place": ((FIGURE, "change.in_place && far", "false && far"), "changes/surface_test", SURFACE),
     "the light comes back at one blow after a key in the dark": ((SCREEN, "std::max(dark, _dark - seconds / feel::DarkTime)", "dark"), "changes/kindle_test", KINDLE),
+    "what is left of a spin holds up a change without a turn": ((FIGURE, "_change.turn <= 0.0f || _angle", "_angle"), "changes/bloom_test", BLOOM),
     "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
     "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
