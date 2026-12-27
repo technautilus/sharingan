@@ -40,7 +40,7 @@ inline constexpr float ShadowOut   = 0.00f;
 inline constexpr float ShadowLight = 0.72f;
 
 // How far the look goes.
-inline constexpr float LookWide  = 0.66f;
+inline constexpr float LookWide  = 0.54f;
 inline constexpr float LookUp    = 0.18f;
 inline constexpr float LookDown  = 0.22f;
 inline constexpr float FightUp   = 0.34f;
