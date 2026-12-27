@@ -252,7 +252,6 @@ private:
     void sample_imu();
     void rtc_init();
     void button_init();
-    void fs_init();
     void wifi_init();
     void wifi_tick();
 };

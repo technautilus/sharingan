@@ -43,7 +43,6 @@ void Hal::init()
     imu_init();
     rtc_init();
     button_init();
-    fs_init();
     wifi_init();
     input_sampler_init();
 }
