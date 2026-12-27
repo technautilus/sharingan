@@ -44,6 +44,24 @@ static_assert(tag_in(Most, "o") == 0x4000 && tag_in(Most, "o") != NoTag && tag_i
 static_assert(sound_words(Most, MostTags) && !sound_words("a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p", MostTags));
 static_assert(sound_words("", MostTags) && !sound_words("a, b, a", MostTags) && !sound_words("a, , b", MostTags));
 
+// A file has a space between two words, and a build a comma. Beyond the last place that has a number there is none.
+constexpr std::string_view Spaces = "calm wild tired";
+static_assert(words_in(Three) == 3 && words_in(Spaces) == 3 && words_in("") == 0 && words_in(Most) == 15);
+static_assert(word_in(Three, 2) == "tired" && word_in(Spaces, 1) == "wild" && word_in(Spaces, 3).empty());
+static_assert(kind_in(Spaces, "tired") == 2 && tag_in(Spaces, "tired") == 4 && kind_in(Spaces, "") == NoKind);
+static_assert(kind_in(Spaces, "calm wild") == NoKind && tags_in(Spaces, "tired calm") == 5);
+static_assert(tag_in("a b c d e f g h i j k l m n o p", "p") == NoTag);
+
+// What an effect or a change asks for: all of its tags, and nothing asked is nothing. A word that is not there leaves its mark
+// beside those that are.
+static_assert(asked_in(Three, "") == 0 && asked_in(Three, "wild, tired") == 6 && asked_in(Three, "wild, sings") == (2 | NoTag));
+static_assert(asked_in({Three, Spaces}, {.kind = "wild"}).kind == 1 && asked_in({Three, Spaces}, {.kind = "wild"}).tags == 0);
+static_assert(asked_in({Three, Spaces}, {.tags = "calm"}).kind == NoKind && asked_in({Three, Spaces}, {.tags = "calm"}).tags == 1);
+constexpr uint16_t tag_of(std::string_view words)
+{
+    return asked_in(TagWords, words);
+}
+
 // No eye answers to an unlisted word: neither one that has nothing, nor one that has everything there is.
 static_assert(!is_kind(eye(0), kind_of("unheard_of")) && !is_kind(eye(NoKind), kind_of("unheard_of")));
 static_assert(!has_tags(eye(0), tag_of("unheard_of")) && !has_tags(eye(0, 0x7fff), tag_of("unheard_of")));
@@ -61,7 +79,7 @@ static_assert(kind_of("tomoe") == NoKind && tag_of("bleeds") == NoTag && tags_of
 #else
 static_assert(kind_of("tomoe") == 0 && kind_of("rinnegan") == 3 && kind_of("calm") == NoKind);
 static_assert(tag_of("bleeds") == 1 && tag_of("kamui") == 2 && tags_of("kamui, glows") == 2);
-static_assert(tag_of("bleeds", "kamui") == 3 && !has_tags(eye(0, 0x7fff), tag_of("bleeds", "glows")));
+static_assert(tag_of("bleeds, kamui") == 3 && !has_tags(eye(0, 0x7fff), tag_of("bleeds, glows")));
 #endif
 
 // Each kind pays what its line says. A kind beyond the table pays as the last one, and so does an eye without a kind.

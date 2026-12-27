@@ -8,7 +8,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | --- | --- | --- | --- | --- |
 | [The pattern and the colours](#the-pattern-and-the-colours) | an **eye** | `tools/eyes/patterns/<name>.py` | In the [editor](https://yunho7687.github.io/irisling/), or [by hand](../main/apps/app_eyes/README.md#add-an-eye) | No: a drawing in numbers |
 | [Which way the pattern stands](#which-way-the-pattern-stands) | `upright`, `turns` | Two lines of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
-| [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin | a **style** | `styles/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
+| [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
 | [How it behaves](#how-it-behaves): blinking, glancing, staring | a **character** | `characters/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-character) | No: numbers |
 | [Its powers](#its-powers): what a tap shows | an **effect** | `effects/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-an-effect) | Mostly no: a description in numbers |
 | [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
@@ -48,13 +48,13 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
 
-**How.** By hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
+**How.** In the editor of the [living page](https://yunho7687.github.io/irisling/), under *The eye around it*: drag the corners and the lids and choose the colours. *For a pull request* writes a style that says only what you changed. Or by hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
 
 **For single eyes.** A pack has one style, and may give single eyes another: `#define EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. Such a style may be two lines long. [A style for single eyes](../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) has more.
 
 **Not yet:**
 
-- The editor changes the pattern and the colours only. The shape of the eye in the editor is in work.
+- The editor cannot change the size of the iris, and its skin goes to the rim in one tone. By hand both can be changed.
 - A lid is one arc. A lid with a corner is not possible yet.
 - A skin works, but is still slow on the watch: the heaviest pictures may stutter. Its repair is in work.
 - All eyes of a pack have irises of one size. A size for single eyes is in work.
@@ -75,6 +75,8 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 <img src="images/heartbeat.gif" width="200" alt="Three tomoe: the iris thumps twice, a strong beat and a weaker one">
 
 **What it is.** What the eye shows after a tap: it glows, thumps, turns once around, is seen twice, or becomes its negative.
+
+**Whose they are.** The character of an eye has a list of its own effects, with a share for each: `Effects[] = {{"HawkStrike", 6}, {"Clench"}}`. The eye shows these and no others, and mostly the first. Two eyes of one pack can so have quite different powers: [The effects of a character](../main/apps/app_eyes/README.md#the-effects-of-a-character).
 
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`.
 

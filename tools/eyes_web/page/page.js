@@ -10,7 +10,8 @@ const LeastMs = 13;
 const SmallMs = 6;         // So much of the time of a picture is for the small pictures.
 const LongestStep = 0.05;  // Seconds: after a pause the eye goes on where it was.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
-const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns.
+const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns. From
+const FightMs = 900;       // then on it is shaken for this long, and not again: the eye finds you and glares.
 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
@@ -48,14 +49,18 @@ const placed = new Map();  // Which eye that was made is at a place.
 
 const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
 let made = [];
+let unread = [];  // What no eye can be made of here, as it was: another pack or another version may read it.
 
 function keep() {
-  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+  try { localStorage.setItem(Kept, `[${[...made.map(Own.save), ...unread].join(",")}]`); } catch { /* Then they live as long as the page. */ }
 }
 function remember() {
-  try {
-    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
-  } catch { /* What another version has kept is no eye here. */ }
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
+  for (const eye of kept) {
+    const text = JSON.stringify(eye);
+    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+  }
 }
 
 const nameOf = (item) => item.own ? item.own.name || word("noName") : eyeName(item.file);
@@ -86,7 +91,7 @@ async function open(name, wanted) {
   const own = shown?.own;
   shown = null;
   list();
-  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
@@ -194,9 +199,9 @@ function touch(now) {
   else engine._eye_touch(finger ? 1 : 0, finger?.x ?? 0, finger?.y ?? 0, Math.round(now));
 }
 
-const shake = { from: 0, held: false, on: false };
+const shake = { from: 0, held: false, on: false, fight: 0 };  // from: the click, fight: the first of the fight after it.
 function hold(held) {
-  if (held && !shake.held) shake.from = performance.now();
+  if (held && !shake.held) shake.from = performance.now(), shake.fight = 0;
   shake.held = held;
 }
 get("shake").addEventListener("pointerdown", () => hold(true));
@@ -206,7 +211,9 @@ get("shake").addEventListener("click", (event) => {
 });
 function shaking(now) {
   const time = now - shake.from;
-  const on = shake.held || (shake.from > 0 && (time < ShakeMs || (time < ShakeMostMs && !engine._eye_fights())));
+  if (engine._eye_fights()) shake.fight ||= now;
+  const more = shake.fight ? now - shake.fight < FightMs : time < ShakeMostMs;
+  const on = shake.held || (shake.from > 0 && (time < ShakeMs || more));
   if (on === shake.on) return;
   shake.on = on;
   get("watch").classList.toggle("shaken", on);

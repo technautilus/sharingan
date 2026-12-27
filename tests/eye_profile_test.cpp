@@ -148,7 +148,7 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
                                            (i > 1 ? " (" + std::to_string(i) + ")" : "")});
         };
         for (int i = 0; i < Effects::Count; ++i)
-            if (effects[i].fits(all[eye])) play(effects[i].name());
+            if (effects.shows(i, all[eye])) play(effects[i].name());
         play("fight");
     }
     return scenes;
