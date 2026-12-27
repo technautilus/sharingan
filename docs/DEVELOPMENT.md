@@ -299,7 +299,7 @@ For example Neji, and Sasuke with the Eternal Mangekyo.
 | Nothing around the power is left to chance | `PaceVaries` 0 to 0.03, `StillOf` 100 | `neji` |
 | Shaken: nothing, and short, exact jumps when it is hard | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `neji`, `sasuke_eternal` |
 | Blinks like a clock | `BlinkEvery` 3 to 8: [When it blinks](../main/apps/app_eyes/README.md#when-it-blinks) | No eye yet |
-| Looks to the place of a tap | *Not possible yet:* a tap brings the look to the middle | |
+| Looks to the place of a tap | `TapLook` 0.6 to 1 | `sasuke_team`, `shin` |
 
 **Rather not:** a blink before the power, half blinks, a gesture that is a joke.
 
