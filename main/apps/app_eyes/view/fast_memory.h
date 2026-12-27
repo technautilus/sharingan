@@ -55,6 +55,12 @@ inline bool in_fast_memory(const void* memory)
 #endif
 }
 
+#ifndef ESP_PLATFORM
+// On the computer all memory is the same. A test may give a function here, and is told of every part that asks for the
+// fast one: tests/eye_cost_test.cpp. The firmware has nothing of this.
+inline void (*fast_asked)(const void* memory, std::size_t bytes) = nullptr;
+#endif
+
 // Room in the fast memory; if it has none, in the other one rather than in that of the clock.
 inline void* fast_room(std::size_t bytes)
 {
@@ -66,7 +72,9 @@ inline void* fast_room(std::size_t bytes)
     }
     return memory ? memory : heap_caps_malloc_prefer(bytes, 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
 #else
-    return std::malloc(bytes);
+    void* memory = std::malloc(bytes);
+    if (fast_asked) fast_asked(memory, bytes);
+    return memory;
 #endif
 }
 
