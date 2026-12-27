@@ -71,6 +71,10 @@ const Shares& characters::given_shares(const EyeDesign& eye)
 {
     return built_shares(eye);
 }
+const Shares& characters::given_moves(const EyeDesign& eye)
+{
+    return built_moves(eye);
+}
 #endif
 
 int main()
