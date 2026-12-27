@@ -226,6 +226,7 @@ void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
     iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);
+    if constexpr (Effects::Dims) iris.darken(lidded ? pose.dim : 0.0f, lidded ? pose.dark : 0.0f);
 }
 
 void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,

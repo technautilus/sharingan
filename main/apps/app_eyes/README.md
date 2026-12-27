@@ -188,11 +188,11 @@ using Glow = play::PlayedAs<effects::glow>;
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 4 tracks. While it plays, it takes the memory of the tracks that it has. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, and for the faces of the lids `Smile` and `Slant`. Steps are for `Turn` alone, and it takes nothing else. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, for the faces of the lids `Smile` and `Slant`, and for the light of the iris `Dim` and `Dark`. Steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, and `Smile` from 0 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 <a name="the-lids-and-the-look"></a>
 
@@ -227,6 +227,29 @@ using Glow = play::PlayedAs<effects::glow>;
 - `Smile` with `Upper` at 1 is a laugh with shut eyes. Only the line along the lids shows it.
 - The look comes to you before the power begins, so an effect that begins with a look aside takes it there itself.
 - They cost the watch what a blink and a glance cost.
+
+**The light that goes out.** `Glow` adds light. Two other numbers take it away, from the iris alone:
+
+<img src="../../../docs/images/eclipse.gif" width="233" alt="The dark runs from a slit over a yellow iris until only a thin ring is left at its rim, stays there, and the yellow comes back from the rim">
+
+*`Dark` in [`effects/eclipse.h`](effects/eclipse.h).*
+
+| Number | What it does | 0 | At its most |
+| --- | --- | --- | --- |
+| `Dim` | The whole iris gives less light, evenly | All of its light | 0.9: a tenth of it is left |
+| `Dark` | The dark runs from the pupil outwards, with a soft edge | None | 1: the iris is dark up to its rim. 0.78 leaves a thin ring |
+
+```cpp
+// The dark runs out, stays for a second, and goes back.
+{.keys = {{.to = {.times = 1.0f}, .pace = 3.0f, .held = 1.8f, .back = 3.0f}},
+ .outs = {{play::Channel::Dark}},
+ .cut_pace = 16.0f, .gone = 0.004f, .after = {.held = 0.3f, .over = 1.6f, .left = 2.4f}},
+```
+
+- The white, the lids and the skin keep their light.
+- An eye without a white has rings up to the corners of the screen, and no rim at which the dark could stop. There `Dark` does what `Dim` does.
+- An effect that also glows lights up what is left, and not the dark.
+- While they change, all colours of the iris are written anew for each picture, as with a glow. Not measured on a watch.
 
 **`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
