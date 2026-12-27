@@ -10,6 +10,7 @@
 
 using namespace eyes;
 using changes::Bloom;
+using changes::Rings;
 using changes::Surface;
 
 namespace {
@@ -89,9 +90,9 @@ int main()
         return count;
     };
     std::printf("three_tomoe to shisui: %d shapes, and %d if they turn into each other\n",
-                shapes(tomoe, blades, Surface::How), shapes(tomoe, blades, Bloom::How));
+                shapes(tomoe, blades, Surface::How), shapes(tomoe, blades, Rings::How));
     assert(shapes(tomoe, blades, Surface::How) == all(tomoe) + all(blades));
-    assert(shapes(tomoe, blades, Bloom::How) < all(tomoe) + all(blades));
+    assert(shapes(tomoe, blades, Rings::How) < all(tomoe) + all(blades));
     // And a pattern that is there already stays.
     assert(shapes(tomoe, tomoe, Surface::How) == all(tomoe));
 

@@ -70,9 +70,9 @@ The pattern comes out of the iris where it stands, quickly, and sinks back into 
 
 ### Bloom
 
-<img src="../../../../docs/images/changes/bloom.gif" width="200" alt="A flower of twelve petals and its blue iris grow slowly out of the pupil of a pale eye, and draw together into it again">
+<img src="../../../../docs/images/changes/bloom.gif" width="200" alt="A wreath of short hairs sinks into a pale eye where it stands, and a flower with a blue iris grows out of the pupil. Then the flower draws together into the pupil, and the wreath comes out again">
 
-The new colours and shapes grow out of the pupil, in about a second, and going back they draw together into it. The eye does not turn. It is made for two eyes of different kinds, such as the Tenseigan that grows out of a Byakugan. Two eyes that both have a pattern turn their shapes into each other, as in the other changes.
+The old pattern sinks into the iris where it stands. Then the new colours and shapes grow out of the pupil, in about a second. Going back they draw together into it, and the old pattern comes out again. The eye does not turn. It is made for two eyes of different kinds, such as the Tenseigan that grows out of a Byakugan. No shape turns into another one.
 
 - File: [`bloom.h`](bloom.h)
 - Select it: put `Bloom` into the list of a pack, or alone or last: then it is also the change between any two eyes that no other one takes.

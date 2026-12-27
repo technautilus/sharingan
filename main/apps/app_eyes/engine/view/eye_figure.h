@@ -164,6 +164,7 @@ private:
         bool bare;   // It comes from nothing or becomes nothing.
         float travel;  // Pixels that it slides out along its own direction until all of it is beyond the rim.
         bool guest;  // It belongs to the second pattern of its eye.
+        bool sinks;  // It goes, or comes, in the piece `sink` of the change.
         bool stays;  // It is the same from the beginning of the change to its end.
         Motion motion;
     };
