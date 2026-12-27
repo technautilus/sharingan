@@ -11,6 +11,9 @@
 
 namespace eyes::feel {
 
+// It is a Sharingan: the pattern turns under a finger and at a key, and with the power where an effect says so.
+inline constexpr bool Turns = true;
+
 // He loses interest, slowly, and takes his time to come back. It never stares: a stare tears the lids open. So its
 // power comes at a tap, and by itself it only glows.
 inline constexpr int GlanceOf       = 10;

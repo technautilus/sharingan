@@ -91,7 +91,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_live
     eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning eyes_many_outlines eyes_scrambled
-    eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare
+    eyes_given_tags eyes_other_tags eyes_own_lists eyes_own_people eyes_bare
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -228,7 +228,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists standing bare shaken fingers many_outlines other_tags)
+    own_lists own_people standing bare shaken fingers many_outlines other_tags)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -550,6 +550,9 @@ add_eye_test(eye_shaken_test eyes_shaken eye_shaken_test)
 # And what one does under a finger, if its pattern does not turn.
 add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
+# Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
+add_eye_test(eye_turns_test eyes eye_turns_test)
+add_eye_test(eye_turns_test_own_people eyes_own_people eye_turns_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library one_character same_characters three_characters short_temper given_styles given_characters)

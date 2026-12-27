@@ -79,7 +79,9 @@ The picture shows why. Both are Tanjiro's eye, tapped at the same times. On the 
 
 ## For the eyes of the pack `uchiha`
 
-Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own.
+Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own. In another pack, or built alone as `-DEYES_CHARACTER=itachi`, what a file leaves out is that of the other pack or nobody's, so it is not the same eye there.
+
+Nine of them say `Turns = true`: the eight Sharingan, and `kaguya`, whose pattern has tomoe too. `nagato` says nothing of it, because his rings are the same all around. In the pack `uchiha` he turns like the others, and nobody can see it.
 
 The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so does the watch as it comes. Its other 17 eyes have the character `uchiha`. None of the ten is measured on a watch.
 

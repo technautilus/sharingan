@@ -10,6 +10,9 @@
 
 namespace eyes::feel {
 
+// It is a Sharingan: the pattern turns under a finger and at a key, and with the power where an effect says so.
+inline constexpr bool Turns = true;
+
 // Long, slow looks. When he stares, it is from pleasure.
 inline constexpr int GlanceOf = 10;
 inline constexpr int AwayOf   = 14;
