@@ -15,11 +15,17 @@ namespace eyes::feel {
 // A long eye that is never wide. The upper lid is one soft bow that hides the top quarter of the iris, and the lower
 // one lies on its bottom: white is seen only at the sides. The outer corner lies a little higher than the inner one,
 // but lower than the top of the bow, so the eye looks gentle and gives nothing away.
-inline constexpr Outline Shape = {-1.95f, 0.30f, 1.95f, 0.12f,
-                                  {-0.27f, -3.75f, 0.60f}, {0.30f, 2.82f, 0.50f},
-                                  {-0.27f, -2.00f, 0.60f}, {0.30f, 2.37f, 0.50f},
-                                  {-0.40f, -1.15f, 0.60f}, {0.30f, 1.98f, 0.50f},
-                                  {0.30f, 2.13f, 0.50f}};
+inline constexpr Outline Shape     = {-1.90f,
+                                      0.30f,
+                                      1.85f,
+                                      0.06f,
+                                      {-0.27f, -3.75f, 0.60f},
+                                      {0.30f, 2.82f, 0.50f},
+                                      {-0.27f, -2.00f, 0.60f},
+                                      {0.30f, 2.37f, 0.50f},
+                                      {-0.40f, -1.15f, 0.60f},
+                                      {0.30f, 1.98f, 0.50f},
+                                      {0.30f, 1.80f, 0.50f}};
 inline constexpr float IrisSize    = 0.46f;  // The iris takes this part of the screen: the eye is nearly twice as long.
 
 // Where the lids stand. Each has a number from 0, wide open, to 1, shut; the lower one has a short way. At the number
@@ -55,6 +61,27 @@ inline constexpr float FightDown   = 0.36f;
 // A clean white with the least warmth. It must be one colour of the panel: see styles/uchiha.h.
 inline constexpr Rgb White      = {240, 236, 232};
 inline constexpr float RimLine  = 3.5f;  // Pixels of the clean black line around the iris, when the white is there.
+// The line along the lids, measured on a close view of her in the anime: above a nearly straight, dark band, four
+// tenths of the radius of the iris over it, which runs out far beyond the outer corner as one long lash and sinks to
+// the inner one. Below there is next to nothing: a few lashes as thin as a hair, which a line cannot say.
+inline constexpr Rgb LidLine         = {48, 36, 32};
+inline constexpr float UpperLineIn   = 0.12f;
+inline constexpr float UpperLine     = 0.34f;
+inline constexpr float UpperLineOut  = 0.18f;
+inline constexpr float LowerLineIn   = 0.00f;
+inline constexpr float LowerLine     = 0.03f;
+inline constexpr float LowerLineOut  = 0.03f;
+inline constexpr float TipIn         = 0.10f;
+inline constexpr float TipOut        = 0.26f;
+inline constexpr float TipOutDrop    = -0.10f;
+inline constexpr float LowerLineShut = 0.00f;  // Shut, it is one stroke.
+
+// The skin of the face around the eye, in the tone of the same still. One tone to the rim of the screen: a skin that
+// fades costs the watch much more in every picture.
+inline constexpr Rgb Skin       = {240, 216, 184};
+inline constexpr float SkinFull = 8.0f;
+inline constexpr float SkinEnd  = 8.0f;
+
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
 inline constexpr bool WholeEye  = true;

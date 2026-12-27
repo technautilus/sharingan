@@ -62,7 +62,7 @@ void numbers_are_held()
 void faces_are_held()
 {
     const auto drawn = [](float smile, float slant) {
-        const Pose all = held({.smile = smile, .slant = slant});
+        const Pose all = held(Pose{.smile = smile, .slant = slant});
         return std::pair{all.smile, all.slant};
     };
     need(drawn(0.4f, -0.7f) == std::pair{0.4f, -0.7f}, "a face is drawn as it is within its bounds");

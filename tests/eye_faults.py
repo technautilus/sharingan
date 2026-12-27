@@ -49,6 +49,7 @@ LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "en
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
 UCHIHA_LIDS = ("EYES_STYLE=uchiha", ["eye_style_test"])
+HAWK_LIDS = ("EYES_STYLE=hawk", ["eye_style_test"])
 MIRRORED_LIDS = ("EYES_STYLE=cold_right", ["eye_style_test"])
 OUTLINE, MIRROR = "engine/kinds/outline.h", "engine/kinds/mirror.h"
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
@@ -207,10 +208,13 @@ FAULTS = {
     "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
     "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
     "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
-    "the lower lid does not smile": (LIDS, "lower  = lower.to(o.smile_lower, smile * smile * smile);", "", KIMETSU_LIDS),
+    "the lower lid does not smile": (LIDS, "lower            = lower.to(o.smile_lower, late);", "", KIMETSU_LIDS),
     "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f) {", "if (false) {", KIMETSU_LIDS),
     "a low smile is as flat as a whole one": (LIDS, "CheekRound = 0.45f", "CheekRound = 0.0f", KIMETSU_LIDS),
     "half a worry is half the way": (LIDS, "worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f)", "worry", KIMETSU_LIDS),
+    "a low eye has a flat lid in a smile": (OUTLINE, "Bow = 0.24f", "Bow = 0.0f", UCHIHA_LIDS),
+    "the upper lid of a low eye comes down with the corners of a smile": (LIDS, "upper = upper.lower(-sinks * late / (1.0f + upper.pull));", "", HAWK_LIDS),
+    "the corners of a low eye sink before its lower lid bends": (LIDS, "ahead = sinks * (late - smile)", "ahead = 0.0f", HAWK_LIDS),
     "shut lids hang in a laugh": (LIDS, "o.shut = o.shut.to(o.smile_shut, smile);", "", KIMETSU_LIDS),
     "a worried eye is angry": (LIDS, "upper.to(o.worried_upper, part)", "upper.to(o.angry_upper, part)", KIMETSU_LIDS),
     "the corners of a worried eye stay where they were": (LIDS, "o     = o.moved(o.worried_corners, part);", "", KIMETSU_LIDS),
@@ -495,6 +499,8 @@ NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
+# And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
+FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
 SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
@@ -608,6 +614,16 @@ ELSEWHERE = {
     "the lids stay where they are when an effect moves the look": ((LIFE, "_follow.go(look().y", "_follow.go(_look.y + _tiny.y"), "eye_leaning_test", LEANING),
     "an effect takes the look further than this eye looks": ((LIFE, "return std::clamp(to, std::min(from, -before), std::max(from, after));", "return to;"), "eye_leaning_test", LEANING),
     "nobody asks the effects for the lids": ((LIFE, "if constexpr (Effects::Leans) _lean = _effects.lean();", ""), "eye_leaning_test", LEANING),
+    "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
+    "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
+    "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
+    "an eye laughs as soon as it smiles": ((LIFE, "const float laughs = shut * shut * (3.0f - 2.0f * shut);", "const float laughs = 1.0f;"), "eye_faces_test", FACES),
+    "an eye worries as far as it gets angry": ((LIFE, "_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most", "_habits->anger_most"), "eye_faces_test", FACES),
+    "a smile goes below none": ((POSE, "SmileBounds.hold(lean.smile)", "lean.smile"), "eye_faces_test", FACES),
+    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans) pose.smile *= held, pose.slant *= held;\n", ""), "eye_faces_test", FACES),
+    "a face is gone at once when a finger comes": ((LIFE, "pose.smile *= held, pose.slant *= held;", "pose.smile = pose.slant = 0.0f;"), "eye_faces_test", FACES),
+    "nobody has no face": ((HABITS, "SmileMost, 0.0f, Part", "SmileMost, 0.3f, Part"), "eye_faces_test", FACES),
+    "an effect may smile further than wholly": ((TRACK, "        case Channel::Smile:\n            return {0.0f, 1.0f};", "        case Channel::Smile:\n            return {0.0f, 1.5f};"), "effects/reach_test", []),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
     "the stare is taken off a value that two numbers get": ((TRACK, "track.outs.count != 1 || out.mix != Mix::Add ||", "out.mix != Mix::Add ||"), "effects/played_test", []),
