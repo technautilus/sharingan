@@ -67,7 +67,7 @@ STYLE_FAULTS = {
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if (styles::Beside > 0 && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
     "lids that put on another style stand as they stood": (LIDS, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
-    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
+    "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) {", "    if (false)\n        for (int s = RimStep; s < Steps; ++s) {"),
     "every eye has the white of the pack": (IRIS, "_outside   = _ringed ? design.middle : white();", "_outside   = _ringed ? design.middle : styles::All[0].white;"),
     "the ball behind the lids is that of the pack": (RASTER, "if (_opening) seen.ball.wear(*_opening);", ""),
     "the ball of the halo is that of the pack": (HALO, "    ball.wear(lids);\n", ""),

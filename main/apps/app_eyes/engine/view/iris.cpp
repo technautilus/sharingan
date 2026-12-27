@@ -6,6 +6,7 @@
 #include "iris.h"
 #include "fast_math.h"
 #include "panel.h"
+#include "sized.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -38,6 +39,13 @@ float inside(float distance, float radius)
 uint16_t lined(float distance, float line)
 {
     return uint16_t(256.0f * inside(distance, Radius - line * Radius / feel::Size));
+}
+
+// The same around an eye with a size of its own, where a pixel of the pattern is so many pixels of the screen: the
+// line is as wide on the screen as its style says, and its edge is a pixel of the screen.
+[[maybe_unused]] uint16_t lined(float distance, float line, float each)
+{
+    return uint16_t(256.0f * std::clamp((Radius - line * Radius / each - distance) * each + 0.5f, 0.0f, 1.0f));
 }
 
 struct Light {
@@ -244,8 +252,16 @@ void Iris::lookBeyond()
     _beyond_of = _design;
     _ringed    = design.level == Level::Rinnegan && design.rings.size() >= 2;
     // The white and the black line around the iris are those of the style that the iris wears now.
+    // Around an eye with a size of its own both are made for that size: the pattern is drawn that much smaller when
+    // the white is there. So many pixels of the screen is a pixel of the pattern then.
+    const float each = styles::Sized ? feel::Size * (1.0f + styles::larger(*_style)) : feel::Size;
     if (renewed())
-        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);
+        for (int s = RimStep; s < Steps; ++s) {
+            if constexpr (styles::Sized)
+                _line[s - RimStep] = lined(distance(s), _style->rim_line, each);
+            else
+                _line[s - RimStep] = lined(distance(s), _style->rim_line);
+        }
     _outside   = _ringed ? design.middle : white();
     _glowing   = heated(design.middle, int(256.0f * feel::GlowHeat));
     // Light on a white adds to it: each of red, green and blue goes as much of the way that is left to its most as
@@ -258,7 +274,7 @@ void Iris::lookBeyond()
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
         // The white begins at the black line around the iris, with an edge of one pixel of the screen.
-        const float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * feel::Size, 1.0f);
+        const float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * each, 1.0f);
         _beyond[i]       = uint8_t(255.0f * part + 0.5f);
     }
     // The last eyes are of one colour from the middle of the iris on, with their rings.
