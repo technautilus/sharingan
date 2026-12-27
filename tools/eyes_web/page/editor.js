@@ -53,6 +53,7 @@ const Editor = (() => {
   function tell() {
     changed = false;
     engine._eye_go(place(shown), 1);
+    sayFinger();  // Its pattern may turn now, or no longer.
     sync();
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
