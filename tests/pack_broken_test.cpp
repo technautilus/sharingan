@@ -690,6 +690,10 @@ void effects_of_the_power()
     rule(
         "a like that is no place", [&](File& f) { key(f, 1).at(6).data[0] = 200; },
         "a key is like an earlier one of its track", glow);
+    // Beyond all the keys that a track can have: who works with it before it is refused reads what is not there.
+    rule(
+        "a like that lies beyond every track", [&](File& f) { key(f, 1).at(6).data[0] = 100; },
+        "a key is like an earlier one of its track", glow);
     rule(
         "a key that is like itself", [&](File& f) { key(f, 1).at(6).data[0] = 1; },
         "a key is like an earlier one of its track", glow);

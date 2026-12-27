@@ -659,7 +659,9 @@ struct EffectSaid {
         own.effect.joins = joins[0] ? joins : nullptr;
         own.tags         = tags;
         for (const TrackSaid& track : tracks) own.effect.tracks.items[own.effect.tracks.count++] = track.kept();
-        own.glows = play::glows(own.effect), own.turns = play::turns(own.effect);
+        // The reader refuses an effect that is not sound after this. Nobody may work with its numbers before: a key may
+        // name another one that is not there.
+        if (!play::broken(own.effect)) own.glows = play::glows(own.effect), own.turns = play::turns(own.effect);
         return own;
     }
 };

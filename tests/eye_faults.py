@@ -865,6 +865,11 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
 )})
 
+# The compiler watches the memory.
+ELSEWHERE["somebody works with an effect of a file before it is refused"] = (
+    (PACK_FIELDS, "if (!play::broken(own.effect)) own.glows", "own.glows"), "pack_broken_test",
+    [*BROKEN_PACK, "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"])
+
 # And in a build that is given its file while it runs.
 OWN, OWN_FILE = "engine/play/own.h", ["-DEYES_STYLES_LIVE", "-DEYES_CHARACTERS_LIVE", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"]
 ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for name, file, old, new in (
