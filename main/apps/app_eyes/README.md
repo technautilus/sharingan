@@ -15,6 +15,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
 | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
 | `view/` | The drawing. |
+| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, and `played.h` carries it out. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
 
@@ -89,7 +90,7 @@ The work is shared like this:
 
 [`effects/README.md`](effects/README.md) shows every effect of the folder, says which of them the watch has and which wait there to be chosen, and how to choose.
 
-An effect is a class that answers these questions (`effects/effect.h`):
+An effect answers these questions (`effects/effect.h`). Most effects are a description, for which the player answers them: see [An effect as a description](#an-effect-as-a-description). An effect that needs code of its own is a class, and answers them itself:
 
 | Function | What it says or does |
 | --- | --- |
@@ -122,11 +123,51 @@ What a glow looks like is taken from the halo in the middle of the launcher's Se
 
 If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `view/` learns to draw it. That is a change to the foundation: please open an issue first.
 
+### An effect as a description
+
+Most effects are one value that comes and goes: how much the eye glows, how far apart its two images are, how much the iris swells. Such an effect needs no code of its own. It is a **description**, a constant made of numbers, and the player in `engine/play/played.h` carries it out. [`effects/glow.h`](effects/glow.h) is the first one, and this is all of it:
+
+```cpp
+inline constexpr play::Effect glow = {
+    .name   = "glow",
+    .tracks = {{
+        .keys = {
+            {.to = {.of = {0.80f, 1.00f}}, .pace = 16.0f},
+            {.at = {.times = 1.0f, .varies = {1.0f, 1.9f}},
+             .to = {.of = {0.0f, 0.0f}}, .pace = 0.5f, .pace_per = play::Per::Pace},
+        },
+        .outs     = {{play::Channel::Glow, play::Mix::Most, 1.0f}},
+        .cut      = play::Cut::Rest,
+        .cut_pace = 20.0f,
+        .gone     = 0.02f,
+        .after    = {.held = 2.0f, .over = 3.9f, .left = 5.9f, .left_gone = 5.9f, .per = play::Per::Key},
+    }},
+};
+
+using Glow = play::PlayedAs<effects::glow>;
+```
+
+| Part | What it says |
+| --- | --- |
+| A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. |
+| A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. |
+| `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), or the larger of the two (`Mix::Most`). The numbers are `Split`, `Glow`, `Near` and `Tight`. |
+| `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
+| `gone` | At rest again, the track is over when less than this is left of its value. |
+| `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). |
+
+Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
+
+The last line makes the class that the roster needs. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage and the heartbeat from descriptions beside their classes, and every picture of them is the same, bit for bit.
+
+What a description cannot say yet: which eyes it is for (it fits every eye), that it closes a use of the power, a turn that ends exactly one turn further on, and the bursts of the negative and the blood, which are timed to the panel. Such an effect is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
+
 ### Add an effect
 
-1. Copy `effects/turn.h` to `effects/<name>.h`, rename the class, let `name()` return your name, and make it yours. The previews and the tests call an effect by what `name()` returns, so no two effects may share it. Its numbers stay in this file, as constants with a comment each.
+1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, copy `effects/turn.h`, rename the class and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
 2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. Put the class at the end of the list of `eyes_all_effects` in `tools/eyes_preview/CMakeLists.txt` as well: the previews and the tests with all effects are built with that list. At the end, because the dice pick an effect by its place: so the existing ones keep theirs.
-3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours.
+3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours. `tests/effects/glow_test.cpp` shows how a test reads the numbers of a description.
 4. Look at it, alone, on any eye that can show it:
 
    ```bash
@@ -360,6 +401,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 - `characters/uchiha.h` and `characters/character.h`: the way the watch behaves as it is.
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
+- `engine/play/`: what a description of an effect is made of, and the player that carries every one of them out.
 - `changes/change.h`, the five changes of the watch, and their order in the list.
 - `packs/uchiha/pack.h` and `choice.h`: what every watch has, and how a build names its pack.
 
