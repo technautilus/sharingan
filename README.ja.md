@@ -86,6 +86,11 @@
     <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="パック grandline の目"></td>
     <td>ジュラキュール・ミホーク</td>
   </tr>
+  <tr>
+    <td><b>オリジナル</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
+    <td width="400"><img src="docs/images/eyes/nova.png" width="58" alt="パック nova の目"></td>
+    <td>ノヴァ</td>
+  </tr>
 </table>
 <!-- The end of the list. -->
 

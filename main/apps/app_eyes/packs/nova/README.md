@@ -29,7 +29,9 @@ build/preview/eye_cost_pack_nova
 
 ## Measured on the watch
 
-Not measured on either C152 or C152-V11. The cost tool counted 10,493 pictures on a computer. Each row gives a maximum, so the numbers can come from different pictures.
+Measured on 27 December 2026 on a C152, at commit 5c43dc3, in one run of the measuring firmware of 105 s. Not measured on a C152-V11. The run had seven scenes: Twinkle once, Glow and the fight three times each. No picture was late or torn in any of them. Every picture could have borne at least 2.50 ms more work, the least in the three scenes of Glow. The work of a picture was 7.8 to 8.4 ms on average and 12.3 ms at most. In the heaviest eye of the default the most was 12.8 to 14.7 ms, depending on the scene. 23,055 bytes of the fast memory were left, the largest piece 13,824 bytes, and no table lay outside it.
+
+The cost tool counted 10,493 pictures on a computer. Each row gives a maximum, so the numbers can come from different pictures.
 
 | Work | Nova | Default |
 | --- | ---: | ---: |
@@ -47,9 +49,9 @@ The largest increases are in lid shading, fast spin and the halo. The tables nee
 
 ## In the list of the README
 
-| Eye | Original designs | 原创设计 |
-| --- | --- | --- |
-| `nova` | Nova | 新星 |
+| Eye | Original designs | 原创设计 | オリジナル |
+| --- | --- | --- | --- |
+| `nova` | Nova | 新星 | ノヴァ |
 
 ## Made by
 
