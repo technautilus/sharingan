@@ -138,10 +138,27 @@ function(eyes_pack_source source file)
         COMMENT "The eyes of ${file}"
         VERBATIM)
 endfunction()
-# eyes_pack_file(<variable> <pack>): the file of a pack of packs/. Without it the build stops here.
+# eyes_pack_file(<variable> <pack>): the file of a pack. A pack of packs/ has it in its folder, and without it the build
+# stops here. For a pack that lies elsewhere, as those of tests/packs do, the build writes it, with a compiler of this
+# computer: nobody keeps it.
 function(eyes_pack_file variable pack)
-    set(file "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/packs/${pack}/pack.bin")
-    if(NOT EXISTS "${file}")
+    set(here "${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
+    set(file "${here}/packs/${pack}/pack.bin")
+    if(pack MATCHES "/")
+        get_filename_component(name "${pack}" NAME)
+        set(file "${CMAKE_CURRENT_BINARY_DIR}/packs/${name}.bin")
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/packs")
+        find_program(EYES_PYTHON NAMES python3 python REQUIRED)
+        # All that a file may hold: the pack, the eyes, the styles and the characters, and what writes them.
+        file(GLOB_RECURSE parts CONFIGURE_DEPENDS "${here}/packs/${pack}/*.h" "${here}/packs/${pack}/*.cpp" "${here}/styles/*.h"
+             "${here}/characters/*.h" "${here}/engine/*.h" "${here}/../../../tools/eyes_pack/*")
+        set(tool "${here}/../../../tools/eyes/write_packs.py")
+        add_custom_command(OUTPUT "${file}"
+            COMMAND "${EYES_PYTHON}" "${tool}" "${pack}" --to "${file}"
+            DEPENDS ${parts} "${tool}" "${here}/packs/eye_designs.cpp"
+            COMMENT "The file of the pack ${name}"
+            VERBATIM)
+    elseif(NOT EXISTS "${file}")
         message(FATAL_ERROR "The pack ${pack} has no file with its eyes. This writes it: python3 tools/eyes/write_packs.py ${pack}")
     endif()
     set(${variable} "${file}" PARENT_SCOPE)
