@@ -137,7 +137,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
 
-The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye).
+The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
 What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `engine/model/feel.h`.
 
@@ -470,7 +470,7 @@ An arc leaves each corner towards its point and never reaches it. Its middle lie
 
 The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
-1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
+1. Copy `styles/plain.h` to `styles/<name>.h` and change the numbers. `styles/uchiha.h` explains each of them. A style for single eyes of a pack may say only what it changes: copy `styles/dark.h`.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
 3. Look at it:
 
@@ -554,9 +554,9 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
+1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
-3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has all of them, as every other eye of the pack, and that is how eyes come to look alike.
+3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has none, and a tap only makes the eye look at you.
 4. Look at it for a while. Pauses say more than movement:
 
    ```bash
@@ -577,7 +577,7 @@ A character must keep this, and the test says which of it yours does not:
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
-- A tap makes every kind of eye use its power, and a key ends that at once.
+- A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it fights; then it finds you, glares, and a blink ends it.
 - Every pose that it takes is one that the drawing can draw.
 
@@ -597,12 +597,12 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1. The one with the largest share is what people will know the eye by.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
-- `{{"none"}}` is no effect: a tap only makes the eye look at you. Without a list, or with `{{"every"}}`, an eye has every effect of its pack that it can show, each as often as the others.
+- `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
 
-**A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
+**A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default means "as before", and is never a trait: an eye that says nothing has it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test finds it when it is not there.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 

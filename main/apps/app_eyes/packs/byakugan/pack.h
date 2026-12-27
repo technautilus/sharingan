@@ -22,4 +22,7 @@
 // the pale eye in one calm turn. The flower of the Tenseigan comes out of rings.
 #define EYES_CHANGES Ripples, Tomoe, Rings
 
+// Tomoe is for the least of these kinds, and Ripples for two eyes of which one is of the greatest.
+#define EYES_KINDS tomoe, mangekyo, eternal, rinnegan
+
 #define EYES_ORDER byakugan, byakugan_active, tenseigan, jogan

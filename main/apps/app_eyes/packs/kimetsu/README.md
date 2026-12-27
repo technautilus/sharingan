@@ -21,7 +21,7 @@ The keys go through the four, and the last is followed by the first. Each lives,
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. |
-| Its character | That of the watch as it comes. |
+| Its character | None yet: the four rest and blink like nobody, and their power shows nothing. A character for each of them is [in work](https://github.com/yunho7687/irisling/issues/9). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. Not the turn: these eyes have an above and a below, and would stand on their heads. |
 | How one eye turns into another | `Rings` for every pair. |
 | The eyes | [`tanjiro`](../../../../../tools/eyes/patterns/tanjiro.py), [`nezuko`](../../../../../tools/eyes/patterns/nezuko.py), [`rengoku`](../../../../../tools/eyes/patterns/rengoku.py) and [`muzan`](../../../../../tools/eyes/patterns/muzan.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
