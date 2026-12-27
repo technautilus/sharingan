@@ -67,7 +67,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Comes nearer in two pulls | `Farsight` | Sees far: the Byakugan | |
 | Draws back behind closing lids, then is there with wide ones | `Strike` | A snake: Orochimaru | Kind characters |
 | The lids close in slowly until a narrow gap looks at you | `KillingIntent` | Somebody who fixes you, and you cannot move: Orochimaru | Lively eyes |
-| Takes aim, then one thrust and a flash | `HawkStrike` | A hawk: Mihawk | Kind characters |
+| Takes aim, then one thrust | `HawkStrike` | A hawk: Mihawk | Kind characters |
 | Three waves run out inside the iris | `RingWave` | An eye with rings and a white, made for Mihawk | The Rinnegan, which has `RingPush` |
 | The iris thumps | `Heartbeat` | Fear, love, life, or a beast that wakes | Cold and empty characters |
 | A look aside and back, the lids turn firm, one hard thump | `SingleBlow` | A decision and a fist: Sakura | Calm eyes |
