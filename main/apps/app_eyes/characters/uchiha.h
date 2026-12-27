@@ -124,6 +124,11 @@ inline constexpr int FollowOf       = 4;      // One time in so many a second ef
 inline constexpr int BlinkBefore     = 1;
 inline constexpr int AsideBefore     = 1;
 inline constexpr int BlinkAfterPower = 2;
+// All that it does ends in a blink, and none comes like a clock.
+inline constexpr int BlinkOf         = 100;   // Of a hundred rests,
+inline constexpr int BlinkEnds       = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery    = 0.0f;  // Above 0: once in this time, and at none of those,
+inline constexpr float BlinkSpread   = 0.0f;  // so much sooner or later at most.
 // After a tap it does not let you wait, and its look jumps to you.
 inline constexpr float TapWaitFrom = 0.0f;
 inline constexpr float TapWaitTo   = 0.0f;

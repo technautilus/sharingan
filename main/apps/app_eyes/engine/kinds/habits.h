@@ -199,6 +199,14 @@
            "Its look rests this part of the way to the right corner, or below 0 to the left one. 0: on you")           \
     number(104, float, home_y, HomeY, 0.0f, Part, -1.0f, 1.0f,                                                         \
            "It rests this part of the way down that it can look, or below 0 up. 0: on you")                            \
+    number(105, float, blink_every, BlinkEvery, 0.0f, Seconds, 0.0f, 600.0f,                                           \
+           "Above 0 it blinks like a clock, once in this time, and at no rest, stare or glow")                         \
+    number(106, float, blink_spread, BlinkSpread, 0.0f, Seconds, 0.0f, 60.0f,                                          \
+           "Such a blink comes so much sooner or later at most")                                                       \
+    number(107, uint32_t, blink_of, BlinkOf, 100, Hundred, 0, 100,                                                     \
+           "Of a hundred times that it has rested on you, so many end in a blink. 0: none, for one who does not blink")\
+    number(108, uint32_t, blink_ends, BlinkEnds, 100, Hundred, 0, 100,                                                 \
+           "Of a hundred stares, glows and glares so many end in a blink")                                             \
     number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 4,                                              \
            "What it does while the watch is shaken: answers.h")                                                        \
     number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 5,                                        \

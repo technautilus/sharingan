@@ -203,6 +203,15 @@ constexpr bool one_moves()
 }
 inline constexpr bool Gesture = one_moves();
 
+// Whether some eye of the build blinks like a clock. If not, the build has nothing of it.
+constexpr bool one_beats()
+{
+    for (const Habits& habits : All)
+        if (habits.blink_every > 0.0f) return true;
+    return false;
+}
+inline constexpr bool Beats = one_beats();
+
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
 inline constexpr beside::Wearers Worn_by = beside::wearers(EYES_TEXT(EYES_CHARACTERS), Order);
