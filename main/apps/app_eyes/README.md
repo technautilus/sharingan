@@ -12,9 +12,10 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `effects/` | What shows the power of the eye: one file for each effect. |
 | `changes/` | How one eye becomes another: one file for each kind of change. |
 | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
-| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
+| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names those that are built: one for all its eyes, and others for single eyes. |
 | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
 | `view/` | The drawing. |
+| `engine/beside.h` | How a pack gives single eyes something of their own: what reads its lines `EYES_STYLES` and `EYES_CHARACTERS`. |
 | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
@@ -75,7 +76,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | An effect of the power | `effects/<name>.h` | Its `#include` in `effects/effects.h`, and its name in the list `EYES_EFFECTS` of a pack. All effects of that list are built, and the eye picks among them. |
 | A change from one eye to another | `changes/<name>.h` | Its `#include` in `changes/changes.h`, and its name in the list `EYES_CHANGES` of a pack. All changes of that list are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. One style is built. |
-| A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. One character is built. |
+| A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. A pack has one for all its eyes, and may give single eyes another. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `model/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
 | A pack, which is a watch of its own | [`packs/<name>/pack.h`](packs/README.md) | `-DEYES_PACK=<name>` for the build. |
 
@@ -447,9 +448,11 @@ A **character** is what the eye does, how often, and how fast: how long it rests
 
 The character decides, and `model/life.h` acts it out: the life throws the dice that the character names, and the body follows with the paces that it names. So a character has no code. What it cannot change is what belongs to the watch: before its first blink the eye is only a round pattern, and nobody can guess the moment (`FirstFrom` and `FirstTo` in `model/feel.h`); a key or a finger ends whatever it does at once; and where the lids stand is a matter of the style.
 
+A pack has one character, and may give single eyes another: [A character for single eyes](packs/README.md#a-character-for-single-eyes). In the code a character is one value, `eyes::Habits` ([`characters/habits.h`](characters/habits.h)): plain numbers, each with a line in the table `HabitFields` that says its number, its name, its type, its unit, the least and the greatest that it may be, and what it is. The life wears one (`Habited`, [`characters/characters.h`](characters/characters.h)) and reads its numbers as `_habits->hold_from`; an effect gets it with its cue. No part reads a number from a file of `characters/`.
+
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers.
+1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Look at it for a while. Pauses say more than movement:
 
@@ -468,12 +471,14 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 
 A character must keep this, and the test says which of it yours does not:
 
-- Its numbers are ones that the life can use: no time below zero, no dice without a side, shares of a hundred that add up to a hundred or less, parts of a way between none and all of it.
+- Every number is in its range, which `characters/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
 - A tap makes every kind of eye use its power, and a key ends that at once.
 - Shaken, it fights; then it finds you, glares, and a blink ends it.
 - Every pose that it takes is one that the drawing can draw.
+
+**A new number for all characters** is one line in the list `EYES_HABITS` of [`characters/habits.h`](characters/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
@@ -497,7 +502,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 - `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, and what belongs to no style and no character.
 - `styles/uchiha.h` and `styles/outline.h`: the look of the watch as it is.
-- `characters/uchiha.h` and `characters/character.h`: the way the watch behaves as it is.
+- `characters/uchiha.h`, `characters/character.h` and `characters/habits.h`: the way the watch behaves as it is, and what a character is made of.
 - `view/`: the drawing, which is tuned for speed.
 - `effects/effect.h` and the rules in `Effects::pick()`.
 - `engine/play/`: what a description of an effect is made of, and the player that carries every one of them out.

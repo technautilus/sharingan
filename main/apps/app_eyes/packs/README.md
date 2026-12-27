@@ -60,6 +60,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_STYLE` | The shape of the eye: one file of [`styles/`](../styles/README.md). | `uchiha` |
    | `EYES_STYLES` | Shapes for single eyes, beside that of the pack: `(style, eye, eye), (style, eye)`. See [A style for single eyes](#a-style-for-single-eyes). | Every eye has the style of the pack |
    | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `uchiha` |
+   | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
@@ -114,6 +115,48 @@ A line that breaks one of these, names an eye that the pack does not have, gives
 
 **What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 204 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
 
+## A character for single eyes
+
+The eyes of a pack need not all behave alike either. `EYES_CHARACTER` is the character of the pack, and `EYES_CHARACTERS` names others beside it, written as the styles are:
+
+```c
+#define EYES_CHARACTER curious
+#define EYES_CHARACTERS (still, sarada), (veteran, madara, obito_kakashi)
+```
+
+Here `sarada` rests on you and hardly moves, `madara` and `obito_kakashi` do not let you go, and every other eye of the pack is `curious`. The first name in a bracket is a file of [`characters/`](../characters/README.md), and the others are eyes of `EYES_ORDER`. An eye may be named in both lines, and then has a style and a character of its own.
+
+<img src="../../../../docs/images/character-single.gif" width="312" alt="Two eyes of one pack side by side: the left one looks to one side and the other and blinks, the right one stays on you">
+
+Two eyes of the pack [`example`](example/README.md), side by side from the same second on: the left one has the restless character of the pack, and the right one is `still`.
+
+Such a file may be a whole character, as `veteran` is. Or it says only what it changes, and all else is as in the character of the pack. [`characters/still.h`](../characters/still.h) is the one to copy: an eye that hardly moves, in five numbers.
+
+```c++
+#pragma once
+#include "character.h"
+
+namespace eyes::feel {
+
+inline constexpr int GlanceOf   = 8;
+inline constexpr int AwayOf     = 0;
+inline constexpr float HoldFrom = 4.0f;
+inline constexpr float HoldTo   = 9.0f;
+inline constexpr float TinyJump = 0.012f;
+
+}  // namespace eyes::feel
+```
+
+Every number of a character can be written so, under the name that it has in [`characters/uchiha.h`](../characters/uchiha.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. What neither the file nor the character of the pack says is the number of the watch as it comes. The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
+
+A key that brings the next eye ends what the last one does, and the next one begins anew with its own numbers. An effect of the power goes on from the stare of its eye, and goes back at the pace of that eye.
+
+A file is named once, with all the eyes that have it, and there is room for 16 characters beside that of the pack. A line that names an eye that the pack does not have, gives an eye two characters, or names a file that is not there, stops the build with a sentence that says which.
+
+`eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
+
+**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 404 bytes of the firmware for each character, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+
 ## What the test asks
 
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
@@ -123,7 +166,7 @@ A line that breaks one of these, names an eye that the pack does not have, gives
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
-Three more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects. `eye_styles_test_<name>` looks at the styles of its eyes: see [A style for single eyes](#a-style-for-single-eyes).
+Four more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects. `eye_styles_test_<name>` looks at the styles of its eyes, and `eye_characters_test_<name>` at their characters: see [A style for single eyes](#a-style-for-single-eyes) and [A character for single eyes](#a-character-for-single-eyes).
 
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
 
