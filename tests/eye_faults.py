@@ -322,7 +322,7 @@ FAULTS = {
     "a finger that stops the way home is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "false;"),
     "a finger that comes before the way home begins is a tap": (TURNTABLE, "_speed != 0.0f || _aslant;", "_speed != 0.0f;"),
     "an upright eye that is aslant is said to be quiet": (TURNTABLE, "_speed == 0.0f && !_aslant)", "_speed == 0.0f)"),
-    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs &&", " &&"),
+    "an upright eye goes home under a finger that was lost": (TURNTABLE, " && _now - _up_time >= LostMs);", ");"),
     "a tap on an upright eye sets it aslant": (TURNTABLE, "aside(stands, turned + _behind)", "aside(stands, turned)"),
     "the pushes of a ring wave do not get weaker": (RING_WAVE, ".times = 0.52f, .like = 0", ".times = 1.00f, .like = 0"),
     "a ring wave brings the ball nearer": (RING_WAVE, "play::Channel::Tight, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n", "play::Channel::Near, play::Mix::Add, 1.0f}},\n            .cut      = play::Cut::Rest,\n            .cut_pace = play::Character::SettlePace,\n"),
@@ -362,6 +362,8 @@ OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
 SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
+FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
+FINGER_TEST = "eye_finger_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
               "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 # The measuring firmware in packs whose eyes have several styles, and in a part of one.
@@ -384,6 +386,17 @@ ELSEWHERE = {
     "an eye that nobody has said anything about fights": ((LIFE, "now == Shake::Fight) return fight();", "now == Shake::Fight || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(my.now == Shake::Unmoved && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
+    "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
+    "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
+    "nobody sees at once that a finger is there": ((LIFE, "counts ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
+    "an iris that is pushed goes to the finger": ((LIFE, "now == Act::Go && _habits->on_finger == Finger::Push", "false"), FINGER_TEST, FINGERS),
+    "the look stays where the finger left it": ((LIFE, "if (went) my.goes = false;", "if (went) return;"), FINGER_TEST, FINGERS),
+    "a finger moves an eye that does not mind it": ((LIFE, "_habits->on_finger != Finger::Nothing;", "true;"), FINGER_TEST, FINGERS),
+    "no power comes when the finger has gone": ((LIFE, "if (left && my.hand && _habits->finger_casts) cast();", ""), FINGER_TEST, FINGERS),
+    "no blink comes when the finger has gone": ((LIFE, "if (_habits->finger_blinks) blink();", ""), FINGER_TEST, FINGERS),
+    "a second tap ends the power": ((LIFE, "(my.now.hand || !casting())", "true"), FINGER_TEST, FINGERS),
+    "the power turns a pattern that does not turn": ((EFFECTS, "(characters::AllTurn || !effect.turns() || characters::of(eye).turns)", "true"), FINGER_TEST, FINGERS),
     "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
     "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
