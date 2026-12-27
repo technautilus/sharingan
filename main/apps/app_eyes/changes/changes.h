@@ -6,6 +6,7 @@
 #pragma once
 #include "awakening.h"
 #include "change.h"
+#include "dilate.h"
 #include "eternal.h"
 #include "kamui.h"
 #include "rings.h"
@@ -19,8 +20,8 @@
 //
 // A build may give another list to the compiler, as it may give other effects: -DEYES_CHANGES=Tomoe,Rings.
 //
-// Kamui and Snap are not on the watch. With both of them the list is:
-// Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Rings
+// Kamui, Snap and Dilate are not on the watch. With all three of them the list is:
+// Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
 #ifndef EYES_CHANGES
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 #endif
