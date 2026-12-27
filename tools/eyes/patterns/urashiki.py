@@ -6,7 +6,8 @@ from patterns.sasuke_rinnegan import HOOKS, RINGS
 EYE = Eye(
     name="大筒木浦式",
     about="四级 轮回眼 · 穿越空间 (动画)",
-    level="Rinnegan",
+    kind="rinnegan",
+    white=False,
     shapes=HOOKS,
     colours=CRIMSON,
     rings=RINGS,

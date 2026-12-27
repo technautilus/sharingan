@@ -13,7 +13,7 @@ There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py)
 ## What it does
 
 - **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
-- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment.
+- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment: not after a strike or a glow, whose light would still be in the picture.
 - **Turn it with a finger:** the inner ring is drawn as if with a brush, thicker on one side. So you see it turn, which a perfect ring would not show.
 - **Shake it:** its look jumps from point to point. Then it has found you, and glares.
 

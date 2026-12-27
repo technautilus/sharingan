@@ -28,7 +28,7 @@ constexpr float Gone               = Apart.gone;                                
 void way()
 {
     Afterimage afterimage;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     float before = 0.0f;
     for (const feel::Power& power : feel::Powers) {
         float longest = 0.0f;
@@ -111,9 +111,9 @@ void picture()
 int main()
 {
     Afterimage afterimage;
-    assert(afterimage.fits(eye_of(Level::Tomoe)) && afterimage.fits(eye_of(Level::Eternal)));
-    assert(!afterimage.fits(eye_of(Level::Rinnegan, false)) && !afterimage.fits(eye_of(Level::Rinnegan)));
-    check(afterimage, eye_of(Level::Mangekyo));
+    assert(afterimage.fits(eye_of(kinds::Tomoe)) && afterimage.fits(eye_of(kinds::Eternal)));
+    assert(!afterimage.fits(eye_of(kinds::Rinnegan, false)) && !afterimage.fits(eye_of(kinds::Rinnegan)));
+    check(afterimage, eye_of(kinds::Mangekyo));
     way();
     picture();
     std::puts("ok");

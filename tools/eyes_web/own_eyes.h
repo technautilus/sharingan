@@ -30,7 +30,9 @@ int pieces(int eye);
 std::span<const Contour> piece(int eye, int number);
 
 // Makes one eye: begin(), then its parts, then place().
-void begin(Level level, float pupil, float core_in, float core_out);
+// The first three are what the eye is, as in EyeDesign: its place among the kinds of the pack, whether it has a white, and
+// the bits of its tags.
+void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out);
 void colour(float at, Rgb colour);
 void ring(float radius, float width, float strength);
 // How the pattern stands: the two last lines of EyeDesign. Without this it is free, and its power may turn it.

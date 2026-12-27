@@ -29,10 +29,10 @@ constexpr float Shake = Jerk.outs[0].times;     // The last jerk goes to so many
 void way()
 {
     Clench clench;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     float smallest = 0.0f, largest = 0.0f, before_eye = 0.0f, fastest = 0.0f;
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Eternal}) {
-        const float pace = feel::Powers[int(level)].pace;
+    for (const uint8_t kind : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal}) {
+        const float pace = feel::Powers[int(kind)].pace;
         float longest    = 0.0f;
         for (uint32_t use = 1; use <= 400; ++use) {
             const Shown shown = show(clench, eye, use, pace);
@@ -79,7 +79,7 @@ void way()
 void cut_short()
 {
     Clench clench;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     constexpr float Pace = 4.6f;
     for (uint32_t use = 1; use <= 20; ++use) {
         for (float at = 0.05f; at < 8.5f / Pace; at += 0.05f) {
@@ -103,9 +103,9 @@ void cut_short()
 int main()
 {
     Clench clench;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
-    assert(clench.fits(eye) && clench.fits(eye_of(Level::Mangekyo)) && clench.fits(eye_of(Level::Eternal)));
-    assert(!clench.fits(eye_of(Level::Rinnegan)) && !clench.fits(eye_of(Level::Rinnegan, false)));
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
+    assert(clench.fits(eye) && clench.fits(eye_of(kinds::Mangekyo)) && clench.fits(eye_of(kinds::Eternal)));
+    assert(!clench.fits(eye_of(kinds::Rinnegan)) && !clench.fits(eye_of(kinds::Rinnegan, false)));
     // The drawing is right to a fifth of a pixel until the pattern is drawn together by this part, with the stare.
     static_assert(Grip.outs[0].less == play::Character::StareNear && Grip.outs[1].less == play::Character::StareTight);
     assert(Tight + feel::StareTight <= 0.2f);

@@ -108,7 +108,7 @@
 namespace eyes {
 
 // The engine's own numbers, as a file of styles/ says them: what a style leaves out is found here. They are those of
-// the watch as it comes. The outline is a long, low, slanted eye; styles/uchiha.h says how it was measured.
+// the watch as it comes. The outline is a long, low, slanted eye; the file of its style says how it was measured.
 namespace styles {
 inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
                                   {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},

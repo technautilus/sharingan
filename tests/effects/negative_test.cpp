@@ -32,7 +32,7 @@ Colour colour(uint16_t swapped)
 void way()
 {
     Negative negative;
-    const EyeDesign& eye = eye_of(Level::Mangekyo);
+    const EyeDesign& eye = eye_of(kinds::Mangekyo);
     float longest = 0.0f, shortest = 10.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
         const Shown shown = show(negative, eye, seed, 4.0f);
@@ -107,7 +107,7 @@ void in_time()
     // The rings of one negative, picture by picture: as the effect makes them, or with edges that go evenly.
     const auto rings = [&](uint32_t seed, bool even) {
         std::vector<Zone> zones;
-        const Shown shown = show(negative, eye_of(Level::Mangekyo), seed, 4.0f);
+        const Shown shown = show(negative, eye_of(kinds::Mangekyo), seed, 4.0f);
         for (const Pose& pose : shown.poses) zones.push_back(pose.negative);
         if (!even) return zones;
         const float back = shown.times.held;
@@ -253,8 +253,8 @@ int main()
     Negative negative;
     assert(negative.closes());
     for (const EyeDesign& eye : designs()) assert(negative.fits(eye));
-    check(negative, eye_of(Level::Mangekyo));
-    check(negative, eye_of(Level::Rinnegan, false));
+    check(negative, eye_of(kinds::Mangekyo));
+    check(negative, eye_of(kinds::Rinnegan, false));
     way();
     in_time();
     picture();

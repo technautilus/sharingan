@@ -5,7 +5,6 @@
  */
 #pragma once
 #include "engine/model/eye_input.h"
-#include "engine/model/eye_order.h"
 #include "engine/model/night.h"
 #include "engine/model/rhythm.h"
 #include "engine/model/shaking.h"
@@ -47,7 +46,7 @@ private:
     eyes::EyeInput _input;
     eyes::Shaking _shaking;
     app::PanelBrightness _panel;
-    int _eye              = eyes::FirstEye;  // Stays while the watch is on.
+    int _eye              = -1;  // Stays while the watch is on. Before the first time it is none.
     bool _leaving         = false;
     int _brightness       = 0;
     int _shown_brightness = 0;
