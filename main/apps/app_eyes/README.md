@@ -594,8 +594,30 @@ A character must keep this, and the test says which of it yours does not:
 - It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
 - A tap makes every kind of eye use its power, and a key ends that at once.
-- Shaken, it fights; then it finds you, glares, and a blink ends it.
+- Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
+
+**What it does when the watch is shaken** is said by three names. They are listed in [`engine/kinds/answers.h`](engine/kinds/answers.h), and what is common to all of them is in `Life::answers()`.
+
+| Line | Names |
+| --- | --- |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over |
+| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
+
+![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
+
+The yellow line at the top shows how long the watch is shaken: hard, and weakly for the eye that is rocked.
+
+```cpp
+inline constexpr Shake OnShake     = Shake::Unmoved;  // Weak shaking does not move it.
+inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shuts the eye until that is over,
+inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
+inline constexpr float AfterFrom   = 4.0f;            // for four seconds
+inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
 #### The effects of a character
 
