@@ -52,16 +52,31 @@ First decide which one yours is. One that mixes both should be split: the engine
 | Which effects mean something in its story? | For each effect of the pack: what it stands for |
 | What does it never do? | Effects, movements and moods that would be wrong |
 
-**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. List each of these as open in the pull request.
+**What suits whom, in short.** A place to begin, not a choice to take over. The material decides. [The full table](docs/DEVELOPMENT.md#what-suits-whom) has the numbers for each kind, [another](docs/DEVELOPMENT.md#whose-trait-it-is) says whose trait each effect and each change is, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye.
+| Kind of character | Begin with | Rather not |
+| --- | --- | --- |
+| Calm, in control (Itachi, Makima) | Few slow blinks, a long look, unmoved when shaken | Wide lids, trembling, heartbeat |
+| Proud (Madara, Grimmjow) | Lids half lowered, slow looks, one strong push | Dizziness |
+| Hot-headed, warm (Naruto, Rengoku) | Fast blinks, wide open, looks about | A long, cold stare |
+| Gentle (Tanjiro, Sakura) | Soft blinks, focused at a tap | Negative, blood |
+| Childlike, sleepy (Nezuko) | Lids that sink, short curious looks | Menace |
+| Hunter, animal (Orochimaru, Mihawk) | Waits without a blink, then strikes | Restless looks |
+| Empty (Ulquiorra) | Nothing moves without need | Trembling |
+| Mad (Hollow Ichigo) | Uneven blinks, sudden jumps | A regular rhythm |
+| Does not sleep (Gaara) | A fixed look, hardly a blink | Half-shut lids |
+| Not human (Kaguya) | Long, slow movements | Nervous ones |
+
+**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are five numbers. List each of these as open in the pull request.
+
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. The checks do not run this test yet.
 
 **What the engine does today.** Three things still come from the Uchiha. All three are being changed ([issue 9](https://github.com/yunho7687/irisling/issues/9)).
 
 | Today | So for now |
 | --- | --- |
 | A line that a `pack.h` leaves out is that of the pack `uchiha`: style, character, effects and changes. A number that a style or a character of a pack leaves out is that of the Uchiha. | Name a character, a style, the effects and the changes in every `pack.h`. Write out every number of the character that has to differ from `characters/uchiha.h`. |
-| Effects belong to a pack. A single eye cannot have a list of its own. | Name only effects that are right for all eyes of the pack, or make two packs. The test asks for two effects that each eye can show. |
+| Effects belong to a pack. A single eye cannot have a list of its own. Only an effect whose file asks for a [tag](main/apps/app_eyes/packs/README.md#the-words-of-a-pack) is shown by the eyes that carry it and by no other; `Turn`, `Glow` and most others ask for none. | Name only effects that are right for all eyes of the pack, write an effect that asks for a tag, or make two packs. The test asks for two effects that each eye can show. |
 | A finger turns the pattern of every eye. `turns=False` in the drawing keeps only its power from turning it, and `upright` lets it swing back. | Give the drawing of an eye that does not turn `turns=False`, and `upright` if it has an above and a below. Say on the page of the pack that the finger still turns it. |
 
 ## The map
