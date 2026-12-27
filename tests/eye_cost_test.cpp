@@ -360,7 +360,7 @@ std::vector<const void*> places;
 // The tables that a screen puts into the fast memory. All of them are found: also one that EyeScreen::parts() forgets.
 std::vector<Table> tables()
 {
-    fast_asked = [](const void* memory, std::size_t bytes) {
+    fast_asked = [](void* memory, std::size_t bytes) {
         asked.push_back({"", (long long)(bytes)});
         places.push_back(memory);
     };
