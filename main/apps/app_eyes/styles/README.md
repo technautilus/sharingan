@@ -10,7 +10,7 @@ A style is what the eye looks like around its pattern: the outline of the lids, 
 | [`gentle`](#gentle), `gentle_right` | Tall, round and young, with an outer corner that hangs a little. | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy), `sleepy_right` | A heavy upper lid that hangs down to the pupil, with a broad shadow. | Yunho Ding, with Claude |
 
-Four more styles belong each to eyes of their own, and come with their [pack](../packs/README.md): `konpeito`, `tokage`, `renzu`, and `hawk` for the pack `grandline`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows the first three.
+Five more styles belong each to eyes of their own, and come with their [pack](../packs/README.md): `konpeito`, `tokage`, `renzu`, `hawk` for the pack `grandline`, and `throne`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows the first three.
 
 ## Choose one
 

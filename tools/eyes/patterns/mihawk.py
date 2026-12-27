@@ -1,6 +1,6 @@
-"""Dracule Mihawk of One Piece, the hawk eyes: a small dark pupil and two rings in a golden iris with a broad black rim.
-Drawn for this app after the anime and the cards. The rings are drawn as if with a brush, thicker on one side: so the eye
-is seen to turn."""
+"""Dracule Mihawk of One Piece, the hawk eyes: a small dark pupil in a golden iris, and two bold black rings
+around it, one half way out and one that is the rim. Drawn for this app after the anime. The inner ring is drawn as if
+with a brush, thicker on one side: so the eye is seen to turn."""
 
 import math
 
@@ -19,8 +19,8 @@ EYE = Eye(
     name="鷹の目",
     about="One Piece · Dracule Mihawk",
     level="Mangekyo",
-    shapes=[(stroke(66, 6, 11, 60), 1), (stroke(100, 5, 10, 240), 1)],
-    colours=[(0, (255, 232, 72)), (0.40, (255, 216, 32)), (0.46, (248, 168, 16)), (0.80, (232, 116, 8)),
+    shapes=[(stroke(79, 12, 20, 60), 1)],
+    colours=[(0, (255, 232, 72)), (0.46, (255, 216, 32)), (0.56, (252, 176, 16)), (0.80, (236, 120, 8)),
              (0.83, (18, 10, 2)), (1, (8, 4, 0))],
-    pupil=30,
+    pupil=28,
 )
