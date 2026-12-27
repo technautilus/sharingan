@@ -100,7 +100,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Ten of the 27 are written, the others follow.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Fifteen of the 27 are written, the others follow.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
@@ -118,6 +118,11 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Izuna | Does not let go of you | Quick, whole, far apart | Hardly, and back at once | The lids narrow and stay narrow | Fights closely, then watches you |
 | Indra | Seldom and short: he looks past you | Few, all of one kind | Most of the time, into the distance | One straight look, and the spiral turns evenly | Weakly: does not look. Hard: no movement too many |
 | Fugaku | Long and level | Ordinary, the lids quite shut | Seldom and slowly | Holds it back, then shows what will happen | Does not strike back |
+| Sarada | Open and direct | Ordinary, rather quick | Short, while she thinks | A short tremble, then everything stands firm | Fights with all she has, two quick blinks after it |
+| Naori | Patient | Soft, not often | Seldom and calmly | A small scene that plays twice | The same two movements, again and again |
+| Nagato | The longest of all | Slow, far apart | To a place where nothing is | The rings draw in, stillness, one push | Does not jump, pushes it all away at the end |
+| Sasuke (Rinnegan) | One look, then rest | Seldom, whole, quick | Without a way: there, and here | Stands somewhere else at once | Is never where the blow lands |
+| Momoshiki | Straight ahead, measuring | Hardly ever | Hardly ever | The rings only draw in, and the light goes with them | Takes each blow in, and glows with it at the end |
 
 ### Itachi, `itachi`
 
@@ -298,6 +303,96 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Not possible yet | An `Afterimage` in which one image follows the other: today the two part to both sides and meet in the middle. An eye that does not fight when it is shaken hard. |
 
 **Sources.** [1] [10 Best Members Of The Uchiha Clan, Ranked By Likability](https://www.cbr.com/naruto-best-uchiha-clan-members-likability/), CBR. [2] [Why Fugaku Uchiha Deserves More Attention](https://gamerant.com/naruto-fugaku-uchiha-forgotten-character/) and [Fugaku Uchiha Had An Overpowered Mangekyo Sharingan](https://gamerant.com/naruto-fugaku-uchiha-mangekyo-sharingan-abilities/), Game Rant. [3] Naruto: Shippuden, episode 455, as told in the [list of season 20](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_20). [4] [NARUTO -ナルト-の登場人物](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9), Japanese Wikipedia, on Uchiha Fugaku: the novel Itachi Shinden.
+
+### Sarada, `sarada`
+
+| | |
+| --- | --- |
+| Who | The daughter of Sasuke and Sakura, who wants to become Hokage and cares for everyone in the village as for a family. [1] Her author wanted her "slightly dark but strong-hearted rather than cute". [2] She is the one in her team who makes the plan. [1] |
+| Signature | The eye wakes from a feeling. Her first Sharingan came from the joy of meeting her father at last [3], this one "on the brink of despair", when she begs him to save Boruto. [1] The lids open, the iris draws together and trembles for a moment, and then everything stands firm at once: she has decided. |
+| Turning | By itself: no. With its power: once around, after the trembling. At a key: yes. |
+| Habits | Awake and direct. Looks at you openly, with ordinary, rather quick blinks. Now and then a short look aside and back while she thinks, and after it the lids narrow a little: she has a plan. A conclusion from [1]. |
+| A tap | She is touched first, and strong after that: the lids go up a little, and then the power comes. |
+| A finger | Turns the pattern easily. A choice. |
+| Shaking | Weakly: the lids open, and she finds you again at once. Hard: she fights with her whole heart, up to the end, and is out of breath after it: two quick blinks, and then a firm look. She does not glare. A conclusion from [1], and from the use of her power that failed because she was exhausted. [4] |
+| Effects | `Clench`, short: the feeling that wakes the eye, most of the time. `Glow`: Ohirume, her own power, four black spheres that pull everything towards them. [4] Seldom, because it wears her out. |
+| Never | Menace, contempt, a cold stare. No `Negative`: Tsukuyomi is not hers. No `Blood`. |
+| Not known | How she blinks. What the second eye can do. |
+| Not possible yet | Ohirume itself: spheres that are black and draw the pattern towards them. `Clench` is not in the list of this pack. A trembling that ends in one single moment. |
+
+**Sources.** [1] [Birthday column on Sarada](https://naruto-official.com/en/news/01_1750), the official site: the plan beside chapters 40 to 42, the awakening beside chapter 80. [2] [Sarada Uchiha](https://en.wikipedia.org/wiki/Sarada_Uchiha), Wikipedia, on what her author wanted. [3] Boruto, episode 20, as told in the [list of episodes 1 to 52](https://en.wikipedia.org/wiki/Boruto:_Naruto_Next_Generations_episodes_1%E2%80%9352). [4] [8 Mangekyo Sharingan Abilities Weaker than Sarada's Ohirume](https://gamerant.com/naruto-mangekyo-sharingan-abilities-weaker-than-sarada-ohirume/), Game Rant.
+
+### Naori, `naori`
+
+| | |
+| --- | --- |
+| Who | An Uchiha of an earlier time who stopped a friend. Naka used Izanagi, which undoes what has happened, and killed people of his own clan with it. Naori caught him in Izanami until he accepted what was real. [1] Little more is told. |
+| Signature | Izanami, a loop from which only those get out who accept the truth about themselves. [2] The eye makes a small scene: a look aside, a half blink, the way back, a short turn of the pattern. Then the same scene plays once more, exactly alike, so that you doubt what you see. The second time it ends differently: the look stays on you. |
+| Turning | By itself: no. With its power: a short way there, and in the second scene the same way again. At a key: yes. |
+| Habits | Patient. Rests on you, blinks softly and not often, and waits. Looks aside seldom, and then calmly. A conclusion from Izanami, which needs patience: first something has to be repeated, and only then it holds. [2] |
+| A tap | No answer for a moment, as if nothing had been touched. Then the scene begins. |
+| A finger | Turns the pattern, and it comes slowly back by a part of the way, as if the turn had not happened. A choice. |
+| Shaking | Weakly: waits until it is over. Hard: moves out of the way with the same two movements, again and again and exactly alike. No glare after it. A choice, made from [2]. |
+| Effects | The scene that plays twice: most of the time. `Turn`: seldom. |
+| Never | Anger, haste, a hard stare. No `Glow` with the signature, no `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | Nearly everything about the person: age, temper, how the lids move. Whether the loop turns anything in the eye that casts it. |
+| Not possible yet | A scene that plays twice in the same way: the watch throws the dice anew for each movement. The price of Izanami: the eye that casts it goes blind. [3] The pattern could be left without colour for a while. |
+
+**Sources.** [1] [10 Weakest Uchiha in Naruto, Ranked](https://www.cbr.com/naruto-weakest-uchiha-clan-members-ranked-list/), CBR, on Naka. [2] [The Izanagi and Izanami, Explained](https://gamerant.com/naruto-izanagi-and-izanami-explained/), Game Rant, and Naruto: Shippuden, episode 338, on the [official site](https://naruto-official.com/en/anime/naruto2/list/01_782), which counts it as 558: Izanami was made to keep the Uchiha from abusing Izanagi. [3] [The Uchiha Forbidden Jutsu Of Izanami and Izanagi, Explained](https://gamerant.com/naruto-uchiha-forbidden-jutsu-izanami-izanagi/), Game Rant.
+
+### Nagato and Madara, `nagato`
+
+| | |
+| --- | --- |
+| Who | The profile is that of Nagato, because the well-known scenes of this eye are his. An orphan of war who once was gentle and now wants the world to know pain. [1] [2] He cannot walk any more, moves only with a machine, and sees and acts through six dead bodies from far away. [1] His manner is calm. [2] At the end he believes in peace again and gives his life for it. [2] |
+| Signature | Almighty Push. The rings draw in slowly, everything is still for a moment, and then they are pushed outwards all at once, while the lids do not move at all. After it there is a long pause, in which nothing can come: the power has to recover. [3] |
+| Turning | By itself: no. With its power: no. At a key: no, the rings change by waves (`Ripples`). Nobody could see a turn: the rings are the same all around. |
+| Habits | Weary, and hardly any movement. The longest rests of all eyes of this pack, slow blinks far apart, lids that are heavy but do not sink. Now and then the look goes to a place where nothing is and stays there: he sees something through other eyes. A conclusion from [1]. |
+| A tap | No fright and no hurry. The lids stay, and the rings begin to draw in. |
+| A finger | Nothing to be seen: the rings are the same all around. |
+| Shaking | Weakly: unmoved. Hard: he does not jump. He lets it happen for a while, and then he pushes it all away with a single push of the rings. |
+| Effects | `RingPush`: Almighty Push, nearly always. `Glow`: Planetary Devastation, his greatest [3], very seldom and slowly. |
+| Never | Hurry, quick looks, jumps, a glare. No `Negative`, no `Blood`. |
+| Not known | How he blinks. "Weary" is a conclusion from his body, not a word of a source. |
+| Not possible yet | A pause of the power that is as long as his. An answer to shaking that is a push and not a fight. A look that rests on another place. |
+
+**Sources.** [1] [暁 (NARUTO)](https://ja.wikipedia.org/wiki/%E6%9A%81_(NARUTO)), Japanese Wikipedia, on Nagato. [2] [Nagato Uzumaki](https://en.wikipedia.org/wiki/Nagato_Uzumaki), Wikipedia. [3] Naruto: Shippuden, episodes 164 and 167, as told in the [list of season 8](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_8): "the Deva Path's recovering Almighty Push".
+
+### Sasuke (Rinnegan), `sasuke_rinnegan`
+
+| | |
+| --- | --- |
+| Who | The same person at the end of the war and after it. The Sage gave him this eye. [1] First he wants to bear the hatred of the world alone: "I alone can bear the weight of all the hatred now." [2] Later he is a grown man, and more mature. [3] |
+| Signature | He changes places. With Amenotejikara two things swap their places in an instant, without a way between them. [4] The eye looks at one side of you and, with the next picture, stands on the other side. No movement can be seen, not even a fast one. |
+| Turning | By itself: no. With its power: no. At a key: yes, a little, with the waves. |
+| Habits | One look that takes in everything, and then rest. Seldom a blink, whole and quick. When he looks aside there is no way: he looks there, and then he looks here. The lids are level and relaxed, neither narrow as in his first Mangekyo nor wide. A conclusion from [2] to [4]. |
+| A tap | At first nothing. In the next moment he is somewhere else, and looks at you from there. |
+| A finger | Turns the six tomoe, heavily. A choice. |
+| Shaking | Weakly: unmoved. Hard: he is never where the blow lands. He stands somewhere else at each blow, still each time, and without a jump. After it he looks at you, calmly. |
+| Effects | The change of places: most of the time. `RingPush`, seldom: he has the powers of an ordinary Rinnegan too. [1] After a strong use the six tomoe fade for a while and come back: the eye has to recover. [1] [5] |
+| Never | A glare, haste, searching looks. No `Blood`, though he still has Amaterasu [5]: this eye is that of the Sage's gift. No `Negative`. |
+| Not known | How he blinks. How long the tomoe are gone. |
+| Not possible yet | A look that changes its place without a way: the fastest look today is still a movement. Tomoe that fade and come back. |
+
+**Sources.** [1] [The Different Kinds Of Rinnegan, Explained](https://gamerant.com/naruto-different-kind-rinnegan-explained/), Game Rant. [2] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site. [3] [Sasuke Uchiha](https://en.wikipedia.org/wiki/Sasuke_Uchiha), Wikipedia, on how he was received. [4] [7 Best Rinnegan Abilities, Ranked](https://gamerant.com/naruto-best-rinnegan-abilities/), Game Rant. [5] [うちはサスケ](https://ja.wikipedia.org/wiki/%E3%81%86%E3%81%A1%E3%81%AF%E3%82%B5%E3%82%B9%E3%82%B1), Japanese Wikipedia: after too much use the eye hurts and the tomoe vanish.
+
+### Momoshiki, `momoshiki`
+
+| | |
+| --- | --- |
+| Who | One of the Otsutsuki, who go from world to world and harvest them. [1] He holds himself for something better, and is "very calm, collected, and calculated", and cruel. [2] |
+| Signature | He takes. This eye is not in his face, it is in the palm of his hand [3], and it swallows every power that is thrown at it. [4] The rings draw in, one after the other, and the light goes with them until the eye is a little darker than before. Nothing is pushed out: he gives it back with the other hand. [4] Then the light comes back slowly, stronger than it was. |
+| Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
+| Habits | A hand that is held out to you. The eye looks straight ahead and hardly ever aside, and measures you for a long time. Blinks as seldom as an eye may: a palm does not tire. A conclusion from [2] and [3]. |
+| A tap | What touches him, he takes: the rings begin to draw in at the place and in the moment of the tap, without a stare before it. |
+| A finger | Nothing to be seen: the rings are the same all around. |
+| Shaking | Weakly: takes no notice. Hard: he takes that too. With each blow the rings draw in a little further, the look does not move, and at the end the eye glows with all that he has gathered. |
+| Effects | The rings that only draw in: most of the time. `Glow`: what he has taken, seldom, and best after hard shaking. |
+| Never | Fright, tiredness, lids that sink, a look that searches. No `RingPush`: that is Nagato's, and this hand does not push. No `Negative`, no `Blood`. |
+| Not known | How an eye in a palm closes. No source that could be opened says it. |
+| Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. An answer to shaking that gathers something. |
+
+**Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia, on Momoshiki. [2] [Every Major Villain Ranked By Likability](https://www.cbr.com/boruto-villains-ranked-best-worst-likable/), CBR. [3] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [4] [Every Otsutsuki And Their Ultimate Jutsu, Explained](https://gamerant.com/naruto-otsutsuki-ultimate-jutsu-explained/), Game Rant.
 
 ## Made by
 
