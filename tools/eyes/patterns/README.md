@@ -30,7 +30,7 @@ These are famous eyes of other anime. Each was drawn after stills of its series,
 
 ### Demon Slayer: Kimetsu no Yaiba
 
-The pack [`kimetsu`](../../../main/apps/app_eyes/packs/kimetsu/README.md) has these four, between the lids of the style [`styles/kimetsu.h`](../../../main/apps/app_eyes/styles/kimetsu.h): the large, tall eye of the young characters of the series, whose lids touch the iris above and below. Build it with `idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build`.
+The pack [`kimetsu`](../../../main/apps/app_eyes/packs/kimetsu/README.md) has these four, between the lids of the style [`styles/kimetsu.h`](../../../main/apps/app_eyes/styles/kimetsu.h): the large, tall eye of the young characters of the series, whose lids touch the iris above and below. Nezuko, Rengoku and Muzan have [a line, a skin and lids of their own](../../../main/apps/app_eyes/packs/kimetsu/README.md#the-skin-and-the-line). Build it with `idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build`.
 
 | | | |
 | --- | --- | --- |
