@@ -21,7 +21,10 @@ function(add_small_test name)
     target_compile_options(${name} PRIVATE -Wall -Wextra)
     target_include_directories(${name} PRIVATE "${repo}/main")
     if(SANITIZE_TESTS)
-        target_compile_options(${name} PRIVATE -fsanitize=address,undefined)
+        # With these three GCC no longer knows that two numbers have two places, which a pack with characters for single
+        # eyes asks while it is compiled (characters/slot.h). An access through a null pointer is still found.
+        target_compile_options(${name} PRIVATE -fsanitize=address,undefined
+            "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
         target_link_options(${name} PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME ${name} COMMAND ${name})
