@@ -76,10 +76,13 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 A language is one file of [`page/words/`](page/words/), and no word stands in the code. The words describe plainly: a sentence names what is done and what comes of it. To add a language, copy `en.js`, name it by the code of the language, such as `ko.js`, and translate it: the build finds it, and the switch and `?lang=ko` have it.
 
 - **The packs, the eyes and the series** are called as the page of each pack says: the build reads its table *In the list of the README*, through [`eye_list.py`](../readme_media/eye_list.py). A new pack needs nothing in `page/words/`. A name that the table leaves out, and a language without a column there, show the English name; `test/languages.mjs` says in a line which names are missing, and does not fail for them. It fails for a word of the page itself that a language does not have, or has in English.
+- **Who an eye is** stands under its name, in three sentences: its signature, what it never does, and how it takes being shaken. They come from the table *On the living page* on the page of its pack, as that of [`example`](../../main/apps/app_eyes/packs/example/README.md#on-the-living-page). A pack without the table says nothing. Neither does an eye that was made in the page or comes from a file, as that is somebody else.
 - **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
 - **The style:** the names of its numbers and what each of them is come from the table in [`style.h`](../../main/apps/app_eyes/engine/kinds/style.h), and the reasons of a refusal from [`tests/eye_style_rules.h`](../../tests/eye_style_rules.h). Other languages have theirs under `fields` and `refusals`: a new number, or a new sentence of a rule, wants a line there.
 - **A pack file that is refused:** the reasons are the sentences of [`engine/pack/`](../../main/apps/app_eyes/engine/pack/), which are for whoever reads its code. Every language has its own for them under `reasons`, English too: a new reason wants a line in each.
 - **The files for a pull request** are the same in every language.
+
+![An eye of the pack example with its name, and under it the sentences Signature, Never and Shaken](../../docs/images/page-who-the-eye-is.png)
 
 `test/languages.mjs` finds a word that is missing in one language, and one that the page does not change with the language.
 

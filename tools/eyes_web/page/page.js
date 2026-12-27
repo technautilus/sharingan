@@ -158,6 +158,10 @@ function show(item) {
   shown = item;
   write(get("name"), () => nameOf(item));
   history.replaceState(null, "", item.own || visitor ? `#${pack}` : `#${pack}/${item.file}`);
+  // Who it is stands on the page of its pack. An eye that was made here has no line there, and one from a file is somebody else.
+  const told = !visitor && NAMES[pack]?.told[item.file];
+  get("who").hidden = !told;
+  if (told) for (const line in told) write(get(`who-${line}`), () => inLanguage(told[line]));
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
   Editor.follow(item.own ?? null);
