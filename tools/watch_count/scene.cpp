@@ -57,6 +57,10 @@ const Style& styles::given(const EyeDesign& eye)
 {
     return from_memory(All, built(eye));
 }
+const Style& styles::given_pack()
+{
+    return from_memory(All, All[0]);
+}
 #endif
 #ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)

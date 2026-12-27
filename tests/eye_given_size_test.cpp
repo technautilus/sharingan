@@ -87,13 +87,20 @@ Drawn pattern(const EyeDesign& eye, float speed)
 
 }  // namespace
 
-// What is made for a size has room for every size that a pack may have.
+// Every size that a pack may have is known, and the tables of the largest one have room.
 static_assert(SmallestSize <= styles::PackSizeLeast && LargestSize >= styles::PackSizeMost);
 static_assert(EyeRaster::MaxLinks >= int(12000 * styles::PackSizeMost));
 
+// What watches the memory (-fsanitize=address) says what it found, and not in which line: to look for the line can take
+// for ever on a Mac.
+extern "C" const char* __asan_default_options()
+{
+    return "symbolize=0";
+}
+
 int main()
 {
-    int most    = 0;
+    float most  = 0.0f;  // Of the room for edges, as a part of it.
     float apart = 0.0f;
     // The fast spin of each eye at the size of this build, whose tables no size may leave.
     std::vector<Along> own;
@@ -111,8 +118,9 @@ int main()
             need(fast.copies == 0, at + "a fast eye is drawn from the table");
             // Just too slow for the table, it has the most edges: those of all its copies.
             const Drawn slow = pattern(eye, 0.95f * EyeRaster::turnArc() / Refresh);
-            need(slow.copies > 0 && slow.links < EyeRaster::MaxLinks, at + "the edges of " + eye.name + " have room");
-            most    = std::max(most, slow.links);
+            need(slow.copies > 0 && slow.links < EyeRaster::links_at(size),
+                 at + "the edges of " + eye.name + " have room");
+            most    = std::max(most, float(slow.links) / EyeRaster::links_at(size));
             least   = std::min({least, still.reach, fast.reach});
             largest = std::max({largest, still.reach, fast.reach});
         }
@@ -122,7 +130,8 @@ int main()
         need(least > Radius * size * 0.9f && largest < Radius * size + 3.0f,
              at + "the iris ends where it should, at rest and in the fast spin");
     }
-    std::printf("at most %d of %d edges, and a fast eye is as bright as at another size within %.1f of 190\n", most,
-                EyeRaster::MaxLinks, apart);
+    std::printf(
+        "at most %.0f%% of the room for edges, and a fast eye is as bright as at another size within %.1f of 190\n",
+        100.0f * most, apart);
     need(apart < 10.0f, "the table of the fast spin reaches the rim of every size");
 }

@@ -11,6 +11,7 @@
 #include "lids.h"
 #include "part_times.h"
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 
@@ -117,7 +118,8 @@ public:
     }
     // Edges in the bands that they cross: so many have room, and so many are there in this frame. A pattern that
     // fills the screen needs most. The tests see that every eye leaves room.
-    static constexpr int MaxLinks = int(12000 * LargestSize);
+    static constexpr auto links_at = [](float size) { return int(12000 * size); };
+    static constexpr int MaxLinks  = links_at(LargestSize);
     int links() const
     {
         return _turning ? 0 : _first[Bands];
@@ -185,15 +187,19 @@ private:
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;
     static constexpr int MostTwice = 3200;  // Edges in bands, with two copies of each shape.
-    static_assert(MostTwice <= MaxLinks);
+    static_assert(MostTwice <= links_at(SmallestSize));
     static constexpr int Words     = (ScreenSize + 2 + 31) / 32;
 
     // The table of the fast spin has one cell for 2 by 2 pixels, as the picture is not sharp then.
     static constexpr int Blocks = ScreenSize / 2;  // In a row, and rows of them.
     static constexpr int Centre = Blocks / 2;      // The block in the middle of the screen.
-    // The round pattern reaches so many blocks from the middle, and a little room: the tables hold no more than that.
-    static constexpr int Reach  = std::min(int(Centre * LargestSize) + 3, Centre);
-    static constexpr int Rings  = Reach + 1;       // Two pixels wide. Nothing can be seen in the last one.
+    // The round pattern of a size reaches so many blocks from the middle, and a little room: the tables hold no more
+    // than that. The rings are two pixels wide. Nothing can be seen in the last one.
+    static constexpr auto reach_at     = [](float size) { return std::min(int(Centre * size) + 3, Centre); };
+    static constexpr auto rings_at     = [](float size) { return reach_at(size) + 1; };
+    static constexpr auto distances_at = [](float size) { return 2 * rings_at(size) - 1; };
+    static constexpr int MostReach     = reach_at(LargestSize);
+    static constexpr int MostRings     = rings_at(LargestSize);
     static constexpr int Angles = 256;
     static constexpr int MeanAt = Angles + 4;  // Bytes from the beginning of a ring.
     // A turn that goes on does not make the whole table new in one frame: each half of the work has two classes of
@@ -203,12 +209,20 @@ private:
     // iris, and each step twice, for a pattern that hides the steps of the panel's colours.
     static constexpr int ShadeSteps = 16;
     static constexpr int ShadeRow   = (ShadeSteps + 1) * Halves;
-    static constexpr int Distances  = 2 * Rings - 1;
+    static constexpr int MostDistances = distances_at(LargestSize);
 
     struct Outlines {
         std::array<EyeFigure::Point, MaxCurves * PointsEach> points;
-        std::array<uint16_t, MaxLinks> edges;  // Number of the point where an edge ends, band by band.
+        // Number of the point where an edge ends, band by band. Where the size is only known at the start they come
+        // last, as so many are there as the size asks for.
+        using Edges = std::array<uint16_t, MaxLinks>;
+#ifndef EYES_STYLES_LIVE
+        Edges edges;
+#endif
         std::array<std::array<std::array<int16_t, ScreenSize + 2>, HalfRows>, Halves> cover;
+#ifdef EYES_STYLES_LIVE
+        Edges edges;
+#endif
     };
     // First the changes of the cover from one angle to the next. Then, in the same place, one byte for each angle:
     // the blurred cover, 255 for all, and the first one once more at the end.
@@ -216,13 +230,13 @@ private:
     using Ring = std::array<int16_t, Angles + 4>;
     union Work {
         Outlines outlines;
-        std::array<Ring, Rings> rings;
+        std::array<Ring, MostRings> rings;
         Work() {}
     };
     // Distance and angle of every block in an eighth of what the pattern reaches; the rest are mirror images.
-    using Places = std::array<uint16_t, (Reach + 1) * (Reach + 2) / 2>;
+    using Places = std::array<uint16_t, (MostReach + 1) * (MostReach + 2) / 2>;
     static_assert(ShadeRow % 2 == 0);  // Two pixels are written at once.
-    using Shades = std::array<std::array<uint16_t, ShadeRow>, Distances>;
+    using Shades = std::array<std::array<uint16_t, ShadeRow>, MostDistances>;
     struct Range {
         int from, to;
     };
@@ -232,12 +246,25 @@ private:
         uint32_t share  = 0;  // Turns the sum over the arc into a mean.
     };
 
+#ifdef EYES_STYLES_LIVE
+    static constexpr auto work_at = [](float size) {
+        return offsetof(Outlines, edges) + links_at(size) * sizeof(Outlines::Edges::value_type);
+    };
+    // The outlines need more than the rings at both ends, and both grow evenly with the size: so at every size between.
+    static_assert(work_at(SmallestSize) >= rings_at(SmallestSize) * sizeof(Ring) &&
+                  work_at(LargestSize) >= rings_at(LargestSize) * sizeof(Ring));
+    const Fast<Work> _work     = make_fast_beginning<Work>(work_at(pattern_size()));
+    const Fast<Places> _places = make_fast_beginning<Places>(
+        (reach_at(pattern_size()) + 1) * (reach_at(pattern_size()) + 2) / 2 * sizeof(Places::value_type));
+    const Fast<Shades> _shades = make_fast_beginning<Shades>(distances_at(pattern_size()) * sizeof(Shades::value_type));
+#else
     const Fast<Work> _work     = make_fast<Work>();
     const Fast<Places> _places = make_fast<Places>();
     const Fast<Shades> _shades = make_fast<Shades>();
+#endif
     // The rings of the shapes that stay, before the blur: all of them while the outlines wait for their change, and those
     // that the eye had before while others join them. Then only the others and the blur are made anew.
-    using Cells = std::array<std::array<uint8_t, Angles>, Rings>;
+    using Cells              = std::array<std::array<uint8_t, Angles>, MostRings>;
     const Fast<Cells> _cells = make_slow<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
@@ -246,8 +273,8 @@ private:
     std::array<Range, Classes> _found{};  // Rings with something in them, in each class.
     std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
     std::array<bool, Classes> _due{};     // The classes that are made new in this frame.
-    std::array<uint8_t, Rings> _edged{};  // Rings that an edge has been written to.
-    std::array<uint8_t, Rings> _filled{};  // Kept rings with something in them.
+    std::array<uint8_t, MostRings> _edged{};   // Rings that an edge has been written to.
+    std::array<uint8_t, MostRings> _filled{};  // Kept rings with something in them.
     std::array<PartTimes, Halves> _times{};
     Range _busy{};
     Seen _seen;

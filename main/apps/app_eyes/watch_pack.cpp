@@ -37,6 +37,10 @@ const Style& styles::given(const EyeDesign& eye)
     const Style* const its = table.look(eye);
     return its ? *its : built(eye);
 }
+const Style& styles::given_pack()
+{
+    return table.looks().empty() ? All[0] : table.looks()[0];
+}
 #endif
 #ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)
@@ -67,14 +71,7 @@ bool open_pack()
         return static_cast<std::byte*>(room);
     };
     char why[200];
-    bool taken = pack::take(pack_bytes(), place, table, why, sizeof why);
-#ifdef EYES_STYLES_LIVE
-    // The tables of the drawing are made for the one size of the iris that the build has.
-    if (taken && !table.looks().empty() && table.iris() != styles::All[0].iris_size) {
-        std::snprintf(why, sizeof why, "its iris has another size than that of this build");
-        table = {}, taken = false;
-    }
-#endif
+    const bool taken = pack::take(pack_bytes(), place, table, why, sizeof why);
     if (!taken) {
         heap_caps_free(room);
         mclog::tagError("Irisling", "the eyes of this pack cannot be shown: {}", why);
