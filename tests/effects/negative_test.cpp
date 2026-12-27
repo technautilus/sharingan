@@ -32,7 +32,7 @@ void way()
     const EyeDesign& eye = eye_of(Level::Mangekyo);
     float longest = 0.0f, shortest = 10.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
-        const Shown shown = show(negative, eye, seed * 0x9E3779B9u, 4.0f);
+        const Shown shown = show(negative, eye, seed, 4.0f);
         Zone last{0.0f, 0.0f};
         int whole = 0;
         for (const Pose& pose : shown.poses) {
@@ -131,7 +131,7 @@ void in_time()
             Watch watch(5e6 + seed * 677.0);
             Night<EyeRaster::Strips> night;
             night.forget();
-            const std::vector<Zone> zones = rings(seed * 0x9E3779B9u, even);
+            const std::vector<Zone> zones = rings(seed, even);
             for (int picture = -30; picture < int(zones.size()) + 12; ++picture) {
                 const bool turned = picture >= 0 && picture < int(zones.size());
                 Pose pose     = stare;

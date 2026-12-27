@@ -16,7 +16,6 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
-#include <cstdlib>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -25,14 +24,6 @@ using namespace eyes;
 using changes::Roster;
 
 namespace {
-
-// A pack that does not keep something is told what, in words that name its line.
-void need(bool kept, const std::string& what)
-{
-    if (kept) return;
-    std::printf("This pack is not whole: %s\n", what.c_str());
-    std::exit(1);
-}
 
 // The eyes: at least one, none of them twice, and the watch begins with one of them.
 void named()
@@ -49,18 +40,25 @@ void named()
     std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
 }
 
-// Every eye has a power: an effect of the list that it can show first. And what the lists carry for nothing is
-// told: an effect that no eye of the pack can show, a change that no two of them get.
+// Every eye has a power: two effects of the list that it can show first, as it never shows the same one twice in a row.
+// And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
+// them get.
 void used()
 {
     const auto all    = designs();
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     const Effects& effects = screen->life().effects();
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        bool first = false;
-        for (int8_t i = 0; i < Effects::Count; ++i) first = first || (effects[i].closes() == 0 && effects[i].fits(all[eye]));
-        need(first, std::string("no effect of EYES_EFFECTS is one that the eye ") + design_file(eye) +
-                        " can show first, so a tap on it would show nothing.");
+        // As Effects::pick() counts them: where rings are pushed out, a turn only comes together with that.
+        const int8_t rings = effects.named("ring_push"), turn = effects.named("turn");
+        const bool ringed = rings != Effects::None && effects[rings].fits(all[eye]);
+        int first         = 0;
+        for (int8_t i = 0; i < Effects::Count; ++i)
+            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !(ringed && i == turn);
+        need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
+                             " that the eye " + design_file(eye) +
+                             " can show first. It never shows the same one twice in a row, so it needs " +
+                             "two: with less, a tap shows nothing.");
     }
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;

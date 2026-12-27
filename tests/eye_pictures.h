@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <vector>
@@ -22,6 +23,14 @@
 namespace eyes {
 
 inline constexpr float Refresh = 0.016822f;  // Seconds: one picture of the panel.
+
+// What a part must keep, in words that say what to change in it: the test ends if it does not.
+inline void need(bool kept, const std::string& what)
+{
+    if (kept) return;
+    std::printf("Not kept: %s\n", what.c_str());
+    std::exit(1);
+}
 
 // The number of the eye with this name, or of the one that is drawn in this file of tools/eyes/patterns/: it must be
 // there.

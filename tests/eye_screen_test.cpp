@@ -155,8 +155,8 @@ void presses()
     float speed = 0.0f, next = 0.0f;
     for (const Press& c : cases) {
         if (c.pixels > 400 || c.speed > 0.01f || c.next > 1.0f) {
-            std::printf("eye %d by %d, picture %d, flick %.0f: a press changes %d pixels, the speed by %.2f and %.2f\n",
-                        c.eye + 1, c.direction, c.frame, c.flick, c.pixels, c.speed, c.next);
+            std::printf("%s by %d, picture %d, flick %.0f: a press changes %d pixels, the speed by %.2f and %.2f\n",
+                        design_file(c.eye), c.direction, c.frame, c.flick, c.pixels, c.speed, c.next);
         }
         pixels = std::max(pixels, c.pixels);
         speed  = std::max(speed, c.speed);
@@ -416,8 +416,8 @@ void ways()
     bool right = true;
     for (const Pair& c : cases) {
         if (c.smear >= 0.3f || c.dark >= (c.ripples ? WithRipples : Elsewhere)) {
-            std::printf("from eye %d and back: blur differs by %.2f, shapes by %.3f at %.2f\n", c.eye + 1, c.smear,
-                        c.dark, c.place);
+            std::printf("from %s on and back: blur differs by %.2f, shapes by %.3f at %.2f\n", design_file(c.eye),
+                        c.smear, c.dark, c.place);
             right = false;
         }
         smear       = std::max(smear, c.smear);
@@ -523,8 +523,8 @@ void joins()
     int moved = 0;
     for (const Join& c : cases) {
         if (c.moved > 6 || !c.ended)
-            std::printf("eye %d by %d from %.1f, back at %d: the own pattern moves by %d of 64%s\n", c.eye + 1, c.direction,
-                        c.before, c.again, c.moved, c.ended ? "" : ", wrong at the end");
+            std::printf("%s by %d from %.1f, back at %d: the own pattern moves by %d of 64%s\n", design_file(c.eye),
+                        c.direction, c.before, c.again, c.moved, c.ended ? "" : ", wrong at the end");
         moved = std::max(moved, c.moved);
     }
     std::printf("a brother's part joins: the own pattern moves by %d/64 of a pixel\n", moved);
@@ -741,7 +741,7 @@ void shapes()
     each_case(cases, holes);
     int wrong = 0, places = 0;
     for (const Place& c : cases) {
-        if (c.wrong > 0) std::printf("eye %d: %d places are wrong\n", c.eye + 1, c.wrong);
+        if (c.wrong > 0) std::printf("%s: %d places are wrong\n", design_file(c.eye), c.wrong);
         assert(c.outside > 100 && (c.inside > 100 || designs()[c.eye].level == Level::Rinnegan));
         wrong += c.wrong, places += c.inside + c.outside;
     }
@@ -783,7 +783,8 @@ void rooms()
     for (int eye = 0; eye < Eyes; ++eye) cases.push_back({eye});
     each_case(cases, room);
     const Room& most = *std::max_element(cases.begin(), cases.end(), [](auto& a, auto& b) { return a.most < b.most; });
-    std::printf("the most edges in bands: %d, eye %d; room for %d\n", most.most, most.eye + 1, EyeRaster::MaxLinks);
+    std::printf("the most edges in bands: %d, %s; room for %d\n", most.most, design_file(most.eye),
+                EyeRaster::MaxLinks);
     assert(most.most > 0 && 3 * most.most <= 2 * EyeRaster::MaxLinks);
 }
 
@@ -823,7 +824,8 @@ void night(Nights& test)
         if (i == at(50.0f)) screen.leave(), left = true;
         panel.show(screen, whole);
         if (const auto wrong = panel.wrong(whole); !wrong.empty()) {
-            std::printf("eye %d, picture %d: strip %d of the panel is not that of the picture\n", test.eye + 1, i, wrong[0]);
+            std::printf("%s, picture %d: strip %d of the panel is not that of the picture\n", design_file(test.eye), i,
+                        wrong[0]);
             std::exit(1);
         }
         // The first picture finds a panel that may show anything.
