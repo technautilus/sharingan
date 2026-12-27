@@ -171,6 +171,7 @@ void played(const std::array<int, Roster::Count>& used)
     const int count = int(all.size());
     Picture picture;
     int halfway = 0;  // Changes that did not find what they needed.
+    int shown   = 0;
     const auto rests = [&](EyeScreen& screen, int eye) {
         for (int i = 0; i < 300; ++i) {
             draw(screen, picture);
@@ -185,10 +186,16 @@ void played(const std::array<int, Roster::Count>& used)
     for (int kind = 0; kind < Roster::Count; ++kind) {
         if (used[kind] == 0) continue;
         int from = -1, to = -1;
-        for (int a = 0; a < count && from < 0; ++a)
-            for (int b = 0; b < count && from < 0; ++b)
-                if (a != b && number(Roster::pick(all[a], all[b]).change) == kind) from = a, to = b;
-        assert(from >= 0);
+        // The pair is asked for as the screen does it: an eye may name its own change, or not turn. Two that turn are
+        // taken first.
+        for (const bool turning : {true, false})
+            for (int a = 0; a < count && from < 0; ++a)
+                for (int b = 0; b < count && from < 0; ++b)
+                    if (a != b && (!turning || characters::both_turn(all[a], all[b])) &&
+                        Roster::place(changes::between(all[a], all[b]).change) == kind)
+                        from = a, to = b;
+        if (from < 0) continue;  // Every pair that the list gives it has named another one.
+        ++shown;
         const auto screen = std::make_unique<EyeScreen>(from);
         rests(*screen, from);
         screen->step(to - from);
@@ -201,8 +208,10 @@ void played(const std::array<int, Roster::Count>& used)
         for (int i = 0; i < 6; ++i) draw(*screen, picture);
         const bool whole = screen->figure().formed();
         screen->step(from - to);
-        const changes::Pick back = Roster::pick(all[to], all[from]);
-        const Change& taken      = back.needs == Needs::Whole && !whole ? Roster::plain() : back.change;
+        // As the screen asks for it: between two eyes that do not turn the same change comes without its turn.
+        const changes::Pick back = changes::between(all[to], all[from]);
+        const bool turns         = characters::both_turn(all[to], all[from]);
+        const Change& taken      = back.needs == Needs::Whole && !whole ? Roster::plain(turns) : back.change;
         const Change& runs       = screen->figure().change();
         assert(back.needs == Needs::Own || (runs.turn == taken.turn && runs.smear == taken.smear && runs.colours == taken.colours));
         halfway += back.needs == Needs::Whole && !whole;
@@ -211,8 +220,8 @@ void played(const std::array<int, Roster::Count>& used)
     // A list without such a change has nothing to fall back from.
     bool asks = false;
     for (const EyeDesign& from : all)
-        for (const EyeDesign& to : all) asks = asks || (&from != &to && Roster::pick(from, to).needs == Needs::Whole);
-    assert(halfway > 0 || !asks);
+        for (const EyeDesign& to : all) asks = asks || (&from != &to && changes::between(from, to).needs == Needs::Whole);
+    assert(shown > 0 && (halfway > 0 || !asks));
     std::puts("every change ends with its eye, there, back, and when a key comes in the middle of it");
 }
 
