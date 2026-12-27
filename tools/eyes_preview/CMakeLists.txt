@@ -18,15 +18,16 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
 # another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
 # app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too, and
-# eyes_still_all_changes with them in the iris that fills the screen; and eyes_six_effects with the six effects that the
-# test of the life is written for, whatever the watch has by now.
+# eyes_still_all_changes with them in the iris that fills the screen; eyes_six_effects with the six effects that the
+# test of the life is written for, whatever the watch has by now; and eyes_all_effects with those that are not on the
+# watch too.
 # The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
 # watch, and eyes_character_<name> with its style. A style and a character may have the same name.
 set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
 set(characters curious konpeito renzu sleepy tokage veteran)
 list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_six_effects
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_six_effects eyes_all_effects
         ${style_libraries} ${character_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
@@ -59,6 +60,8 @@ foreach(library eyes_all_changes eyes_still_all_changes)
                                EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
 endforeach()
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
+target_compile_definitions(eyes_all_effects PUBLIC
+                           EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood,Heartbeat,Clench)
 
 foreach(changes "" _all_changes)
     add_executable(eyes_preview${changes} main.cpp ../talk_preview/sheet.cpp)
@@ -129,4 +132,17 @@ foreach(source ${effect_tests})
     add_executable(effect_${name} "${source}")
     target_link_libraries(effect_${name} PRIVATE eyes)
     add_test(NAME effect_${name} COMMAND effect_${name})
+endforeach()
+# What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
+# watch as it comes can fail, so only that one is a test. The others are there to be read: eye_cost_<name>.
+get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
+foreach(library eyes eyes_round eyes_restless eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries})
+    string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
+    if(library STREQUAL "eyes")
+        set(name eye_cost_test)
+        add_test(NAME ${name} COMMAND ${name})
+    endif()
+    add_executable(${name} "${repo}/tests/eye_cost_test.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    target_compile_definitions(${name} PRIVATE COST_MEASURED="${cost_measured}")
 endforeach()
