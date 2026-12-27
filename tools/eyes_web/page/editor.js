@@ -339,11 +339,7 @@ const Editor = (() => {
         const set = (part) => Own.round(from + (value - from) * part, digits);
         towards(field.name, (part) => i < 0 ? set(part) : all.with(i, set(part)));
       }, (value) => field.unit === "pixels" ? word("pixels", { n: Own.round(value, 1) }) : String(Own.round(value, 3)), true);
-      if (!field.fixed) return explain(control, field);
-      control.querySelector("input").disabled = true;
-      const why = document.createElement("p");
-      why.className = "quiet", write(why, field.fixed);
-      to.append(why);
+      return explain(control, field);
     };
     const colour = (to, field, set = (value) => [[field.name, value]]) => {
       const [label, called, input] = ["label", "span", "input"].map((kind) => document.createElement(kind));
@@ -413,7 +409,9 @@ const Editor = (() => {
   // The points on the picture: the two corners, and the middle of each lid. A lid is an arc that a point pulls and never
   // reaches: that one is worked out from where the middle is to be.
   function drawPoints(fields, arcs, now) {
-    const box = get("posed"), iris = engine._eye_iris() / 2;
+    const box = get("posed"), pack = Own.table(engine).pack.iris_size;
+    // The lengths of a style count in the radius of the iris, which can be smaller than that of the pack.
+    const iris = () => engine._eye_iris() / 2 * Math.min(now("iris_size") / pack, 1);
     box.querySelectorAll("button").forEach((one) => one.remove());
     const corners = () => fields.filter(({ type }) => type === "point").map(({ name }) => now(name));
     const middle = ([x, y, pull]) => {
@@ -427,7 +425,7 @@ const Editor = (() => {
     const points = [];
     const put = () => points.forEach(({ handle, at }) => {
       const [x, y] = at();
-      handle.style.left = `${(0.5 + x * iris) * 100}%`, handle.style.top = `${(0.5 + y * iris) * 100}%`;
+      handle.style.left = `${(0.5 + x * iris()) * 100}%`, handle.style.top = `${(0.5 + y * iris()) * 100}%`;
     });
     const point = (field, kind, at, set) => {
       const handle = button(box, () => fieldText(field), () => {});
@@ -447,7 +445,7 @@ const Editor = (() => {
       });
       handle.addEventListener("pointermove", (event) => {
         if (!held || !event.buttons) return;
-        const scale = box.getBoundingClientRect().width * iris;
+        const scale = box.getBoundingClientRect().width * iris();
         held.moved = true;
         move([held.at[0] + (event.clientX - held.x) / scale, held.at[1] + (event.clientY - held.y) / scale]);
       });

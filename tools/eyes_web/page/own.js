@@ -55,7 +55,7 @@ function makeOwn() {
 
   // ------------------------------------------- The style around its pattern --------------------------------------
 
-  // The table of the engine, each field { number, name, file, type, unit, least, greatest, pull, fixed, text }, and what
+  // The table of the engine, each field { number, name, file, type, unit, least, greatest, pull, text }, and what
   // the style of the pack says for each.
   const styles = new WeakMap();
   function table(engine) {
