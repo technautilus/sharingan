@@ -6,6 +6,9 @@
 #pragma once
 #include "../choice.h"
 #include "eye_design.h"
+// The shape of the eye and its character, as the pack of this build names them.
+#include EYES_FILE(../styles, EYES_STYLE)
+#include EYES_FILE(../characters, EYES_CHARACTER)
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -72,7 +75,7 @@ inline float front(float part, bool inward)
 // that looks at you, looks about, loses interest and finds you again. When the watch is shaken it fights: the look
 // jumps around, and at the end it glares at you. Lengths are in radii of the iris. What the eye looks like, its lids,
 // its white and its ball, is its style: a file in styles/. What it does, how often and how fast, is its character: a
-// file in characters/. choice.h names both.
+// file in characters/. The pack of the build names both: choice.h.
 #ifdef STOPWATCH_EYES_STILL
 inline constexpr bool Alive        = false;  // Off: the iris fills the screen, never blinks and never looks around.
 #else

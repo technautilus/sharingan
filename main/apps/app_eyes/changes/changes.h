@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../choice.h"
 #include "awakening.h"
 #include "change.h"
 #include "dilate.h"
@@ -15,16 +16,12 @@
 #include "tomoe.h"
 #include <array>
 
-// The changes that are built, in the order in which they are asked. To add one, include its file above and put it into
-// this list, before the first one that would take its eyes.
+// The changes that are built, in the order in which they are asked, are a list of the pack of the build: EYES_CHANGES
+// in choice.h. A new change is included above, and is in the watch of a pack that names it, before the first one that
+// would take its eyes.
 //
-// A build may give another list to the compiler, as it may give other effects: -DEYES_CHANGES=Tomoe,Rings.
-//
-// Kamui, Snap and Dilate are not on the watch. With all three of them the list is:
+// Kamui, Snap and Dilate are not in the watch as it comes. With all three of them the list is:
 // Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
-#ifndef EYES_CHANGES
-#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
-#endif
 
 namespace eyes::changes {
 

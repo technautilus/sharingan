@@ -4,8 +4,9 @@
     python tools/eyes/bake_eyes.py            writes main/apps/app_eyes/model/eye_designs.cpp
     python tools/eyes/bake_eyes.py --check    writes nothing, and says whether that file is what the drawings give
 
-An eye is one file of patterns/, and order.py names the eyes of the watch in their order. patterns/example.py is the
-smallest eye, drawing.py holds what an eye is drawn with, and sketch.py shows one eye on its sheet without a build.
+An eye is one file of patterns/, and the table holds them all. Which of them a watch has, and in which order, says
+its pack: main/apps/app_eyes/packs/. patterns/example.py is the smallest eye, drawing.py holds what an eye is drawn
+with, and sketch.py shows one eye on its sheet without a build.
 
 Needs numpy and shapely: requirements.txt names the versions that give the table in the repository.
 """
@@ -23,14 +24,23 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
 from drawing import LEVELS, Eye, Wrong, stops, three  # noqa: E402
-from order import ORDER  # noqa: E402
 
 ROOT = HERE.parents[1]
 TABLE = ROOT / "main/apps/app_eyes/model/eye_designs.cpp"
+PACKS = ROOT / "main/apps/app_eyes/packs"
+WATCH = "uchiha"  # The pack of the watch as it comes.
 POINTS = 64
 UNIT = 64  # Of a stored point: steps in a pixel.
 SCALE = 233 / 150  # Pixels for one unit of a drawing.
 FILE_LETTERS = 31  # Of the name of a file: the table has room for so many.
+# An eye stands in the table under the name of its file. These words mean something else to the compiler.
+WORDS = set("""alignas alignof and and_eq asm auto bitand bitor bool break case catch char char8_t char16_t char32_t class
+    compl concept const consteval constexpr constinit const_cast continue co_await co_return co_yield decltype default
+    delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long
+    mutable namespace new noexcept not not_eq nullptr operator or or_eq private protected public register
+    reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this
+    thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while xor
+    xor_eq eyes std""".split())
 
 
 # ---------------------------------------------------- The eyes ----------------------------------------------------
@@ -41,8 +51,10 @@ def load(file):
     if not re.fullmatch("[a-z][a-z0-9]*(_[a-z0-9]+)*", file) or len(file) > FILE_LETTERS:
         raise Wrong("the table names what it holds after the file: small letters and digits, in words joined by one _, "
                     f"and no more than {FILE_LETTERS} letters in all")
+    if file in WORDS:
+        raise Wrong("the table names what it holds after the file, and this is a word of the language it is written in")
     if not (HERE / "patterns" / f"{file}.py").is_file():
-        raise Wrong("order.py names it, and there is no such file")
+        raise Wrong("there is no such file")
     eye = getattr(importlib.import_module(f"patterns.{file}"), "EYE", None)
     if not isinstance(eye, Eye):
         raise Wrong("it must say EYE = Eye(...)")
@@ -71,14 +83,30 @@ def load(file):
     return eye
 
 
-def eyes():
-    """Those of the watch, in their order."""
-    return [load(file) for file in ORDER]
+def order(pack=WATCH):
+    """The files of the eyes that a pack names, in their order: its line EYES_ORDER, or that of the watch as it comes."""
+    for name in (pack, WATCH):
+        lines = (PACKS / name / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
+        found = re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE)
+        if found:
+            return [file.strip() for file in found.group(1).split(",")]
+    sys.exit(f"packs/{WATCH}/pack.h must name the eyes of the watch: #define EYES_ORDER ...")
 
 
-def spare():
-    """The files of patterns/ that order.py does not name."""
-    return sorted({file.stem for file in (HERE / "patterns").glob("*.py")} - set(ORDER) - {"__init__"})
+def eyes(pack=WATCH):
+    """Those of a pack, in their order."""
+    return [load(file) for file in order(pack)]
+
+
+def drawn():
+    """Every file of patterns/: first the eyes of the watch as it comes, in their order, then the others by name.
+
+    So an eye that is added stands in lines of its own, behind those that were there, and the table of the watch as
+    it comes stays the same to the byte.
+    """
+    first = order()
+    others = {file.stem for file in (HERE / "patterns").glob("*.py")} - set(first) - {"__init__"}
+    return first + sorted(others)
 
 
 # ---------------------------------------------- Outlines of 64 points ----------------------------------------------
@@ -157,13 +185,15 @@ def bake(files):
     """The table of these eyes as the text of eye_designs.cpp, and the number of its outlines.
 
     What an eye puts into the table is named after its file, and stands in lines of its own: so one more eye is a few
-    more lines, wherever it is put, and two people who add an eye each do not change the same lines. An outline that
-    several eyes share is named after the first of them.
+    more lines, and two people who add an eye each do not change the same lines. An outline that several eyes share
+    is named after the first of them. The parts of an eye have a capital letter in their names, which the name of a
+    file never has: so no file can be called as the part of another.
     """
     lines = ["// Generated by tools/eyes/bake_eyes.py from the drawings in tools/eyes/patterns/: "
              "change those, not this.",
              "// Outlines made from the drawings named in CREDITS.md are under CC BY-SA 3.0.",
-             "// clang-format off", '#include "eye_design.h"', "", "namespace eyes {", "namespace {", ""]
+             "// clang-format off", '#include "eye_design.h"', '#include "eye_order.h"', "#include <algorithm>", "",
+             "namespace eyes {", "namespace {", ""]
     entries, known, names = [], {}, set()
     for file in files:
         try:
@@ -176,35 +206,46 @@ def bake(files):
                 for points, radius, angle, times, hole in contours_of(shape, repeat):
                     key = points.tobytes()
                     if key not in known:
-                        known[key] = f"{file}_{len(contours)}"
+                        known[key] = f"{file}_P{len(contours)}"
                         values = ", ".join(str(v) for v in points.flatten())
                         lines.append(f"constexpr int16_t {known[key]}[] = {{{values}}};")
                     contours.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}}}")
         except Wrong as wrong:
             sys.exit(f"patterns/{file}.py: {wrong}")
         if contours:
-            lines.append(f"constexpr Contour {file}_shapes[] = {{{', '.join(contours)}}};")
+            lines.append(f"constexpr Contour {file}_Shapes[] = {{{', '.join(contours)}}};")
         if eye.rings:
             values = ", ".join(f"{{{r * SCALE:.3f}f, {w * SCALE:.3f}f, {s:.2f}f}}" for r, w, s in eye.rings)
-            lines.append(f"constexpr Ring {file}_rings[] = {{{values}}};")
+            lines.append(f"constexpr Ring {file}_Rings[] = {{{values}}};")
+
         def braces(colour):
             return "{" + ", ".join(str(v) for v in colour) + "}"
 
         if line := stops(eye.colours):
             values = ", ".join(f"{{{at:.4f}f, {braces(colour)}}}" for at, colour in line)
-            lines.append(f"constexpr Stop {file}_stops[] = {{{values}}};")
+            lines.append(f"constexpr Stop {file}_Stops[] = {{{values}}};")
         rgb = ", ".join(braces(colour) for colour in three(eye.colours))
-        entries.append(f'    {{"{eye.name}", Level::{eye.level}, {f"{file}_shapes" if contours else "{}"}, {rgb}, '
-                       f'{f"{file}_rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '
+        entries.append(f'[[maybe_unused]] constexpr EyeDesign {file} = {{"{eye.name}", Level::{eye.level}, '
+                       f'{f"{file}_Shapes" if contours else "{}"}, {rgb}, '
+                       f'{f"{file}_Rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '
                        f"{eye.core[0] * SCALE:.3f}f, {eye.core[1] * SCALE:.3f}f"
-                       f'{f", {file}_stops" if line else ""}}},')
-    # The names of the files are letters in a table of their own, and no texts beside those of the eyes: so a
-    # firmware that never asks for them is linked without them.
-    lines += ["", "constexpr EyeDesign Designs[] = {", *entries, "};", "",
-              f"constexpr char Files[][{FILE_LETTERS + 1}] = {{", *(f'    "{file}",' for file in files), "};", "",
-              "}  // namespace", "", "std::span<const EyeDesign> designs()", "{", "    return Designs;", "}", "",
-              "const char* design_file(int index)", "{", "    return Files[index];", "}", "",
-              "}  // namespace eyes", ""]
+                       f'{f", {file}_Stops" if line else ""}}};')
+    lines += ["",
+              "// Every eye that is drawn, under the name of its file. The pack of a build names those of its watch, in "
+              "their order:", "// only they and their outlines are built into it, and the others are not used.",
+              "namespace drawn {", *entries,
+              "", "constexpr EyeDesign Designs[] = {EYES_ORDER};", "}  // namespace drawn", "",
+              "// The names of the files are letters in a table of their own, and no texts beside those of the eyes: "
+              "so a firmware", "// that never asks for them is linked without them.",
+              "constexpr auto Files = [] {",
+              "    std::array<FileName, names_in(Order)> files{};",
+              "    for (int i = 0; i < int(files.size()); ++i) {",
+              "        const std::string_view name = name_in(Order, i);",
+              "        std::copy(name.begin(), name.end(), files[i].begin());", "    }",
+              "    return files;", "}();",
+              "", "}  // namespace", "", "std::span<const EyeDesign> designs()", "{",
+              "    return drawn::Designs;", "}", "", "const char* design_file(int index)", "{",
+              "    return Files[index].data();", "}", "", "}  // namespace eyes", ""]
     return "\n".join(lines), len(known)
 
 
@@ -214,13 +255,14 @@ def main():
                         help="write nothing, and say whether the table in the repository is what the drawings give")
     check = parser.parse_args().check
 
-    text, outlines = bake(ORDER)
-    print(len(ORDER), "eyes,", outlines, "outlines,", outlines * POINTS * 4, "bytes")
-    others = spare()
-    for file in others:
-        bake([file])  # Whoever takes one of them as a beginning must find it whole.
+    files = drawn()
+    text, outlines = bake(files)
+    watch = order()
+    print(len(files), "eyes,", outlines, "outlines,", outlines * POINTS * 4, "bytes;", len(watch),
+          f"of them are in the watch as it comes (packs/{WATCH})")
+    others = [file for file in files if file not in watch]
     if others:
-        print("not on the watch:", ", ".join(others))
+        print("drawn, and in the watch of a pack that names them:", ", ".join(others))
 
     table = TABLE.relative_to(ROOT)
     if not check:

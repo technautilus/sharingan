@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../choice.h"
 #include "afterimage.h"
 #include "blood.h"
 #include "clench.h"
@@ -19,15 +20,9 @@
 #include <tuple>
 #include <type_traits>
 
-// All effects of the watch, in the order in which the dice pick them: the one list that knows them all. A new effect
-// goes to its end, so that those before it keep their places.
-//
-// A build may give another list to the compiler, as it may give another style or character (choice.h):
-// -DEYES_EFFECTS=Turn,Glow. The test of the life is built that way, with the effects that it is written for: so it
-// stays as it is when this list grows.
-#ifndef EYES_EFFECTS
-#define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
-#endif
+// The effects that are built, in the order in which the dice pick them, are a list of the pack of the build:
+// EYES_EFFECTS in choice.h. A new effect is included above, and is in the watch of a pack that names it. The test of
+// the life is built with the six effects that it is written for, whatever a pack names.
 
 namespace eyes {
 
@@ -42,8 +37,8 @@ constexpr int8_t place_of(const std::tuple<All...>*)
 }
 
 /**
- * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder,
- * its #include above and its name in EYES_EFFECTS above: nothing else changes for it.
+ * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
+ * and its #include above, and its name in the list EYES_EFFECTS of a pack: nothing else changes for it.
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
  * last time; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes

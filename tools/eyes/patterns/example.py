@@ -1,4 +1,4 @@
-"""The smallest eye: one blade, three times around a pupil. It is not on the watch, as order.py does not name it."""
+"""The smallest eye: one blade, three times around a pupil. The pack `example` has it in its watch."""
 
 from drawing import RED, Eye, path
 

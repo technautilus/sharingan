@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The watch as it comes: the eyes of the Uchiha and the Rinnegan, calm and sure of themselves. README.md beside this
+// file says what you see.
+//
+// A pack is a list of names, and nothing else: which shape the eye has, how it behaves, what its power shows, how one
+// eye turns into another, and which eyes there are. ../README.md says how to make one of your own.
+//
+// Every line here stands in #ifndef, which no other pack needs: what another pack leaves out is taken from this one.
+
+// The shape of the eye: a file of styles/.
+#ifndef EYES_STYLE
+#define EYES_STYLE uchiha
+#endif
+
+// Its character, what it does and how often: a file of characters/.
+#ifndef EYES_CHARACTER
+#define EYES_CHARACTER uchiha
+#endif
+
+// What its power shows: classes of effects/, in the order in which the dice pick them.
+#ifndef EYES_EFFECTS
+#define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood
+#endif
+
+// How one eye turns into another: classes of changes/, in the order in which they are asked. The first that takes two
+// eyes is theirs, and the last one takes every pair that is left.
+#ifndef EYES_CHANGES
+#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
+#endif
+
+// The eyes, in the order in which the right key goes through them: files of tools/eyes/patterns/. The watch begins
+// with the first of them, unless a line EYES_FIRST names another one.
+#ifndef EYES_ORDER
+#define EYES_ORDER                                                                                                     \
+    one_tomoe, two_tomoe, three_tomoe, itachi, sasuke, sasuke_eternal, sarada, fugaku, shisui, obito_kakashi, shin,    \
+    naori, naka, rai, baru, nanashi, indra, izuna, madara, madara_eternal, nagato, sasuke_rinnegan, momoshiki,         \
+    momoshiki_gold, urashiki, urashiki_blue, kaguya
+#endif
