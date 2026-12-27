@@ -487,6 +487,7 @@ ELSEWHERE = {
     "a power begins with a blink as often as before": ((LIFE, "before >= 4 - _habits->aside_before - _habits->blink_before", "before == 2"), TAP_TEST, TAPS),
     "a power begins with a look aside as often as before": ((LIFE, "before >= 4 - _habits->aside_before;", "before == 3;"), TAP_TEST, TAPS),
     "a power ends in a blink that nobody asked for": ((LIFE, "if (blinks > 0 && (tired || (dice >> 8) % 3 >= 3 - blinks)) blink();", "if (tired || (dice >> 8) % 3 != 0) blink();"), TAP_TEST, TAPS),
+    "tired lids stay down without a blink": ((LIFE, "if (blinks == 0 && tired) lids(Lid::Calm, _habits->settle_pace);", ""), TAP_TEST, TAPS),
     "an eye that looks past you stays on you after its power": ((LIFE, "if (elsewhere() && !(_look == home())) jump(_look, home());", ""), TAP_TEST, TAPS),
     "an eye that looks past you glances about": ((LIFE, "        if (elsewhere()) {", "        if (false) {"), TAP_TEST, TAPS),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),

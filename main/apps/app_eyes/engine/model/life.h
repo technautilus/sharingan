@@ -1080,6 +1080,8 @@ private:
             add(Act::Wait, between(0.4f, 0.9f) * (tired ? 1.5f : 1.0f));
             const uint32_t blinks = _habits->blink_after_power;
             if (blinks > 0 && (tired || (dice >> 8) % 3 >= 3 - blinks)) blink();
+            // Without a blink the tired lids come up by themselves.
+            if (blinks == 0 && tired) lids(Lid::Calm, _habits->settle_pace);
             if (blinks > 0 && tired && (dice >> 16) % 3 == 0) {
                 add(Act::Lock, 0.07f);
                 blink();

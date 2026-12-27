@@ -155,6 +155,8 @@ void before_and_after()
             shut = false;
             for (float time = 0.0f; time < 5.0f; time += Refresh) eye.step(), shut |= eye.pose.upper > 0.99f;
             need(shut != blinks, who + "a blink ends it as BlinkAfterPower says it");
+            need(std::fabs(eye.pose.upper - eye.style.upper_rest) < 0.02f,
+                 who + "its lids are back where they rest, with a blink or without: " + std::to_string(eye.pose.upper));
         }
     }
 }
