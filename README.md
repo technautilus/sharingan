@@ -49,7 +49,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="The eyes of the pack byakugan"></td>
-    <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
+    <td>Byakugan (Hinata), Activated Byakugan (Neji), Tenseigan (Toneri), Jōgan (Boruto)</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>

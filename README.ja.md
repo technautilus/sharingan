@@ -49,7 +49,7 @@
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="パック byakugan の目"></td>
-    <td>白眼、白眼（発動）、転生眼、浄眼</td>
+    <td>白眼（日向ヒナタ）、白眼・発動（日向ネジ）、転生眼（大筒木トネリ）、浄眼（うずまきボルト）</td>
   </tr>
   <tr>
     <td><b>NARUTO -ナルト-</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>

@@ -62,7 +62,7 @@ They are four people, so each eye is to have a character of its own. Hinata and 
 
 | | |
 | --- | --- |
-| Who | Neji Hyūga: a rare talent, serious and cold, who holds that everybody's fate is fixed. So he is in the Chūnin Exams. Later he is warmer and protects his friends, and is as exact as before. [1] The drawing follows a still of the later Neji. [2] |
+| Who | Neji Hyūga: a rare talent, serious and cold, who holds that everybody's fate is fixed. So he is in the Chūnin Exams. What he does here is that of the cold Neji of the exams. Later he is warmer and protects his friends, and is as exact as before. [1] Only the drawing follows the later one, after a still of episode 376. [2] |
 | Signature | He reads you. The look lies on you and does not move, then it comes nearer in two short pulls, to one point, and has seen what you hide: in the match he reads from Hinata that she sees herself losing. [3] |
 | Turning | By itself: no. With its power: no. At a key: no. In his Revolving Heaven it is he who turns, and not his eye. |
 | Habits | Does not look aside at all: he sees nearly all around himself, but for one small blind spot behind him. [4] Rests on you for a long time. Few, short, whole blinks: a conclusion from "serious and cold". |
@@ -70,8 +70,8 @@ They are four people, so each eye is to have a character of its own. Hinata and 
 | A finger | Nothing moves. He has seen it coming: a conclusion from [4]. |
 | Shaking | Weakly: unmoved. Hard: the look follows every blow with short, exact jumps and has you again at once. His art is to strike single points of the body, 64 of them in a row, and to turn away what comes from any side. [5] No light in the glare. |
 | Effects | `Farsight`: a Byakugan can look at anything within its range and pick out one place. His reaches 50 metres at first and later at least 800. [4] |
-| Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. |
-| Not known | How he blinks. Whether his eye may show the negative: the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4], but that is the world that he sees, and not how his eye looks. It is left out until the owner of the project says otherwise. |
+| Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. Nor the negative, although the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4]: that is the world that he sees, and not how his eye looks. |
+| Not known | How he blinks. Whether his eye was drawn just so in the Chūnin Exams too: no still of episode 46 was at hand to compare. |
 | Not possible yet | The veins that swell beside the eye when it is used. An eye that does not answer a finger. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
 
 **Sources.** [1] [Neji Hyūga](https://naruto.fandom.com/wiki/Neji_Hy%C5%ABga), "Personality", Narutopedia. [2] Shippūden, episode 376: [the still](https://naruto.fandom.com/wiki/File:Byakugan.png). [3] Naruto, episode 46, as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html). [4] [Byakugan](https://naruto.fandom.com/wiki/Byakugan), "Abilities" and "Trivia", Narutopedia, after chapters 195, 196 and 263. [5] Naruto, [episode 61](https://naruto.fandom.com/wiki/Ultimate_Defence:_Zero_Blind_Spot!) (chapters 100 to 102). [6] Naruto, chapter 540, page 4, as named in [4].
@@ -98,7 +98,7 @@ They are four people, so each eye is to have a character of its own. Hinata and 
 
 | | |
 | --- | --- |
-| Who | Boruto Uzumaki, grown, in the scene with which the manga and the anime begin: he stands before Kawaki in the ruins of his village, wakes his eye and says that he is still a shinobi. [1] In his years away he became "calm, nonchalant, focused and decisive", and rarely smiles. [2] |
+| Who | The grown Boruto Uzumaki, whom the drawing follows, and not the boy. This is the scene with which the manga and the anime begin: he stands before Kawaki in the ruins of his village, wakes his eye and says that he is still a shinobi. [1] In his years away he became "calm, nonchalant, focused and decisive", and rarely smiles. [2] |
 | Signature | It lights up by itself, unasked, when danger is near, also danger that nobody else can notice. [3] No other eye of the pack shines without being asked. |
 | Turning | By itself: no. With its power: no. At a key: no. It is made of rings, so a turn could not be seen in it. |
 | Habits | A steady look at you. Now and then it goes to a place where you see nothing, stays there while the ring grows bright, and comes back: as a boy he saw a spectre that only he could see. [4] Few, short blinks: a conclusion from "calm" and "focused". |
@@ -192,10 +192,10 @@ Without the line and the skin most of what is more comes from the large iris: th
 | Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
 | --- | --- | --- | --- |
 | The pack | Byakugan | 白眼 | 白眼 |
-| `byakugan` | Byakugan | 白眼 | 白眼 |
-| `byakugan_active` | Byakugan (activated) | 白眼（发动） | 白眼（発動） |
-| `tenseigan` | Tenseigan | 转生眼 | 転生眼 |
-| `jogan` | Jōgan | 净眼 | 浄眼 |
+| `byakugan` | Byakugan (Hinata) | 白眼（日向雏田） | 白眼（日向ヒナタ） |
+| `byakugan_active` | Activated Byakugan (Neji) | 白眼·开（日向宁次） | 白眼・発動（日向ネジ） |
+| `tenseigan` | Tenseigan (Toneri) | 转生眼（大筒木舍人） | 転生眼（大筒木トネリ） |
+| `jogan` | Jōgan (Boruto) | 净眼（漩涡博人） | 浄眼（うずまきボルト） |
 
 ## Made by
 
