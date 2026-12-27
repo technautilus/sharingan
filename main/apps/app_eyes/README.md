@@ -85,6 +85,8 @@ The work is shared like this:
 - `effects/effects.h` lists all effects and decides which of them one use of the power shows.
 - An effect says how it changes the pose, picture by picture, and when it is over.
 
+[`effects/README.md`](effects/README.md) shows every effect of the folder, says which of them the watch has and which wait there to be chosen, and how to choose.
+
 An effect is a class that answers these questions (`effects/effect.h`):
 
 | Function | What it says or does |
