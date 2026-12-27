@@ -378,8 +378,8 @@ add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/test
 # eye_cost_pack_<name>, eye_cost_all_changes, eye_cost_all_effects, eye_cost_many_outlines, and eye_cost_own_people for the
 # ten eyes of the watch that have a character of their own on the shelf.
 get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
-foreach(library eyes eyes_all_changes eyes_all_effects eyes_many_outlines eyes_own_people ${style_libraries} ${character_libraries}
-        ${change_libraries} ${pack_libraries})
+foreach(library eyes eyes_all_changes eyes_all_effects eyes_many_outlines eyes_own_people ${style_libraries}
+        ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
     if(library STREQUAL "eyes")
         set(name eye_cost_test)
