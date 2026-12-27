@@ -110,7 +110,7 @@ def readme():
 
 
 # The packs that have a profile of every eye: a new eye of theirs needs one too. The others get theirs one by one.
-PROFILED = ("uchiha",)
+PROFILED = ("uchiha", "grandline")
 
 
 def folders():

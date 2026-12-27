@@ -82,7 +82,7 @@ An eye is a character. Before a pack gets its numbers, its page says for each ey
 - The heading has the name of the file of the eye in backquotes.
 - A number in brackets behind an answer names its source. A conclusion of your own says so.
 - An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
-- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` is there.
+- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` and `grandline` are there.
 
 An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
 
