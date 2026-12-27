@@ -75,7 +75,7 @@ The eye goes out. The iris draws far back, slowly and without a tremble, while t
 
 <img src="../../../../docs/images/laugh.gif" width="260" alt="A yellow iris in a narrow black eye shakes in uneven jerks, stops, and is much nearer at once">
 
-The eye laughs at you, and then it is there. The lower lid comes up, and the iris shakes in four to six jerks that never come evenly. It breaks off, and for a moment only the grin is left. Then the lids fly open, and the iris is before you and stays. It was made for the Hollow in Ichigo, of Bleach.
+The eye laughs at you, and then it is there. The lower lid comes up as cheeks push it, and the iris shakes in four to six jerks that never come evenly. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes). It breaks off, and for a moment only the grin is left. Then the lids fly open, and the iris is before you and stays. It was made for the Hollow in Ichigo, of Bleach.
 
 - **Which eyes:** all
 - **To have it:** name `Laugh` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
@@ -86,11 +86,55 @@ The eye laughs at you, and then it is there. The lower lid comes up, and the iri
 
 <img src="../../../../docs/images/pounce.gif" width="260" alt="A blue iris in a heavy black ring draws back a little, shifts to and fro, leaps at you and stays close">
 
-A cat jumps. The lids sink further, and the iris goes back a little and shifts to and fro on the spot, as a cat does before it jumps. Then the lids fly open, and it leaps at you in one go, lands a little less near, stays there, and goes back. `strike` is the snake: it coils slowly and sinks back at once. It was made for Grimmjow, of Bleach.
+A cat jumps. It grins, as far as the `SmileMost` of its character goes, the lids sink further, and the iris goes back a little and shifts to and fro on the spot, as a cat does before it jumps. Then the lids fly open, and it leaps at you in one go, lands a little less near, stays there, and goes back. `strike` is the snake: it coils slowly and sinks back at once. It was made for Grimmjow, of Bleach.
 
 - **Which eyes:** all
 - **To have it:** name `Pounce` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
 - **Its file:** [`pounce.h`](pounce.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `appraise`
+
+<img src="../../../../docs/images/appraise.gif" width="260" alt="A green iris with a slit under a heavy lid jumps to a point above, to one below on the other side, back to the middle, and draws together a little; the lids do not move">
+
+The eye looks you over. It jumps to a point above you, to one below on the other side, and back at you, and stays on each for as long as on the others. Then the iris draws together a little. The lids do nothing. It is small, and made for the list `Gestures` of a character: Ulquiorra, of Bleach, who analyses everything.
+
+- **Which eyes:** all
+- **To have it:** name `Appraise` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`espada`](../packs/espada/README.md) has it.
+- **Its file:** [`appraise.h`](appraise.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `sorrow`
+
+<img src="../../../../docs/images/sorrow.gif" width="260" alt="The heavy upper lid over a yellow iris sinks slowly and slants to the outer corner, hangs there, and comes back">
+
+The eye is sad for a while. Its upper lid sinks slowly and slants, with the inner corner up, hangs there, and comes back as slowly. The look stays on you. How far it slants is said by the character, with [`WorryMost`](../README.md#how-far-a-face-goes): an eye without it only sinks its lid. It is small, and made for the list `Gestures` of a character: Ulquiorra in his second release.
+
+- **Which eyes:** all
+- **To have it:** name `Sorrow` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`espada`](../packs/espada/README.md) has it.
+- **Its file:** [`sorrow.h`](sorrow.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `snicker`
+
+<img src="../../../../docs/images/snicker.gif" width="260" alt="The yellow iris of a black eye slides aside, the lower lid is pushed up, the iris shakes three times and is back in the middle">
+
+The eye laughs to itself. The look slides into a corner, the lower lid comes up as cheeks push it, and the iris shakes two to four times, never evenly. Then it is back on you at once, and the grin goes last. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes). `laugh` is its large relative: there the eye comes at you. It is small, and made for the list `Gestures` of a character: the Hollow in Ichigo, who laughs with nobody near and when shaking is over.
+
+- **Which eyes:** all
+- **To have it:** name `Snicker` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`snicker.h`](snicker.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `smirk`
+
+<img src="../../../../docs/images/smirk.gif" width="260" alt="The upper lid of a blue eye sinks a little, the lower lid is pushed up, and the eye looks at you like that for some seconds">
+
+The eye grins, and is in no hurry. The upper lid sinks a little and slants, the lower one comes up as a cheek pushes it, and so it looks at you for two to three seconds without a blink. How far the lids go is said by the character, with [`SmileMost` and `AngerMost`](../README.md#how-far-a-face-goes). It is small, and made for the list `Gestures` of a character: Grimmjow, who grins with lowered lids.
+
+- **Which eyes:** all
+- **To have it:** name `Smirk` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`smirk.h`](smirk.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
 ### `farsight`

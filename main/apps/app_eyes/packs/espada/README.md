@@ -13,11 +13,11 @@ The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he co
 
 **Why these two.** His iris is the large one of the four eyes of Bleach, and the two small ones are in the pack [`hollow`](../hollow/README.md). The packs were made when all eyes of a pack had irises of one size. [A single eye can be smaller](../README.md#a-smaller-eye) now, so the four could become one pack.
 
-**Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly and once. About every ten to fifteen seconds the look jumps to a point beside you, holds it for about two seconds as if to measure it, and jumps back, and the lids stay where they are. The look of the second release stays on you. Every four to seven seconds its lids sink a part of the way, hang there and come back slowly, and two or three times in a minute they shut.
+**Left alone** the eye rests on you for a long time. It blinks four or five times in a minute, slowly and once. About every ten to fifteen seconds the look jumps to a point beside you, holds it for about two seconds as if to measure it, and jumps back, and the lids stay where they are. About once in a minute he looks you over: a point above you, one below on the other side, and then his iris draws together. The look of the second release stays on you. Every four to seven seconds its lids sink a part of the way, hang there and come back slowly, and about twice in a minute they shut. About once in a minute the upper lid sinks and slants as in sorrow, stays so for a while, and comes back.
 
 **A key** changes one eye into the other without a turn: the slit flows into the other one, and the new colour runs out from the middle to the rim.
 
-**A tap** changes nothing in his face. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the iris draws far back in its dark ball, stays there as a small point, and comes back as slowly.
+**A tap** changes nothing in his face: no blink and no look aside comes before the power or after it. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the iris draws far back in its dark ball, stays there as a small point, and comes back as slowly.
 
 Seldom the second release is also too fast to be followed: then his slit is seen twice for a moment.
 
@@ -36,8 +36,8 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Who | The fourth Espada, before any release. His aspect of death is emptiness: he is without emotion, analyses everything, and holds that what his eye cannot see does not exist. [1] [2] |
 | Signature | **The Cero that does not move him.** His is green and leaves a fingertip, [6] and he uses it in his fight with Ichigo. [5] Here: light gathers in the iris and is let go, and the lids take no part in it. That his face stays as it is, is a conclusion. |
 | Turning | By itself: no. With its power: no. At a key: no. His pupil is an upright slit. |
-| Habits | Rests on you for long, and the look does not wander: "this eye of mine perceives all". [2] About every ten to fifteen seconds it jumps to a point beside you, holds it for one and a half to two and a half seconds, and jumps back, and the lids stay where they are. He measures: a conclusion from how he judges others. [1] It never drifts: that would be boredom. Few, slow, whole blinks, one at a time: a conclusion. The lids stay half lowered and never open wide; so they are in each still. |
-| A tap | Nothing in the lids shows that he noticed. After a pause comes his power. No mood. |
+| Habits | Rests on you for long, and the look does not wander: "this eye of mine perceives all". [2] About every ten to fifteen seconds it jumps to a point beside you, holds it for one and a half to two and a half seconds, and jumps back, and the lids stay where they are. He measures: a conclusion from how he judges others. [1] About once in a minute he looks you over in three jumps, each point for as long as the others, and then the iris draws together (`Appraise`): he analyses everything. [1] The way it is shown is a choice. It never drifts: that would be boredom. Few, slow, whole blinks, one at a time: a conclusion. The lids stay half lowered and never open wide; so they are in each still. |
+| A tap | Nothing in the lids shows that he noticed: no blink and no look aside before his power, and no blink after it. After a pause it comes, once, and no second effect follows. No mood. |
 | A finger | His pattern does not turn. The look follows the finger, slowly and exactly, and is back on you as soon as the finger is gone. A choice. |
 | Shaking | Weakly: unmoved. In his first fight with Ichigo he only takes his hands out of his pockets. [4] Hard: unmoved as well; of the strongest blow he says "That surprised me a little." [2] He comes out of it with scratches. [5] When it is over he blinks once, slowly: a choice. |
 | Effects | `Cero`, as above. Seldom, when it can be drawn: he gives his eye. To report to Aizen he takes out his left eye and crushes it, and its dust shows everybody what he saw. [1] [3] |
@@ -54,14 +54,14 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Who | The same man in Resurrección: Segunda Etapa, which even Aizen has never seen. "This is the form of true despair." [1] [2] He wants to make you understand that it is pointless, and at the end he learns what a heart is. [1] [3] |
 | Signature | **The light goes out.** His Cero Oscuras is black: it swallows Ichigo in shadow, and in this form it goes through his chest. [2] Here: no light gathers. The slit opens slowly, the dark runs from it over the iris to the rim, and only a thin yellow ring is left; it stays dark for a breath, and the yellow comes back from the rim. The lids do not move. |
 | Turning | By itself: no. With its power: no. At a key: no. An upright slit, as before. |
-| Habits | Stiller than his first form: he looks at you and at nothing else, since he has nothing left to judge. A conclusion. In the still his lids are half lowered and heavy, and his face is sad and not hard. Every four to seven seconds the lids sink a part of the way, hang there and come back slowly; about one time in four they shut. A conclusion: his stillness is heavy, and not empty. |
-| A tap | No start. A pause, longer than that of the first form, and then the dark. |
+| Habits | Stiller than his first form: he looks at you and at nothing else, since he has nothing left to judge. A conclusion. In the still his lids are half lowered and heavy, and his face is sad and not hard. Every four to seven seconds the lids sink a part of the way, hang there and come back slowly; about one time in four they shut. A conclusion: his stillness is heavy, and not empty. About once in a minute the sadness of the still is seen: the upper lid sinks and slants with the inner corner up, hangs there, and comes back (`Sorrow`). The lid of the still does not slant so. That sorrow is shown this way is a choice. |
+| A tap | No start, no blink and no look aside. A pause, longer than that of the first form, and then the dark, alone: the Afterimage never follows it. |
 | A finger | He does not follow it: he goes on looking at you. A choice, to tell him from his first form. |
 | Shaking | Weakly and hard: unmoved. In this form he breaks each mask of Ichigo without effort. [2] Only the horned Hollow beats him, [4] and that is no answer to a shaken watch. |
 | Effects | The light that goes out, as above. `Afterimage`, seldom: released he is so fast that Ichigo cannot follow. [2] [5] |
 | Never | A glow, or a `Cero` that shines: his is black. Anger, wide lids, trembling, a glare, dizziness. |
 | Not known | How he blinks. How his eyes look while he fires. What he feels in this form before his end; that he looks sad is read from one still. |
-| Not possible yet | An iris that goes dark from the pupil: an effect can add light today, and cannot take it away. `Recede` is the nearest: the iris draws back to a little more than half its size. Also lids that slant as in sorrow. |
+| Not possible yet | An iris that goes dark from the pupil: an effect can add light today, and cannot take it away. `Recede` is the nearest: the iris draws back to a little more than half its size. |
 
 **Sources.** [1] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; his last words to Ichigo are from chapter 353, page 18. [2] Episode 270 (chapters 346 to 348), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Beginning-of-DespairIchigo-the-Unreachable-Blade). [3] Episode 272, Wikipedia, [Bleach season 14](https://en.wikipedia.org/wiki/Bleach_season_14). [4] Episode 271, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Ichigo-Dies-Orihime-the-Cry-of-Sorrow). [5] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer".
 
@@ -71,7 +71,8 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | --- | --- |
 | The shape of the eye | [`styles/ulquiorra.h`](../../styles/ulquiorra.h), and for the second release [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h): its lids, its green ball, its line and its skin |
 | Its character | [`characters/ulquiorra.h`](../../characters/ulquiorra.h), and for the second release [`characters/ulquiorra_segunda.h`](../../characters/ulquiorra_segunda.h), which says only what he does otherwise |
-| What its power shows | `Cero, Recede, Afterimage`. The characters say whose they are: Ulquiorra has `Cero` alone, and his second release `Recede` and, one time in thirteen, `Afterimage` in its place. An effect may also follow another one, one time in four, and that is the same for all eyes today. [`Cero`](../../effects/cero.h) and [`Recede`](../../effects/recede.h) were made for this pack. |
+| What its power shows | `Cero, Recede, Afterimage`. The characters say whose they are: Ulquiorra has `Cero` alone, and his second release `Recede` and, one time in thirteen, `Afterimage` in its place. No effect follows another one (`FollowOf` 0). [`Cero`](../../effects/cero.h) and [`Recede`](../../effects/recede.h) were made for this pack. |
+| What it does by itself | The gestures [`Appraise`](../../effects/appraise.h) of Ulquiorra and [`Sorrow`](../../effects/sorrow.h) of his second release. Both were made for this pack. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil): his slit does not turn. |
 | The eyes | [`ulquiorra`](../../../../../tools/eyes/patterns/ulquiorra.py), [`ulquiorra_segunda`](../../../../../tools/eyes/patterns/ulquiorra_segunda.py) |
 
@@ -102,15 +103,15 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 150,235 | 89,831 | **67 % more** |
+| Lit pixels | 154,627 | 89,831 | **72 % more** |
 | Lit rows | 466 | 297 | **57 % more** |
 | Strips sent in ten pictures | 238 | 205 | **16 % more** |
 | Pixels of the halo in the night | 14,219 | 14,032 | 1 % more |
-| Pixels dimmed by the lids | 8,234 | 9,837 | 16 % less |
+| Pixels dimmed by the lids | 8,109 | 9,837 | 18 % less |
 | Pixels filled with colour | 67,061 | 90,755 | 26 % less |
 | Outlines | 2 | 30 | 93 % less |
 | Fast memory of its tables | 137,842 bytes | 131,328 bytes | 5 % more |
-| Pixels of the skin | 149,636 | 0 | new |
+| Pixels of the skin | 154,522 | 0 | new |
 
 The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The watch as it comes leaves 28,463 bytes of the fast memory free, and the tables of this pack take 6,514 of them; the code for the line and the skin comes on top.
 
@@ -130,10 +131,10 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `ulquiorra` | Signature | Its lids take no part in anything. With its power, light gathers in the iris and is let go, and the lids stay where they are. | 它的眼睑对什么都没有反应。发动力量时，光在虹膜里聚集，再放出去，眼睑始终不动。 | まぶたは何にも反応しません。力を使うと虹彩に光が集まって放たれますが、まぶたはそのままです。 |
+| `ulquiorra` | Signature | Its lids take no part in anything. Now and then it looks you over in three jumps. With its power, light gathers in the iris and is let go, and the lids stay where they are. | 它的眼睑对什么都没有反应。它不时跳动三下视线，把你打量一遍。发动力量时，光在虹膜里聚集，再放出去，眼睑始终不动。 | まぶたは何にも反応しません。ときどき視線を三度跳ばして、あなたを見定めます。力を使うと虹彩に光が集まって放たれますが、まぶたはそのままです。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
-| `ulquiorra_segunda` | Signature | Its lids sink part of the way, hang there and come back. Its power is dark: the iris draws far back until it is a small point. | 眼睑下沉一段，停住，再回来。它的力量是暗的：虹膜向深处退去，直到只剩一个小点。 | まぶたが途中まで下がって止まり、また戻ります。力は暗く、虹彩が小さな点になるまで奥へ退きます。 |
+| `ulquiorra_segunda` | Signature | Its lids sink part of the way, hang there and come back. Now and then the upper one slants as in sorrow. Its power is dark: the iris draws far back until it is a small point. | 眼睑下沉一段，停住，再回来。上眼睑不时斜垂，显出悲伤。它的力量是暗的：虹膜向深处退去，直到只剩一个小点。 | まぶたが途中まで下がって止まり、また戻ります。ときどき上まぶたが悲しげに傾きます。力は暗く、虹彩が小さな点になるまで奥へ退きます。 |
 | | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
 

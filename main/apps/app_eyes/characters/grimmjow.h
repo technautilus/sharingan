@@ -60,6 +60,22 @@ inline constexpr float FingerBack  = 30.0f;
 inline constexpr float FingerFar   = 0.9f;
 inline constexpr float FingerTight = 0.0f;
 
+// Nothing comes before the leap: no blink, for he does not let you out of his sight, and no look aside. Now and then a
+// blink ends it.
+inline constexpr int FollowOf        = 0;
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 1;
+// What he does by himself: he grins with lowered lids.
+inline constexpr float Droop   = 0.14f;  // From under lowered lids. After a leap or a fight they stay up for AlertTime.
+inline constexpr int GestureOf = 20;
+inline constexpr float GestureEvery = 22.0f;
+inline constexpr Listed Gestures[]  = {{"Smirk"}};
+inline constexpr float SmileMost    = 0.45f;
+inline constexpr float LaughMost    = 0.0f;  // He does not laugh with shut eyes: he watches you.
+inline constexpr float AngerMost    = 0.60f;
+inline constexpr float FightSlant   = 1.0f;
+
 // What his power shows: he leaps.
 inline constexpr Listed Effects[] = {{"Pounce"}};
 
