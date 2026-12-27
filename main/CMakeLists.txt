@@ -44,6 +44,16 @@ if(STOPWATCH_EYES_SOAK)
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
 
+# What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
+include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/choice.cmake")
+eyes_choice(eyes_chosen eyes_built)
+message(STATUS "${eyes_built}")
+if(eyes_chosen)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_chosen})
+    # The build folder remembers a choice: so every build of it says what it builds.
+    add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
+endif()
+
 if(CONFIG_STOPWATCH_LAUNCHER_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_LAUNCHER_PROFILE=1)
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/hal/display_probe")

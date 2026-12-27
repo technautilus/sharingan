@@ -1,0 +1,162 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// What every pack must keep (main/apps/app_eyes/packs/), whatever it names. The test is built once for every folder
+// there, and for the eye as the build has chosen it: a new pack is tested without a line anywhere.
+//
+// It says that a pack is whole: it has eyes, the keys go through them, and each of them lives, fights and uses its
+// power in pictures that the panel can show. What those pictures cost on the watch, in time and in fast memory, no
+// test on the computer can say: a pack is measured there before its README calls it measured.
+#undef NDEBUG  // The checks stay in, whatever the build is.
+#include "../main/apps/app_eyes/model/eye_order.h"
+#include "eye_pictures.h"
+#include <array>
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+#include <string>
+#include <string_view>
+
+using namespace eyes;
+using changes::Roster;
+
+namespace {
+
+// A pack that does not keep something is told what, in words that name its line.
+void need(bool kept, const std::string& what)
+{
+    if (kept) return;
+    std::printf("This pack is not whole: %s\n", what.c_str());
+    std::exit(1);
+}
+
+// The eyes: at least one, none of them twice, and the watch begins with one of them.
+void named()
+{
+    const int count = int(designs().size());
+    need(count > 0, "EYES_ORDER names no eye.");
+    assert(FirstEye >= 0 && FirstEye < count && names_in(Order) == count);
+    for (int a = 0; a < count; ++a) {
+        assert(name_in(Order, a) == design_file(a));
+        for (int b = 0; b < a; ++b)
+            need(std::string_view(design_file(a)) != design_file(b),
+                 std::string("EYES_ORDER names the eye ") + design_file(a) + " twice.");
+    }
+    std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
+}
+
+// Every eye has a power: an effect of the list that it can show first. And what the lists carry for nothing is
+// told: an effect that no eye of the pack can show, a change that no two of them get.
+void used()
+{
+    const auto all    = designs();
+    const auto screen = std::make_unique<EyeScreen>(FirstEye);
+    const Effects& effects = screen->life().effects();
+    for (int eye = 0; eye < int(all.size()); ++eye) {
+        bool first = false;
+        for (int8_t i = 0; i < Effects::Count; ++i) first = first || (effects[i].closes() == 0 && effects[i].fits(all[eye]));
+        need(first, std::string("no effect of EYES_EFFECTS is one that the eye ") + design_file(eye) +
+                        " can show first, so a tap on it would show nothing.");
+    }
+    for (int8_t i = 0; i < Effects::Count; ++i) {
+        bool fits = false;
+        for (const EyeDesign& eye : all) fits = fits || effects[i].fits(eye);
+        if (!fits) std::printf("carried for nothing: the effect %s, which no eye of the pack can show\n", effects[i].name());
+    }
+    std::array<bool, Roster::Count> taken{};
+    for (const EyeDesign& from : all) {
+        for (const EyeDesign& to : all) {
+            const Change& change = Roster::pick(from, to).change;
+            for (int i = 0; i < Roster::Count; ++i) taken[i] = taken[i] || Roster::All[i] == &change;
+        }
+    }
+    int idle = 0;
+    for (int i = 0; i < Roster::Count; ++i) idle += !taken[i];
+    if (idle > 0) std::printf("carried for nothing: %d of the %d changes, which no two eyes of the pack get\n", idle, Roster::Count);
+    std::puts("every eye has a power to show");
+}
+
+// Nothing of a picture lies outside the round screen. How many of its pixels are lit.
+int lit(const Picture& picture)
+{
+    int count = 0;
+    for (int y = 0; y < ScreenSize; ++y) {
+        for (int x = 0; x < ScreenSize; ++x) {
+            if (picture[y * ScreenSize + x] == 0) continue;
+            assert(std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius + 1.0f);
+            ++count;
+        }
+    }
+    return count;
+}
+
+// The right key goes through all eyes and comes back to the first, and the left key goes the same way back. Every
+// change on the way ends, with its eye at rest. With one eye the key shows that eye again.
+void keys()
+{
+    const int count   = int(designs().size());
+    const auto screen = std::make_unique<EyeScreen>(FirstEye);
+    Picture picture;
+    int pictures = 0;
+    const auto rests = [&](int eye) {
+        constexpr int Longest = 600;  // Ten seconds: no change takes a third of that.
+        int i = 0;
+        for (; i < Longest && (i < 30 || !screen->figure().resting()); ++i, ++pictures) {
+            draw(*screen, picture);
+            if (i % 5 == 0) lit(picture);
+        }
+        need(i < Longest && screen->current() == eye,
+             std::string("the change to the eye ") + design_file(eye) + " does not come to rest.");
+    };
+    rests(FirstEye);
+    for (const int direction : {1, -1}) {
+        for (int step = 1; step <= count; ++step) {
+            screen->step(direction);
+            rests(((FirstEye + direction * step) % count + count) % count);
+        }
+    }
+    std::printf("the keys go through the eyes and back: %d pictures\n", pictures);
+}
+
+// Every eye lives for a while, is shaken and is asked for its power. The panel shows each picture as it is, nothing
+// lies outside the round screen, the open eye is never all dark, and the power ends.
+void living()
+{
+    const int count = int(designs().size());
+    for (int eye = 0; eye < count; ++eye) {
+        const auto screen = std::make_unique<EyeScreen>(eye);
+        Picture picture;
+        Panel panel;
+        uint32_t now = 0;
+        for (int i = 0; i < 560; ++i) {
+            const bool finger = i >= 330 && i < 334;  // A tap.
+            screen->shake(i >= 180 && i < 260 ? 0.8f : 0.0f);
+            screen->touch(finger, 233, 300, now += 17);
+            panel.show(*screen, picture);
+            need(panel.wrong(picture).empty(), std::string("the panel does not show a picture of the eye ") +
+                                                   design_file(eye) + " as it was drawn.");
+            const int light = lit(picture);
+            // The first blink shuts the round pattern: the eye is open once its white is there.
+            const Pose pose = screen->life().pose();
+            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f)
+                need(light > 1000, std::string("the open eye ") + design_file(eye) + " is dark.");
+        }
+        need(panel.seams == 0, std::string("a strip of the eye ") + design_file(eye) + " changed where the panel was only sent it again.");
+    }
+    std::printf("%d %s: each lives, fights and uses its power\n", count, count == 1 ? "eye" : "eyes");
+}
+
+}  // namespace
+
+int main()
+{
+    named();
+    used();
+    keys();
+    living();
+    std::puts("ok");
+}

@@ -13,6 +13,11 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(repo "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 set(eyes "${repo}/main/apps/app_eyes")
+# What this build chooses of the eye, as the build of the watch does: -DEYES_PACK=<name>, or one style or character
+# alone. See app_eyes/choice.cmake.
+include("${eyes}/choice.cmake")
+eyes_choice(eyes_chosen eyes_built)
+message(STATUS "${eyes_built}")
 
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
@@ -24,12 +29,17 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 # has by now.
 # The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
 # watch, and eyes_character_<name> with its style. A style and a character may have the same name.
+# Every pack has one too, eyes_pack_<name>: a new folder of app_eyes/packs/ is found by itself. The watch as it comes
+# is the pack uchiha, and that is the library eyes.
 set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
 set(characters curious konpeito renzu sleepy tokage veteran)
+eyes_packs(packs)
+list(REMOVE_ITEM packs uchiha)
 list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
+list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_all_effects
-        eyes_six_effects ${style_libraries} ${character_libraries})
+        eyes_six_effects ${style_libraries} ${character_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -63,6 +73,13 @@ endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC
                            EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood,Heartbeat,Clench)
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
+foreach(pack ${packs})
+    target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
+endforeach()
+# What the build has chosen is the eye as it is.
+foreach(library eyes eyes_still)
+    target_compile_definitions(${library} PUBLIC ${eyes_chosen})
+endforeach()
 
 if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
     add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
@@ -84,9 +101,41 @@ add_executable(gaze_preview_round gaze_preview.cpp)
 target_link_libraries(gaze_preview_round PRIVATE eyes_round)
 add_executable(gaze_preview_restless gaze_preview.cpp)
 target_link_libraries(gaze_preview_restless PRIVATE eyes_restless)
+# With the effects that are not on the watch too: one of them alone, before a pack names it.
+add_executable(gaze_preview_all_effects gaze_preview.cpp)
+target_link_libraries(gaze_preview_all_effects PRIVATE eyes_all_effects)
+foreach(pack ${packs})
+    add_executable(gaze_preview_pack_${pack} gaze_preview.cpp)
+    target_link_libraries(gaze_preview_pack_${pack} PRIVATE eyes_pack_${pack})
+endforeach()
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
+# What every pack must keep: for the eye as it is, and for every pack.
+foreach(pack eyes ${pack_libraries})
+    add_executable(eye_pack_test_${pack} "${repo}/tests/eye_pack_test.cpp")
+    target_link_libraries(eye_pack_test_${pack} PRIVATE ${pack})
+    add_test(NAME eye_pack_test_${pack} COMMAND eye_pack_test_${pack})
+endforeach()
+# What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
+# watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
+# The others are there to be read: eye_cost_<name>, and eye_cost_pack_<name> for a pack.
+get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
+foreach(library eyes eyes_round eyes_restless eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries}
+        ${pack_libraries})
+    string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
+    if(library STREQUAL "eyes")
+        set(name eye_cost_test)
+        add_test(NAME ${name} COMMAND ${name})
+    endif()
+    add_executable(${name} "${repo}/tests/eye_cost_test.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    target_compile_definitions(${name} PRIVATE COST_MEASURED="${cost_measured}")
+endforeach()
+if(eyes_chosen)
+    # All other tests are written for the watch as it comes.
+    return()
+endif()
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_executable(${test} "${repo}/tests/${test}.cpp")
     target_link_libraries(${test} PRIVATE eyes)
@@ -151,17 +200,4 @@ foreach(source ${effect_tests})
         target_link_libraries(effect_${name}${effects} PRIVATE eyes${effects})
         add_test(NAME effect_${name}${effects} COMMAND effect_${name}${effects})
     endforeach()
-endforeach()
-# What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
-# watch as it comes can fail, so only that one is a test. The others are there to be read: eye_cost_<name>.
-get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
-foreach(library eyes eyes_round eyes_restless eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries})
-    string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
-    if(library STREQUAL "eyes")
-        set(name eye_cost_test)
-        add_test(NAME ${name} COMMAND ${name})
-    endif()
-    add_executable(${name} "${repo}/tests/eye_cost_test.cpp")
-    target_link_libraries(${name} PRIVATE ${library})
-    target_compile_definitions(${name} PRIVATE COST_MEASURED="${cost_measured}")
 endforeach()

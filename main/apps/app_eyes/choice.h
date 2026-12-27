@@ -9,8 +9,8 @@
 // The watch, the previews and the tests on the computer all read it here. packs/README.md says how to make a pack.
 //
 // A build names its pack: EYES_PACK=<name>, for packs/<name>/pack.h. Without one it is packs/uchiha, the watch as it
-// comes. A build may also give a single name, on top of the watch as it comes: EYES_STYLE=round. README.md says how
-// to give them to the build of the watch and to that of the computer.
+// comes. A build may also name one style or one character in place of that of its pack: EYES_STYLE=<name> and
+// EYES_CHARACTER=<name>. choice.cmake takes the three for the watch and for the computer, and tells them to this file.
 //
 // This file holds names only. Who needs what they name includes it: model/feel.h the style and the character,
 // effects/effects.h and changes/changes.h their lists, model/eye_order.h the eyes.
@@ -24,6 +24,15 @@
 
 #ifdef EYES_PACK
 #include EYES_PACK_FILE(EYES_PACK)
+#endif
+// What the build names itself comes before what its pack says.
+#ifdef EYES_BUILD_STYLE
+#undef EYES_STYLE
+#define EYES_STYLE EYES_BUILD_STYLE
+#endif
+#ifdef EYES_BUILD_CHARACTER
+#undef EYES_CHARACTER
+#define EYES_CHARACTER EYES_BUILD_CHARACTER
 #endif
 // What a pack leaves out is as in the watch as it comes.
 #include "packs/uchiha/pack.h"

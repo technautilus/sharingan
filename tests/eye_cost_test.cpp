@@ -13,8 +13,9 @@
 //   measured
 //
 // The default fails if it goes beyond the numbers of that file. Another choice does not fail: it is told.
-#if defined(EYES_STYLE) || defined(EYES_CHARACTER) || defined(EYES_EFFECTS) || defined(EYES_CHANGES)
-#define COST_GIVEN true  // The compiler was given a choice: this is not the watch as it comes.
+#if defined(EYES_PACK) || defined(EYES_BUILD_STYLE) || defined(EYES_BUILD_CHARACTER) || defined(EYES_STYLE) ||       \
+    defined(EYES_CHARACTER) || defined(EYES_EFFECTS) || defined(EYES_CHANGES)
+#define COST_GIVEN true  // The compiler was given a pack or a name: this is not the watch as it comes.
 #else
 #define COST_GIVEN false
 #endif
@@ -71,7 +72,8 @@ std::string joined(const std::vector<std::string>& names, const char* between = 
     return text;
 }
 
-// What was chosen for this build. This is the one place that knows how a choice is made.
+// What was chosen for this build. This is the one place that knows how a choice is made: whatever pack or name the
+// build was given, choice.h has made the five lists of it by now.
 struct Choice {
     std::vector<std::string> style, character, effects, changes, eyes;
 
@@ -85,8 +87,8 @@ struct Choice {
         for (int i = 0; i < int(designs().size()); ++i) choice.eyes.push_back(design_file(i));
         return choice;
     }
-    // The watch as it comes: nothing was given to the compiler, and choice.h names what the file was measured with. The
-    // lists may have grown: who puts something into the default lists puts it on every watch.
+    // The watch as it comes: nothing was given to the compiler, and the pack uchiha names what the file was measured
+    // with. Its lists may have grown: who puts something into them puts it on every watch.
     bool is_default(const Choice& measured) const
     {
         return !COST_GIVEN && style == measured.style && character == measured.character;
