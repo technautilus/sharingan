@@ -39,7 +39,7 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
+LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
@@ -47,6 +47,7 @@ LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_st
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
+TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
@@ -318,6 +319,15 @@ FAULTS = {
     "the skin of the next eye comes in the picture after the last one went": (SKIN, "another && _step > 0 ? 0 : _changed ? _step", "another && _step > 0 ? 0 : _changed && !another ? _step", TWO_SKINS),
     "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
     "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(full, uint32_t(Sub - taken) >> 1) : full", "full", SKINNED),
+    "the skin lies over an edge that is clear of the others": (SKIN, "sum(*pixel, dimmed(tones[y & 1], part))", "tones[y & 1]", SKINNED),
+    "a pixel at an edge has the tone of the skin in the other rows": (SKIN, "dimmed(tones[y & 1], part)", "dimmed(tones[~y & 1], part)", ALL_SKIN),
+    "the skin beside an edge has the tones of the other rows": (SKIN, "const uint16_t one = tones[first & 1], other = tones[~first & 1];", "const uint16_t one = tones[~first & 1], other = tones[first & 1];", ALL_SKIN),
+    "of an odd number of rows beside an edge the last one has no skin": (SKIN, "if (last > first && ((last - first) & 1)) *pixel = one;", "", ALL_SKIN),
+    "a skin that fades is taken for one in a single tone at an edge": (SKIN, " || top < Half - full || end > Half + full) return false;", ") return false;", SKINNED),
+    "lids that nearly meet are taken for two edges clear of each other": (SKIN, "if (near.eye_from >= near.eye_to || ", "if (", TWO_LINED_SKINS),
+    "the skin below the eye has the edge of the lid above it": (LIDS_H, "return below ? _line.slant(column, true, here.lower, next.lower, lid.down)", "return below ? _line.slant(column, true, here.upper, next.upper, lid.down)", ALL_SKIN),
+    "the skin ends at the lid and not at its line": (LINE_H, "if (here.lower <= here.upper) return {from", "if (here.lower <= here.upper + 32000) return {from", SKINNED),
+    "a colour that is full runs over into the next one": (SKIN_H, "if (((a ^ b ^ all) & 0x10820) == 0) return", "if (((a ^ b ^ all) & 0x10800) == 0) return", ALL_SKIN),
     "the halo is lost in the skin": (SKIN, "_even ? _over[place][at] : sum(*pixel, halo._tones[place][at])", "_even ? _over[place][at] : *pixel", SKINNED),
     "the halo beside the lids is lost in a skin that fades": (SKIN, "*pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);", "std::swap(tone, next);", SKINNED),
     "the halo beside the lids has the tones of the other rows": (SKIN, "tones[2 * (y & 1) + (x & 1)][Halo::Before]", "tones[2 * (~y & 1) + (x & 1)][Halo::Before]", ALL_SKIN),

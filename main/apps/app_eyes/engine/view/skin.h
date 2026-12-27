@@ -37,7 +37,9 @@ inline uint16_t dimmed(uint16_t pixel, uint32_t part)
 // The light of two pixels together.
 inline uint16_t sum(uint16_t one, uint16_t other)
 {
-    const uint32_t a = __builtin_bswap16(one), b = __builtin_bswap16(other);
+    const uint32_t a = __builtin_bswap16(one), b = __builtin_bswap16(other), all = a + b;
+    // Mostly no colour has more than its bits hold: then none has carried one over into the next.
+    if (((a ^ b ^ all) & 0x10820) == 0) return __builtin_bswap16(uint16_t(all));
     return __builtin_bswap16(uint16_t(std::min<uint32_t>((a & 0xF800) + (b & 0xF800), 0xF800) |
                                       std::min<uint32_t>((a & 0x07E0) + (b & 0x07E0), 0x07E0) |
                                       std::min<uint32_t>((a & 0x001F) + (b & 0x001F), 0x001F)));
@@ -129,6 +131,11 @@ private:
     void look(const Lids& lids);
     void soft(const Rows& here, int x, int y, uint16_t* pixel) const;
     void soften(const Rows& here, int x, int first, int last, uint16_t* column, int width) const;
+    // What to do at an edge: the skin beside it, and what the skin has of the pixels that it runs through.
+    enum Work { Beside = 1, Soft = 2 };
+    bool cut(const Lids& lids, int work, int x, int to, int top, int end, int width, uint16_t* pixels) const;
+    void side(const LidLine::Slant& edge, bool below, int work, int x, int to, int top, int end, int width,
+              uint16_t* pixels) const;
 };
 
 // The skin of the build, in the fast memory. A build that has no style with one has an empty thing in its place: what
