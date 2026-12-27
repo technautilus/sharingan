@@ -142,7 +142,7 @@ What every effect must keep:
 - It ends by itself, and soon after `stop()`. It leaves the pose as it found it: a pattern that has turned lies exactly as it lay.
 - It tells the truth about its time in `plan()` and `left()`: the lids and the look wait for it.
 - It does not call another effect, and it does not read the clock or the hardware.
-- It costs no more time than a picture has. `update()` and `show()` run once for a picture, so anything reasonable is fine there. What costs is what the pose asks of the drawing: a pattern that is seen twice is drawn twice, and a picture that is turned over is gone through once more.
+- It costs no more time than a picture has. `update()` and `show()` run once for a picture, so anything reasonable is fine there. What costs is what the pose asks of the drawing: a pattern that is seen twice is drawn twice, and a picture that is turned over is gone through once more. [What a part costs](#what-a-part-costs) counts it.
 
 ### Which effect is shown
 
@@ -270,7 +270,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
    ```
 
    The numbers in the names of the pictures are places in `ORDER`. `gaze_preview effect build/out.rgb <name> turn` shows one effect of its power alone: see [Add an effect](#add-an-effect).
-8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. The tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it. The tests that need a certain eye name it.
+8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. The tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it. The tests that need a certain eye name it. If `eye_cost_test` fails, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
 
 What an eye puts into the table is named after its file and stands in lines of its own. So two people who add an eye at different places of the order change different lines, and git merges both. Two eyes at the same place give a conflict in `order.py` and in the table. Do not solve the one in the table by hand: keep both lines in `order.py`, run the tool again and take what it writes. The table is made from the drawings and the order alone.
 
@@ -295,7 +295,7 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
    ```
 
 4. Run `build/eyes_preview/eye_style_test_eyes`. It tests what a style must keep.
-5. Build the firmware as always. It has your style.
+5. Build the firmware as always. It has your style. A larger iris or a wider eye asks for more in every picture: [What a part costs](#what-a-part-costs) says how much more.
 
 A style must keep three things, because the drawing relies on them:
 
@@ -326,7 +326,7 @@ The character decides, and `model/life.h` acts it out: the life throws the dice 
    ```
 
 4. Run `build/eyes_preview/eye_character_test_eyes`. It tests what a character must keep.
-5. Build the firmware as always. It has your character.
+5. Build the firmware as always. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
 
 A character must keep this, and the test says which of it yours does not:
 
@@ -364,13 +364,60 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 ## Tests and previews
 
-All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp`, `tests/effects/` and `tests/changes/`.
+All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp`, `tests/effects/` and `tests/changes/`. `eye_cost_test` is of another kind: see [What a part costs](#what-a-part-costs).
 
 [`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one. Both take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
 
 `python3 tests/eye_faults.py` puts one fault after the other into a copy of the code and looks whether a test finds it. It takes a long time; give it the names of single faults to try only those.
+
+## What a part costs
+
+A picture has 16.8 ms. The heaviest one of the watch as it comes is ready less than a millisecond before that, and most of the fast memory is taken. So a part that asks for more can be too much, and only a watch can say for certain. What can be known without one is what the drawing is asked for: so many pixels, so many edges, so many strips. `eye_cost_test` counts that, and sets it beside the largest counts of the default, which a watch has measured with no picture late:
+
+```bash
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
+build/eyes_preview/eye_cost_test                  # what choice.h, the lists and the order of the eyes say now
+build/eyes_preview/eye_cost_style_gentle          # a style that waits in the folder, with the character of the watch
+build/eyes_preview/eye_cost_character_veteran     # a character that waits, with the style of the watch
+build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait too, and a sheet for each scene
+build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes
+```
+
+For a part of your own, name it in `choice.h`, or put it into its list, and run `eye_cost_test`. You can also leave the files alone and give it to the compiler, in a build folder of its own: `cmake -S tools/eyes_preview -B build/mine -G Ninja -DCMAKE_CXX_FLAGS=-DEYES_STYLE=<name>`, then `cmake --build build/mine --target eye_cost_test`. A run takes about half a minute. Every eye of the build lives for 90 seconds, uses its power for a minute, shows every effect alone that it can show, fights, and changes to both of its neighbours.
+
+**How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
+
+> style gentle, at rest (momoshiki, its power): 50,958 lit pixels, 33 % more than a picture of the default that is alike (38,331).
+
+- *Than the heaviest measured picture of the default* is the serious one: no watch has ever drawn so much in time.
+- *Than a picture of the default that is alike* means that the default has heavier pictures, but not in this state. The states are at rest, alive (the lids or the look are somewhere else) and in a change, each with what is laid over the eye: a glow, outlines drawn twice, a negative, blood. An eye rests for most of its time, so more at rest is more current, and less room for what comes on top.
+- Two things laid over the eye in one picture which the default never has together get a sentence of their own.
+- The bytes are what the tables ask of the fast memory. A larger iris has larger tables. Whether each finds a piece that is large enough, only the line in the log of the watch says: see [On the watch](#on-the-watch).
+- *Pixels are lit that no count of this sheet knows* means that something new is drawn. Give it a count in [`tests/eye_cost.h`](../../../tests/eye_cost.h). It is found only outside the opening of the lids: what is new inside it you have to count unasked.
+
+A count beyond the default is no verdict. It says what to look at on the watch, and belongs into your pull request. Less than 10 % more is not told: another choice throws its dice in another order, and other things happen to meet in one picture.
+
+**When it fails.** Only the default can fail, because everybody gets it: when a part has gone into the default lists, or when the drawing itself asks for more. Make it ask for less, or have it measured on a watch. When a watch has shown that no picture is late, `build/eyes_preview/eye_cost_test write` puts the new numbers into [`tests/cost_measured.txt`](../../../tests/cost_measured.txt); the free memory at its end is written by hand, from the log. Never write them only to make the test pass.
+
+**What it cannot tell:**
+
+- Time. It counts how often something is done, not how long it takes. A call of a function for every two pixels and a division of two floating-point numbers in a loop both cost the watch real time, and here nothing shows them: not one count changes. The same is true of every line that is written less well than before. [On the watch](#on-the-watch) tells both stories.
+- How the counts add up. Each is the largest of its own, and they come from different pictures. A picture can be too heavy with no count beyond the default.
+- What is not a count: making the lids and the halo anew, which one core does alone while the other waits, and how evenly the two cores share the rest.
+- What else needs the fast memory: code that lies in it, fixed variables, stacks, and how it is cut into pieces.
+- What nobody played: a finger that turns the pattern, keys pressed fast one after the other, and the rare meeting that the dice of these scenes did not bring.
+
+**When nothing should change.** A change of the code that is not to touch the drawing can be shown without a watch: build the firmware before and after it, in the same folder, and compare the objects.
+
+```bash
+idf.py build && cp -R build/esp-idf/main build/objects-before    # before
+idf.py build                                                     # after
+python3 tools/compare_objects.py build/objects-before build/esp-idf/main
+```
+
+It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/view/`, to see only those.
 
 ## On the watch
 
