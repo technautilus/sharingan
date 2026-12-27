@@ -7,11 +7,13 @@ It has every language of page/words/ and, from the page of each pack, what the p
 the languages that its table has. The list in the README is made from the same table, so an eye has one name in both.
 
 From the file of each pack, pack.bin, it has the size of the iris and the words: by these the page finds the pack in
-which the file of a visitor can be shown. And it has the credits of the drawings, for a file that the page writes.
+which the file of a visitor can be shown. It has the credits of the drawings, for a file that the page writes. And it has
+the name that each drawing has in such a file, from the table that tools/eyes/bake_eyes.py writes.
 """
 
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -54,6 +56,12 @@ def drawings():
     return {file: [line.removeprefix(f"{file}: ") for line in lines] for file in files if (lines := credits_of([file]))}
 
 
+def called():
+    """The name of each drawing in the file of a pack. The tables on the pages of the packs may call it otherwise."""
+    table = (PACKS / "eye_designs.cpp").read_text(encoding="utf-8")
+    return dict(re.findall(r'constexpr EyeDesign (\w+) = \{"([^"]*)"', table))
+
+
 def main():
     target, names = Path(sys.argv[1]), sys.argv[2:]
     packs = {name: read_pack(name) for name in names}
@@ -65,6 +73,7 @@ def main():
     target.write_text("// Written by tools/eyes_web/words.py.\n"
                       f"const NAMES = {json.dumps(named, ensure_ascii=False, indent=1)};\n"
                       f"const CREDITS = {json.dumps({'licence': SHARED, 'drawings': drawings()}, ensure_ascii=False, indent=1)};\n"
+                      f"const CALLED = {json.dumps(called(), ensure_ascii=False, indent=1)};\n"
                       "const WORDS = {};\n\n" +
                       "\n".join(file.read_text(encoding="utf-8") for file in files), encoding="utf-8")
 

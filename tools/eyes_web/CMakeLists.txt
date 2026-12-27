@@ -105,7 +105,7 @@ file(CONFIGURE OUTPUT "${page}/packs.js" CONTENT "// Written by CMake.\nconst PA
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 file(GLOB words CONFIGURE_DEPENDS "page/words/*.js")
 file(GLOB of_packs CONFIGURE_DEPENDS "${eyes}/packs/*/README.md" "${eyes}/packs/*/pack.h"
-     "${eyes}/packs/*/pack.bin" "${eyes}/CREDITS.md")
+     "${eyes}/packs/*/pack.bin" "${eyes}/packs/eye_designs.cpp" "${eyes}/CREDITS.md")
 add_custom_command(OUTPUT "${page}/words.js"
     COMMAND Python3::Interpreter "${CMAKE_CURRENT_LIST_DIR}/words.py" "${page}/words.js" ${packs}
     DEPENDS words.py ../readme_media/eye_list.py ../eyes/write_packs.py ${words} ${of_packs}

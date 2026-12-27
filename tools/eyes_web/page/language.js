@@ -91,3 +91,6 @@ const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye.
 const eyeName = (file) =>
   inLanguage(Object.values(NAMES).find((pack) => pack.eyes[file])?.eyes[file]) ?? spoken(file);
+// An eye in the file of a pack has the name that the file gives it, in every language. Only where the id and the name are
+// both those of a drawing of this repository it is that eye, and has its name in the language of the page.
+const nameInFile = ({ id, name }) => CALLED[id] === name ? eyeName(id) : name;

@@ -73,7 +73,7 @@ function remember() {
   }
 }
 
-const nameOf = (item) => item.name ?? (item.own ? item.own.name || word("noName") : eyeName(item.file));
+const nameOf = (item) => item.inFile ? nameInFile(item.inFile) : (item.own ? item.own.name || word("noName") : eyeName(item.file));
 const isOwn = (item, eye) => item.own === eye;
 
 function place(item) {
@@ -113,7 +113,7 @@ async function open(name, wanted, file = null) {
 // The row of the eyes.
 function list() {
   const count = engine._eye_count();
-  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)), name: visitor?.eyes[i].name }));
+  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)), inFile: visitor?.eyes[i] }));
   if (!visitor) for (const own of made) items.push({ own });
   const row = get("eyes");
   row.replaceChildren();
