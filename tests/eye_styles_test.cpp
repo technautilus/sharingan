@@ -403,7 +403,7 @@ struct Sum {
 };
 void add(Sum& sum, const Pose& pose)
 {
-    for (const float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
+    for (const float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, float(pose.press),
                                pose.near, pose.tight, pose.split, pose.turn, pose.glow, pose.negative.from, pose.negative.to,
                                pose.blood.from, pose.blood.to})
         sum.add(number);

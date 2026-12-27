@@ -122,12 +122,13 @@ void a_build_holds_what_it_needs()
     need(styles::larger(styles::All[0]) == 0.0f && styles::iris_radius(styles::All[0]) == Radius * feel::Size,
          "the style of the pack has the size of the pattern");
     constexpr std::size_t Number = sizeof(float);
-    // The height of a tall iris is one number more in the pose of the ball, in a build that has one (eye_tall_test).
+    // The height of a tall iris is one number more in the pose of the ball and in that of the life, in a build that has
+    // one (eye_tall_test).
     constexpr std::size_t Tall = styles::Tall ? Number : 0;
     if (!styles::Sized) {
         need(sizeof(Eyeball::Pose) == 5 * Number + Tall && sizeof(Lids::Pose) == 4 * Number && sizeof(LidSlopes) == 4 * Number,
              "with one size in the build no pose holds a number for a size");
-        need(sizeof(Pose) == 17 * Number, "and neither does the pose of the life");
+        need(sizeof(Pose) == 17 * Number + Tall, "and neither does the pose of the life");
         need(std::is_empty_v<SizeNumber>, "with one size in the build a number for a size is nothing at all");
         for (const Style& style : styles::All)
             need(styles::larger(style) == 0.0f && styles::iris_radius(style) == Radius * feel::Size,
@@ -135,7 +136,7 @@ void a_build_holds_what_it_needs()
     } else {
         need(sizeof(Eyeball::Pose) == 6 * Number + Tall && sizeof(Lids::Pose) == 5 * Number && sizeof(LidSlopes) == 5 * Number,
              "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as one number");
-        need(sizeof(Pose) == 18 * Number, "and so has the pose of the life: how much of its own size the eye has");
+        need(sizeof(Pose) == 18 * Number + Tall, "and so has the pose of the life: how much of its own size the eye has");
         for (const Style& style : styles::All) {
             need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
                  "the iris of a style has the radius that it has in a build whose only style it is");
