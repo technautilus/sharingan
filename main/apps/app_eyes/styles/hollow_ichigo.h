@@ -1,0 +1,62 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// The shape of the eye: that of a Hollow in Bleach that wears a human face. Narrow and sharp, drawn up to the outer
+// corner, and black where others have a white. It is not built unless a pack or the build names it. styles/uchiha.h
+// says what each number is, and what every style must keep.
+#include "../model/eye_design.h"
+#include "outline.h"
+
+namespace eyes::feel {
+
+// Both corners are points, and the outer one lies high.
+// clang-format off
+inline constexpr Outline Shape = {-2.46f, 0.92f, 2.56f, -1.02f,
+                                  {-0.10f, -3.70f, 1.20f}, {0.40f, 3.10f, 1.10f},
+                                  {-0.40f, -0.95f, 1.20f}, {0.80f, 1.55f, 1.10f},
+                                  {-0.30f, -0.45f, 1.20f}, {0.80f, 0.95f, 1.10f},
+                                  {0.80f, 1.15f, 1.10f}};
+// clang-format on
+inline constexpr float IrisSize = 0.34f;  // The iris takes this part of the screen.
+
+// Where the lids stand: from 0, wide open, to 1, shut. At the number of its rest a lid lies on its arc of rest.
+inline constexpr float UpperRest   = 0.30f;
+inline constexpr float LowerRest   = 0.34f;
+inline constexpr float UpperWide   = 0.00f;  // The stare.
+inline constexpr float LowerWide   = 0.00f;
+inline constexpr float UpperAlert  = 0.18f;  // In a fight, and for a while after it.
+inline constexpr float LowerAlert  = 0.24f;
+inline constexpr float UpperBored  = 0.42f;  // When it has lost interest.
+inline constexpr float LowerBored  = 0.42f;
+inline constexpr float LidFollow   = 0.35f;  // The lids go this part of the way up and down with the look.
+inline constexpr float LowerFollow = 0.15f;
+
+// The shadow of the upper lid.
+inline constexpr float ShadowDeep  = 0.12f;
+inline constexpr float ShadowOut   = 0.00f;
+inline constexpr float ShadowLight = 0.60f;
+
+// How far the look goes.
+inline constexpr float LookWide  = 0.70f;
+inline constexpr float LookUp    = 0.18f;
+inline constexpr float LookDown  = 0.22f;
+inline constexpr float FightUp   = 0.34f;
+inline constexpr float FightDown = 0.34f;
+
+// Black, but not as black as the night, so that the outline of the eye is read. One colour of the panel: red and blue
+// in steps of 8, green in steps of 4.
+inline constexpr Rgb White     = {40, 36, 40};
+inline constexpr float RimLine = 3.0f;
+inline constexpr bool WholeEye = true;
+
+// The ball behind the iris: as in uchiha.h.
+inline constexpr float BallDeep  = 1.55f;
+inline constexpr float BallBowl  = -0.10f;
+inline constexpr float BallMost  = 0.82f;
+inline constexpr float PressMost = 0.030f;
+inline constexpr float PressDrop = 1.2f;
+
+}  // namespace eyes::feel
