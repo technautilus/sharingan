@@ -112,6 +112,13 @@ namespace eyes {
 namespace characters {
 
 inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack names beside its own.
+#ifdef EYES_CHARACTERS_LIVE
+// A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
+// eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same character
+// at the same place, for as long as it is the same: by the place the life knows whether the next eye has another one. The
+// watch is never built so.
+const Habits& given(const EyeDesign& eye);
+#endif
 // All of them, complete: that of the pack first.
 template <std::size_t... place>
 constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>)
@@ -128,13 +135,22 @@ inline constexpr beside::Wearers Worn_by{};
 #endif
 EYES_WORN_WELL(Worn_by, Beside, "EYES_CHARACTERS", "character");
 
-// The character of an eye of the build. An eye that is not one of designs() has that of the pack.
-inline const Habits& of(const EyeDesign& eye)
+// The character that the pack of the build gives an eye. An eye that is not one of designs() has that of the pack.
+inline const Habits& built(const EyeDesign& eye)
 {
     const auto eyes = designs();
     const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
     const std::size_t place = (at - first) / sizeof(EyeDesign);
     return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
+}
+// The character of an eye.
+inline const Habits& of(const EyeDesign& eye)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    return given(eye);
+#else
+    return built(eye);
+#endif
 }
 
 }  // namespace characters
@@ -147,8 +163,8 @@ inline const Habits& of(const EyeDesign& eye)
  *
  * As with the styles (EYES_WEARS_A_STYLE in styles/styles.h), a build with one character has them as constants: who has
  * it holds nothing, and every number is folded into the code as if it were written there. A build whose eyes have
- * characters of their own holds a pointer. This is the only place that knows which of the two a build is. And it is a
- * line in the class and not a class to inherit from, for the reason that is written there.
+ * characters of their own, or are given them while it runs, holds a pointer. This is the only place that knows which of
+ * the two a build is. And it is a line in the class and not a class to inherit from, for the reason that is written there.
  *
  * What the line gives:
  *   behave_as(whose)   takes on the character of an eye, that of somebody else who has one, or a character itself.
@@ -156,7 +172,7 @@ inline const Habits& of(const EyeDesign& eye)
  *   behaves_as(eye)    whether that is the character of this eye.
  *   _habits            the pointer to it, for the class itself.
  */
-#if EYES_CHARACTER_SLOTS == 0
+#if EYES_CHARACTER_SLOTS == 0 && !defined(EYES_CHARACTERS_LIVE)
 #define EYES_HAS_A_CHARACTER                                                                                           \
 public:                                                                                                                \
     template <typename Whose>                                                                                          \

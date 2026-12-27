@@ -5,6 +5,7 @@
  */
 // The eyes of the programs on this computer, the previews and the tests: read from the file of the pack of the build, as
 // the watch reads them. It is read when a program first asks for an eye, which may be before its main() begins.
+#include "apps/app_eyes/characters/characters.h"
 #include "apps/app_eyes/pack_file.h"
 #include <cstdlib>
 #include <string>
@@ -32,13 +33,26 @@ pack::Table read_here()
     return table;
 }
 
+const pack::Table& here()
+{
+    static const pack::Table table = read_here();
+    return table;
+}
+
 }  // namespace
 
 std::span<const EyeDesign> designs()
 {
-    static const pack::Table table = read_here();
-    return table.eyes();
+    return here().eyes();
 }
+#ifdef EYES_CHARACTERS_LIVE
+// In a build that takes its characters from the file, too: for the tests.
+const Habits& characters::given(const EyeDesign& eye)
+{
+    const Habits* const its = here().character(eye);
+    return its ? *its : built(eye);
+}
+#endif
 
 const char* design_file(int index)
 {
