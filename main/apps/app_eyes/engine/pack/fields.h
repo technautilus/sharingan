@@ -129,6 +129,8 @@ struct Field {
     float Sizes::* within = nullptr;
     // and of a place in a list of the pack, how long that list is. Where there is no list, 0 is a place.
     uint16_t Sizes::* place_in = nullptr;
+    // Of a list with a second row (Values::beside_size): where that lies, in the value that has the list.
+    uint16_t beside = 0;
 };
 
 /**
@@ -155,6 +157,10 @@ struct Values {
     // A list lies in another value as a std::span of what is kept.
     void (*put)(void* list, const void* first, std::size_t count);
     std::pair<const void*, std::size_t> (*get)(const void* list);
+    // What else is kept of each value of a list, in a row of its own: where the row of the values may only have those.
+    std::size_t beside_size                                                  = 0;  // In bytes. It may lie anywhere.
+    void (*keep_beside)(void* kept, const void* value)                       = nullptr;
+    void (*put_beside)(void* list, const void* first, std::size_t count)     = nullptr;
 };
 
 // A kind of value of which `Kept` stays in the memory. Its table may know more than the engine draws from.
@@ -209,6 +215,11 @@ struct Eye {
         return design;
     }
 };
+// What an eye wears, for an engine that keeps only its design: the same two places.
+struct Worn {
+    uint8_t look = 0, character = 0;
+};
+static_assert(MostLooks <= 256 && MostCharacters <= 256);
 
 inline constexpr auto StopFields = std::to_array<Field>({
     {1, "at", Type::F32, 1, Held::Same, Unit::Radii, 0.0f, 0.0f, 1.0f, offsetof(Stop, at),
@@ -331,6 +342,16 @@ inline constexpr Values AnEye = [] {
         return eye.design.core_in <= eye.design.core_out;
     };
     eye.rule = "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger";
+    if constexpr (!std::is_same_v<Kept, Eye>) {
+        eye.beside_size = sizeof(Worn);
+        eye.keep_beside = [](void* kept, const void* value) {
+            const Eye& eye = *static_cast<const Eye*>(value);
+            ::new (kept) Worn{uint8_t(eye.look), uint8_t(eye.character)};
+        };
+        eye.put_beside = [](void* list, const void* first, std::size_t count) {
+            *static_cast<std::span<const Worn>*>(list) = {static_cast<const Worn*>(first), count};
+        };
+    }
     return eye;
 }();
 
@@ -427,6 +448,7 @@ template <typename Kept>
 struct Eyes {
     uint16_t first = 0;
     std::span<const Kept> eyes;
+    std::span<const Worn> worn{};  // One for each eye, but nothing where Kept has it itself.
 };
 // That of the pack first, and then those that single eyes have.
 struct Looks {
@@ -487,7 +509,8 @@ inline constexpr auto EyesFields = std::to_array<Field>({
     {1, "first", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes - 1), offsetof(Eyes<Kept>, first),
      "The place of the eye that is shown first"},
     {2, "eyes", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(MostEyes), offsetof(Eyes<Kept>, eyes),
-     "The eyes, in the order in which the right key goes through them", &AnEye<Kept>, 1, &Sizes::eyes},
+     "The eyes, in the order in which the right key goes through them", &AnEye<Kept>, 1, &Sizes::eyes,
+     nullptr, nullptr, false, nullptr, nullptr, offsetof(Eyes<Kept>, worn)},
 });
 
 inline constexpr auto LooksFields = std::to_array<Field>({
