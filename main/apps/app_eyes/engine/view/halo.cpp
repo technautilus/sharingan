@@ -22,14 +22,6 @@ constexpr int row_of(int steps)
     return (steps >= 0 ? steps : steps - (Sub - 1)) / Sub;
 }
 
-// Of two colours of the panel, the lighter one in each of red, green and blue.
-inline uint16_t lighter(uint16_t one, uint16_t other)
-{
-    const uint32_t a = __builtin_bswap16(one), b = __builtin_bswap16(other);
-    return __builtin_bswap16(uint16_t(std::max(a & 0xF800, b & 0xF800) | std::max(a & 0x07E0, b & 0x07E0) |
-                                      std::max(a & 0x001F, b & 0x001F)));
-}
-
 }  // namespace
 
 void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& look)

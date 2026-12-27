@@ -123,7 +123,7 @@ An effect stands for something in a story. Name one in a pack if it means someth
 
 [Whose trait it is](../../../../docs/DEVELOPMENT.md#whose-trait-it-is) has all of them.
 
-A pack has one list for all its eyes. An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag. A list for single eyes is [in work](https://github.com/yunho7687/irisling/issues/9).
+A pack has one list for all its eyes, and the character of an eye can name those that are its own: [The effects of a character](../README.md#the-effects-of-a-character). An effect that asks for a tag in its `fits`, as `blood` does, is shown only by the eyes that carry the tag.
 
 ## Choose your effects
 
@@ -140,6 +140,8 @@ To change the effects of these eyes on your own watch, make a pack of your own. 
 ```
 
 Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
+
+That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has them all.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 

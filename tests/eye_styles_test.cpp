@@ -23,6 +23,7 @@
 // of a pack with three styles is the eye of a pack whose only style is its own. The tests eye_styles_alike_* compare
 // those.
 #include "eye_pictures.h"
+#include "eye_poses.h"
 #include "eye_style_ranges.h"
 #include <cinttypes>
 #include <cmath>
@@ -163,7 +164,8 @@ Rgb colour(uint16_t swapped)
 // the opening there may be a line along the lids and a skin, and at its edges a mix.
 std::vector<uint16_t> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
-    const float radius = Radius * feel::Size + from_rim;
+    // An eye with a size of its own has its rim where its style says (engine/model/sized.h).
+    const float radius = styles::iris_radius(lids.style()) + from_rim;
     std::vector<uint16_t> open;
     for (int i = 0; i < 48; ++i) {
         const float angle = 2.0f * Pi * float(i) / 48.0f;
@@ -226,7 +228,10 @@ void each_eye_has_its_style()
         const Pose pose = screen.life().pose();
         auto lids       = make_slow<Lids>();
         lids->wear(designs()[eye]);
-        lids->set({pose.upper, pose.lower, pose.glare, pose.follow});
+        // And as large as the eye of this style is, which has all of its size here.
+        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow};
+        enlarge(posed, styles::larger(style) * pose.sized);
+        lids->set(posed);
         for (int x = 0; x < ScreenSize; x += 7) {
             need(lids->at(x).upper == parts.lids->at(x).upper && lids->at(x).lower == parts.lids->at(x).lower &&
                      lids->at(x).shade == parts.lids->at(x).shade,
@@ -305,7 +310,8 @@ void lids_are_never_of_the_other_eye()
         for (int picture = 0; picture < at; ++picture) live(shown, picture);
         const Pose before = screen.life().pose();
         const bool lidded = !screen.life().quiet();
-        need(&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old,
+        // They put the style of the eye on in its first picture: a key that comes before it finds that of the pack.
+        need(at == 0 || (&parts.lids->style() == &old && &parts.iris->style() == &old && &screen.life().style() == &old),
              "before the key all is of the eye that is shown");
         ++runs, with_lids += lidded;
         blinks += before.press > 0.0f, glares += before.glare > 0.5f, stares += before.near > 0.0f;
@@ -444,6 +450,39 @@ void films(int first, int every, bool key)
     }
 }
 
+// On a sheet of poses each eye has the lids of its own style, and looks no further than its style and its character let
+// it: what a maker judges there is what the watch shows.
+void poses_are_those_of_the_eye()
+{
+    for (int eye = 0; eye < int(designs().size()); ++eye) {
+        const EyeDesign& design = designs()[eye];
+        const Style& style      = styles::of(design);
+        const std::string whose = std::string(", ") + design.name;
+        const auto all          = poses_of(design);
+        const auto shown        = [&](std::string_view what) {
+            const auto it = std::find_if(all.begin(), all.end(), [&](const auto& pose) { return pose.first == what; });
+            need(it != all.end(), "a sheet has the picture \"" + std::string(what) + "\"");
+            return it->second;
+        };
+        const auto lids = [&](std::string_view what, float upper, float lower) {
+            const Pose pose = shown(what);
+            need(pose.upper == upper && pose.lower == lower, "the lids are those of its style: " + std::string(what) + whose);
+        };
+        lids("at rest", style.upper_rest, style.lower_rest);
+        lids("alert", style.upper_alert, style.lower_alert);
+        lids("bored", style.upper_bored, style.lower_bored);
+        lids("the stare", style.upper_wide, style.lower_wide);
+        const float side = style.look_wide * characters::of(design).side_to;
+        for (const auto& [what, pose] : all) {
+            const bool fights = std::string_view(what).starts_with("the fight");
+            const float up = fights ? style.fight_up : style.look_up, down = fights ? style.fight_down : style.look_down;
+            need(std::fabs(pose.look.x) <= (fights ? style.look_wide : side) && pose.look.y >= -up && pose.look.y <= down,
+                 "it looks no further than its style and its character let it: " + std::string(what) + whose);
+        }
+        need(shown("the fight, far right").look.x == style.look_wide, "in a fight it looks as far as it goes" + whose);
+    }
+}
+
 }  // namespace
 
 int main(int count, char** arguments)
@@ -459,6 +498,7 @@ int main(int count, char** arguments)
     table_holds();
     styles_are_complete();
     each_eye_has_its_style();
+    poses_are_those_of_the_eye();
     lids_are_made_anew();
     lids_are_never_of_the_other_eye();
     std::printf("eye_styles_test: %d styles for %d eyes\n", 1 + styles::Beside, int(designs().size()));

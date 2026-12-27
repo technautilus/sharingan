@@ -5,9 +5,10 @@
     python3 tools/watch_count/count.py build/measure sasuke_eternal Glow                 # an eye, and its power
     python3 tools/watch_count/count.py build/measure sasuke_eternal fight 130 170        # or a fight, and which pictures
 
-It takes the objects of that firmware as the compiler of the watch has made them, links them with one scene (scene.cpp),
-and runs that on a machine that does each instruction as the watch does it (machine.cpp). So it shows two things that no
-other test on a computer shows: how many cycles each part of a picture takes, by the names of the PARTS line of the
+It takes the objects of that firmware as the compiler of the watch has made them, and links them with one scene (scene.cpp)
+and with the table of the eyes (packs/eye_designs.cpp: the same eyes as in the file of the pack, from which the watch reads
+them). It runs that on a machine that does each instruction as the watch does it (machine.cpp). So it shows two things that
+no other test on a computer shows: how many cycles each part of a picture takes, by the names of the PARTS line of the
 measuring firmware, and that the code of the watch still draws the same: the number behind "their pixels".
 
 A count is no time. It leaves out the waiting for the flash and the slow memory, and guesses how long a division takes. For
@@ -56,7 +57,7 @@ def main():
     firmware, eye, power = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
     first, last = (int(word) for word in sys.argv[4:6]) if len(sys.argv) == 6 else (120, 150)
     commands = json.loads((firmware / "compile_commands.json").read_text(encoding="utf-8"))
-    engine = [entry for entry in commands if re.search(r"app_eyes/(engine/view/|packs/eye_designs)", entry["file"])]
+    engine = [entry for entry in commands if re.search(r"app_eyes/engine/view/", entry["file"])]
     model = next(entry for entry in engine if entry["file"].endswith("eye_screen.cpp"))
     words = shlex.split(model["command"])
     if "-DSTOPWATCH_EYES_PROFILE=1" not in words:
@@ -67,14 +68,17 @@ def main():
         sys.exit(f"The eyes are {', '.join(eyes)}, and the powers {', '.join(effects)}, fight.")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    scene, program, listing = (OUT / f"{firmware.name}.{end}" for end in ("o", "elf", "s"))
-    words[words.index("-o") + 1] = str(scene)
-    words[words.index("-c") + 1] = str(HERE / "scene.cpp")
-    run(*words, cwd=model["directory"])
+    program, listing = (OUT / f"{firmware.name}.{end}" for end in ("elf", "s"))
+    made = []
+    for source in (HERE / "scene.cpp", ROOT / "main/apps/app_eyes/packs/eye_designs.cpp"):
+        made.append(OUT / f"{firmware.name}.{source.stem}.o")
+        words[words.index("-o") + 1] = str(made[-1])
+        words[words.index("-c") + 1] = str(source)
+        run(*words, cwd=model["directory"])
     objects = [firmware / shlex.split(entry["command"])[shlex.split(entry["command"]).index("-o") + 1]
                for entry in engine]
     run(TOOLS + "g++", "-nostartfiles", "-nostdlib", "-Wl,--gc-sections", "-Wl,--no-warn-rwx-segments", "-T", HERE / "scene.ld",
-        *(f"-Wl,--defsym={name}={0x43000000 + 16 * i}" for i, name in enumerate(HOOKS)), "-o", program, scene, *objects)
+        *(f"-Wl,--defsym={name}={0x43000000 + 16 * i}" for i, name in enumerate(HOOKS)), "-o", program, *made, *objects)
     with open(listing, "w", encoding="utf-8") as file:
         run(TOOLS + "objdump", "-d", "-C", program, stdout=file)
     machine = OUT / "machine"
