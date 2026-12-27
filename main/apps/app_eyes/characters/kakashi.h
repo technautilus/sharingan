@@ -62,6 +62,8 @@ inline constexpr float LidPace      = 12.0f;
 // The blows pass through him, the hard ones too.
 inline constexpr Shake OnShake    = Shake::Unmoved;
 inline constexpr After AfterShake = After::SlowBlink;
+// Hard blows pass through him: with each the pattern draws in a little and is back, and the look stays where it is.
+inline constexpr float BlowTight = 0.11f;
 
 // In place of Kamui, which no effect can show yet: what is there and not there, and the turn.
 inline constexpr Listed Effects[] = {{"Afterimage", 2}, {"Turn"}};

@@ -127,6 +127,10 @@ All sources were opened on 27 December 2026. A sentence without a number is a co
 
 Set for all eyes of this pack by its maker, and the same in every profile: the eye is calm and sure of itself, no two blinks are alike, and now and then it glows by itself. One eye is an exception: the boy with one tomoe is frightened.
 
+![Five eyes shaken hard for three seconds: the look of the boy goes round, the pattern of Obito and Kakashi draws in with each blow, the rings of the red Momoshiki draw in further and further and he glows, those of the golden one are pushed out with each blow, and Madara fights and glows](../../../../../docs/images/shaken-uchiha.gif)
+
+*Shaken as hard as can be, from the left: Sasuke as a boy, Obito and Kakashi, Momoshiki red and golden, and Madara with the Eternal Mangekyo.*
+
 | | Rests on you | Blinks | Looks aside | A tap | Shaken |
 | --- | --- | --- | --- | --- | --- |
 | Itachi | Very long | Seldom, mostly slow | Hardly | The lids do not move, and the negative comes | Weakly: unmoved. Hard: few, exact jumps |
@@ -243,7 +247,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | Kamui, his only one. |
 | Never | Wide lids, eagerness, a glare. No `Glow` with Kamui, no `Negative`, no `Blood`, no `Heartbeat`. |
 | Not known | How Obito looks when nothing happens: he wears a mask for most of the story. |
-| Not possible yet | Kamui as an effect: an effect draws the pattern together by a fifth at most, and the change `Kamui` runs between two eyes only. A pattern that answers a blow. The test asks for two effects, and this eye has one. |
+| Not possible yet | Kamui as an effect: an effect draws the pattern together by a fifth at most, and the change `Kamui` runs between two eyes only. The test asks for two effects, and this eye has one. |
 
 **Sources.** [1] [Birthday column on Obito](https://naruto-official.com/en/news/01_1706), the official site: the gift in chapter 243, his words in chapter 629. [2] [Kakashi Hatake](https://en.wikipedia.org/wiki/Kakashi_Hatake), Wikipedia, on what the author kept of his first design. [3] [Kamui, Explained](https://gamerant.com/naruto-kamui-explained/), Game Rant. [4] [はたけカカシ](https://ja.wikipedia.org/wiki/%E3%81%AF%E3%81%9F%E3%81%91%E3%82%AB%E3%82%AB%E3%82%B7), Japanese Wikipedia. [5] Naruto: Shippuden, episode 139, as told in the [list of season 6](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_6).
 
@@ -423,7 +427,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | The rings that only draw in: most of the time. `Glow`: what he has taken, seldom, and best after hard shaking. |
 | Never | Fright, tiredness, lids that sink, a look that searches. No `RingPush`: that is Nagato's, and this hand does not push. No `Negative`, no `Blood`. |
 | Not known | How an eye in a palm closes. No source that could be opened says it. |
-| Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. An answer to shaking that gathers something. |
+| Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. |
 
 **Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia, on Momoshiki. [2] [Every Major Villain Ranked By Likability](https://www.cbr.com/boruto-villains-ranked-best-worst-likable/), CBR. [3] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [4] [Every Otsutsuki And Their Ultimate Jutsu, Explained](https://gamerant.com/naruto-otsutsuki-ultimate-jutsu-explained/), Game Rant.
 
@@ -485,7 +489,7 @@ Many Uchiha have the eyes with one, two and three tomoe. Here they are one perso
 | Effects | `Turn` with the stop: most of the time. `Clench`, short: the fright. The glow that all eyes have now and then is weak here. |
 | Never | A long stare, a glare, menace, contempt, lids half down. No `Negative`, no `Blood`. |
 | Not known | How he blinks. |
-| Not possible yet | Dizziness. A turn that stops on the way. `Clench` is not in the list of this pack. |
+| Not possible yet | A tomoe that sways while he is dizzy: his look goes round, and the pattern keeps still in it. A turn that stops on the way. `Clench` is not in the list of this pack. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 220 to 225. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
 
@@ -633,7 +637,7 @@ Three Uchiha from the story that Itachi tells of Izanagi. One source could be op
 | Effects | `RingPush`: most of the time. `Glow`: seldom, and stronger than that of the red eye. |
 | Never | Fright, tiredness, a look that searches. No `Negative`, no `Blood`. |
 | Not known | How he blinks. Which of his eyes the drawing is, the one on the forehead or those in the palms: both are yellow. |
-| Not possible yet | A push of the rings without the drawing in before it. An answer to each blow. |
+| Not possible yet | A push of the rings without the drawing in before it. |
 
 **Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia. [2] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [3] [The Overpowered Blue Rinnegan, Explained](https://gamerant.com/naruto-overpowered-blue-rinnegan-explained/), Game Rant: the yellow Rinnegan "far surpassed even" the red one.
 

@@ -53,9 +53,13 @@ inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
-// He takes no notice of the shaking, and glows with it when it is over.
+// He takes no notice of weak shaking. When it is hard he takes that too: with each blow his rings draw in a little
+// further, and when it is over he glows with all of it.
 inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr After AfterShake  = After::Glare;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::Glare;
+inline constexpr float BlowTight      = 0.10f;
+inline constexpr float BlowGathers    = 0.25f;
 inline constexpr float GlarePace   = 3.0f;
 inline constexpr float GlareFrom   = 1.6f;
 inline constexpr float GlareTo     = 2.4f;

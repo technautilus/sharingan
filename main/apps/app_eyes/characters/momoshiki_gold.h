@@ -54,9 +54,11 @@ inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
-// He takes no notice of the shaking, and then looks at you for long.
+// He takes no notice of the shaking, and then looks at you for long. When it is hard he gives each blow back: his rings
+// are pushed out with it.
 inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr After AfterShake  = After::Gaze;
+inline constexpr float BlowTight   = -0.12f;
 inline constexpr float AfterFrom   = 4.0f;
 inline constexpr float AfterTo     = 7.0f;
 inline constexpr float EmberNarrow = 0.3f;

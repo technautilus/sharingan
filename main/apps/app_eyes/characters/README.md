@@ -96,13 +96,13 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 | Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
 | --- | --- | --- | --- | --- | --- |
 | `itachi` | `itachi` | Rests on you for long. A lid that sinks a little now and then. His lids do not move for his power, and only hard shaking moves him. | 6 times, slowly | Less than once | `Turn`; every second time `Negative` after it, seldom `Blood` |
-| `sasuke_boy` | `one_tomoe` | Frightened: blinks fast and looks everywhere. A tap startles him, and so does the weakest shaking. | 28 times, and 5 times half way | 16 times | `Turn`, `Glow` |
+| `sasuke_boy` | `one_tomoe` | Frightened: blinks fast and looks everywhere. A tap startles him, and so does the weakest shaking. Shaken hard, he gets dizzy. | 28 times, and 5 times half way | 16 times | `Turn`, `Glow` |
 | `sasuke_team` | `two_tomoe` | Alert: quick blinks, short looks, always back to you. | 16 times, fast | 7 times | `Turn`, `Glow` |
 | `sasuke_leaving` | `three_tomoe` | Angry and sure: a tap narrows his lids, and the power is there at once. | 13 times, fast | 2 times, far | `Turn`, `Afterimage`, `Glow` |
 | `sasuke_eternal` | `sasuke_eternal` | Quiet and exact. A steady stare before the power, and few, exact jumps when he fights. | 9 times | 2 times | `Afterimage`, `Turn`; seldom `Blood` after them |
 | `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. His power is one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
-| `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
-| `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
+| `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him: hard blows only draw his pattern in a little, one by one. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
+| `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long, and after weak shaking he only blinks. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
 | `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
 | `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, the look glides, and shaking does not reach her. | 3 times, very slowly | Once, for long | `Glow` |
 | `sasuke` | `sasuke` | A cold anger: rests on you only briefly and is back at once. A tap narrows his lids, and he holds you with them. | 17 times, half of them fast | 7 times, briefly | Every second time `Blood`; `Turn` |
@@ -113,8 +113,8 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 | `shin` | `shin` | Obsessed: looks to place after place, always with short stops. | 12 times, fast | 9 times, briefly | `Afterimage`; seldom `Glow` |
 | `nanashi` | `nanashi` | Guarded: the lids sink a little, and she looks away when you have looked for long. | 8 times, and twice a little | 5 times | `Turn`, slowly; seldom `Negative` after it, or `Glow` |
 | `sasuke_rinnegan` | `sasuke_rinnegan` | Changes places: a look aside is there with the next picture, without a way. Shaken hard, he stands somewhere else at each blow. | 6 times, fast | Once | `RingPush` |
-| `momoshiki` | `momoshiki` | Takes: at a tap the rings draw in and stay so, and the light comes after that. Under a finger they draw in too. After shaking he glows. | 3 times | Hardly ever | `Glow` |
-| `momoshiki_gold` | `momoshiki_gold` | Gives back: a tap is answered at once, and a finger when it has gone. | 3 times, slowly | Hardly ever | `RingPush`; seldom `Glow` |
+| `momoshiki` | `momoshiki` | Takes: at a tap the rings draw in and stay so, and the light comes after that. Under a finger they draw in too. Hard blows draw them in further and further, and then he glows. | 3 times | Hardly ever | `Glow` |
+| `momoshiki_gold` | `momoshiki_gold` | Gives back: a tap is answered at once, a finger when it has gone, and each hard blow with a push of the rings. | 3 times, slowly | Hardly ever | `RingPush`; seldom `Glow` |
 | `urashiki` | `urashiki` | Plays: looks everywhere, is bored, and is suddenly close in front of you. Shaking is a game. | 10 times, and 5 times half way | 14 times | `RingPush`, `Glow` |
 | `urashiki_blue` | `urashiki_blue` | Waits: he lets a tap happen and answers more than a second later. Under a finger his look is there at once. | 9 times, and twice half way | 2 times | `RingPush`; seldom `Glow` |
 
@@ -124,7 +124,6 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 
 [The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
-- **Dizzy.** Sasuke as a boy is to get dizzy when he is shaken hard. Now he looks everywhere at once.
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
 - **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
 - **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
