@@ -248,7 +248,7 @@ function useSensor(on, says) {
   sensor.on = on;
   if (on) window.addEventListener("devicemotion", feel);
   else window.removeEventListener("devicemotion", feel), engine?._eye_feel(0, 0, 1, 0, 0, 0);
-  write(get("sensor").lastElementChild, on ? "sensorOff" : "sensorOn");
+  write(get("sensor").querySelector("span"), on ? "sensorOff" : "sensorOn");
   write(get("sensor-says"), says || (() => ""));
 }
 get("sensor").addEventListener("click", async () => {
