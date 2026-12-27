@@ -121,6 +121,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
@@ -191,9 +192,32 @@ Every number of a style can be written so, under the name that it has in [`style
 
 A key that brings the next eye ends what the last one does within a twentieth of a second, with its own lids and its own numbers. The lids of the next eye come in its style. No picture has the lids of one eye with the numbers of another.
 
+### A smaller eye
+
+A file for single eyes may say a size too, and its eyes are drawn that much smaller than the others of the pack. [`tests/eye_small.h`](../../../../tests/eye_small.h) is such a file, with this one line in it:
+
+```c++
+inline constexpr float IrisSize = 0.34f;
+```
+
+<img src="../../../../docs/images/size-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are of one size. After the first blink the second eye is three quarters as large as the first, and the third six tenths, each with its lids, its line and its skin">
+
+The three are eyes of [`tests/packs/three_sizes`](../../../../tests/packs/three_sizes/pack.h), with the style of the tests, whose line and skin are made to be seen.
+
+In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34 of the screen wide. All of the eye is smaller by the same part, around the middle of the screen: the ball with its pattern, the lids with their shadow and the line along them, the skin, and the blood. Whatever a style says in radii of the iris counts in radii of the eye's own iris. The black line around the iris, `RimLine`, stays as many pixels wide as the style says.
+
+What a pack must know of it:
+
+- The style that `EYES_STYLE` names has the largest `IrisSize` of the pack, between 0.27 and 0.76. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between 0.6 of the pack's size and all of it. Below 0.6 the eye that opens in the first blink is so much smaller than the pattern that closed that it reads as another eye.
+- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So a smaller eye closes its first blink over the pattern of the pack and opens it at its own size.
+- Only a style with the whole eye has a size of its own. A file with `WholeEye = false` leaves the line out.
+- The lines of the pattern get thinner with the eye. A ring of 2 pixels at the size of the pack is 1.3 pixels wide at two thirds of it: look at the smallest eye of a pack before you give it a fine pattern.
+- The code of a pack with styles for single eyes is laid out a little differently since such eyes can have sizes, also when all of its styles have one size: a few bytes in what runs once for a picture, and nothing for a row or a pixel. A pack with one style is byte for byte what it was.
+
+`eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
+
 What a pack cannot do yet:
 
-- All its styles have one `IrisSize`. A file for single eyes leaves that line out, and has the size of the pack.
 - A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
 - There is room for 16 styles beside that of the pack.
 
@@ -263,6 +287,28 @@ Four more tests are built for it. `eye_change_test_<name>` compares every fast c
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## Heavy scenes at 30
+
+The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack asks for more, some pictures come late, and the eye stutters. An even 30 looks better than that:
+
+```c++
+#define EYES_AT_30 Heavy
+```
+
+| The word | What has 30 pictures in a second | For which pack |
+| --- | --- | --- |
+| `Never`, or no line | Nothing | One that is in time |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
+
+- The movement is as fast as before: each picture goes on by two refreshes.
+- On the computer such scenes are even and whole up to 31 ms for a picture. Watches have shown pictures of up to 23 ms at this pace. More is not measured.
+- The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
+- The word is for all eyes of a pack. The previews, the films and the living page always show 59.
+- A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
+
+First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
 
 ## Measured, or not
 
