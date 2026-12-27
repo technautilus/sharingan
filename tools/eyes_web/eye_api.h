@@ -38,6 +38,9 @@ EYE_API void eye_go(int eye, int direction);
 // The eye on the screen has its shapes and colours: a change to it is over, or only still turns. Before that a new change
 // would go on from halfway.
 EYE_API int eye_formed();
+// What a finger does to the eye that is shown, as its character says: 0 turns its pattern, 1 it looks at the finger, 2 the
+// finger pushes its iris along, 3 none of these: it goes on with what it does.
+EYE_API int eye_on_finger();
 // The finger, in pixels of the screen and milliseconds: every time that it moves, and once for a picture in any case.
 EYE_API void eye_touch(int down, int x, int y, uint32_t now);
 // A hand shakes the watch to and fro with this force from now on, in g, and stops with 0. As on the watch, this does

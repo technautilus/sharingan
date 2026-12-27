@@ -49,6 +49,8 @@ for (const pack of PACKS) {
     const { get, ask, settle, pictures } = openPage(page, { search: `?lang=${language}`, hash: `#${pack}/${file ?? ""}` });
     await settle(() => ask("shown"));
     need(get("who").hidden === !file, `${language}, ${pack}: the page ${file ? "does not say" : "says"} who the eye is`);
+    const does = WORDS[language][["dragDoes", "dragLooks", "dragPushes", "dragNothing"][ask("engine")._eye_on_finger()]];
+    need(does && get("drag-does").textContent === does, `${language}, ${pack}: of a finger the page says "${get("drag-does").textContent}", and not "${does}"`);
     if (!file) continue;
     for (const line in told[file]) need(get(`who-${line}`).textContent === told[file][line][language], `${language}, ${pack}: ${line} of ${file} is "${get(`who-${line}`).textContent}"`);
     pictures(70), get("edit").click(), pictures(5);
@@ -238,6 +240,7 @@ const heard = new Set();
       says([[name, now[name].map((value, k) => k === i ? value + by : value)]]);
   }
   says([["skin_full", 3], ["skin_end", 1]]);
+  says([["iris_tall", 1.4], ["fight_down", 1.2]]);
   says([["iris_size", now.iris_size * 1.05]]), says([["iris_size", now.iris_size * 0.8], ["whole_eye", false]]);
   for (const language of languages) if (language !== "en")
     for (const text of heard) need(visits[language].browser.ask(`sentence(${JSON.stringify(text)})`) !== text, `${language}.js cannot say "${text}"`);
