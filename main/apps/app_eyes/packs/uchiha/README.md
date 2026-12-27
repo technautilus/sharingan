@@ -82,7 +82,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Measured** on 28 December 2026, at commit 6065afc8, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played 12 scenes in three of its eyes, Sasuke's eternal eye, Nagato and Indra, and the changes between all 27, `Waves` among them. No picture was late or torn. The heaviest took 16.20 ms, in Nagato's push of the rings. In every scene each picture could have borne 4 ms more work or more. 28,463 bytes of the fast memory were left, the largest piece 16,384 bytes.
+**Measured** on 28 December 2026, at commit 29a8fb05, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played 12 scenes in three of its eyes, Sasuke's eternal eye, Nagato and Indra, and the changes between all 27, `Waves` among them. No picture was late or torn. The heaviest took 16.03 ms, in Nagato's push of the rings. In every scene each picture could have borne 4 ms more work or more. 28,431 bytes of the fast memory were left, the largest piece 16,384 bytes.
 
 The heaviest picture known is from the run before that, on 27 December 2026 at commit 6b5ffe76, with 15 scenes in Sasuke's eternal eye, Indra and both of Urashiki. None was late or torn. The heaviest took 18.05 ms, in Urashiki's push of the rings, and the least room was left in his glow: every picture could have borne 2.75 ms more work. Since then he looks aside before his power, and nothing else is drawn in it. With that he is **not measured**.
 
