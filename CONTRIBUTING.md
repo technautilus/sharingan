@@ -23,17 +23,32 @@ Five kinds of things can be added, each as a file of its own and one line that n
 
 ## Tests
 
-They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. They have been run on macOS only.
+They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler.
 
 ```bash
-python3 fetch_repos.py      # once
 cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
 ctest --test-dir build/tests -j 4 --output-on-failure
 ```
 
-The slowest ones compare thousands of pictures and take about half a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name.
+Three tests of Talk, and the previews that write PNG files, also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
+
+The slowest ones compare thousands of pictures and take about a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name.
 
 To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
+
+## The check of a pull request
+
+GitHub runs this for every pull request:
+
+- **Tests:** all of the above, on Linux: with the parts that are on the watch, and with those that wait.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work.
+- **Firmware:** it builds without a warning with ESP-IDF v5.5.5, and so do its measurements and its long tests.
+
+One command runs the same on your computer. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell:
+
+```bash
+python3 tools/check.py
+```
 
 ## Style
 

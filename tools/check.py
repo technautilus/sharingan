@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Runs on this computer what GitHub runs for every pull request (.github/workflows/check.yml).
+
+    python3 tools/check.py                    everything; the firmware only in a shell where ESP-IDF is active
+    python3 tools/check.py tests drawings     only these parts
+
+What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler.
+"""
+
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build/check"
+THREADS = str(os.cpu_count() or 4)
+TESTS = OUT / "tests"
+FIRMWARE = OUT / "firmware"
+SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
+
+
+def run(*command, **more):
+    print("+", *command, flush=True)
+    subprocess.run([str(part) for part in command], cwd=ROOT, check=True, **more)
+
+
+def build_tests():
+    # ESP-IDF brings a CMake of its own, and one does not find zlib with what the other has noted here.
+    (TESTS / "CMakeCache.txt").unlink(missing_ok=True)
+    run("cmake", "-S", "tests", "-B", TESTS, "-G", "Ninja")
+    run("cmake", "--build", TESTS)
+
+
+def tests():
+    """The tests: with the default choice, and with every part that waits. They need no component."""
+    build_tests()
+    run("ctest", "--test-dir", TESTS, "-j", THREADS, "--output-on-failure")
+
+
+def previews():
+    """What needs the component mooncake-ui: the preview that writes PNG files, and three tests of Talk."""
+    run(sys.executable, "fetch_repos.py", "mooncake-ui")
+    build_tests()
+    run("ctest", "--test-dir", TESTS, "-L", "mooncake-ui", "--no-tests=error", "--output-on-failure")
+    run(TESTS / "eyes_preview/eyes_preview", OUT / "pictures", "itachi")
+
+
+def drawings():
+    """The table of the eyes is what the drawings give, and the drawing tools work."""
+    folder = OUT / "drawings"
+    run(sys.executable, "-m", "venv", folder)
+    python = folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    run(python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", "tools/eyes/requirements.txt")
+    run(python, "tools/eyes/bake_eyes.py", "--check")
+    run(python, "tools/eyes/drawing_test.py")
+
+
+def idf_is_active():
+    return "IDF_PATH" in os.environ and shutil.which("python") is not None
+
+
+def build_firmware(name, profile="OFF", soak=0):
+    """Builds one variant and stops at a warning. All share a folder: only main/ differs, and is compiled again."""
+    if not idf_is_active():
+        sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
+    environment = dict(os.environ)
+    environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "Build" in README.md.
+    command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
+               f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
+               f"-DSTOPWATCH_EYES_SOAK={soak}", "build"]
+    print("+", *command, flush=True)
+    warnings = []
+    with subprocess.Popen(command, cwd=ROOT, env=environment, text=True, encoding="utf-8", errors="replace",
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as build:
+        for line in build.stdout:
+            print(line, end="", flush=True)
+            if re.search(r"\bwarning:", line):
+                warnings.append(line)
+    if build.returncode:
+        sys.exit(f"The firmware ({name}) does not build.")
+    if warnings:
+        sys.exit(f"The firmware ({name}) builds with {len(warnings)} warnings:\n" + "".join(warnings))
+    print(f"The firmware ({name}) builds without a warning.", flush=True)
+
+
+def firmware():
+    """The firmware as it is, and the one that measures, without a warning."""
+    run(sys.executable, "fetch_repos.py")
+    shutil.rmtree(FIRMWARE, ignore_errors=True)  # A file that is not compiled again does not show its warnings.
+    build_firmware("default")
+    build_firmware("STOPWATCH_EYES_PROFILE", profile="ON")
+
+
+def soak():
+    """The six long tests that run on the watch: here they are only compiled."""
+    run(sys.executable, "fetch_repos.py")
+    for number in SOAKS:
+        build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
+
+
+PARTS = {part.__name__: part for part in (tests, previews, drawings, firmware, soak)}
+NEED_IDF = ("firmware", "soak")
+
+
+def main():
+    names = sys.argv[1:]
+    if unknown := [name for name in names if name not in PARTS]:
+        sys.exit(f"{__doc__}\nThere is no part {', '.join(unknown)}. The parts are:\n"
+                 + "\n".join(f"    {name:10}{part.__doc__}" for name, part in PARTS.items()))
+    left_out = [] if names or idf_is_active() else NEED_IDF
+    for name in names or [name for name in PARTS if name not in left_out]:
+        print(f"\n== {name}: {PARTS[name].__doc__}", flush=True)
+        try:
+            PARTS[name]()
+        except subprocess.CalledProcessError as error:
+            sys.exit(f"{name} failed: {error}")
+    print("\nAll of it passed.")
+    if left_out:
+        print(f"Not checked: {' and '.join(left_out)}. They need a shell where ESP-IDF v5.5.5 is active.")
+
+
+if __name__ == "__main__":
+    main()
