@@ -20,6 +20,8 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
 
+`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
+
 ## Choose one
 
 Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:
