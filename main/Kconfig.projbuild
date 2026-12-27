@@ -1,8 +1,3 @@
-config STOPWATCH_FFT_VECTOR
-    bool
-    default y
-    select MCUI_RENDER_VECTOR
-
 menu "StopWatch diagnostics"
 
     config STOPWATCH_DISPLAY_PROBE

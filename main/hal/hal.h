@@ -144,19 +144,8 @@ public:
     void audioRecord(std::vector<int16_t>& data, uint16_t durationMs, float gain = 30.0f);
     void audioPlay(std::vector<int16_t>& data, bool async = true);
 
-    struct AudioSpectrumFrame {
-        static constexpr std::size_t bandCount = 20;
-        std::array<float, bandCount> bands     = {};
-        float peakFrequencyHz                  = 0.0f;
-    };
-    void updateAudioSpectrum();
-    const AudioSpectrumFrame& getAudioSpectrum() const
-    {
-        return _audio_spectrum;
-    }
-
     // Reads the microphone continuously at another sample rate. Until stopMicStream(), only one task may call
-    // readMicStream(), and audioRecord() and updateAudioSpectrum() must not be used.
+    // readMicStream(), and audioRecord() must not be used.
     bool startMicStream(int sampleRate);
     bool readMicStream(int16_t* samples, std::size_t count);
     // Plays at the rate of the microphone stream, for the same task. Once begun, keep writing, silence too: the driver
@@ -239,7 +228,6 @@ private:
     std::atomic_bool _imu_requested{false};
     std::atomic_bool _input_fallback{false};
     ButtonConfig _btn_config;
-    AudioSpectrumFrame _audio_spectrum;
     int _bl_brightness = 80;
     int _spk_volume    = 80;
 
