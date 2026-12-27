@@ -24,11 +24,15 @@
 //
 //     eye_sizes_test pictures <file> <first> <each>
 //     eye_sizes_test alike    <file> <first> <each>
+//     eye_sizes_test sums <first> <each>
 //
 // The first writes posed pictures of the eye at a place, and of every <each>th from there, into a file. The second
 // draws the same pictures and says how near they are to those of the file. An eye of the pack with three sizes is the
 // eye of a pack whose only style is its own, as near as a pattern that is drawn smaller on its ball is to one that
 // was made for that size: the tests eye_sizes_alike_* compare the two builds (tests/alike_pictures.cmake).
+//
+// The third says each of these pictures as a number: the build that is given the styles of that pack while it runs
+// draws the same ones to the pixel, also the blood (tests/same_output.cmake).
 //
 // With EYES_SAY in the environment the test prints what it measured of each eye.
 #include "eye_pictures.h"
@@ -724,6 +728,16 @@ int alike(const char* path, int first, int each)
     return 0;
 }
 
+int sums(int first, int each)
+{
+    pictures(first, each, [](int eye, int pose, const Picture& picture) {
+        uint64_t sum = 14695981039346656037ull;
+        for (const uint16_t pixel : picture) sum = (sum ^ pixel) * 1099511628211ull;
+        std::printf("%s %d %016llx\n", design_file(eye), pose, static_cast<unsigned long long>(sum));
+    });
+    return 0;
+}
+
 }  // namespace
 
 int main(int count, char** arguments)
@@ -732,6 +746,8 @@ int main(int count, char** arguments)
         return write(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
     if (count == 5 && std::string_view(arguments[1]) == "alike")
         return alike(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
+    if (count == 4 && std::string_view(arguments[1]) == "sums")
+        return sums(std::atoi(arguments[2]), std::max(std::atoi(arguments[3]), 1));
     a_pack_may_ask();
     a_build_holds_what_it_needs();
     if (styles::Sized) {
