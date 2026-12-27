@@ -26,13 +26,14 @@ std::string in_quotes(const std::string& text)
 
 extern "C" {
 
-// A sheet for this eye: returns how many scenes it has. The short ones come first: they tell most.
+// A sheet for this eye, which stands in the place before this one too: a change goes to the same eye, as on a watch that
+// has it alone. Returns how many scenes there are. The short ones come first: they tell most.
 EYE_API int cost_begin(int eye)
 {
     if (measured_watch.likes.empty()) measured_watch = Measured::read(COST_MEASURED, true);
     sheet.clear();
     plays.clear();
-    for (const int way : {-1, 1}) plays.push_back({Scene::Kind::Change, eye, way, {}, {}});
+    for (const int way : {-1, 1}) plays.push_back({Scene::Kind::Change, way < 0 ? eye : eye - 1, way, {}, {}});
     plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
     const Effects effects;
     for (int effect = 0; effect < Effects::Count; ++effect)

@@ -332,6 +332,7 @@ const Cost = (() => {
   function work(make, Own) {
     const count = async (eye) => {
       const engine = await make();
+      Own.give(engine, eye), engine._own_place();
       Own.give(engine, eye);
       const scenes = engine._cost_begin(engine._own_place());
       const seconds = Array.from({ length: scenes }, (_, i) => engine._cost_seconds(i));
