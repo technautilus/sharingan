@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_shaken eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning eyes_many_outlines
+    eyes_three_characters_glow eyes_given_shaken eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning eyes_many_outlines
     eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
@@ -213,6 +213,10 @@ target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 foreach(library eyes_given_styles eyes_given_characters eyes_given_shaken)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
+# The file of a pack does not say yet which effects a character shows. So the build that gets its characters from a file,
+# and the pack that it is compared with, have one effect, which is on the list of each of the three characters.
+target_compile_definitions(eyes_given_characters PUBLIC EYES_CHARACTER=uchiha EYES_EFFECTS=Glow)
+target_compile_definitions(eyes_three_characters_glow PUBLIC EYES_PACK=../../../../tests/packs/three_characters EYES_EFFECTS=Glow)
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
 # watch as it comes shows, as the words are looked up in the file.
@@ -257,6 +261,7 @@ target_compile_definitions(pack_write_many_outlines PRIVATE EYES_TABLE="tests/pa
 target_include_directories(pack_write_many_outlines PRIVATE "${eyes}/packs")
 set(eyes_of_eyes_given_styles test_three_styles)
 set(eyes_of_eyes_given_characters test_three_characters)
+set(eyes_of_eyes_three_characters_glow test_three_characters)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
 foreach(pack uchiha ${packs})
@@ -567,7 +572,8 @@ add_eye_test(eye_turns_test eyes eye_turns_test)
 add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
-foreach(library one_character same_characters three_characters short_temper given_styles given_characters)
+foreach(library one_character same_characters three_characters three_characters_glow short_temper given_styles
+        given_characters)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
 foreach(character curious veteran)
@@ -579,7 +585,7 @@ add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_t
 add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
 # And what comes from a file while the program runs is as good as what the compiler had.
 add_same_films(eye_styles_given eye_styles_test_three_styles eye_styles_test_given_styles)
-add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_test_given_characters)
+add_same_films(eye_characters_given eye_styles_test_three_characters_glow eye_styles_test_given_characters)
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes_one_character eye_character_test)
