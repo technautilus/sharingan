@@ -53,16 +53,16 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 ### Bleach
 
-![Ulquiorra and Grimmjow, at rest, half covered, looking at a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+![Ulquiorra, and Ulquiorra in his second release, at rest, half covered, under a finger, and two moments of the power of each](../../../main/apps/app_eyes/packs/espada/states.png)
 
-![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
+![The Hollow in Ichigo, and Grimmjow, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
 - **[`ulquiorra.py`](ulquiorra.py):** one flat emerald with a slit.
 - **[`grimmjow.py`](grimmjow.py):** light blue, a darker shade of it around a small pupil, in a heavy black ring.
 - **[`hollow_ichigo.py`](hollow_ichigo.py):** flat yellow with a small round pupil.
 - **[`ulquiorra_segunda.py`](ulquiorra_segunda.py):** yellow with the slit of `ulquiorra.py` and a heavy line around it.
 
-The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
+`ulquiorra.py` and `ulquiorra_segunda.py` are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the other two the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
 
 ### One Piece
 

@@ -51,13 +51,46 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 
 ### `cero`
 
-<img src="../../../../docs/images/cero.gif" width="260" alt="A yellow iris in a black eye draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back">
+<img src="../../../../docs/images/cero.gif" width="260" alt="A green iris with a slit draws in while light gathers in it, then it is thrown forward in a burst of light, and sinks back; the heavy lid does not move">
 
 Light gathers in the eye while the iris is drawn in, for one second or for more than two: nobody knows how long. Then it is let go. The iris is thrown forward and all of its light with it, and both sink back. The light has the colour of the iris. It is named after the shot of the Hollows in Bleach.
 
 - **Which eyes:** all
-- **To have it:** name `Cero` in the list of a pack, as below. The packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md) have it.
+- **To have it:** name `Cero` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
 - **Its file:** [`cero.h`](cero.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `recede`
+
+<img src="../../../../docs/images/recede.gif" width="260" alt="A yellow iris with a slit draws far back in its dark green ball until it is a small point, stays there, and comes back">
+
+The eye goes out. The iris draws far back, slowly and without a tremble, while the pupil opens in it. It stays a small point in its ball for a moment and comes back as slowly. There is no light in it, and it was made for lids that do not move: for the second release of Ulquiorra in Bleach, whose Cero is black.
+
+- **Which eyes:** all with a white
+- **To have it:** name `Recede` in the list of a pack, as below. The pack [`espada`](../packs/espada/README.md) has it.
+- **Its file:** [`recede.h`](recede.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `laugh`
+
+<img src="../../../../docs/images/laugh.gif" width="260" alt="A yellow iris in a narrow black eye shakes in uneven jerks, stops, and is much nearer at once">
+
+The eye laughs at you, and then it is there. The lower lid comes up, and the iris shakes in four to six jerks that never come evenly. It breaks off, and for a moment only the grin is left. Then the lids fly open, and the iris is before you and stays. It was made for the Hollow in Ichigo, of Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Laugh` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`laugh.h`](laugh.h), a description without code
+- **Made by:** Yunho Ding, with Claude
+
+### `pounce`
+
+<img src="../../../../docs/images/pounce.gif" width="260" alt="A blue iris in a heavy black ring draws back a little, shifts to and fro, leaps at you and stays close">
+
+A cat jumps. The lids sink further, and the iris goes back a little and shifts to and fro on the spot, as a cat does before it jumps. Then the lids fly open, and it leaps at you in one go, lands a little less near, stays there, and goes back. `strike` is the snake: it coils slowly and sinks back at once. It was made for Grimmjow, of Bleach.
+
+- **Which eyes:** all
+- **To have it:** name `Pounce` in the list of a pack, as below. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **Its file:** [`pounce.h`](pounce.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
 ### `farsight`

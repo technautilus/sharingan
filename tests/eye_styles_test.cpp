@@ -370,9 +370,6 @@ void lids_are_never_of_the_other_eye()
         return std::find(one.begin(), one.end(), true) != one.end();
     });
     // The same for a pack in which no eye fights when it is shaken, or none glares after it.
-    const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
-        return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
-    });
     const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
                                      [](const Habits& one) { return one.after_shake == After::Glare; });
     need(with_lids > runs / 2 && (blinks >= 6 || !blink) && (glares >= 12 || !glarer) && stares >= 10 && fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),

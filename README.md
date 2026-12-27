@@ -69,12 +69,12 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="The eyes of the pack espada"></td>
-    <td>Ulquiorra, Grimmjow</td>
+    <td>Ulquiorra, Ulquiorra (second release)</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="The eyes of the pack hollow"></td>
-    <td>Ichigo's Hollow, Ulquiorra (second release)</td>
+    <td>Ichigo's Hollow, Grimmjow</td>
   </tr>
   <tr>
     <td><b>Chainsaw Man</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
