@@ -39,19 +39,22 @@ constexpr float Degree = std::numbers::pi_v<float> / 180.0f;
 constexpr float Rim    = Radius * 152.0f / 150.0f;  // As FAST in tools/eyes/bake_eyes.py: no fast turn draws more.
 constexpr int Rooms    = 64;                        // For the eyes that are made, one after the other.
 
-const EyeDesign& last_of_pack()
+std::unique_ptr<Visitor> visitor;
+std::span<const EyeDesign> pack_eyes()
 {
-    return baked_designs().back();
+    return visitor ? visitor->table.eyes() : baked_designs();
 }
 
 // The table: the pack, the rooms, and the place for small pictures.
+std::vector<EyeDesign> new_table()
+{
+    std::vector<EyeDesign> eyes(pack_eyes().begin(), pack_eyes().end());
+    eyes.resize(eyes.size() + Rooms + 1, pack_eyes().back());
+    return eyes;
+}
 std::vector<EyeDesign>& table()
 {
-    static std::vector<EyeDesign> all = [] {
-        std::vector<EyeDesign> eyes(baked_designs().begin(), baked_designs().end());
-        eyes.resize(eyes.size() + Rooms + 1, last_of_pack());
-        return eyes;
-    }();
+    static std::vector<EyeDesign> all = new_table();
     return all;
 }
 std::array<Made, Rooms + 1> rooms;
@@ -119,22 +122,52 @@ Rgb mixed(const Stop& a, const Stop& b, double at)
 }  // namespace
 
 #ifdef EYES_STYLES_LIVE
+namespace {
+int place_of(const EyeDesign& eye)
+{
+    return int((std::uintptr_t(&eye) - std::uintptr_t(table().data())) / sizeof(EyeDesign));
+}
+}  // namespace
 }  // namespace eyes::own
-// What the engine asks for the style of an eye that is not one of the pack. Each room has its own, so an eye that has
-// changed its style wears another one than before.
+// What the engine asks for the style and the character of an eye. One of a file has those that the file gives it, or, if
+// it has none, those of the engine. An eye that is made has the style of its room: so one that has changed its style wears
+// another one than before.
 const eyes::Style& eyes::styles::given(const EyeDesign& eye)
 {
     using namespace own;
-    const auto& all = table();
-    const auto at   = (std::uintptr_t(&eye) - std::uintptr_t(all.data())) / sizeof(EyeDesign) - pack_size();
-    return at < rooms.size() ? rooms[at].style : All[0];
+    static constexpr Style Engine{};
+    const int at = place_of(eye), made = at - pack_size();
+    if (made >= 0) return made < int(rooms.size()) ? rooms[made].style : All[0];
+    if (!visitor) return All[at < int(Worn_by.of.size()) ? Worn_by.of[at] : 0];
+    const Style* const its = visitor->table.look(visitor->table.eyes()[at]);
+    return its ? *its : Engine;
+}
+const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
+{
+    using namespace own;
+    static constexpr Habits Engine{};
+    const int at = place_of(eye);
+    if (!visitor || at >= pack_size()) return at < pack_size() ? built(eye) : All[0];
+    const Habits* const its = visitor->table.character(visitor->table.eyes()[at]);
+    return its ? *its : Engine;
 }
 namespace eyes::own {
 #endif
 
+void visit(std::unique_ptr<Visitor> next_one)
+{
+    std::swap(visitor, next_one);
+    table() = new_table();
+    for (Made& made : rooms) made = {};
+    next = 0;
+}
 int pack_size()
 {
-    return int(baked_designs().size());
+    return int(pack_eyes().size());
+}
+int pack_first()
+{
+    return visitor ? visitor->table.first() : FirstEye;
 }
 void only_pack(bool only)
 {
@@ -274,7 +307,7 @@ int place()
     const int room = next;
     next           = (next + 1) % Rooms;
     // What was shown long ago is no eye of this table any more.
-    table()[pack_size() + (room + Rooms - 2) % Rooms] = last_of_pack();
+    table()[pack_size() + (room + Rooms - 2) % Rooms] = pack_eyes().back();
     return put(room);
 }
 int place_still()
@@ -292,7 +325,8 @@ std::span<const EyeDesign> designs()
 }
 const char* design_file(int index)
 {
-    return index < own::pack_size() ? baked_design_file(index) : "own";
+    if (index >= own::pack_size()) return "own";
+    return own::visitor ? own::visitor->ids[index].c_str() : baked_design_file(index);
 }
 
 }  // namespace eyes

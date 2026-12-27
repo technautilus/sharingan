@@ -34,12 +34,12 @@ list(JOIN shelf "," shelf)
 eyes_parts(style_files styles)
 list(JOIN style_files "," style_files)
 
-# With EYES_STYLES_LIVE as an option behind its sources an eye can have a style that the pack does not name.
+# With LIVE as an option behind its sources an eye can have a style and a character that the pack does not name.
 function(add_eye name pack)
-    cmake_parse_arguments(eye "EYES_STYLES_LIVE" "" "" ${ARGN})
+    cmake_parse_arguments(eye "LIVE" "" "" ${ARGN})
     add_executable(${name} eye_api.cpp own_eyes.cpp own_style.cpp ${eyes_engine} ${eye_UNPARSED_ARGUMENTS})
-    if(eye_EYES_STYLES_LIVE)
-        target_compile_definitions(${name} PRIVATE EYES_STYLES_LIVE)
+    if(eye_LIVE)
+        target_compile_definitions(${name} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
     endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
     target_compile_options(${name} PRIVATE -Wall -Wextra ${eyes_engine_options})
@@ -50,7 +50,7 @@ endfunction()
 
 if(NOT EMSCRIPTEN)
     foreach(pack ${packs})
-        add_eye(scene_${pack} ${pack} test/scene.cpp EYES_STYLES_LIVE)
+        add_eye(scene_${pack} ${pack} test/scene.cpp LIVE)
         add_eye(plain_${pack} ${pack} test/scene.cpp)
     endforeach()
     # The packs that test/styles.mjs has written: each names a style that the editor of the page has written.
@@ -71,12 +71,12 @@ get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/../../tests" ABSOLUTE)
 set(module -O2 --no-entry -sMODULARIZE=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1
            -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU8,HEAPF32)
 foreach(pack ${packs})
-    add_eye(pack_${pack} ${pack} pack_api.cpp EYES_STYLES_LIVE)
+    add_eye(pack_${pack} ${pack} pack_api.cpp LIVE)
     set_target_properties(pack_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_link_options(pack_${pack} PRIVATE ${module} -sEXPORT_NAME=pack_${pack} -sFILESYSTEM=0)
 
     # The cost sheet of the editor, which the test tests/eye_cost_test.cpp makes. It reads a file.
-    add_eye(cost_${pack} ${pack} cost.cpp EYES_STYLES_LIVE)
+    add_eye(cost_${pack} ${pack} cost.cpp LIVE)
     set_target_properties(cost_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_compile_definitions(cost_${pack} PRIVATE COST_MEASURED="/cost_measured.txt")
     target_link_options(cost_${pack} PRIVATE ${module} -sEXPORT_NAME=cost_${pack}

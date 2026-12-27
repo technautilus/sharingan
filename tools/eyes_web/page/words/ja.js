@@ -152,6 +152,7 @@ WORDS.ja = {
   packNoIris: "虹彩が画面の {size} の大きさです。このページには、虹彩がこの大きさのパックがありません。",
   packStyle: "目の形のひとつが規則に反しています。{reason}",
   packWent: "パック「{pack}」に切り替えました。虹彩の大きさがこのファイルと同じだからです。",
+  packFrom: "ファイルから：目、種類とタグ、目の形、性格。パック「{pack}」から：瞳力と変化。",
   packNoTitle: "タイトルのないパック",
   packAuthor: "作者：{author}",
   packLicence: "ライセンス：{licence}",

@@ -152,6 +152,7 @@ WORDS.zh = {
   packNoIris: "它的虹膜占屏幕的 {size}，本网页没有虹膜是这个大小的包。",
   packStyle: "其中一种眼形违反了规则。{reason}",
   packWent: "网页已切换到包“{pack}”，因为它的虹膜大小与这个文件相同。",
+  packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：瞳力和变化。",
   packNoTitle: "没有标题的包",
   packAuthor: "作者：{author}",
   packLicence: "许可：{licence}",

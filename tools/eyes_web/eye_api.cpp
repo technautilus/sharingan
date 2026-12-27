@@ -110,7 +110,7 @@ int eye_count()
 }
 int eye_first()
 {
-    return FirstEye;
+    return own::pack_first();
 }
 const char* eye_name(int eye)
 {
@@ -123,6 +123,10 @@ void eye_open(int eye, uint32_t seed)
     hand    = {};
     touched = false;
     opens   = true;
+}
+void eye_close()
+{
+    screen = nullptr;
 }
 int eye_current()
 {

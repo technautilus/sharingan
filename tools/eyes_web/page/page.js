@@ -14,6 +14,7 @@ const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not 
 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
+let visitor = null;  // The file of a pack that is shown in place of its eyes: { bytes, tab }, and what is in it.
 let image = null;
 const modules = {};  // Those that are loaded, by their names.
 
@@ -50,7 +51,8 @@ function download(name, content, type = "text/plain") {
 // ------------------------------------------------ The packs and the eyes ------------------------------------------
 
 // The eyes in the order of the keys: first those of the pack, each { place, file }, then those that were made here, each
-// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown.
+// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown. The
+// file of a visitor shows its own eyes alone, each { place, file, name }.
 let items = [];
 let shown = null;         // The one on the screen.
 const placed = new Map();  // Which eye that was made is at a place.
@@ -71,7 +73,7 @@ function remember() {
   }
 }
 
-const nameOf = (item) => item.own ? item.own.name || word("noName") : eyeName(item.file);
+const nameOf = (item) => item.name ?? (item.own ? item.own.name || word("noName") : eyeName(item.file));
 const isOwn = (item, eye) => item.own === eye;
 
 function place(item) {
@@ -82,13 +84,17 @@ function place(item) {
   return at;
 }
 
-async function open(name, wanted) {
-  pack = name;
-  for (const tab of get("packs").children) tab.setAttribute("aria-pressed", tab.dataset.pack === name);
+// The pack with this name, or the file of a visitor in it: visitor.js.
+async function open(name, wanted, file = null) {
+  pack = name, visitor = file;
+  for (const tab of get("packs").children) tab.setAttribute("aria-pressed", file ? tab === file.tab : tab.dataset.pack === name);
+  if (!file) get("visitor").hidden = true;  // Its tab brings the words about a file back.
   const loaded = await load(name);
-  if (pack !== name) return;  // Another one was chosen in the meantime.
+  if (pack !== name || visitor !== file) return;  // Another one was chosen in the meantime.
   if (!engine) engine = loaded, remember();
   engine = loaded;
+  if (file) PackFile.read(engine, file.bytes), engine._file_show();
+  else engine._file_hide();
   placed.clear();
   events.length = 0;
   const size = engine._eye_size();
@@ -107,8 +113,8 @@ async function open(name, wanted) {
 // The row of the eyes.
 function list() {
   const count = engine._eye_count();
-  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)) }));
-  for (const own of made) items.push({ own });
+  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)), name: visitor?.eyes[i].name }));
+  if (!visitor) for (const own of made) items.push({ own });
   const row = get("eyes");
   row.replaceChildren();
   const alone = items.length < 2;
@@ -146,7 +152,7 @@ function step(eyes) {
 function show(item) {
   shown = item;
   write(get("name"), () => nameOf(item));
-  history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
+  history.replaceState(null, "", item.own || visitor ? `#${pack}` : `#${pack}/${item.file}`);
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
   Editor.follow(item.own ?? null);

@@ -137,10 +137,12 @@ async function visit(language, turn) {
   for (const id of ["save-title", "save-author", "save-licence"]) get(id).value = "A1";
   say("a pack to be saved"), get("save-file").click();
   need(saved, `${language}: no pack is saved: "${get("save-wrong").textContent}"`);
-  get("saving-done").click(), await openPack(saved), say("their pack is opened");
+  get("saving-done").click(), await openPack(saved), await settle(() => ask("visitor && shown?.name"));
+  browser.pictures(40), say("their pack is opened");
   saved[60] ^= 1, await openPack(saved), say("a pack that is broken");
   need(get("visitor-wrong").textContent, `${language}: a broken pack is not refused`);
-  get("visitor-close").click();
+  get("visitor-close").click(), get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  ask("go(items.at(-1))"), browser.pictures(70), get("edit").click(), browser.pictures(70);
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
   get("shapes").children[0].click(), get("bar").children[1].click();
   if (turn) turn(browser);

@@ -160,6 +160,7 @@ WORDS.en = {
   packNoIris: "Its iris takes {size} of the screen. No pack of this page has an iris of this size.",
   packStyle: "A shape of the eye in it breaks a rule. {reason}",
   packWent: "The page has switched to the pack \"{pack}\", because its iris has the size that this file needs.",
+  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
   packNoTitle: "A pack without a title",
   packAuthor: "Author: {author}",
   packLicence: "Licence: {licence}",

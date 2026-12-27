@@ -1,15 +1,18 @@
-// The file of a pack in the page: the ten good ones are read and written, and a broken one is refused in every language.
+// The file of a pack in the page: the ten good ones are read, shown and written, and a broken one is refused in every
+// language.
 //
 //   node tools/eyes_web/test/pack_files.mjs <folder of the page>
 //
 // A file that a visitor opens may come from anybody. Here the good files get random bytes and lose their ends, as they
 // are and with a checksum that is right again. Each has to be refused, or to be a pack that the writer writes back byte
 // for byte. Behind a file lie zeros, then ones, then what was cut off, and it must not matter: nothing beyond its end is read.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
+import { scene } from "./scene.mjs";
 import { openPage } from "./small_browser.mjs";
 
 const page = resolve(process.argv[2]), require = createRequire(import.meta.url);
@@ -41,6 +44,40 @@ for (const pack of PACKS) {
 }
 need(PackFile.home(NAMES, PACKS[0], { iris: 0.5 }) === undefined, "an iris that no pack has finds one");
 
+// Shown in its own pack a file gives every picture of the build; its look and its character come from the file.
+const played = (engine) => {
+  const all = createHash("sha256");
+  for (const [name, ...values] of scene(engine._eye_count())) {
+    engine[`_${name}`](...values);
+    if (name === "eye_draw") all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2));
+  }
+  return all.digest("hex");
+};
+const shownAs = (engine, bytes) => (PackFile.read(engine, bytes), engine._file_show(), played(engine));
+// Where a field of the first look (record 6) or character (record 7) of a file begins, by the rules of FORMAT.md.
+function placeOf(bytes, record, field) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset), sizes = [0, 1, 2, 2, 4, 4, 4];
+  let at = 24;
+  while (view.getUint16(at, true) !== record) at += 8 + view.getUint32(at + 4, true);
+  for (at += 8 + 4 + 4 + 4 + 4; view.getUint16(at, true) !== field;) at += 4 + Math.ceil(sizes[bytes[at + 2]] * bytes[at + 3] / 4) * 4;
+  return at + 4;
+}
+for (const pack of PACKS) {
+  const engine = engines[pack], built = played(engine);
+  need(shownAs(engine, good[pack]) === built, `${pack}/pack.bin shows other pictures than the build`);
+  need(shownAs(engine, good[pack]) === built, `${pack}/pack.bin shows other pictures the second time`);
+  engine._file_hide();
+  need(played(engine) === built, `${pack}: the pack is another one after a file was shown`);
+}
+for (const [record, field, factor] of [[6, 23, 0.5], [7, 21, 3]]) {  // The light in the shadow, and how long a lid is shut.
+  const pack = PACKS[0], other = good[pack].slice(), view = new DataView(other.buffer), at = placeOf(other, record, field);
+  view.setFloat32(at, view.getFloat32(at, true) * factor, true), seal(other);
+  const file = PackFile.read(engines[pack], other);
+  need(!file.fault, `record ${record} with another number is refused: ${JSON.stringify(file.fault)}`);
+  need(shownAs(engines[pack], other) !== shownAs(engines[pack], good[pack]), `a number of record ${record} changes nothing in the pictures`);
+  engines[pack]._file_hide();
+}
+
 // ------------------------------------------------- The broken files ----------------------------------------------
 
 // Every reason of the engine has its words: those of its list, and those that are not in one of its tables.
@@ -63,12 +100,12 @@ const dice = (below) => {
   state ^= state << 13, state ^= state >>> 17, state ^= state << 5;
   return (state >>> 0) % below;
 };
-const seal = (bytes) => {
+function seal(bytes) {
   if (bytes.length < 24) return bytes;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   view.setUint32(8, bytes.length, true), view.setUint32(12, crc32(bytes.subarray(24)), true);
   return bytes;
-};
+}
 const heard = new Map();
 let sound = 0, tried = 0;
 // Whether the page takes a file, whatever lies behind it.
@@ -194,8 +231,25 @@ for (const language of languages) {
   const eye = global.Own.from(engines[other], global.Own.shelf(engines[other])[0], "<i>", -1), evil = "<img src=x onerror=alert(1)>";
   await open(PackFile.write(engines[other], [eye], { title: evil, author: evil }, 0, CREDITS).bytes);
   need(get("visitor-title").textContent === evil && get("visitor-lines").textContent.includes(evil) && !panel.everything.some((one) => one.tag === "img"), `${language}: a title is not shown as text`);
-  get("visitor-close").click();
-  need(panel.hidden, `${language}: the panel does not close`);
+
+  // The eyes of a file are in the row, by the names that it gives them, and cannot be changed.
+  await open(good[other]), await settle(() => ask("visitor && shown?.name"));
+  const names = PackFile.read(engines[other], good[other]).eyes.map(({ name }) => name);
+  const row = () => get("eyes").children.map(({ title }) => title);
+  need(row().join() === names.join(), `${language}: the row has ${row()}, and the file ${names}`);
+  need(names.includes(get("name").textContent) && get("edit").hidden, `${language}: the eye of a file is called ${get("name").textContent}, or can be changed`);
+  pictures(30);
+  if (names.length > 1) get("after").click(), pictures(30), need(names.includes(get("name").textContent), `${language}: the next eye is none of the file`);
+  const title = get("visitor-title").textContent, at = () => ask("[pack, !!visitor, items.length].join()"), there = at();
+  // Another file is refused, and this one stays. Then to the pack, back to the file, and away with it.
+  await open(good[other].slice(0, 99)), get("visitor-close").click();
+  need(!panel.hidden && get("visitor-title").textContent === title && at() === there, `${language}: a file that is refused takes the last one away`);
+  get("packs").children[0].click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  need(panel.hidden && !get("edit").hidden && ask("pack") === PACKS[0], `${language}: the pack does not come back`);
+  get("visitor-tab").click(), await settle(() => ask("visitor && shown?.name"));
+  need(!panel.hidden && at() === there, `${language}: the file does not come back`);
+  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
+  need(panel.hidden && !get("visitor-tab"), `${language}: the file does not go`);
 
   // Their own eye is saved, and the page opens the file.
   let saved = null;
@@ -208,6 +262,7 @@ for (const language of languages) {
     await open(saved.bytes);
     need(get("visitor-title").textContent === "Mine" && !get("visitor-wrong").textContent, `${language}: the page refuses its own file: "${get("visitor-wrong").textContent}"`);
   }
+  get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.name"));
   need(location.hash.startsWith(`#${ask("pack")}`), `${language}: the address names another pack`);
 }
 

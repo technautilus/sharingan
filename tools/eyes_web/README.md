@@ -2,7 +2,7 @@
 
 The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Make it yours* copies the eye that you see and opens the editor.
 
-It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. One option of the build is for the page alone: with `EYES_STYLES_LIVE` ([`styles/styles.h`](../../main/apps/app_eyes/styles/styles.h)) an eye can be given a style while it runs, where a watch has the styles that its pack names. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
+It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. Two options of the build are for the page: with `EYES_STYLES_LIVE` ([`styles/styles.h`](../../main/apps/app_eyes/styles/styles.h)) and `EYES_CHARACTERS_LIVE` an eye can be given a style and a character while it runs, where a watch has those that its pack names. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
 
 ## Open it
 
@@ -35,8 +35,10 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 
 ## Open a pack file
 
-*Open a pack file*, or a file dropped on the page, is a `pack.bin`: that of a pack of the repository, or one that somebody has saved here. Up to now the page checks it and says what it is: its title, its author, its licence, the credits and how many eyes it has. Its eyes are not shown yet.
+*Open a pack file*, or a file dropped on the page, is a `pack.bin`: that of a pack of the repository, or one that somebody has saved here. It gets a tab beside the packs, with its title, its author, its licence and the credits.
 
+- **From the file** come its eyes, their kinds and tags, the shape of the eye and the character. **From the pack** that was open come the powers and the changes. The page says so.
+- **Its eyes** are looked at, and cannot be changed here.
 - **A file may come from anybody.** The reader of the watch, [`check.h`](../../main/apps/app_eyes/engine/pack/check.h), goes through all of it before anything of it is used. The rules for the shape of an eye are asked too, those that a build asks in its tests. Its texts are put into the page as text, and never as HTML.
 - **What is refused** is refused as a whole, with the reason and the place in the file.
 - **The iris:** the tables of the engine are made for one size of it. If a file has another size than the open pack, the page goes to a pack with the size of the file and says so. A size that no pack has is refused.
@@ -60,7 +62,7 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 | --- | --- |
 | `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, picture. Any other front end can use them too. |
 | `engine.h` | The files of the engine that these functions need. [`../eyes_preview/engine.cmake`](../eyes_preview/engine.cmake) says where the engine lies and which files it has. |
-| `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
+| `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack, or of the file of a visitor, and those that are made in the page. |
 | `own_style.h`, `own_style.cpp` | The style of an eye that is made in the page: the table of the engine for the controls, what the build and its tests would refuse ([`tests/eye_style_rules.h`](../../tests/eye_style_rules.h)), and the picture with the points. |
 | `pack_api.cpp` | The file of a pack: checks and reads one, and writes one of the eyes that were made here, with [`engine/pack/`](../../main/apps/app_eyes/engine/pack/). |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
@@ -71,7 +73,7 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
 | `test/old_files.mjs` | Opens an eye that was saved with an older version of the page, and files that are no eye. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
-| `test/pack_files.mjs` | Reads the ten `pack.bin` and writes them again, byte for byte. Then it changes random bytes of them and cuts off their ends, some twelve thousand times: each has to be refused with a reason that every language can say, or be a sound pack with other eyes. |
+| `test/pack_files.mjs` | Reads the ten `pack.bin` and writes them again, byte for byte, and shows each beside its pack: every picture is the same. Then it changes random bytes of them and cuts off their ends, some twelve thousand times: each has to be refused with a reason that every language can say, or be a sound pack with other eyes. |
 | `test/languages.mjs` | Visits the page in every language, in a browser that is only as large as the test needs (`test/small_browser.mjs`): every picture has to be the same, and every word another. |
 
 `python3 tools/check.py page` builds all of it and runs the tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.

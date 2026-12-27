@@ -3,23 +3,38 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Eyes that are made while the engine runs. The engine asks for its eyes through designs() alone, so the page brings a
-// table of its own: first the eyes of the pack as they are, then room for eyes that somebody makes.
+// Eyes that come while the engine runs. The engine asks for its eyes through designs() alone, so the page brings a
+// table of its own: first the eyes of the pack as they are, or those of the file of a visitor in their place, then room
+// for eyes that somebody makes.
 //
 // Lengths are in radii of the iris and angles in degrees here, as in the file of an eye (page/own.js), and not in the
 // pixels of one screen.
 #pragma once
 #include "engine.h"
+#include "engine/pack/table.h"
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <string>
 #include <vector>
 
 namespace eyes::own {
 
-// How many eyes the pack has: they are the first of designs().
+// The file of a pack that takes the place of the pack of the build. The table reads the bytes, and lies in the room.
+struct Visitor {
+    std::vector<uint32_t> bytes;
+    std::vector<pack::Eye> room;
+    pack::Table table;
+    std::vector<std::string> ids;
+};
+// From here on its eyes are the first of designs(), and with nothing those of the build are. No eye may be on a screen
+// while this is called: the one that was there is gone.
+void visit(std::unique_ptr<Visitor> visitor);
+
+// How many eyes the pack has, or the file: they are the first of designs(). And which one the watch begins with.
 int pack_size();
+int pack_first();
 // Whether designs() has only these for now.
 void only_pack(bool only);
 

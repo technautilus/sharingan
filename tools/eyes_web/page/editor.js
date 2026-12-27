@@ -16,6 +16,7 @@ const Editor = (() => {
     if (own !== eye) stop = shape = ring = 0, shelfFor = "";
     eye = own;
     write(get("edit"), own ? "edit" : "makeOwn");
+    get("edit").hidden = !!visitor;  // An eye of a file is looked at, and not changed.
     if (!own) editing = false;
     layout();
   }

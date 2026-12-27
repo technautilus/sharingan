@@ -40,24 +40,48 @@
     if (home !== before) its = await load(home), found = PackFile.read(its, bytes);
     if (mine !== turn) return;
     if (found.style) return refuse(["packStyle", { reason: [found.style] }]);
-    if (home !== pack) await open(home);
-    tell({
-      title: found.title ? () => found.title : "packNoTitle",
-      lines: [...home === before ? [] : [() => word("packWent", { pack: packName(home) })],
-              ...found.author ? [["packAuthor", { author: found.author }]] : [],
-              ...found.licence ? [["packLicence", { licence: found.licence }]] : [],
-              ["packEyes", { n: found.eyes.length }]],
-      credits: found.credits,
-    });
+    show({ ...found, bytes, home, went: home !== before });
   }
 
+  // Its tab stands behind those of the packs, and there is one: another file takes the place of the last.
+  let tab = null;
+  const title = (file) => file.title ? () => file.title : "packNoTitle";
+  function describe(file) {
+    const { author, licence, credits, home, went, eyes } = file;
+    tell({
+      title: title(file),
+      lines: [...went ? [() => word("packWent", { pack: packName(home) })] : [],
+              () => word("packFrom", { pack: packName(home) }),
+              ...author ? [["packAuthor", { author }]] : [], ...licence ? [["packLicence", { licence }]] : [],
+              ["packEyes", { n: eyes.length }]],
+      credits,
+    });
+  }
+  function show(file) {
+    if (!tab) (tab = button(get("packs"), "", () => {})).id = "visitor-tab";
+    write(tab, title(file));
+    tab.onclick = () => {
+      file.went = false;  // Now it is where the visitor goes.
+      if (visitor !== file) open(file.home, "", file);
+      describe(file);
+    };
+    file.tab = tab;
+    describe(file);
+    return open(file.home, "", file);
+  }
   get("open-pack").addEventListener("click", () => get("pack-file").click());
   get("pack-file").addEventListener("change", (event) => {
     const [file] = event.target.files;
     event.target.value = "";
     openFile(file);
   });
-  get("visitor-close").addEventListener("click", () => { ++turn, get("visitor").hidden = true; });
+  get("visitor-close").addEventListener("click", () => {
+    ++turn, get("visitor").hidden = true;
+    if (!visitor) return;
+    if (get("visitor-wrong").textContent) return describe(visitor);  // Another file was refused, and this one is still there.
+    tab.remove(), tab = null;
+    open(pack);
+  });
   const files = (event) => event.dataTransfer?.types?.includes("Files");
   window.addEventListener("dragover", (event) => { if (files(event)) event.preventDefault(); });
   window.addEventListener("drop", (event) => {

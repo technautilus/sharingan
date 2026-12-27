@@ -133,6 +133,25 @@ const char* file_reasons()
     return (answer = "[" + answer + "]").c_str();
 }
 
+void file_show()
+{
+    auto visitor   = std::make_unique<own::Visitor>();
+    visitor->bytes = {room.begin(), room.begin() + long(file.size() / 4)};
+    for (const pack::Eye& eye : opened.eyes.eyes) visitor->ids.emplace_back(eye.id);
+    const auto place = [&](std::size_t size) {
+        visitor->room.resize(size / sizeof(pack::Eye) + 1);
+        return reinterpret_cast<std::byte*>(visitor->room.data());
+    };
+    if (visitor->table.fill({reinterpret_cast<const uint8_t*>(visitor->bytes.data()), 4 * visitor->bytes.size()}, place)) return;
+    eye_close();
+    own::visit(std::move(visitor));
+}
+void file_hide()
+{
+    eye_close();
+    own::visit(nullptr);
+}
+
 int file_again()
 {
     const std::vector<uint8_t> again = pack::write(opened);

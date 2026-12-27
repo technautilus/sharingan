@@ -21,13 +21,15 @@ extern "C" {
 // The screen is a square of so many pixels, and the iris takes this part of its width.
 EYE_API int eye_size();
 EYE_API float eye_iris();
-// The eyes of this pack: how many, which one the watch begins with, and the file of tools/eyes/patterns/ of each.
+// The eyes of this pack, or of the file that is shown in its place: how many, which one the watch begins with, and the file of tools/eyes/patterns/ of each.
 EYE_API int eye_count();
 EYE_API int eye_first();
 EYE_API const char* eye_name(int eye);
 
 // Switches the watch on, with this eye. The seed throws its dice.
 EYE_API void eye_open(int eye, uint32_t seed);
+// Switches it off, before file_show() or file_hide().
+EYE_API void eye_close();
 EYE_API int eye_current();
 // The keys: 1 is the right one, -1 the left one.
 EYE_API void eye_step(int eyes);
@@ -124,6 +126,11 @@ EYE_API uint8_t* file_room(int size);
 EYE_API const char* file_open(int size);
 // All that may be wrong with a file, in the words of the engine: a text of an array. The page has its own for each.
 EYE_API const char* file_reasons();
+// Puts the eyes of the file that was opened last in the place of those of the pack, with their styles and characters. The
+// effects and the changes stay those of the pack. file_hide() brings the eyes of the pack back. After both the watch is
+// off: eye_open() switches it on.
+EYE_API void file_show();
+EYE_API void file_hide();
 // For the test: whether the file that was opened last, written again, is the same.
 EYE_API int file_again();
 
