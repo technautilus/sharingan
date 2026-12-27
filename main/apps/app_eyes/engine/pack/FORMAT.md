@@ -158,7 +158,7 @@ the number.
 | 7 | looks | u16 | How many looks: as many as the record `looks` has, 0 without it. |
 | 8 | characters | u16 | How many characters, in the same way. |
 | 9 | iris | f32 | The `iris_size` of the first look, which is the largest, in parts of the radius of the screen, 0 without looks. The tables of the drawing are made for it. |
-| 10 | listed | u16 | The most effects on the list of one character. |
+| 10 | listed | u16 | The most effects on one list of a character: of `effects` or of `gestures`. |
 | 11 | never | u16 | The most words of one character for what it never does. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
@@ -282,17 +282,16 @@ These numbers of a character are kept for what is in work (issue 9). The next fr
 | Field | What |
 |---|---|
 | 120 to 139 | More of what shaking does |
-| 140 to 149 | What a tap does |
-| 152 | A list |
 | 153 | Its own change into the next eye: a list of values, each with 1 the name of a change (text), in the order in which they are asked. No file has it yet |
 | 154 to 159 | More lists |
 
-Beside its numbers a character has two lists:
+Beside its numbers a character has three lists:
 
 | Field | Name | Type | What |
 |---|---|---|---|
 | 150 | effects | list | What its power shows, and how often each. Without one it shows none, as an eye of which nothing is said. |
 | 151 | never | list | What its eye never does: words for people and for a check. The engine does not read them. |
+| 152 | gestures | list | What it does by itself now and then or after shaking, and how often each. Without one it makes no gesture. An engine from before this list does not know it, and the eye makes none. |
 
 An effect on its list:
 
@@ -307,6 +306,13 @@ A word of what it never does:
 | Field | Name | Type | What |
 |---|---|---|---|
 | 1 | word | text | One of [these words](../../README.md#what-it-never-does), or the name of an effect or of a change. |
+
+A gesture on its list:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | effect | text | The name of an effect. `none` is no gesture, and stands alone on its list. `every` is refused. |
+| 2 | share | u16 | It comes so many times as often as a gesture with 1, the default. At most 100. |
 
 An effect stands there with its name and not with a number, because the effects are compiled and each build has its own. A
 name that the build does not have is skipped, as a word that nobody has is. If a name is there twice, the last one counts.

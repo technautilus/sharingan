@@ -78,6 +78,13 @@ inline constexpr float NarrowStrong = 0.60f;
 inline constexpr float NarrowLeast  = 1.0f;
 inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 1.0f;  // He does not answer twice.
+inline constexpr int FollowOf       = 4;     // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. It does not move him. If it goes on and is hard he shuts the eye until it is over: found out in a crowd, he
 // flees and does not fight. Then he looks at you for a long time, without a light, and looks away.
@@ -94,8 +101,8 @@ inline constexpr float GlareLight  = 0.0f;  // No light: his iris is no lighter 
 // His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
 
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
+// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 // "What I hate is 'change'": on the way to another eye and back his light goes out, and nobody sees it happen.
 inline constexpr Named Changes[] = {{"Kindle"}};

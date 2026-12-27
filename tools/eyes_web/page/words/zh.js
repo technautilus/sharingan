@@ -386,5 +386,7 @@ WORDS.zh = {
       "虹膜不能比第一种眼形的虹膜大。",
     "\"every\" and \"none\" stand alone on a list of effects":
       "瞳力列表中的 every 或 none 只能单独出现。",
+    "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
+      "小动作列表里的 none 只能单独出现，并且不能写 every。",
   },
 };

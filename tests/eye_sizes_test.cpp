@@ -24,11 +24,15 @@
 //
 //     eye_sizes_test pictures <file> <first> <each>
 //     eye_sizes_test alike    <file> <first> <each>
+//     eye_sizes_test sums <first> <each>
 //
 // The first writes posed pictures of the eye at a place, and of every <each>th from there, into a file. The second
 // draws the same pictures and says how near they are to those of the file. An eye of the pack with three sizes is the
 // eye of a pack whose only style is its own, as near as a pattern that is drawn smaller on its ball is to one that
 // was made for that size: the tests eye_sizes_alike_* compare the two builds (tests/alike_pictures.cmake).
+//
+// The third says each of these pictures as a number: the build that is given the styles of that pack while it runs
+// draws the same ones to the pixel, also the blood (tests/same_output.cmake).
 //
 // With EYES_SAY in the environment the test prints what it measured of each eye.
 #include "eye_pictures.h"
@@ -301,7 +305,7 @@ Measured measure(int eye)
     posed.draw(bleeds, picture);
     for (auto& side : is.streak) side[0] = float(ScreenSize), side[1] = -float(ScreenSize);
     for (int x = 0; x < ScreenSize; ++x) {
-        const int below = posed.lids->outer(x).lower / Sub + int(0.5f * radius);
+        const int below = posed.lids->outer(x).lower / Sub + int(0.4f * radius);
         for (int y = std::max(below, 0); y < ScreenSize; ++y) {
             const Rgb pixel = colour(picture[y * ScreenSize + x]);
             if (pixel.r < 100 || pixel.r > 140 || pixel.g > 24 || pixel.b > 24) continue;
@@ -567,15 +571,18 @@ void the_panel_shows_the_picture()
         Picture whole;
         uint32_t now = 0;
         bool sized   = false;
-        for (int i = 0; i < 520; ++i) {
-            // A fight lights the eye at once, a rest follows, and a key brings the next eye.
+        int key      = 420;
+        for (int i = 0; i < key + 100; ++i) {
+            // A fight lights the eye at once, a rest follows, and a key brings the next eye. An eye that shaking does
+            // not move gets its white with its first blink, and the key waits for that.
             screen.shake(i >= 90 && i < 120 ? 1.0f : 0.0f);
-            if (i == 420) screen.step(1);
+            if (i == key && !sized && key < 1200) key += 60;
+            if (i == key) screen.step(1);
             screen.touch(false, 233, 233, now += 17);
             panel.show(screen, whole);
             need(panel.wrong(whole).empty(), std::string("the panel shows the picture of ") + design_file(one.eye) +
                                                  " in every strip: picture " + std::to_string(i));
-            sized = sized || (screen.life().pose().white >= 1.0f && i < 420);
+            sized = sized || (screen.life().pose().white >= 1.0f && i < key);
         }
         need(sized, "the eye was a whole eye in the test of the panel");
         need(panel.seams == 0, "no strip of the panel changes without being sent anew");
@@ -721,6 +728,16 @@ int alike(const char* path, int first, int each)
     return 0;
 }
 
+int sums(int first, int each)
+{
+    pictures(first, each, [](int eye, int pose, const Picture& picture) {
+        uint64_t sum = 14695981039346656037ull;
+        for (const uint16_t pixel : picture) sum = (sum ^ pixel) * 1099511628211ull;
+        std::printf("%s %d %016llx\n", design_file(eye), pose, static_cast<unsigned long long>(sum));
+    });
+    return 0;
+}
+
 }  // namespace
 
 int main(int count, char** arguments)
@@ -729,6 +746,8 @@ int main(int count, char** arguments)
         return write(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
     if (count == 5 && std::string_view(arguments[1]) == "alike")
         return alike(arguments[2], std::atoi(arguments[3]), std::max(std::atoi(arguments[4]), 1));
+    if (count == 4 && std::string_view(arguments[1]) == "sums")
+        return sums(std::atoi(arguments[2]), std::max(std::atoi(arguments[3]), 1));
     a_pack_may_ask();
     a_build_holds_what_it_needs();
     if (styles::Sized) {

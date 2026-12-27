@@ -283,5 +283,7 @@ WORDS.en = {
       "An iris must not be larger than that of the first shape of the eye.",
     "\"every\" and \"none\" stand alone on a list of effects":
       "On a list of effects, \"every\" and \"none\" must stand alone.",
+    "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
+      "On a list of gestures, \"none\" must stand alone, and \"every\" is not possible.",
   },
 };

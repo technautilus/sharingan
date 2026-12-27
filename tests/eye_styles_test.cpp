@@ -216,16 +216,18 @@ void each_eye_has_its_style()
         screen.shake(1.0f);
         for (int i = 0; i < 30; ++i) shown.next();
         screen.shake(0.0f);
-        // Until it looks at you again with its lids at rest, and all of its white is there.
-        int waited = 0;
-        for (; waited < 900; ++waited) {
+        // Until it looks at you again with its lids at rest, and all of its white is there. An eye that looks about a
+        // lot takes a while for that, and one that shaking does not move first waits for its blink.
+        constexpr int Longest = 3000;
+        int waited            = 0;
+        for (; waited < Longest; ++waited) {
             const Pose pose = screen.life().pose();
             if (pose.white >= 1.0f && pose.look.x == 0.0f && pose.look.y == 0.0f && pose.upper < 0.5f && pose.glare == 0.0f &&
                 pose.glow == 0.0f && pose.near == 0.0f)
                 break;
             shown.next();
         }
-        need(waited < 900, "after a fight the eye looks at you again, as a whole eye");
+        need(waited < Longest, "after a fight the eye looks at you again, as a whole eye");
         shown.draw(picture);
         const std::string name = design_file(eye);
         need(&screen.life().style() == &style && &parts.lids->style() == &style && &parts.iris->style() == &style,
@@ -235,7 +237,7 @@ void each_eye_has_its_style()
         auto lids       = make_slow<Lids>();
         lids->wear(designs()[eye]);
         // And as large as the eye of this style is, which has all of its size here.
-        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow};
+        Lids::Pose posed{pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant};
         enlarge(posed, styles::larger(style) * pose.sized);
         lids->set(posed);
         for (int x = 0; x < ScreenSize; x += 7) {
@@ -303,19 +305,19 @@ void lids_are_never_of_the_other_eye()
         if (picture == KeysWon) shown.screen.shake(0.0f);
         shown.next(picture >= KeysTap && picture < KeysTap + Tap);
     };
-    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight: that is a trait.
+    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight and how many glare: these are traits.
     std::vector<std::vector<bool>> blinking(count);
-    int eyes = 0, fighters = 0;
+    int eyes = 0, fighters = 0, glarers = 0;
     for (const Key& key : keys) {
         if (!blinking[key.from].empty()) continue;
         Shown shown(key.from);
-        bool fought = false;
+        bool fought = false, glared = false;
         for (int picture = 0; picture < KeysLong; ++picture) {
             blinking[key.from].push_back(shown.screen.life().pose().press > 0.0f);
             live(shown, picture);
-            fought |= shown.screen.life().fighting();
+            fought |= shown.screen.life().fighting(), glared |= shown.screen.life().pose().glare > 0.5f;
         }
-        ++eyes, fighters += fought;
+        ++eyes, fighters += fought, glarers += glared;
     }
     int with_lids = 0, blinks = 0, glares = 0, stares = 0, fights = 0, pressed = 0, runs = 0;
     // The pairs of eyes take turns.
@@ -373,10 +375,8 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    // The same for a pack in which no eye fights when it is shaken, or none glares after it.
-    const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
-                                     [](const Habits& one) { return one.after_shake == After::Glare; });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && (glares >= 12 || !glarer) && stares >= 10 && fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= (glarers == eyes ? 12 : std::min(glarers, 1)) && stares >= 10 &&
+             fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST

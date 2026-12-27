@@ -30,7 +30,7 @@ Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hin
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
-Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, fights at the lightest shaking and beams when it is over; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
 
 `makima`, who rests on you without end, blinks seldom and slowly, and is moved by neither a tap nor shaking, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
 
@@ -40,7 +40,7 @@ These five say what the power costs an eye in four equal lines: they are no Uchi
 
 *From the left `tanjiro`, `nezuko`, `rengoku`, `muzan` and `makima`, each in its own eye, at the same seconds and at real speed. The bar below is white while the eyes are tapped. The light after the tap is the effect of their packs, not a trait of these characters.*
 
-<img src="../../../../docs/images/character-kimetsu-chainsaw-shaken.gif" width="775" alt="The same five eyes, shaken weakly above and hard below. Above, the first and the third fight, the lids of the second sink until it sleeps, and the last two do not move. Below, the first turns into a white eye with a dot for half a second, the second fights and then sleeps, the third fights, the fourth is shut, and the fifth does not move">
+<img src="../../../../docs/images/character-kimetsu-chainsaw-shaken.gif" width="775" alt="The same five eyes, shaken weakly above and hard below. Above, the first fights with angry lids and the third beams after its fight, the lids of the second sink until it sleeps, and the last two do not move. Below, the first turns into a white eye with a dot for half a second, the second fights and then sleeps, the third fights, the fourth is shut, and the fifth does not move">
 
 *The same five, shaken for as long as the bar is white: above at 0.9 g, as a hand does it that is not in earnest, below at 3 g. [Make a character](../README.md#make-a-character) says which answers there are.*
 
@@ -144,7 +144,7 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
 | --- | --- | --- | --- |
-| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy. | 26 times, fast | 10 times |
+| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy, and grins when it is over. | 26 times, fast | 10 times |
 | `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. | 8 times, fast | never |
 | `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. | 7 times, slowly | 8 times, a little way, gliding |
 | `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
@@ -164,8 +164,8 @@ Four people, each with a character and a style of their own. The [page of their 
 | Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
 | After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
 | Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
-| Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
-| Shaken hard | the same | short, exact jumps | falls to the slit, without a light | the same |
+| Shaken weakly | gets dizzy | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps, then a glare | falls to the slit, without a light | the same |
 | Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
 
 They are made for the styles of that pack. How far a lid sinks and a look goes is said there.

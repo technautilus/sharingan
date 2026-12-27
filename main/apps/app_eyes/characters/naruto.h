@@ -95,6 +95,12 @@ inline constexpr Power Powers[] = {
     {0.95f, 0.30f, 5.4f, false},
     {0.95f, 0.30f, 5.4f, false},
 };
+// How far his lids go with a face that an effect gives them. He smiles with all of his eye, laughs with shut lids, and is
+// angry or worried by a half.
+inline constexpr float SmileMost = 1.0f;
+inline constexpr float LaughMost = 1.0f;
+inline constexpr float WorryMost = 0.5f;
+inline constexpr float AngerMost = 0.5f;
 // He grins, and then he means it. Less often the great strength of his own body wells up.
 inline constexpr Listed Effects[]   = {{"Grin", 3}, {"ChakraSurge"}};
 inline constexpr float CastHoldFrom = 0.25f;  // The stare before the power, in seconds.
@@ -116,15 +122,23 @@ inline constexpr float PaceVaries   = 0.12f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 30.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
+inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye answers,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
 // He gets dizzy: the look swims, then a spiral turns in his eye. Shaken hard he is knocked out for a moment, with an X.
-// No cold look at the end: he blinks it away, and is himself again.
+// No cold look at the end: he blinks it away, grins, and is himself again. By itself the grin does not come.
 inline constexpr Shake OnShake     = Shake::Dizzy;
 inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Blink;
+inline constexpr After AfterShake  = After::Gesture;
+inline constexpr Listed Gestures[] = {{"Grin"}};
 inline constexpr Sign Daze         = Sign::Spiral;
 inline constexpr Sign KnockOut     = Sign::Cross;
 inline constexpr float HardFrom    = 0.72f;
