@@ -19,43 +19,47 @@
 // key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say which
 // numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
 // first.
+//
+// The words of a description (the seven lists of names below, from Channel to Motion) have numbers, and a pack file will
+// say them by these. So a number is never given to another word, and a word never changes what it means. A new one goes to
+// the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
 namespace eyes::play {
 
 // A number of the pose that a track can write.
 enum class Channel : uint8_t {
-    Split,  // The pattern is seen twice, so many radians apart.
-    Glow,   // The eye glows, 0..1.
-    Near,   // The ball is this part nearer.
-    Tight,  // Its pattern is drawn together by this part.
-    Turn,   // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
+    Split = 0,  // The pattern is seen twice, so many radians apart.
+    Glow  = 1,  // The eye glows, 0..1.
+    Near  = 2,  // The ball is this part nearer.
+    Tight = 3,  // Its pattern is drawn together by this part.
+    Turn  = 4,  // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
 };
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
-    Add,   // On top of what is there.
-    Most,  // The larger of the two.
-    Step,  // On top of what is there, but only what the value has moved since the last picture: for a number that is
-           // a step and not a place. At rest again, all steps together are nothing.
+    Add  = 0,  // On top of what is there.
+    Most = 1,  // The larger of the two.
+    Step = 2,  // On top of what is there, but only what the value has moved since the last picture: for a number that
+               // is a step and not a place. At rest again, all steps together are nothing.
 };
 
 // What a time or a pace is counted in.
 enum class Per : uint8_t {
-    Second,  // Seconds, and for a pace 1 / seconds.
-    Pace,    // The pace of the eye in this use of its power: the stronger the eye, the more slowly it does things.
-    Key,     // The pace of the last key of the track, as it was this time.
+    Second = 0,  // Seconds, and for a pace 1 / seconds.
+    Pace   = 1,  // The pace of the eye in this use of its power: the stronger the eye, the more slowly it does things.
+    Key    = 2,  // The pace of the last key of the track, as it was this time.
 };
 
 // What a track does when something cuts the power short.
 enum class Cut : uint8_t {
-    Rest,    // Its value goes to rest at once, at the pace `cut_pace`.
-    Finish,  // No further key is taken, and what is under way ends as it would by itself.
+    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.
+    Finish = 1,  // No further key is taken, and what is under way ends as it would by itself.
 };
 
 // How a key brings its value to the target.
 enum class Curve : uint8_t {
-    Spring,  // Through the spring that the lids use. It comes as near as one likes, and is never quite there.
-    Settle,  // The way of that spring from rest, but with an end: after SettleEnd times 1 / its pace the value is there
-             // exactly, and the track is over. For a pattern that must lie as it lay: nothing cuts it short.
+    Spring = 0,  // Through the spring that the lids use. It comes as near as one likes, and is never quite there.
+    Settle = 1,  // The way of that spring from rest, but with an end: after SettleEnd times 1 / its pace the value is
+                 // there exactly, and the track is over. For a pattern that must lie as it lay: nothing cuts it short.
 };
 inline constexpr float SettleEnd = 8.0f;
 
@@ -106,10 +110,10 @@ struct Time {
 // mean just that, wherever a character keeps the numbers: a list of the player's own, and no index of the fields of a
 // character (engine/kinds/habits.h). Their numbers are those of the eye that shows the effect.
 enum class Character : uint8_t {
-    None,
-    StareNear,   // The ball is this part nearer already,
-    StareTight,  // and its pattern is drawn together by this part.
-    SettlePace,  // Both go back at this pace, per second.
+    None       = 0,
+    StareNear  = 1,  // The ball is this part nearer already,
+    StareTight = 2,  // and its pattern is drawn together by this part.
+    SettlePace = 3,  // Both go back at this pace, per second.
 };
 
 // A pace per second: a number, or that of the character.
@@ -283,11 +287,11 @@ inline constexpr float Tremble = 0.1f;
 // A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
 // the panel. The engine knows its way, and which number of the pose it writes. moved.h carries it out.
 enum class Motion : uint8_t {
-    None,
-    Burst,  // Out and back: the ring of the negative bursts out to the rim of the screen, and then the picture comes
-            // back the same way, from the middle. See Zone::burst().
-    Flow,   // Down and off: blood runs from the lower lid to the rim of the screen, hangs there, and runs off. Both
-            // of its ends go evenly, and one that is cut short runs on while the last of it follows, and faster.
+    None  = 0,
+    Burst = 1,  // Out and back: the ring of the negative bursts out to the rim of the screen, and then the picture
+                // comes back the same way, from the middle. See Zone::burst().
+    Flow = 2,  // Down and off: blood runs from the lower lid to the rim of the screen, hangs there, and runs off. Both
+               // of its ends go evenly, and one that is cut short runs on while the last of it follows, and faster.
 };
 
 // A motion and its numbers, all in seconds. It comes, stays for a while, and leaves.

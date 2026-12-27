@@ -423,6 +423,9 @@ ELSEWHERE = {
     "the word of an effect is misspelt": ((BLOOD, '"bleeds"', '"bleds"'), "eye_pack_test", []),
     "the word of a change is misspelt": ((TOMOE, '.kind = "tomoe"', '.kind = "tomo"'), "eye_pack_test", []),
     "a change asks for the number of the build": ((TOMOE, "is_kind(from, asked.kind)", 'is_kind(from, kind_of("wild"))'), "folders_test", []),
+    "a new channel takes the number of another one": ((TRACK, "    Split = 0,", "    Wide  = 0,\n    Split = 5,"), "effects/vocabulary_test", []),
+    "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
+    "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
