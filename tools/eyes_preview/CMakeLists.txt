@@ -292,6 +292,13 @@ endforeach()
 foreach(test eye_rest_test eye_screen_test eye_style_test eye_character_test)
     add_eye_test(${test}_all_effects eyes_all_effects ${test})
 endforeach()
+# Which scenes run at 30 pictures in a second, for each word that a pack may say. Only what the test itself includes
+# knows the word, so the library is that of the watch.
+foreach(word Never Heavy Always)
+    string(TOLOWER "eye_at_30_test_${word}" name)
+    add_eye_test(${name} eyes eye_at_30_test)
+    target_compile_definitions(${name} PRIVATE EYES_AT_30=${word})
+endforeach()
 # What every shape of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_style_test eyes eye_style_test)
 foreach(style ${styles})

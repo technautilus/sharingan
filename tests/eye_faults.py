@@ -352,6 +352,7 @@ SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids iz
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
+AT_30 = ["-DEYES_AT_30=Heavy"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
@@ -399,6 +400,11 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
+    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
+    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f) return true;", "_won) return true;"), "eye_at_30_test", AT_30),
+    "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

@@ -69,6 +69,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
 3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
@@ -176,6 +177,28 @@ Four more tests are built for it. `eye_change_test_<name>` compares every fast c
 The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## Heavy scenes at 30
+
+The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack asks for more, some pictures come late, and the eye stutters. An even 30 looks better than that:
+
+```c++
+#define EYES_AT_30 Heavy
+```
+
+| The word | What has 30 pictures in a second | For which pack |
+| --- | --- | --- |
+| `Never`, or no line | Nothing | One that is in time |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
+
+- The movement is as fast as before: each picture goes on by two refreshes.
+- On the computer such scenes are even and whole up to 31 ms for a picture. Watches have shown pictures of up to 23 ms at this pace. More is not measured.
+- The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
+- The word is for all eyes of a pack. The previews, the films and the living page always show 59.
+- A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
+
+First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
 
 ## Measured, or not
 
