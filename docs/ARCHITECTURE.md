@@ -227,7 +227,7 @@ The engine includes only itself, standard C++ and `choice.h`. Two files are seam
 
 `Life` (`engine/model/life.h`) has a list of at most 20 steps: wait, jump, shut the lids, open them, begin an effect, and so on. When the list is done, `plan()` writes a new one. The engine has its own dice (`engine/model/dice.h`): the same seed gives the same life on a watch, on a computer and in a browser. All tests that compare pictures rely on this.
 
-It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
+It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
 
 `held()` in `engine/model/pose.h` keeps the numbers within what the drawing can follow, for example `near` from -0.5 to 0.5. The stare and two effects together may ask for more than each of them alone.
 
