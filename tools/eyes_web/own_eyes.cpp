@@ -123,9 +123,10 @@ Rgb mixed(const Stop& a, const Stop& b, double at)
 
 #ifdef EYES_STYLES_LIVE
 namespace {
+// Below zero for an eye that lies before the table, as one of the shelf may.
 int place_of(const EyeDesign& eye)
 {
-    return int((std::uintptr_t(&eye) - std::uintptr_t(table().data())) / sizeof(EyeDesign));
+    return int((std::intptr_t(&eye) - std::intptr_t(table().data())) / std::intptr_t(sizeof(EyeDesign)));
 }
 }  // namespace
 }  // namespace eyes::own
@@ -138,7 +139,7 @@ const eyes::Style& eyes::styles::given(const EyeDesign& eye)
     static constexpr Style Engine{};
     const int at = place_of(eye), made = at - pack_size();
     if (made >= 0) return made < int(rooms.size()) ? rooms[made].style : All[0];
-    if (!visitor) return All[at < int(Worn_by.of.size()) ? Worn_by.of[at] : 0];
+    if (!visitor || at < 0) return built(eye);
     const Style* const its = visitor->table.look(visitor->table.eyes()[at]);
     return its ? *its : Engine;
 }
@@ -147,7 +148,8 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
     using namespace own;
     static constexpr Habits Engine{};
     const int at = place_of(eye);
-    if (!visitor || at >= pack_size()) return at < pack_size() ? built(eye) : All[0];
+    if (at >= pack_size()) return All[0];
+    if (!visitor || at < 0) return built(eye);
     const Habits* const its = visitor->table.character(visitor->table.eyes()[at]);
     return its ? *its : Engine;
 }
