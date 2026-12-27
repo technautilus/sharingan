@@ -77,7 +77,7 @@ A pack cannot bring code. A new effect is a file in `effects/`, a new change one
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
 
 - It names no eye, or one eye twice.
-- An eye has fewer than two powers to show. An effect is never shown twice in a row, so an eye that can show only one of `EYES_EFFECTS` would show it once, and then nothing at every other tap. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
+- An eye has fewer than two powers to show. An eye that can show only one of `EYES_EFFECTS` shows that one at every tap, and one that can show none shows nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
