@@ -60,4 +60,30 @@ struct Pose {
     bool operator==(const Pose&) const = default;
 };
 
+// How far the drawing can follow a number of the pose. A description is held to limits of its own (engine/play/track.h),
+// but the pose is a sum: of the stare, and of every effect that is still seen. Whatever that comes to, what is drawn is
+// held here. A bound may become wider when the drawing can do more, and never narrower.
+struct Bounds {
+    float least, greatest;
+
+    constexpr float hold(float value) const
+    {
+        return !(value > least) ? least : value > greatest ? greatest : value;  // What is no number is the least.
+    }
+};
+inline constexpr Bounds NearBounds{-0.5f, 0.5f};   // The ball is half as large at least, and half as large again at most.
+inline constexpr Bounds TightBounds{-0.2f, 0.2f};  // Up to here the drawing is right to a quarter of a pixel.
+inline constexpr Bounds GlowBounds{0.0f, 1.0f};
+inline constexpr Bounds SplitBounds{0.0f, 1.0f};
+static_assert(1.0f + NearBounds.least > 0.0f, "The drawing divides by the size of the ball: engine/view/eyeball.h");
+
+constexpr Pose held(Pose pose)
+{
+    pose.near  = NearBounds.hold(pose.near);
+    pose.tight = TightBounds.hold(pose.tight);
+    pose.glow  = GlowBounds.hold(pose.glow);
+    pose.split = SplitBounds.hold(pose.split);
+    return pose;
+}
+
 }  // namespace eyes

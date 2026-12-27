@@ -59,6 +59,10 @@ void table_holds()
         need(fields[byte] == !nothing, "every byte of a character is one field of its table, and no other: byte " +
                                            std::to_string(byte) + " is " + std::to_string(fields[byte]));
     }
+    // The stare leaves an effect room to draw the pattern together: TightBounds in engine/model/pose.h is twice as far.
+    for (const HabitField& field : HabitFields)
+        if (std::string_view(field.name) == "stare_tight")
+            need(field.greatest == 0.1f, "a stare draws the pattern together by a tenth at most");
     need(outside(Habits{}).empty(), "the engine's own character is in the ranges of its table: " + outside(Habits{}));
     // A build with one character has its numbers as constants: nobody holds anything for them.
     if (characters::Beside == 0) need(std::is_empty_v<Whoever>, "with one character in the build nobody holds anything for it");

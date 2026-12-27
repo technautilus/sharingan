@@ -113,7 +113,7 @@ void EyeScreen::move(float seconds)
 
     _life.be(eye);
     _life.update(seconds, idle(), _shaken);
-    _pose   = _life.pose();
+    _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
     // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without
     // lids: so the lids of the last eye are never seen with the numbers of this one, and those of this one stand

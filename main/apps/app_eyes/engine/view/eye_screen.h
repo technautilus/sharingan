@@ -203,7 +203,7 @@ private:
     float _breath = 0.0f;  // 0..1, once around for each breath.
     float _shaken = 0.0f;
     Life _life;
-    Life::Pose _pose;      // Of this picture, from move() for pose(),
+    Life::Pose _pose;      // Of this picture, held within what can be drawn, from move() for pose(),
     float _arc   = 0.0f;   // and how far the blur lies behind the movement.
     bool _lidded = false;  // The lids stand before the iris.
     const Fast<Lids> _lids = make_fast<Lids>();
