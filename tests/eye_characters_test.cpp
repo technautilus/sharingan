@@ -138,6 +138,11 @@ void characters_are_complete()
     need(std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain" && std::string_view(EYES_TEXT(EYES_STYLE)) == "plain",
          "a pack that names no character and no style has those of nobody");
     need(Effects::Count == 0, "a pack that names no effect has none");
+    const Style own;
+    const auto bytes = [](const Style& style) { return reinterpret_cast<const char*>(&style); };
+    for (const StyleField& field : StyleFields)
+        need(std::memcmp(bytes(styles::All[0]) + field.place, bytes(own) + field.place, field.size()) == 0,
+             std::string("the engine's own style and styles/plain.h have the same ") + field.name);
 #endif
 #ifdef EYES_CHARACTERS_OF_THE_TEST
     // The three characters of tests/packs/three_characters: the second is a whole one, and the third says seven things.

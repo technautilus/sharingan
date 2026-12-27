@@ -22,13 +22,13 @@
 // that means "as before", and no file of characters/ has to change. Is it a trait, which not everybody has, then "as
 // before" is said by the files of those who had it, and its own number is that of nobody.
 #define EYES_HABITS(number)                                                                                            \
-    number(17, uint32_t, glance_of, GlanceOf, 20, Hundred, 0, 90,                                                          \
+    number(17, uint32_t, glance_of, GlanceOf, 20, Hundred, 0, 90,                                                      \
            "Of a hundred times that it decides what comes next, so often it glances aside")                            \
-    number(18, uint32_t, away_of, AwayOf, 0, Hundred, 0, 90,                                                               \
+    number(18, uint32_t, away_of, AwayOf, 0, Hundred, 0, 90,                                                           \
            "So often it loses interest. Not while it is still awake after a fight")                                    \
-    number(19, uint32_t, stare_of, StareOf, 0, Hundred, 0, 90,                                                             \
+    number(19, uint32_t, stare_of, StareOf, 0, Hundred, 0, 90,                                                         \
            "So often it stares. Not sooner than stare_every after the last one")                                       \
-    number(20, uint32_t, ember_of, EmberOf, 0, Hundred, 0, 90,                                                             \
+    number(20, uint32_t, ember_of, EmberOf, 0, Hundred, 0, 90,                                                         \
            "So often it glows by itself. Not sooner than ember_every")                                                 \
     number(21, float, lid_shut, LidShut, 0.085f, Seconds, 0.01f, 3.0f,                                                 \
            "A blink: the lids shut in this time")                                                                      \
@@ -36,45 +36,45 @@
            "They stay shut so long")                                                                                   \
     number(23, float, lid_open, LidOpen, 0.20f, Seconds, 0.01f, 5.0f,                                                  \
            "They open in this time")                                                                                   \
-    number(24, float, hold_from, HoldFrom, 2.5f, Seconds, 0.0f, 120.0f,                                                    \
+    number(24, float, hold_from, HoldFrom, 2.5f, Seconds, 0.0f, 120.0f,                                                \
            "It rests on you so long before it blinks, or longer")                                                      \
-    number(25, float, hold_to, HoldTo, 6.5f, Seconds, 0.0f, 120.0f,                                                        \
+    number(25, float, hold_to, HoldTo, 6.5f, Seconds, 0.0f, 120.0f,                                                    \
            "It rests on you so long at most, but for a long look")                                                     \
-    number(26, uint32_t, twice_of, TwiceOf, 12, OneOf, 1, 1000,                                                            \
+    number(26, uint32_t, twice_of, TwiceOf, 12, OneOf, 1, 1000,                                                        \
            "One of so many blinks comes twice")                                                                        \
     number(27, float, blink_varies, BlinkVaries, 0.14f, Part, 0.0f, 0.9f,                                              \
            "A blink takes this part more or less time")                                                                \
-    number(28, uint32_t, quick_of, QuickOf, 10, Hundred, 0, 100,                                                           \
+    number(28, uint32_t, quick_of, QuickOf, 10, Hundred, 0, 100,                                                       \
            "Of a hundred blinks so many are quick")                                                                    \
     number(29, float, quick_from, QuickFrom, 0.60f, Times, 0.1f, 2.0f,                                                 \
            "A quick blink takes so many times the time of a blink, or more")                                           \
     number(30, float, quick_to, QuickTo, 0.78f, Times, 0.1f, 2.0f,                                                     \
            "A quick blink takes so many times that time at most")                                                      \
-    number(31, uint32_t, slow_of, SlowOf, 10, Hundred, 0, 100,                                                             \
+    number(31, uint32_t, slow_of, SlowOf, 10, Hundred, 0, 100,                                                         \
            "Of a hundred blinks so many are slow and heavy")                                                           \
     number(32, float, slow_from, SlowFrom, 1.45f, Times, 0.1f, 10.0f,                                                  \
            "A slow blink takes so many times the time of a blink, or more")                                            \
     number(33, float, slow_to, SlowTo, 2.10f, Times, 0.1f, 10.0f,                                                      \
            "A slow blink takes so many times that time at most")                                                       \
-    number(34, uint32_t, half_of, HalfOf, 5, Hundred, 0, 100,                                                              \
+    number(34, uint32_t, half_of, HalfOf, 5, Hundred, 0, 100,                                                          \
            "Of a hundred blinks so many go only a part of the way")                                                    \
     number(35, float, half_from, HalfFrom, 0.45f, Part, 0.0f, 1.0f,                                                    \
            "So far the lid comes down in one of those, of the way to shut, or further")                                \
     number(36, float, half_to, HalfTo, 0.72f, Part, 0.0f, 1.0f,                                                        \
            "So far it comes down at most")                                                                             \
-    number(37, uint32_t, brief_of, BriefOf, 8, Hundred, 0, 100,                                                            \
+    number(37, uint32_t, brief_of, BriefOf, 8, Hundred, 0, 100,                                                        \
            "Of a hundred times that it rests on you, so often it blinks again after a moment")                         \
     number(38, float, brief_from, BriefFrom, 0.7f, Seconds, 0.0f, 120.0f,                                              \
            "That moment is so long or longer, up to hold_from")                                                        \
-    number(39, uint32_t, long_of, LongOf, 8, Hundred, 0, 100,                                                              \
+    number(39, uint32_t, long_of, LongOf, 8, Hundred, 0, 100,                                                          \
            "Of a hundred times that it rests on you, so often it looks for a long time")                               \
     number(40, float, long_to, LongTo, 9.5f, Seconds, 0.0f, 600.0f,                                                    \
            "A long look takes so long at most, from hold_to on")                                                       \
-    number(41, uint32_t, long_twice_of, LongTwiceOf, 4, OneOf, 1, 1000,                                                    \
+    number(41, uint32_t, long_twice_of, LongTwiceOf, 4, OneOf, 1, 1000,                                                \
            "One of so many blinks after a long look comes twice")                                                      \
     number(42, float, follow_pace, FollowPace, 45.0f, Pace, 1.0f, 200.0f,                                              \
            "How fast the lids follow the ball up and down")                                                            \
-    number(43, float, snap_pace, SnapPace, 45.0f, Pace, 1.0f, 200.0f,                                                      \
+    number(43, float, snap_pace, SnapPace, 45.0f, Pace, 1.0f, 200.0f,                                                  \
            "How fast the lids fly open")                                                                               \
     number(44, float, lid_pace, LidPace, 20.0f, Pace, 1.0f, 200.0f,                                                    \
            "How fast the lids change in the ordinary way, and a light goes out that is cut short")                     \
@@ -94,9 +94,9 @@
            "Between the first blink and the glance after it, or longer")                                               \
     number(52, float, pause_to, PauseTo, 0.50f, Seconds, 0.0f, 60.0f,                                                  \
            "That pause at most")                                                                                       \
-    number(53, float, side_from, SideFrom, 0.30f, Part, 0.0f, 1.0f,                                                        \
+    number(53, float, side_from, SideFrom, 0.30f, Part, 0.0f, 1.0f,                                                    \
            "A calm glance goes this part of the way to the corner, or further")                                        \
-    number(54, float, side_to, SideTo, 0.60f, Part, 0.0f, 1.0f,                                                            \
+    number(54, float, side_to, SideTo, 0.60f, Part, 0.0f, 1.0f,                                                        \
            "It goes this part of that way at most")                                                                    \
     number(55, float, side_lock_from, SideLockFrom, 0.40f, Seconds, 0.0f, 60.0f,                                       \
            "It stays there so long or longer")                                                                         \
@@ -120,9 +120,9 @@
            "A stare lasts so long or longer")                                                                          \
     number(65, float, stare_to, StareTo, 1.5f, Seconds, 0.0f, 60.0f,                                                   \
            "A stare lasts so long at most")                                                                            \
-    number(66, float, stare_near, StareNear, 0.0f, Part, 0.0f, 0.1f,                                                       \
+    number(66, float, stare_near, StareNear, 0.0f, Part, 0.0f, 0.1f,                                                   \
            "In the stare the ball comes this part nearer")                                                             \
-    number(67, float, stare_tight, StareTight, 0.0f, Part, 0.0f, 0.1f,                                                     \
+    number(67, float, stare_tight, StareTight, 0.0f, Part, 0.0f, 0.1f,                                                 \
            "In the stare the pattern draws together by this part")                                                     \
     number(68, float, stare_every, StareEvery, 18.0f, Seconds, 0.0f, 3600.0f,                                          \
            "It does not stare by itself more often than this")                                                         \
@@ -130,13 +130,13 @@
            "The stare before the power takes so long or longer")                                                       \
     number(70, float, cast_hold_to, CastHoldTo, 0.80f, Seconds, 0.0f, 10.0f,                                           \
            "That stare takes so long at most")                                                                         \
-    number(71, uint32_t, open_of, OpenOf, 0, Hundred, 0, 100,                                                              \
+    number(71, uint32_t, open_of, OpenOf, 0, Hundred, 0, 100,                                                          \
            "Of a hundred times that it uses its power, so often its lids open for it")                                 \
-    number(72, uint32_t, still_of, StillOf, 100, Hundred, 0, 100,                                                          \
+    number(72, uint32_t, still_of, StillOf, 100, Hundred, 0, 100,                                                      \
            "So often they hardly move. The other times they narrow")                                                   \
     number(73, float, open_least, OpenLeast, 0.25f, Part, 0.0f, 1.0f,                                                  \
            "Lids that open do it by this part of what its kind of eye opens them, or more")                            \
-    number(74, float, still_most, StillMost, 0.0f, Part, 0.0f, 1.0f,                                                       \
+    number(74, float, still_most, StillMost, 0.0f, Part, 0.0f, 1.0f,                                                   \
            "Lids that hardly move open by this part of it at most")                                                    \
     number(75, float, still_hold, StillHold, 0.5f, Times, 0.0f, 2.0f,                                                  \
            "With such lids the stare before the power takes so many times its time")                                   \
@@ -172,7 +172,7 @@
            "They hold it so long at most")                                                                             \
     number(91, float, alert_time, AlertTime, 9.0f, Seconds, 0.0f, 600.0f,                                              \
            "So long after a fight it stays more awake: wider, and less patient")                                       \
-    number(92, float, glare_glow, GlareGlow, 0.0f, Part, 0.0f, 1.0f,                                                       \
+    number(92, float, glare_glow, GlareGlow, 0.0f, Part, 0.0f, 1.0f,                                                   \
            "In the glare it glows so much")                                                                            \
     number(93, float, ember_every, EmberEvery, 60.0f, Seconds, 0.0f, 3600.0f,                                          \
            "It does not glow by itself more often than this")                                                          \
