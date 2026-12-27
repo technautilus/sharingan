@@ -207,8 +207,8 @@ inline constexpr Power Powers[] = {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) inline constexpr type Name = own;
 EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
-// What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The engine
-// does not read them.
+// What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The
+// engine does not read them.
 inline constexpr std::string_view Never[] = {""};
 inline constexpr Listed Effects[] = {{EveryEffect}};  // Of its power: listed.h. No number: it lies beside the value.
 
