@@ -101,6 +101,10 @@ std::string written(Shake answer)
             return "Shake::Shut";
         case Shake::AsWeak:
             return "Shake::AsWeak";
+        case Shake::Dizzy:
+            return "Shake::Dizzy";
+        case Shake::KnockedOut:
+            return "Shake::KnockedOut";
     }
     return "?";
 }

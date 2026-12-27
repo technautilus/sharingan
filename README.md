@@ -49,7 +49,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/byakugan/README.md">byakugan</a></td>
     <td width="400"><img src="docs/images/eyes/byakugan.png" width="250" alt="The eyes of the pack byakugan"></td>
-    <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
+    <td>Byakugan (Hinata), Activated Byakugan (Neji), Tenseigan (Toneri), Jōgan (Boruto)</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
@@ -69,12 +69,12 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>
     <td width="400"><img src="docs/images/eyes/espada.png" width="122" alt="The eyes of the pack espada"></td>
-    <td>Ulquiorra, Grimmjow</td>
+    <td>Ulquiorra, Ulquiorra (second release)</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/hollow/README.md">hollow</a></td>
     <td width="400"><img src="docs/images/eyes/hollow.png" width="122" alt="The eyes of the pack hollow"></td>
-    <td>Ichigo's Hollow, Ulquiorra (second release)</td>
+    <td>Ichigo's Hollow, Grimmjow</td>
   </tr>
   <tr>
     <td><b>Chainsaw Man</b><br><a href="main/apps/app_eyes/packs/chainsaw/README.md">chainsaw</a></td>
@@ -88,8 +88,8 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
   </tr>
   <tr>
     <td><b>One Piece</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="The eyes of the pack grandline"></td>
-    <td>Mihawk</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="The eyes of the pack grandline"></td>
+    <td>Mihawk, The shadow of Imu, Imu</td>
   </tr>
   <tr>
     <td><b>Original designs</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>

@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_lists eyes_given_shaken eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
+    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
     eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -112,9 +112,13 @@ endforeach()
 foreach(library eyes_still eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
 endforeach()
-# One character for all eyes, as with eyes_one_character below: a style is looked at by itself.
+# One character for all eyes, as with eyes_one_character below: a style is looked at by itself. But for cold: its films are
+# compared with those of the pack three_styles, whose eyes have the characters of the watch.
 foreach(style ${styles})
-    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style} EYES_CHARACTER=uchiha)
+    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style})
+    if(NOT style STREQUAL "cold")
+        target_compile_definitions(eyes_style_${style} PUBLIC EYES_CHARACTER=uchiha)
+    endif()
 endforeach()
 foreach(character ${characters})
     target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
@@ -132,7 +136,7 @@ endforeach()
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
-        eyes_two_lines eyes_two_skins)
+        eyes_two_lines eyes_two_skins eyes_tall eyes_skinned_tall)
     target_compile_definitions(${library} PUBLIC EYES_CHARACTER=uchiha)
 endforeach()
 target_compile_definitions(eyes_all_effects PUBLIC EYES_EFFECTS=${all_effects})
@@ -217,8 +221,8 @@ target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/pa
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
-# three_styles, three_characters, own_lists or shaken.
-foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken)
+# three_styles, three_characters, own_lists, shaken or tall.
+foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_given_shaken eyes_given_tall)
     target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endforeach()
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
@@ -237,7 +241,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers many_outlines other_tags)
+    own_lists own_changes standing bare shaken fingers many_outlines other_tags tall)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -268,6 +272,8 @@ set(eyes_of_eyes_given_characters test_three_characters)
 set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
+set(eyes_of_eyes_given_tall test_tall)
+set(eyes_of_eyes_given_changes test_own_changes)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -412,16 +418,11 @@ function(add_profile_test name library)
     target_compile_definitions(${name} PRIVATE ${ARGN})
     add_test(NAME ${name} COMMAND ${name} "${CMAKE_CURRENT_BINARY_DIR}/${name}.log")
 endfunction()
-foreach(part "1 2" "3 4" "4 4")
-    string(REPLACE " " ";" part "${part}")
-    list(GET part 0 from)
-    list(GET part 1 to)
-    add_profile_test(eye_profile_test_byakugan_${from}_${to} eyes_pack_byakugan STOPWATCH_EYES_PROFILE_FROM=${from}
-                     STOPWATCH_EYES_PROFILE_TO=${to})
-endforeach()
-add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan)
 # An effect of its own that glows is played as often as the glow.
-add_profile_test(eye_profile_test_grandline eyes_pack_grandline)
+add_profile_test(eye_profile_test_espada eyes_pack_espada)
+# Few eyes in several styles: all are measured, and the log names the style of each.
+add_profile_test(eye_profile_test_grandline eyes_pack_grandline
+                 "PICKED=\"mihawk*:hawk imu_shadow:imu_shadow imu:imu\"")
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
@@ -463,6 +464,13 @@ add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold i
 add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
 add_profile_test(eye_profile_test_drawn eyes_drawn "PICKED=\"tanjiro*:eye_drawn nezuko:eye_drawn_unlined sasuke_eternal:eye_drawn\"")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
+# A pack of four eyes, which have a style each: every one of them is measured.
+set(wake "byakugan*:byakugan byakugan_active:byakugan_active")
+set(others "tenseigan:tenseigan jogan:jogan")
+add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan "PICKED=\"${wake} ${others}\"")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 1 2 "${wake}")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 3 4 "${others}")
+add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 4 4 "jogan:jogan")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes_one_character ${test})
     add_eye_test(${test}_still eyes_still ${test})
@@ -590,6 +598,10 @@ add_eye_test(eye_change_test_tall eyes_tall eye_change_test)
 add_eye_test(effect_effects_test_tall eyes_tall effects/effects_test)
 add_eye_test(eye_styles_test_tall eyes_tall eye_styles_test)
 add_same_films(eye_tall_same_pattern eye_styles_test_skinned eye_styles_test_tall 0 3)
+# And given while the program runs. The pattern of this pack has 0.44 of the screen: so has the build that is given it.
+target_compile_definitions(eyes_given_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
+add_eye_test(eye_styles_test_given_tall eyes_given_tall eye_styles_test)
+add_same_films(eye_tall_given eye_styles_test_tall eye_styles_test_given_tall)
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_characters_test eyes eye_characters_test)
 foreach(pack ${packs})
@@ -613,6 +625,10 @@ add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
 # The change that an eye names for itself, with the changes that the watch does not have.
 target_compile_options(eyes_own_changes PUBLIC ${new_changes})
+# The same pack, given its characters while it runs, from its file.
+target_compile_definitions(eyes_given_changes PUBLIC EYES_PACK=../../../../tests/packs/own_changes EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+target_compile_options(eyes_given_changes PUBLIC ${new_changes})
+add_eye_test(eye_given_change_test eyes_given_changes eye_given_change_test)
 add_eye_test(eye_own_change_test eyes_own_changes eye_own_change_test)
 add_eye_test(eye_pack_test_own_changes eyes_own_changes eye_pack_test)
 # Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
