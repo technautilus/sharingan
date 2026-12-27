@@ -68,6 +68,7 @@ STYLES = "styles/styles.h"
 STYLE_KIND = "engine/kinds/style.h"
 # An effect of the tests that takes a number of the pose too far, as the library eyes_beyond has it.
 BEYOND = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Beyond", "-include", "../tests/eye_beyond.h"]
+SMALLER = ["-DEYES_PACK=../../../../tests/packs/smaller"]
 BEYOND_SIZES = [*BEYOND, "-DEYES_PACK=../../../../tests/packs/three_sizes"]  # The same in a pack whose eyes have sizes.
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
@@ -809,6 +810,7 @@ ELSEWHERE = {
     "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
     "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
     "the piece in which shapes sink does not lie in a mirror on the way back": ((CHANGE, "        back.sink     = sink.mirrored();\n", ""), "eye_changes_test", BLOOM),
+    "a column beyond the rim gives its rows to those beside it": ((LIDS, "if (bottom < top) continue;", "bottom = std::max(top, bottom);"), "eye_round_test", SMALLER),
     "an eye is drawn larger than the pattern of its pack": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{-0.6f, 1.0f}"), "eye_bounds_test", BEYOND_SIZES),
     "an eye is drawn smaller than its style says": ((POSE, "SizedBounds{0.0f, 1.0f}", "SizedBounds{0.0f, 1.6f}"), "eye_bounds_test", BEYOND_SIZES),
     "how much of its size an eye has is not held": ((POSE, "    hold_size(pose);\n", ""), "eye_bounds_test", BEYOND_SIZES),
