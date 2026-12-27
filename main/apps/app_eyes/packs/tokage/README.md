@@ -27,14 +27,23 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_tokage film build/out.rgb
 
 ## Measured on the watch
 
-**No.** Nobody has measured whether its pictures are ready in time, so the eye may stutter on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_tokage`, says what to look at there:
+**Yes, and it is in time.** One run of the measuring firmware on a watch, on 2026-12-27, from commit a60a64b:
 
-- The tables of the picture take 3,798 bytes more of the fast memory than those of the watch as it comes, which has 19,875 bytes of it left.
-- It draws 34 outlines in one picture, 13 % more than the heaviest measured picture: the slit and its sixteen fibres.
+| | This pack | The watch as it comes |
+| --- | --- | --- |
+| Pictures late | none | none |
+| Pictures torn | none | none |
+| Least room before the refresh | 0.53 ms, in a glow | 0.6 ms |
+| Fast memory left | 15,139 bytes, the largest piece 11,264 | 19,875 bytes, the largest piece 13,824 |
+| Tables outside the fast memory | none | none |
+
+Also without a power it is heavier than the watch as it comes: when a key is pressed, a picture takes 6.0 ms of work on average, against 4.1 ms. The cost sheet, `build/eyes_preview/eye_cost_pack_tokage`, says why:
+
+- It draws 34 outlines in one picture, 13 % more than the heaviest measured picture of the watch as it comes: the slit and its sixteen fibres.
 - At rest it fills 61,001 pixels with colour, 49 % more than a picture of the watch as it comes that is alike.
 - Its halo has 22 % more pixels than the heaviest measured picture.
 
-[Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+[Measured, or not](../README.md#measured-or-not) says what such a run is, and what it is not.
 
 ## Made by
 

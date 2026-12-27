@@ -7,6 +7,15 @@
 // The character of the eye, an example of a second one: a restless eye. It blinks often and fast, glances about, never
 // rests on you for long, and jumps at the least shaking. It is not built unless a pack or the build names
 // it. characters/uchiha.h is the character of the watch, and says what the numbers are.
+//
+// What makes it different from that one:
+// - It glances aside and loses interest more often, and stares and glows less: GlanceOf, AwayOf, StareOf, EmberOf.
+// - It rests on you for half as long, or less: HoldFrom, HoldTo, BriefOf, LongTo.
+// - Its blinks are shorter, more of them are quick, half or double: LidShut to LidOpen, TwiceOf, QuickOf, HalfOf.
+// - Lids and look are faster, and a glance goes further and is over sooner: the paces, JumpLeast, SideFrom to
+// SideLockTo.
+// - Its power costs it more, tears its lids open more often, and comes by itself more often: Powers, OpenOf, CastEvery.
+// - It fights at less shaking, glares for a shorter time, and stays awake for longer: FightFrom, GlareFrom, AlertTime.
 #include "character.h"
 
 namespace eyes::feel {

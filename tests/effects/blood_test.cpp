@@ -60,7 +60,7 @@ void way()
     const EyeDesign& eye = designs()[eye_named("宇智波鼬")];
     float longest = 0.0f, shortest = 100.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
-        const Shown shown = show(blood, eye, seed * 0x9E3779B9u, 4.0f);
+        const Shown shown = show(blood, eye, seed, 4.0f);
         Flow last{0.0f, 0.0f};
         int hung = 0;
         for (const Pose& pose : shown.poses) {

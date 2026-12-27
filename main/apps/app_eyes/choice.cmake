@@ -23,6 +23,58 @@ function(eyes_packs names)
     set(${names} "${found}" PARENT_SCOPE)
 endfunction()
 
+# eyes_parts(<names> <folder>): the names of the parts that there are in styles, characters, effects or changes: every
+# file there is one, apart from those that the parts of its folder are made with.
+function(eyes_parts names folder)
+    set(styles_have outline mirror)
+    set(characters_have character)
+    set(effects_have effect effects)
+    set(changes_have change changes)
+    file(GLOB files CONFIGURE_DEPENDS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${folder}/*.h")
+    set(found "")
+    foreach(file ${files})
+        get_filename_component(name "${file}" NAME_WE)
+        if(NOT name IN_LIST ${folder}_have)
+            list(APPEND found "${name}")
+        endif()
+    endforeach()
+    set(${names} "${found}" PARENT_SCOPE)
+endfunction()
+
+# eyes_named(<names> <macro> <pack>): the names in one line of a pack, such as EYES_EFFECTS, or none.
+function(eyes_named names macro pack)
+    set(file "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/packs/${pack}/pack.h")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    file(READ "${file}" text)
+    string(REGEX REPLACE "\\\\[ \t]*\n" " " text "${text}")  # A line that goes on in the next one.
+    set(found "")
+    if("${text}" MATCHES "#define[ \t]+${macro}[ \t]+([^\n]+)")
+        string(REGEX MATCHALL "[A-Za-z0-9_]+" found "${CMAKE_MATCH_1}")
+    endif()
+    set(${names} "${found}" PARENT_SCOPE)
+endfunction()
+
+# eyes_class(<class> <folder> <name>): what the file of an effect or of a change holds. ring_push.h holds RingPush: a
+# pack names the class, and a build finds the file.
+function(eyes_class class folder name)
+    string(REPLACE "_" ";" words "${name}")
+    set(found "")
+    foreach(word ${words})
+        string(SUBSTRING "${word}" 0 1 first)
+        string(SUBSTRING "${word}" 1 -1 rest)
+        string(TOUPPER "${first}" first)
+        string(APPEND found "${first}${rest}")
+    endforeach()
+    set(file "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${folder}/${name}.h")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    file(READ "${file}" text)
+    if(NOT "${text}" MATCHES "(^|[^A-Za-z0-9_])${found}([^A-Za-z0-9_]|$)")
+        message(FATAL_ERROR "${folder}/${name}.h does not hold ${found}. An effect or a change is called as its file "
+                            "is: the class of ring_push.h is RingPush.")
+    endif()
+    set(${class} "${found}" PARENT_SCOPE)
+endfunction()
+
 # eyes_choice(<definitions> <built>): what choice.h must be told of this build, as definitions for the compiler, and
 # one line that says what is built. A name that is not there stops the build here, with a plain word: the compiler
 # would only say that it cannot find a file.

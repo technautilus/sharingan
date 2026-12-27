@@ -10,7 +10,7 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 | [`veteran`](#veteran) | It is on you and does not let go. | 7 times, fast | 3 times | Yunho Ding, with Claude |
 | [`curious`](#curious) | It has to look at everything. | 15 times, and 12 times half way | 17 times | Yunho Ding, with Claude |
 
-The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same.
+The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same. `gaze_preview count` counts them: see [Make a character](../README.md#make-a-character).
 
 Three more characters belong each to an eye of its own, and come with its [pack](../packs/README.md): `konpeito`, `tokage` and `renzu`. [The page of the eyes](../../../../tools/eyes/patterns/README.md#eyes-of-other-worlds) shows them.
 

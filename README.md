@@ -59,7 +59,7 @@ None of them is on the watch as it comes. Each page shows what there is, and say
 
 ## Make it your own
 
-You can add something of your own in a file of its own, with one more line that names it. You do not have to change anybody else's code, and you can look at the result on the computer, without a watch.
+You can add something of your own in a file of its own. An effect and a change need one more line, beside those of the others. You do not have to change anybody else's code, and you can look at the result on the computer, without a watch.
 
 | What | Your file | Steps |
 | --- | --- | --- |
@@ -68,6 +68,9 @@ You can add something of your own in a file of its own, with one more line that 
 | **A change:** how one eye turns into another. | `main/apps/app_eyes/changes/<name>.h` | [Add a change](main/apps/app_eyes/README.md#add-a-change) |
 | **A shape of the eye:** its outline, lids, white and shadow. All numbers, no code. | `main/apps/app_eyes/styles/<name>.h` | [Make a style](main/apps/app_eyes/README.md#make-a-style) |
 | **A character:** how often it blinks, glances, stares and glows, and how fast. All numbers, no code. | `main/apps/app_eyes/characters/<name>.h` | [Make a character](main/apps/app_eyes/README.md#make-a-character) |
+| **A pack:** which eyes your watch has, in which shape, with which character and powers. A few names, no code. | `main/apps/app_eyes/packs/<name>/pack.h` | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack) |
+
+A pack is what you build and flash: the watch as it comes is one, and [the packs](main/apps/app_eyes/packs/README.md) shows the others. So a watch with your own choice of what is there already needs one file and no drawing.
 
 The whole drawing of the smallest eye is [`example.py`](tools/eyes/patterns/example.py), a blade that stands three times around a pupil. If you want to share what you made, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -91,7 +94,7 @@ It has been built on macOS only. On another system the build leaves out the smal
 ```bash
 git clone https://github.com/yunho7687/sharingan.git
 cd sharingan
-python3 fetch_repos.py                 # fetches the components into components/
+python3 fetch_repos.py                 # fetches the components into components/, in a few minutes
 idf.py -DIDF_TARGET=esp32s3 build      # in a shell where ESP-IDF is active
 ```
 
@@ -132,7 +135,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | Folder | What it holds |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape or a character. |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | Sharingan. [Its guide](main/apps/app_eyes/README.md) explains the parts, and how to add an eye, an effect, a change, a shape, a character or a pack. |
 | `main/apps/app_talk/`, `app_monitor/` | Talk and Monitor, each with its own README. |
 | `main/apps/app_launcher/`, `app_setup/`, `common/` | The launcher, Settings, and what the apps share. |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion sensor, power. `direct_display.h` is the fast way to the panel, without torn pictures. |

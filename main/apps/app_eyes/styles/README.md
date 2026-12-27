@@ -32,7 +32,7 @@ build/preview_cold/gaze_preview film build/out.rgb itachi 20
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
 ```
 
-[The guide of the app](../README.md#make-a-style) says how to make a style of your own.
+In the usual build, without a choice, every style has a preview of its own: `gaze_preview_style_cold`. So several can be compared. [The guide of the app](../README.md#make-a-style) says how to make a style of your own.
 
 ## cold
 

@@ -10,10 +10,12 @@ By opening a pull request you agree that your work is published under the [MIT l
 
 ## Something of your own for the eye
 
-Five kinds of things can be added, each as a file of its own and one line that names it: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. [The guide of the Sharingan app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these five cannot do, please open an issue first.
+Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the Sharingan app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
-- A new shape or character leaves `choice.h` as it is, so that the watch stays the same for everybody else.
+- Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
+- The previews and the tests on the computer find your file by themselves, and test it from then on.
+- An eye asks for `main/apps/app_eyes/model/eye_designs.cpp` in the same commit, made by `tools/eyes/bake_eyes.py`.
 - If a shape of your eye is made from somebody's drawing, it keeps the licence of that drawing. Name the drawing, its author and its licence in [CREDITS.md](main/apps/app_eyes/CREDITS.md).
 - You do not have to make the pictures of the README again.
 
@@ -23,16 +25,16 @@ Five kinds of things can be added, each as a file of its own and one line that n
 
 ## Tests
 
-They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler.
+They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes a minute or two.
 
 ```bash
 cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
-ctest --test-dir build/tests -j 4 --output-on-failure
+ctest --test-dir build/tests -j 8 --output-on-failure    # as many at a time as your computer has cores
 ```
 
 Three tests of Talk, and the previews that write PNG files, also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
 
-The slowest ones compare thousands of pictures and take about a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name.
+The slowest ones compare thousands of pictures. All of them together take a minute and a half on twelve cores, and longer on fewer; a single one can take as long as that while the others run beside it. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
 To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`.
 
@@ -40,11 +42,11 @@ To look at a screen instead of testing it, use the previews: `tools/eyes_preview
 
 GitHub runs this for every pull request:
 
-- **Tests:** all of the above, on Linux: with the parts that are on the watch, and with those that wait.
+- **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
 - **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work.
-- **Firmware:** it builds without a warning with ESP-IDF v5.5.5, and so do its measurements and its long tests.
+- **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
-One command runs the same on your computer. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell:
+One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware, and says so, if ESP-IDF is not active in your shell. The first run fetches the components of the firmware, which takes some minutes more:
 
 ```bash
 python3 tools/check.py
@@ -52,6 +54,13 @@ python3 tools/check.py
 
 ## Style
 
-- The formatting is that of `.clang-format` (version 22). Format only the lines that you change.
+- The formatting is that of `.clang-format`, with version 22. ESP-IDF does not bring it; pip does, into an environment of its own:
+
+  ```bash
+  python3 -m venv build/format && build/format/bin/pip install 'clang-format>=22,<23'
+  git add <your files> && PATH="$PWD/build/format/bin:$PATH" git clang-format    # then add them again
+  ```
+
+  That changes only the lines that are new since the last commit. Leave the others: some older files, also ones that you may copy, are laid out by hand here and there.
 - A comment says why, or what cannot be seen from the code.
 - Please leave M5Stack's files as they are where you can. That keeps it easy to take over their next version.

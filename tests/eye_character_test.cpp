@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <iterator>
 #include <memory>
+#include <string>
 
 using namespace eyes;
 
@@ -39,6 +40,8 @@ static_assert(std::min({f::LidHeld, f::JumpEach, f::BriefFrom, f::HoldFrom, f::H
                         f::AwayHeldTo, f::StareFrom, f::StareTo, f::StareEvery, f::CastHoldFrom, f::CastHoldTo,
                         f::CastEvery, f::CastAgain, f::LockFrom, f::LockTo, f::GlareFrom, f::GlareTo, f::AlertTime,
                         f::EmberEvery, f::EmberHeldFrom, f::EmberHeldTo, f::EmberOutFrom, f::EmberOutTo}) >= 0.0f);
+// The shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom.
+static_assert(f::LidHeld * std::min({f::QuickFrom, f::SlowFrom, 1.0f - f::BlinkVaries}) >= Refresh);
 static_assert(f::QuickFrom > 0.0f && f::QuickTo > 0.0f && f::SlowFrom > 0.0f && f::SlowTo > 0.0f && f::BlinkVaries < 1.0f);
 // Parts of a way go from none of it to all of it: beyond that the lids, the look and the light leave what the shape
 // of the eye and the drawing are made for.
@@ -119,8 +122,11 @@ void living()
     }
     std::printf("in ten minutes it blinks %d times or more, and looks at you for %.0f%% of the time or more\n", fewest,
                 100.0f * least);
-    assert(fewest >= 20);   // An eye that does not blink is a picture.
-    assert(least >= 0.5f);  // And this one is looking at you: for half of its time at least.
+    // An eye that does not blink is a picture. And this one is looking at you.
+    need(fewest >= 20, "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
+    need(least >= 0.5f,
+         "it looks at you for half of its time or more. GlanceOf and AwayOf say how often it does not, "
+         "SideLockTo and AwayHeldTo for how long.");
 }
 
 // The same seed gives the same life again: the films and the tests rely on it.
@@ -153,7 +159,10 @@ void asked()
             if (began < 0 && life.casting()) began = i, assert(!life.cast());
             if (began >= 0 && !life.casting()) over = i;
         }
-        assert(began >= 0 && began * Refresh < 3.0f && over > began);
+        need(began >= 0 && began * Refresh < 3.0f,
+             "a tap is answered within three seconds, and also when a blink comes first: "
+             "LidShut, LidHeld and LidOpen say how long that takes.");
+        need(over > began, "its power is over within a minute.");
 
         // A tap counts again a moment after the power has been used.
         for (int i = 0; i * Refresh < f::CastAgain + 0.5f; ++i) life.update(Refresh, true);
@@ -180,7 +189,10 @@ void shaken()
         assert(sound(pose) && life.fighting());
         if (std::hypot(pose.look.x - last.x, pose.look.y - last.y) > 0.2f) ++points, last = pose.look;
     }
-    assert(points >= 3);
+    need(
+        points >= 3,
+        "shaken for three seconds, it looks at three points or more: LockFrom and LockTo say how long it stays on one, "
+        "and FightNear how far they lie apart.");
     float glare = 0.0f, glow = 0.0f;
     bool blinked = false;
     for (int i = 0; i < int(12.0f / Refresh) && !blinked; ++i) {
@@ -190,7 +202,10 @@ void shaken()
         glare   = std::max(glare, pose.glare), glow = std::max(glow, pose.glow);
         blinked = glare > 0.9f && shut(pose);
     }
-    assert(blinked && glow >= 0.5f * f::GlareGlow);
+    need(blinked,
+         "after a fight it glares, and a blink ends that within twelve seconds: GlareFrom, GlareTo and GlarePace.");
+    need(glow >= 0.5f * f::GlareGlow,
+         "in the glare it glows about as much as GlareGlow says: it needs more time for that, GlareFrom.");
     std::puts("shaken, it fights; then it glares, and a blink ends it");
 }
 

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstring>
 #include <numbers>
+#include <utility>
 
 namespace eyes {
 
@@ -25,6 +26,17 @@ int own_contours(const EyeDesign& design)
     for (const EyeDesign& other : designs())
         if (contains(design, other)) return int(other.contours.size());
     return int(design.contours.size());
+}
+
+// The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
+// middle they are EyeRaster::IrisFrom and IrisTo.
+std::pair<int, int> columns(const Eyeball::Pose& look)
+{
+    Eyeball ball;
+    ball.set(look);
+    const float middle = ball.middleX(), wide = ball.wide();
+    const auto column = [](float at) { return int(Radius + at * (Radius * feel::Size)); };
+    return {column(middle - wide), column(middle + wide) + 1};  // Lids::set() keeps them on the screen.
 }
 
 }  // namespace
@@ -123,13 +135,14 @@ void EyeScreen::update(float seconds)
 void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
                     Tears& tears, Inversion& inversion)
 {
-    // Before the first blink the light is in the iris only, and the lids need no more than its columns.
+    // Before the first blink the light is in the iris only, and the lids need no more than the columns in which that is
+    // seen. In a style without anything beside the iris this is so for ever, also when the eye looks aside.
     const bool whole = feel::WholeEye && lidded && pose.white > 0.0f;
-    if (lidded) {
-        lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, whole ? 0 : EyeRaster::IrisFrom,
-                 whole ? ScreenSize : EyeRaster::IrisTo);
-    }
     const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+    if (lidded) {
+        const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look);
+        lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
+    }
     raster.look(look, lidded ? &lids : nullptr, whole);
     // The glare makes the iris lighter, not the white.
     iris.whole(whole ? pose.white / glareLight(pose) : 0.0f);

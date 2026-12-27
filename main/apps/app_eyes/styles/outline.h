@@ -12,6 +12,7 @@ namespace eyes {
  * It leaves each corner in the direction of one point, which pulls it and which it never reaches. The harder that
  * point pulls, the more of the turning is done near it: with 1 the arc is a piece of a parabola, with less it is
  * flatter and more even, with more it has a shoulder. An arc bends one way only, so it can have no corner and no wave.
+ * Its middle lies at (one corner + 2 * pull * point + other corner) / (2 + 2 * pull).
  * Lengths are in radii of the iris, from the place where the iris rests. Down is positive.
  */
 struct Arc {
@@ -36,7 +37,9 @@ struct Arc {
  * is at the left. The corners are points because two arcs meet there.
  *
  * Each lid has an arc for wide open, one for the way it rests, and one for the glare; shut, both lie on the same arc.
- * Between these the lids move (view/lids.h).
+ * Between these the lids move (view/lids.h). On the way from one arc to another both the point and the pull go evenly:
+ * between two very different pulls a lid swings back before it is there. So give the arc for shut the pull of the arc
+ * for rest.
  */
 struct Outline {
     float inner_x, inner_y;

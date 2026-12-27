@@ -28,8 +28,7 @@ int main()
     check(clench, eye);
     float smallest = 0.0f, largest = 0.0f, shortest = 9.0f, longest = 0.0f, fastest = 0.0f;
     for (uint32_t use = 1; use <= 400; ++use) {
-        // The first throw of dice with a small seed is always a low one: these seeds are far apart.
-        const Shown shown = show(clench, eye, use * 2654435761u, 4.6f);
+        const Shown shown = show(clench, eye, use, 4.6f);
         const float pull  = shown.times.held - Clench::HeldTime - Clench::SpringHeld;
         const int springs = int((pull + Clench::HeldTime) / Refresh);
         float least = 0.0f, most = 0.0f, angle = 0.0f, before = 0.0f, early = 0.0f, late = 0.0f;
