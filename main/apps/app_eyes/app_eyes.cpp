@@ -132,6 +132,9 @@ bool AppEyes::soakOpens()
 
 void AppEyes::onRunning()
 {
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.entered();
+#endif
     keepRhythm();
 
     // The usual click and vibration, and the state for the launcher.
