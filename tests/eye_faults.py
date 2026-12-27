@@ -18,8 +18,8 @@ SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_
            "view/lids", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
-                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/effects_test", "eye_screen_test",
-                 "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
+                 "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
+                 "eye_screen_test", "eye_rest_test", "eye_change_test", "eye_spin_test", "eye_changes_test"]
 # The effects that eye_life_test is written for, as in tools/eyes_preview/CMakeLists.txt: the faults are looked for
 # with these.
 LIFE_TEST_EFFECTS = "Turn,Afterimage,RingPush,Glow,Negative,Blood"
@@ -29,6 +29,7 @@ LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", 
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
+PLAYED = "engine/play/played.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
@@ -80,7 +81,10 @@ FAULTS = {
     "the two images never go together again": (AFTERIMAGE, "if (_to != 0.0f && _time > _hold)", "if (false)"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
-    "the glow never goes out": (GLOW, "if (_to != 0.0f && _time > _hold) _to = 0.0f, _pace = _fade;", ""),
+    "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
+    "a track that is gone is not over": (PLAYED, "_value.set(0.0f), _on = false;", "_value.set(0.0f);"),
+    "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f) _to = 0.0f, _pace = track.cut_pace;", ""),
+    "a track takes the pace of its key for that of the eye": (PLAYED, "return key.pace_per == Per::Pace ? key.pace * _eye_pace : key.pace;", "return key.pace * _eye_pace;"),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),

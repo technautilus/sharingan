@@ -15,6 +15,12 @@ namespace {
 constexpr float Middle     = ScreenSize / 2.0f;
 constexpr float IrisRadius = Radius * feel::Size;
 
+// What the description of the glow says: it has one track, with a key that lights it and one that lets it go out.
+constexpr const play::Track& Light = effects::glow.tracks[0];
+constexpr float MostFrom           = Light.keys[0].to.of.from;                               // So much at least,
+constexpr float HeldFrom           = Light.keys[1].at.times * Light.keys[1].at.varies.from;  // for so many seconds,
+constexpr float Gone               = Light.gone;                                             // and then nothing.
+
 // How much the eye glows, picture by picture: the light comes fast, stays, and goes out without coming again. The
 // slower the eye, the more slowly it goes out.
 void way()
@@ -33,15 +39,15 @@ void way()
                 fading = fading || pose.glow < last;
                 if (fading) assert(pose.glow <= last);
                 most = std::max(most, pose.glow), last = pose.glow;
-                bright += pose.glow > 0.9f * Glow::MostFrom;
+                bright += pose.glow > 0.9f * MostFrom;
                 Pose rest = pose;
                 rest.glow = 0.0f;
                 assert(pose.glow > 0.0f && rest == Pose{});  // It changes nothing else.
             }
-            assert(most >= Glow::MostFrom * 0.99f && most <= 1.0f);
+            assert(most >= MostFrom * 0.99f && most <= 1.0f);
             // There within a third of a second, for as long as it says, and then gone.
-            assert(shown.poses[20].glow > 0.9f * most && bright * Refresh > Glow::HeldFrom - 0.35f);
-            assert(last < 2.0f * Glow::Gone);
+            assert(shown.poses[20].glow > 0.9f * most && bright * Refresh > HeldFrom - 0.35f);
+            assert(last < 2.0f * Gone);
             // When something else may follow, little of it is left.
             assert(shown.poses[std::min(int(shown.times.over / Refresh), int(shown.poses.size()) - 1)].glow < 0.15f);
             longest = std::max(longest, shown.took());
@@ -52,7 +58,7 @@ void way()
     }
     // Cut short at its brightest, it is out within a moment.
     const Shown cut = show(glow, eye, 5, 3.2f, 0.6f);
-    assert(cut.took() < 0.6f + 0.45f && cut.poses.back().glow < 2.0f * Glow::Gone);
+    assert(cut.took() < 0.6f + 0.45f && cut.poses.back().glow < 2.0f * Gone);
 }
 
 // Where the iris is on the screen in a pose, and how far a place is from its middle: on the turned disc, as the eye

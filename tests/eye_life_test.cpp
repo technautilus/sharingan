@@ -486,7 +486,7 @@ Cast cast(Life& life, const EyeDesign& eye)
     if (first >= 0) result.lasted = (last - first + 1) * Refresh;
     assert(result.turned == 0.0f || std::fabs(std::fabs(result.turned) - std::fabs(Turn::Angle)) < 1e-4f);
     assert(life.pose().split == 0.0f && life.pose().glow == 0.0f && negative != 1 && bleeding != 1);
-    assert(result.glow == 0.0f || (result.glow >= Glow::MostFrom * 0.98f && fading));
+    assert(result.glow == 0.0f || (result.glow >= effects::glow.tracks[0].keys[0].to.of.from * 0.98f && fading));
     assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
     // It bleeds for as long as the blood takes to run down, to hang and to run off.
     if (result.blood != 0.0f) {
@@ -1487,7 +1487,9 @@ int main()
 {
     std::printf("memory: the life %zu bytes, the lids %zu bytes, the iris %zu bytes, the screen without its parts %zu bytes\n",
                 sizeof(Life), sizeof(Lids), sizeof(Iris), sizeof(EyeScreen));
-    assert(sizeof(Life) <= 960 && sizeof(Lids) <= 8700);
+    // The life may grow, but not without a word. An effect that is played from its description keeps what the dice
+    // gave each of its keys: some 200 bytes, in the slow memory of the watch, where the life lies with its screen.
+    assert(sizeof(Life) <= 1150 && sizeof(Lids) <= 8700);
     same_again();
     only_at_rest();
     calm();
