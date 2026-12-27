@@ -51,7 +51,8 @@ main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #hints b { color: var(--text); font-weight: 600; margin-right: 3px; }
 .shaker { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; color: var(--text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .shaker:hover { background: var(--raised); }
-.shaker i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--hard, 0) * 100%); background: #6f9bd8; }
+.shaker span { position: relative; }
+.shaker i { position: absolute; z-index: 0; inset: 0 auto 0 0; width: calc(var(--hard, 0) * 100%); background: #2f5c99; }
 #shake { touch-action: none; }
 
 #eyes { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

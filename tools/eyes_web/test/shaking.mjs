@@ -57,10 +57,6 @@ const Second = 59;
   const short = record(3 * Second);
   need(shaken(short).length > 30 && Math.max(...short) < 0.4, `a short press shakes with up to ${Math.max(...short).toFixed(2)}, ${shaken(short).length} pictures long`);
   need(short.slice(-Second).every((one) => one === 0) && bar() === 0 && !get("watch").className, "a short press does not end");
-  // Enter is a click without a press.
-  browser.pictures(8 * Second), button.send("click", { detail: 0 });
-  const enter = record(3 * Second);
-  need(shaken(enter).length > 30 && Math.max(...enter) < 0.4, `Enter shakes with up to ${Math.max(...enter).toFixed(2)}`);
 
   // Held, with the finger and with the space bar: it grows, and stays at the hardest for as long as it is held.
   for (const [what, down, up] of [["the button", () => button.send("pointerdown"), () => window.send("pointerup")],
@@ -72,6 +68,10 @@ const Second = 59;
     up();
     need(record(Second).slice(-20).every((one) => one === 0), `${what} is let go, and it shakes on`);
   }
+  // Enter is a click without a press, and as weak as one after the button was held.
+  browser.pictures(8 * Second), button.send("click", { detail: 0 });
+  const enter = record(3 * Second);
+  need(shaken(enter).length > 30 && Math.max(...enter) < 0.4, `Enter shakes with up to ${Math.max(...enter).toFixed(2)}`);
 }
 
 // A phone. `answer` is what its owner says when the browser asks.

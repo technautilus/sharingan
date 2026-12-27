@@ -114,8 +114,8 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     clearTimeout: (id) => { if (timers.has(id)) timers.get(id).use = null; },
     Worker: class { constructor() { workers.push(this); } postMessage() {} terminate() {} },
   });
-  // `motion` is the DeviceMotionEvent of a phone; without it this is a computer with a mouse.
-  Object.assign(window, { isSecureContext: true, matchMedia: () => ({ matches: !!motion }) }, motion && { DeviceMotionEvent: motion });
+  // `motion` is the DeviceMotionEvent of a phone. Without it this is a computer with a mouse: its browser has the event, too.
+  Object.assign(window, { isSecureContext: true, matchMedia: () => ({ matches: !!motion }), DeviceMotionEvent: motion ?? class {} });
   // It keeps what is asked of it only by name: a window is no plain object.
   window.addEventListener = window.addEventListener.bind(window);
   const context = createContext(window);

@@ -202,7 +202,7 @@ function touch(now) {
   else engine._eye_touch(finger ? 1 : 0, finger?.x ?? 0, finger?.y ?? 0, Math.round(now));
 }
 
-// from: the click, fight: the first of the fight after it. force: of the hand, in g. shown: how full the bars are.
+// from: the click, fight: the first of the fight after it. force: of the hand, in g. shown: how full the buttons are.
 const shake = { from: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
 function hold(held) {
   if (held && !shake.held) shake.from = performance.now(), shake.fight = 0, shake.force = Weak;
@@ -227,7 +227,7 @@ function shaking(now) {
   engine._eye_shake(on ? shake.force : 0);
   if (on !== shake.on) get("watch").classList.toggle("shaken", shake.on = on);
 }
-// The bars on the buttons have the number that the eye gets. It falls between two strokes: they fall slower.
+// The buttons are filled as far as the number says that the eye gets. It falls between two strokes: they fall slower.
 function showShaking(seconds) {
   const shown = Math.max(engine._eye_shaken(), shake.shown - 1.5 * seconds, 0);
   if (shown !== shake.shown) get("stage").style.setProperty("--hard", (shake.shown = shown).toFixed(2));
@@ -246,9 +246,9 @@ function feel({ accelerationIncludingGravity: force, rotationRate: turn }) {
 }
 function useSensor(on, says) {
   sensor.on = on;
-  window[on ? "addEventListener" : "removeEventListener"]("devicemotion", feel);
-  if (!on) engine?._eye_feel(0, 0, 1, 0, 0, 0);
-  write(get("sensor").firstElementChild, on ? "sensorOff" : "sensorOn");
+  if (on) window.addEventListener("devicemotion", feel);
+  else window.removeEventListener("devicemotion", feel), engine?._eye_feel(0, 0, 1, 0, 0, 0);
+  write(get("sensor").lastElementChild, on ? "sensorOff" : "sensorOn");
   write(get("sensor-says"), says || (() => ""));
 }
 get("sensor").addEventListener("click", async () => {

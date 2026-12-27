@@ -29,7 +29,7 @@ open build/eyes_web/page/index.html
 | Hold *Shake*, or the space bar on it | Grows from 0.3 seconds on, is at the hardest after 1.5 seconds, and stays there until you let go | up to about 0.95 |
 | *Use the motion sensor*, on a phone | You shake the phone itself | what the sensor says |
 
-The bar on the button shows the strength, from 0 to 1. This is the number that the life of the eye gets on the watch, and it comes from the same class, [`shaking.h`](../../main/apps/app_eyes/engine/model/shaking.h): the button stands for a hand that moves the watch to and fro four times a second, with 0.8 to 3 g. How hard a real hand shakes has not been measured.
+The button fills with blue as the strength grows, from 0 to 1. This is the number that the life of the eye gets on the watch, and it comes from the same class, [`shaking.h`](../../main/apps/app_eyes/engine/model/shaking.h): the button stands for a hand that moves the watch to and fro four times a second, with 0.8 to 3 g. How hard a real hand shakes has not been measured.
 
 The browser gives the motion sensor only to a page with an `https` address, and an iPhone asks its owner first. So the button for it is there on a phone at the published address, and not on a computer or in a page that is opened from the disk. The page keeps nothing of what the sensor says and sends it nowhere. While a finger lies on the eye, or while the eye still turns after a key, shaking does nothing, as on the watch.
 
