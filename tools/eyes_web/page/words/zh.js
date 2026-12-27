@@ -13,6 +13,9 @@ WORDS.zh = {
   tapDoes: "发动瞳力",
   drag: "拖动",
   dragDoes: "转动花纹",
+  dragLooks: "它看着手指",
+  dragPushes: "推动虹膜",
+  dragNothing: "它不看手指",
   keysDo: "切换眼睛",
   shake: "摇晃",
   shakeDoes: "按住按钮，摇晃逐渐加强",
@@ -65,6 +68,7 @@ WORDS.zh = {
   uprightOne: "1 个方向",
   uprightWays: "{n} 个方向",
   mayTurn: "发动瞳力时可以转动",
+  standsStill: "这只眼睛的性格不会让花纹转动。它就按画好的方向摆着。",
 
   around: "花纹外面的眼睛",
   posedEye: "眼皮这样时的眼睛",
