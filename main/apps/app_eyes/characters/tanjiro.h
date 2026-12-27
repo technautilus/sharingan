@@ -21,12 +21,12 @@ inline constexpr int StareOf  = 0;
 inline constexpr int EmberOf  = 0;
 
 // A blink: ordinary and whole.
-inline constexpr float LidShut  = 0.075f;  // The lids come down in four or five pictures,
-inline constexpr float LidHeld  = 0.045f;  // stay shut for three,
-inline constexpr float LidOpen  = 0.17f;   // and open in ten.
-inline constexpr float HoldFrom = 4.0f;    // He rests on you for four to eight seconds,
-inline constexpr float HoldTo   = 8.0f;
-inline constexpr int TwiceOf    = 14;  // and one of so many blinks comes twice.
+inline constexpr float LidShut     = 0.075f;  // The lids come down in four or five pictures,
+inline constexpr float LidHeld     = 0.045f;  // stay shut for three,
+inline constexpr float LidOpen     = 0.17f;   // and open in ten.
+inline constexpr float HoldFrom    = 4.0f;    // He rests on you for four to eight seconds,
+inline constexpr float HoldTo      = 8.0f;
+inline constexpr int TwiceOf       = 14;  // and one of so many blinks comes twice.
 inline constexpr float BlinkVaries = 0.12f;
 inline constexpr int QuickOf       = 12;
 inline constexpr float QuickFrom   = 0.62f;
@@ -66,8 +66,9 @@ inline constexpr float TinyTo       = 1.80f;
 
 // The power. First the breath in: the ball comes a little nearer and the lids open, every time. He is no Uchiha, and
 // pays the same whatever kind of eye the table takes his for. It costs him an effort and does not tire him.
-inline constexpr float StareNear  = 0.030f;
-inline constexpr float StareTight = 0.0f;  // The pattern draws together only when he has the thread: that is the effect.
+inline constexpr float StareNear = 0.030f;
+inline constexpr float StareTight =
+    0.0f;  // The pattern draws together only when he has the thread: that is the effect.
 inline constexpr Power Powers[] = {
     {0.45f, 0.25f, 4.4f, false},
     {0.45f, 0.25f, 4.4f, false},

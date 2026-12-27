@@ -10,7 +10,7 @@
 
 // Four people, so four characters. That of the pack is Tanjiro's, as its style is; each of the others has a file of
 // its own, which says every number that the eye uses. README.md has the profile of each.
-#define EYES_CHARACTER tanjiro
+#define EYES_CHARACTER  tanjiro
 #define EYES_CHARACTERS (nezuko, nezuko), (rengoku, rengoku), (muzan, muzan)
 
 // Without the turn: these eyes have an above and a below, and would stand on their heads. The heartbeat is for the

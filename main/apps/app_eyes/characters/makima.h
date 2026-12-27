@@ -21,12 +21,12 @@ inline constexpr int StareOf  = 0;
 inline constexpr int EmberOf  = 0;
 
 // A blink: few, slow and whole.
-inline constexpr float LidShut  = 0.12f;  // The lids come down in seven pictures,
-inline constexpr float LidHeld  = 0.06f;  // stay shut for three or four,
-inline constexpr float LidOpen  = 0.28f;  // and open in seventeen.
-inline constexpr float HoldFrom = 6.0f;   // She rests on you for six to twelve seconds,
-inline constexpr float HoldTo   = 12.0f;
-inline constexpr int TwiceOf    = 1000;  // Never twice.
+inline constexpr float LidShut     = 0.12f;  // The lids come down in seven pictures,
+inline constexpr float LidHeld     = 0.06f;  // stay shut for three or four,
+inline constexpr float LidOpen     = 0.28f;  // and open in seventeen.
+inline constexpr float HoldFrom    = 6.0f;   // She rests on you for six to twelve seconds,
+inline constexpr float HoldTo      = 12.0f;
+inline constexpr int TwiceOf       = 1000;  // Never twice.
 inline constexpr float BlinkVaries = 0.10f;
 inline constexpr int QuickOf       = 0;
 inline constexpr int SlowOf        = 30;
@@ -62,7 +62,7 @@ inline constexpr float TinyTo       = 4.00f;
 // and it comes after the same time and at the same speed each time. It costs her nothing.
 inline constexpr float StareNear  = 0.0f;
 inline constexpr float StareTight = 0.0f;
-inline constexpr Power Powers[] = {
+inline constexpr Power Powers[]   = {
     {0.00f, 0.00f, 3.4f, false},
     {0.00f, 0.00f, 3.4f, false},
     {0.00f, 0.00f, 3.4f, false},

@@ -21,12 +21,12 @@ inline constexpr int StareOf  = 10;
 inline constexpr int EmberOf  = 5;
 
 // A blink: quick and whole, and not often.
-inline constexpr float LidShut  = 0.050f;  // The lids come down in three pictures,
-inline constexpr float LidHeld  = 0.034f;  // stay shut for two,
-inline constexpr float LidOpen  = 0.11f;   // and are open again in seven.
-inline constexpr float HoldFrom = 5.0f;    // He looks straight at you for five to eight seconds.
-inline constexpr float HoldTo   = 8.0f;
-inline constexpr int TwiceOf    = 1000;  // Never twice.
+inline constexpr float LidShut     = 0.050f;  // The lids come down in three pictures,
+inline constexpr float LidHeld     = 0.034f;  // stay shut for two,
+inline constexpr float LidOpen     = 0.11f;   // and are open again in seven.
+inline constexpr float HoldFrom    = 5.0f;    // He looks straight at you for five to eight seconds.
+inline constexpr float HoldTo      = 8.0f;
+inline constexpr int TwiceOf       = 1000;  // Never twice.
 inline constexpr float BlinkVaries = 0.08f;
 inline constexpr int QuickOf       = 60;
 inline constexpr float QuickFrom   = 0.60f;
