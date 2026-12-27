@@ -461,7 +461,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         // it ever goes back. The eye is on you all the time and does not blink, and nothing else shows the power.
         if (const Flow blood = pose.blood; blood.to > blood.from) {
             assert(Blood().fits(eye) && bleeding != 2 && negative == 0 && blood.from >= flow.from && blood.to >= flow.to);
-            assert(blood.from >= 0.0f && blood.to <= 1.0f && (blood.from == 0.0f || pictures * Refresh > Blood::HeldFrom));
+            assert(blood.from >= 0.0f && blood.to <= 1.0f && (blood.from == 0.0f || pictures * Refresh > effects::blood.moves.held.from));
             assert(speed < 0.5f && pose.split < 0.03f && result.glow == 0.0f && far(pose) == 0.0f && pose.upper < 0.9f);
             bleeding = 1, flow = blood;
             result.blood += Refresh;
@@ -491,8 +491,8 @@ Cast cast(Life& life, const EyeDesign& eye)
     assert(result.negative == 0.0f || (result.negative > 0.35f && result.negative < 0.6f));
     // It bleeds for as long as the blood takes to run down, to hang and to run off.
     if (result.blood != 0.0f) {
-        assert(result.blood > Blood::RunTime + Blood::HeldFrom + Blood::OffTime - 0.1f);
-        assert(result.blood < Blood::RunTime + Blood::HeldTo + Blood::OffTime + 0.1f);
+        assert(result.blood > effects::blood.moves.out + effects::blood.moves.held.from + effects::blood.moves.back - 0.1f);
+        assert(result.blood < effects::blood.moves.out + effects::blood.moves.held.to + effects::blood.moves.back + 0.1f);
     }
     const Life::Pose end = life.pose();
     const int shows      = result.shows();
@@ -626,8 +626,8 @@ void power()
         assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
         // Only now and then, of the times without a glow. And blood only in an eye that has Amaterasu, of the times
         // that the negative leaves to it.
-        assert(dark > 40 && kind.closed > dark / (3 * Negative::Of) && kind.closed < 2 * dark / Negative::Of);
-        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * Blood::Of) && kind.bled < 2 * dark / Blood::Of);
+        assert(dark > 40 && kind.closed > dark / (3 * effects::negative.closes_of) && kind.closed < 2 * dark / effects::negative.closes_of);
+        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * effects::blood.closes_of) && kind.bled < 2 * dark / effects::blood.closes_of);
         else assert(kind.bled == 0);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
         // From hardly anything to all that the kind opens them, and open only now and then.
@@ -731,7 +731,7 @@ void power()
                 assert(now.from > before.from && now.to >= before.to && now.to <= 1.0f);
                 before = now, left = i;
             }
-            assert(key ? left < Quick : left * Refresh > 0.4f && left * Refresh < Blood::OffTime + 0.05f);
+            assert(key ? left < Quick : left * Refresh > 0.4f && left * Refresh < effects::blood.moves.back + 0.05f);
         }
     }
 }

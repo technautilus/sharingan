@@ -7,11 +7,13 @@
 #include "../../effects/effect.h"
 #include "../../model/feel.h"
 #include "../../model/soft.h"
+#include "moved.h"
 #include "track.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace eyes::play {
 
@@ -37,8 +39,11 @@ public:
     }
     bool fits(const EyeDesign& eye) const override
     {
-        const Fits& those = _described->fits;
-        return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
+        return play::fits(_described->fits, eye);
+    }
+    int closes() const override
+    {
+        return _described->closes_of;
     }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override
@@ -289,17 +294,23 @@ private:
     std::array<Playing, MostTracks> _tracks{};
 };
 
+// Who carries this description out: a motion needs none of the room that tracks do.
+template <const play::Effect& Described>
+using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Played, Moved>;
+
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
  * play::PlayedAs<effects::glow>;`. A description that the player cannot carry out does not compile.
+ * An effect that is for some eyes by their names says so in a class of its own on top of this one, as effects/blood.h
+ * does.
  */
 template <const play::Effect& Described>
-class PlayedAs final : public Played {
+class PlayedAs : public PlayerOf<Described> {
     static_assert(sound(Described),
                   "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
 
 public:
-    PlayedAs() : Played(Described)
+    PlayedAs() : PlayerOf<Described>(Described)
     {
     }
 };

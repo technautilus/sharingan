@@ -15,7 +15,7 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
 | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
 | `view/` | The drawing. |
-| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, and `played.h` carries it out. |
+| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
 
@@ -165,7 +165,25 @@ Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 second
 
 The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
-What a description cannot say yet: that it is for some eyes by their names, that it closes a use of the power, a turn that ends exactly one turn further on, and the bursts of the negative and the blood, which are timed to the panel. Such an effect is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
+Two effects are not a value that comes and goes: the negative and the blood. Their time belongs to how they are drawn and to the refresh of the panel, so their way is a **motion** of the engine, in `engine/play/moved.h`. Such a description has no tracks. It names the motion and gives its numbers, as [`effects/negative.h`](effects/negative.h) does:
+
+```cpp
+inline constexpr play::Effect negative = {
+    .name      = "negative",
+    .closes_of = 6,
+    .moves     = {.motion = play::Motion::Burst, .out = 0.10f, .held = {0.22f, 0.40f}, .back = 0.05f},
+};
+```
+
+| Part | What it says |
+| --- | --- |
+| `motion` | `Burst`: the ring of the negative bursts out from the middle to the rim, and the picture comes back the same way. `Flow`: blood runs down from the lower lid, hangs, and runs off; its `back` must be shorter than its `out`. |
+| `out`, `held`, `back` | Seconds until it is there, seconds that it stays, from which the dice pick, and seconds until it has left, also when it is cut short. |
+| `closes_of` | One time in so many it closes a use of the power: what `closes()` returns. A description with tracks can say it too. |
+
+The two times of a burst are a few refreshes of the panel, less a little: six and three. So its edge comes to the rim right before a picture, and only that one picture sends the whole screen. Another time of it plays as well, but may cost a second such picture, and nothing refuses it.
+
+What a description cannot say yet: that it is for some eyes by their names, and a turn that ends exactly one turn further on. The blood names its eyes in a small class on top of its description. An effect that needs more than that is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
 
 ### Add an effect
 

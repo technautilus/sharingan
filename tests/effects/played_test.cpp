@@ -333,6 +333,13 @@ static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[
 // The lids let go after another effect may follow.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; })));
 
+// How often it closes a use of the power is a number of the description. Without it, it is none of those that do.
+constexpr play::Effect ClosingDescribed = {.name = "closing", .tracks = {Good}, .closes_of = 5};
+void closing()
+{
+    assert(play::PlayedAs<ClosingDescribed>().closes() == 5 && Afterimage().closes() == 0);
+}
+
 }  // namespace
 
 int main()
@@ -343,5 +350,6 @@ int main()
     counts_down();
     held_at_rest();
     which_eyes();
+    closing();
     std::puts("ok");
 }
