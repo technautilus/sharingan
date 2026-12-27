@@ -209,6 +209,7 @@ WORDS.zh = {
     lower_line_in: ["下眼线，内", "下眼线在内眼角有多宽"],
     lower_line: ["下眼线，中", "下眼线在两个眼角正中间有多宽"],
     lower_line_out: ["下眼线，外", "下眼线在外眼角有多宽"],
+    lower_line_shut: ["下眼线，闭眼", "闭眼时，下眼线的宽度保留多少：1 是全部，0 是没有"],
     tip_in: ["内侧线尖", "眼线从内眼角再伸出去多远，收成一个尖"],
     tip_out: ["外侧线尖", "眼线从外眼角再伸出去多远，收成一个尖"],
     tip_out_drop: ["线尖下垂", "外侧的尖比两片眼皮的正中低多少：小于 0 就是往上挑"],
@@ -251,7 +252,7 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
-    "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot change from eye to eye yet: leave the line out of that style.":
+    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
       "目前每只眼睛的虹膜大小必须与包相同。",
   },
 };

@@ -37,14 +37,13 @@ const Said& said_of(const StyleField& field)
     return Outlined;
 }
 
-// What cannot change from eye to eye, with the sentence of the build that refuses it; nothing for all the rest. Once the
-// engine has a size of the iris for each eye, this is empty, and the page has a control for it: test/styles.mjs says when
-// styles/styles.h does not refuse it any more.
+// What the page cannot change, and what it says of that; nothing for all the rest. A style for single eyes can have an
+// iris of its own size (engine/model/sized.h). For the page, the engine would have to be built for every size: once
+// styles::Sized begins with "Live ||", this can go.
 std::string_view fixed(const StyleField& field)
 {
     if (field.place != offsetof(Style, iris_size)) return "";
-    return "A style of EYES_STYLES has another IrisSize than the style of the pack. The size of the iris cannot change from "
-           "eye to eye yet: leave the line out of that style.";
+    return "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.";
 }
 
 // The shortest number that gives this value when it is read.
