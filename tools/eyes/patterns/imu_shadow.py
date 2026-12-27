@@ -1,6 +1,6 @@
 """Imu of One Piece as a shadow on the throne, before the face was seen: a flat red that shines in the dark, with one thin
-pale ring and a small upright mark in it. Drawn for this app after the anime. It wants the lids of styles/throne.h,
-which leave only two small triangles of white."""
+pale ring and a small upright mark in it. Drawn for this app after the anime. It wants the lids of
+styles/imu_shadow.h, which leave only two small triangles of white."""
 
 from drawing import Eye, path
 
