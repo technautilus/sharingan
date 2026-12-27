@@ -90,6 +90,7 @@ FAULTS = {
     "an effect forgets what the stare has done already": (PLAYED, "const float less = number(key.to.less);", "const float less = 0.0f;"),
     "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
     "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),
+    "a track that is cut short counts on from where it was": (PLAYED, "            _time = std::max(_time, _end);\n", ""),
     "an effect for eyes with shapes is shown by rings": (PLAYED, "(!those.shapes || !eye.contours.empty())", "true"),
     "an effect for some kinds of eyes is shown by all greater ones": (PLAYED, " && eye.level <= those.greatest", ""),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),

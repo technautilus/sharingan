@@ -136,6 +136,8 @@ private:
             _next = _count;
             if (track.cut == Cut::Finish) return;
             if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;
+            // What is counted from its last key begins now.
+            _time = std::max(_time, _end);
             // Cut short before anything of it was seen: there is nothing to end.
             if (_value.value == 0.0f) _on = false;
         }
@@ -161,6 +163,7 @@ private:
             if (after.per == Per::Key) {
                 return _next < _count ? std::max(_end - _time, 0.0f) + after.left / _unit : after.left_gone / _pace;
             }
+            if (track.cut == Cut::Rest) return std::max(_end + after.left - _time, 0.0f);
             const float last = _next < _count ? _end : _until != Never ? _until : _time;
             return std::max(last - _time, 0.0f) + after.left;
         }

@@ -134,7 +134,8 @@ struct Out {
 };
 
 // What a track says about its time, counted from its last key: from when that one is there, if it is held, and else
-// from its moment. In seconds, or in 1 / the pace of that key.
+// from its moment. In seconds, or in 1 / the pace of that key. A cut that sends the track to rest is as good as the end
+// of that key: in seconds, the track counts down to `left` from there. One that finishes says `left` until it is over.
 struct After {
     float held      = 0.0f;  // The lids hold their pose of the power until here.
     float over      = 0.0f;  // Another effect may follow.

@@ -169,6 +169,32 @@ void numbers_of_the_character()
     });
 }
 
+// How long it takes yet: a track that a cut sends to rest counts the seconds down, from its beginning and from the cut.
+void counts_down()
+{
+    play::PlayedAs<NearNamed> near;
+    for (const int stop_at : {-1, 3, 12, 30}) {
+        Dice dice(1);
+        const Times times = near.plan({eye_of(Level::Tomoe), 5.6f}, dice);
+        near.begin();
+        float before = times.over;
+        assert(near.left() == before);
+        for (int picture = 0; !near.over(); ++picture) {
+            if (picture == stop_at) {
+                near.stop();
+                // Before the key has let go, the cut brings that forward. After it, there is nothing to bring forward.
+                assert(picture < 9 ? near.left() < before && std::fabs(near.left() - 0.6f) < 1e-6f
+                                   : near.left() == before);
+                before = near.left();
+            }
+            near.update(Refresh);
+            if (!near.over()) assert(std::fabs(near.left() - std::max(before - Refresh, 0.0f)) < 1e-6f);
+            before = near.left();
+        }
+        assert(before == 0.0f);
+    }
+}
+
 // A key that sends the value to rest and is held changes only its pace after that: as two keys would. The value comes
 // back so fast that it swings past its rest when it is slowed down, and that is not its end.
 constexpr play::Effect let_go(play::List<play::Key, play::MostKeys> keys)
@@ -297,6 +323,7 @@ int main()
     as_their_classes();
     two_tracks();
     numbers_of_the_character();
+    counts_down();
     held_at_rest();
     which_eyes();
     std::puts("ok");
