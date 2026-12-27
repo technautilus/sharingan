@@ -7,7 +7,7 @@
 # them: build/eyes_preview/eye_cost_test write.
 #
 # left and piece are written by hand. They are the line "fast memory left" of the measuring firmware, which has less of
-# it than the normal one (27995, largest piece 16384): a choice has to fit into both.
+# it than the normal one: a choice has to fit into both.
 
 style uchiha
 character uchiha
@@ -62,5 +62,5 @@ table 7004 shades
 table 19600 figure
 table 8672 lids
 table 9000 halo
-left 19875
-piece 13824
+left 28463
+piece 16384
