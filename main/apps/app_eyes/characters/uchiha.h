@@ -176,6 +176,7 @@ inline constexpr float LaughMost = 0.0f;  // A smile with shut lids.
 inline constexpr float FightSlant  = 0.0f;  // while it fights, until it has answered to the end,
 inline constexpr float ShakenSlant = 0.0f;  // while shaking makes it dizzy or disturbs it, as long,
 inline constexpr float RestSlant   = 0.0f;  // and at any other time.
+inline constexpr float RestSmile   = 0.0f;  // At such a time it may also smile, by this part of SmileMost.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
