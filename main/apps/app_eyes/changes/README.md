@@ -58,6 +58,44 @@ The eye does not spin. Its pupil flows from the old form into the new one where 
 - Select it: put `NewPupil` before `Rings` in the list of a pack, or alone if all of its eyes are such eyes.
 - Made by Yunho Ding, with Claude.
 
+### Surface
+
+<img src="../../../../docs/images/changes/surface.gif" width="200" alt="An oval pupil and a wreath of short hairs come out of a pale eye where they stand, and sink back into it">
+
+The pattern comes out of the iris where it stands, quickly, and sinks back into it. The eye does not turn. It is made for two eyes of one kind, one without a pattern and one with it, such as a Byakugan at rest and in use.
+
+- File: [`surface.h`](surface.h)
+- Select it: put `Surface` into the list of a pack, before a change that is for all eyes of one kind.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+### Bloom
+
+<img src="../../../../docs/images/changes/bloom.gif" width="200" alt="A wreath of short hairs sinks into a pale eye where it stands, and a flower with a blue iris grows out of the pupil. Then the flower draws together into the pupil, and the wreath comes out again">
+
+The old pattern sinks into the iris where it stands. Then the new colours and shapes grow out of the pupil, in about a second. Going back they draw together into it, and the old pattern comes out again. The eye does not turn. It is made for two eyes of different kinds, such as the Tenseigan that grows out of a Byakugan. No shape turns into another one.
+
+- File: [`bloom.h`](bloom.h)
+- Select it: put `Bloom` into the list of a pack, or alone or last: then it is also the change between any two eyes that no other one takes.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+### Kindle
+
+<img src="../../../../docs/images/changes/kindle.gif" width="200" alt="A pale eye goes dark, and in the dark a ring of light around a blue pupil lights up, and back">
+
+The light of the iris goes out, and the next eye lights up in the dark. The eye does not turn, and no shape is seen to move. It is made for an eye without a white, such as the Jogan. If you press the keys quickly, the light comes back softly before it goes out again.
+
+- File: [`kindle.h`](kindle.h)
+- Select it: put `Kindle` first in the list of a pack.
+- Made by Yunho Ding, with Claude. Not measured on the watch.
+
+## Changes for an eye that does not turn
+
+The turning of the pattern is a trait of the Sharingan. These four do not turn the eye: `NewPupil`, `Surface`, `Bloom` and `Kindle`. All others do. For a pack in which no eye turns, name only these. The last one must fit every pair of eyes that is left, and `Bloom` does:
+
+```cpp
+#define EYES_CHANGES Kindle, Surface, Bloom
+```
+
 ## How to select a change
 
 The changes of a watch are one line of its [pack](../packs/README.md). Two eyes get the first change in it that is made for them, so a change for a few eyes stands before one for many. This is the line of the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
@@ -66,7 +104,7 @@ The changes of a watch are one line of its [pack](../packs/README.md). Two eyes 
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 ```
 
-For other changes, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. With the first three it is this. Leave out the names that you do not want:
+For other changes, make a pack of your own. Copy `packs/uchiha/pack.h` to `packs/mine/pack.h` for the same eyes, and change this line. With the first three it is this. Leave out the names that you do not want:
 
 ```cpp
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings

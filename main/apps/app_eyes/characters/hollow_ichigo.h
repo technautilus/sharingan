@@ -88,11 +88,11 @@ inline constexpr float StareEvery = 7.0f;    // Not more often than this.
 // What the power costs an eye is seen in its lids (character.h). The weakest tears them open, strains while the power
 // shows, and is tired afterwards; the strongest hardly moves them, and takes its time.
 inline constexpr Power Powers[] = {
-    // By level: tomoe, Mangekyo, the Eternal one, Rinnegan.
-    {1.00f, 0.60f, 6.0f, false},
+    // His pack has one kind of eye, so the first line counts.
     {0.95f, 0.50f, 5.4f, false},
-    {0.70f, 0.20f, 4.6f, false},
-    {0.40f, 0.00f, 3.8f, false},
+    {0.95f, 0.50f, 5.4f, false},
+    {0.95f, 0.50f, 5.4f, false},
+    {0.95f, 0.50f, 5.4f, false},
 };
 inline constexpr float CastHoldFrom = 0.04f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 0.20f;
@@ -134,15 +134,28 @@ inline constexpr After AfterShake  = After::Glare;
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
-inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
-inline constexpr float EmberEvery    = 35.0f;  // By itself not more often than this,
-inline constexpr float EmberFrom     = 0.45f;  // so much,
-inline constexpr float EmberTo       = 0.75f;
+inline constexpr float GlareGlow  = 0.0f;   // In the glare it glows so much.
+inline constexpr float GlareLight = 0.0f;   // And his iris is no lighter with narrow lids: no source gives him a light.
+inline constexpr float EmberEvery = 35.0f;  // By itself not more often than this,
+inline constexpr float EmberFrom  = 0.45f;  // so much,
+inline constexpr float EmberTo    = 0.75f;
 inline constexpr float EmberHeldFrom = 1.4f;  // for so many seconds, with the time in which it comes,
 inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
+
+// Whether its pattern turns, and what it does under a finger: engine/kinds/answers.h.
+// He shakes and does not spin. A finger does not lead him: the look is there before you expect it. That it runs ahead
+// of the finger and waits for it is not possible yet.
+inline constexpr bool Turns        = false;
+inline constexpr Finger OnFinger   = Finger::Look;
+inline constexpr float FingerPace  = 45.0f;  // So fast it goes with the finger,
+inline constexpr float FingerBack  = 30.0f;  // and back.
+inline constexpr float FingerFar   = 1.0f;   // As far as he looks at most.
+inline constexpr float FingerTight = 0.03f;  // His iris jumps together when it comes.
+inline constexpr bool FingerBlinks = false;
+inline constexpr bool FingerCasts  = false;
 
 // What his power shows: he laughs, and then he is there.
 inline constexpr Listed Effects[] = {{"Laugh"}};

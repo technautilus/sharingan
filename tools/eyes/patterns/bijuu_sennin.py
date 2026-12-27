@@ -13,7 +13,7 @@ BAR = path("M 80,150 C 80,142 90,139 104,138 C 116,137 122,136 128,132 L 172,132
 EYE = Eye(
     name="九尾仙人",
     about="Naruto Uzumaki · Sage Mode with the Nine-Tails",
-    kind="eternal",
+    kind="high",
     shapes=[(SLIT.union(BAR), 1)],
     colours=[(0, (255, 236, 110)), (0.80, (255, 230, 80)), (0.82, (250, 204, 50)), (0.97, (250, 204, 50)),
              (0.99, (16, 8, 0)), (1, (16, 8, 0))],

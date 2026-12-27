@@ -31,12 +31,14 @@ constexpr uint32_t Seeds[] = {1u, 77u, f::LifeSeed};
 
 bool sound(const Pose& pose)
 {
-    const float reach = f::LookWide + f::TinyJump + 1e-4f;
+    // A fight may go further than the look of a calm eye.
+    const float more = std::max(1.0f, f::FightReach), reach = more * f::LookWide + f::TinyJump + 1e-4f;
     for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
                          pose.near, pose.tight, pose.split, pose.turn, pose.glow})
         if (!std::isfinite(number)) return false;
     return part(pose.upper) && part(pose.lower) && part(pose.glare) && part(pose.white) && part(pose.glow) &&
-           std::fabs(pose.look.x) <= reach && pose.look.y >= -f::FightUp - f::TinyJump && pose.look.y <= f::FightDown + f::TinyJump;
+           std::fabs(pose.look.x) <= reach && pose.look.y >= -more * f::FightUp - f::TinyJump &&
+           pose.look.y <= more * f::FightDown + f::TinyJump;
 }
 bool shut(const Pose& pose)
 {

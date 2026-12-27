@@ -28,6 +28,7 @@ inline constexpr float QuickFrom    = 0.55f;
 inline constexpr float QuickTo      = 0.75f;
 inline constexpr int SlowOf         = 0;
 inline constexpr float TinyJump     = 0.0f;
+inline constexpr Finger OnFinger    = Finger::Nothing;  // He goes on looking at you.
 inline constexpr float CastHoldFrom = 1.40f;
 inline constexpr float CastHoldTo   = 2.20f;
 

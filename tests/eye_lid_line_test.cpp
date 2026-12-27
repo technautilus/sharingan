@@ -57,6 +57,13 @@ std::vector<Named> poses(const Style& style)
             {"in the glare", {.upper = upper, .lower = lower, .glare = 1.0f, .white = 1.0f}},
             {"half shut", {.upper = 0.6f, .lower = lower, .white = 1.0f}},
             {"nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f}},
+            {"worried", {.upper = upper, .lower = lower, .white = 1.0f, .slant = -1.0f}},
+            {"angry", {.upper = upper, .lower = lower, .white = 1.0f, .slant = 1.0f}},
+            {"with a third of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.33f}},
+            {"with most of a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 0.8f}},
+            {"with a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing, nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"laughing", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
             {"shut", {.upper = 1.0f, .lower = lower, .white = 1.0f}}};
 }
 
@@ -204,6 +211,37 @@ void tips(int which)
     // Beside a point of its own, the line of this eye ends about in the row of the corner.
     need(std::fabs(row - style.shape.outer_y - style.tip_out_drop) < 0.10f,
          "TipOutDrop moves the outer point: it lies " + said(row - style.shape.outer_y) + " radii below the corner");
+}
+
+// A face moves the corners and turns the upper lid near one of them: the points of the line go with the corners, and
+// the line turns there without a horn. Its upper edge goes up to one top, and down from there.
+void faces(int which)
+{
+    Eye eye(which);
+    const Style& style = eye.lids->style();
+    const float iris   = Radius * feel::Size;
+    for (const auto& [name, pose] : poses(style)) {
+        if (pose.smile == 0.0f && pose.slant == 0.0f) continue;
+        eye.pose(pose);
+        const std::string where = std::string(", ") + name;
+        const auto middle = [&](int x) { return (eye.lids->outer(x).lower + eye.lids->outer(x).upper) / (2.0f * Sub); };
+        const int from = int(Radius + style.shape.inner_x * iris), to = int(Radius + style.shape.outer_x * iris);
+        for (const int x : {from, to})
+            need(std::fabs(middle(x - 1) - middle(x + 1)) < 5.0f,
+                 "a point of the line begins where the line ends: it is " + said(middle(x + 1) - middle(x - 1)) +
+                     " rows off" + where + at(x, 0));
+        const auto row = [&](int x) { return eye.lids->outer(x).upper / float(Sub); };
+        int top        = from + 1;
+        for (int x = from + 1; x < to; ++x) top = row(x) < row(top) ? x : top;
+        for (const int side : {-1, 1}) {
+            float low = row(top);
+            for (int x = top; x > from && x < to; x += side) {
+                need(row(x) > low - 1.0f, "the line turns at a corner without a horn: it rises again by " +
+                                              said(low - row(x)) + " rows" + where + at(x, 0));
+                low = std::max(low, row(x));
+            }
+        }
+    }
 }
 
 // Shut, the two lines are one: no light of the eye, one piece in every column, and as wide as both together.
@@ -463,8 +501,8 @@ int main()
             nothing(which), ++plain;
             continue;
         }
-        around(which), widths(which), gives_way(which), tips(which), shut(which), light(which), beside_the_lids(which), night(which),
-            leaving(which);
+        around(which), widths(which), gives_way(which), tips(which), faces(which), shut(which), light(which),
+            beside_the_lids(which), night(which), leaving(which);
         std::printf("%s: the line lies around the eye, as wide as its style says, and shut it is one line\n",
                     design_file(which)),
             ++lined;

@@ -53,6 +53,12 @@ inline constexpr float LockTo      = 0.42f;
 inline constexpr float GlarePace   = 4.0f;
 inline constexpr float GlareFrom   = 3.4f;
 inline constexpr float GlareTo     = 5.6f;
+// His look follows the finger as a cat's does, and tears itself away when the finger goes. That he has enough of it
+// while it is still there is not possible yet.
+inline constexpr float FingerPace  = 16.0f;
+inline constexpr float FingerBack  = 30.0f;
+inline constexpr float FingerFar   = 0.9f;
+inline constexpr float FingerTight = 0.0f;
 
 // What his power shows: he leaps.
 inline constexpr Listed Effects[] = {{"Pounce"}};

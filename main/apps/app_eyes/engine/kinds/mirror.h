@@ -17,13 +17,16 @@ constexpr Arc mirrored(const Arc& arc)
 {
     return {-arc.x, arc.y, arc.pull};
 }
-constexpr Outline mirrored(const Outline& o)
+constexpr Outline mirrored(const Outline& left)
 {
+    const Outline o = faced(left);  // Its faces turn at the inner and the outer corner, not at the left and the right.
     return {-o.outer_x, o.outer_y, -o.inner_x, o.inner_y,
             mirrored(o.wide_upper), mirrored(o.wide_lower),
             mirrored(o.rest_upper), mirrored(o.rest_lower),
             mirrored(o.glare_upper), mirrored(o.glare_lower),
-            mirrored(o.shut)};
+            mirrored(o.shut),
+            mirrored(o.smile_lower), mirrored(o.smile_shut), mirrored(o.worried_upper), mirrored(o.angry_upper),
+            {o.smile_corners.outer, o.smile_corners.inner}, {o.worried_corners.outer, o.worried_corners.inner}};
 }
 
 }  // namespace eyes

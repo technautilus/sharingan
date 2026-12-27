@@ -9,7 +9,7 @@ The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he co
 
 ![Both eyes in five states](states.png)
 
-*From left to right: at rest, half covered, turned by a finger, and two moments of the power: the Cero gathers and is shot, and the light of the second release goes out.*
+*From left to right: at rest, half covered, under a finger at its left, and two moments of the power: the Cero gathers and is shot, and the light of the second release goes out.*
 
 **Why these two.** His iris is the large one of the four eyes of Bleach, and the two small ones are in the pack [`hollow`](../hollow/README.md). The packs were made when all eyes of a pack had irises of one size. [A single eye can be smaller](../README.md#a-smaller-eye) now, so the four could become one pack.
 
@@ -20,6 +20,8 @@ The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he co
 **A tap** changes nothing in his face. After a pause comes his power, and the lids take no part in it. His is the Cero: light gathers in the eye while the iris is drawn in, and then it is let go. That of the second release has no light: the iris draws far back in its dark ball, stays there as a small point, and comes back as slowly.
 
 Seldom the second release is also too fast to be followed: then his slit is seen twice for a moment.
+
+**A finger** does not turn the pattern of either eye. Ulquiorra's look follows it, slowly and exactly, and is back on you as soon as it is gone. The second release goes on looking at you.
 
 **Shaking** does not move him in either form, however hard it is. He looks at you, and when it is over he blinks once, slowly.
 
@@ -36,12 +38,12 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Turning | By itself: no. With its power: no. At a key: no. His pupil is an upright slit. |
 | Habits | Rests on you for long, and the look does not wander: "this eye of mine perceives all". [2] About every ten to fifteen seconds it jumps to a point beside you, holds it for one and a half to two and a half seconds, and jumps back, and the lids stay where they are. He measures: a conclusion from how he judges others. [1] It never drifts: that would be boredom. Few, slow, whole blinks, one at a time: a conclusion. The lids stay half lowered and never open wide; so they are in each still. |
 | A tap | Nothing in the lids shows that he noticed. After a pause comes his power. No mood. |
-| A finger | The iris is not turned. The look follows the finger, slowly and exactly, and is back on you as soon as the finger is gone. A choice. |
+| A finger | His pattern does not turn. The look follows the finger, slowly and exactly, and is back on you as soon as the finger is gone. A choice. |
 | Shaking | Weakly: unmoved. In his first fight with Ichigo he only takes his hands out of his pockets. [4] Hard: unmoved as well; of the strongest blow he says "That surprised me a little." [2] He comes out of it with scratches. [5] When it is over he blinks once, slowly: a choice. |
 | Effects | `Cero`, as above. Seldom, when it can be drawn: he gives his eye. To report to Aizen he takes out his left eye and crushes it, and its dust shows everybody what he saw. [1] [3] |
 | Never | Wide lids, trembling, a grin, a glare with a light in it, haste, dizziness. No `Glow`: no source shows his eyes shining. No `Afterimage`: before his release no source gives him a speed that is his own. |
 | Not known | How he blinks. Whether anything shows in the eye when he fires a Cero. |
-| Not possible yet | The eye that he gives: the lids do not move, the iris is pressed together to a point and falls to dust that drifts over the white; for a moment the eye is empty, then the iris is whole again. Unlike other Arrancar he kept his fast regeneration; [1] that the eye grows back by it is a conclusion. The engine has no dust, and an iris can become half as large at least. Also an answer to a finger, and the lines of his tears. |
+| Not possible yet | The eye that he gives: the lids do not move, the iris is pressed together to a point and falls to dust that drifts over the white; for a moment the eye is empty, then the iris is whole again. Unlike other Arrancar he kept his fast regeneration; [1] that the eye grows back by it is a conclusion. The engine has no dust, and an iris can become half as large at least. Also the lines of his tears. |
 
 **Sources.** [1] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer". [2] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; the words about his eye are from chapter 317, page 20. [3] Episode 116 (chapters 198 to 200), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/The-Evil-Eye-Aizen-Again). [4] Episodes 161 to 167, [Hogan Reviews](https://hoganreviews.co.uk/2021/06/18/bleach-arrancar-arc-episodes-161-167-review/). [5] Episode 162, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Szayelaporro-Laughs-The-Net-Trapping-Renji-is-Complete). [6] [Daddy Jim Headquarters](https://daddyjim.ai/bleach/character/Ulquiorra-Cifer), "Ulquiorra Cifer".
 
@@ -100,17 +102,17 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 150,505 | 89,831 | **68 % more** |
+| Lit pixels | 150,235 | 89,831 | **67 % more** |
 | Lit rows | 466 | 297 | **57 % more** |
 | Strips sent in ten pictures | 238 | 205 | **16 % more** |
 | Pixels of the halo in the night | 14,219 | 14,032 | 1 % more |
 | Pixels dimmed by the lids | 8,234 | 9,837 | 16 % less |
-| Pixels filled with colour | 67,591 | 90,755 | 26 % less |
+| Pixels filled with colour | 67,061 | 90,755 | 26 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 137,810 bytes | 131,328 bytes | 5 % more |
+| Fast memory of its tables | 137,842 bytes | 131,328 bytes | 5 % more |
 | Pixels of the skin | 149,636 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The watch as it comes leaves 19,875 bytes of the fast memory free, and the tables of this pack take 6,482 of them; the code for the line and the skin comes on top.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The watch as it comes leaves 19,875 bytes of the fast memory free, and the tables of this pack take 6,514 of them; the code for the line and the skin comes on top.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
