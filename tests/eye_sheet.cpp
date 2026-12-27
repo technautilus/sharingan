@@ -778,7 +778,23 @@ constexpr Idle Idles[] = {
      [](Habits& h) { never_fights(h), h.blow_tight = 0.0f; }, "LockFrom, LockTo"},
     {[](const Habits& h) { return !ends_with(h, After::Glare); },
      [](Habits& h) { h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak; },
-     "GlarePace, GlareFrom, GlareTo, GlareGlow, AlertTime"},
+     "GlarePace, GlareFrom, GlareTo, GlareGlow"},
+    // After a glare the eye is awake, and after its power if that takes up a lid that hangs.
+    {[](const Habits& h) { return !ends_with(h, After::Glare) && (h.droop == 0.0f || h.lift_at_power == 0.0f); },
+     [](Habits& h) {
+         h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak;
+         h.lift_at_power = 0.0f;
+     },
+     "AlertTime", [](Habits& h) { h.droop = 0.4f; }},
+    // Only a lid that hangs can be taken up.
+    {[](const Habits& h) { return h.droop == 0.0f; }, [](Habits& h) { h.droop = 0.0f; },
+     "LiftAtTap, LiftAtPower, LiftInFight", [](Habits& h) { h.droop = 0.4f; }},
+    {[](const Habits& h) { return !answers_with(h, Shake::Fight) && !ends_with(h, After::Glare); },
+     [](Habits& h) {
+         never_fights(h);
+         h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak;
+     },
+     "LiftInFight", [](Habits& h) { h.droop = 0.4f; }},
     {[](const Habits& h) { return !ends_with(h, After::Gaze) && !ends_with(h, After::Sleep); },
      [](Habits& h) { h.after_shake = After::Glare, h.after_shake_hard = After::AsWeak; }, "AfterFrom, AfterTo",
      [](Habits& h) { h.after_shake = After::Sleep; }},
@@ -958,7 +974,7 @@ void lists_are_built(std::string_view list, const char* what, const char* whole,
 constexpr std::string_view Shaking =
     "OnShake, OnShakeHard, AfterShake, AfterShakeHard, HardFrom, AfterFrom, AfterTo, FightFrom, FightUntil, LockFrom, "
     "LockTo, FightNear, FightReach, FightLids, FightBall, FightHome, GlarePace, GlareFrom, GlareTo, GlareGlow, "
-    "AlertTime, Daze, SpinPace, KnockOut, KnockHeld, SpringOpen, SpringHeld, BlowTight, BlowGathers";
+    "AlertTime, LiftInFight, Daze, SpinPace, KnockOut, KnockHeld, SpringOpen, SpringHeld, BlowTight, BlowGathers";
 // A fight that moves the iris no further than this part of the opening is not seen as one: a quarter in the eyes of
 // which people said that they do not move at all, and more than a third in the watch as it comes.
 constexpr float Seen                = 0.27f;

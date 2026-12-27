@@ -137,7 +137,7 @@ public:
         lean(_slant, seconds);
         // It is not awake any more: the lid that hangs sinks again, if nothing else has moved it.
         if (_habits->droop > 0.0f && alert && _alert == 0.0f && !_casting && _glare_to == 0.0f &&
-            _upper_to == _style->upper_alert)
+            _upper_to == hangs(true))
             aim(Lid::Calm, feel::DroopPace);
         _since_stare += seconds;
         _since_ember += seconds;
@@ -309,9 +309,9 @@ private:
         Show,  // An effect of the power begins. No time.
         Glow,  // The eye glows by itself, so much, or stops. No time.
     };
-    // The poses that the lids go to. Narrow is a part of the way to the glare. The last two are those of the power,
-    // and depend on the eye.
-    enum class Lid : uint8_t { Calm, Wide, Alert, Bored, Glare, Narrow, Stare, Strain };
+    // The poses that the lids go to. Apart is Wide after a blow, where a lid that hangs may stay lower. Narrow is a part
+    // of the way to the glare. The last two are those of the power, and depend on the eye.
+    enum class Lid : uint8_t { Calm, Wide, Apart, Alert, Bored, Glare, Narrow, Stare, Strain };
     struct Step {
         float time;
         Look to;
@@ -347,6 +347,7 @@ private:
     bool _won       = false;  // The fight is over, and its end has not been shown.
     bool _seen      = false;  // The first blink of this rest is planned.
     float _alert    = 0.0f;   // Seconds that it stays more awake.
+    float _lifted   = 1.0f;   // Of a lid that hangs so much is taken up by what it does now, or did last.
     float _since_stare = 0.0f;
     float _since_ember = 0.0f;
     // The power.
@@ -1143,6 +1144,7 @@ private:
     // It has found you: the lids narrow, it glows, and a blink ends that.
     void glare()
     {
+        lift(_habits->lift_in_fight);
         lids(Lid::Glare, _habits->glare_pace);
         add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
         add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
@@ -1217,7 +1219,7 @@ private:
     {
         const float hard  = 0.5f + 0.5f * _shaken;
         const float shut  = _habits->fight_lids * hard;
-        const float upper = _style->upper_alert, lower = _style->lower_alert;
+        const float upper = lifted(_style->upper_alert), lower = _style->lower_alert;
         _upper_to = upper + (1.0f - upper) * shut, _lower_to = lower + (1.0f - lower) * 0.5f * shut, _glare_to = 0.0f;
         _lid_pace = _habits->snap_pace;
         _near_to  = _habits->fight_ball * hard;
@@ -1299,9 +1301,19 @@ private:
     // Where the upper lid stands at rest: where the style says, or lower, if it hangs.
     float hangs(bool alert) const
     {
-        if (alert) return _style->upper_alert;
+        if (alert) return lifted(_style->upper_alert);
         const float rest = _style->upper_rest;
         return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;
+    }
+    // Where it goes when something takes it up to there: all the way, or a part of it, as the character says.
+    float lifted(float to) const
+    {
+        return _habits->droop > 0.0f ? to + (hangs(false) - to) * (1.0f - _lifted) : to;
+    }
+    // So much of the lid that hangs is taken up now. One that is up already does not sink for that.
+    void lift(float part)
+    {
+        _lifted = _alert > 0.0f ? std::max(_lifted, part) : part;
     }
     void aim(Lid lid, float pace)
     {
@@ -1314,15 +1326,18 @@ private:
         case Lid::Wide:
             _upper_to = _style->upper_wide, _lower_to = _style->lower_wide, _glare_to = 0.0f;
             break;
+        case Lid::Apart:
+            _upper_to = lifted(_style->upper_wide), _lower_to = _style->lower_wide, _glare_to = 0.0f;
+            break;
         case Lid::Alert:
-            _upper_to = _style->upper_alert, _lower_to = _style->lower_alert, _glare_to = 0.0f;
+            _upper_to = lifted(_style->upper_alert), _lower_to = _style->lower_alert, _glare_to = 0.0f;
             break;
         case Lid::Bored:
             _upper_to = _style->upper_bored, _lower_to = _style->lower_bored, _glare_to = 0.0f;
             if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));
             break;
         case Lid::Glare:
-            _upper_to = _style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;
+            _upper_to = lifted(_style->upper_rest), _lower_to = _style->lower_rest, _glare_to = 1.0f;
             break;
         case Lid::Narrow:
             _upper_to = hangs(alert), _lower_to = alert ? _style->lower_alert : _style->lower_rest;
@@ -1334,7 +1349,9 @@ private:
             // lid is tense: it comes back up.
             const Power& power = _habits->power(_eye->kind);
             const float left         = 1.0f - power.open * _open;
-            const float upper = alert ? _style->upper_alert : _style->upper_rest, lower = alert ? _style->lower_alert : _style->lower_rest;
+            if (lid == Lid::Strain) lift(_habits->lift_at_power);
+            const float upper = lifted(alert ? _style->upper_alert : _style->upper_rest);
+            const float lower = alert ? _style->lower_alert : _style->lower_rest;
             _upper_to = _style->upper_wide + (upper - _style->upper_wide) * left;
             _lower_to = _style->lower_wide + (lower - _style->lower_wide) * left;
             if (lid == Lid::Strain) _lower_to += (lower - _lower_to) * power.strain;
@@ -1480,6 +1497,7 @@ private:
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
             // for its blink: it is lit at once, and its lids come into sight from wide open.
             _awake = true;
+            lift(_habits->lift_in_fight);
             const bool blows = _habits->fight_lids > 0.0f || _habits->fight_ball > 0.0f;
             if (blows) {
                 blow();
@@ -1494,7 +1512,7 @@ private:
             else
                 jump(_look, other(far * between(0.85f, 1.0f) * reach()), false);
             if (blows) {
-                lids(Lid::Wide, _habits->snap_pace);
+                lids(Lid::Apart, _habits->snap_pace);
                 add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);
             }
             add(Act::Lock, beat());
@@ -1527,8 +1545,9 @@ private:
             }
         }
         if (spent) {
-            // The use of its power has woken an eye whose lid hangs.
-            if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);
+            // The use of its power has woken an eye whose lid hangs, if it took the lid up.
+            if (_habits->droop > 0.0f && _habits->lift_at_power > 0.0f && _lifted > 0.0f)
+                _alert = std::max(_alert, _habits->alert_time);
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
@@ -1649,6 +1668,7 @@ private:
     {
         const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
+        lift(at_once ? _habits->lift_at_tap : _habits->lift_at_power);
         forget(_finger);
         _casting     = true;
         _since_stare = 0.0f;

@@ -27,8 +27,10 @@ inline constexpr float AwayHeldTo   = 2.6f;
 // Ordinary blinks.
 inline constexpr float HoldFrom = 2.8f;
 inline constexpr float HoldTo   = 6.0f;
-// She looks at you from under a lid that is a little lowered, and is so again right after her power.
+// She looks at you from under a lid that is a little lowered, also when you tap her: the look is distrustful. It goes
+// up with the power, and sinks again right after it.
 inline constexpr float Droop     = 0.16f;
+inline constexpr float LiftAtTap = 0.0f;
 inline constexpr float AlertTime = 0.0f;
 inline constexpr int TwiceOf     = 40;
 inline constexpr int QuickOf     = 10;

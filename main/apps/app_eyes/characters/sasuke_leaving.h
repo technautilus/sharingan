@@ -24,9 +24,11 @@ inline constexpr int EmberOf  = 10;
 // Quick, whole blinks.
 inline constexpr float HoldFrom = 2.6f;
 inline constexpr float HoldTo   = 6.0f;
-// His upper lid is a little low, and is so again right after his power.
-inline constexpr float Droop     = 0.08f;
-inline constexpr float AlertTime = 0.0f;
+// His upper lid is a little low. A tap is no surprise: it stays there, and the lids narrow for the turn.
+inline constexpr float Droop       = 0.08f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+inline constexpr float AlertTime   = 0.0f;
 inline constexpr int TwiceOf     = 40;
 inline constexpr int QuickOf     = 55;
 inline constexpr int SlowOf      = 0;

@@ -33,10 +33,11 @@ inline constexpr float LidShut  = 0.15f;
 inline constexpr float LidOpen  = 0.45f;
 inline constexpr float HoldFrom = 13.0f;
 inline constexpr float HoldTo   = 24.0f;
-// He looks down on you: the upper lid is a little lower than that of the red eye, and is so again right after his
-// power.
-inline constexpr float Droop     = 0.12f;
-inline constexpr float AlertTime = 0.0f;
+// He looks down on you: the upper lid is a little lower than that of the red eye. A tap does not startle him, and his
+// power is no effort: it stays there.
+inline constexpr float Droop       = 0.12f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
 inline constexpr int TwiceOf     = 1000;
 inline constexpr int QuickOf     = 0;
 inline constexpr int SlowOf      = 40;

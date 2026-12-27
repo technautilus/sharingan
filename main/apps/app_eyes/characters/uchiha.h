@@ -214,6 +214,10 @@ inline constexpr float UprightPace = 6.0f;
 
 // Its upper lid stands where the style says, and hangs no lower.
 inline constexpr float Droop = 0.0f;
+// Of a lid that hangs so much goes away: 1 takes it all the way up, 0 leaves it where it hangs.
+inline constexpr float LiftAtTap   = 1.0f;  // At a tap, until the power shows,
+inline constexpr float LiftAtPower = 1.0f;  // while it shows its power, and for AlertTime after it,
+inline constexpr float LiftInFight = 1.0f;  // and in a fight and its glare.
 
 // Small things that it does by itself, now and then: it has none.
 inline constexpr int GestureOf      = 0;      // Of a hundred times,

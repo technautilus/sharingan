@@ -62,10 +62,11 @@ inline constexpr int BlinkBefore     = 0;
 inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 3;
 inline constexpr int FollowOf        = 0;
-// His upper lid hangs half down. It goes up for the power, and sinks again right after it.
-inline constexpr float Droop     = 0.4f;
-inline constexpr float AlertTime = 0.0f;
-inline constexpr float LidPace   = 12.0f;
+// His upper lid hangs half down, and stays so at a tap and while he uses his power.
+inline constexpr float Droop       = 0.4f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+inline constexpr float LidPace     = 12.0f;
 
 // The blows pass through him, the hard ones too.
 inline constexpr Shake OnShake    = Shake::Unmoved;
