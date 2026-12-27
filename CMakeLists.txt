@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(StopWatch-UserDemo)
+project(irisling)
 
 option(STOPWATCH_MCUI_OPTIMIZE "Compile the MooncakeUI component with -O2" ON)
 if(STOPWATCH_MCUI_OPTIMIZE)
