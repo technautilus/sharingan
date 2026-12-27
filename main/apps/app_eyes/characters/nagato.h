@@ -57,12 +57,9 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 inline constexpr float CastAgain    = 2.5f;
 
-// Unmoved: only the hardest shaking there is makes him fight.
-inline constexpr float FightFrom  = 1.0f;
-inline constexpr float FightUntil = 0.9f;
-inline constexpr float GlareFrom  = 0.3f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float GlareGlow  = 0.0f;
+// He lets it happen, and does not move.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::SlowBlink;
 
 inline constexpr Listed Effects[] = {{"RingPush", 5}, {"Glow"}};
 

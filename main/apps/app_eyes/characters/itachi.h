@@ -46,16 +46,13 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
 // Weak shaking does not move him. In a hard one his eye follows, as every Sharingan does, with few, exact jumps. No
-// glare comes after it.
-inline constexpr float FightFrom  = 0.5f;
-inline constexpr float FightUntil = 0.3f;
-inline constexpr float LockFrom   = 0.35f;
-inline constexpr float LockTo     = 0.70f;
-inline constexpr float FightNear  = 0.8f;
-inline constexpr float GlareFrom  = 0.3f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float AlertTime  = 2.0f;
+// glare comes after it, but one slow blink.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr After AfterShake  = After::SlowBlink;
+inline constexpr float LockFrom    = 0.35f;
+inline constexpr float LockTo      = 0.70f;
+inline constexpr float FightNear   = 0.8f;
 
 // Tsukuyomi: a turn that ends in the negative, every second time. Amaterasu: blood, seldom.
 inline constexpr Listed Effects[] = {

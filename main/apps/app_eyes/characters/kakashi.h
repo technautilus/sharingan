@@ -56,12 +56,9 @@ inline constexpr float StillMost    = 0.05f;
 inline constexpr float StillHold    = 1.0f;
 inline constexpr float LidPace      = 12.0f;
 
-// The blows pass through him: only the hardest shaking there is makes him fight.
-inline constexpr float FightFrom  = 1.0f;
-inline constexpr float FightUntil = 0.9f;
-inline constexpr float GlareFrom  = 0.3f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float GlareGlow  = 0.0f;
+// The blows pass through him, the hard ones too.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::SlowBlink;
 
 // In place of Kamui, which no effect can show yet: what is there and not there, and the turn.
 inline constexpr Listed Effects[] = {{"Afterimage", 2}, {"Turn"}};

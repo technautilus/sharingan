@@ -72,7 +72,7 @@ Ten characters, each for one eye. Each file says only what differs from [`uchiha
 
 | Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
 | --- | --- | --- | --- | --- | --- |
-| `itachi` | `itachi` | Rests on you for long. A lid that sinks a little now and then. His lids do not move for his power. | 6 times, slowly | Less than once | `Turn`; every second time `Negative` after it, seldom `Blood` |
+| `itachi` | `itachi` | Rests on you for long. A lid that sinks a little now and then. His lids do not move for his power, and only hard shaking moves him. | 6 times, slowly | Less than once | `Turn`; every second time `Negative` after it, seldom `Blood` |
 | `sasuke_boy` | `one_tomoe` | Frightened: blinks fast and looks everywhere. A tap startles him, and so does the weakest shaking. | 28 times, and 5 times half way | 16 times | `Turn`, `Glow` |
 | `sasuke_team` | `two_tomoe` | Alert: quick blinks, short looks, always back to you. | 16 times, fast | 7 times | `Turn`, `Glow` |
 | `sasuke_leaving` | `three_tomoe` | Angry and sure: a tap narrows his lids, and the power is there at once. | 13 times, fast | 2 times, far | `Turn`, `Afterimage`, `Glow` |
@@ -80,8 +80,8 @@ Ten characters, each for one eye. Each file says only what differs from [`uchiha
 | `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. His power is one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
 | `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
 | `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
-| `nagato` | `nagato` | Weary: hardly any movement. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
-| `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, and the look glides. | 3 times, very slowly | Once, for long | `Glow` |
+| `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
+| `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, the look glides, and shaking does not reach her. | 3 times, very slowly | Once, for long | `Glow` |
 
 ![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)
 
@@ -89,10 +89,9 @@ Ten characters, each for one eye. Each file says only what differs from [`uchiha
 
 [The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
+- **Dizzy.** Sasuke as a boy is to get dizzy when he is shaken hard. Now he looks everywhere at once.
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
 - **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
-- **A fight without a glare.** Every fight ends with narrowed lids and a blink. Itachi, Sasuke with the eternal eye and Shisui have it as short as it can be, about a second, and Itachi and Shisui without a light.
-- **An eye that nothing moves.** `kakashi`, `nagato` and `kaguya` fight only at the hardest shaking that the watch can tell.
 - **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
 - **Up or down.** Kaguya looks aside to any side, and not up.
 

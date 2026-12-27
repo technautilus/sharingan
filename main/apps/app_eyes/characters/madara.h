@@ -57,15 +57,15 @@ inline constexpr int StillOf        = 12;
 inline constexpr float OpenLeast    = 0.8f;
 
 // Weak shaking leaves him cold. In a hard one he strikes heavily, and glows with pleasure for a long time after it.
-inline constexpr float FightFrom  = 0.4f;
-inline constexpr float FightUntil = 0.2f;
-inline constexpr float LockFrom   = 0.24f;
-inline constexpr float LockTo     = 0.5f;
-inline constexpr float FightNear  = 0.85f;
-inline constexpr float GlarePace  = 4.0f;
-inline constexpr float GlareFrom  = 2.2f;
-inline constexpr float GlareTo    = 3.4f;
-inline constexpr float GlareGlow  = 1.0f;
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr float LockFrom    = 0.24f;
+inline constexpr float LockTo      = 0.5f;
+inline constexpr float FightNear   = 0.85f;
+inline constexpr float GlarePace   = 4.0f;
+inline constexpr float GlareFrom   = 2.2f;
+inline constexpr float GlareTo     = 3.4f;
+inline constexpr float GlareGlow   = 1.0f;
 
 // The glow is his Susanoo.
 inline constexpr Listed Effects[] = {{"Glow", 4}, {"Turn"}};

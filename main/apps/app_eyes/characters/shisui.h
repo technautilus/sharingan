@@ -49,14 +49,11 @@ inline constexpr float NarrowStrong = 0.25f;
 inline constexpr float NarrowLeast  = 0.8f;
 
 // He follows every blow, and is back on you when it ends. No glare.
-inline constexpr float FightFrom = 0.1f;
-inline constexpr float LockFrom  = 0.04f;
-inline constexpr float LockTo    = 0.12f;
-inline constexpr float FightNear = 0.7f;
-inline constexpr float GlareFrom = 0.1f;
-inline constexpr float GlareTo   = 0.2f;
-inline constexpr float GlareGlow = 0.0f;
-inline constexpr float AlertTime = 1.0f;
+inline constexpr After AfterShake = After::Blink;
+inline constexpr float FightFrom  = 0.1f;
+inline constexpr float LockFrom   = 0.04f;
+inline constexpr float LockTo     = 0.12f;
+inline constexpr float FightNear  = 0.7f;
 
 inline constexpr Listed Effects[] = {{"Turn", 6}, {"Afterimage"}};
 

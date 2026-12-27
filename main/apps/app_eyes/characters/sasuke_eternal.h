@@ -45,16 +45,13 @@ inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.05f;
 inline constexpr float StillHold    = 1.0f;
 
-// Weak shaking does not move him. In a hard one he fights with few, exact jumps, and rests at once.
-inline constexpr float FightFrom  = 0.35f;
-inline constexpr float FightUntil = 0.2f;
-inline constexpr float LockFrom   = 0.22f;
-inline constexpr float LockTo     = 0.5f;
-inline constexpr float FightNear  = 0.7f;
-inline constexpr float GlareFrom  = 0.4f;
-inline constexpr float GlareTo    = 0.8f;
-inline constexpr float GlareGlow  = 0.2f;
-inline constexpr float AlertTime  = 3.0f;
+// Weak shaking does not move him. In a hard one he fights with few, exact jumps. Then he blinks once, and rests.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr After AfterShake  = After::Blink;
+inline constexpr float LockFrom    = 0.22f;
+inline constexpr float LockTo      = 0.50f;
+inline constexpr float FightNear   = 0.70f;
 
 // Two patterns that become one: the pattern is seen twice and closes. The blood of Amaterasu, seldom.
 inline constexpr Listed Effects[] = {{"Afterimage", 5}, {"Turn"}, {.effect = "Blood", .closes_of = 8}};

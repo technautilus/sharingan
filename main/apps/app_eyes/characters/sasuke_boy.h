@@ -48,15 +48,12 @@ inline constexpr int StillOf     = 5;
 inline constexpr float OpenLeast = 0.7f;
 
 // He starts at the weakest shaking, looks for what it was, and does not glare. He stays awake for long.
+inline constexpr After AfterShake = After::Blink;
 inline constexpr float FightFrom  = 0.08f;
 inline constexpr float FightUntil = 0.05f;
 inline constexpr float LockFrom   = 0.06f;
 inline constexpr float LockTo     = 0.16f;
 inline constexpr float FightNear  = 0.8f;
-inline constexpr float GlareFrom  = 0.3f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float AlertTime  = 18.0f;
 
 // The weakest eye of the clan: a faint glow.
 inline constexpr float EmberFrom = 0.25f;

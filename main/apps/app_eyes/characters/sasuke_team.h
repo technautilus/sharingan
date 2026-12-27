@@ -43,15 +43,12 @@ inline constexpr float CastHoldTo   = 0.45f;
 inline constexpr int OpenOf         = 35;
 inline constexpr int StillOf        = 30;
 
-// He fights with quick jumps, one for each blow, and then watches you again.
-inline constexpr float FightFrom = 0.1f;
-inline constexpr float LockFrom  = 0.07f;
-inline constexpr float LockTo    = 0.22f;
-inline constexpr float FightNear = 0.6f;
-inline constexpr float GlareFrom = 0.5f;
-inline constexpr float GlareTo   = 0.9f;
-inline constexpr float GlareGlow = 0.2f;
-inline constexpr float AlertTime = 14.0f;
+// He fights with quick jumps, one for each blow. Then he blinks once and watches you again.
+inline constexpr After AfterShake = After::Blink;
+inline constexpr float FightFrom  = 0.10f;
+inline constexpr float LockFrom   = 0.07f;
+inline constexpr float LockTo     = 0.22f;
+inline constexpr float FightNear  = 0.60f;
 
 inline constexpr Listed Effects[] = {{"Turn", 3}, {"Glow"}};
 

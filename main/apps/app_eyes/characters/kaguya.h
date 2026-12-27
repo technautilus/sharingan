@@ -53,12 +53,11 @@ inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
-// Only the hardest shaking there is makes her fight.
-inline constexpr float FightFrom  = 1.0f;
-inline constexpr float FightUntil = 0.9f;
-inline constexpr float GlareFrom  = 0.3f;
-inline constexpr float GlareTo    = 0.5f;
-inline constexpr float GlareGlow  = 0.0f;
+// She does not notice it. When it is over she looks at you for long, and then away again.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::Gaze;
+inline constexpr float AfterFrom  = 3.0f;
+inline constexpr float AfterTo    = 5.0f;
 
 // She glows by herself for long.
 inline constexpr float EmberHeldFrom = 3.0f;
