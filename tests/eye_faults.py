@@ -49,9 +49,9 @@ BRIGHT_BALL = ["-DEYES_STYLE=../../../../tests/eye_gentle_bright_ball"]
 BRIGHT_EYES = ["films", "2", "3"]
 STYLE_FAULTS = {
     "every eye has the style of the pack": (STYLES, "place < Worn_by.of.size() ? Worn_by.of[place] : 0];", "place < Worn_by.of.size() ? 0 : 0];"),
-    "the life keeps the style of the last eye": (LIFE, "        if (!Styled::wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        Styled::wear(eye);\n", ""),
-    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!Styled::wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
-    "a life that begins anew has the style of the pack": (LIFE, "        fresh.Styled::wear(*this);\n", ""),
+    "the life keeps the style of the last eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
+    "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
+    "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
     "the drawing never puts on the style of the next eye": (SCREEN, "    if (!_lidded) _iris->wear(_life);\n", ""),
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if (!_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),

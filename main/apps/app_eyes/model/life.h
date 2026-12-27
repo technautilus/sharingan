@@ -52,15 +52,20 @@ public:
 
     explicit Life(uint32_t seed = feel::LifeSeed) : _dice(seed) {}
 
-    // Which eye it is: its kind says what its power costs it, the eye itself what can show it, and its style where
-    // its lids stand and how far it looks.
+    // Which eye it is: the eye itself says what can show its power, its style where its lids stand and how far it looks,
+    // and its character what it does, how often and how fast, and what its power costs an eye of its kind.
     void be(const EyeDesign& eye)
     {
         _eye = &eye;
         // What it does, it ends as the eye that did it: the pose that it leaves is taken with the numbers of that
         // eye, before it puts on those of the next.
-        if (!Styled::wears(eye) && !_ending && feel::Alive && !quiet()) leave();
-        Styled::wear(eye);
+        if (!wears(eye) && !_ending && feel::Alive && !quiet()) leave();
+        wear(eye);
+    }
+    // Whether it has the style and the character of this eye.
+    bool wears(const EyeDesign& eye) const
+    {
+        return Styled::wears(eye) && Habited::wears(eye);
     }
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
     // Habits::cast_again after that, nor in a fight: false then, and nothing happens. The films and the tests may ask
@@ -222,6 +227,7 @@ private:
         int8_t effect;  // Of Act::Show: its number in Effects.
     };
     static constexpr int MostSteps = 20;
+    static constexpr float LongAgo = 1e6f;  // More seconds than any character waits.
 
     std::array<Step, MostSteps> _steps{};
     int _count  = 0;
@@ -237,8 +243,8 @@ private:
     float _dip     = 0.0f;   // and the small one at the start of a far jump.
     float _dip_time = -1.0f;  // Seconds of that, below zero without one.
     Soft _upper, _lower, _glare, _follow, _near, _tight, _glow;
-    float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = _habits->lid_pace;
-    float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = _habits->lid_pace;
+    float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = 1.0f;
+    float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = 1.0f;
     float _glow_to = 0.0f, _glow_pace = feel::GlowOut;
     float _white    = 0.0f;
     bool _awake     = false;
@@ -258,7 +264,7 @@ private:
     float _open      = 1.0f;   // This time the lids open so much of what the eye opens them at most,
     float _narrow    = 0.0f;   // or narrow so far on the way to the glare: also when it glows by itself.
     bool _casting    = false;
-    float _since_cast = _habits->cast_every;
+    float _since_cast = LongAgo;
     int8_t _point   = -1;     // Where the look jumped to last.
     uint8_t _last   = 0;      // What it did last.
     Dice _dice;
@@ -266,6 +272,14 @@ private:
     bool _ending      = false;
     Pose _left{};
     float _end_part   = 0.0f;
+
+    // Puts on the style and the character of an eye, or those of another life.
+    template <typename Whose>
+    void wear(const Whose& whose)
+    {
+        Styled::wear(whose);
+        Habited::wear(whose);
+    }
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -288,7 +302,7 @@ private:
     {
         Life fresh(_dice.state());
         fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
-        fresh.Styled::wear(*this);
+        fresh.wear(*this);
         *this = fresh;
     }
 
@@ -693,7 +707,7 @@ private:
         const Effects::Program program = _effects.pick(*_eye, _shown, _dice, _wish);
         _wish = Effects::None;
         // The eye is never quite as fast as the last time.
-        const Cue cue{*_eye, power.pace * between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies)};
+        const Cue cue{*_eye, power.pace * between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies), *_habits};
         Times group{};  // Of the effects that begin together.
         for (int i = 0; i < program.count; ++i) {
             const Effects::Part part = program.parts[i];
