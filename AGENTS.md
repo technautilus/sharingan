@@ -210,10 +210,12 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | How the eye behaves | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
 | Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
+| Which of them one eye has, and how often each comes | The list `Effects` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
+| Heavy scenes at an even 30 pictures a second, for a pack that is late in them | `packs/<name>/pack.h` | `EYES_AT_30` | [Heavy scenes at 30](main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) | A name | `eye_at_30_test_heavy` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. A skin is still slow on the watch (repair in work). One size of the iris for all eyes of a pack, round irises only, black shapes only, no highlights (all four in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The editor cannot change the size of the iris. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`). A single eye can have a smaller iris than its pack, not a larger one. Round irises only, black shapes only, no highlights (all three in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -235,7 +237,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-These parts are being changed at the moment, so ask in an issue before you build on them: the numbers of the skin, one size of the iris for all eyes of a pack, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+These parts are being changed at the moment, so ask in an issue before you build on them: round irises, black as the only colour of a shape. [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
 
 ## Never without a person
 

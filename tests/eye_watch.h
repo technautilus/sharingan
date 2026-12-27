@@ -30,6 +30,7 @@ struct Work {
     int strip  = 170;   // and for each strip.
     int stall = 0, at = -1;  // Something holds it up for this long in a strip, or before the first one.
     bool fast = false;       // The next picture belongs to the fast part of a change.
+    bool at_30 = false;      // It belongs to a scene at 30 pictures in a second: EYES_AT_30.
     int behind = 0;     // The strips in the middle fall so far behind the reading line.
     // The strips that change the picture. The others are night that the panel shows already: they are not sent,
     int from = 0, to = Strips;
@@ -90,7 +91,7 @@ struct Watch : PanelTimes {
             if (!skip) now = (std::floor(now / Tick) + 1.0) * Tick;
         }
         const double slept = now - ended_at;
-        const double slot  = rhythm.inStep() ? wait(rhythm.next(clock(), work.fast)) : 0.0;
+        const double slot  = rhythm.inStep() ? wait(rhythm.next(clock(), work.fast, work.at_30)) : 0.0;
         rhythm.woke(clock());
         constexpr int Between = 200;  // The keys and the finger.
         now += Between;

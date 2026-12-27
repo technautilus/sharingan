@@ -12,6 +12,14 @@
 
 namespace eyes {
 
+// Of two colours of the panel, the lighter one in each of red, green and blue.
+inline uint16_t lighter(uint16_t one, uint16_t other)
+{
+    const uint32_t a = __builtin_bswap16(one), b = __builtin_bswap16(other);
+    return __builtin_bswap16(uint16_t(std::max(a & 0xF800, b & 0xF800) | std::max(a & 0x07E0, b & 0x07E0) |
+                                      std::max(a & 0x001F, b & 0x001F)));
+}
+
 /**
  * @brief The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them.
  *
@@ -43,6 +51,7 @@ public:
     void draw(int top, int rows, int left, int width, uint16_t* pixels) const;
 
 private:
+    friend class Skin;  // It puts the light on itself: see Skin::glow().
     static constexpr int Steps    = 64;  // Tones from the lid to where the light ends,
     static constexpr int Before   = 4;   // and the first of them again, for the pixels that the edge of a lid runs through.
     static constexpr int BandRows = 8;   // The rows of one call of draw().
