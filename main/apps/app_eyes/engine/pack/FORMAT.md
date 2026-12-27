@@ -282,8 +282,7 @@ These numbers of a character are kept for what is in work (issue 9). The next fr
 | Field | What |
 |---|---|
 | 120 to 139 | More of what shaking does |
-| 140 to 149 | What a tap does |
-| 152 | A list |
+| 152 | Its gestures: a list like `effects`, without `every` and `closes_of`. No file has it yet |
 | 153 | Its own change into the next eye: a list of values, each with 1 the name of a change (text), in the order in which they are asked. No file has it yet |
 | 154 to 159 | More lists |
 

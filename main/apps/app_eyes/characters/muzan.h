@@ -78,6 +78,13 @@ inline constexpr float NarrowStrong = 0.60f;
 inline constexpr float NarrowLeast  = 1.0f;
 inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 1.0f;  // He does not answer twice.
+inline constexpr int FollowOf       = 4;     // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. It does not move him. If it goes on and is hard he shuts the eye until it is over: found out in a crowd, he
 // flees and does not fight. Then he looks at you for a long time, without a light, and looks away.

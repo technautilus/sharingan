@@ -178,6 +178,16 @@ void taps()
             need(eye.pose == once.pose, "a second tap changes nothing in it");
         }
     }
+    // The blink for a finger that has gone is not for a tap: nothing shuts the lids while the power is seen.
+    for (uint32_t seed = 1; seed <= 6; ++seed) {
+        Watched blinks("shisui", seed);
+        need(blinks.habits.finger_blinks, "this eye blinks when a finger has gone");
+        blinks.run(5, true, 150, 150);
+        while (blinks.casts == 0) blinks.step();
+        blinks.blinks = 0;
+        while (blinks.life().casting()) blinks.step();
+        need(blinks.blinks == 0, "a tap brings no blink into the middle of the power");
+    }
     Watched eye("itachi");
     eye.run(5, true);
     eye.run(30);

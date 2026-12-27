@@ -281,7 +281,7 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. If the character says `FollowOf`, one time in so many a second one follows when the first is over: with 4, as the character of the watch has it, one time in four. A character that does not say it shows one at a time. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
 
 An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the eyes with the tag `bleeds`: those that have Amaterasu, the black flames that cost an eye its blood, Itachi's and the two of Sasuke.
 
@@ -648,8 +648,8 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 A character must keep this, and the test says which of it yours does not:
 
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
-- It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
-- It looks at you: for half of its time or more.
+- It blinks: twenty times in ten minutes at the least, unless `BlinkOf` and `BlinkEvery` are both 0. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
+- It looks at you, or where `HomeX` and `HomeY` say: for half of its time or more.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
@@ -753,6 +753,30 @@ inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
 
 A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
 
+#### The answer to a tap, and where the look rests
+
+<img src="../../../docs/images/character-tap.gif" width="466" alt="The same eye twice, tapped once at the same time. The left one glows at once. The right one looks past you, lets you wait, brings its look to you slowly, and glows then">
+
+*The same eye twice, tapped once at the same time. The left one has the character of the watch. The right one looks past you, lets you wait, and comes when it likes.*
+
+An eye that says nothing answers a tap at once: its look jumps to you, and its power comes. These numbers change that:
+
+```cpp
+inline constexpr float TapWaitFrom = 0.6f;   // After a tap it does nothing yet, for so long or longer,
+inline constexpr float TapWaitTo   = 0.6f;   // and so long at most.
+inline constexpr float TapComes    = 0.6f;   // Its look comes to you in this time, softly. 0: it jumps.
+inline constexpr int BlinkBefore     = 0;    // Of four uses of its power so many begin with a blink,
+inline constexpr int AsideBefore     = 0;    // and so many with a look aside.
+inline constexpr int BlinkAfterPower = 3;    // Of three uses so many end in a blink.
+inline constexpr float HomeX = 0.6f;         // Where its look rests: so far to the right, or below 0 to the left,
+inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 0 and 0 is on you.
+```
+
+- `TapWaitFrom` and `TapWaitTo` delay the look and the power, and never the sign that the watch has felt the finger. An eye with such a time draws its pattern together a little as soon as the finger is down, by `FingerTight`, also if its pattern turns. `FingerTight` has to be 0.01 or more for it: the tests ask for that.
+- A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
+- An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
+- `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
+
 #### The effects of a character
 
 <img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
@@ -774,6 +798,59 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
+
+#### When it blinks
+
+<img src="../../../docs/images/character-blinks.gif" width="466" alt="Two eyes side by side: the left one blinks every four seconds, the right one never">
+
+*The left eye blinks like a clock, every four seconds. The right one never blinks.*
+
+An eye that says nothing blinks when it has rested on you, and after a stare, a glow or a glare. How long it rests is thrown by the dice, so its blinks are never regular. How fast a single blink is, is said by `QuickOf`, `SlowOf`, `HalfOf` and the numbers beside them. These four say when one comes:
+
+```cpp
+inline constexpr int BlinkOf       = 100;   // Of a hundred rests so many end in a blink,
+inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery  = 0.0f;  // Above 0 it blinks like a clock instead: once in so many seconds,
+inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at most.
+```
+
+- **Seldom.** Lower `BlinkOf`, or let the rests take longer with `HoldFrom` and `HoldTo`.
+- **Like a clock.** The beat goes on, whatever the eye does. A blink that would come into its power or a fight is left out, and the next one is on the beat again.
+- **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. The first blink stays, because it opens the eye. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
+- When something ends without a blink, the lids go back to their rest by themselves.
+
+#### A lid that hangs
+
+<img src="../../../docs/images/character-droop.gif" width="466" alt="The same eye twice. The upper lid of the right one hangs over the pupil. At a tap both light up and the right lid goes up. Some seconds later it sinks again">
+
+*The same eye twice, tapped once at the same time. The right one has `Droop` 0.45.*
+
+`Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
+
+- When the eye has used its power, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- A stare opens the eye as before. When it loses interest, the lid never goes up for that.
+- With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
+
+#### Gestures
+
+<img src="../../../docs/images/character-gestures.gif" width="466" alt="Two eyes side by side, and nobody touches them: the lid of the left one sinks in two steps, and the eye starts up wide open; the lid of the right one sinks a little and comes back slowly">
+
+*Two eyes of the tests, and nobody touches them. The left one nods off and starts up. The lid of the right one sinks and comes back slowly.*
+
+A gesture is something small that an eye does by itself, without a tap: a nod, a twitch, a look at the floor. It is an effect like any other, a file in `effects/`, and it can move the lids and the look (`Upper`, `Lower`, `LookX`, `LookY` in [`engine/play/track.h`](engine/play/track.h)). The list `Gestures` in the file of a character says which ones are its own:
+
+```cpp
+inline constexpr int GestureOf      = 10;     // Of a hundred things that it does next, so many are a gesture.
+inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many seconds after the last one.
+inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
+```
+
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture: so does an eye that says nothing. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
+- The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
+- A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
+- A tap, a key, a finger or shaking ends it. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
+- A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.
 
 #### Its own change into the next eye
 

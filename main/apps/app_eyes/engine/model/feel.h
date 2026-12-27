@@ -128,6 +128,10 @@ inline constexpr float ShakeWait   = 0.30f;   // After a key or a finger, which 
 inline constexpr float WornIn  = 0.8f;  // It comes two thirds of the way to the strength in this time,
 inline constexpr float WornOut = 3.0f;  // and all of it is gone after this one.
 
+// An upper lid that hangs by itself (Habits::droop) and that a tap or a fight has woken sinks again at this pace, per
+// second: in about two seconds.
+inline constexpr float DroopPace = 1.8f;
+
 // The answers to shaking that are no fight (engine/kinds/answers.h), in seconds and as parts of a way.
 inline constexpr float SlipFar  = 0.15f;  // Disturbed: the look slips so far of its way at most,
 inline constexpr float SlipLids = 0.12f;  // and the upper lid sinks this part of the way from its rest to shut.

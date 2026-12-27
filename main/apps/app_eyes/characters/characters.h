@@ -39,18 +39,22 @@
 
 // Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
 #define EYES_HABIT_PLACE(number, type, name, Name, own, unit, least, greatest, text) &Name,
-#define EYES_HABIT_PLACES (::eyes::characters::Written{&Powers, &Effects, &Changes, EYES_HABITS(EYES_HABIT_PLACE)})
+#define EYES_HABIT_PLACES \
+    (::eyes::characters::Written{&Powers, &Effects, &Gestures, &Changes, EYES_HABITS(EYES_HABIT_PLACE)})
 
-// What a list of effects must keep, wherever a character writes one.
+// What the lists of names must keep, wherever a character writes one.
 #define EYES_LISTED_WELL                                                                           \
     static_assert(sound_list(Effects),                                                             \
                   "The list Effects of a character names an effect twice, or beside \"every\" or " \
                   "\"none\", or has a share that is not 1 to 100");                                \
+    static_assert(sound_gestures(Gestures),                                                        \
+                  "The list Gestures of a character names an effect twice, or beside "             \
+                  "\"none\", or says \"every\" or closes_of, or a share that is not 1 to 100");    \
     static_assert(sound_list(Changes), "The list Changes of a character names a change twice, or beside \"none\"")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
-using Written = std::array<const void*, 3 EYES_HABITS(EYES_ONE)>;
+using Written = std::array<const void*, 4 EYES_HABITS(EYES_ONE)>;
 #undef EYES_ONE
 // Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
 // while it compiles.
@@ -81,8 +85,9 @@ using namespace eyes::characters;
 inline constexpr Habits Whole   = EYES_HABITS_HERE;
 inline constexpr Written Places = EYES_HABIT_PLACES;
 inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Moves   = shares_in<Shares>(Gestures, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
-inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr std::string_view NotBuilt     = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr Lists Both                = {Effects, Never};
@@ -93,6 +98,8 @@ template <int place>
 inline constexpr Habits Slot = pack::Whole;
 template <int place>
 inline constexpr Shares SlotShare = pack::Share;
+template <int place>
+inline constexpr Shares SlotMoves = pack::Moves;
 template <int place>
 inline constexpr std::string_view SlotNotBuilt = pack::NotBuilt;
 template <int place>
@@ -170,7 +177,14 @@ constexpr std::array<Shares, sizeof...(place)> all_shares(std::index_sequence<pl
     return {{SlotShare<int(place)>...}};
 }
 inline constexpr std::array<Shares, 1 + Beside> Share = all_shares(std::make_index_sequence<1 + Beside>{});
-// The first name on the list of each of them that the pack does not build, or an empty one. For the test of a pack.
+// And what it does by itself, in the same way.
+template <std::size_t... place>
+constexpr std::array<Shares, sizeof...(place)> all_moves(std::index_sequence<place...>)
+{
+    return {{SlotMoves<int(place)>...}};
+}
+inline constexpr std::array<Shares, 1 + Beside> Moves = all_moves(std::make_index_sequence<1 + Beside>{});
+// The first name on the lists of each of them that the pack does not build, or an empty one. For the test of a pack.
 template <std::size_t... place>
 constexpr std::array<std::string_view, sizeof...(place)> all_not_built(std::index_sequence<place...>)
 {
@@ -242,6 +256,35 @@ constexpr bool all_turn()
     return true;
 }
 inline constexpr bool AllTurn = !Live && all_turn();
+// Whether a finger does something else to some eye of the build: its pattern does not turn, or it lets you wait after a
+// tap and shows before that that it has felt you. If not, the build has nothing of it.
+constexpr bool one_feels()
+{
+    for (const Habits& habits : All)
+        if (!habits.turns || habits.tap_wait_to > 0.0f) return true;
+    return false;
+}
+inline constexpr bool Feels = Live || one_feels();
+
+// Whether some eye of the build makes a gesture by itself. If not, the build has nothing of it. "Live" is not asked: a
+// character of a file has no gestures (moves_of below).
+constexpr bool one_moves()
+{
+    for (std::size_t place = 0; place < All.size(); ++place)
+        for (const uint8_t share : Moves[place].share)
+            if (share > 0 && All[place].gesture_of > 0) return true;
+    return false;
+}
+inline constexpr bool Gesture = one_moves();
+
+// Whether some eye of the build blinks like a clock. If not, the build has nothing of it.
+constexpr bool one_beats()
+{
+    for (const Habits& habits : All)
+        if (habits.blink_every > 0.0f) return true;
+    return false;
+}
+inline constexpr bool Beats = Live || one_beats();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS
@@ -262,7 +305,7 @@ inline std::size_t place_of(const EyeDesign& eye)
 // The character that the pack of the build gives an eye.
 inline const Habits& built(const EyeDesign& eye)
 {
-    return All[place_of(eye)];
+    return All[Beside > 0 ? place_of(eye) : 0];
 }
 inline const Shares& built_shares(const EyeDesign& eye)
 {
@@ -303,6 +346,19 @@ inline const Habits& of(const EyeDesign& eye)
 inline bool both_turn(const EyeDesign& one, const EyeDesign& other)
 {
     return AllTurn || (of(one).turns && of(other).turns);
+}
+// What it does by itself.
+inline const Shares& moves_of(const EyeDesign& eye)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    // One of a file makes no gesture, as a file does not name any: in the same way as above.
+    static constexpr Shares Nothing{};
+    for (std::size_t i = 0; i < All.size(); ++i)
+        if (&given(eye) == &All[i]) return Moves[i];
+    return Nothing;
+#else
+    return Moves[Beside > 0 ? place_of(eye) : 0];
+#endif
 }
 
 }  // namespace characters

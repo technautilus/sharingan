@@ -82,6 +82,13 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.80f;  // and nearly always as far.
 inline constexpr float PaceVaries   = 0.05f;
 inline constexpr float CastAgain    = 0.30f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. He fights: he holds one point for longer than others, is thrown off it and comes back to it, as in the rooms
 // that turn, in episodes 11 to 13. His jumps are short in his own eye; three numbers make them seen in a round one. At
