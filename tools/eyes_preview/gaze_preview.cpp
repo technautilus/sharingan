@@ -386,6 +386,9 @@ void poses(const char* path, const char* name)
           .blood = {0.0f, 1.0f}}},
     };
     for (const auto& [what, pose] : all) {
+        // No picture of the sheet follows the one before it, but the skin changes its tone from one to the next, and
+        // never twice running. So there is a night between them: it holds its tone, goes, and is ready to come again.
+        for (int i = 0; i < 3; ++i) eye.pose({});
         eye.draw(pose, picture);
         film.add(picture), notes.add(film.count() - 1, what);
         std::printf("%d %s\n", film.count() - 1, what);
