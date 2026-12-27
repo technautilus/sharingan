@@ -82,6 +82,15 @@ struct Change {
     Colours colours = Colours::Spread;
     Span spread;  // The new colours go from the middle to the rim in this piece.
 
+    // Each shape grows out of nothing where it stands, and sinks back there. It turns into another one only if that
+    // stands in the same place. Without this it comes from the nearest old shape, or from the middle of the eye.
+    bool in_place = false;
+
+    // The iris gets darker by this part in this piece of the way, 1 is black. It takes `dissolve` to get there, and to
+    // get back. What lies around the iris keeps its light.
+    float dark = 0.0f;
+    Span darkened{0.0f, 0.0f};
+
     // The radius of the pupil that begins to swell, in pixels: that of the eyes that the change is for. Only for `swell`.
     float pupil = 0.0f;
 
@@ -95,6 +104,7 @@ struct Change {
         back.swollen = swollen.mirrored();
         back.guests  = guests.mirrored();
         back.spread  = spread.mirrored();
+        back.darkened = darkened.mirrored();
         return back;
     }
     // How much there is of something that is complete in a piece of the way, 0..1.
@@ -113,7 +123,8 @@ struct Change {
     // The way from which nothing changes any more but the spin.
     constexpr float formed() const
     {
-        return std::max({morph.to, smear > 0.0f ? rings.to + dissolve : 0.0f, guests.to, spread.to});
+        return std::max({morph.to, smear > 0.0f ? rings.to + dissolve : 0.0f, guests.to, spread.to,
+                         dark > 0.0f ? darkened.to + dissolve : 0.0f});
     }
 };
 
