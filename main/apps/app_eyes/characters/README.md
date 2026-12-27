@@ -23,6 +23,8 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
 
+Ten more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
+
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
 ## Choose one
@@ -44,6 +46,38 @@ A [pack](../packs/README.md#a-character-for-single-eyes) has one character for i
 
 A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
 
+## For the eyes of the pack `uchiha`
+
+Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own.
+
+**No pack of the watch names them yet**: all eyes of the pack [`uchiha`](../packs/uchiha/README.md) still have the character `uchiha`. The pack [`own_people`](../../../../tests/packs/own_people/pack.h) of the tests gives them to their eyes. None of them is measured on a watch.
+
+| Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
+| --- | --- | --- | --- | --- | --- |
+| `itachi` | `itachi` | Rests on you for long. A lid that sinks a little now and then. His lids do not move for his power. | 6 times, slowly | Less than once | `Turn`; every second time `Negative` after it, seldom `Blood` |
+| `sasuke_boy` | `one_tomoe` | Frightened: blinks fast and looks everywhere. A tap startles him, and so does the weakest shaking. | 28 times, and 5 times half way | 16 times | `Turn`, `Glow` |
+| `sasuke_team` | `two_tomoe` | Alert: quick blinks, short looks, always back to you. | 16 times, fast | 7 times | `Turn`, `Glow` |
+| `sasuke_leaving` | `three_tomoe` | Angry and sure: a tap narrows his lids, and the power is there at once. | 13 times, fast | 2 times, far | `Turn`, `Afterimage`, `Glow` |
+| `sasuke_eternal` | `sasuke_eternal` | Quiet and exact. A steady stare before the power, and few, exact jumps when he fights. | 9 times | 2 times | `Afterimage`, `Turn`; seldom `Blood` after them |
+| `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. His power is one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
+| `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
+| `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
+| `nagato` | `nagato` | Weary: hardly any movement. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
+| `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, and the look glides. | 3 times, very slowly | Once, for long | `Glow` |
+
+![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)
+
+*Each eye after a tap, in the order of the table, about six seconds from left to right.*
+
+[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
+
+- **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
+- **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
+- **A fight without a glare.** Every fight ends with narrowed lids and a blink. Itachi, Sasuke with the eternal eye and Shisui have it as short as it can be, about a second, and Itachi and Shisui without a light.
+- **An eye that nothing moves.** `kakashi`, `nagato` and `kaguya` fight only at the hardest shaking that the watch can tell.
+- **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
+- **Up or down.** Kaguya looks aside to any side, and not up.
+
 ## sleepy
 
 <img src="../../../../docs/images/character-sleepy.gif" width="220" alt="The upper lid sinks half over the pupil, hangs there and comes up slowly, while the look drifts aside">
@@ -64,4 +98,4 @@ It peeks to the left and to the right, near or as far as the corner, for an inst
 
 ---
 
-The pictures show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures: see [CREDITS.md](../CREDITS.md).
+The pictures of `sleepy`, `veteran` and `curious` show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures. The shapes in the picture of the ten characters have the licences that are named for each eye: see [CREDITS.md](../CREDITS.md).
