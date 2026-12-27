@@ -88,9 +88,10 @@ struct Time {
 // Where a key sends the value: so many times what the dice give, or so many times the target of an earlier key of
 // the same beat, which `like` names by its place.
 struct Amount {
-    float times = 1.0f;
-    Range of    = {};
-    int8_t like = -1;
+    float times       = 1.0f;
+    Range of          = {};
+    int8_t like       = -1;
+    uint8_t other_way = 0;  // One time in so many the dice turn it round, to the other side of rest. 0: never.
 };
 
 struct Key {
@@ -136,7 +137,8 @@ struct Track {
     List<Out, MostOuts> outs = {};
     Cut cut                  = Cut::Rest;
     float cut_pace           = 0.0f;  // Per second.
-    float gone               = 0.0f;  // At rest again, the track is over when less than this is left of its value.
+    float gone               = 0.0f;  // At rest again, the track is over when less than this is left of its value,
+                                      // on whichever side of rest it is.
     After after              = {};
 };
 

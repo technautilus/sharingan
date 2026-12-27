@@ -9,6 +9,7 @@
 #include "track.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
 
 namespace eyes::play {
@@ -18,7 +19,8 @@ namespace eyes::play {
  *
  * An effect that is a description has no code of its own: it is played here. From the same dice it is the same
  * again, because the plan throws them in the order of the description: for each track the number of its beats, then
- * for each key of each beat its moment and its target, and after each beat the time to the next.
+ * for each key of each beat its moment, its target and whether that lies on the other side, and after each beat the
+ * time to the next.
  *
  * It runs once for a picture and asks nothing of the drawing: what a description costs is what its channels cost
  * there, as with an effect that is a class.
@@ -109,6 +111,7 @@ private:
                     now.at = key.at.times == 0.0f ? base : base + seconds(key.at);
                     now.to =
                         key.to.like >= 0 ? _keys[first + key.to.like].to * key.to.times : pick(key.to.times, key.to.of);
+                    if (key.to.other_way > 0 && dice.next() % key.to.other_way == 0) now.to = -now.to;
                     _keys[_count++] = now;
                 }
                 if (track.every.times != 0.0f) base += seconds(track.every);
@@ -142,7 +145,7 @@ private:
             if (_next < _count && _time > _keys[_next].at) take(track);
             if (_to != 0.0f && _time > _until) _to = 0.0f, _pace = _back;
             _value.go(_to, _pace, seconds);
-            if (_to == 0.0f && _next == _count && _value.value < track.gone) _value.set(0.0f), _on = false;
+            if (_to == 0.0f && _next == _count && std::fabs(_value.value) < track.gone) _value.set(0.0f), _on = false;
         }
         bool over() const
         {

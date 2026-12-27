@@ -200,12 +200,63 @@ void which_eyes()
     }
 }
 
-// What the compiler refuses: a description that the player could not carry out, or that would never end.
+// One time in so many a value goes to the other side of rest, and is there what it is on this side: the dice are
+// thrown once more for that, after the target. It comes back from there as softly, also when it is cut short.
 constexpr play::Track with(play::Track track, void (*change)(play::Track&))
 {
     change(track);
     return track;
 }
+constexpr play::Effect OneSide  = {.name   = "one side",
+                                   .tracks = {with(AfterimageDescribed.tracks[0], [](play::Track& track) {
+                                      track.outs = {{Channel::Near, Mix::Add, 1.0f}};
+                                   })}};
+constexpr play::Effect TwoSides = {
+    .name   = "two sides",
+    .tracks = {with(OneSide.tracks[0], [](play::Track& track) { track.keys.items[0].to.other_way = 4; })}};
+
+void other_way()
+{
+    play::PlayedAs<OneSide> one;
+    play::PlayedAs<TwoSides> two;
+    int count = 0, turned = 0;
+    uses("two sides", [&](uint32_t use, float pace, float step, int stop_at) {
+        const EyeDesign& eye = eye_of(Level::Tomoe);
+        const uint32_t seed  = use * 2654435761u;  // The first throws of small seeds are alike.
+        // What the dice give the target is the first throw, whether it is turned round the second: so the two effects
+        // have the same target, and their times are not the same.
+        Dice dice(seed), dice_one(seed), dice_two(seed);
+        dice.next();
+        const bool round = dice.next() % 4 == 0;
+        one.plan({eye, pace}, dice_one), two.plan({eye, pace}, dice_two);
+        dice.next();
+        assert(dice.state() == dice_two.state());
+        one.begin(), two.begin();
+        ++count, turned += round;
+        // They are alike until the first of them goes back.
+        int pictures = 0;
+        bool alike   = true;
+        float last   = 0.0f;
+        for (; !two.over(); ++pictures) {
+            if (pictures == stop_at) one.stop(), two.stop();
+            one.update(step), two.update(step);
+            Pose pose, pose_two;
+            one.show(pose), two.show(pose_two);
+            alike = alike && (pictures + 1) * step < Afterimage::HeldFrom;
+            if (alike) assert(pose_two.near == (round ? -pose.near : pose.near));
+            // Never a jump, also at the end: what is left when it is over is less than nobody sees.
+            if (two.over()) assert(std::fabs(last) < 3.0f * Afterimage::Gone);
+            assert(round ? pose_two.near <= 0.0f : pose_two.near >= 0.0f);
+            last = pose_two.near;
+            assert(pictures < 2000);
+        }
+        while (!one.over()) one.update(step);
+        return pictures;
+    });
+    assert(turned > count / 6 && turned < count / 3);
+}
+
+// What the compiler refuses: a description that the player could not carry out, or that would never end.
 static_assert(play::sound(AfterimageDescribed) && play::sound(HeartbeatDescribed) && play::sound(BothDescribed));
 // A track that can be played: each line below spoils one thing in it.
 constexpr const play::Track& Good = AfterimageDescribed.tracks[0];
@@ -244,6 +295,7 @@ int main()
     as_their_classes();
     two_tracks();
     which_eyes();
+    other_way();
     // What every effect keeps, for the two as descriptions too.
     play::PlayedAs<AfterimageDescribed> afterimage;
     play::PlayedAs<HeartbeatDescribed> heartbeat;
