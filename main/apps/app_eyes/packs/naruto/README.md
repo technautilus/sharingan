@@ -1,6 +1,6 @@
 # naruto: the four eyes of Naruto Uzumaki
 
-![A clear blue eye blinks and looks around; after a tap it swells in three waves and shines, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
+![A clear blue eye blinks and looks around; after a tap its lower lid comes up in a small grin, then it is wide open, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
@@ -22,7 +22,7 @@ Each eye is Naruto in another state, and each behaves so:
 | `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness and looks about. Then he blinks once, slowly, and is still again. |
 | `rikudo_sennin` | Open lids and even blinks. His look jumps far aside and up, holds the place for a moment, and jumps back. | He has sensed something: the look is up and aside at once, stays there for a second while the lid sinks a little, and is back on you. Then the lids are wider than at rest, and the chakra wells up once, evenly. | Nothing, weakly or hard. When it is over he looks at you, blinks, and looks away to something that he has sensed. |
 
-![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles and clenches, the third glides and gathers, the fourth jumps far aside and back](characters.gif)
+![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles, shrinks and breaks open, the third glides and gathers, the fourth looks far aside and up and is back](characters.gif)
 
 *The same eye with the four characters, so that nothing but the behaviour and the opening of the lids tells them apart: Naruto, the Kyuubi, Sage Mode, Six Paths Sage Mode. All four are tapped at the same moment, and shaken hard at the end: the last one does not mind.*
 
@@ -153,7 +153,7 @@ Without a watch, and as the preview above was made:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview --target gaze_preview_pack_naruto
-build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 8 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
+build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 13 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif                          # with ImageMagick
 ```
 
@@ -168,15 +168,15 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels filled with colour | 57,127 | 90,755 |
 | Lit pixels | 170,580 | 89,831 |
 | Rows with light in them | 466 | 297 |
-| Strips sent in ten pictures | 248 | 205 |
-| Pixels dimmed by the lids | 5,820 | 9,837 |
-| Pixels of the line along the lids | 27,312 | 0 |
+| Strips sent in ten pictures | 242 | 205 |
+| Pixels dimmed by the lids | 5,817 | 9,837 |
+| Pixels of the line along the lids | 27,118 | 0 |
 | Pixels of the skin | 162,269 | 0 |
-| Pixels of the halo in the night | 13,858 | 14,032 |
+| Pixels of the halo in the night | 12,670 | 14,032 |
 | Outlines drawn | 2 | 30 |
 | Fast memory for the tables | 137,000 bytes | 131,328 bytes |
 
-The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is `Gather` in the eye of the sage, and a tap on the cross has the largest halo: these two and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
+The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips and in halo is a tap on the eye of Naruto himself, with `ChakraSurge`, and the longest line is that of the sage in `Gather`: these two and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
 **If the line is too slow on the watch,** make it narrower, and you need not ask: two thirds of these widths keep the look. Below half of them it is lost. If only one eye can keep its full width, let it be the sage.
 

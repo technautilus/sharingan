@@ -73,7 +73,7 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 
 ### `chakra_surge`
 
-<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
+<img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A clear blue eye comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
 
 The chakra wells up in three waves, each larger and brighter than the one before. At the top the eye holds still for a moment, and then it lets all of it go. How strong the first waves are, and when they come, is never quite the same. The light only rises until the end, so nothing flickers.
 
