@@ -68,7 +68,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     }
     click() { if (this.disabled) throw new Error("a button that is off was pressed"); this.send("click"); }
     getBoundingClientRect() { return { left: 0, top: 0, width: 466, height: 466 }; }
-    scrollIntoView() {} setPointerCapture() {} hasPointerCapture() { return false; } showModal() { this.open = true; } close() { this.open = false; }
+    setPointerCapture() {} hasPointerCapture() { return false; } showModal() { this.open = true; } close() { this.open = false; }
     getContext() {
       return { createImageData: (width, height) => new ImageData(new Uint8ClampedArray(width * height * 4), width, height),
                putImageData: ({ data }) => { if (this.attributes.id === "eye") painted(data); }, drawImage() {} };

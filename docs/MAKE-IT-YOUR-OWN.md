@@ -24,7 +24,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **What it is.** The iris: its colours from the middle to the rim, thin rings, the pupil, and black shapes, each repeated around the middle a given number of times.
 
-**How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Make it yours*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
+**How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Copy and edit*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
 **Not yet:** every shape is black. A colour for the shapes and highlights that lie over the iris are in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
