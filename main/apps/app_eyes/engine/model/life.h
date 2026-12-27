@@ -171,6 +171,11 @@ public:
     {
         return _fight;
     }
+    // It answers to the shaking: it fights, or does what its character does instead.
+    bool answering() const
+    {
+        return _fight || begun(_answering);
+    }
     // The first blink of this rest has been: the eye is seen as a whole.
     bool awake() const
     {
@@ -357,6 +362,14 @@ private:
         const bool blinks = _blink > 0.0f && !(my.now == Shake::Shut && my.begun);
         const bool moves  = act == Act::Jump || act == Act::Shut;
         if (my.due && _count > 0 && !blinks && !moves && !(my.now == Shake::Unmoved && casting())) plan();
+    }
+    static bool begun(const Fights&)
+    {
+        return false;
+    }
+    static bool begun(const Answering& my)
+    {
+        return my.on && my.begun;
     }
     // The lids are shut because the watch is shaken. A tap opens them, as it ends everything: a finger is no rest.
     static bool hides(const Fights&)

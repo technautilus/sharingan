@@ -103,7 +103,9 @@ void unmoved()
     for (const float strength : {0.2f, 1.0f}) {
         Watched eye(Names[1]);
         eye.settle();
+        assert(!eye.life.answering());
         eye.live(1.2f, strength);
+        assert(eye.life.answering() && !eye.life.fighting());
         const Pose still = eye.pose;
         const int blinks = eye.blinks;
         assert(eye.far() == 0.0f && std::fabs(still.upper - eye.style.upper_rest) < 0.02f);
