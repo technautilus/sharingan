@@ -7,7 +7,7 @@
 // The character of the eye: Ulquiorra's, of Bleach, who feels nothing and sees everything. His look rests on you for a
 // very long time without a blink, and now and then goes away, as you bore him. His lids are heavy and slow. Nothing
 // surprises him: not a tap, not his own power. characters/uchiha.h says what each number is.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

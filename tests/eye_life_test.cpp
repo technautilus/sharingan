@@ -7,9 +7,9 @@
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_life_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/life.h"
-#include "../main/apps/app_eyes/view/eyeball.h"
-#include "../main/apps/app_eyes/view/lids.h"
+#include "../main/apps/app_eyes/engine/model/life.h"
+#include "../main/apps/app_eyes/engine/view/eyeball.h"
+#include "../main/apps/app_eyes/engine/view/lids.h"
 #include "eye_pictures.h"
 #include <cassert>
 #include <cmath>

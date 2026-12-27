@@ -8,7 +8,7 @@
 //
 //   c++ -std=c++20 -Wall -Wextra -fsanitize=address,undefined tests/eye_opening_test.cpp -o build/eye_opening_test && build/eye_opening_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/opening.h"
+#include "../main/apps/app_eyes/engine/model/opening.h"
 #include <array>
 #include <cassert>
 #include <cstdio>

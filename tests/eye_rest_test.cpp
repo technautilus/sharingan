@@ -7,7 +7,7 @@
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_rest_test
 #undef NDEBUG
-#include <apps/app_eyes/view/eye_screen.h>
+#include <apps/app_eyes/engine/view/eye_screen.h>
 #include <algorithm>
 #include <atomic>
 #include <cassert>

@@ -37,7 +37,7 @@ struct Arc {
  * is at the left. The corners are points because two arcs meet there.
  *
  * Each lid has an arc for wide open, one for the way it rests, and one for the glare; shut, both lie on the same arc.
- * Between these the lids move (view/lids.h). On the way from one arc to another both the point and the pull go evenly:
+ * Between these the lids move (engine/view/lids.h). On the way from one arc to another both the point and the pull go evenly:
  * between two very different pulls a lid swings back before it is there. So give the arc for shut the pull of the arc
  * for rest.
  */

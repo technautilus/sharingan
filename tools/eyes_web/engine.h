@@ -5,7 +5,7 @@
  */
 // What the page needs of the engine: the one place here that knows its paths. They are from main/apps/app_eyes/.
 #pragma once
-#include "model/eye_design.h"
-#include "model/eye_order.h"
-#include "model/shaking.h"
-#include "view/eye_screen.h"
+#include "engine/model/eye_design.h"
+#include "engine/model/eye_order.h"
+#include "engine/model/shaking.h"
+#include "engine/view/eye_screen.h"

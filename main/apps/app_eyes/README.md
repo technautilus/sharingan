@@ -8,18 +8,18 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 
 | Folder | What it holds |
 | --- | --- |
-| `model/` | What the eye is and does, without a pixel and without the hardware. |
+| `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
 | `effects/` | What shows the power of the eye: one file for each effect. |
 | `changes/` | How one eye becomes another: one file for each kind of change. |
 | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
 | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
 | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
-| `view/` | The drawing. |
+| `engine/view/` | The drawing. |
 | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
 | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
 | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
 
-In `model/`:
+In `engine/model/`:
 
 | File | What it is |
 | --- | --- |
@@ -34,7 +34,7 @@ In `model/`:
 | `night.h` | Which strips of the panel show nothing but the night already, and are not sent again. |
 | `soft.h`, `dice.h` | A number that follows its target softly, and the dice. |
 
-In `view/`:
+In `engine/view/`:
 
 | File | What it is |
 | --- | --- |
@@ -58,9 +58,9 @@ Above and below the eye the screen is black, in more than half of the strips. Th
 
 Nothing else draws on the panel while the app runs, but the app does not rely on it: with every second picture one black strip is sent again, each in its turn. Such a strip is black over black and can show no seam, so it is the only one that does not wait for the reading line. A picture therefore ends with the last strip that changes it, early or late in its refresh, and a picture of the shut eye with no strip at all. The rhythm does not go by that end: `Rhythm` gives every picture its refresh, and the next one starts in time for the refresh after it.
 
-A negative makes one grey of the night, and that grey is kept on the panel like the black: a strip has a `Ground`, the tone that all of it is, or none. So the whole screen is sent only twice for a negative, when the night has turned grey and when it is black again. A whole screen takes the bus a third of a refresh longer than the eye alone, which is why the edge of a negative crosses the screen in one picture: see `Zone::burst()` in `model/pose.h`.
+A negative makes one grey of the night, and that grey is kept on the panel like the black: a strip has a `Ground`, the tone that all of it is, or none. So the whole screen is sent only twice for a negative, when the night has turned grey and when it is black again. A whole screen takes the bus a third of a refresh longer than the eye alone, which is why the edge of a negative crosses the screen in one picture: see `Zone::burst()` in `engine/model/pose.h`.
 
-Blood that runs down below the eye is kept in the same way. Where a streak of it only runs through a strip, from the top of the strip to its bottom, the strip is the same in every picture: its `Ground` says which streaks run through it (`bled()` in `model/night.h`), and it is drawn and sent once. Only the strips in which the blood hangs from the lid, and those in which a streak ends, are work for a picture: four or five more than the eye alone while the blood runs, and none more while it hangs.
+Blood that runs down below the eye is kept in the same way. Where a streak of it only runs through a strip, from the top of the strip to its bottom, the strip is the same in every picture: its `Ground` says which streaks run through it (`bled()` in `engine/model/night.h`), and it is drawn and sent once. Only the strips in which the blood hangs from the lid, and those in which a streak ends, are work for a picture: four or five more than the eye alone while the blood runs, and none more while it hangs.
 
 The colours of the iris stand in tables, and `prepare()` writes them in pieces: each piece is a thin ring around the middle, and has one tone of the light. A piece that would come out as it stands in the tables is left alone. An eye at rest changes its light only with its breath, so it writes about a quarter of its pieces in a picture; while the eye changes, or a glow comes or goes, it writes them all. `tests/eye_iris_test.cpp` gives two irises the same life, lets one of them write everything, and compares their tables after every picture.
 
@@ -76,7 +76,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | A change from one eye to another | `changes/<name>.h` | Its `#include` in `changes/changes.h`, and its name in the list `EYES_CHANGES` of a pack. All changes of that list are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in a pack, or `-DEYES_STYLE=<name>` for one build. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in a pack, or `-DEYES_CHARACTER=<name>` for one build. One character is built. |
-| A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `model/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
+| A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | A tool writes `packs/eye_designs.cpp` from all drawings. A pack names the eyes of its watch in `EYES_ORDER`: those are built, in that order. |
 | A pack, which is a watch of its own | [`packs/<name>/pack.h`](packs/README.md) | `-DEYES_PACK=<name>` for the build. |
 
 The first four are code of this app. A pattern is a drawing, which a tool turns into code: see [The patterns of the eyes](#the-patterns-of-the-eyes). A pack is neither: it is a list of names of the other five, and [the page of the packs](packs/README.md) says how to make and build one. The watch as it comes is the pack `uchiha`. What stands in its lists is on every watch, so a new part waits in its folder until a pack names it, as most of them do.
@@ -89,13 +89,13 @@ When the eye uses its power, after a tap or now and then by itself, it first loo
 
 The work is shared like this:
 
-- `model/life.h` does the acting: the look, the lids, how long the stare lasts, how tired the eye is afterwards.
+- `engine/model/life.h` does the acting: the look, the lids, how long the stare lasts, how tired the eye is afterwards.
 - `effects/effects.h` lists all effects and decides which of them one use of the power shows.
 - An effect says how it changes the pose, picture by picture, and when it is over.
 
 [`effects/README.md`](effects/README.md) shows every effect of the folder, says which of them the watch has and which wait there to be chosen, and how to choose.
 
-An effect answers these questions (`effects/effect.h`). Most effects are a description, for which the player answers them: see [An effect as a description](#an-effect-as-a-description). An effect that needs code of its own is a class, and answers them itself:
+An effect answers these questions (`engine/kinds/effect.h`). Most effects are a description, for which the player answers them: see [An effect as a description](#an-effect-as-a-description). An effect that needs code of its own is a class, and answers them itself:
 
 | Function | What it says or does |
 | --- | --- |
@@ -110,7 +110,7 @@ An effect answers these questions (`effects/effect.h`). Most effects are a descr
 | `left()` | Seconds until then. |
 | `show(pose)` | What it changes in the pose of this picture. |
 
-An effect draws nothing. It changes numbers of the pose, and `view/` draws the pose. These are the numbers an effect may change today:
+An effect draws nothing. It changes numbers of the pose, and `engine/view/` draws the pose. These are the numbers an effect may change today:
 
 | In the pose | What it means |
 | --- | --- |
@@ -124,9 +124,9 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye).
 
-What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `model/feel.h`.
+What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `engine/model/feel.h`.
 
-If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `view/` learns to draw it. That is a change to the foundation: please open an issue first.
+If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `engine/view/` learns to draw it. That is a change to the foundation: please open an issue first.
 
 ### An effect as a description
 
@@ -235,13 +235,13 @@ A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 
 | Member | What it says |
 | --- | --- |
-| `How` | The numbers of the change, a `Change` (`changes/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
+| `How` | The numbers of the change, a `Change` (`engine/kinds/change.h`): how far the eye spins, how much the shapes draw together and the iris lights up, in which piece of the way the outlines become the new ones, whether the pattern is smeared into rings, whether a second pattern comes in from the rim, and what the colours do. |
 | `between(from, to)` | Whether it is the change between these two eyes, and which way it runs then. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
 `changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
 
-A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
+A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
 ### Add a change
 
@@ -276,7 +276,7 @@ What every change must keep:
 
 ## The patterns of the eyes
 
-A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`model/eye_design.h`), and all of them stand in one table, `model/eye_designs.cpp`.
+A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`engine/model/eye_design.h`), and all of them stand in one table, `packs/eye_designs.cpp`.
 
 Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patterns/`](../../../tools/eyes/patterns), and [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes the table from them: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not code of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
 
@@ -289,7 +289,7 @@ The table is committed, and not made when the firmware is built. So a build need
 The app takes a new eye as it comes, by what it is and not by its number:
 
 - Its level (tomoe, Mangekyo, Eternal Mangekyo or Rinnegan) says what its power costs it (`Powers`, in the character) and which change takes it to its neighbours (`changes/`).
-- An eye that begins with all the shapes of another one is that person's Eternal Mangekyo (`contains()` in `changes/change.h`).
+- An eye that begins with all the shapes of another one is that person's Eternal Mangekyo (`contains()` in `engine/kinds/change.h`).
 - Every effect says in `fits(eye)` whether this eye can show it. Only the blood names its eyes (`effects/blood.h`).
 
 ### Add an eye
@@ -345,7 +345,7 @@ Read [Drawing an eye that people know](ART.md) first: it says which eye to choos
    build/eyes_tool/bin/python tools/eyes/sketch.py <name> build/<name>.svg      # open it in a browser
    ```
 
-4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`, with your eye in it. Commit that file with yours.
+4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `packs/eye_designs.cpp`, with your eye in it. Commit that file with yours.
 5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
 6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
 7. Look at it as the watch draws it: at rest, in the changes to and from its neighbours, and alive. A build on the computer that names your pack has its eyes in every tool:
@@ -397,13 +397,13 @@ Under the finger such an eye is as heavy as any other. After a flick it runs as 
 
 Two powers are enough for an eye, and `eye_pack_test_<pack>` says so if `turns=False` leaves it with fewer.
 
-How the way back feels is the same for all eyes, but for the pace: the numbers are in `model/feel.h`, `UprightCatch` and those below it.
+How the way back feels is the same for all eyes, but for the pace: the numbers are in `engine/model/feel.h`, `UprightCatch` and those below it.
 
 ## The shape of the eye
 
 A **style** is what the eye looks like around its pattern: the outline between its two corners, where the lids stand when it is calm, alert, bored or glaring, the shadow under the upper lid, the colour of the white, the size of the iris, how far the look goes, and the ball behind the iris. All of it is numbers in one file. `styles/uchiha.h` is the style of the watch: a long, low, slanted eye, measured from a picture of Itachi's. `styles/round.h` is an example of another one. [The styles](styles/README.md) shows all that there are, with a picture of each.
 
-The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
+The outline is made of arcs (`engine/kinds/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
@@ -446,7 +446,7 @@ Every style of the folder is built and tested in every build on the computer, al
 
 A **character** is what the eye does, how often, and how fast: how long it rests on you before it blinks, what its blinks are like, how often it glances aside, loses interest or stares, how fast its lids and its look move, what its power costs each kind of eye and how often it uses it by itself, how it fights and glares, and when it glows. All of it is numbers in one file. `characters/uchiha.h` is the character of the watch: an eye that rests on you, calm and sure of itself, and now and then does something sudden. `characters/restless.h` is an example of another one: it blinks often, glances about, and never rests on you for long. [`characters/README.md`](characters/README.md) shows all characters that there are, with a picture of each, and says how to choose one.
 
-The character decides, and `model/life.h` acts it out: the life throws the dice that the character names, and the body follows with the paces that it names. So a character has no code. What it cannot change is what belongs to the watch: before its first blink the eye is only a round pattern, and nobody can guess the moment (`FirstFrom` and `FirstTo` in `model/feel.h`); a key or a finger ends whatever it does at once; and where the lids stand is a matter of the style.
+The character decides, and `engine/model/life.h` acts it out: the life throws the dice that the character names, and the body follows with the paces that it names. So a character has no code. What it cannot change is what belongs to the watch: before its first blink the eye is only a round pattern, and nobody can guess the moment (`FirstFrom` and `FirstTo` in `engine/model/feel.h`); a key or a finger ends whatever it does at once; and where the lids stand is a matter of the style.
 
 ### Make a character
 
@@ -496,13 +496,13 @@ If you make a style, `styles/<name>.h` is yours, and if you make a character, `c
 
 These are the foundation. Many things depend on them, and the look of the eye is tuned in them, so please open an issue before you change them:
 
-- `model/life.h`, `model/feel.h`, `model/pose.h`: the acting, and what belongs to no style and no character.
-- `styles/uchiha.h` and `styles/outline.h`: the look of the watch as it is.
-- `characters/uchiha.h` and `characters/character.h`: the way the watch behaves as it is.
-- `view/`: the drawing, which is tuned for speed.
-- `effects/effect.h` and the rules in `Effects::pick()`.
+- `engine/model/life.h`, `engine/model/feel.h`, `engine/model/pose.h`: the acting, and what belongs to no style and no character.
+- `styles/uchiha.h` and `engine/kinds/outline.h`: the look of the watch as it is.
+- `characters/uchiha.h` and `engine/kinds/character.h`: the way the watch behaves as it is.
+- `engine/view/`: the drawing, which is tuned for speed.
+- `engine/kinds/effect.h` and the rules in `Effects::pick()`.
 - `engine/play/`: what a description of an effect is made of, and the player that carries every one of them out.
-- `changes/change.h`, the five changes of the watch, and their order in the list.
+- `engine/kinds/change.h`, the five changes of the watch, and their order in the list.
 - `packs/uchiha/pack.h` and `choice.h`: what every watch has, and how a build names its pack.
 
 ## Tests and previews
@@ -584,7 +584,7 @@ idf.py build                                                     # after
 python3 tools/compare_objects.py build/objects-before build/esp-idf/main
 ```
 
-It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/view/`, to see only those.
+It names every object that differs, with its sections and by how many bytes. An object that is the same takes the same work for the same picture. Give it a part of a path as a third word, such as `app_eyes/engine/view/`, to see only those.
 
 A function or a constant that only got another name is told as "renamed only", and does not count: nothing of it gets to the watch. For the last word, keep `build/<project>.bin` of both builds and give the tool the two images: it says whether anything differs but the hash in the head and what follows from it at the end.
 
@@ -600,13 +600,13 @@ For each scene the `POWER` line says how many pictures were late or torn and how
 
 **What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures: the keys, the finger, and the main loop of the firmware, whose part of it is `loop`. That loop sleeps until its next tick before every turn, which is up to a millisecond. A picture that is due sooner than that asks it to go on at once (`Hal::skipLoopRest()`), and it does so up to 30 times in a row. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
 
-**The room.** `bears` in the `ROOM` line is how much more work every picture of the scene could take without a late one, in steps of 0.25 ms up to 4 ms. It is calculated from the pictures of the scene, in `model/room.h`, and it is careful: it holds wherever in a picture the work is added. This is the room of the watch: what is added to the watch as it comes must leave 0.5 ms of it in every scene. `lag` says how many refreshes after the reading line of its own refresh had passed them the first and the last strip of a picture were written: both between 0 and 1 in a picture that is whole.
+**The room.** `bears` in the `ROOM` line is how much more work every picture of the scene could take without a late one, in steps of 0.25 ms up to 4 ms. It is calculated from the pictures of the scene, in `engine/model/room.h`, and it is careful: it holds wherever in a picture the work is added. This is the room of the watch: what is added to the watch as it comes must leave 0.5 ms of it in every scene. `lag` says how many refreshes after the reading line of its own refresh had passed them the first and the last strip of a picture were written: both between 0 and 1 in a picture that is whole.
 
 The SDK builds for this chip with `-fno-builtin-memcpy` and `-fno-builtin-memset`. There a `std::memcpy` or a `std::memset` is a call of a function, however few bytes it moves, and the compiler does not see through it. Where the drawing copies two pixels at a time it therefore uses the compiler's own `__builtin_memcpy`: as a call, the white of the eye alone took more time than the whole iris.
 
-The chip has no instruction that divides two floating-point numbers either: a division is a call into the compiler's library, and takes many times as long as a multiplication. A loop that fills a table therefore divides before it begins, not for each step. `Onward` in `view/iris.cpp` is such a place: the rings of the last eyes go on beyond the rim, and with two divisions for each step of that table the one picture in which the lids of such an eye came for the first time took longer than a refresh.
+The chip has no instruction that divides two floating-point numbers either: a division is a call into the compiler's library, and takes many times as long as a multiplication. A loop that fills a table therefore divides before it begins, not for each step. `Onward` in `engine/view/iris.cpp` is such a place: the rings of the last eyes go on beyond the rim, and with two divisions for each step of that table the one picture in which the lids of such an eye came for the first time took longer than a refresh.
 
-The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
+The tables of the picture must lie in the fast memory of the chip: in the other one, PSRAM, a picture takes too long. The fast memory is small and has no large gaps, so every big table is a part of its own, and each asks for it by itself: `make_fast()` in `engine/view/fast_memory.h`. Do not make any of them with a plain `new`: on the watch, whatever asks for 16 KB or more without saying where gets the other memory first, and nothing says so.
 
 The watch has little of the fast memory left for the app, so what does not need it must not take it: with the app open, 20 KB of it were free on the watch, and the largest piece was 13 KB. `make_slow()` asks for the other memory. The screen itself, which holds the tables, lies there: the watch measured less than 0.1 ms of a picture for that, and it left 15 KB free. So do the blood, which is seldom there, and the rings that are kept while one eye becomes another. Put there what the inner loops do not read, and measure on the watch what you are not sure of.
 

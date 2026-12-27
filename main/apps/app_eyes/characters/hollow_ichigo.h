@@ -7,7 +7,7 @@
 // The character of the eye: that of the Hollow in Ichigo, of Bleach. He enjoys this. He hardly blinks, his look darts
 // from corner to corner and is on you again, and every few moments his lids fly open with glee. A tap is what he has
 // been waiting for. characters/uchiha.h says what each number is.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

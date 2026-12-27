@@ -1,6 +1,6 @@
 # Drawings of the eyes
 
-The outlines in `model/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py` from the drawings in `tools/eyes/patterns/`. Those of the eyes below come from drawings on Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. The outlines of these eyes are therefore under CC BY-SA 3.0 as well, unlike the code. The same holds for the paths of these drawings in `tools/eyes/drawing.py` and `tools/eyes/patterns/`, and for the launcher icon `main/assets/images/icon_eyes.pam`, which shows the eye with three tomoe.
+The outlines in `packs/eye_designs.cpp` are made by `tools/eyes/bake_eyes.py` from the drawings in `tools/eyes/patterns/`. Those of the eyes below come from drawings on Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They were changed: one part of each symmetric drawing is repeated exactly, the colours and the border are different, and every outline has 64 points. The outlines of these eyes are therefore under CC BY-SA 3.0 as well, unlike the code. The same holds for the paths of these drawings in `tools/eyes/drawing.py` and `tools/eyes/patterns/`, and for the launcher icon `main/assets/images/icon_eyes.pam`, which shows the eye with three tomoe.
 
 | Eye | File on Commons | Author | Uploaded by |
 | --- | --- | --- | --- |

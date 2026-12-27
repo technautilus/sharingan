@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../model/feel.h"
-#include "change.h"
+#include "../engine/model/feel.h"
+#include "../engine/kinds/change.h"
 #include <string_view>
 
 namespace eyes::changes {

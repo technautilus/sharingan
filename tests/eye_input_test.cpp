@@ -5,7 +5,7 @@
  */
 // c++ -std=c++20 -Wall -Wextra tests/eye_input_test.cpp -o build/eye_input_test && build/eye_input_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/eye_input.h"
+#include "../main/apps/app_eyes/engine/model/eye_input.h"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>

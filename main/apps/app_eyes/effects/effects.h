@@ -10,7 +10,7 @@
 #include "cero.h"
 #include "chakra_surge.h"
 #include "clench.h"
-#include "effect.h"
+#include "../engine/kinds/effect.h"
 #include "farsight.h"
 #include "glow.h"
 #include "hawk_strike.h"

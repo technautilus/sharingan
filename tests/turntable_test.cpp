@@ -5,7 +5,7 @@
  */
 // c++ -std=c++20 -Wall -Wextra tests/turntable_test.cpp -o build/turntable_test && build/turntable_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/turntable.h"
+#include "../main/apps/app_eyes/engine/model/turntable.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>

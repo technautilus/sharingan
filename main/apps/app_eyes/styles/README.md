@@ -54,4 +54,4 @@ A narrow eye that is not impressed. The upper lid is one long, nearly straight l
 
 Every style on this page is a left eye. `cold_right` is the right eye that belongs to `cold`: the same lids in a mirror. Seen from the front, the right eye stands on the left, so two watches side by side look at you with a pair. Only the lids are mirrored: the pattern, and the way it turns, stays as it is. Made by Yunho Ding, with Claude.
 
-A new style gets its right eye from [`mirror.h`](mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.
+A new style gets its right eye from [`mirror.h`](../engine/kinds/mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.

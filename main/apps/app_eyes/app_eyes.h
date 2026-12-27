@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "model/eye_input.h"
-#include "model/eye_order.h"
-#include "model/night.h"
-#include "model/rhythm.h"
-#include "model/shaking.h"
+#include "engine/model/eye_input.h"
+#include "engine/model/eye_order.h"
+#include "engine/model/night.h"
+#include "engine/model/rhythm.h"
+#include "engine/model/shaking.h"
 #include "partner.h"
-#include "view/eye_screen.h"
+#include "engine/view/eye_screen.h"
 #include <apps/common/panel_brightness.h>
 #include <hal/direct_display.h>
 #include <mooncake.h>

@@ -11,7 +11,7 @@ using namespace eyes;
 
 namespace {
 
-// The angle of a blur is what the pattern turns in a picture, times this. From SharpArc of view/eye_raster.cpp on
+// The angle of a blur is what the pattern turns in a picture, times this. From SharpArc of engine/view/eye_raster.cpp on
 // the shapes are drawn twice.
 constexpr float Sharp = 0.010f / feel::Size / feel::Shutter;
 

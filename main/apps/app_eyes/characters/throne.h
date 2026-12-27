@@ -10,7 +10,7 @@
 // a pack or the build names it.
 //
 // Made from characters/hawk.h; characters/uchiha.h says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

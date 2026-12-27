@@ -7,8 +7,8 @@
 // The eye of Imu on the empty throne, in One Piece: the iris is so large that both lids cut it, and what is seen of the
 // white is a small triangle in each corner. It hardly looks aside, as there is no room for it. Not built unless a pack
 // or the build names it. styles/uchiha.h says what each number is, and what every style must keep.
-#include "../model/eye_design.h"
-#include "outline.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/kinds/outline.h"
 
 namespace eyes::feel {
 

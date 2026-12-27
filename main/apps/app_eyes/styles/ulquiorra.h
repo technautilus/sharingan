@@ -8,8 +8,8 @@
 // line just above the pupil, with a hard shoulder at the inner corner; the lower one hangs in a deep bow and shows a
 // little white below the iris. It is not built unless a pack or the build names it. styles/uchiha.h says what each
 // number is, and what every style must keep.
-#include "../model/eye_design.h"
-#include "outline.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/kinds/outline.h"
 
 namespace eyes::feel {
 

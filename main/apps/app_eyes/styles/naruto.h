@@ -8,8 +8,8 @@
 // a high upper lid, a low inner corner, an outer corner that lies higher and close to the iris, and an iris that
 // touches both lids. It is not built unless a pack or the build names it. styles/uchiha.h is the style of the watch,
 // and says what every style must keep.
-#include "../model/eye_design.h"
-#include "outline.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/kinds/outline.h"
 
 namespace eyes::feel {
 
@@ -68,7 +68,7 @@ inline constexpr float RimLine = 4.0f;  // Pixels of the clean black line around
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
 inline constexpr bool WholeEye = true;
 
-// The ball behind the iris (view/eyeball.h).
+// The ball behind the iris (engine/view/eyeball.h).
 inline constexpr float BallDeep = 1.55f;  // From the middle of the ball to the rim of the iris: less turns it more.
 // The iris is a slightly raised dome, like the clear front of an eye: its middle lies before its rim. So the pupil
 // leads a little towards the side that the eye looks to, and the far half of the pattern is squeezed more than the
