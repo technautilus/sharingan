@@ -40,10 +40,6 @@ public:
     {
         return _described->name;
     }
-    bool fits(const EyeDesign& eye) const override
-    {
-        return play::fits(*_described, eye);
-    }
     int closes() const override
     {
         return _described->closes_of;
@@ -354,12 +350,31 @@ public:
     PlayedAs() : PlayerOf<Described>(Described)
     {
     }
+    // The letters of the tags that it asks for, and their numbers in the pack that is shown. The numbers are those of the
+    // description, and not of one player of it: a life has no room for them, and there is more than one life.
+    static constexpr const char* Words = Described.fits.tags;
+    static uint16_t numbers()
+    {
+        return _tags;
+    }
+    // Once for a pack, before one of its eyes is shown.
+    static void take_words(const WordLists& lists)
+    {
+        _tags = asked_in(lists.tags, Words);
+    }
+    bool fits(const EyeDesign& eye) const override
+    {
+        return play::fits(Described, eye, _tags);
+    }
     // It does if one of its tracks takes the glow anywhere above rest.
     bool glows() const override
     {
         constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
         return Glows;
     }
+
+private:
+    static inline constinit uint16_t _tags = asked_in(TagWords, Words);
 };
 
 }  // namespace eyes::play
