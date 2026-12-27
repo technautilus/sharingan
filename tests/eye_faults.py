@@ -240,10 +240,18 @@ FAULTS = {
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
+# Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
+# as in tools/eyes_preview/CMakeLists.txt.
+NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
+ELSEWHERE = {
+    "an eye that never glows by itself glows in place of a stare": ((LIFE, "feel::EmberOf > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
+    "an eye that never stares does so while it is awake after a fight": ((LIFE, "feel::StareOf > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+}
 
 
 def attempt(name):
-    file, old, new = FAULTS[name]
+    elsewhere = ELSEWHERE.get(name)
+    file, old, new = elsewhere[0] if elsewhere else FAULTS[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -255,6 +263,7 @@ def attempt(name):
     (app / file).write_text(text.replace(old, new))
 
     flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main"]
+    flags += elsewhere[2] if elsewhere else []
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
@@ -262,14 +271,14 @@ def attempt(name):
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) and not elsewhere else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             subprocess.run(["c++", *flags, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        for test in PICTURE_TESTS:
+        for test in [elsewhere[1]] if elsewhere else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
         return "NOT FOUND"
@@ -279,7 +288,7 @@ def attempt(name):
     return name, result
 
 
-names = sys.argv[1:] or list(FAULTS)
+names = sys.argv[1:] or [*FAULTS, *ELSEWHERE]
 missed = 0
 with ThreadPoolExecutor(3) as pool:
     for name, result in pool.map(attempt, names):
