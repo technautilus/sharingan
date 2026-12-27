@@ -205,6 +205,17 @@ constexpr bool only_fight()
     return true;
 }
 inline constexpr bool Answers = Live || !only_fight();
+// Whether some eye of the build may show a sign in the place of its pattern. If not, the drawing knows nothing of them.
+// A build that is given its characters has them all: nobody knows what they will say.
+constexpr bool some_sign()
+{
+    for (const Habits& habits : All)
+        if (habits.on_shake == Shake::Dizzy || habits.on_shake_hard == Shake::Dizzy ||
+            habits.on_shake_hard == Shake::KnockedOut)
+            return true;
+    return false;
+}
+inline constexpr bool Signs = Live || some_sign();
 // Whether a finger turns the pattern of every eye of the build. If so, the build has nothing of what a finger does
 // else.
 constexpr bool all_turn()

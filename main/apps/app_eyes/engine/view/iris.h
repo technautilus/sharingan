@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <type_traits>
 
 namespace eyes {
 
@@ -71,6 +72,18 @@ public:
     }
     // Before that, too: how much of the eye beyond the rim is lit, 0..1.
     void whole(float part);
+    // Before show(): the new colours are those of an eye without an iris. Up to the rim and over it all is as white as
+    // the eye beyond it, and does not breathe. Only in a build with signs.
+    void bare(bool now)
+    {
+        if (_bare.on != now) _written = {Beyond{-1.0f}, Beyond{-1.0f}}, _made = {};
+        _bare.set(now);
+    }
+    // The colour of the eye beyond the iris.
+    Rgb outside() const
+    {
+        return _outside;
+    }
     // And how much the eye glows, 0..1. The iris is lighter, and whiter where it is brightest, as if it were hot, and
     // its halo lies around it.
     void glow(float part)
@@ -248,6 +261,21 @@ private:
     std::array<Beyond, Halves> _written{Beyond{-1.0f}, Beyond{-1.0f}};  // Nothing yet.
 
     void lookBeyond();
+
+    struct Covered {
+        static constexpr bool on = false;
+        static void set(bool)
+        {
+        }
+    };
+    struct Bare {
+        bool on = false;
+        void set(bool now)
+        {
+            on = now;
+        }
+    };
+    [[no_unique_address]] std::conditional_t<characters::Signs, Bare, Covered> _bare;
 
     // The iris gets darker from here to the rim.
     static constexpr float RimFrom = 212.0f;

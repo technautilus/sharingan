@@ -13,12 +13,16 @@ namespace eyes {
 
 // While the watch is shaken.
 enum class Shake : uint32_t {
-    Disturbed = 0,  // The look slips a little and the lids sink a little. That is nobody's trait.
-    Fight     = 1,  // The lids are wide open, and the look jumps from point to point, locked between the jumps.
-    Unmoved   = 2,  // It looks at you and nothing moves. What shows its power goes on to its end.
-    Rocked    = 3,  // The lids sink, a little further with every nod, and the look comes to rest.
-    Shut      = 4,  // The lids shut, not fast, and stay shut until it is over.
-    AsWeak    = 5,  // Only for hard shaking: the same as for weak.
+    Disturbed = 0,   // The look slips a little and the lids sink a little. That is nobody's trait.
+    Fight     = 1,   // The lids are wide open, and the look jumps from point to point, locked between the jumps.
+    Unmoved   = 2,   // It looks at you and nothing moves. What shows its power goes on to its end.
+    Rocked    = 3,   // The lids sink, a little further with every nod, and the look comes to rest.
+    Shut      = 4,   // The lids shut, not fast, and stay shut until it is over.
+    AsWeak    = 5,   // Only for hard shaking: the same as for weak.
+    Dizzy     = 6,   // The look swims in a circle and the lids hang unevenly. When it has gone on for a while, a sign
+                     // stands in the place of the pattern and turns (Daze), and slows down when the shaking is over.
+    KnockedOut = 7,  // Only for hard shaking: for a moment the eye goes out and shows another sign (KnockOut). Then it
+                     // goes on as in weak shaking, and that does not happen again for some seconds.
 };
 
 // When it is over.
@@ -28,6 +32,15 @@ enum class After : uint32_t {
     SlowBlink = 2,  // It waits a moment and blinks once, slowly.
     Gaze      = 3,  // It looks at you for long, blinks slowly and looks away.
     Sleep     = 4,  // The lids sink shut, stay so for some seconds, and open slowly.
+};
+
+// What may stand in the place of the pattern for a while, in the colours of the eye itself: engine/view/signs.h. It
+// comes and goes behind shut lids.
+enum class Sign : uint32_t {
+    None     = 0,  // The pattern of the eye.
+    Spiral   = 1,
+    Cross    = 2,  // An X.
+    Pinpoint = 3,  // The eye is all white, with a dot in it.
 };
 
 // While a finger is on an eye whose pattern does not turn. The pattern of one that turns goes with the finger.

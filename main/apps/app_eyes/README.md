@@ -55,6 +55,7 @@ In `engine/view/`:
 | `eye_figure` | The shapes of an eye, how they turn, and how one eye becomes another. |
 | `eye_raster` | Fills the shapes, pixel by pixel. |
 | `iris` | The colours, which depend only on the distance from the middle. |
+| `signs.h` | What stands in the place of the pattern of a dizzy eye: a spiral, an X, or a dot in a white eye. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
 | `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
@@ -641,8 +642,8 @@ A character must keep this, and the test says which of it yours does not:
 
 | Line | Names |
 | --- | --- |
-| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over |
-| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default |
+| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
+| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
 | `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
@@ -669,6 +670,28 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 ![An Uchiha, Rengoku and Tanjiro, shaken as hard, the last two before and after](../../../docs/images/fight-round.gif)
 
 Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
+
+**A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
+
+| Line | What it says |
+| --- | --- |
+| `Daze` | What turns in the eye while it is `Dizzy`: `Sign::Spiral`, which is the default, or `Sign::None` for a look that swims and nothing else |
+| `KnockOut` | What stands in the eye while it is `KnockedOut`: `Sign::Cross`, an X, which is the default, or `Sign::Pinpoint`, where the whole eye is white with a small dot |
+| `KnockHeld` | It stands there for so many seconds. 0.9 |
+| `SpinPace` | The spiral turns so many times in a second at most. 1.7 |
+
+![Naruto's eye shaken weakly and hard, Nova and Tanjiro shaken hard](../../../docs/images/dizzy.gif)
+
+Shaken weakly, Naruto's look swims. Shaken hard, a spiral turns in his eye and in Nova, both are knocked out for a moment with an X, and the spiral slows down when the shaking is over. Tanjiro fights, and is gone for half a second. The lines for the first:
+
+```cpp
+inline constexpr Shake OnShake     = Shake::Dizzy;
+inline constexpr Shake OnShakeHard = Shake::KnockedOut;
+inline constexpr After AfterShake  = After::Blink;
+inline constexpr float HardFrom    = 0.72f;  // The spiral stands in the eye from 0.38 on: it needs its time before the X.
+```
+
+An eye is knocked out only after what it did before has been seen for 0.7 seconds, and not again within three seconds. While a sign is there a key, a tap and a finger work as ever: a key turns the sign into the next eye, a finger has the pattern back in less than half a second, and a tap waits for a blink that has begun, less than half a second. Not every eye suits a sign: an X makes a proud character ridiculous. The page of the pack says why an eye has one. In an eye whose rings go on to the corners the spiral and the X stand among the rings, and the dot in an eye of one colour.
 
 A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 

@@ -41,16 +41,16 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 | --- | --- | --- | --- | --- |
 | Calm, in control | Itachi, Makima | Few and slow blinks, a long look at you, small movements. Shaken: unmoved | `HoldFrom`, `HoldTo` and `SlowOf` up; `GlanceOf` and `TinyJump` down; `StillOf` near 100 | Wide lids, trembling, `Heartbeat` |
 | Proud, enjoys a fight | Madara, Grimmjow | Lids half lowered, a slow look, then one strong push. Shaken: fights and glares | The lids at rest are a matter of the style. `JumpEach`, `GlareFrom` and `GlareTo` up; `GlarePace` down | Dizziness |
-| Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: fights first | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
-| Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: disturbed, blinks once | `LidOpen` up; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
-| Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: rocked to sleep; an X at hard shaking (*in work*) | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
+| Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: dizzy, or fights first and is then knocked out | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
+| Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: fights or gets dizzy, the material decides | `LidOpen` up; `GlareGlow` 0 and `GlareTo` down; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
+| Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: rocked to sleep, or dizzy | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
 | Hunter, animal | Orochimaru, Mihawk | Hardly blinks, waits, then strikes at once. A slit that narrows (*not possible yet*). Shaken: keeps its target | `HoldTo` and `LongOf` up; `TinyJump` near 0; `LockFrom` and `LockTo` up. The effects `Strike`, `HawkStrike` | Restless looks |
 | Empty, without feeling | Ulquiorra | Nothing moves without need, and the lids take no part in the power. Shaken: unmoved | `StillOf` 100; `StareOf` 0; `GlanceOf` low | Trembling, a grin |
 | Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter (*in work*). Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
 | Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. The test asks for twenty blinks in ten minutes | Half-shut lids |
 | Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
 
-**Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. The others are disturbed, unmoved, rocked to sleep, or shut the eye: [the guide](../main/apps/app_eyes/README.md#make-a-character) lists the answers. The spiral and the X are in work.
+**Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. A character names its answer to weak shaking, to hard shaking, and what it does when that is over: `OnShake`, `OnShakeHard` and `AfterShake`. [What it does when the watch is shaken](../main/apps/app_eyes/README.md#make-a-character) lists them. An eye that names none is a little disturbed, and that is nobody's trait. An X in the eye suits only somebody whom it does not make ridiculous.
 
 ### Whose trait it is
 
