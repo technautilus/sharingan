@@ -1,4 +1,4 @@
-// An eye that somebody saved with an older page can still be opened, and what cannot be an eye is refused in plain words.
+// An eye that somebody saved with an older page can still be opened, and what cannot be an eye is refused: by the key of the words for it.
 //
 //   node tools/eyes_web/test/old_files.mjs <folder of the page>
 //
@@ -49,7 +49,7 @@ const refused = (change, words) => {
     Own.read(engine, JSON.stringify({ ...JSON.parse(change.level === undefined ? Own.save(eye) : Saved), ...change }));
     need(false, `taken: ${JSON.stringify(change)}`);
   } catch (error) {
-    need(error.message.includes(words), `${JSON.stringify(change)} gives: ${error.message}`);
+    need(error.message === words, `${JSON.stringify(change)} gives: ${error.message}`);
   }
 };
 
@@ -75,11 +75,11 @@ need(itachi.kind === "mangekyo" && itachi.white === true && itachi.tags.join() =
 need(Own.pattern(engine, itachi, "a").includes(`    kind="mangekyo",\n    tags=["bleeds"],\n    shapes`), "the pattern has other words");
 need(Own.pattern(engine, eye, "a").includes(`    kind="rinnegan",\n    white=False,\n    shapes`), "the pattern has other words");
 
-refused({ level: "Highest" }, "level");
-refused({ version: 3 }, "another version");
-refused({ kind: "highest" }, "kind");
-refused({ white: 1 }, "white");
-refused({ tags: ["sings"] }, "tag");
-refused({ tags: "bleeds" }, "tags");
+refused({ level: "Highest" }, "noLevel");
+refused({ version: 3 }, "otherVersion");
+refused({ kind: "highest" }, "noKind");
+refused({ white: 1 }, "whiteForm");
+refused({ tags: ["sings"] }, "noTag");
+refused({ tags: "bleeds" }, "noList");
 console.log(faults ? `${faults} faults` : "eyes of version 0 and 1 are read as the eyes that they were");
 process.exit(faults ? 1 : 0);

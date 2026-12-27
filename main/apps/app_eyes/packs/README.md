@@ -75,7 +75,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
 
 3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 4. Look at it: film every eye of it, and read its cost sheet.
-5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, and whether it was measured on the watch. Give the pack a line in the table above.
+5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, whether it was measured on the watch, and what its eyes are called, in the table "In the list of the README". Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the README.
 
 Every eye that is drawn is in the table of the firmware already, and a watch is built with those that its pack names: the others take no room in it. So a pack of eyes that exist needs no tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 

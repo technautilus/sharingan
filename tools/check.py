@@ -72,11 +72,12 @@ def commands(page):
 
 
 def readme():
-    """The pages give the same commands in both languages, and those of docs/PREVIEW.md draw the eyes in a copy of the
-    repository without a component."""
+    """The READMEs list the eyes that the packs have. The pages give the same commands in both languages, and those of
+    docs/PREVIEW.md draw the eyes in a copy of the repository without a component."""
     for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
         if commands(page) != commands(other):
             sys.exit(f"{page} and {other} do not give the same commands.")
+    run(sys.executable, "tools/readme_media/eye_list.py", "--check")
     found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
     if len(found) != 1:
         sys.exit(f"docs/PREVIEW.md has {len(found)} blocks of commands with eyes_preview, and not one.")
@@ -142,6 +143,7 @@ def page():
     run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
+    run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")
 
 
 def idf_is_active():

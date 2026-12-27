@@ -17,8 +17,6 @@ let pack = "";
 let image = null;
 const modules = {};  // Those that are loaded, by their names.
 
-const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
-
 function script(name) {
   return modules[name] ??= new Promise((done, failed) => {
     const tag = document.createElement("script");
@@ -34,7 +32,7 @@ const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => m
 function button(parent, title, use) {
   const made = document.createElement("button");
   made.type = "button";
-  if (title) made.title = title;
+  if (title) write(made, title, "title");  // Words, as language.js has them.
   made.addEventListener("click", use);
   parent.append(made);
   return made;
@@ -64,7 +62,7 @@ function remember() {
   }
 }
 
-const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);
+const nameOf = (item) => item.own ? item.own.name || word("noName") : eyeName(item.file);
 const isOwn = (item, eye) => item.own === eye;
 
 function place(item) {
@@ -108,7 +106,7 @@ function list() {
   row.hidden = get("before").hidden = get("after").hidden = get("keys").hidden = alone;
   forgetSmall(row);
   for (const item of items) {
-    const it = button(row, nameOf(item), () => go(item));
+    const it = button(row, () => nameOf(item), () => go(item));
     const picture = document.createElement("canvas");
     picture.width = picture.height = 104;
     it.append(picture);
@@ -138,7 +136,7 @@ function step(eyes) {
 
 function show(item) {
   shown = item;
-  get("name").textContent = nameOf(item);
+  write(get("name"), () => nameOf(item));
   history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -269,16 +267,20 @@ const rate = new URLSearchParams(location.search).has("rate") ? (() => {
     if (now - told < 500 || pictures.length < 2) return;
     told = now;
     const time = now - pictures[0].now, gaps = pictures.slice(1).map((one, i) => one.now - pictures[i].now);
-    text.textContent = `${(gaps.length / time * 1000).toFixed(1)} pictures a second\n` +
-        `longest gap ${Math.max(...gaps).toFixed(0)} ms, ${gaps.filter((gap) => gap > Late).length} over ${Late} ms\n` +
-        `ready after ${Math.max(...pictures.map((one) => one.work)).toFixed(1)} ms at most\n` +
-        `in the last ${Math.round(time / 1000)} seconds`;
+    text.textContent = word("rate", {
+      rate: (gaps.length / time * 1000).toFixed(1), gap: Math.max(...gaps).toFixed(0), late: gaps.filter((gap) => gap > Late).length,
+      limit: Late, ready: Math.max(...pictures.map((one) => one.work)).toFixed(1), seconds: Math.round(time / 1000),
+    });
   };
 })() : null;
 
 function start() {
-  for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
-  [...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; });
+  Language.start();
+  for (const name of PACKS) {
+    const tab = button(get("packs"), () => seriesName(name), () => open(name));
+    write(tab, () => packName(name));
+    tab.dataset.pack = name;
+  }
   const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
   open(PACKS.includes(asked) ? asked : PACKS[0], eye);
   requestAnimationFrame(frame);
