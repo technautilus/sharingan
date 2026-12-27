@@ -12,10 +12,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 set(repo "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-set(eyes "${repo}/main/apps/app_eyes")
+# Where the engine lies, its files, and how they are compiled.
+include("${CMAKE_CURRENT_SOURCE_DIR}/engine.cmake")
 # What this build chooses of the eye, as the build of the watch does: -DEYES_PACK=<name>, or one style or character
 # alone. See app_eyes/choice.cmake.
-include("${eyes}/choice.cmake")
 eyes_choice(eyes_chosen eyes_built)
 message(STATUS "${eyes_built}")
 
@@ -87,12 +87,9 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
         eyes_without_white
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
-    add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
-                "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
-                "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
-                "${eyes}/view/tears.cpp")
+    add_library(${library} STATIC ${eyes_engine})
     target_compile_features(${library} PUBLIC cxx_std_20)
-    target_compile_options(${library} PUBLIC -Wall -Wextra)
+    target_compile_options(${library} PUBLIC -Wall -Wextra ${eyes_engine_options})
     if(SANITIZE)
         target_compile_options(${library} PUBLIC -fsanitize=address,undefined)
         target_link_options(${library} PUBLIC -fsanitize=address,undefined)
