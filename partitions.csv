@@ -7,6 +7,7 @@ ota_0,    app,  ota_0,   0x20000,   0x4f0000,
 ota_1,    app,  ota_1,   ,          0x4f0000,
 storage,  data, fat,     ,          4M,
 coredump, data, coredump,,          0x10000,
-# Room for packs of eyes as data: two places of 512 KB. It is raw, with a subtype of our own, and nothing reads it yet.
+# Room for packs of eyes as data: two places of 512 KB. It is raw, with a subtype of our own. Only a watch
+# that is built with STOPWATCH_EYES_FROM_FILE reads it (main/apps/app_eyes/engine/pack/FORMAT.md, Two places on the watch).
 # It lies behind what M5Stack's table has, which stays as it is: so the settings and the files of a watch stay too.
 packs,    data, 0x40,    0xe10000,  1M,
