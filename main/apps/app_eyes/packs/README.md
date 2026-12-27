@@ -82,7 +82,7 @@ An eye is a character. Before a pack gets its numbers, its page says for each ey
 - The heading has the name of the file of the eye in backquotes.
 - A number in brackets behind an answer names its source. A conclusion of your own says so.
 - An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
-- `python3 tests/profiles_test.py <pack>` says which lines are missing. It is not one of the checks yet: the packs that were there before this form have no profiles.
+- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` is there.
 
 An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
 
@@ -116,11 +116,12 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    | `EYES_STYLES` | Shapes for single eyes, beside that of the pack: `(style, eye, eye), (style, eye)`. See [A style for single eyes](#a-style-for-single-eyes). | Every eye has the style of the pack |
    | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `uchiha` |
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
-   | `EYES_EFFECTS` | What its power shows: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
+   | `EYES_EFFECTS` | What the power of its eyes can show: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. Which of them an eye has, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). | `Turn, Afterimage, RingPush, Glow, Negative, Blood` |
    | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Ripples, Tomoe, Awakening, Eternal, Rings` |
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
@@ -191,9 +192,32 @@ Every number of a style can be written so, under the name that it has in [`style
 
 A key that brings the next eye ends what the last one does within a twentieth of a second, with its own lids and its own numbers. The lids of the next eye come in its style. No picture has the lids of one eye with the numbers of another.
 
+### A smaller eye
+
+A file for single eyes may say a size too, and its eyes are drawn that much smaller than the others of the pack. [`tests/eye_small.h`](../../../../tests/eye_small.h) is such a file, with this one line in it:
+
+```c++
+inline constexpr float IrisSize = 0.34f;
+```
+
+<img src="../../../../docs/images/size-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are of one size. After the first blink the second eye is three quarters as large as the first, and the third six tenths, each with its lids, its line and its skin">
+
+The three are eyes of [`tests/packs/three_sizes`](../../../../tests/packs/three_sizes/pack.h), with the style of the tests, whose line and skin are made to be seen.
+
+In a pack whose style has an `IrisSize` of 0.44, the iris of such an eye is 0.34 of the screen wide. All of the eye is smaller by the same part, around the middle of the screen: the ball with its pattern, the lids with their shadow and the line along them, the skin, and the blood. Whatever a style says in radii of the iris counts in radii of the eye's own iris. The black line around the iris, `RimLine`, stays as many pixels wide as the style says.
+
+What a pack must know of it:
+
+- The style that `EYES_STYLE` names has the largest `IrisSize` of the pack, between 0.27 and 0.76. The pattern is made for that size, and a single eye is drawn smaller than it, never larger: between 0.6 of the pack's size and all of it. Below 0.6 the eye that opens in the first blink is so much smaller than the pattern that closed that it reads as another eye.
+- The pattern alone has the size of the pack: before the first blink, when no white is there yet, and while it turns from one eye to the next. An eye draws to its own size behind the lids of its first blink, with the first quarter of its white (`SizeIn` in `engine/model/feel.h`), and it is the pattern of the pack again when its white has gone. A key takes the white away within three pictures, and the eye goes back to the size of the pattern with it, by even steps. So a smaller eye closes its first blink over the pattern of the pack and opens it at its own size.
+- Only a style with the whole eye has a size of its own. A file with `WholeEye = false` leaves the line out.
+- The lines of the pattern get thinner with the eye. A ring of 2 pixels at the size of the pack is 1.3 pixels wide at two thirds of it: look at the smallest eye of a pack before you give it a fine pattern.
+- The code of a pack with styles for single eyes is laid out a little differently since such eyes can have sizes, also when all of its styles have one size: a few bytes in what runs once for a picture, and nothing for a row or a pixel. A pack with one style is byte for byte what it was.
+
+`eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
+
 What a pack cannot do yet:
 
-- All its styles have one `IrisSize`. A file for single eyes leaves that line out, and has the size of the pack.
 - A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
 - There is room for 16 styles beside that of the pack.
 
@@ -218,7 +242,7 @@ Here `sarada` rests on you and hardly moves, `madara` and `obito_kakashi` do not
 
 Two eyes of the pack [`example`](example/README.md), side by side from the same second on: the left one has the restless character of the pack, and the right one is `still`.
 
-Such a file may be a whole character, as `veteran` is. Or it says only what it changes, and all else is as in the character of the pack. [`characters/still.h`](../characters/still.h) is the one to copy: an eye that hardly moves, in five numbers.
+Such a file may be a whole character, as `veteran` is. Or it says only what it changes, and all else is as in the character of the pack. [`characters/still.h`](../characters/still.h) is the one to copy: an eye that hardly moves, in five numbers and a list of one effect.
 
 ```c++
 #pragma once
@@ -232,6 +256,8 @@ inline constexpr float HoldFrom = 4.0f;
 inline constexpr float HoldTo   = 9.0f;
 inline constexpr float TinyJump = 0.012f;
 
+inline constexpr Listed Effects[] = {{"Glow"}};
+
 }  // namespace eyes::feel
 ```
 
@@ -243,23 +269,46 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 
 `eye_characters_test_<name>` is built for the pack: it looks at the numbers of every character, and presses the key in the middle of a blink, a fight, a glare and the power. A build that names one character in place of the pack's, `-DEYES_CHARACTER=<name>`, leaves the eyes of `EYES_CHARACTERS` as they are.
 
-**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 404 bytes of the firmware for each character, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
+**What it costs.** A pack with one character has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with characters for single eyes reads them from memory: 404 bytes of the firmware for each character and 33 for its list of effects, 4 bytes in the life and 8 in each effect that is a value with keys, and other code in the life than the watch as it comes was measured with. It asks nothing more of the drawing by that: only what an eye does more often, or for longer, does.
 
 ## What the test asks
 
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
 
 - It names no eye, or one eye twice.
-- An eye has fewer than two powers to show. An eye that can show only one of `EYES_EFFECTS` shows that one at every tap, and one that can show none shows nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
+- An eye whose character has no list of effects can show fewer than two of `EYES_EFFECTS`. With one it shows that one at every tap, and with none nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
+- A character has an effect on its list that `EYES_EFFECTS` does not name, or an eye can show nothing of the list of its character. A list with one effect is right: the character has chosen it.
 - An effect or a change asks for a kind or a tag that the pack does not list.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
 Four more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects. `eye_styles_test_<name>` looks at the styles of its eyes, and `eye_characters_test_<name>` at their characters: see [A style for single eyes](#a-style-for-single-eyes) and [A character for single eyes](#a-character-for-single-eyes).
 
-The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
+The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
+
+## Heavy scenes at 30
+
+The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack asks for more, some pictures come late, and the eye stutters. An even 30 looks better than that:
+
+```c++
+#define EYES_AT_30 Heavy
+```
+
+| The word | What has 30 pictures in a second | For which pack |
+| --- | --- | --- |
+| `Never`, or no line | Nothing | One that is in time |
+| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye and a finger that turns it keep 59 | One that is late only there, as most with a skin are |
+| `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
+
+- The movement is as fast as before: each picture goes on by two refreshes.
+- On the computer such scenes are even and whole up to 31 ms for a picture. Watches have shown pictures of up to 23 ms at this pace. More is not measured.
+- The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
+- The word is for all eyes of a pack. The previews, the films and the living page always show 59.
+- A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
+
+First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
 
 ## Measured, or not
 
@@ -268,7 +317,7 @@ The test cannot say whether the pictures of a pack are ready in time. A refresh 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
 - Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.
 
-The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the eyes that its line `EYES_MEASURED` names, or in its first and its last eye without that line.
+The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects that it shows. A pack with at most four eyes is measured in each of them. A pack with more is measured in the eyes that its line `EYES_MEASURED` names, or in its first and its last eye without that line.
 
 If the eyes of such a larger pack have several styles (`EYES_STYLES`), it is measured in one eye of each style instead, that of the pack among them: a line along the lids or a skin costs time in every picture, and only an eye that has it can show that. Of each style it is the eye that `EYES_MEASURED` names, or else the eye with the most outlines, and the first of them if several have as many. The outlines are only a guess at which eye is the heaviest to draw. The `SCENES` line of the log names the eyes that were measured and the style of each, by its file:
 
