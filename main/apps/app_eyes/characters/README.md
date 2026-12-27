@@ -88,7 +88,7 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
 | --- | --- | --- | --- |
-| `naruto` | He never rests, and is glad of a tap: his lids fly open. | 26 times, fast | 10 times |
+| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy. | 26 times, fast | 10 times |
 | `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. | 8 times, fast | never |
 | `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. | 7 times, slowly | 8 times, a little way, gliding |
 | `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |

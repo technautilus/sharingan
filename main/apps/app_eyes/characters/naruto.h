@@ -6,9 +6,9 @@
 #pragma once
 // The character of the eye: Naruto Uzumaki himself, warm, loud and never at rest. He looks around quickly and right
 // back at you, blinks fast, and is glad of a tap: his eyes fly wide open. He is never bored and never cold, his eye is
-// no light, and after a fight he is soon himself again. The other three eyes of his pack have characters of their own:
-// kyuubi.h, sennin.h and rikudo_sennin.h. The profiles on the page of the pack say why. It is not built unless a pack
-// or the build names it. characters/uchiha.h is the character of the watch, and says what the numbers are.
+// no light, and shaken he gets dizzy. The other three eyes of his pack have characters of their own: kyuubi.h, sennin.h
+// and rikudo_sennin.h. The profiles on the page of the pack say why. It is not built unless a pack or the build names
+// it. characters/uchiha.h is the character of the watch, and says what the numbers are.
 #include "../engine/kinds/character.h"
 
 namespace eyes::feel {
@@ -117,24 +117,19 @@ inline constexpr float CastEvery    = 30.0f;  // By itself not more often than t
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
 
-// The fight. How hard the watch is shaken is a number from 0 to 1.
-inline constexpr float FightFrom  = 0.15f;  // From here on the eye fights,
+// Shaken. How hard the watch is shaken is a number from 0 to 1.
+inline constexpr float FightFrom  = 0.15f;  // From here on the eye answers,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
-inline constexpr float LockFrom   = 0.09f;  // The look stays locked on a point this long when the shaking is hardest,
-inline constexpr float LockTo     = 0.28f;  // and this long when it is weakest.
-// Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
-inline constexpr float FightNear = 0.60f;
-inline constexpr float GlarePace = 10.0f;  // After the fight the eye has found you: the lids narrow slowly,
-inline constexpr float GlareFrom = 0.2f;   // hold the glare for so long,
-inline constexpr float GlareTo   = 0.5f;
-inline constexpr float AlertTime = 4.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
+// He gets dizzy: the look swims, then a spiral turns in his eye. Shaken hard he is knocked out for a moment, with an X.
+// No cold look at the end: he blinks it away, and is himself again.
+inline constexpr Shake OnShake     = Shake::Dizzy;
+inline constexpr Shake OnShakeHard = Shake::KnockedOut;
+inline constexpr After AfterShake  = After::Blink;
+inline constexpr Sign Daze         = Sign::Spiral;
+inline constexpr Sign KnockOut     = Sign::Cross;
+inline constexpr float HardFrom    = 0.72f;
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Blink;  // No cold look at the end: he blinks, and is himself again.
-
-// The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
-// never all that the power has.
+// The eye glows by itself now and then while it rests on you. The light is never all that the power has.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.
 inline constexpr float EmberEvery    = 28.0f;  // By itself not more often than this,
 inline constexpr float EmberFrom     = 0.35f;  // so much,

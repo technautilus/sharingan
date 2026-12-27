@@ -68,6 +68,7 @@ inline constexpr Shake OnShakeHard = Shake::Fight;
 inline constexpr After AfterShake  = After::SlowBlink;
 inline constexpr float FightFrom   = 0.15f;
 inline constexpr float FightUntil  = 0.08f;
+inline constexpr float HardFrom    = 0.60f;
 inline constexpr float LockFrom    = 0.08f;
 inline constexpr float LockTo      = 0.25f;
 inline constexpr float FightNear   = 0.40f;

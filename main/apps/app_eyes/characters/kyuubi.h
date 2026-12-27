@@ -67,18 +67,22 @@ inline constexpr float NarrowLeast = 0.70f;
 inline constexpr float CastEvery   = 30.0f;
 
 // A little shaking is enough. The look hits one point after the other, far apart. Then he has found you.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom  = 0.08f;
-inline constexpr float FightUntil = 0.04f;
-inline constexpr float LockFrom   = 0.07f;
-inline constexpr float LockTo     = 0.22f;
-inline constexpr float FightNear  = 0.75f;
-inline constexpr float GlarePace  = 14.0f;
-inline constexpr float GlareFrom  = 2.4f;
-inline constexpr float GlareTo    = 4.0f;
-inline constexpr float AlertTime  = 20.0f;
-inline constexpr float GlareGlow  = 0.0f;
+inline constexpr Shake OnShake     = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;  // He is never dizzy, as Naruto himself is.
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr float FightFrom   = 0.08f;
+inline constexpr float FightUntil  = 0.04f;
+inline constexpr float LockFrom    = 0.07f;
+inline constexpr float LockTo      = 0.22f;
+inline constexpr float FightNear   = 0.75f;
+inline constexpr float FightReach  = 1.6f;   // Further than the look of this shape of the eye goes, and each blow is
+inline constexpr float FightLids   = 0.18f;  // seen in his lids
+inline constexpr float FightBall   = 0.06f;  // and in the ball.
+inline constexpr float GlarePace   = 14.0f;
+inline constexpr float GlareFrom   = 2.4f;
+inline constexpr float GlareTo     = 4.0f;
+inline constexpr float AlertTime   = 20.0f;
+inline constexpr float GlareGlow   = 0.0f;
 
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.

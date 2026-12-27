@@ -17,14 +17,18 @@ Each eye is Naruto in another state, and each behaves so:
 
 | | Left alone | Tapped | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | He grins: the lower lid comes up for a second. Then he means it: wide open, nearer, and without a blink. Now and then the chakra wells up in three waves instead. | Fights at once. When it is over he blinks, without a glare, and is himself again. |
+| `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. | He grins: the lower lid comes up for a second. Then he means it: wide open, nearer, and without a blink. Now and then the chakra wells up in three waves instead. | Gets dizzy: his look swims, and then a black spiral turns in the iris. Hard: he is knocked out for a moment, with an X. When it is over the spiral slows down, he blinks it away and is himself again. |
 | `kyuubi` | His look never leaves you. His iris trembles, and now and then it draws tight for a moment. He seldom blinks, and fast. | The lids narrow, the iris shrinks and trembles, harder and harder. Then it breaks open, the lids are torn apart, and at the height everything stops. Now and then it thumps like a heart instead. Afterwards he is tired. | A little is enough. He fights, and then glares at you for a long time. |
 | `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness and looks about. Then he blinks once, slowly, and is still again. |
 | `rikudo_sennin` | Open lids and even blinks. His look jumps far aside and up, holds the place for a moment, and jumps back. | He has sensed something: the look is up and aside at once, stays there for a second while the lid sinks a little, and is back on you. Then the lids are wider than at rest, and the chakra wells up once, evenly. | Nothing, weakly or hard. When it is over he looks at you, blinks, and looks away to something that he has sensed. |
 
 ![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles, shrinks and breaks open, the third glides and gathers, the fourth looks far aside and up and is back](characters.gif)
 
-*The same eye with the four characters, so that nothing but the behaviour and the opening of the lids tells them apart: Naruto, the Kyuubi, Sage Mode, Six Paths Sage Mode. All four are tapped at the same moment, and shaken hard at the end: the last one does not mind.*
+*The same eye with the four characters, so that nothing but the behaviour and the opening of the lids tells them apart: Naruto, the Kyuubi, Sage Mode, Six Paths Sage Mode. All four are tapped at the same moment.*
+
+![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye; the red one darts about and glares; the golden one is still above and looks about below; the yellow one stays still](shaken.gif)
+
+*The four eyes shaken for as long as the bar is white: above at 1.5 g, below at 3 g.*
 
 The pattern never turns by itself, because a slit has to stand and a bar has to lie.
 
@@ -48,11 +52,11 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Habits | Never still. Fast blinks, the lids wide open, many glances aside, and at once back to you, because he wants to be seen. No look is held for long but the firm one. A conclusion from "hyperactive" [2] and from the pranks he plays to be noticed (chapter 4, page 6 [1]). His lids may smile up to the shut, laughing bow, and look angry or worried by a half. |
 | A tap | He is pleased: the eye flies open, then comes the grin. |
 | A finger | Does not turn him, for his light has to stay where it is. He looks at the finger. A choice of the maker. |
-| Shaking | Weakly: he takes it as a challenge, wide open and right back at you. Hard: he fights, is dizzy, blinks it away and is there again, sooner than others. A conclusion: he never goes back on his word (chapter 103, page 3 [1]), and has "extreme longevity, stamina, and vitality" (chapter 579, page 12 [1]). |
+| Shaking | Weakly: he is dizzy. His look swims, and when it goes on a spiral turns in his eye. Hard: he is knocked out for a moment, with an X, and it can happen again. Then he blinks it away and is there again. That he gets dizzy, the spiral and the X are a choice: no scene that shows them in his eyes was found. That he is soon himself again is a conclusion: he never goes back on his word (chapter 103, page 3 [1]), and has "extreme longevity, stamina, and vitality" (chapter 579, page 12 [1]). |
 | Effects | `Grin`: his signature, three times in four. `ChakraSurge`: the great strength of his own body (chapter 579, page 12 [1]). |
 | Never | A cold or a bored look, a slow and heavy blink, a slit, red, a light in the glare. |
 | Not known | How he blinks. Whether his eyes close when he grins: the picture of the official site has a smirk with open eyes. [3] A scene in which he is dizzy. |
-| Not possible yet | Lids that smile: today only the lower lid comes up, so the grin is a small one; being dizzy; an eye that a finger does not turn, and a look that follows the finger. |
+| Not possible yet | Lids that smile: today only the lower lid comes up, so the grin is a small one; the grin after the shaking; an eye that a finger does not turn, and a look that follows the finger. |
 
 **Sources.** [1] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to the chapters 4, 103, 579 and 648. [2] [Naruto Uzumaki on Wikipedia](https://en.wikipedia.org/wiki/Naruto_Uzumaki), with what critics wrote. [3] [The official site](https://naruto-official.com/en).
 
@@ -118,7 +122,7 @@ Each signature has a part in the lids or in the look that none of the others has
 
 | | At rest | What the signature still lacks | Shaken |
 | --- | --- | --- | --- |
-| `naruto` | Smile 0.15, slant 0. | Smile 1 in the grin, in 0.15 s; one time in five the laughing bow. Then slant 0.4 in the firm look. | Slant 0.5, then dizzy, a fast double blink, and the grin. |
+| `naruto` | Smile 0.15, slant 0. | Smile 1 in the grin, in 0.15 s; one time in five the laughing bow. Then slant 0.4 in the firm look. | Dizzy, which is there. Then a fast double blink, and the grin. |
 | `kyuubi` | Slant 0.5. The iris draws tight for a moment, and the lids do not move. | The slant goes to 1 while the iris shrinks, and stays there through the stop. Lids that are torn all the way open. Now and then the smile is 0.5 before it, as a sneer. | Slant 1, and it stays for the whole glare. |
 | `sennin` | Level, smile 0. | No blink before it or after it. | Weakly: nothing. Hard: the lids fly open, the slant is -0.5, two fast blinks, looks to three places. Then he is level and still. Slant 0 in every fight. |
 | `rikudo_sennin` | The upper lid high. Slant 0.25 at most, smile 0. The lids narrow by a fifth when he looks aside. | Slant 0.5 when he is back on you. | Weakly: nothing. Hard: the signature, once. |
@@ -173,8 +177,8 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Pixels of the line along the lids | 27,118 | 0 |
 | Pixels of the skin | 162,269 | 0 |
 | Pixels of the halo in the night | 12,670 | 14,032 |
-| Outlines drawn | 2 | 30 |
-| Fast memory for the tables | 137,000 bytes | 131,328 bytes |
+| Outlines drawn | 6 | 30 |
+| Fast memory for the tables | 137,008 bytes | 131,328 bytes |
 
 The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips and in halo is a tap on the eye of Naruto himself, with `ChakraSurge`, and the longest line is that of the sage in `Gather`: these two and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
