@@ -63,10 +63,13 @@ for (const [level, kind, white] of [["Tomoe", "tomoe", true], ["Mangekyo", "mang
   need(other.kind === kind && other.white === white, `${level} is read as ${other.kind}`);
 }
 // Saved again, it is a file of today, and the same eye.
-need(JSON.parse(Own.save(eye)).version === 1 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
+need(JSON.parse(Own.save(eye)).version === 2 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
 // The engine takes it: with its two rings and without a white, as the same drawing in the repository would be.
 Own.give(engine, eye);
 need(engine._own_place() > 0, "the engine has no place for it");
+// A file of version 1 has neither a style nor a pack: its eye looks out of the lids of the pack.
+const { style, pack, ...rest } = JSON.parse(Own.save(Own.from(engine, "itachi", "A"))), one = Own.read(engine, JSON.stringify({ ...rest, version: 1 }));
+need(!Object.keys(one.style).length && one.pack === "" && JSON.stringify(one.tags) === `["bleeds"]`, "a file of version 1 is another eye");
 // Its words are those of a drawing.
 const itachi = Own.from(engine, "itachi", "A");
 need(itachi.kind === "mangekyo" && itachi.white === true && itachi.tags.join() === "bleeds", "the shelf says something else of itachi");
@@ -74,10 +77,10 @@ need(Own.pattern(engine, itachi, "a").includes(`    kind="mangekyo",\n    tags=[
 need(Own.pattern(engine, eye, "a").includes(`    kind="rinnegan",\n    white=False,\n    shapes`), "the pattern has other words");
 
 refused({ level: "Highest" }, "noLevel");
-refused({ version: 2 }, "otherVersion");
+refused({ version: 3 }, "otherVersion");
 refused({ kind: "highest" }, "noKind");
 refused({ white: 1 }, "whiteForm");
 refused({ tags: ["sings"] }, "noTag");
 refused({ tags: "bleeds" }, "noList", "listTags");
-console.log(faults ? `${faults} faults` : "an eye of version 0 is read as the eye that it was");
+console.log(faults ? `${faults} faults` : "eyes of version 0 and 1 are read as the eyes that they were");
 process.exit(faults ? 1 : 0);
