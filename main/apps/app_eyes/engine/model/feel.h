@@ -58,7 +58,7 @@ inline constexpr float SmearLeft = 0.3f;
 inline constexpr float FullSpeed  = 16.0f;
 inline constexpr float StrainTime = 0.05f;
 
-// The ripples of the last eyes. The front runs from the pupil to the rim, where it dies away with its waves.
+// The ripples of an eye without a white. The front runs from the pupil to the rim, where it dies away with its waves.
 inline constexpr float Reach      = 236.0f;  // Just beyond the rim: what is pushed out is gone there.
 inline constexpr float WaveEnd    = 45.0f;   // This near to it the front and the waves get weaker.
 inline constexpr float WaveLength = 26.0f;   // From one dark wave behind the front to the next.

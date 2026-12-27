@@ -9,8 +9,8 @@
 namespace eyes {
 
 // An outline as a mirror shows it. The styles are drawn as a left eye, whose inner corner is at the left of the
-// screen; this makes the right eye of it. Only the lids are mirrored: a tomoe that turned the other way round would be
-// another pattern. The names of the corners are then those of their sides: inner_x is always the corner at the left.
+// screen; this makes the right eye of it. Only the lids are mirrored: a pattern that turned the other way round would
+// be another one. The names of the corners are then those of their sides: inner_x is always the corner at the left.
 //
 // A style that wants this must have ShadowOut = 0: the edge of the shadow can lean only to the right corner.
 constexpr Arc mirrored(const Arc& arc)

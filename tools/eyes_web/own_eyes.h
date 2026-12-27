@@ -30,11 +30,15 @@ int pieces(int eye);
 std::span<const Contour> piece(int eye, int number);
 
 // Makes one eye: begin(), then its parts, then place().
-void begin(Level level, float pupil, float core_in, float core_out);
+// The first three are what the eye is, as in EyeDesign: its place among the kinds of the pack, whether it has a white, and
+// the bits of its tags.
+void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out);
 void colour(float at, Rgb colour);
 void ring(float radius, float width, float strength);
 // How the pattern stands: the two last lines of EyeDesign. Without this it is free, and its power may turn it.
 void stand(int upright, bool turns);
+// Its style, to be changed until the eye has its place: begin() gives it that of the pack (own_style.h).
+Style& style();
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
 float shape(int eye, int number, int times, float out, float turn);

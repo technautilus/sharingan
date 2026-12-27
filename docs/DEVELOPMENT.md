@@ -1,8 +1,35 @@
 # Development
 
-This page is for people and AI agents who change the code. It describes how a change is proven, the lessons of earlier changes, and how several people work at the same time. [AGENTS.md](../AGENTS.md) has the rules in short, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the engine.
+This page is for people and AI agents who change the code. It describes what comes before a new eye, how a change is proven, the lessons of earlier changes, and how several people work at the same time. [AGENTS.md](../AGENTS.md) has the rules in short, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the engine.
 
 The terms are in the [glossary](ARCHITECTURE.md#glossary). *The default* is the firmware of a build that names no pack.
+
+## The character of an eye
+
+An eye is a character. How it blinks, looks, answers a tap and shows its power comes from its own story, and not from another eye. A turning pattern belongs to the Sharingan: a Byakugan does not turn. Blood belongs to Amaterasu, and the negative to Tsukuyomi.
+
+This applies to people and to AI agents. An AI agent that is asked for an eye tends to copy the nearest pack. The result has the pattern of one character and the behaviour of another. So the order of work is fixed:
+
+1. **Material.** Look for the series, the scenes and stills, and open them. Whoever has no access asks for it.
+2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*.
+3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
+4. **Numbers and code.**
+
+[AGENTS.md](../AGENTS.md#understand-the-character-first) has the full rule: the questions of the profile, what to do when nobody answers, and what still comes from the Uchiha in the engine of today.
+
+**The test: the pattern covered.** Could one tell who it is without the pattern? To see it, film one plain eye with two characters and compare:
+
+```bash
+cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja
+cmake --build build/eyes_preview --target gaze_preview_character_hyuga gaze_preview_character_curious
+for character in hyuga curious; do
+    build/eyes_preview/gaze_preview_character_$character count three_tomoe      # how often it does what in a minute
+    build/eyes_preview/gaze_preview_character_$character film build/$character.rgb three_tomoe 30
+    magick -delay 2 -size 233x233 -depth 8 rgb:build/$character.rgb build/$character.gif    # with ImageMagick
+done
+```
+
+Both films have the same eye, and only the habits differ. Look at the films and not at single pictures: pauses say more than positions. If the film of your character could be that of another one, the character is not finished.
 
 ## How a change is proven
 
@@ -62,6 +89,14 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 
 `build/eyes_preview/eye_cost_test` counts what the default asks of the drawing, and fails if that is more than a watch has ever drawn in time. For a pack or a part, `eye_cost_pack_<name>` and the similar programs only report. Put their output into the pull request. [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs) says how to read them.
 
+**The work of the processor, without a watch.** The cost sheet counts edges and pixels, and not what the compiler of the watch makes of the code. `tools/watch_count/count.py` takes the objects of a measuring firmware and runs one eye with one power on a machine that knows the instructions of the chip. It says how many cycles each part of a picture takes, and writes beside each instruction how often it is done. You need ESP-IDF and a C++ compiler, and nothing is installed:
+
+```bash
+python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
+```
+
+Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
+
 ### 5. A run on the watch
 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:
@@ -104,7 +139,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp`, run `tools/eyes/bake_eyes.py`, and commit what it writes.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin`, run `tools/eyes/bake_eyes.py`, and commit what it writes: the table, and the file of each pack.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 

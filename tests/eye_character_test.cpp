@@ -26,7 +26,7 @@ constexpr bool part(float number)
 {
     return number >= 0.0f && number <= 1.0f;
 }
-constexpr Level Levels[] = {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan};
+constexpr uint8_t Kinds[] = {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan};
 constexpr uint32_t Seeds[] = {1u, 77u, f::LifeSeed};
 
 bool sound(const Pose& pose)
@@ -62,10 +62,10 @@ void living()
 {
     int fewest = 1 << 30;
     float least = 1.0f;
-    for (const Level level : Levels) {
+    for (const uint8_t kind : Kinds) {
         for (const uint32_t seed : Seeds) {
             Life life(seed);
-            life.be(eye_of(level));
+            life.be(eye_of(kind));
             int blinks = 0, on = 0, awake = 0;
             bool was = false;
             float first = -1.0f;
@@ -103,7 +103,7 @@ void never()
     if (f::StareOf > 0 && f::EmberOf > 0) return;
     for (const uint32_t seed : Seeds) {
         Life life(seed);
-        life.be(eye_of(Level::Mangekyo));
+        life.be(eye_of(kinds::Mangekyo));
         // Shaken for a second, again and again. The glare after a fight glows, and that is no matter of these shares:
         // it is over long before the next one.
         constexpr float Every = 40.0f, Glares = 12.0f;
@@ -124,7 +124,7 @@ void never()
 void again()
 {
     Life one(f::LifeSeed), other(f::LifeSeed);
-    one.be(eye_of(Level::Mangekyo)), other.be(eye_of(Level::Mangekyo));
+    one.be(eye_of(kinds::Mangekyo)), other.be(eye_of(kinds::Mangekyo));
     for (int i = 0; i < 6000; ++i) {
         if (i == 1500) assert(one.cast() == other.cast());
         const float shaken = i >= 3000 && i < 3200 ? 0.9f : 0.0f;
@@ -138,9 +138,9 @@ void again()
 // or a finger ends whatever it does at once: it is the pattern again.
 void asked()
 {
-    for (const Level level : Levels) {
+    for (const uint8_t kind : Kinds) {
         Life life(f::LifeSeed);
-        life.be(eye_of(level));
+        life.be(eye_of(kind));
         for (int i = 0; i < int(12.0f / Refresh); ++i) life.update(Refresh, true);
         // One that uses its power by itself just then ends that first.
         for (int i = 0; life.casting() || !life.cast(); ++i) life.update(Refresh, true), assert(i < int(30.0f / Refresh));
@@ -172,7 +172,7 @@ void asked()
 void shaken()
 {
     Life life(f::LifeSeed);
-    life.be(eye_of(Level::Tomoe));
+    life.be(eye_of(kinds::Tomoe));
     for (int i = 0; i < int(8.0f / Refresh); ++i) life.update(Refresh, true);
     Look last{};
     int points = 0;
@@ -208,8 +208,8 @@ void shaken()
 void drawn()
 {
     for (const uint32_t seed : {f::LifeSeed, 15838u, 1u, 2u}) {
-        for (const Level level : Levels) {
-            const auto screen = std::make_unique<EyeScreen>(int(&eye_of(level) - designs().data()), seed);
+        for (const uint8_t kind : Kinds) {
+            const auto screen = std::make_unique<EyeScreen>(int(&eye_of(kind) - designs().data()), seed);
             Picture picture;
             uint32_t now = 0;
             for (int i = 0; i < 900; ++i) {

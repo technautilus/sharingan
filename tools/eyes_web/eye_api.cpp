@@ -6,6 +6,7 @@
 #include "eye_api.h"
 #include "engine.h"
 #include "own_eyes.h"
+#include "own_style.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -271,7 +272,12 @@ const char* shelf_eye(int drawing)
     std::vector<std::pair<int, int>> shapes;  // The number of the piece, and how often it goes around.
     for (const Contour& contour : eye.contours)
         if (!contour.hole) shapes.push_back({piece++, contour.repeat});
-    text = std::string("{\"level\": \"") + own_level(int(eye.level)) + "\", \"colours\": " +
+    std::vector<int> tags;
+    for (int i = 0; i < own_tags(); ++i)
+        if (eye.tags >> i & 1) tags.push_back(i);
+    text = std::string("{\"kind\": \"") + own_kind(eye.kind) + "\", \"white\": " + (eye.white ? "true" : "false") +
+           ", \"tags\": " + listed(tags, [](int tag) { return std::string("\"") + own_tag(tag) + "\""; }) +
+           ", \"colours\": " +
            listed(stops, [](const Stop& stop) { return "[" + number(stop.at) + ", " + hex(stop.colour) + "]"; }) +
            ", \"shapes\": " + listed(shapes, [&](const auto& shape) {
                return std::string("{\"from\": \"") + shelf_name(drawing) + "\", \"piece\": " +
@@ -292,24 +298,31 @@ int own_most()
 {
     return own::MostOutlines;
 }
-int own_levels()
+int own_kinds()
 {
-    return int(Level::Rinnegan) + 1;
+    return names_in(KindWords);
 }
-const char* own_level(int level)
+const char* own_kind(int kind)
 {
-    switch (Level(level)) {
-        case Level::Tomoe: return "Tomoe";
-        case Level::Mangekyo: return "Mangekyo";
-        case Level::Eternal: return "Eternal";
-        case Level::Rinnegan: return "Rinnegan";
-    }
-    return "";
+    static std::string text;
+    text = kind >= 0 && kind < own_kinds() ? name_in(KindWords, kind) : "";
+    return text.c_str();
+}
+int own_tags()
+{
+    return names_in(TagWords);
+}
+const char* own_tag(int tag)
+{
+    static std::string text;
+    text = tag >= 0 && tag < own_tags() ? name_in(TagWords, tag) : "";
+    return text.c_str();
 }
 
-void own_begin(int level, float pupil, float core_in, float core_out)
+void own_begin(int kind, int white, int tags, float pupil, float core_in, float core_out)
 {
-    own::begin(Level(level), pupil, core_in, core_out);
+    own::begin(kind >= 0 && kind < own_kinds() ? uint8_t(kind) : NoKind, white != 0, uint16_t(tags & ~NoTag), pupil, core_in,
+               core_out);
 }
 void own_colour(float at, int red, int green, int blue)
 {
@@ -327,6 +340,16 @@ void own_stand(int upright, int turns)
 {
     own::stand(upright, turns != 0);
 }
+void own_style(int field, float first, float second, float third)
+{
+    own::write(own::style(), field, {first, second, third});
+}
+const char* own_style_wrong(int all)
+{
+    static std::string text;
+    text = own::wrong(own::style(), all != 0);
+    return text.c_str();
+}
 int own_place()
 {
     return own::place();
@@ -334,6 +357,12 @@ int own_place()
 const uint8_t* own_still()
 {
     return eye_still(own::place_still());
+}
+const uint8_t* own_posed(int arc)
+{
+    static std::vector<uint16_t> still;
+    own::posed(own::place_still(), arc, still);
+    return rgba(still);
 }
 const float* own_outlines(int eye)
 {
@@ -354,6 +383,22 @@ const float* own_stands(int eye)
     const EyeDesign& its = designs()[eye];
     all[0] = its.upright, all[1] = its.turns;
     return all;
+}
+
+const char* style_fields()
+{
+    static const std::string text = own::fields();
+    return text.c_str();
+}
+const char* style_numbers(int eye)
+{
+    static std::string text;
+    text = own::numbers(eye < 0 ? styles::All[0] : styles::of(designs()[eye]));
+    return text.c_str();
+}
+const char* style_files()
+{
+    return EYES_TEXT(EYES_STYLE_FILES);
 }
 
 const char* pack_style()

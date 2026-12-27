@@ -15,7 +15,6 @@ from shapely.ops import unary_union
 
 MIDDLE = (150, 150)
 MIDDLE_AT = 0.55  # Of the radius: where the second of three colours is. As MiddleAt in engine/view/iris.cpp.
-LEVELS = ("Tomoe", "Mangekyo", "Eternal", "Rinnegan")  # As `Level` in main/apps/app_eyes/engine/model/eye_design.h.
 
 
 @dataclass(frozen=True)
@@ -23,13 +22,17 @@ class Eye:
     """One eye. All lengths are in the units of the drawing."""
 
     name: str  # As the films and the tests call it: the watch shows no names.
-    level: str  # One of LEVELS: what its power costs it, and which change leads to it and away from it.
     # Of the iris: in the middle, half way out and at the rim, each (red, green, blue) up to 255. Or as many as you like
     # at the distances you like: a list of (distance, colour) from the middle, 0, to the rim, 1. Two that lie 0.02 apart
     # make a clean edge, so a ring of any colour is four of them.
     colours: tuple
     shapes: list = field(default_factory=list)  # The black shapes: (shape, how often it is repeated around the middle).
     rings: list = field(default_factory=list)  # Thin dark circles: (radius, width, strength from 0 to 1).
+    # What the eye is, in words of its pack (EYES_KINDS and EYES_TAGS in its pack.h). The kind says what its power costs
+    # it and which of two eyes is the lesser one, and an effect or a change can be for eyes of a kind or with a tag.
+    kind: str = ""
+    tags: list = field(default_factory=list)
+    white: bool = True  # False: it has none, and with two rings or more they go on to the corners of the eye.
     pupil: float = 0  # The radius of the black middle, 0 without one.
     core: tuple = (0, 0)  # Between these two distances from the middle the iris stays red above the black shapes.
     # In how many positions, evenly around, the pattern stands as it should, up to 12: a slit has 2, and one that is wider

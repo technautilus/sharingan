@@ -9,8 +9,9 @@ import math
 from pathlib import Path
 import tempfile
 
-from bake_eyes import bake, load
-from drawing import MIDDLE_AT, RED, Wrong, path, stops, three
+from bake_eyes import bake, listed, load, strange_words
+from drawing import MIDDLE_AT, RED, Eye, Wrong, path, stops, three
+from words_for_levels import rewritten
 
 
 def same(a, b, apart=1e-9):
@@ -127,7 +128,7 @@ def colours():
 def stands():
     """An eye that says nothing of how it stands gives the line that it always gave, and what cannot be is refused."""
     text = """from drawing import RED, Eye, disc
-EYE = Eye(name="one", level="Tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RED, {})
+EYE = Eye(name="one", kind="tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RED, {})
 """
     with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "tests") as folder:
         folder = Path(folder)
@@ -151,6 +152,54 @@ EYE = Eye(name="one", level="Tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RE
                 raise AssertionError(f"the tool took {more}")
 
 
+def words():
+    """What an eye is goes into the table as words. The old form is refused with the tool that rewrites it."""
+    text = """from drawing import RED, Eye, disc
+EYE = Eye(name="one", {}
+    shapes=[(disc(150, 80, 20), 2)], colours=RED)
+"""
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "tests") as folder:
+        folder = Path(folder)
+
+        def line(more):
+            (folder / "one.py").write_text(text.format(more), encoding="utf-8")
+            return next(line for line in bake(["one"], folder)[0].splitlines() if "EyeDesign one" in line)
+
+        assert '{"one", NoKind, true, 0, one_Shapes' in line("")
+        assert '{"one", kind_of("wild"), false, tags_of("glows, sings"), one_Shapes' in line(
+            'kind="wild", white=False, tags=["glows", "sings"],')
+        for more, word in [('kind="Wild",', "words"), ("kind=3,", "words"), ('tags="glows",', "tags is a list"),
+                           ('tags=["a, b"],', "words"), ('tags=[""],', "words"), ("white=0,", "white is"),
+                           ('level="Mangekyo",', "words_for_levels.py")]:
+            (folder / "one.py").write_text(text.format(more), encoding="utf-8")
+            try:
+                load("one", folder)
+            except Wrong as wrong:
+                assert word in str(wrong), (more, str(wrong))
+            else:
+                raise AssertionError(f"the tool took {more}")
+
+    def said(its_kinds, its_tags, **more):
+        return list(strange_words(Eye(name="one", colours=RED, **more), its_kinds, its_tags))
+
+    assert said(["calm", "wild"], ["glows"], kind="wild", tags=["glows"]) == []
+    assert said(["calm"], [], kind="wild", tags=["glows"]) == ["is of the kind 'wild'"]
+    assert said(["calm"], ["glows"], tags=["sings", "glows"]) == ["has no kind", "has the tag 'sings'"]
+    assert said([], [], kind="wild", tags=["glows"]) == [] == said([], [])
+    assert listed("EYES_KINDS") == listed("EYES_KINDS", "kimetsu") and len(listed("EYES_KINDS")) == 4
+
+
+def from_levels():
+    """Every form in which a drawing may say its level becomes the new one, and nothing else in the file changes."""
+    assert rewritten('EYE = Eye(\n    level="Mangekyo",\n    pupil=3,\n)\n', "one") == (
+        'EYE = Eye(\n    kind="mangekyo",\n    pupil=3,\n)\n')
+    assert rewritten("    level='Rinnegan',\n", "one") == '    kind="rinnegan",\n    white=False,\n'
+    assert rewritten('    level="Eternal",\n', "sasuke_eternal") == '    kind="eternal",\n    tags=["bleeds"],\n'
+    assert rewritten('EYE = Eye(name="a", level="Rinnegan")', "one") == 'EYE = Eye(name="a", kind="rinnegan", white=False)'
+    for text in ('# level="Tomoe" was here\n', '    """A level stroke."""\n', '    kind="tomoe",\n', 'level = "Tomoe"\n'):
+        assert rewritten(text, "itachi") == text
+
+
 if __name__ == "__main__":
     lines()
     curves()
@@ -159,4 +208,6 @@ if __name__ == "__main__":
     refused()
     colours()
     stands()
+    words()
+    from_levels()
     print("ok")

@@ -14,36 +14,17 @@ import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, resolve } from "node:path";
+import { lines, scene } from "./scene.mjs";
 
-const Refresh = 0.016822;  // Seconds: one picture of the panel.
 const MostPictures = 0.03, MostPixels = 20;  // May differ: this part of the pictures, and in each so many pixels.
 const [page, native] = process.argv.slice(2).map((folder) => resolve(folder));
-
-function scene(eyes) {
-  const calls = [];
-  let now = 0;
-  const run = (seconds, finger = () => [0, 0, 0]) => {
-    for (let time = 0; time < seconds; time += Refresh) {
-      calls.push(["eye_touch", ...finger(time), now += 17], ["eye_draw", Refresh]);
-    }
-  };
-  const tap = () => (run(Refresh, () => [1, 233, 233]), run(Refresh));
-  calls.push(["eye_open", 0, 2463534242]);
-  run(7);
-  for (let i = 0; i < 3; ++i) tap(), run(2.5);
-  run(0.3, (time) => [1, Math.round(110 + 700 * time), 200]);
-  run(2);
-  for (const eye of [1, 1, -1, eyes >> 1]) calls.push(["eye_step", eye]), run(1.1);
-  calls.push(["eye_shake", 2]), run(1.5), calls.push(["eye_shake", 0]), run(4);
-  return calls;
-}
 
 async function play(pack) {
   const module = await createRequire(import.meta.url)(join(page, `pack_${pack}.js`))();
   const calls = scene(module._eye_count());
   const program = spawn(join(native, `scene_${pack}`), { stdio: ["pipe", "pipe", "inherit"] });
   const ended = new Promise((done) => program.on("close", done));
-  program.stdin.end(calls.map(([name, ...values]) => [name, values.length, ...values].join(" ")).join("\n") + "\n");
+  program.stdin.end(lines(calls));
 
   const bytes = module._eye_size() ** 2 * 2;
   const pieces = [];

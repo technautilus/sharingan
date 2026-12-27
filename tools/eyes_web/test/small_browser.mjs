@@ -18,6 +18,9 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     hidden = false; disabled = false; title = ""; placeholder = ""; value = ""; checked = false; open = false; className = ""; type = "";
     constructor(tag) { this.tag = tag; }
     get children() { return this.childNodes.filter((one) => one instanceof Element); }
+    get firstElementChild() { return this.children[0] ?? null; }
+    get id() { return this.attributes.id ?? ""; }
+    set id(name) { this.attributes.id = name; }
     get lastChild() { return this.childNodes.at(-1); }
     get textContent() { return this.childNodes.map((one) => one instanceof Element ? one.textContent : one).join(""); }
     set textContent(text) { this.replaceChildren(...text === "" ? [] : [String(text)]); }
@@ -33,6 +36,7 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
       }
     }
     appendChild(node) { this.append(node); return node; }
+    remove() { this.parentElement?.drop(this), this.parentElement = null; }
     drop(node) { this.childNodes = this.childNodes.filter((one) => one !== node); }
     replaceChildren(...nodes) {
       for (const one of this.children) one.parentElement = null;
@@ -48,6 +52,8 @@ export function openPage(folder, { search = "", hash = "", kept = {}, languages 
     get everything() { return this.children.flatMap((one) => [one, ...one.everything]); }
     querySelectorAll(what) {
       if (what === "*") return this.everything;
+      if (/^\w+$/.test(what)) return this.everything.filter((one) => one.tag === what);
+      if (what === "details[open]") return this.everything.filter((one) => one.tag === "details" && one.open);
       const names = [...what.matchAll(/\[data-(\w+)\]/g)].map(([, name]) => name);
       return this.everything.filter((one) => names.some((name) => name in one.dataset));
     }
