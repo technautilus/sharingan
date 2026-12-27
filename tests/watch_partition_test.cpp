@@ -142,6 +142,12 @@ int main(int count, char** arguments)
     assert(designs().size() == meant.eyes.eyes.size() && first_eye() == meant.eyes.first);
     assert(pattern_size() == meant.looks.looks[0].iris_size);
     assert(!shown || pattern_size() != styles::All[0].iris_size);
+    // And its effects are those that are played.
+    const auto& effects = play::own_effects();
+    assert(effects.given && effects.at_30 == At30(meant.effects.at_30));
+    assert(effects.effects.size() == meant.effects.effects.size() && !effects.effects.empty());
+    for (std::size_t i = 0; i < effects.effects.size(); ++i)
+        assert(std::string_view(effects.effects[i].effect.name) == meant.effects.effects[i].name);
     for (std::size_t i = 0; i < designs().size(); ++i) {
         const EyeDesign& eye      = designs()[i];
         const pack::Eye& its      = meant.eyes.eyes[i];
@@ -149,9 +155,9 @@ int main(int count, char** arguments)
         assert(std::string_view(eye.name) == its.design.name);
         assert(std::memcmp(&styles::of(eye), &meant.looks.looks[its.look], sizeof(Style)) == 0);
         assert(characters::of(eye).lid_shut == is.habits.lid_shut && characters::of(eye).turns == is.habits.turns);
-        const Shares shares = shares_in<Shares>(is.effects, EYES_TEXT(EYES_EFFECTS));
+        const Shares shares = play::shares_given(is.effects);
         assert(characters::shares_of(eye).share == shares.share);
-        assert(characters::moves_of(eye).share == shares_in<Shares>(is.gestures, EYES_TEXT(EYES_EFFECTS)).share);
+        assert(characters::moves_of(eye).share == play::shares_given(is.gestures).share);
         assert(characters::ways_of(eye).at == places_in<Places>(is.changes, EYES_TEXT(EYES_CHANGES)).at);
     }
     const EyeDesign* const first = designs().data();

@@ -41,7 +41,7 @@ if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
-option(STOPWATCH_EYES_FROM_FILE "The eyes have the styles and the characters of the file of their pack, not those that were compiled" OFF)
+option(STOPWATCH_EYES_FROM_FILE "The eyes have the styles, the characters and the effects of the file of their pack, not those that were compiled" OFF)
 if(STOPWATCH_EYES_FROM_FILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 endif()

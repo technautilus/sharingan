@@ -96,19 +96,26 @@ int main()
         assert(&characters::of(eye) != &characters::built(eye) &&
                characters::of(eye).lid_shut == characters::built(eye).lid_shut + 0.05f);
         // Only the character of the pack has got another list. Those of single eyes have the list that they had.
+        // They mean the effects of the file now, and not those of the build with the same names.
         const Shares& shares = characters::shares_of(eye);
+        const auto share_of  = [](const Shares& shares, int place) { return shares.share[std::size_t(place)]; };
+        const int first      = Effects::Built;
         if (&characters::built(eye) != &characters::All[0]) {
-            assert(&shares != &characters::built_shares(eye) && shares.share == characters::built_shares(eye).share);
-            assert(characters::moves_of(eye).share == characters::built_moves(eye).share);
+            assert(&shares != &characters::built_shares(eye));
+            for (int i = 0; i < first; ++i) {
+                assert(share_of(shares, i) == 0 && share_of(characters::moves_of(eye), i) == 0);
+                assert(share_of(shares, first + i) == share_of(characters::built_shares(eye), i));
+                assert(share_of(characters::moves_of(eye), first + i) == share_of(characters::built_moves(eye), i));
+            }
             assert(characters::ways_of(eye).at == characters::built_ways(eye).at);
             continue;
         }
         assert(characters::ways_of(eye).at[0] == place_in(EYES_TEXT(EYES_CHANGES), "Rings") &&
                characters::ways_of(eye).at[1] == Places::None);
         const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
-        for (int i = 0; i < names_in(EYES_TEXT(EYES_EFFECTS)); ++i)
-            assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0) &&
-                   characters::moves_of(eye).share[std::size_t(i)] == (i == at ? 3 : 0));
+        for (int i = 0; i < Effects::Count; ++i)
+            assert(share_of(shares, i) == (i == first + at ? 3 : 0) &&
+                   share_of(characters::moves_of(eye), i) == (i == first + at ? 3 : 0));
     }
     const EyeDesign stranger = *first;
     assert(&styles::of(stranger) == &styles::All[0] && &characters::of(stranger) == &characters::All[0]);

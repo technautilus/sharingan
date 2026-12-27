@@ -167,13 +167,22 @@ public:
     // from it up to its end: so the pace changes once, and never in the middle.
     bool at30() const
     {
+#ifdef EYES_CHARACTERS_LIVE
+        const At30 which = play::own_effects().at_30;  // The word of the file.
+        if (which == At30::Always) return true;
+#else
         constexpr At30 Which = At30::EYES_AT_30;
         if constexpr (Which == At30::Always) return true;
+#endif
         if constexpr (styles::Evened) {
             if (even(_index) || (_from_even && _figure->changing())) return true;
         }
+#ifdef EYES_CHARACTERS_LIVE
+        return which == At30::Heavy && _life.heavy();
+#else
         if constexpr (Which == At30::Heavy) return _life.heavy();
         return false;
+#endif
     }
     // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
     // with a part in one of them may not be ready in time.

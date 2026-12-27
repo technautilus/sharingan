@@ -426,15 +426,14 @@ public:
     }
     static constexpr bool Leans = leans(Described);
     static constexpr bool Dims  = dims(Described);
-    // It does if one of its tracks takes the glow anywhere above rest.
     bool glows() const override
     {
-        constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
+        constexpr bool Glows = play::glows(Described);
         return Glows;
     }
     bool turns() const override
     {
-        constexpr bool Turns = turned_by(Described.tracks) > Tremble;
+        constexpr bool Turns = play::turns(Described);
         return Turns;
     }
 

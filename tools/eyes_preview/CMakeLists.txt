@@ -85,6 +85,8 @@ list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
+set(given_packs ${watch} ${packs})
+list(TRANSFORM given_packs PREPEND eyes_given_effects_ OUTPUT_VARIABLE given_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_upright eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
@@ -94,7 +96,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
     eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
-    eyes_given_little eyes_painted_one eyes_painted eyes_even_30
+    eyes_given_little eyes_painted_one eyes_painted eyes_even_30 ${given_libraries}
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -240,6 +242,18 @@ foreach(pack same_characters three_characters own_lists own_changes bare shaken 
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
+# For the file of each pack, which these programs are given by its name. They have nothing of what its eyes show: no effect,
+# one style and one character, which are nobody's (tests/own_effects_films.cpp). Only the changes are those of the pack, as
+# a file does not bring them: an eye opens with one.
+foreach(pack ${given_packs})
+    eyes_named(changes EYES_CHANGES ${pack})
+    list(JOIN changes "," changes)
+    target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_PACK=../../../../tests/packs/bare EYES_STYLES_LIVE
+                               EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME)
+    if(changes)
+        target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_CHANGES=${changes})
+    endif()
+endforeach()
 # The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
 target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
 target_compile_definitions(eyes_curious_turning PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_turning)
@@ -329,6 +343,9 @@ foreach(pack uchiha ${packs} ${test_packs})
     target_compile_features(bytes_of_${pack} PRIVATE cxx_std_20)
 endforeach()
 foreach(library ${eyes_libraries})
+    if(library IN_LIST given_libraries)
+        continue()  # Its program reads them.
+    endif()
     target_link_libraries(${library} PUBLIC bytes_of_${eyes_of_${library}})
 endforeach()
 
@@ -775,6 +792,32 @@ add_eye_test(eye_dims_test eyes_dims eye_dims_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
 add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.
+# The effects that a file brings: for every pack its films are those of its own build, in a program that has none of its
+# effects.
+foreach(pack ${given_packs})
+    set(library eyes_pack_${pack})
+    if(pack STREQUAL "${watch}")
+        set(library eyes)
+    endif()
+    add_executable(own_effects_films_${pack} "${repo}/tests/own_effects_films.cpp")
+    target_link_libraries(own_effects_films_${pack} PRIVATE ${library})
+    add_executable(own_effects_films_given_${pack} "${repo}/tests/own_effects_films.cpp")
+    target_link_libraries(own_effects_films_given_${pack} PRIVATE eyes_given_effects_${pack})
+    add_test(NAME own_effects_${pack}
+             COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:own_effects_films_${pack}>
+                     -DOTHER=$<TARGET_FILE:own_effects_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
+                     -P "${repo}/tests/same_output.cmake")
+endforeach()
+# What the films cannot see, and what a stranger may write: the watch as it comes is given effects while it runs. The
+# compiler watches the memory.
+add_executable(own_effects_test "${repo}/tests/own_effects_test.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
+target_compile_features(own_effects_test PRIVATE cxx_std_20)
+target_compile_options(own_effects_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
+                       -fno-sanitize-recover=undefined)
+target_link_options(own_effects_test PRIVATE -fsanitize=address,undefined)
+target_compile_definitions(own_effects_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+target_include_directories(own_effects_test PRIVATE "${repo}/main")
+add_test(NAME own_effects_test COMMAND own_effects_test)
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)

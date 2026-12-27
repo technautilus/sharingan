@@ -615,7 +615,6 @@ inline constexpr Values ACharacter = values<Character>("character", CharacterFie
 // The description of an effect is that of engine/play/track.h, which says what each number does. Its words are said by
 // their numbers. What must hold between the numbers is said there, too: broken(). The reader asks it when it has a
 // whole effect, and here are only the ranges of the single numbers. They are wide, but no product of them is infinite.
-inline constexpr int MostOwnEffects = 32;      // As many as a list of a character has.
 inline constexpr float MostSeconds  = 30.0f;   // Of any time, and of a whole effect: play::longest().
 inline constexpr float MostPace     = 200.0f;  // Per second.
 inline constexpr float MostTimes    = 30.0f;
@@ -642,12 +641,8 @@ struct TrackSaid {
         return track;
     }
 };
-// An effect that the engine can play. The tags that it asks for are those of the pack, and are numbers here already:
-// the letters in the description stay empty.
-struct OwnEffect {
-    play::Effect effect;
-    uint16_t tags = 0;
-};
+// An effect that the engine can play.
+using play::OwnEffect;
 struct EffectSaid {
     const char* name = "";
     play::Fits fits;
@@ -664,6 +659,9 @@ struct EffectSaid {
         own.effect.joins = joins[0] ? joins : nullptr;
         own.tags         = tags;
         for (const TrackSaid& track : tracks) own.effect.tracks.items[own.effect.tracks.count++] = track.kept();
+        // The reader refuses an effect that is not sound after this. Nobody may work with its numbers before: a key may
+        // name another one that is not there.
+        if (!play::broken(own.effect)) own.glows = play::glows(own.effect), own.turns = play::turns(own.effect);
         return own;
     }
 };

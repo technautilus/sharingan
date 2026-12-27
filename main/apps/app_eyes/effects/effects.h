@@ -58,6 +58,9 @@
 #include <cstdint>
 #include <string_view>
 #include <tuple>
+#ifdef EYES_CHARACTERS_LIVE
+#include "../engine/play/own.h"
+#endif
 
 // The effects that are built, in the order in which the dice pick them, are a list of the pack of the build:
 // EYES_EFFECTS in choice.h. A new effect is included above, and is in the watch of a pack that names it. The test of
@@ -91,13 +94,19 @@ inline constexpr bool one_dims<std::tuple<Kinds...>> = (Kinds::Dims || ...);
  * there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
- * place in the roster.
+ * place in the roster. In a build that is given a file while it runs, the effects of that file have the numbers behind
+ * those of the roster, and own.h in engine/play/ plays them.
  */
 class Effects {
 public:
     using Roster = std::tuple<EYES_EFFECTS>;
 
-    static constexpr int Count   = std::tuple_size_v<Roster>;
+    static constexpr int Built = std::tuple_size_v<Roster>;
+#ifdef EYES_CHARACTERS_LIVE
+    static constexpr int Count = Built + MostOwnEffects;  // A file has fewer, mostly: no eye shows what is not there.
+#else
+    static constexpr int Count = Built;
+#endif
     static constexpr int8_t None = -1;
 
     // What one use of the power shows, in the order in which it begins. An effect begins when all before it are
@@ -123,6 +132,104 @@ public:
         }(static_cast<const Roster*>(nullptr));
     }
 
+#ifdef EYES_CHARACTERS_LIVE
+    // What can be asked of an effect, also of one that no player has. Where the file has none with this number it is
+    // one that no eye can show.
+    class One {
+    public:
+        const char* name() const
+        {
+            return built() ? built()->name() : own() ? own()->effect.name : "";
+        }
+        bool fits(const EyeDesign& eye) const
+        {
+            return built() ? built()->fits(eye) : own() && play::fits(own()->effect, eye, own()->tags);
+        }
+        int closes() const
+        {
+            return built() ? built()->closes() : own() ? own()->effect.closes_of : 0;
+        }
+        const char* joins() const
+        {
+            return built() ? built()->joins() : own() ? own()->effect.joins : nullptr;
+        }
+        bool glows() const
+        {
+            return built() ? built()->glows() : own() && own()->glows;
+        }
+        bool turns() const
+        {
+            return built() ? built()->turns() : own() && own()->turns;
+        }
+        bool over() const
+        {
+            const Effect* const player = built() ? built() : _all->_own.of(_which - Built);
+            return !player || player->over();
+        }
+
+    protected:
+        One(const Effects& all, int which) : _all(&all), _which(which)
+        {
+        }
+        const Effect* built() const
+        {
+            return _which < Built ? _all->players()[_which] : nullptr;
+        }
+        const play::OwnEffect* own() const
+        {
+            const auto& all = play::own_effects().effects;
+            return std::size_t(_which - Built) < all.size() ? &all[_which - Built] : nullptr;
+        }
+        const Effects* _all;
+        int _which;
+        friend class Effects;
+    };
+    One operator[](int which) const
+    {
+        return {*this, which};
+    }
+    // And what can be done with it. An effect of the file gets a player when it is planned.
+    class Usable : public One {
+    public:
+        // It will be used: see Effect::plan().
+        Times plan(const Cue& cue, Dice& dice) const
+        {
+            return _which < Built ? _its.players()[_which]->plan(cue, dice) : _its._own.plan(_which - Built, cue, dice);
+        }
+        void begin() const
+        {
+            if (Effect* const player = _which < Built ? _its.players()[_which] : _its._own.of(_which - Built))
+                player->begin();
+        }
+
+    private:
+        friend class Effects;
+        Usable(Effects& all, int which) : One(all, which), _its(all)
+        {
+        }
+        Effects& _its;
+    };
+    Usable operator[](int which)
+    {
+        return {*this, which};
+    }
+    // The number of the effect with this name, or None. One of the file stands for that of the build whose class has
+    // its name, whichever of the two names it is asked for by.
+    int8_t named(std::string_view name) const
+    {
+        const auto own = [](std::string_view name) {
+            const int place = play::own_effects().place(name);
+            return place < 0 ? None : int8_t(Built + place);
+        };
+        if (own(name) != None) return own(name);
+        for (int8_t i = 0; i < Built; ++i)
+            if (name == (*this)[i].name()) {
+                const int8_t its = own(name_in(EYES_TEXT(EYES_EFFECTS), i));
+                return its != None ? its : i;
+            }
+        return None;
+    }
+#else
     Effect& operator[](int which)
     {
         return *all()[which];
@@ -138,12 +245,13 @@ public:
             if (name == (*this)[i].name()) return i;
         return None;
     }
+#endif
 
     // Whether this eye can show it: its drawing has what the effect asks for, and an effect that turns the pattern is
     // only for an eye whose character lets it turn.
     bool fits(int which, const EyeDesign& eye) const
     {
-        const Effect& effect = (*this)[which];
+        const auto& effect = (*this)[which];
         return effect.fits(eye) && (characters::AllTurn || !effect.turns() || characters::of(eye).turns);
     }
     // Whether it shows it: it can, and its character has it on its list (engine/kinds/listed.h).
@@ -275,9 +383,10 @@ public:
             if (!effect->over()) effect->show(pose);
     }
     // Whether one of the effects of the build moves the lids or the look: else nobody is asked for it, in no picture.
-    static constexpr bool Leans = one_leans<Roster>;
-    // Whether one of them takes light from the iris: else the iris is not asked for it.
-    static constexpr bool Dims = one_dims<Roster>;
+    // An effect of a file may always do so.
+    static constexpr bool Leans = characters::Live || one_leans<Roster>;
+    // Whether one of them takes light from the iris: else the iris is not asked for it. One of a file may do that too.
+    static constexpr bool Dims = characters::Live || one_dims<Roster>;
     Lean lean() const
     {
         Lean lean;
@@ -293,6 +402,37 @@ private:
     {
         if constexpr (requires { Kind::Words; }) Kind::take_words(lists);
     }
+#ifdef EYES_CHARACTERS_LIVE
+    // Those of the build, by their numbers.
+    std::array<Effect*, Built> players()
+    {
+        return std::apply([](auto&... effect) { return std::array<Effect*, Built>{&effect...}; }, _roster);
+    }
+    std::array<const Effect*, Built> players() const
+    {
+        return std::apply([](const auto&... effect) { return std::array<const Effect*, Built>{&effect...}; }, _roster);
+    }
+    // And with them the players of the file: all that can be in the picture.
+    static constexpr int Players = Built + play::OwnPlayers::Places;
+    std::array<Effect*, Players> all()
+    {
+        return every<Effect*>(*this);
+    }
+    std::array<const Effect*, Players> all() const
+    {
+        return every<const Effect*>(*this);
+    }
+    template <typename Player, typename All>
+    static std::array<Player, Players> every(All& its)
+    {
+        std::array<Player, Players> all{};
+        std::ranges::copy(its.players(), all.begin());
+        for (int i = Built; i < Players; ++i) all[i] = its._own.at(i - Built);
+        return all;
+    }
+
+    play::OwnPlayers _own;
+#else
     std::array<Effect*, Count> all()
     {
         return std::apply([](auto&... effect) { return std::array<Effect*, Count>{&effect...}; }, _roster);
@@ -301,6 +441,7 @@ private:
     {
         return std::apply([](const auto&... effect) { return std::array<const Effect*, Count>{&effect...}; }, _roster);
     }
+#endif
 
     Roster _roster;
 };
