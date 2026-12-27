@@ -44,11 +44,16 @@ inline int eye_named(std::string_view name)
     std::printf("\n");
     std::exit(1);
 }
+// The kinds of the watch as it comes, for the tests that are written for its eyes.
+namespace kinds {
+inline constexpr uint8_t Tomoe = kind_of("tomoe"), Mangekyo = kind_of("mangekyo"), Eternal = kind_of("eternal"),
+                         Rinnegan = kind_of("rinnegan");
+}
 // The first eye of a kind, with shapes that can turn or with nothing but rings.
-inline const EyeDesign& eye_of(Level level, bool shapes = true)
+inline const EyeDesign& eye_of(uint8_t kind, bool shapes = true)
 {
     for (const EyeDesign& eye : designs())
-        if (eye.level == level && eye.contours.empty() != shapes) return eye;
+        if (eye.kind == kind && eye.contours.empty() != shapes) return eye;
     std::puts("no such eye");
     std::exit(1);
 }

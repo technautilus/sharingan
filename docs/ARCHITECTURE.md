@@ -217,7 +217,7 @@ That is the whole path: a hand, an actor, a pose, a few tables, thirty strips, a
 
 [The guide](../main/apps/app_eyes/README.md#the-parts) lists every file in `engine/` with one line each. The names on this page are classes; a class is in the file of its name: `EyeScreen` in `engine/view/eye_screen.h`.
 
-The engine includes itself, standard C++ and `choice.h`, and nothing else. Two files are seams to the chip: `engine/view/fast_memory.h` and `engine/view/part_times.h`. On a computer they do nothing. `tests/folders_test.py` checks this. A few places still break the rule that the engine is for eyes of any series: it asks for the kind of an eye in the four kinds of Naruto (`Level`), and `effects/blood.h` and `changes/kamui.h` name eyes. The test lists these places, and they go when packs have kinds of their own, which is in work.
+The engine includes itself, standard C++ and `choice.h`, and nothing else. Two files are seams to the chip: `engine/view/fast_memory.h` and `engine/view/part_times.h`. On a computer they do nothing. `tests/folders_test.py` checks this, and that the engine is for eyes of any series: it names no eye and no series. The kinds of its eyes and their tags are words of the pack: `EYES_KINDS` and `EYES_TAGS`, see [The words of a pack](../main/apps/app_eyes/packs/README.md#the-words-of-a-pack).
 
 ## The actor
 
@@ -332,8 +332,8 @@ State of December 2026. `git log` knows better.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. The living page with its editor. |
-| **In work** | **Kinds and tags:** a pack names its own kinds of eyes in place of the four of Naruto (`Level`). **Eyes from bytes:** the engine reads eyes from a pack file and not only from compiled tables. **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. The living page with its editor. |
+| **In work** | **Eyes from bytes:** the engine reads eyes from a pack file and not only from compiled tables. **The skin:** the same picture for less time. A size of the iris for each eye, irises that are taller than wide, shapes in other colours than black, highlights on the iris. |
 | **To come** | The lists of effects and changes, the characters and the controls as data too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

@@ -13,7 +13,7 @@ using namespace eyes;
 int main()
 {
     ChakraSurge surge;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     for (const EyeDesign& every : designs()) assert(surge.fits(every));
     check(surge, eye);
 

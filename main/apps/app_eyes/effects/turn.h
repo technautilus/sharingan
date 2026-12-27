@@ -28,6 +28,8 @@ inline constexpr play::Effect turn = {
         // In 1 / the pace of the eye: the last sixteenth runs out slowly, and the lids let go; and here it is there.
         .after = {.held = 4.5f, .over = play::SettleEnd, .left = play::SettleEnd, .per = play::Per::Key},
     }},
+    // In an eye whose rings are pushed out, a turn alone would hardly be seen.
+    .joins = "ring_push",
 };
 // clang-format on
 

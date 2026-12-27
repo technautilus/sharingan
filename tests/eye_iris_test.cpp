@@ -164,9 +164,9 @@ void stopped()
     constexpr Rgb Blue = {30, 90, 220}, Gold = {240, 180, 40};
     constexpr float Edge = 0.50f, Beyond = 0.52f;
     constexpr Stop Stops[] = {{0.0f, Blue}, {Edge, Blue}, {Beyond, Gold}, {1.0f, Gold}};
-    const EyeDesign two    = {"two", Level::Mangekyo, {}, Blue, Gold, Gold, {}, 0.0f, 0.0f, 0.0f, Stops};
-    const EyeDesign blue   = {"blue", Level::Mangekyo, {}, Blue, Blue, Blue, {}, 0.0f, 0.0f, 0.0f};
-    const EyeDesign gold   = {"gold", Level::Mangekyo, {}, Gold, Gold, Gold, {}, 0.0f, 0.0f, 0.0f};
+    const EyeDesign two    = {"two", 1, true, 0, {}, Blue, Gold, Gold, {}, 0.0f, 0.0f, 0.0f, Stops};
+    const EyeDesign blue   = {"blue", 1, true, 0, {}, Blue, Blue, Blue, {}, 0.0f, 0.0f, 0.0f};
+    const EyeDesign gold   = {"gold", 1, true, 0, {}, Gold, Gold, Gold, {}, 0.0f, 0.0f, 0.0f};
     const auto table       = [](const EyeDesign& design) {
         auto iris = std::make_unique<Iris>();
         iris->show(design);
