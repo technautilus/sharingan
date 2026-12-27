@@ -68,12 +68,15 @@ The last name in the list is also the change between any two eyes that no other 
 #define EYES_CHANGES Dilate
 ```
 
-Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. To see all eight without a watch, and without a pack:
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. To see one of them without a watch, and without a pack:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-build/eyes_preview/eyes_preview_all_changes build/out obito_kakashi    # each change to and from this eye, picture by picture
+build/eyes_preview/gaze_preview_change_kamui change build/out.rgb shisui obito_kakashi shin    # to this eye, and on
+python3 tools/eyes_preview/sheet.py build/out.png --every 0.05 build/out.rgb                   # picture by picture
 ```
+
+Every change that is not on the watch has such a preview, with its name in small letters.
 
 Of the 27 steps from one eye to the next, all the way round, each change gets so many:
 

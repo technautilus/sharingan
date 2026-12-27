@@ -38,11 +38,11 @@ The build on the computer makes a preview, a test and a cost sheet for every pac
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/gaze_preview_pack_konpeito film build/out.rgb konpeito 20     # the eye konpeito, alive for 20 seconds
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif           # with ImageMagick
-build/eyes_preview/eye_pack_test_eyes_pack_konpeito                              # what every pack must keep
+build/eyes_preview/eye_pack_test_konpeito                                        # what every pack must keep
 build/eyes_preview/eye_cost_pack_konpeito                                        # what it asks of the watch
 ```
 
-The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, shaking, one effect alone.
+The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.
 
 The three options of the watch work here too. With one of them the whole build is that choice, and it leaves out the tests that are written for the watch as it comes:
 
@@ -64,7 +64,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
    | `EYES_FIRST` | The eye that the watch shows when it is switched on. | The first of `EYES_ORDER` |
 
-3. Build it on the computer, as above, and run its test, `eye_pack_test_eyes_pack_<name>`. No line has to be written anywhere for that: a new folder is found by itself.
+3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 4. Look at it: film every eye of it, and read its cost sheet.
 5. Write `README.md` beside `pack.h`: what is seen, a preview, the build command, who made it, and whether it was measured on the watch. Give the pack a line in the table above.
 
@@ -77,11 +77,13 @@ A pack cannot bring code. A new effect is a file in `effects/`, a new change one
 `tests/eye_pack_test.cpp` is built once for every pack. It fails when a pack is not whole:
 
 - It names no eye, or one eye twice.
-- An eye has no power to show: no effect of `EYES_EFFECTS` is one that this eye can show first.
+- An eye has fewer than two powers to show. An effect is never shown twice in a row, so an eye that can show only one of `EYES_EFFECTS` would show it once, and then nothing at every other tap. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
-It also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
+Two more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects.
+
+The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes can show, and changes that no two of them get. Take those out of the lists.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `model/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
 

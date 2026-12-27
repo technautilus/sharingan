@@ -7,9 +7,10 @@
 // The shape of the eye: the style of the watch as it comes, and of every pack that names no other. To make your own,
 // copy this file, change the numbers, and name your file in a pack or in the build. Lengths are in radii of the iris.
 //
-// A style must keep three things, and tests/eye_style_test.cpp looks whether it does. Both corners lie on the round
-// screen. Wide open, the lids and the shadow stand clear of the iris that rests in the middle: a fast turn is drawn
-// without them. And the upper lid is never below the lower one.
+// "Make a style" in the README of the app says what a style must keep, and tests/eye_style_test.cpp looks whether it
+// does. Above all: both corners lie on the round screen. Wide open, the lids and the shadow stand clear of the iris
+// that rests in the middle: a fast turn is drawn without them. The upper lid is never below the lower one. And the
+// pupil is seen in every calm pose and in the glare.
 #include "../model/eye_design.h"
 #include "outline.h"
 

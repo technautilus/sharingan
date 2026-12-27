@@ -77,6 +77,8 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 
 The first four are code of this app. A pattern is a drawing, which a tool turns into code: see [The patterns of the eyes](#the-patterns-of-the-eyes). A pack is neither: it is a list of names of the other five, and [the page of the packs](packs/README.md) says how to make and build one. The watch as it comes is the pack `uchiha`. What stands in its lists is on every watch, so a new part waits in its folder until a pack names it, as most of them do.
 
+A part that waits is not out of sight. The build on the computer finds every file of these folders by itself, and gives it previews, a cost sheet and a test under its own name. Nobody has to write that name into a list of the tests or the previews: if you add a file, run the same build command again.
+
 ## Effects of the power
 
 When the eye uses its power, after a tap or now and then by itself, it first looks straight at you. Then something shows the power: its pattern turns once around, or is seen twice for a moment, or its rings are pushed out, or the eye glows. Now and then something closes the power when that is over: the whole picture is its negative for a moment, or the eye bleeds. Each of these is an **effect**: one file in `effects/` with its own numbers, which knows nothing of the other effects.
@@ -96,7 +98,7 @@ An effect is a class that answers these questions (`effects/effect.h`):
 | `name()` | Its name, for the films and the tests. |
 | `fits(eye)` | Whether this eye can show it. Rings alone cannot be seen to turn, for example. |
 | `closes()` | One time in so many it closes a use of the power instead of showing it: it comes last, when everything else is over. Most effects do not, and leave this out. |
-| `plan(cue, dice)` | It is going to be used. It throws the dice for how it will be this time, and returns how long it takes. `cue.pace` says how fast this eye does things: a strong eye is slow. |
+| `plan(cue, dice)` | It is going to be used. It throws the dice for how it will be this time, and returns how long it takes, in seconds from its beginning: `held`, for so long the lids keep the pose of the power, and `over`, then nothing of it is left. At `held` it must still be seen: what comes after that only runs out. `cue.pace` says how fast this eye does things: a strong eye is slow. |
 | `begin()` | It starts. |
 | `update(seconds)` | Once for each picture, until it is over. |
 | `stop()` | A key, a finger or a fight cuts the power short. What is still seen must end by itself, soon and softly. |
@@ -108,9 +110,9 @@ An effect draws nothing. It changes numbers of the pose, and `view/` draws the p
 
 | In the pose | What it means |
 | --- | --- |
-| `turn` | The pattern turns by itself by this angle in this picture. |
+| `turn` | The pattern turns by itself by this angle, in radians, in this picture. More than 0.028 is a movement that is blurred, and the shapes are drawn twice for it, as for `split`. |
 | `split` | The pattern is seen twice, this many radians apart. |
-| `near`, `tight` | The ball comes nearer, and its pattern draws together. |
+| `near`, `tight` | The ball comes nearer by this part, and its pattern draws together around the pupil by this part. Below zero the ball goes back, and the pattern widens. Keep `tight` within 0.2: further out the pattern is no longer where it should be, by a pixel at 0.33, and the pupil looks squashed. The life sets both for the stare already (`StareNear`, `StareTight`): an effect adds to that, and takes away what it added. |
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and its halo lies around it. |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
@@ -125,7 +127,7 @@ If your effect needs something new in the picture, such as a new light or someth
 ### Add an effect
 
 1. Copy `effects/turn.h` to `effects/<name>.h`, rename the class, let `name()` return your name, and make it yours. The previews and the tests call an effect by what `name()` returns, so no two effects may share it. Its numbers stay in this file, as constants with a comment each.
-2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. Put the class at the end of the list of `eyes_all_effects` in `tools/eyes_preview/CMakeLists.txt` as well: the previews and the tests with all effects are built with that list. At the end, because the dice pick an effect by its place: so the existing ones keep theirs.
+2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`.
 3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours.
 4. Look at it, alone, on any eye that can show it:
 
@@ -133,10 +135,11 @@ If your effect needs something new in the picture, such as a new light or someth
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
    build/eyes_preview/gaze_preview_all_effects effect build/out.rgb itachi <name>
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
+   python3 tools/eyes_preview/sheet.py build/out.png --every 0.05 build/out.rgb   # single pictures side by side
    ```
 
-   An eye is named by its file in `tools/eyes/patterns/`, here `itachi.py`. `build/out.rgb.txt` holds one line for each picture with the pose. What the previews write goes to `build/` here and below: git does not see that folder.
-5. Run the tests: see [Tests and previews](#tests-and-previews). No other test has to change for a new effect. Yours is tested by its own file, by `tests/effects/effects_test.cpp`, which goes over the list and over what is picked from it, and by the tests of the screen and of the character, which let the eye use all that the list holds. `tests/eye_life_test.cpp` is the one test that counts what the eye does with its power, effect by effect. It is written for the six effects that the watch came with and is built with just those, whatever the list holds by now: a seventh would change what the dice pick, and with that every count in it.
+   An eye is named by its file in `tools/eyes/patterns/`, here `itachi.py`. A last number behind the effect is the seed of the dice, `... <name> 2 7` for example: with another one the effect comes out another way. `build/out.rgb.txt` holds one line for each picture with the pose. What the previews write goes to `build/` here and below: git does not see that folder.
+5. Run the tests: see [Tests and previews](#tests-and-previews). `ctest --test-dir build/eyes_preview -R 'effect_<name>|effect_effects' --output-on-failure` runs the two that are about yours in a second. No other test has to change for a new effect. Yours is tested by its own file, by `tests/effects/effects_test.cpp`, which goes over the list and over what is picked from it, and by the tests of the screen and of the character, which let the eye use all that the list holds. `tests/eye_life_test.cpp` is the one test that counts what the eye does with its power, effect by effect. It is written for the six effects that the watch came with and is built with just those, whatever the list holds by now: a seventh would change what the dice pick, and with that every count in it.
 
 What every effect must keep:
 
@@ -175,16 +178,25 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
 ### Add a change
 
 1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
-2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. Put the class into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` in the same way: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
-3. Look at it, frame by frame, there and back:
+2. In `changes/changes.h`, add `#include "<name>.h"`. A pack that names your class in its list `EYES_CHANGES` has it in its watch: before the first one that would take its eyes, or alone, which makes yours the change between any two eyes. The class must have the name of its file. The previews and the tests find your file without that line and without a pack.
+3. Look at it, picture by picture, there and back, and with a second key in the middle. The tools with your name behind theirs ask your change first, so it gets every two eyes that it is for:
 
    ```bash
    cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
-   build/eyes_preview/eyes_preview build/out sasuke    # build/out/kind-04-05.png, kind-05-06.png and their ways back: it is the fifth eye
+   build/eyes_preview/gaze_preview_change_<name> change build/out.rgb itachi sasuke itachi   # there, and back after a moment
+   build/eyes_preview/gaze_preview_change_<name> change build/keys.rgb itachi sasuke@0.3 shisui@0.5
+   python3 tools/eyes_preview/sheet.py build/out.png --to 1.5 --every 0.04 build/out.rgb build/keys.rgb
    ```
 
-4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
+   Any eyes can stand there, neighbours or not, each with the second at which its key comes.
+4. Run `ctest --test-dir build/eyes_preview -R '_<name>|all_changes' --output-on-failure`. `eye_changes_test_<name>` tests in a second what a change must keep, and says which of its numbers is wrong. The others compare thousands of pictures of all eyes with all changes, and take some minutes. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
 5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
+
+Three things that the numbers do not say at once:
+
+- The way back is the way there in a mirror. So let its pieces lie evenly around the middle of the way, or see that it looks right both ways.
+- `pull` draws the shapes together only while the eye spins fast, and never before `morph` has begun. Shapes that are to wait in the pupil need the piece `rings` or `guests` for that.
+- `swell` darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
 
 What every change must keep:
 
@@ -236,11 +248,15 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
    ![The example on its sheet: a square of 300 units, the iris a circle that touches its sides, one black blade above a pupil, and the blade twice more where the watch repeats it](../../../tools/eyes/patterns/example.svg)
 
-   The sheet is 300 units wide and high, the middle of the eye is at (150, 150), and y runs downwards, as in an SVG file. The iris is the circle of 150 units around the middle: it touches the four sides of the sheet. What a shape has beyond that rim is not drawn, so a shape that ends at the rim may go a little over it; the tool refuses what reaches further than 173 units from the middle. For a sense of size: the pupil of the eyes with tomoe has a radius of 25 units, their tomoe lie between 70 and 132 units from the middle, and the shapes of many Mangekyo reach the rim.
+   The sheet is 300 units wide and high, the middle of the eye is at (150, 150), and y runs downwards, as in an SVG file. The iris is the circle of 150 units around the middle: it touches the four sides of the sheet. What a shape has beyond that rim is not drawn, so a shape that ends at the rim may go a little over it, to 152 units from the middle. A fast turn draws nothing beyond that, so a shape that goes further can be wrong in a change to one neighbour and right in that to another. The tool says which eyes go further, and refuses what reaches 173. For a sense of size: on the watch the iris takes 42 % of the screen, so a unit is two thirds of a pixel there, and a line needs two or three units to be seen. The pupil of the eyes with tomoe has a radius of 25 units, their tomoe lie between 70 and 132 units from the middle, and the shapes of many Mangekyo reach the rim.
 
    A shape is given once, with the number of times the watch repeats it around the middle. `path()` reads the `d` of a path as a drawing program writes it, with all its commands: `M L H V C S Q T A Z` and their small letters. It takes one closed outline. If your shape has several, a hole for example, give each of them to `path()` by itself, and join them with `a.union(b)` or cut one out of the other with `a.difference(b)`. The numbers are taken as they stand: scale your drawing to a sheet of 300 before you copy a path, and mind that a `transform` in the file is not applied. What `path()` cannot read it names, with the place.
 
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
+
+   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes, as in `juzu.py`. The pupil is round, and another one is a shape, as in `tokage.py`, with `pupil` left out.
+
+   `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
 2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:
@@ -258,19 +274,21 @@ The app takes a new eye as it comes, by what it is and not by its number:
    ```
 
 4. Run the tool: `build/eyes_tool/bin/python tools/eyes/bake_eyes.py`. It says what it cannot make of a drawing, and else writes `model/eye_designs.cpp`, with your eye in it. Commit that file with yours.
-5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
+5. Name it in a pack: add the name of your file to `EYES_ORDER` in the `pack.h` of a pack of your own, or of the pack that it belongs to. [The packs](packs/README.md) says how to make one. Any place in the line will do: only an Eternal Mangekyo must stand behind the Mangekyo of the same person to get its change, and the last eye is the neighbour of the first. An eye in `packs/uchiha/pack.h` is on every watch, beside the eyes it belongs to, and the table is made again for it: please open an issue before that.
 6. If a shape comes from somebody's drawing, name the drawing, its author and its licence in [CREDITS.md](CREDITS.md).
 7. Look at it as the watch draws it: at rest, in the changes to and from its neighbours, and alive. A build on the computer that names your pack has its eyes in every tool:
 
    ```bash
+   python3 fetch_repos.py mooncake-ui    # once: eyes_preview needs it, everything else does not
    cmake -S tools/eyes_preview -B build/preview_<pack> -G Ninja -DEYES_PACK=<pack> && cmake --build build/preview_<pack>
    build/preview_<pack>/eyes_preview build/out <name>              # build/out/eye-02.png, kind-01-02.png, kind-02-03.png and their ways back, for the second eye of the pack
    build/preview_<pack>/gaze_preview film build/out.rgb <name> 20  # 20 seconds of its life, at half size
+   build/preview_<pack>/gaze_preview finger build/turn.rgb <name>  # a finger turns it, and lets go
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with ImageMagick
    ```
 
-   The numbers in the names of the pictures are places in `EYES_ORDER`. `gaze_preview effect build/out.rgb <name> turn` in that folder shows one effect of its power alone: see [Add an effect](#add-an-effect).
-8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. `eye_pack_test_eyes_pack_<pack>` goes over the eyes of your pack: each of them lives, is shaken, uses its power, and is reached by the keys. In the watch as it comes, the other tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it; the tests that need a certain eye name it. If `eye_cost_test` fails there, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
+   The numbers in the names of the pictures are places in `EYES_ORDER`. With a name behind the folder `eyes_preview` draws that eye alone, with the changes to and from its neighbours; without one it draws all. `gaze_preview effect build/out.rgb <name> turn` in that folder shows one effect of its power alone: see [Add an effect](#add-an-effect).
+8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. Two tests go over the eyes of your pack, and `ctest --test-dir build/eyes_preview -R _<pack> --output-on-failure` runs them in the usual build, with a third one that is about its effects. In `eye_pack_test_<pack>` each eye lives, is shaken, uses its power, and is reached by the keys. `eye_change_test_<pack>` compares the pictures of every fast change with the exact outlines, and says what to do if one is wrong; with the names of eyes behind it, it looks only at the changes to and from these. In the watch as it comes, the other tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it; the tests that need a certain eye name it. If `eye_cost_test` fails there, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
 
 What an eye puts into the table is named after its file and stands in lines of its own, and the order of a watch stands in its pack. So two people who add an eye change different lines, and git merges both. If it does not, do not solve the conflict in the table by hand: take either side, run the tool again and commit what it writes. The table is made from the drawings and from the order of the watch as it comes alone.
 
@@ -280,6 +298,8 @@ A **style** is what the eye looks like around its pattern: the outline between i
 
 The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide open, one for the way it rests and one for the glare; shut, both lie on the same arc. An arc is given by the point that pulls it, and how hard. Lengths are in radii of the iris, from the middle of the screen, and down is positive.
 
+An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
+
 ### Make a style
 
 1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
@@ -288,24 +308,28 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 
    ```bash
    cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_STYLE=<name> && cmake --build build/preview_<name>
-   build/preview_<name>/gaze_preview poses build/out.rgb three_tomoe    # the poses of the lids, the look and the light, one picture each
-   magick -size 466x466 -depth 8 rgb:build/out.rgb build/pose-%02d.png
+   build/preview_<name>/gaze_preview poses build/poses.rgb three_tomoe  # the poses of the lids, the look and the light, one picture each
+   python3 tools/eyes_preview/sheet.py build/poses.png build/poses.rgb  # all of them on one sheet, and what each is
    build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 20  # 20 seconds of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    ```
 
-4. Add its name to the list `styles` in `tools/eyes_preview/CMakeLists.txt`, and run `build/eyes_preview/eye_style_test_eyes_style_<name>` in the usual build. It tests what a style must keep.
+   The usual build, without any choice, has every style side by side: `build/eyes_preview/gaze_preview_style_<name>` is yours, and `gaze_preview_style_round` another one. Film the poses with both, name both films behind `sheet.py`, and they stand one below the other.
+4. Run `build/eyes_preview/eye_style_test_<name>` in the usual build. It tests what a style must keep, and says what yours does not.
 5. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_STYLE=<name> build`. It has your style. A larger iris or a wider eye asks for more in every picture: [What a part costs](#what-a-part-costs) says how much more.
 
-A style must keep three things, because the drawing relies on them:
+A style must keep these things, because the drawing relies on them, or because the eye is no eye without them:
 
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
 - The white is one colour of the panel: red and blue in steps of 8, green in steps of 4.
+- The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1.
+- The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
+- Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
 The other tests with pictures measure the style of the watch. With another style some of their numbers do not hold.
 
-`gaze_preview_round` and `eye_style_test_eyes_round` are built with `styles/round.h` in every build on the computer: so the example always compiles, and you can compare. The styles that wait in the folder are tested too, as `eye_style_test_eyes_style_<name>`: the list `styles` in `tools/eyes_preview/CMakeLists.txt` names them.
+Every style of the folder is built and tested in every build on the computer, also the example `round`: so none of them breaks without a word when something else changes.
 
 ## The character of the eye
 
@@ -323,15 +347,19 @@ The character decides, and `model/life.h` acts it out: the life throws the dice 
    cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name> && cmake --build build/preview_<name>
    build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
+   build/preview_<name>/gaze_preview count three_tomoe                  # how often it does what in a minute, as a mean of 80
    ```
 
-4. Add its name to the list `characters` in `tools/eyes_preview/CMakeLists.txt`, and run `build/eyes_preview/eye_character_test_eyes_character_<name>` in the usual build. It tests what a character must keep.
+   A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others.
+4. Run `build/eyes_preview/eye_character_test_<name>` in the usual build. It tests what a character must keep.
 5. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
+
+Most numbers of a character cost the watch nothing. These ask for more in a picture, so leave them near those of `uchiha`, or read the cost sheet: `Powers`, whose first number opens the lids and whose pace says how long an effect stays; `StareNear`, which makes the ball larger; and `GlareGlow` and `Ember…`, as a glow is the heaviest thing that is laid over an eye.
 
 A character must keep this, and the test says which of it yours does not:
 
 - Its numbers are ones that the life can use: no time below zero, no dice without a side, shares of a hundred that add up to a hundred or less, parts of a way between none and all of it.
-- It blinks: twenty times in ten minutes at the least.
+- It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you: for half of its time or more.
 - A tap makes every kind of eye use its power, and a key ends that at once.
 - Shaken, it fights; then it finds you, glares, and a blink ends it.
@@ -339,7 +367,7 @@ A character must keep this, and the test says which of it yours does not:
 
 The other tests of the life measure the character of the watch. With another character some of their numbers do not hold.
 
-`gaze_preview_restless` and `eye_character_test_eyes_restless` are built with `characters/restless.h` in every build on the computer. The characters that wait in the folder are tested too, as `eye_character_test_eyes_character_<name>`: the list `characters` in `tools/eyes_preview/CMakeLists.txt` names them.
+Every character of the folder is built and tested in every build on the computer, also the example `restless`, and has a preview of its own there: `gaze_preview_character_<name>`.
 
 ## What is whose
 
@@ -348,6 +376,8 @@ If you work on one effect, these files are yours:
 - `effects/<name>.h`
 - `tests/effects/<name>_test.cpp`
 - your line in `effects/effects.h`
+
+That line is only an `#include`. The list below it, and the rules of the dice, belong to everybody.
 
 If you add a change, `changes/<name>.h`, `tests/changes/<name>_test.cpp` and your line in `changes/changes.h` are yours.
 
@@ -367,7 +397,28 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp`, `tests/effects/` and `tests/changes/`. `eye_cost_test` is of another kind: see [What a part costs](#what-a-part-costs).
 
-[`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one. Both take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
+[`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every kind of change between two neighbours as PNG files, or those of the eyes that you name. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye:
+
+| | What it shows |
+| --- | --- |
+| `film` | Some seconds of its life, with taps, a key or shaking. |
+| `effect` | One use of the power, with one effect. |
+| `change` | The way from one eye to others, at the seconds that you say. |
+| `finger` | A finger that turns it and lets go. |
+| `poses` | The lids and the looks, one by one. |
+| `count` | No picture: how often it does what in a minute. |
+
+`python3 tools/eyes_preview/sheet.py out.png <films>` puts pictures of one or more films on one sheet, and needs nothing but Python. All of them take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
+
+The tools and tests without a name behind theirs are the watch as it comes. For every part that waits, and every pack, there are more of them, with its name:
+
+| | Preview | Tests | Cost sheet |
+| --- | --- | --- | --- |
+| An effect | `gaze_preview_all_effects effect` | `effect_<name>_test`, if it has a file in `tests/effects/` | `eye_cost_all_effects` |
+| A change | `gaze_preview_change_<name>` | `eye_changes_test_<name>` | `eye_cost_change_<name>` |
+| A style | `gaze_preview_style_<name>` | `eye_style_test_<name>` | `eye_cost_style_<name>` |
+| A character | `gaze_preview_character_<name>` | `eye_character_test_<name>` | `eye_cost_character_<name>` |
+| A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
 
@@ -387,7 +438,7 @@ build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait
 build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes
 ```
 
-A pack of your own has its sheet by itself: `eye_cost_pack_<name>`. For a style or a character alone, name it in a build folder of its own: `cmake -S tools/eyes_preview -B build/mine -G Ninja -DEYES_STYLE=<name>`, then `cmake --build build/mine --target eye_cost_test` and `build/mine/eye_cost_test`. A run takes about half a minute. Every eye of the build lives for 90 seconds, uses its power for a minute, shows every effect alone that it can show, fights, and changes to both of its neighbours.
+A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name>`, `eye_cost_style_<name>`, `eye_cost_character_<name>`, `eye_cost_change_<name>`. For an effect it is `eye_cost_all_effects`. A run takes about half a minute. Every eye of the build lives for 90 seconds, uses its power for a minute, shows every effect alone that it can show, fights, and changes to both of its neighbours.
 
 **How to read it.** The table has the largest number of each count, that of the default, and the scene it comes from. Then comes a sentence for everything that goes beyond the default:
 
