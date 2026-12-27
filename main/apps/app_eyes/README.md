@@ -79,6 +79,16 @@ The colours of the iris stand in tables, and `prepare()` writes them in pieces: 
 
 The lids work the same way. A lid follows the look, and comes nearer to it for ever: its pose is another one in most pictures, by far less than a pixel. So `Lids::set()` asks its arcs where the edges are, in steps of a 64th of a pixel, and makes the lids anew only if one of those answers has changed. While they stand, the halo keeps what it has made from them too.
 
+## Who the eye is
+
+An eye is a character, and its traits are its own. Before you add an eye, a character, a pack, or an effect for one of them, write [its profile](packs/README.md#the-profile-of-an-eye): who it is, what only this eye does, whether its pattern turns, how it answers, what it never does, each with a source. The numbers follow from the profile, and not from the file that you copy.
+
+- [Understand the character first](../../../AGENTS.md#understand-the-character-first): the rule, for people and for AI agents.
+- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
+- [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
+
+Three things still come from the Uchiha today, and are [in work](https://github.com/yunho7687/irisling/issues/9): what a file or a pack leaves out is theirs, the effects are one list for a whole pack, and a finger turns the pattern of every eye.
+
 ## What you can add
 
 Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's. All of them are content: nothing that you add goes into `engine/`.
@@ -208,6 +218,8 @@ What a description cannot say yet: that it is for some eyes by their names, and 
 
 ### Add an effect
 
+An effect for one eye shows its signature. Say in its comment what it stands for in the story, and look at [whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is) first: it may be there already.
+
 1. Copy `effects/glow.h` to `effects/<name>.h` if yours is a description, and give the description, its `name` and the class in the last line your names. If it needs code of its own, take a class from `tests/effects/by_hand.h`, where three effects are written by hand, rename it and let `name()` return your name. The previews and the tests call an effect by its name, so no two effects may share it. Its numbers stay in this file, with a comment each.
 2. In `effects/effects.h`, add `#include "<name>.h"`. This is the one place that knows all effects, and a pack that names your class in its list `EYES_EFFECTS` has it in its watch. The previews and the tests with all effects find your file without that line and without a pack. The class must have the name of its file: `RingPush` in `ring_push.h`.
 3. Copy `tests/effects/turn_test.cpp` to `tests/effects/<name>_test.cpp`, and name your file and your class in it. The build finds it by itself. `check()` from `tests/effects/effect_check.h` tests what every effect must keep; what comes after it in that file is special to the turn, so replace it with what is special about yours. `tests/effects/glow_test.cpp` shows how a test reads the numbers of a description.
@@ -308,9 +320,11 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
-Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+Write [the profile](packs/README.md#the-profile-of-an-eye) of the eye first. Its pattern is only a part of it.
 
-The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes and its pupil, and take the drawing and the `pack.h` from *For a pull request*. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
+Then read [Drawing an eye that people know](ART.md): it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
+The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes and its pupil, and take the drawing and the `pack.h` from *For a pull request*. That `pack.h` has the style, the character and the effects of the pack in which you made the eye: replace them with what the profile says. Put both files into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
 
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
@@ -342,7 +356,7 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
 
    What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
 
-   If the pattern must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
+   If the pattern does not turn, or must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
 
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
@@ -383,7 +397,7 @@ What an eye puts into the table is named after its file and stands in lines of i
 
 ### An eye that stands upright
 
-A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out:
+A finger turns the pattern of every eye, and a pattern with arms may stay as the finger leaves it. A slit may not: aslant it looks broken. Two lines of a drawing say how it stands, and each may be left out. An eye that never turns in its story, such as a Byakugan, says `turns=False`: its power leaves the pattern alone then. A finger still turns it, and so does every change but `NewPupil`. An eye that a finger does not turn is [in work](https://github.com/yunho7687/irisling/issues/9).
 
 | Line | Values | Without it | What it says |
 | --- | --- | --- | --- |
@@ -512,7 +526,7 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
+1. Copy `characters/uchiha.h` to `characters/<name>.h`. It is copied for its list of numbers, and not for their values: go through all of them with [the profile](packs/README.md#the-profile-of-an-eye) beside you. [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, and [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers. For what no source says take [the quiet values](characters/README.md#quiet-values). A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Look at it for a while. Pauses say more than movement:
 

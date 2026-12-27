@@ -52,9 +52,24 @@ First decide which one yours is. One that mixes both should be split: the engine
 | Which effects mean something in its story? | For each effect of the pack: what it stands for |
 | What does it never do? | Effects, movements and moods that would be wrong |
 
-**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. List each of these as open in the pull request.
+**What suits whom, in short.** A place to begin, not a choice to take over. The material decides. [The full table](docs/DEVELOPMENT.md#what-suits-whom) has the numbers for each kind, [another](docs/DEVELOPMENT.md#whose-trait-it-is) says whose trait each effect and each change is, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye.
+| Kind of character | Begin with | Rather not |
+| --- | --- | --- |
+| Calm, in control (Itachi, Makima) | Few slow blinks, a long look, unmoved when shaken | Wide lids, trembling, heartbeat |
+| Proud (Madara, Grimmjow) | Lids half lowered, slow looks, one strong push | Dizziness |
+| Hot-headed, warm (Naruto, Rengoku) | Fast blinks, wide open, looks about | A long, cold stare |
+| Gentle (Tanjiro, Sakura) | Soft blinks, focused at a tap | Negative, blood |
+| Childlike, sleepy (Nezuko) | Lids that sink, short curious looks | Menace |
+| Hunter, animal (Orochimaru, Mihawk) | Waits without a blink, then strikes | Restless looks |
+| Empty (Ulquiorra) | Nothing moves without need | Trembling |
+| Mad (Hollow Ichigo) | Uneven blinks, sudden jumps | A regular rhythm |
+| Does not sleep (Gaara) | A fixed look, hardly a blink | Half-shut lids |
+| Not human (Kaguya) | Long, slow movements | Nervous ones |
+
+**When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are five numbers. List each of these as open in the pull request.
+
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. The checks do not run this test yet.
 
 **What the engine does today.** Three things still come from the Uchiha. All three are being changed ([issue 9](https://github.com/yunho7687/irisling/issues/9)).
 
