@@ -29,7 +29,7 @@ option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF
 #
 # Every part has a library of its own, and nobody writes its name here: a new file in app_eyes/styles/, characters/ or
 # changes/, and a new folder in packs/, is found by itself, with its previews and its tests.
-#   eyes_style_<name>       this style, with all else as in the watch as it comes
+#   eyes_style_<name>       this style, with one character for all eyes, and all else as in the watch as it comes
 #   eyes_character_<name>   this character
 #   eyes_change_<name>      this change, asked before all others: so it gets every pair of eyes that it is for
 #   eyes_pack_<name>        this pack
@@ -112,8 +112,9 @@ endforeach()
 foreach(library eyes_still eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
 endforeach()
+# One character for all eyes, as with eyes_one_character below: a style is looked at by itself.
 foreach(style ${styles})
-    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style})
+    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style} EYES_CHARACTER=uchiha)
 endforeach()
 foreach(character ${characters})
     target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
