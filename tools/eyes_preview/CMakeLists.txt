@@ -2,6 +2,9 @@
 #
 #   cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 #   build/eyes_preview/eyes_preview build/eyes_preview/out
+#
+# Only eyes_preview itself, which writes PNG files, needs a component: `python3 fetch_repos.py mooncake-ui` fetches it.
+# Everything else is built without it.
 cmake_minimum_required(VERSION 3.21)
 project(eyes_preview LANGUAGES CXX)
 
@@ -10,25 +13,23 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(repo "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 set(eyes "${repo}/main/apps/app_eyes")
-add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
-find_package(ZLIB REQUIRED)  # Part of macOS.
 
 option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
 # another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
 # app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too, and
-# eyes_still_all_changes with them in the iris that fills the screen; eyes_six_effects with the six effects that the
-# test of the life is written for, whatever the watch has by now; and eyes_all_effects with those that are not on the
-# watch too.
+# eyes_still_all_changes with them in the iris that fills the screen; eyes_all_effects with the effects that are not on
+# the watch too; and eyes_six_effects with the six effects that the test of the life is written for, whatever the watch
+# has by now.
 # The styles and the characters that are not on the watch have a library each: eyes_style_<name> with the character of the
 # watch, and eyes_character_<name> with its style. A style and a character may have the same name.
 set(styles cold cold_right gentle gentle_right konpeito renzu sleepy sleepy_right tokage)
 set(characters curious konpeito renzu sleepy tokage veteran)
 list(TRANSFORM styles PREPEND eyes_style_ OUTPUT_VARIABLE style_libraries)
 list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libraries)
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_six_effects eyes_all_effects
-        ${style_libraries} ${character_libraries})
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_still_all_changes eyes_all_effects
+        eyes_six_effects ${style_libraries} ${character_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -59,16 +60,22 @@ foreach(library eyes_all_changes eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC
                                EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
 endforeach()
-target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 target_compile_definitions(eyes_all_effects PUBLIC
                            EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood,Heartbeat,Clench)
+target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 
-foreach(changes "" _all_changes)
-    add_executable(eyes_preview${changes} main.cpp ../talk_preview/sheet.cpp)
-    target_include_directories(eyes_preview${changes} PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
-                               "${repo}/main/apps/app_talk")
-    target_link_libraries(eyes_preview${changes} PRIVATE eyes${changes} mcui::core ZLIB::ZLIB)
-endforeach()
+if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
+    add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
+    find_package(ZLIB REQUIRED)  # Part of macOS; zlib1g-dev on Debian and Ubuntu.
+    foreach(changes "" _all_changes)
+        add_executable(eyes_preview${changes} main.cpp ../talk_preview/sheet.cpp)
+        target_include_directories(eyes_preview${changes} PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
+                                   "${repo}/main/apps/app_talk")
+        target_link_libraries(eyes_preview${changes} PRIVATE eyes${changes} mcui::core ZLIB::ZLIB)
+    endforeach()
+else()
+    message(NOTICE "Without eyes_preview, which writes PNG files: python3 fetch_repos.py mooncake-ui fetches what it needs.")
+endif()
 
 # Pictures and films of the gaze: see gaze_preview.cpp.
 add_executable(gaze_preview gaze_preview.cpp)
@@ -88,11 +95,20 @@ foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iri
     target_link_libraries(${test}_still PRIVATE eyes_still)
     add_test(NAME ${test}_still COMMAND ${test}_still)
 endforeach()
-# Those in which one eye becomes another, with all changes: in the iris that fills the screen, where a fault is larger.
+# Those in which one eye becomes another, with all changes: at the size of the watch, and in the iris that fills the
+# screen, where a fault is larger.
 foreach(test eye_rest_test eye_change_test eye_screen_test)
-    add_executable(${test}_still_all_changes "${repo}/tests/${test}.cpp")
-    target_link_libraries(${test}_still_all_changes PRIVATE eyes_still_all_changes)
-    add_test(NAME ${test}_still_all_changes COMMAND ${test}_still_all_changes)
+    foreach(changes _all_changes _still_all_changes)
+        add_executable(${test}${changes} "${repo}/tests/${test}.cpp")
+        target_link_libraries(${test}${changes} PRIVATE eyes${changes})
+        add_test(NAME ${test}${changes} COMMAND ${test}${changes})
+    endforeach()
+endforeach()
+# Those in which the eye uses its power, with all effects.
+foreach(test eye_rest_test eye_screen_test eye_style_test eye_character_test)
+    add_executable(${test}_all_effects "${repo}/tests/${test}.cpp")
+    target_link_libraries(${test}_all_effects PRIVATE eyes_all_effects)
+    add_test(NAME ${test}_all_effects COMMAND ${test}_all_effects)
 endforeach()
 # What every shape of the eye must keep: for the one that is chosen, for the example, and for those that wait.
 foreach(style eyes eyes_round ${style_libraries})
@@ -125,13 +141,16 @@ endforeach()
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")
 target_link_libraries(eye_life_test PRIVATE eyes_six_effects)
 add_test(NAME eye_life_test COMMAND eye_life_test)
-# One for each effect of the power, and one for their roster: a new file there is found by itself.
+# One for each effect of the power, and one for their roster: a new file there is found by itself. With the effects of
+# the watch, and with all.
 file(GLOB effect_tests CONFIGURE_DEPENDS "${repo}/tests/effects/*_test.cpp")
 foreach(source ${effect_tests})
     get_filename_component(name "${source}" NAME_WE)
-    add_executable(effect_${name} "${source}")
-    target_link_libraries(effect_${name} PRIVATE eyes)
-    add_test(NAME effect_${name} COMMAND effect_${name})
+    foreach(effects "" _all_effects)
+        add_executable(effect_${name}${effects} "${source}")
+        target_link_libraries(effect_${name}${effects} PRIVATE eyes${effects})
+        add_test(NAME effect_${name}${effects} COMMAND effect_${name}${effects})
+    endforeach()
 endforeach()
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only that one is a test. The others are there to be read: eye_cost_<name>.

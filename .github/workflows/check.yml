@@ -1,0 +1,70 @@
+# What every pull request has to pass. tools/check.py does the work: `python3 tools/check.py` runs the same on a computer.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Ninja and zlib
+        run: sudo apt-get update -q && sudo apt-get install -qy ninja-build zlib1g-dev
+      # First without any component, as a contributor may have it.
+      - run: python3 tools/check.py tests
+      - run: python3 tools/check.py previews
+
+  drawings:
+    name: Drawings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: tools/eyes/requirements.txt
+      - run: python3 tools/check.py drawings
+
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.5
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      IDF_CCACHE_ENABLE: 1
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - uses: actions/checkout@v7
+      # Every run saves what it compiled under a new name, and begins with the newest one.
+      - uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-idf-v5.5.5-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-idf-v5.5.5-
+      - name: Build the default firmware and the one that measures
+        run: |
+          git config --global --add safe.directory '*'
+          . "$IDF_PATH/export.sh"
+          python3 tools/check.py firmware
+      - name: Build the six long tests
+        run: |
+          . "$IDF_PATH/export.sh"
+          python3 tools/check.py soak
