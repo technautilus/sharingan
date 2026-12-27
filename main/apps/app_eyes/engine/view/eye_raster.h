@@ -281,6 +281,11 @@ private:
     void curve(int half);
     void boundCore(const Iris& iris);
     void project(EyeFigure::Point* points) const;
+    struct Laid;
+    void crossRows(int top, int rows, int half);
+    void layAny(uint16_t* line, int x, int to, int cover, Laid& laid, const Iris& iris) const;
+    void layRow(uint16_t* line, int word, uint32_t* touched, int16_t* sums, int shift, Laid& laid,
+                const Iris& iris) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     template <bool Even>
     void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
