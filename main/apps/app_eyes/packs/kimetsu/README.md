@@ -31,8 +31,8 @@ The keys go through the four, and the last is followed by the first. Each lives,
 A still of the series shows more than this pack does. What is missing is missing because a pack is data, and the engine has no word for it today:
 
 - **The tall iris.** Tanjiro's and Nezuko's iris is an upright oval, about 1.25 times as high as wide. Here it is a circle.
-- **A lid for each eye.** Rengoku's eye is wide open, with white all around the iris, and Muzan's is narrow under a heavy lid. A pack has one shape of the eye, so all four have that of the two children.
-- **The lid line and the lashes**, and the highlights that lie over the iris.
+- **A lid for each eye.** Rengoku's eye is wide open, with white all around the iris, and Muzan's is narrow under a heavy lid. The engine can do that now, with [a style for single eyes](../README.md#a-style-for-single-eyes), but these two styles are not made yet: all four have that of the two children.
+- **The lashes**, and the highlights that lie over the iris. A [line along the lids](../../README.md#make-a-style) can be drawn now, and this style has none yet.
 
 ## Build it
 

@@ -29,7 +29,7 @@ From the left: at rest, half covered, up and aside, in a fast turn, and in two c
 
 **What is missing**, because the engine cannot draw it yet:
 
-- **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The watch draws nothing outside the lids.
+- **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The engine can put one colour around an eye, but no lines on it.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## What it names
