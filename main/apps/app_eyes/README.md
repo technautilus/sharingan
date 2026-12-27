@@ -552,6 +552,43 @@ inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. **One tone to the rim is the cheap one**, though it is the larger: it is laid two pixels at a time. Where a patch fades, each pixel is looked up by its distance from the middle, and there is no way around it. A build with a skin takes about another 6 KB of the fast memory: 3 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
 
+**The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
+
+![Six eyes with a line and a skin or without: a third of a smile, a whole smile, a laugh with shut eyes, worry, anger](../../../docs/images/faces.gif)
+
+A pose has two numbers for them (`engine/model/pose.h`):
+
+| Number | What it does |
+| --- | --- |
+| `smile`, 0 to 1 | A cheek pushes the lower lid up in a bow. At a third the bow is low and leaves most of the iris free. The whole smile covers the lower half of the iris and a part of the pupil. |
+| `slant`, -1 to 1 | The upper lid turns. Below 0 the eye is worried: the inner corner rises, and the outer one sinks. Half a worry is already two thirds of the way. Above 0 the eye is angry: the lid comes down towards the inner corner and leaves the pupil free. |
+| `smile` with shut lids | Shut, the lids meet in an arc that bends up: the eye laughs. Only the line along the lids shows it. **A style without a line shows nothing then:** the eye is black, as in a blink. |
+
+- **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
+- **Nothing uses them yet.** The life of the eye leaves both numbers at 0, and neither a character nor an effect can say them. That is the next step.
+- **How far an eye goes** belongs to its character, and the engine sets no limit. Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
+- In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
+
+If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
+
+```cpp
+inline constexpr Outline Shape = {-2.28f, 0.45f, 2.27f, -0.47f,
+                                  {0.03f, -3.03f, 1.05f}, {1.90f, 3.00f, 0.80f},
+                                  {-1.576f, -0.615f, 0.70f}, {1.03f, 1.09f, 2.00f},
+                                  {-0.40f, -0.33f, 0.70f}, {1.03f, 0.82f, 2.00f},
+                                  {1.03f, 0.91f, 2.00f},
+                                  {},                      // The lower lid in a whole smile.
+                                  {0.00f, -1.60f, 0.60f},  // Both lids in a laugh: this one is its own.
+                                  {},                      // The upper lid of a worried eye.
+                                  {},                      // And that of an angry one.
+                                  {},                      // So much further down the inner and the outer corner lie in a smile,
+                                  {}};                     // and when the eye is worried.
+```
+
+The editor of the living page does not show the faces yet. They follow the lids that you drag there.
+
+Give an arc of a face a pull that is not much more than twice that of the same lid at rest, or the lid swings back on its way.
+
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 
 `WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no line along its lids, no skin around it, and no halo when it glows, and it does not bleed.

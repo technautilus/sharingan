@@ -49,8 +49,13 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **a line along the lids**, in one colour, with a width that can vary from corner to corner
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **the ball**: how far the eye turns when it looks aside
+- **the faces of the lids**: a smile, a laugh with shut eyes, worry and anger. Every style has them, and may give one of them an arc of its own
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/), under *The eye around it*: drag the corners and the lids and choose the colours. *For a pull request* writes a style that says only what you changed. Or by hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
+
+![Six eyes: a third of a smile, a whole smile, a laugh with shut eyes, worry, anger](images/faces.gif)
+
+A smile brings the lower lid up in a bow, worry and anger turn the upper lid, and a smile with shut lids is a laugh. The laugh needs a line along the lids: without one a shut eye is black. [The faces of the lids](../main/apps/app_eyes/README.md#make-a-style) says more.
 
 **For single eyes.** A pack has one style, and may give single eyes another: `#define EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. Such a style may be two lines long. [A style for single eyes](../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) has more.
 
@@ -61,6 +66,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing can be drawn on the skin, such as marks or veins.
+- The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
 
 ## How it behaves
 

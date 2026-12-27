@@ -186,7 +186,7 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
-        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow};
+        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow, pose.smile, pose.slant};
         enlarge(stand, look.larger);
         lids.set(stand, from, to);
     }

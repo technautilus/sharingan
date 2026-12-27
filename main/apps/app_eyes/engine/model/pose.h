@@ -59,6 +59,9 @@ struct Pose {
     float glow   = 0.0f;  // The eye glows, 0..1: its iris is lighter and hotter, and its halo lies around it.
     Zone negative{0.0f, 0.0f};  // In this ring the picture is its negative: the night is lit, and what was light is dark.
     Flow blood{0.0f, 0.0f};     // The eye bleeds: blood hangs from its lower lid and runs down into the night.
+    // What the lids say, on top of where they stand.
+    float smile                        = 0.0f;  // The lower lid comes up as cheeks push it, 0..1.
+    float slant                        = 0.0f;  // The upper lid slants, -1..1: below 0 it is worried, and above angry.
     // How much of its own size the eye has, 0..1: nothing while it is the pattern of the pack. Only a build whose eyes
     // have sizes holds this number (sized.h).
     EYES_HAS_ITS_SIZE
@@ -100,6 +103,8 @@ inline constexpr Bounds NearBounds{-0.5f, 0.5f};   // The ball is half as large 
 inline constexpr Bounds TightBounds{-0.2f, 0.2f};  // Up to here the drawing is right to a quarter of a pixel.
 inline constexpr Bounds GlowBounds{0.0f, 1.0f};
 inline constexpr Bounds SplitBounds{0.0f, 1.0f};
+inline constexpr Bounds SmileBounds{0.0f, 1.0f};
+inline constexpr Bounds SlantBounds{-1.0f, 1.0f};
 inline constexpr Bounds LeanBounds{-1.0f, 1.0f};  // For each number of a Lean: there is no more of a lid or of a look.
 // An eye is never larger than the pattern of its pack, which the drawing has no room for, or smaller than its style says.
 inline constexpr Bounds SizedBounds{0.0f, 1.0f};
@@ -117,6 +122,8 @@ constexpr Pose held(Pose pose)
     pose.tight = TightBounds.hold(pose.tight);
     pose.glow  = GlowBounds.hold(pose.glow);
     pose.split = SplitBounds.hold(pose.split);
+    pose.smile = SmileBounds.hold(pose.smile);
+    pose.slant = SlantBounds.hold(pose.slant);
     hold_size(pose);
     return pose;
 }
