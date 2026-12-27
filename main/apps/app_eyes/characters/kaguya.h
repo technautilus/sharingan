@@ -1,0 +1,70 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// Kaguya: the third eye of somebody who is not human. It does not look at you, it shines on you.
+// The profile is in packs/uchiha/README.md. What is not said here is as in the character of the pack.
+#include "../engine/kinds/character.h"
+
+namespace eyes::feel {
+
+// She looks away, slowly and for a long time. It never stares: a stare tears the lids open. So its power comes at a
+// tap, and by itself it only glows.
+inline constexpr int GlanceOf       = 0;
+inline constexpr int AwayOf         = 35;
+inline constexpr int StareOf        = 0;
+inline constexpr int EmberOf        = 12;
+inline constexpr float AwayFrom     = 3.0f;
+inline constexpr float AwayTo       = 4.5f;
+inline constexpr float AwayHeldFrom = 4.0f;
+inline constexpr float AwayHeldTo   = 8.0f;
+
+// No human blink: the lids go down and come up slowly, both in the same time.
+inline constexpr float LidShut     = 0.8f;
+inline constexpr float LidHeld     = 0.12f;
+inline constexpr float LidOpen     = 0.8f;
+inline constexpr float HoldFrom    = 10.0f;
+inline constexpr float HoldTo      = 18.0f;
+inline constexpr int TwiceOf       = 1000;
+inline constexpr float BlinkVaries = 0.05f;
+inline constexpr int QuickOf       = 0;
+inline constexpr int SlowOf        = 0;
+inline constexpr int HalfOf        = 0;
+inline constexpr int BriefOf       = 0;
+inline constexpr int LongOf        = 15;
+inline constexpr float LongTo      = 28.0f;
+inline constexpr int LongTwiceOf   = 1000;
+
+// The look glides, and is quite still when it is there.
+inline constexpr float JumpLeast = 0.3f;
+inline constexpr float JumpEach  = 0.5f;
+inline constexpr float BlinkDip  = 0.0f;
+inline constexpr float TinyJump  = 0.0f;
+
+// A tap: for a while nothing happens. The lids take no part, and the light comes and goes slowly.
+inline constexpr Power Powers[] = {
+    {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}};
+inline constexpr float CastHoldFrom = 1.2f;
+inline constexpr float CastHoldTo   = 2.0f;
+inline constexpr int OpenOf         = 0;
+inline constexpr int StillOf        = 100;
+inline constexpr float StillMost    = 0.0f;
+inline constexpr float StillHold    = 1.0f;
+
+// She does not notice it. When it is over she looks at you for long, and then away again.
+inline constexpr Shake OnShake    = Shake::Unmoved;
+inline constexpr After AfterShake = After::Gaze;
+inline constexpr float AfterFrom  = 3.0f;
+inline constexpr float AfterTo    = 5.0f;
+
+// She glows by herself for long.
+inline constexpr float EmberHeldFrom = 3.0f;
+inline constexpr float EmberHeldTo   = 5.0f;
+inline constexpr float EmberNarrow   = 0.0f;
+
+// The light of the Infinite Tsukuyomi.
+inline constexpr Listed Effects[] = {{"Glow"}};
+
+}  // namespace eyes::feel

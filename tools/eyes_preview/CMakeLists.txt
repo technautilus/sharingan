@@ -91,7 +91,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters eyes_live
     eyes_beyond eyes_shaken eyes_leaning eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags
-    eyes_own_lists eyes_bare
+    eyes_own_lists eyes_own_people eyes_bare
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -189,8 +189,9 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
 # eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
 # they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
-# shaken some eyes answer to shaking with something else than a fight.
-foreach(pack same_characters three_characters own_lists bare shaken)
+# shaken some eyes answer to shaking with something else than a fight. In own_people ten eyes have the characters that
+# are made for them.
+foreach(pack same_characters three_characters own_lists own_people bare shaken)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -221,7 +222,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists standing bare shaken many_outlines other_tags)
+    own_lists own_people standing bare shaken many_outlines other_tags)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -280,10 +281,11 @@ endif()
 # Pictures and films of the gaze: see gaze_preview.cpp. gaze_preview is the eye as it is, and the others have the name
 # of their library: gaze_preview_style_<name>, gaze_preview_character_<name>, gaze_preview_change_<name>,
 # gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
-# gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_three_sizes those of the pack
-# of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
-foreach(library eyes eyes_all_effects eyes_standing eyes_three_sizes eyes_small eyes_smallest ${style_libraries}
-        ${character_libraries} ${change_libraries} ${pack_libraries})
+# gaze_preview_standing shows the eyes of the tests that stand upright, gaze_preview_own_people the ten eyes that have a
+# character of their own on the shelf, and gaze_preview_three_sizes those of the pack of the tests whose eyes have three
+# sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
+foreach(library eyes eyes_all_effects eyes_standing eyes_own_people eyes_three_sizes eyes_small eyes_smallest
+        ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
     target_link_libraries(${name} PRIVATE ${library})
@@ -373,9 +375,10 @@ add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/test
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
 # The others are there to be read: eye_cost_style_<name>, eye_cost_character_<name>, eye_cost_change_<name>,
-# eye_cost_pack_<name>, eye_cost_all_changes, eye_cost_all_effects and eye_cost_many_outlines.
+# eye_cost_pack_<name>, eye_cost_all_changes, eye_cost_all_effects, eye_cost_many_outlines, and eye_cost_own_people for the
+# ten eyes of the watch that have a character of their own on the shelf.
 get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
-foreach(library eyes eyes_all_changes eyes_all_effects eyes_many_outlines ${style_libraries} ${character_libraries}
+foreach(library eyes eyes_all_changes eyes_all_effects eyes_many_outlines eyes_own_people ${style_libraries} ${character_libraries}
         ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
     if(library STREQUAL "eyes")
@@ -528,6 +531,8 @@ endforeach()
 add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_characters_test)
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
 add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
+add_eye_test(eye_characters_test_own_people eyes_own_people eye_characters_test)
+add_eye_test(eye_pack_test_own_people eyes_own_people eye_pack_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
 add_eye_test(eye_characters_test_bare eyes_bare eye_characters_test)
 add_eye_test(eye_pack_test_bare eyes_bare eye_pack_test)
