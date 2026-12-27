@@ -129,10 +129,10 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
     if (all.size() <= 4) {
         for (int i = 0; i < int(all.size()); ++i) measured.push_back(i);
     } else {
-        for (const std::string name : {"sasuke_eternal", "nagato"})
+        for (const std::string name : {"sasuke_eternal", "nagato", "indra"})
             for (int i = 0; i < int(all.size()); ++i)
                 if (name == eyes::design_file(i)) measured.push_back(i);
-        assert(measured.size() == 2);
+        assert(measured.size() == 3);
     }
     often = measured[0];
 #endif
