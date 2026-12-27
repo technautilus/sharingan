@@ -45,9 +45,20 @@ const Language = (() => {
   return { start, get now() { return now; }, get tag() { return WORDS[now].tag; } };
 })();
 
+// What is no key is a sentence of the build, as "the skin ends at 3 of the way". `refusals` of a language has these with
+// places for what changes in them, and {name} there is the name of a number of a style.
+function sentence(text) {
+  for (const [its, ours] of Object.entries(WORDS[Language.now].refusals)) {
+    const shape = its.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, "(?<$1>.+?)");
+    const found = text.match(new RegExp(`^${shape}$`));
+    if (found) return ours.replace(/\{(\w+)\}/g, (_, name) => name === "name" ? fieldName({ name: found.groups.name }) : found.groups[name]);
+  }
+  return text;
+}
+
 // A text of the table. The values fill its places, and may be such texts themselves: [key, values].
 function word(key, values = {}) {
-  const text = WORDS[Language.now][key] ?? WORDS.en[key] ?? key;
+  const text = WORDS[Language.now][key] ?? WORDS.en[key] ?? sentence(key);
   return text.replace(/\{([a-z]\w*)\}/gi, (_, name) => Array.isArray(values[name]) ? word(...values[name]) : values[name]);
 }
 
@@ -70,6 +81,9 @@ const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", "
 const inLanguage = (names) => names?.[Language.now] ?? names?.en;
 const packName = (name) => inLanguage(NAMES[name]?.called) ?? spoken(name);
 const seriesName = (name) => inLanguage(NAMES[name]?.series) ?? spoken(name);
+// A number of a style: its name on a control, and what it is.
+const fieldName = ({ name }) => WORDS[Language.now].fields[name]?.[0] ?? spoken(name);
+const fieldText = ({ name, text }) => WORDS[Language.now].fields[name]?.[1] ?? text;
 const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye.
 const eyeName = (file) =>
