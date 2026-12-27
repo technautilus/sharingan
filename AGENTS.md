@@ -116,6 +116,8 @@ python3 tools/compare_objects.py build/objects-before build/esp-idf/main        
 
 If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
+**When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
+
 ## Rules that every change keeps
 
 1. **The default stays as it is**, unless the pull request says that it changes it. The same pictures, and for a change that should cost nothing the same machine code. *Everybody gets the default, and it is the only one that was measured with nothing late.* Do not touch `main/apps/app_eyes/packs/uchiha/pack.h`.

@@ -72,6 +72,52 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
 
+## When something goes wrong
+
+What tools say, what it most likely is, and what to do. The messages are those of the tools in December 2026. A picture that comes late is another matter: [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs).
+
+### A pack or an eye
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `README.zh-CN.md does not list, or not as the pack says now: …` and `There is no docs/images/eyes/<pack>.png` | The pack is new, or its eyes or their names have changed. The list in the READMEs was not made again. This also comes when a name was taken out of one language only. | `python3 tools/readme_media/make_media.py list`, which needs numpy and Pillow. Commit the READMEs and the picture |
+| `packs/<name>/README.md: it must begin with '# <name>: ' and what the pack is called` | The pack has no page, or its page is a copy that still has the heading of the other pack | Write the page: [Make a pack](../main/apps/app_eyes/packs/README.md#make-a-pack) |
+| The check *Page* fails with `zh, the shelf: "…" is left in "…"` | A word of the living page is missing or still English in Chinese (`zh`) or Japanese (`ja`) | Translate it in `tools/eyes_web/page/words/`. The name of a pack or of an eye is not this case: without a translation the page shows the English one. |
+| `eye_designs.cpp is not what the drawings give: run the tool without --check, and commit what it writes` | A drawing has changed and the table was not baked again, or somebody edited the table by hand | `build/eyes_tool/bin/python tools/eyes/bake_eyes.py` |
+| `packs/<name>/pack.h names an eye that has no file in patterns/: …` | A name in `EYES_ORDER` is misspelt, or the drawing is not in the commit | Compare it with the files of `tools/eyes/patterns/`, without `.py` |
+| `Not kept: EYES_EFFECTS has only one effect that the eye … can show first. It needs two` | The other effects are not for this eye, or they only close the power, such as `Negative` | Look at *Which eyes* on [the page of the effects](../main/apps/app_eyes/effects/README.md) |
+| `engine/…: it names the eye …: only a pack does that` | Something for one eye was written into the engine | Move it into the pack or a part. If the engine lacks something: [How the two meet](../CONTRIBUTING.md#how-the-two-meet) |
+
+### A build or a check on the computer
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
+| `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
+| `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
+| `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
+| `ninja: error: unknown target 'eyes_preview'` | The component that writes PNG files is missing. CMake said so in a line: `Without eyes_preview, which writes PNG files`. | `python3 fetch_repos.py mooncake-ui`, then run CMake again |
+| `(Not Run)` behind the names of tests, and `tests failed` | These tests were not built. `ctest` counts them as failed. | Name them behind `--target`, or build everything |
+| M5GFX does not build, or the component manager does not find a component | A space in the path, or `IDF_COMPONENT_LOCAL_STORAGE_URL` is set | [If the build fails](FLASH.md#build) |
+
+### Git and GitHub
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| `CONFLICT (content): Merge conflict in main/apps/app_eyes/packs/eye_designs.cpp` | Two branches each added or changed an eye. A tool writes this file. | Solve a conflict in a drawing by hand first. Of `eye_designs.cpp` take either side, run `tools/eyes/bake_eyes.py`, which writes the whole file anew, and `git add` it. |
+| The Check of a pull request does not start, and GitHub says that a maintainer has to approve it | It is the first pull request of its author. GitHub waits then. Nothing is wrong with the change. | Wait. The maintainer starts it. |
+
+### The watch
+
+An AI agent stops here and asks: flashing, opening the port and resetting need [a clear yes](../AGENTS.md#never-without-a-person) each time.
+
+| What you see | What it most likely is | What to do |
+| --- | --- | --- |
+| No serial port | The cable only charges, an older firmware uses the port for Talk or Monitor, or the firmware on the watch gives no port | [Find the serial port](FLASH.md#find-the-serial-port): leave these apps, or start the download mode with the power button |
+| The port is listed, but `esptool.py` says `No serial data received` | The connection hangs on the side of the computer. Seen on macOS on 26 December 2026: the watch was in order. | Connect the device anew. Do not take the watch for broken, and do not erase it. |
+| The watch restarts when a log is opened, or its screen stays dark and the log is empty | Opening the port sets two lines that can reset the chip or start the download mode. Seen on macOS with `pyserial` on 26 and 27 December 2026. | Open the port only when nobody uses the watch, and expect a restart |
+
 ## Lessons
 
 `git show <id>` shows the commit with the details of each.

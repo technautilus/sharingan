@@ -80,7 +80,7 @@ To look at the eye instead of testing it, use the previews of `tools/eyes_previe
 
 ## The check of a pull request
 
-GitHub runs this for every pull request:
+GitHub runs this for every pull request. For your first one the maintainer has to start it. [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) explains the messages of the checks.
 
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
