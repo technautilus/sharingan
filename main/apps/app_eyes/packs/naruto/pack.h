@@ -24,5 +24,9 @@
 // The pupil takes its new form where it stands, without a spin.
 #define EYES_CHANGES NewPupil
 
+// The skin lights the whole screen, and at 59 pictures a second two of the powers left no room at all on the watch: the
+// heavy scenes have 30, one after two refreshes of the panel.
+#define EYES_AT_30 Heavy
+
 // His own, that of the Nine-Tails, that of the sage, and that of Six Paths Sage Mode.
 #define EYES_ORDER naruto, kyuubi, sennin, rikudo_sennin
