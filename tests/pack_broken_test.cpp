@@ -324,7 +324,7 @@ void parts()
     refused("the number 0", [](File& f) { f.eye(0).fields[0].number = 0; }, Wrong::Order, 5);
 }
 
-// The lists of a character: its effects, what it never does, and its gestures.
+// The lists of a character: its effects, what it never does, its gestures, and its own changes.
 void lists()
 {
     const auto text = [](int number, const std::string& said) {
@@ -401,6 +401,42 @@ void lists()
     refused(
         "more gestures than sizes says", [&](File& f) { moving({nod, light})(f), f.at(2).at(10).data[0] = 1; },
         Wrong::Sizes, 7, "gestures");
+    // And the changes that it names for itself.
+    const auto turning = [&](std::vector<tree::Value> changes) {
+        return [=](File& f) {
+            with({glow})(f);
+            f.at(2).at(10).data                    = {uint8_t(std::max<std::size_t>(changes.size(), 1)), 0};
+            f.at(7).at(1).values[0].at(153).values = changes;
+        };
+    };
+    const tree::Value kindle{{text(1, "Kindle")}}, bloom{{text(1, "Bloom")}};
+    turning({kindle, bloom})(file = File(sound()));
+    const Tried turns(file.bytes());
+    need(!turns.fault, "a character with changes of its own is sound: " + said(turns.fault));
+    const Character& turner = turns.pack.characters.characters[0];
+    need(turner.changes.size() == 2 && turner.changes[0].change == "Kindle" && turner.changes[1].change == "Bloom",
+         "and has them in their order");
+    // What the engine makes of it: a change that it does not have is passed over, and without a list there is none.
+    using Two = PlacesOf<2>;
+    need(places_in<Two>(turner.changes, "Tomoe, Bloom").at == std::array<int8_t, 2>{1, Two::None} &&
+             places_in<Two>(turner.changes, "Bloom, Kindle").at == std::array<int8_t, 2>{1, 0} &&
+             places_in<Two>({}, "Bloom, Kindle").at[0] == Two::None,
+         "a change has its place in the build");
+    // A file may name one more than once. It is asked once, and there is room for the others.
+    turning({bloom, bloom, bloom, kindle})(file = File(sound()));
+    const Tried often(file.bytes());
+    need(!often.fault, "a change that is named more than once is no fault: " + said(often.fault));
+    need(places_in<Two>(often.pack.characters.characters[0].changes, "Bloom, Kindle").at == std::array<int8_t, 2>{0, 1},
+         "and the others keep their places");
+    turning({none})(file = File(sound()));
+    need(!Tried(file.bytes()).fault, "none is a list of changes");
+    refused("none in front of a change", turning({none, kindle}), Wrong::Rule, 7);
+    refused("none behind a change", turning({kindle, none}), Wrong::Rule, 7);
+    refused("a change without a name", turning({{{small(2, 3)}}}), Wrong::Missing, 7, "change");
+    refused("a change with an empty name", turning({{{text(1, "")}}}), Wrong::Range, 7, "change");
+    refused(
+        "more changes than sizes says", [&](File& f) { turning({kindle, bloom})(f), f.at(2).at(10).data[0] = 1; },
+        Wrong::Sizes, 7, "changes");
     refused("a sizes with too many of them", [](File& f) { f.at(2).at(10).data[0] = 33; }, Wrong::Range, 2, "listed");
 }
 

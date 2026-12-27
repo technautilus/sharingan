@@ -93,6 +93,9 @@ void same_character(const Character& its, const Habits& b, const characters::Lis
     };
     need(same_list(its.effects, lists.effects), which + ": its list of effects");
     need(same_list(its.gestures, lists.gestures), which + ": its list of gestures");
+    need(std::equal(its.changes.begin(), its.changes.end(), lists.changes.begin(), lists.changes.end(),
+                    [](const Named& a, const Named& b) { return a.change == b.change; }),
+         which + ": the changes that it names for itself");
     std::vector<std::string_view> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back(word);

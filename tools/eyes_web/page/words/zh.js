@@ -409,5 +409,7 @@ WORDS.zh = {
       "力量列表中的 every 或 none 只能单独出现。",
     "\"none\" stands alone on a list of gestures, and \"every\" on no such list":
       "小动作列表中的 none 只能单独出现，every 不能出现。",
+    "\"none\" stands alone on a list of changes":
+      "变化列表中的 none 只能单独出现。",
   },
 };

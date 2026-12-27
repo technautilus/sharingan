@@ -154,15 +154,18 @@ struct PlacesOf {
 };
 using Places = PlacesOf<names_in(EYES_TEXT(EYES_CHANGES))>;
 
-template <typename Numbers, std::size_t count>
-constexpr Numbers places_in(const Named (&list)[count], std::string_view built)
+template <typename Numbers>
+constexpr Numbers places_in(std::span<const Named> list, std::string_view built)
 {
     Numbers all;
     int known = 0;
     for (const Named& one : list) {
         // As with the effects: what the pack does not build is left out, and its test asks for it.
         const int place = place_in(built, one.change);
-        if (place >= 0 && known < Numbers::Room) all.at[known++] = int8_t(place);
+        // A file may name one twice, and that is asked once: so there is always room for every change of the build.
+        bool again = place < 0;
+        for (int i = 0; i < known; ++i) again = again || all.at[i] == place;
+        if (!again) all.at[known++] = int8_t(place);
     }
     return all;
 }
@@ -192,6 +195,11 @@ constexpr bool sound_list(const Named (&list)[count])
 constexpr std::span<const Listed> gestures_said(std::span<const Listed> list)
 {
     return list.size() == 1 && list[0].effect == NoEffect ? std::span<const Listed>{} : list;
+}
+// The changes of its own in the same way.
+constexpr std::span<const Named> changes_said(std::span<const Named> list)
+{
+    return list.size() == 1 && list[0].change == NoChange ? std::span<const Named>{} : list;
 }
 
 // The same for a list of gestures.

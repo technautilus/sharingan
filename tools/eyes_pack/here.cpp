@@ -84,6 +84,17 @@ const Shares& characters::given_moves(const EyeDesign& eye)
     const auto* const its                = here().character(eye);
     return its ? all[std::size_t(its - here().characters().data())] : built_moves(eye);
 }
+const Places& characters::given_ways(const EyeDesign& eye)
+{
+    static const std::vector<Places> all = [] {
+        std::vector<Places> made;
+        for (const auto& one : here().characters())
+            made.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
+        return made;
+    }();
+    const auto* const its = here().character(eye);
+    return its ? all[std::size_t(its - here().characters().data())] : built_ways(eye);
+}
 #endif
 
 const char* design_file(int index)

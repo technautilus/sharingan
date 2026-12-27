@@ -195,6 +195,13 @@ const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
     if (its >= 0) return own::visitor->moves[its];
     return own::visitor ? Nothing : built_moves(eye);
 }
+const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
+{
+    static constexpr Places Nothing{};
+    const int its = own::character_in_file(eye);
+    if (its >= 0) return own::visitor->ways[its];
+    return own::visitor ? Nothing : built_ways(eye);
+}
 namespace eyes::own {
 #endif
 
@@ -207,6 +214,7 @@ void visit(std::unique_ptr<Visitor> next_one)
         for (const pack::Character& one : visitor->table.characters()) {
             visitor->shares.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
             visitor->moves.push_back(shares_in<Shares>(one.gestures, EYES_TEXT(EYES_EFFECTS)));
+            visitor->ways.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
         }
     } else {
         take_words(BuildWords);

@@ -75,6 +75,10 @@ const Shares& characters::given_moves(const EyeDesign& eye)
 {
     return built_moves(eye);
 }
+const Places& characters::given_ways(const EyeDesign& eye)
+{
+    return built_ways(eye);
+}
 #endif
 
 int main()

@@ -223,7 +223,7 @@ const char* file_write(int first)
     std::vector<pack::Character::Word> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back({word});
-    std::vector<pack::Character> behave{{characters::All[0], lists.effects, never, lists.gestures}};
+    std::vector<pack::Character> behave{{characters::All[0], lists.effects, never, lists.gestures, lists.changes}};
     std::map<uint16_t, uint16_t> still;
     std::vector<pack::Eye> eyes;
     for (const Written& one : written) {

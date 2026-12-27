@@ -717,11 +717,13 @@ add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
 # The change that an eye names for itself, with the changes that the watch does not have.
 target_compile_options(eyes_own_changes PUBLIC ${new_changes})
-# The same pack, given its characters while it runs, from its file.
-target_compile_definitions(eyes_given_changes PUBLIC EYES_PACK=../../../../tests/packs/own_changes EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+# The build that is given the file of that pack has its eyes and its changes, and no character that names one.
+target_compile_definitions(eyes_given_changes PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
+                           EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kindle,Snap,Bloom,Rings
+                           EYES_ORDER=one_tomoe,three_tomoe,itachi,sasuke,shisui,sasuke_eternal,nagato)
 target_compile_options(eyes_given_changes PUBLIC ${new_changes})
-add_eye_test(eye_given_change_test eyes_given_changes eye_given_change_test)
 add_eye_test(eye_own_change_test eyes_own_changes eye_own_change_test)
+add_eye_test(eye_own_change_test_given_changes eyes_given_changes eye_own_change_test)  # From the file of that pack.
 add_eye_test(eye_pack_test_own_changes eyes_own_changes eye_pack_test)
 # Which eyes of the watch as it comes turn their pattern under a finger.
 add_eye_test(eye_turns_test eyes eye_turns_test)

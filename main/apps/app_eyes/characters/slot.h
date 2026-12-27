@@ -30,7 +30,7 @@ EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt     = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures)};
+inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures), changes_said(Changes)};
 // A file that the build has read before is not read again, and would be the character of the pack without a word.
 static_assert(!same_places(EYES_HABIT_PLACES, Places) || std::string_view(EYES_TEXT(EYES_SLOT_FILE)) == EYES_TEXT(EYES_CHARACTER),
               "A character of EYES_CHARACTERS says nothing of its own: its file is named twice in the pack. Name it "

@@ -70,6 +70,7 @@ struct Lists {
     std::span<const Listed> effects;
     std::span<const std::string_view> never;
     std::span<const Listed> gestures;
+    std::span<const Named> changes;
 };
 }  // namespace eyes::characters
 
@@ -91,7 +92,7 @@ EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt     = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures)};
+inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures), changes_said(Changes)};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
@@ -188,7 +189,8 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
-const Shares& given_moves(const EyeDesign& eye);   // and what it does by itself.
+const Shares& given_moves(const EyeDesign& eye);   // what it does by itself,
+const Places& given_ways(const EyeDesign& eye);    // and the changes that it names for itself.
 // Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
 // asked of All when the code is compiled begins with "Live ||", as with the styles.
 inline constexpr bool Live = true;
@@ -247,7 +249,7 @@ constexpr bool names_ways()
         if (ways.at[0] != Places::None) return true;
     return false;
 }
-inline constexpr bool NameWays = names_ways();
+inline constexpr bool NameWays = Live || names_ways();
 
 template <std::size_t... place>
 constexpr std::array<Lists, sizeof...(place)> all_lists(std::index_sequence<place...>)
@@ -368,6 +370,10 @@ inline const Shares& built_moves(const EyeDesign& eye)
 {
     return Moves[Beside > 0 ? place_of(eye) : 0];
 }
+inline const Places& built_ways(const EyeDesign& eye)
+{
+    return Ways[Beside > 0 ? place_of(eye) : 0];
+}
 // What the character of an eye shows of its power.
 inline const Shares& shares_of(const EyeDesign& eye)
 {
@@ -396,13 +402,9 @@ inline int8_t signature_of(const EyeDesign& eye)
 inline const Places& ways_of(const EyeDesign& eye)
 {
 #ifdef EYES_CHARACTERS_LIVE
-    // One of a file is none of those of the build, and names no change: a file does not say any.
-    static constexpr Places Nothing{};
-    for (std::size_t i = 0; i < All.size(); ++i)
-        if (&given(eye) == &All[i]) return Ways[i];
-    return Nothing;
+    return given_ways(eye);
 #else
-    return Ways[Beside > 0 ? place_of(eye) : 0];
+    return built_ways(eye);
 #endif
 }
 // The character of an eye.
