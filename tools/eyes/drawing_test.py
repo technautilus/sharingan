@@ -137,17 +137,15 @@ EYE = Eye(name="one", kind="tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RED
             (folder / "one.py").write_text(text.format(more), encoding="utf-8")
             return next(line for line in bake(["one"], folder)[0].splitlines() if "EyeDesign one" in line)
 
-        assert line("") == line("upright=0, turns=True") and line("").endswith("0.000f, 0.000f};")
-        assert line("upright=2").endswith("0.000f, {}, 2, true};")
-        assert line("upright=1, turns=False").endswith(", {}, 1, false};")
-        assert line("turns=False").endswith(", {}, 0, false};")
+        assert line("") == line("upright=0") and line("").endswith("0.000f, 0.000f};")
+        assert line("upright=2").endswith("0.000f, {}, 2};")
         for more, word in [("upright=13", "upright"), ("upright=-1", "upright"), ("upright=1.5", "upright"),
-                           ("upright=True", "upright"), ("turns=2", "turns")]:
+                           ("upright=True", "upright"), ("turns=False", "a drawing does not say whether the eye turns")]:
             (folder / "one.py").write_text(text.format(more), encoding="utf-8")
             try:
                 load("one", folder)
             except Wrong as wrong:
-                assert str(wrong).startswith(word + " is"), str(wrong)
+                assert str(wrong).startswith(word), str(wrong)
             else:
                 raise AssertionError(f"the tool took {more}")
 

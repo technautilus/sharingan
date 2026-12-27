@@ -62,7 +62,6 @@ struct EyeDesign {
     // How the pattern stands: for one that must not lie aslant, as a slit.
     uint8_t upright = 0;  // In how many positions, evenly around, it stands as it should, 0..12. One of them is that
                           // of its drawing. 0: it is free, and stays where the finger leaves it.
-    bool turns = true;    // Its power may turn it: see play::fits() in engine/play/track.h.
 };
 
 // The eyes of the watch, in their order.
