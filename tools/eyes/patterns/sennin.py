@@ -4,8 +4,8 @@ from drawing import Eye, path
 
 # It begins at its left end, so that its outline has a point at the middle of either end: then it flows evenly into the
 # cross of bijuu_sennin.
-BAR = path("M 76,150 C 76,140 80,134 92,134 H 208 C 220,134 224,140 224,150 C 224,160 220,166 208,166 H 92 "
-           "C 80,166 76,160 76,150 z")
+BAR = path("M 78,150 C 78,130 86,122 100,122 H 200 C 214,122 222,130 222,150 C 222,170 214,178 200,178 H 100 "
+           "C 86,178 78,170 78,150 z")
 
 EYE = Eye(
     name="仙人",

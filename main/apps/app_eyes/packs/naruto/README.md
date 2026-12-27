@@ -10,8 +10,8 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 | --- | --- |
 | [`naruto`](../../../../../tools/eyes/patterns/naruto.py) | **His own.** Clear blue in two flat tones, a round pupil, and one tall light at its left. |
 | [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. It is the one that its power tires. |
-| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the narrow lying bar of a toad's eye. |
-| [`bijuu_sennin`](../../../../../tools/eyes/patterns/bijuu_sennin.py) | **The two together.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross of two fine strokes. |
+| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. |
+| [`bijuu_sennin`](../../../../../tools/eyes/patterns/bijuu_sennin.py) | **The two together.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross whose arms thin to their ends. |
 
 **Left alone** he never sits still: he looks around quickly and right back at you, blinks fast, stares with his eyes wide open, and hardly ever loses interest. Shaken, he glares longer than others do, and does not cool down soon.
 
