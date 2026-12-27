@@ -386,7 +386,7 @@ FAULTS = {
     "the fold lies on the line of the lid": (PAINT, "at.middle()) - s.fold_away * unit;", "at.middle());", PAINTED),
     "the fold goes from corner to corner": (PAINT, "(s.shape.inner_x + s.fold_in) * radius", "s.shape.inner_x * radius", PAINTED),
     "the fold ends as wide as it is in its middle": (PAINT, "(1.0f - square * square) : 0.0f", "1.0f : 0.0f", PAINTED),
-    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * feel::Size, unit = radius * Sub;\n    const float inner", PAINTED),
+    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * pattern_size() * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * pattern_size(), unit = radius * Sub;\n    const float inner", PAINTED),
     "the paint stays where the lids stood": (PAINT, "_lids == &lids && _made == lids.made()", "_lids == &lids", PAINTED),
     "there is paint without a skin": (PAINT, "_shown             = skin.step() > 0 && (", "_shown             = skin.step() >= 0 && (", PAINTED),
     "a pixel that the shade has a part of is painted as a whole": (PAINT, "256 - ((256 - part) * has >> 6)", "part + 0 * has", PAINTED),
