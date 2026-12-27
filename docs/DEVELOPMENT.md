@@ -47,7 +47,8 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 
 - The lids open for the power only as far as the first number of each line in `Powers` says, from 0 to 1. Whoever leaves out `Powers` has 0 there, and then `OpenOf` shows nothing.
 - `OpenOf` and `StillOf` are parts of the same hundred, and `StillOf` is 100 if it is left out. So `OpenOf` 100 needs `StillOf` 0. What is left of the hundred narrows the lids.
-- With `Droop` the upper lid does not stay at a tap, also with `OpenOf` 0 and with no effect: a tap and a fight take it up, and it hangs again after `AlertTime`, which is 9 seconds if it is left out. For somebody whom nothing startles that looks like surprise: take `AlertTime` 1.5 to 3.
+- With `Droop` a tap, the power and a fight take the upper lid all the way up, also with `OpenOf` 0, and it hangs again after `AlertTime`, which is 9 seconds if it is left out. In somebody whom nothing startles that looks like surprise. `LiftAtTap` 0 leaves the lid where it is until the power shows, `LiftAtPower` 0 while it shows, and `LiftInFight` 0 in a fight. A number between 0 and 1 takes it a part of the way.
+- `OpenOf` opens the lids from where they are then. So with `LiftAtPower` 0 the lid still goes up when `Powers` and `OpenOf` say so.
 - The power comes by itself only out of a stare. So `CastEvery` and `CastOf` do nothing without `StareOf`.
 - With `AwayOf` the look goes aside and down. The lids sink with it only if the style says `UpperBored`.
 - `QuickOf`, `SlowOf` and `HalfOf` together are 100 at most.
@@ -94,7 +95,8 @@ For example Madara and Grimmjow.
 
 | What is seen | The lines that say it | Who does it |
 | --- | --- | --- |
-| Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | No eye yet |
+| Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | `madara` |
+| A tap does not startle: the lid goes up only with the power, or not at all | `LiftAtTap` 0, and `LiftAtPower` 0 for "not at all" | `momoshiki_gold` |
 | Looks aside slowly, and stays there | `JumpEach` 0.06 to 0.1, `SideLockFrom` 1 to 1.5, `SideLockTo` 2 to 3 | `madara` |
 | Light shaking is beneath him, hard shaking is a fight | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `madara`, `grimmjow` |
 | Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
@@ -264,7 +266,7 @@ For example Nagato and Kakashi.
 | Or hardly any look, and then for long | `GlanceOf` 5 to 12, `SideLockFrom` 2 to 3, `SideLockTo` 4 to 6 | `nagato` |
 | After the power there is none for a while | `CastAgain` 1.5 to 3 | `nagato` |
 | The lids sink after the power | `Powers`, with `true` at the end of each line | `nezuko` |
-| Heavy lids at rest | `Droop` 0.15 to 0.35, `AlertTime` 1.5 to 3 | No eye yet |
+| Heavy lids at rest, and too tired to lift them for the power | `Droop` 0.15 to 0.4, `LiftAtTap` 0, `LiftAtPower` 0 | `kakashi` |
 | Lets shaking happen | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `nagato`, `kakashi` |
 
 **Rather not:** haste, wide lids, double blinks.

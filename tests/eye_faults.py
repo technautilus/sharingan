@@ -535,6 +535,7 @@ TAPS = ["-DEYES_PACK=../../../../tests/packs/taps"]
 TAP_TEST = "eye_tap_test"
 DROOPING = ["-DEYES_CHARACTER=../../../../tests/eye_drooping"]
 DROOP_TEST = "eye_droop_test"
+LIFT_TEST = "eye_lift_test"
 OWN_CHANGES = ["-DEYES_PACK=../../../../tests/packs/own_changes"]
 OWN_CHANGE_TEST = "eye_own_change_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
@@ -569,8 +570,15 @@ ELSEWHERE = {
     "a gesture turns a pattern that does not turn": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "uint32_t(given.share[i]);"), GESTURE_TEST, GESTURES),
     "a lid that hangs is up at rest": ((LIFE, "return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;", "return rest;"), DROOP_TEST, DROOPING),
     "the lid that hangs waits for a blink to sink": ((LIFE, "aim(Lid::Calm, feel::DroopPace);", ";"), DROOP_TEST, DROOPING),
-    "a tap does not wake a lid that hangs": ((LIFE, "if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);", ""), DROOP_TEST, DROOPING),
+    "a tap does not wake a lid that hangs": ((LIFE, "_alert = std::max(_alert, _habits->alert_time);", ";"), DROOP_TEST, DROOPING),
     "an eye that loses interest lifts the lid that hangs": ((LIFE, "if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));", ""), DROOP_TEST, DROOPING),
+    "a tap always takes up a lid that hangs": ((LIFE, "lift(at_once ? _habits->lift_at_tap : _habits->lift_at_power);", "lift(1.0f);"), LIFT_TEST, THREE_CHARACTERS),
+    "a power that comes by itself lifts the lid as a tap does": ((LIFE, "lift(at_once ? _habits->lift_at_tap : _habits->lift_at_power);", "lift(_habits->lift_at_tap);"), LIFT_TEST, THREE_CHARACTERS),
+    "the power leaves the lid where the tap has taken it": ((LIFE, "if (lid == Lid::Strain) lift(_habits->lift_at_power);", ""), LIFT_TEST, THREE_CHARACTERS),
+    "a lid that is up sinks at a tap": ((LIFE, "_alert > 0.0f ? std::max(_lifted, part) : part;", "part;"), LIFT_TEST, THREE_CHARACTERS),
+    "a fight always takes up a lid that hangs": ((LIFE, "lift(_habits->lift_in_fight);", "lift(1.0f);"), LIFT_TEST, THREE_CHARACTERS),
+    "a blow throws open a lid that hangs, whatever the character says": ((LIFE, "lids(Lid::Apart, ", "lids(Lid::Wide, "), LIFT_TEST, THREE_CHARACTERS),
+    "a glare takes up a lid that hangs, whatever the character says": ((LIFE, "lifted(_style->upper_rest), _lower_to = _style->lower_rest, _glare_to = 1.0f;", "_style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;"), LIFT_TEST, THREE_CHARACTERS),
     "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
     "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
     "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),

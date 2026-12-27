@@ -27,9 +27,11 @@ inline constexpr float SideLockTo   = 0.4f;
 // Many quick blinks, none that is soft or half.
 inline constexpr float HoldFrom = 1.7f;
 inline constexpr float HoldTo   = 4.0f;
-// His lids are a little lower than those of his brother, and are so again right after his power.
-inline constexpr float Droop     = 0.06f;
-inline constexpr float AlertTime = 0.0f;
+// His lids are a little lower than those of his brother. At a tap they narrow from there and do not go up first.
+inline constexpr float Droop       = 0.06f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
+inline constexpr float AlertTime   = 0.0f;
 inline constexpr int TwiceOf     = 40;
 inline constexpr int QuickOf     = 45;
 inline constexpr int SlowOf      = 6;

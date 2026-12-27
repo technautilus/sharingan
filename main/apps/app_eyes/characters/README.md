@@ -132,12 +132,12 @@ What the lids and the look do before the power and after it, for all 22:
 | Neither of the two | All others, but for `sasuke_team`, who looks aside in one use of four, and `shin`, who blinks or looks aside so often |
 | A blink after it every time | `sasuke`, `kakashi` |
 | None that belongs to it | `itachi`, `kaguya`, `momoshiki`, `momoshiki_gold` |
-| The upper lid hangs | `kakashi`, about half down. `madara` nearly as much: it rises for his power and stays up for three seconds. A little: `nanashi`, `izuna`, `momoshiki_gold`, `sasuke_leaving`, `fugaku`, `sasuke` |
+| The upper lid hangs | `kakashi`, about half down, also while he uses his power. `madara` nearly as much: it rises for his power and stays up for three seconds. A little: `nanashi`, `izuna`, `momoshiki_gold`, `sasuke_leaving`, `fugaku`, `sasuke` |
+| It stays there at a tap | `kakashi`, `sasuke`, `sasuke_leaving`, `izuna`, `fugaku`, `momoshiki_gold`, also with the power. `nanashi`, until her power begins. That of `izuna` stays there in a fight too |
 
 [The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
 
 - **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
-- **A hanging lid during the power.** While an eye stares, its lid stands as the [style](../styles/README.md) has it. So the lid of Kakashi goes up for his power and sinks right after it, and his profile wants it to stay down.
 - **The place of a tap.** `sasuke_team` and `shin` are to look to where the finger was. An eye knows only that it was tapped.
 - **The powers of the twelve others.** A jerk of the pattern, a scene that plays backwards, lids that stay narrow after the power, and rings that are only pushed out: no effect does it yet. Amenotejikara, the change of places of `sasuke_rinnegan`, is in his looks and not an effect. Sarada has `Turn` in place of `Clench`, which this pack does not build.
 

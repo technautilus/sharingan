@@ -34,9 +34,10 @@ inline constexpr float LidShut  = 0.1f;
 inline constexpr float LidOpen  = 0.25f;
 inline constexpr float HoldFrom = 3.0f;
 inline constexpr float HoldTo   = 6.5f;
-// The upper lid is a little low, and is so again right after his power.
-inline constexpr float Droop     = 0.08f;
-inline constexpr float AlertTime = 0.0f;
+// The upper lid is level and a little low, and nothing moves it: he holds his power back.
+inline constexpr float Droop       = 0.08f;
+inline constexpr float LiftAtTap   = 0.0f;
+inline constexpr float LiftAtPower = 0.0f;
 inline constexpr int TwiceOf     = 1000;
 inline constexpr int QuickOf     = 5;
 inline constexpr int SlowOf      = 20;

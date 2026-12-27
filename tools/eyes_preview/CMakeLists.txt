@@ -741,6 +741,8 @@ add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 add_eye_test(eye_character_test_drooping eyes_drooping eye_character_test)
 add_eye_test(eye_droop_test eyes_drooping eye_droop_test)
+# What takes that lid up, and how far.
+add_eye_test(eye_lift_test eyes_three_characters eye_lift_test)
 add_eye_test(effect_effects_test_drooping eyes_drooping effects/effects_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes_one_character eye_character_test)

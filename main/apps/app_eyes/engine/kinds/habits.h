@@ -268,7 +268,7 @@
     number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \
            "It makes no gesture more often than this")                                                                 \
     number(148, float, droop, Droop, 0.0f, Part, 0.0f, 0.6f,                                                           \
-           "At rest its upper lid hangs so far on the way to shut. Its power and a fight take it up, for AlertTime")   \
+           "At rest its upper lid hangs so far on the way to shut. What takes it up: LiftAtTap and the two after it")  \
     number(149, uint32_t, follow_of, FollowOf, 0, OneOf, 0, 1000,                                                      \
            "One time in so many a second effect follows the first. 0: never")                                          \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
@@ -294,7 +294,13 @@
     number(172, float, anger_most, AngerMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
            "And one that makes them angry so far")                                                                     \
     number(173, float, laugh_most, LaughMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
-           "While it smiles and its lids are shut, they bend up so far: 0 is an eye that never laughs")
+           "While it smiles and its lids are shut, they bend up so far: 0 is an eye that never laughs")                \
+    number(174, float, lift_at_tap, LiftAtTap, 1.0f, Part, 0.0f, 1.0f,                                                 \
+           "At a tap so much of Droop goes away, until its power shows. 0: the lid stays where it hangs")              \
+    number(175, float, lift_at_power, LiftAtPower, 1.0f, Part, 0.0f, 1.0f,                                             \
+           "While it shows its power, and for AlertTime after it, so much of Droop is gone")                           \
+    number(176, float, lift_in_fight, LiftInFight, 1.0f, Part, 0.0f, 1.0f,                                             \
+           "In a fight and in the glare after it so much of Droop is gone")
 
 namespace eyes {
 
