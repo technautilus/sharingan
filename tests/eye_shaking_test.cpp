@@ -8,7 +8,7 @@
 //
 //   c++ -std=c++20 -Wall -Wextra tests/eye_shaking_test.cpp -o build/eye_shaking_test && build/eye_shaking_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/shaking.h"
+#include "../main/apps/app_eyes/engine/model/shaking.h"
 #include <cassert>
 #include <cstdio>
 #include <functional>

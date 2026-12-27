@@ -14,8 +14,8 @@ from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 MIDDLE = (150, 150)
-MIDDLE_AT = 0.55  # Of the radius: where the second of three colours is. As MiddleAt in view/iris.cpp.
-LEVELS = ("Tomoe", "Mangekyo", "Eternal", "Rinnegan")  # As `Level` in main/apps/app_eyes/model/eye_design.h.
+MIDDLE_AT = 0.55  # Of the radius: where the second of three colours is. As MiddleAt in engine/view/iris.cpp.
+LEVELS = ("Tomoe", "Mangekyo", "Eternal", "Rinnegan")  # As `Level` in main/apps/app_eyes/engine/model/eye_design.h.
 
 
 @dataclass(frozen=True)

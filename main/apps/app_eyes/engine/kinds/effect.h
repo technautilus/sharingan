@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../characters/characters.h"
+#include "../../choice.h"
+#include EYES_FILE(../../characters, characters)
 #include "../model/dice.h"
 #include "../model/eye_design.h"
 #include "../model/pose.h"

@@ -10,7 +10,7 @@
 // power in pictures that the panel can show. What those pictures cost on the watch, in time and in fast memory, no
 // test on the computer can say: a pack is measured there before its README calls it measured.
 #undef NDEBUG  // The checks stay in, whatever the build is.
-#include "../main/apps/app_eyes/model/eye_order.h"
+#include "../main/apps/app_eyes/engine/model/eye_order.h"
 #include "eye_pictures.h"
 #include <array>
 #include <cassert>

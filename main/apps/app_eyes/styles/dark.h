@@ -7,7 +7,7 @@
 // A style that says only what it changes: a ball that is dark where others are white, and no line around the iris.
 // All else is as in the style of the pack that names it, for one eye or for all: the lids, the size of the iris, the
 // look, the ball. It is the example of a style for single eyes: packs/example/pack.h gives it to one of three.
-#include "../model/eye_design.h"
+#include "../engine/model/eye_design.h"
 
 namespace eyes::feel {
 

@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../../characters/characters.h"
-#include "../../effects/effect.h"
-#include "../../model/feel.h"
-#include "../../model/soft.h"
+#include "../../choice.h"
+#include EYES_FILE(../../characters, characters)
+#include "../kinds/effect.h"
+#include "../model/feel.h"
+#include "../model/soft.h"
 #include "moved.h"
 #include "track.h"
 #include <algorithm>

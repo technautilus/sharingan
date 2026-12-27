@@ -11,8 +11,8 @@
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_iris_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/model/dice.h"
-#include "../main/apps/app_eyes/view/iris.h"
+#include "../main/apps/app_eyes/engine/model/dice.h"
+#include "../main/apps/app_eyes/engine/view/iris.h"
 #include <algorithm>
 #include <array>
 #include <cassert>

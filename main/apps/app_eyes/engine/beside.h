@@ -11,7 +11,7 @@
 //
 // Here is what reads such a line: the macros that take one file out of it, for an #include, and wearers(), which finds
 // the eyes of each. What a file says, and what an eye without one has, is a matter of its folder: styles/styles.h.
-#include "../model/eye_order.h"
+#include "model/eye_order.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -50,7 +50,7 @@ namespace eyes::beside {
 
 // Which eye has which: for each eye of EYES_ORDER the place of its file in the line, from 1 on, or 0 for an eye that
 // the line does not name. The names are read as letters when the code is compiled, as those of the eyes are
-// (model/eye_order.h).
+// (engine/model/eye_order.h).
 inline constexpr int Eyes = names_in(Order);
 struct Wearers {
     std::array<uint8_t, Eyes> of{};

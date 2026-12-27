@@ -9,7 +9,7 @@
 // takes as long as the last time. A tap surprises it: often its lids fly up. It joins in at the least shaking, and
 // does not hold a grudge afterwards. Not built unless a pack or the build names it.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

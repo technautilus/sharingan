@@ -7,7 +7,7 @@
 // A character that says only what it changes: an eye that rests on you and hardly moves. All else is as in the character
 // of the pack that names it, for one eye or for all: how it blinks, what its power costs it, how it fights. It is the
 // example of a character for single eyes: packs/example/pack.h gives it to one of three.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

@@ -6,7 +6,7 @@
 #pragma once
 #include "../choice.h"
 #include "awakening.h"
-#include "change.h"
+#include "../engine/kinds/change.h"
 #include "dilate.h"
 #include "eternal.h"
 #include "kamui.h"

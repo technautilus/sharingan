@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #include "eye_screen.h"
-#include "../changes/changes.h"
+#include "../../choice.h"
+#include EYES_FILE(../../changes, changes)
 #include <algorithm>
 #include <cmath>
 #include <cstring>

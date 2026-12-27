@@ -14,8 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
-SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
-           "view/lids", "view/tears"]
+SOURCES = ["packs/eye_designs", "engine/view/eye_figure", "engine/view/eye_raster", "engine/view/eye_screen", "engine/view/halo", "engine/view/inversion", "engine/view/iris",
+           "engine/view/lids", "engine/view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
@@ -25,21 +25,21 @@ PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test",
 # with these.
 LIFE_TEST_EFFECTS = "Turn,Afterimage,RingPush,Glow,Negative,Blood"
 
-FEEL, TURNTABLE, RHYTHM, INPUT = "model/feel.h", "model/turntable.h", "model/rhythm.h", "model/eye_input.h"
-LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", "view/eyeball.h"
-FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
+FEEL, TURNTABLE, RHYTHM, INPUT = "engine/model/feel.h", "engine/model/turntable.h", "engine/model/rhythm.h", "engine/model/eye_input.h"
+LIFE, SHAKING, LIDS, BALL = "engine/model/life.h", "engine/model/shaking.h", "engine/view/lids.cpp", "engine/view/eyeball.h"
+FIGURE, RASTER, SCREEN, IRIS = (f"engine/view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 CLENCH = "effects/clench.h"
-GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
+GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "engine/view/halo.cpp", "engine/view/halo.h", "engine/view/eye_screen.h"
 PLAYED, MOVED, TRACK = "engine/play/played.h", "engine/play/moved.h", "engine/play/track.h"
 HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", "effects/ring_wave.h"
-ROOM = "model/room.h"
-RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
-NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
-BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
+ROOM = "engine/model/room.h"
+RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
+NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
+BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
-STYLES, LIDS_H = "styles/styles.h", "view/lids.h"
+STYLES, LIDS_H = "styles/styles.h", "engine/view/lids.h"
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -279,7 +279,7 @@ FAULTS = {
 }
 # The characters of single eyes in the same way: by eye_characters_test in the pack of the tests that has three of them,
 # and then by the films of its eyes with the short temper, beside a build whose only character is theirs.
-CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "characters/habits.h", "characters/slot.h"
+CHARACTERS, HABITS, CHARACTER_SLOT = "characters/characters.h", "engine/kinds/habits.h", "characters/slot.h"
 CHARACTERS_TEST = "eye_characters_test"
 THREE_CHARACTERS = ["-DEYES_PACK=../../../../tests/packs/three_characters", "-DEYES_CHARACTERS_OF_THE_TEST"]
 SHORT_TEMPER = ["-DEYES_CHARACTER=../../../../tests/eye_curious_short_temper"]
@@ -374,8 +374,8 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             code = [f"{app}/{source}.cpp"]
-            if elsewhere and elsewhere[2] is STANDING and source == "model/eye_designs":
-                code = [f"-I{app}/model", f"{copy}/{STANDING_TABLE}"]
+            if elsewhere and elsewhere[2] is STANDING and source == "packs/eye_designs":
+                code = [f"-I{app}/packs", f"{copy}/{STANDING_TABLE}"]
             compiled(["c++", *flags, "-c", *code, "-o", objects[-1]])
         for test in [elsewhere[1]] if elsewhere else PICTURE_TESTS:
             if found(test, objects):

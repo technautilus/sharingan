@@ -16,7 +16,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
 - Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
 - The previews and the tests on the computer find your file by themselves, and test it from then on.
-- An eye asks for `main/apps/app_eyes/model/eye_designs.cpp` in the same commit, made by `tools/eyes/bake_eyes.py`.
+- An eye asks for `main/apps/app_eyes/packs/eye_designs.cpp` in the same commit, made by `tools/eyes/bake_eyes.py`.
 - If a shape of your eye is made from somebody's drawing, it keeps the licence of that drawing. Name the drawing, its author and its licence in [CREDITS.md](main/apps/app_eyes/CREDITS.md).
 - You do not have to make the pictures of the README again.
 

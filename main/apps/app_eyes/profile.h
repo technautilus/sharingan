@@ -7,9 +7,9 @@
 // Only with -DSTOPWATCH_EYES_PROFILE=ON: presses the keys by itself and prints the times of every change, and then of
 // the power of the eye and of a fight. The long tests in soak.h measure in the same way.
 #ifdef STOPWATCH_EYES_PROFILE
-#include "model/room.h"
-#include "view/eye_screen.h"
-#include "view/part_times.h"
+#include "engine/model/room.h"
+#include "engine/view/eye_screen.h"
+#include "engine/view/part_times.h"
 #include <esp_timer.h>
 #include <algorithm>
 #include <array>
@@ -99,7 +99,7 @@ public:
         // for the refresh: the keys, the finger and whatever else the watch does. So much of that passed before the
         // app had its turn again.
         uint32_t gap = 0, between = 0, loop = 0;
-        // What it takes of its refresh, and how much later its first strip could have been ready: see model/room.h.
+        // What it takes of its refresh, and how much later its first strip could have been ready: see engine/model/room.h.
         uint32_t cost = 0;
         int32_t spare = 0;
         Shown shown;
@@ -480,7 +480,7 @@ private:
                 p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each,
                 p.lookup * each, p.dim * each);
         }
-        // The room of the scene: see model/room.h. With a late picture in it there is none to tell.
+        // The room of the scene: see engine/model/room.h. With a late picture in it there is none to tell.
         const Room::Row row = _room.worst();
         std::printf(
             "ROOM a refresh is %.2f ms; the heaviest pictures cost=%.2f %.2f %.2f ms; nearest to late: spare=%.2f ms; "

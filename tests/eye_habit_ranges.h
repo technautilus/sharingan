@@ -3,11 +3,11 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Whether a character is in the ranges of its table (characters/habits.h), and keeps what several of its numbers must keep
+// Whether a character is in the ranges of its table (engine/kinds/habits.h), and keeps what several of its numbers must keep
 // together. The ranges are a loop over the table: no field is named there, and one that the table gets is checked
 // without a line more.
 #pragma once
-#include "../main/apps/app_eyes/characters/habits.h"
+#include "../main/apps/app_eyes/engine/kinds/habits.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>

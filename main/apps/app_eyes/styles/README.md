@@ -63,4 +63,4 @@ Every style on this page is a left eye. `cold_right` is the right eye that belon
 
 A pack cannot name both eyes of a pair yet, one for its eyes and one for a single eye: the build says so.
 
-A new style gets its right eye from [`mirror.h`](mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.
+A new style gets its right eye from [`mirror.h`](../engine/kinds/mirror.h): `cold.h` and `cold_right.h` show how. It needs `ShadowOut = 0`, because the edge of the shadow can lean only towards the corner at the right of the screen. `uchiha` leans it, so it has no right eye yet.

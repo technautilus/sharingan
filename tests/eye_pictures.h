@@ -6,8 +6,8 @@
 // What the tests that look at pictures have in common.
 #pragma once
 #include "../main/apps/app_eyes/changes/changes.h"
-#include "../main/apps/app_eyes/model/night.h"
-#include "../main/apps/app_eyes/view/eye_screen.h"
+#include "../main/apps/app_eyes/engine/model/night.h"
+#include "../main/apps/app_eyes/engine/view/eye_screen.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>

@@ -8,7 +8,7 @@
 // of its pack. It stares often, comes nearer and draws together further than any other, and lets go fast: these are the
 // numbers that an effect takes from the character of its eye. It never glows by itself. And what the power costs it is
 // other than in the characters of the app.
-#include "../main/apps/app_eyes/characters/character.h"
+#include "../main/apps/app_eyes/engine/kinds/character.h"
 
 namespace eyes::feel {
 

@@ -7,7 +7,7 @@
 // engine is changed, and the drawings that no pack names can be reached as well.
 #define designs baked_designs
 #define design_file baked_design_file
-#include "model/eye_designs.cpp"
+#include "packs/eye_designs.cpp"
 #undef designs
 #undef design_file
 

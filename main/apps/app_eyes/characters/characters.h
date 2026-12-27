@@ -17,10 +17,10 @@
 // place there. The life wears one of them (Habited, below).
 #include "../choice.h"
 #include "../engine/beside.h"
-#include "../model/eye_design.h"
-#include "../model/eye_order.h"
-#include "character.h"
-#include "habits.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/model/eye_order.h"
+#include "../engine/kinds/character.h"
+#include "../engine/kinds/habits.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>

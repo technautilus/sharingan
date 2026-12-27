@@ -17,11 +17,11 @@
 // there. The parts that draw the eye and the life each wear one of them (Styled, below).
 #include "../choice.h"
 #include "../engine/beside.h"
-#include "../model/eye_design.h"
-#include "../model/eye_order.h"
-#include "mirror.h"
-#include "outline.h"
-#include "style.h"
+#include "../engine/model/eye_design.h"
+#include "../engine/model/eye_order.h"
+#include "../engine/kinds/mirror.h"
+#include "../engine/kinds/outline.h"
+#include "../engine/kinds/style.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

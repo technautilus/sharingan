@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../../model/eye_design.h"
+#include "../model/eye_design.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -14,7 +14,7 @@
 // played.h carries it out, and effects/glow.h is one.
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
-// key sends the value to a target at a pace, through the spring that the lids use (model/soft.h). Its outs say which
+// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say which
 // numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
 // first.
 namespace eyes::play {
@@ -102,7 +102,7 @@ struct Time {
 // A number of the character of the eye (characters/), by its name: each character has its own. The power begins with
 // the stare, so these are what an effect finds when it begins, and how fast the life takes that back. The three names
 // mean just that, wherever a character keeps the numbers: a list of the player's own, and no index of the fields of a
-// character (characters/habits.h). Their numbers are those of the eye that shows the effect.
+// character (engine/kinds/habits.h). Their numbers are those of the eye that shows the effect.
 enum class Character : uint8_t {
     None,
     StareNear,   // The ball is this part nearer already,
