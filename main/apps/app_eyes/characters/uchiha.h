@@ -117,6 +117,25 @@ inline constexpr float PaceVaries   = 0.08f;  // The eye is this part faster or 
 inline constexpr float CastEvery    = 45.0f;  // By itself not more often than this,
 inline constexpr int CastOf         = 2;      // and then one of so many stares goes on to it.
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
+inline constexpr int FollowOf       = 4;      // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
+// All that it does ends in a blink, and none comes like a clock.
+inline constexpr int BlinkOf       = 100;   // Of a hundred rests,
+inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery  = 0.0f;  // Above 0: once in this time, and at none of those,
+inline constexpr float BlinkSpread = 0.0f;  // so much sooner or later at most.
+// After a tap it does not let you wait, and its look jumps to you.
+inline constexpr float TapWaitFrom = 0.0f;
+inline constexpr float TapWaitTo   = 0.0f;
+inline constexpr float TapComes    = 0.0f;
+// Between all that it does, its look rests on you.
+inline constexpr float HomeX = 0.0f;
+inline constexpr float HomeY = 0.0f;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye fights,
@@ -152,12 +171,17 @@ inline constexpr float SmileMost = 0.0f;
 inline constexpr float WorryMost = 0.0f;
 inline constexpr float AngerMost = 0.0f;
 inline constexpr float LaughMost = 0.0f;  // A smile with shut lids.
+// And so much of that worry, below 0, or of that anger it has without an effect:
+inline constexpr float FightSlant  = 0.0f;  // while it fights, until it has answered to the end,
+inline constexpr float ShakenSlant = 0.0f;  // while shaking makes it dizzy or disturbs it, as long,
+inline constexpr float RestSlant   = 0.0f;  // and at any other time.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.
 inline constexpr float HardFrom    = 0.60f;          // It would be hard when so much of it has got to the eye.
 inline constexpr After AfterShake  = After::Glare;
+inline constexpr After AfterShakeHard = After::AsWeak;  // And after hard shaking.
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
 // Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
@@ -165,6 +189,11 @@ inline constexpr Sign Daze       = Sign::Spiral;  // this one turns while it is 
 inline constexpr float SpinPace  = 1.7f;          // so many times in a second at most,
 inline constexpr Sign KnockOut   = Sign::Cross;   // and this one stands there when it is knocked out,
 inline constexpr float KnockHeld = 0.9f;          // for so long.
+// Only who does not fight has something of these three when the shaking becomes hard.
+inline constexpr float SpringOpen  = 0.0f;   // The lids spring open once, so far on the way to wide open,
+inline constexpr float SpringHeld  = 0.35f;  // and stay so for so long.
+inline constexpr float BlowTight   = 0.0f;   // Unmoved, each blow draws the pattern in by this part,
+inline constexpr float BlowGathers = 0.0f;   // and this part of that stays until it is over.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -182,6 +211,14 @@ inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the 
 // Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
 inline constexpr float UprightPace = 6.0f;
+
+// Its upper lid stands where the style says, and hangs no lower.
+inline constexpr float Droop = 0.0f;
+
+// Small things that it does by itself, now and then: it has none.
+inline constexpr int GestureOf      = 0;      // Of a hundred times,
+inline constexpr float GestureEvery = 20.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"none"}};
 
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};

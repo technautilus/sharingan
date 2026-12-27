@@ -100,6 +100,13 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 3600.0f;  // Never by herself: only when you ask.
 inline constexpr int CastOf         = 1000;
 inline constexpr float CastAgain    = 0.3f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // The watch is shaken: how hard is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.12f;  // Weakly shaken, her look flits to and fro already.

@@ -498,15 +498,24 @@ CHARACTER_FAULTS = {
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
+GESTURES = ["-DEYES_PACK=../../../../tests/packs/gestures", "-include", "../tests/eye_leaning.h"]
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
 # And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
 FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
+SLANTS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/slants", "-include", "../tests/eye_faces.h"]
 OWN_LISTS = ["-DEYES_PACK=../../../../tests/packs/own_lists"]
 BARE = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/bare", "-DEYES_BARE_OF_THE_TEST"]
 SHAKEN = ["-DEYES_PACK=../../../../tests/packs/shaken"]
 SHAKEN_TEST = "eye_shaken_test"
 FINGERS = ["-DEYES_PACK=../../../../tests/packs/fingers"]
 FINGER_TEST = "eye_finger_test"
+GESTURE_TEST = "eye_gesture_test"
+BLINKS = ["-DEYES_PACK=../../../../tests/packs/blinks"]
+BLINKS_TEST = "eye_blinks_test"
+TAPS = ["-DEYES_PACK=../../../../tests/packs/taps"]
+TAP_TEST = "eye_tap_test"
+DROOPING = ["-DEYES_CHARACTER=../../../../tests/eye_drooping"]
+DROOP_TEST = "eye_droop_test"
 OWN_CHANGES = ["-DEYES_PACK=../../../../tests/packs/own_changes"]
 OWN_CHANGE_TEST = "eye_own_change_test"
 DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
@@ -532,6 +541,34 @@ ELSEWHERE = {
     "an eye that nobody has said anything about fights": ((LIFE, "if (!my.due) return fight();", "if (!my.due || now == Shake::Disturbed) return fight();"), SHAKEN_TEST, SHAKEN),
     "a disturbed eye looks about as in a fight": ((LIFE, "other(feel::SlipFar * (0.5f + 0.5f * _shaken))", "other(0.5f + 0.5f * _shaken)"), SHAKEN_TEST, SHAKEN),
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
+    "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
+    "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return std::max(hold, _effects.left());", "        my.on = false;\n        return hold;"), GESTURE_TEST, GESTURES),
+    "gestures come one after the other": ((LIFE, "!my.on && my.since >= _habits->gesture_every;", "!my.on;"), GESTURE_TEST, GESTURES),
+    "a gesture that glows is no heavy scene": ((LIFE, " || lit(_gesture)) return true;", ") return true;"), GESTURE_TEST, GESTURES),
+    "each gesture comes as often as the others": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "fits(i, eye) && given.share[i] > 0 ? 1u : 0u;"), GESTURE_TEST, GESTURES),
+    "a gesture turns a pattern that does not turn": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "uint32_t(given.share[i]);"), GESTURE_TEST, GESTURES),
+    "a lid that hangs is up at rest": ((LIFE, "return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;", "return rest;"), DROOP_TEST, DROOPING),
+    "the lid that hangs waits for a blink to sink": ((LIFE, "aim(Lid::Calm, feel::DroopPace);", ";"), DROOP_TEST, DROOPING),
+    "a tap does not wake a lid that hangs": ((LIFE, "if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);", ""), DROOP_TEST, DROOPING),
+    "an eye that loses interest lifts the lid that hangs": ((LIFE, "if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));", ""), DROOP_TEST, DROOPING),
+    "a second effect follows an eye that has only one at a time": ((EFFECTS, "of > 0 && dice.next() % of == 0;", "dice.next() % 4 == 0;"), "effects/effects_test", DROOPING),
+    "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
+    "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),
+    "an eye that blinks like a clock blinks after a rest too": ((LIFE, "_habits->blink_every == 0.0f && (of >= 100", "(of >= 100"), BLINKS_TEST, BLINKS),
+    "every rest ends in a blink": ((LIFE, "if (!blinks(_habits->blink_of)) break;", ""), BLINKS_TEST, BLINKS),
+    "every glare ends in a blink": ((LIFE, "_alert = _habits->alert_time + 4.0f;\n        if (blinks(_habits->blink_ends)) blink();", "_alert = _habits->alert_time + 4.0f;\n        blink();"), BLINKS_TEST, BLINKS),
+    "every stare ends in a blink": ((LIFE, "add(Act::Wait, between(0.6f, 1.0f));\n            if (blinks(_habits->blink_ends)) blink();", "add(Act::Wait, between(0.6f, 1.0f));\n            blink();"), BLINKS_TEST, BLINKS),
+    "every glow ends in a blink": ((LIFE, "_habits->ember_out_to));\n            if (blinks(_habits->blink_ends)) blink();", "_habits->ember_out_to));\n            blink();"), BLINKS_TEST, BLINKS),
+    "the lids of an eye that does not blink stay where they are": ((LIFE, "        lids(Lid::Calm, _habits->settle_pace);\n        return false;", "        return false;"), BLINKS_TEST, BLINKS),
+    "a tap lets nobody wait": ((LIFE, "add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));", ""), TAP_TEST, TAPS),
+    "an eye that lets you wait and turns does not show that it has felt you": ((LIFE, "const bool shows  = counts || waited;", "const bool shows  = counts;"), TAP_TEST, TAPS),
+    "the look jumps to you for the power of an eye that takes its time": ((LIFE, "if (_habits->tap_comes > 0.0f)", "if (false)"), TAP_TEST, TAPS),
+    "a power begins with a blink as often as before": ((LIFE, "before >= 4 - _habits->aside_before - _habits->blink_before", "before == 2"), TAP_TEST, TAPS),
+    "a power begins with a look aside as often as before": ((LIFE, "before >= 4 - _habits->aside_before;", "before == 3;"), TAP_TEST, TAPS),
+    "a power ends in a blink that nobody asked for": ((LIFE, "if (last > 0 && (tired || (dice >> 8) % 3 >= 3 - last)) blink();", "if (tired || (dice >> 8) % 3 != 0) blink();"), TAP_TEST, TAPS),
+    "tired lids stay down without a blink": ((LIFE, "if (last == 0 && tired) lids(Lid::Calm, _habits->settle_pace);", ""), TAP_TEST, TAPS),
+    "an eye that looks past you stays on you after its power": ((LIFE, "if (elsewhere() && !(_look == home())) jump(_look, home());", ""), TAP_TEST, TAPS),
+    "an eye that looks past you glances about": ((LIFE, "        if (elsewhere()) {", "        if (false) {"), TAP_TEST, TAPS),
     "a change turns also an eye that does not turn": ((CHANGES, "characters::both_turn(from, to));", "true);"), FINGER_TEST, FINGERS),
     "only the new eye is asked whether a change may turn": ((CHARACTERS, "of(one).turns && of(other).turns", "of(other).turns"), FINGER_TEST, FINGERS),
     "an eye that does not turn goes on with the spin of the last one": ((SCREEN, "if (!turns) _figure->halt();", ""), FINGER_TEST, FINGERS),
@@ -544,15 +581,26 @@ ELSEWHERE = {
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
-    "nobody sees at once that a finger is there": ((LIFE, "counts ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
+    "nobody sees at once that a finger is there": ((LIFE, "shows ? _habits->finger_tight : 0.0f", "0.0f"), FINGER_TEST, FINGERS),
     "an iris that is pushed goes to the finger": ((LIFE, "now == Act::Go && _habits->on_finger == Finger::Push", "false"), FINGER_TEST, FINGERS),
     "the look stays where the finger left it": ((LIFE, "if (went) my.goes = false;", "if (went) return;"), FINGER_TEST, FINGERS),
     "a finger moves an eye that does not mind it": ((LIFE, "_habits->on_finger != Finger::Nothing;", "true;"), FINGER_TEST, FINGERS),
     "no power comes when the finger has gone": ((LIFE, "if (left && my.hand && _habits->finger_casts) cast();", ""), FINGER_TEST, FINGERS),
+    "a tap brings the blink for a finger that has gone": ((LIFE, "        my.back = false;\n    }\n    // A finger comes, or goes.", "    }\n    // A finger comes, or goes."), FINGER_TEST, FINGERS),
     "no blink comes when the finger has gone": ((LIFE, "if (_habits->finger_blinks) blink();", ""), FINGER_TEST, FINGERS),
     "a second tap ends the power": ((LIFE, "(my.now.hand || !casting())", "true"), FINGER_TEST, FINGERS),
     "the power turns a pattern that does not turn": ((EFFECTS, "(characters::AllTurn || !effect.turns() || characters::of(eye).turns)", "true"), FINGER_TEST, FINGERS),
     "a finger cuts off the blink behind which a sign goes": ((LIFE, "characters::Signs && (my.sign != Sign::None || my.out != Answering::Out::No || changing(my))", "false"), SHAKEN_TEST, SHAKEN),
+    "it ends as after weak shaking however hard it was": ((LIFE, "my.hard && hard != After::AsWeak ? hard : _habits->after_shake", "_habits->after_shake"), SHAKEN_TEST, SHAKEN),
+    "the end of hard shaking comes after weak shaking too": ((LIFE, "my.hard && hard != After::AsWeak ? hard", "hard != After::AsWeak ? hard"), SHAKEN_TEST, SHAKEN),
+    "the lids do not spring open": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "false && my.hard"), SHAKEN_TEST, SHAKEN),
+    "the lids spring open again and again": ((LIFE, "my.sprung = _seen = true;", "_seen = true;"), SHAKEN_TEST, SHAKEN),
+    "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = false, my.drawn", "if (!was) my.drawn"), SHAKEN_TEST, SHAKEN),
+    "the lids spring open when it is shaken weakly": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "_habits->spring_open > 0.0f"), SHAKEN_TEST, SHAKEN),
+    "a weak blow draws the pattern in": ((LIFE, "_habits->blow_tight != 0.0f && my.hard", "_habits->blow_tight != 0.0f"), SHAKEN_TEST, SHAKEN),
+    "nothing of a blow stays": ((LIFE, "my.drawn + blow * _habits->blow_gathers", "0.0f"), SHAKEN_TEST, SHAKEN),
+    "the pattern stays drawn in when the shaking is over": ((LIFE, "if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);", ""), SHAKEN_TEST, SHAKEN),
+    "what the blows have gathered hides the next one": ((LIFE, "TightBounds.greatest - std::fabs(blow);", "TightBounds.greatest;"), SHAKEN_TEST, SHAKEN),
     "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
     "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
@@ -563,14 +611,14 @@ ELSEWHERE = {
     "the lids do not answer a blow": ((LIFE, "const float shut  = _habits->fight_lids * hard;", "const float shut  = 0.0f;"), SHAKEN_TEST, SHAKEN),
     "the ball stays near after a blow": ((LIFE, "                add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);\n", ""), SHAKEN_TEST, SHAKEN),
     "a fight never comes back to the middle": ((LIFE, "_habits->fight_home > 0 && off", "false && off"), SHAKEN_TEST, SHAKEN),
-    "every answer ends with a glare": ((LIFE, "switch (_habits->after_shake) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
+    "every answer ends with a glare": ((LIFE, "switch (after(_answering)) {", "switch (After::Glare) {"), SHAKEN_TEST, SHAKEN),
     "a sign comes before the lids are shut": ((LIFE, "add(Act::Shut, _habits->lid_shut, {1.0f, 0.0f});\n        add(Act::Wake, 0.0f, {}, lid,", "add(Act::Wake, 0.0f, {}, lid,"), SHAKEN_TEST, SHAKEN),
     "the X has the last turn of the spiral": ((LIFE, "            my.turn   = 0.0f;  // The last bit of its turn was that of the sign before.\n", ""), SHAKEN_TEST, SHAKEN),
     "an eye is knocked out again and again": ((FEEL, "KnockAgain = 3.0f;", "KnockAgain = 0.0f;"), SHAKEN_TEST, SHAKEN),
     "an eye is knocked out before it has fought": ((LIFE, "my.held >= feel::KnockLeast && ", ""), SHAKEN_TEST, SHAKEN),
     "the dizziness ends with the shaking": ((LIFE, "my.now == Shake::Dizzy && my.worn > feel::DazeOut);\n        if (my.on)", "false);\n        if (my.on)"), SHAKEN_TEST, SHAKEN),
     "a dizzy look goes only to and fro": ((FEEL, "SwimHigh   = 0.60f;", "SwimHigh   = 0.0f;"), SHAKEN_TEST, SHAKEN),
-    "the power is seen in the spiral": ((LIFE, "if (characters::Signs && sign() != Sign::None) before = 2;", ""), SHAKEN_TEST, SHAKEN),
+    "the power is seen in the spiral": ((LIFE, "const bool signs       = characters::Signs && sign() != Sign::None;", "const bool signs       = false;"), SHAKEN_TEST, SHAKEN),
     "the dizziness goes on behind the power": ((LIFE, "            if (my.now == Shake::Dizzy) my.worn = std::min(my.worn, feel::DazeOut);\n", ""), SHAKEN_TEST, SHAKEN),
     "the end of the dizziness cuts the power short": ((LIFE, " || (my.now == Shake::Dizzy && my.over);", ";"), SHAKEN_TEST, SHAKEN),
     "a tap cuts the blink that changes a sign": ((LIFE, " && !changing(_answering)", ""), SHAKEN_TEST, SHAKEN),
@@ -579,7 +627,7 @@ ELSEWHERE = {
     "a finger makes the pattern jump into the place of the sign": ((SCREEN, "    if (rest) {\n        _figure->put", "    if (true) {\n        _figure->put"), SHAKEN_TEST, SHAKEN),
     "the white eye with the dot has the line around the iris": ((IRIS, "const bool bare = _bare.on && whole > 0;", "const bool bare = false;"), SHAKEN_TEST, SHAKEN),
     "a blink that the shaking comes into opens at once": ((LIFE, "my.due && _count > 0 && !blinks && !moves", "my.due && _count > 0"), SHAKEN_TEST, SHAKEN),
-    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || covered(_shown) ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
+    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() || _life.gesturing() || covered(_shown) ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
@@ -614,14 +662,24 @@ ELSEWHERE = {
     "the lids stay where they are when an effect moves the look": ((LIFE, "_follow.go(look().y", "_follow.go(_look.y + _tiny.y"), "eye_leaning_test", LEANING),
     "an effect takes the look further than this eye looks": ((LIFE, "return std::clamp(to, std::min(from, -before), std::max(from, after));", "return to;"), "eye_leaning_test", LEANING),
     "nobody asks the effects for the lids": ((LIFE, "if constexpr (Effects::Leans) _lean = _effects.lean();", ""), "eye_leaning_test", LEANING),
+    "a fight leaves the lids level": ((LIFE, "my.held = _fight ? _habits->fight_slant", "my.held = _fight ? _habits->rest_slant"), "eye_slant_test", SLANTS),
+    "a dizzy eye has the lids of a fight": ((LIFE, ": _habits->shaken_slant;", ": _habits->fight_slant;"), "eye_slant_test", SLANTS),
+    "the anger of a fight ends before the glare": ((LIFE, "my.ends = my.on;", "my.on = false;"), "eye_slant_test", SLANTS),
+    "the anger of a fight stays when the eye has answered": ((LIFE, "my.on = my.ends = false;", "my.ends = false;"), "eye_slant_test", SLANTS),
+    "a short stroke of the hand leaves lids that slant": ((LIFE, "my.on = false;  // It was over before the eye began to answer.", ";"), "eye_slant_test", SLANTS),
+    "the lids are never angry at rest": ((LIFE, "my.on ? my.held : _habits->rest_slant;", "my.on ? my.held : 0.0f;"), "eye_slant_test", SLANTS),
+    "an effect adds its anger to that of the eye": ((LIFE, "_lean.slant + slants(_slant) * (1.0f - std::fabs(_lean.slant))", "_lean.slant + slants(_slant)"), "eye_slant_test", SLANTS),
+    "the slant of the lids stays under a finger": ((LIFE, " pose.slant *= held;", " pose.slant *= 1.0f;"), "eye_slant_test", SLANTS),
+    "a gesture after a fight is shown with the anger of the fight": ((LIFE, "ending(_slant, false);  // A face", "ending(_slant, true);  // A face"), "eye_slant_test", SLANTS),
+    "a blink ends the fight in place of the gesture": ((LIFE, "if (!gesture(_gesture)) blink();", "blink();"), "eye_slant_test", SLANTS),
     "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
     "an eye laughs as soon as it smiles": ((LIFE, "const float laughs = shut * shut * (3.0f - 2.0f * shut);", "const float laughs = 1.0f;"), "eye_faces_test", FACES),
-    "an eye worries as far as it gets angry": ((LIFE, "_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most", "_habits->anger_most"), "eye_faces_test", FACES),
+    "an eye worries as far as it gets angry": ((LIFE, "slant < 0.0f ? _habits->worry_most : _habits->anger_most", "_habits->anger_most"), "eye_faces_test", FACES),
     "a smile goes below none": ((POSE, "SmileBounds.hold(lean.smile)", "lean.smile"), "eye_faces_test", FACES),
-    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans) pose.smile *= held, pose.slant *= held;\n", ""), "eye_faces_test", FACES),
-    "a face is gone at once when a finger comes": ((LIFE, "pose.smile *= held, pose.slant *= held;", "pose.smile = pose.slant = 0.0f;"), "eye_faces_test", FACES),
+    "a face stays when a finger comes": ((LIFE, "            if constexpr (Effects::Leans) pose.smile *= held;\n", ""), "eye_faces_test", FACES),
+    "a face is gone at once when a finger comes": ((LIFE, "pose.smile *= held;", "pose.smile = 0.0f;"), "eye_faces_test", FACES),
     "nobody has no face": ((HABITS, "SmileMost, 0.0f, Part", "SmileMost, 0.3f, Part"), "eye_faces_test", FACES),
     "an effect may smile further than wholly": ((TRACK, "        case Channel::Smile:\n            return {0.0f, 1.0f};", "        case Channel::Smile:\n            return {0.0f, 1.5f};"), "effects/reach_test", []),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
@@ -656,7 +714,7 @@ ELSEWHERE = {
     "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
     "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
     "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
-    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f) return true;", "_won) return true;"), "eye_at_30_test", AT_30),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_at_30_test", AT_30),
     "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
     "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
     "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),

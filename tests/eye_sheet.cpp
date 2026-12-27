@@ -20,6 +20,9 @@
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
 // lines check.py finds two packs that have one character under two names.
 //
+// eye_sheet_pack_<name> shaken says only which character does not say what it does when the watch is shaken, and ends
+// with 1 if there is one. The tests ask this of every pack.
+//
 // eye_sheet_given_characters idle tries out which numbers count for nothing: see Idle.
 //
 // The pack is read once before choice.h reads it: only here can be told what a pack leaves out from what it says.
@@ -121,6 +124,24 @@ std::string written(After end)
             return "After::Gaze";
         case After::Sleep:
             return "After::Sleep";
+        case After::AsWeak:
+            return "After::AsWeak";
+        case After::Gesture:
+            return "After::Gesture";
+    }
+    return "?";
+}
+std::string written(Sign sign)
+{
+    switch (sign) {
+        case Sign::None:
+            return "Sign::None";
+        case Sign::Spiral:
+            return "Sign::Spiral";
+        case Sign::Cross:
+            return "Sign::Cross";
+        case Sign::Pinpoint:
+            return "Sign::Pinpoint";
     }
     return "?";
 }
@@ -152,14 +173,22 @@ struct Said {
 };
 using All = std::vector<Said>;
 
+template <typename Type>
+std::string written_or(const Type& name, const char* own)
+{
+    if constexpr (requires { written(name); })
+        return written(name);
+    else
+        return own;
+}
 // `own` is what the engine has for it, as it is written there.
 template <typename Type>
 Said said(const Type& number, const char* type, const char* name, const char* own, const char* text)
 {
     const std::string begins = std::string("inline constexpr ") + type + " " + name + " = ";
-    // One of several names, as Shake::Fight: a line is only told where nobody has chosen, and there it is the engine's.
+    // One of several names, as Shake::Fight. The engine's word serves for a name that nobody has written down here.
     if constexpr (std::is_enum_v<Type>)
-        return {&number, begins + own + ";", text, name, false};
+        return {&number, begins + written_or(number, own) + ";", text, name, false};
     else
         return {&number, begins + written(number) + ";", text, name, written(number) == written(Type{})};
 }
@@ -549,15 +578,19 @@ Way way(const EyeDesign& eye, float shaken, float seconds)
     const float pixels = styles::of(eye).iris_size * Radius;
     return {(most.x - least.x) * pixels, (most.y - least.y) * pixels};
 }
-std::string far(const EyeDesign& eye, const Way& way)
+// The way to the sides as a part of the opening, from corner to corner, as far as the screen shows it.
+float part_of(const EyeDesign& eye, const Way& way)
 {
-    // From corner to corner, as far as the screen shows it.
     const Style& style = styles::of(eye);
     const float pixels = style.iris_size * Radius;
     const float opening =
         std::min(style.shape.outer_x * pixels, Radius) - std::max(style.shape.inner_x * pixels, -Radius);
+    return way.wide / opening;
+}
+std::string far(const EyeDesign& eye, const Way& way)
+{
     return std::to_string(int(std::lround(way.wide))) + " of " + std::to_string(ScreenSize) +
-           " pixels from side to side, " + std::to_string(int(std::lround(way.wide / opening * 100.0f))) +
+           " pixels from side to side, " + std::to_string(int(std::lround(part_of(eye, way) * 100.0f))) +
            " hundredths of the opening; " + std::to_string(int(std::lround(way.high))) + " up and down";
 }
 
@@ -573,6 +606,31 @@ std::string change(int from, int to)
     const std::string name(place < 0 ? "Dilate" : name_in(EYES_TEXT(EYES_CHANGES), place));
     return name + (characters::both_turn(designs()[from], designs()[to]) ? "" : " without a turn") +
            (place < 0 ? ", as the pack names none for them" : "");
+}
+
+// What it does under a finger, as somebody sees it: Touched and Turning in engine/model/life.h.
+std::string under_finger(const EyeDesign& eye, const Habits& habits)
+{
+    if (habits.turns) {
+        if (eye.upright == 0) return "turns its pattern, which stays as it is left";
+        return "turns its pattern, which swings back upright, in " + std::to_string(eye.upright) +
+               (eye.upright == 1 ? " position" : " positions");
+    }
+    std::string text = "?";
+    switch (habits.on_finger) {
+        case Finger::Look:
+            text = "looks at it and goes with it";
+            break;
+        case Finger::Push:
+            text = "is pushed along by it";
+            break;
+        case Finger::Nothing:
+            text = "takes no notice of it";
+            break;
+    }
+    if (habits.finger_blinks) text += ", blinks when it leaves";
+    if (habits.finger_casts) text += ", uses its power when it leaves and was more than a tap";
+    return text;
 }
 
 // Where the numbers of an eye come from.
@@ -609,7 +667,8 @@ void show(int number)
                            times(seen.away, "looks away") + ", " + times(seen.stares, "stares") + ", " +
                            times(seen.light, "glows") + ", " + times(seen.power, "uses its power"));
     line("iris goes", "in a look " + far(eye, way(eye, 0.0f, 600.0f)));
-    line("", "in a fight " + far(eye, way(eye, 1.0f, 60.0f)));
+    line("", "shaken weakly " + far(eye, way(eye, std::max(0.3f, habits.fight_from), 10.0f)));
+    line("", "shaken hard " + far(eye, way(eye, 1.0f, 60.0f)));
     const std::string known_by = signature(characters::Worn_by.of[number]);
     const bool silent          = said_at(characters::Worn_by.of[number], "Effects").names[0] == NoEffect;
     line("signature", !known_by.empty() ? known_by + ", the first name on its list"
@@ -629,14 +688,10 @@ void show(int number)
                           (habits.ember_of == 0 ? "never"
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
-    line("shaken", written(habits.on_shake) + ", hard " + written(habits.on_shake_hard) + ", then " +
-                       written(habits.after_shake));
-    line("finger", habits.turns == 0
-                       ? written(habits.on_finger)
-                       : "turns its pattern" + (eye.upright == 0
-                                                    ? std::string(", which stays as it is left")
-                                                    : ", which swings back upright, in " + std::to_string(eye.upright) +
-                                                          (eye.upright == 1 ? " position" : " positions")));
+    const auto as_weak = [](const std::string& name) { return name.ends_with("::AsWeak") ? "the same" : name; };
+    line("shaken", "weakly " + written(habits.on_shake) + ", then " + written(habits.after_shake) + "; hard " +
+                       as_weak(written(habits.on_shake_hard)) + ", then " + as_weak(written(habits.after_shake_hard)));
+    line("finger", under_finger(eye, habits));
     line("turning", habits.turns == 0 ? "nothing turns its pattern"
                     : eye.turns       ? "its power may turn its pattern"
                                       : "its power does not turn its pattern");
@@ -658,6 +713,18 @@ struct Idle {
     void (*start)(Habits&) = [](Habits&) {};  // Makes it happen, where the character of the watch does not do it.
 };
 constexpr float NoJump = 100.0f;  // Further than any look goes.
+constexpr bool answers_with(const Habits& habits, Shake answer)
+{
+    return habits.on_shake == answer || habits.on_shake_hard == answer;
+}
+constexpr bool ends_with(const Habits& habits, After end)
+{
+    return habits.after_shake == end || habits.after_shake_hard == end;
+}
+constexpr void never_fights(Habits& habits)
+{
+    habits.on_shake = Shake::Unmoved, habits.on_shake_hard = Shake::AsWeak;
+}
 constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.quick_of == 0; }, [](Habits& h) { h.quick_of = 0; }, "QuickFrom, QuickTo"},
     {[](const Habits& h) { return h.slow_of == 0; }, [](Habits& h) { h.slow_of = 0; }, "SlowFrom, SlowTo"},
@@ -676,17 +743,36 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
-    {[](const Habits& h) { return h.on_shake != Shake::Fight && h.on_shake_hard != Shake::Fight; },
-     [](Habits& h) { h.on_shake = Shake::Disturbed, h.on_shake_hard = Shake::AsWeak; },
-     "LockFrom, LockTo, FightNear, FightReach, FightLids, FightBall, FightHome"},
-    {[](const Habits& h) { return h.on_shake != Shake::Rocked && h.on_shake_hard == Shake::AsWeak; },
-     [](Habits& h) { h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak; }, "HardFrom",
-     [](Habits& h) { h.on_shake_hard = Shake::Unmoved; }},
-    {[](const Habits& h) { return h.after_shake != After::Glare; }, [](Habits& h) { h.after_shake = After::Blink; },
-     "GlarePace, GlareFrom, GlareTo, AlertTime, GlareGlow"},
-    {[](const Habits& h) { return h.after_shake != After::Gaze && h.after_shake != After::Sleep; },
-     [](Habits& h) { h.after_shake = After::Blink; }, "AfterFrom, AfterTo",
+    // What shaking brings: engine/kinds/answers.h.
+    {[](const Habits& h) { return !answers_with(h, Shake::Fight); }, never_fights,
+     "FightNear, FightReach, FightLids, FightBall, FightHome, FightSlant"},
+    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy) && !answers_with(h, Shake::Disturbed); }, never_fights,
+     "ShakenSlant", [](Habits& h) { h.on_shake = Shake::Disturbed, h.worry_most = h.anger_most = 1.0f; }},
+    {[](const Habits& h) { return !answers_with(h, Shake::Fight) && h.blow_tight == 0.0f; },
+     [](Habits& h) { never_fights(h), h.blow_tight = 0.0f; }, "LockFrom, LockTo"},
+    {[](const Habits& h) { return !ends_with(h, After::Glare); },
+     [](Habits& h) { h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak; },
+     "GlarePace, GlareFrom, GlareTo, GlareGlow, AlertTime"},
+    {[](const Habits& h) { return !ends_with(h, After::Gaze) && !ends_with(h, After::Sleep); },
+     [](Habits& h) { h.after_shake = After::Glare, h.after_shake_hard = After::AsWeak; }, "AfterFrom, AfterTo",
      [](Habits& h) { h.after_shake = After::Sleep; }},
+    {[](const Habits& h) {
+         return h.on_shake_hard == Shake::AsWeak && h.after_shake_hard == After::AsWeak && h.spring_open == 0.0f &&
+                h.blow_tight == 0.0f && h.on_shake != Shake::Dizzy && h.on_shake != Shake::Rocked;
+     },
+     [](Habits& h) {
+         h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak, h.after_shake_hard = After::AsWeak;
+         h.spring_open = h.blow_tight = 0.0f;
+     },
+     "HardFrom", [](Habits& h) { h.on_shake_hard = Shake::Unmoved; }},
+    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy); }, never_fights, "Daze, SpinPace",
+     [](Habits& h) { h.on_shake = Shake::Dizzy, h.daze = Sign::Spiral; }},
+    {[](const Habits& h) { return !answers_with(h, Shake::KnockedOut); }, never_fights, "KnockOut, KnockHeld",
+     [](Habits& h) { h.on_shake_hard = Shake::KnockedOut, h.knock_out = Sign::Cross; }},
+    {[](const Habits& h) { return h.spring_open == 0.0f; }, [](Habits& h) { h.spring_open = 0.0f; }, "SpringHeld",
+     [](Habits& h) { h.on_shake = Shake::Unmoved, h.spring_open = 1.0f; }},
+    {[](const Habits& h) { return h.blow_tight == 0.0f; }, [](Habits& h) { h.blow_tight = 0.0f; }, "BlowGathers",
+     [](Habits& h) { h.on_shake = Shake::Unmoved, h.blow_tight = 0.1f; }},
     {[](const Habits& h) { return h.turns != 0; }, [](Habits& h) { h.turns = 1; },
      "OnFinger, FingerPace, FingerBack, FingerFar, FingerTight, FingerBlinks, FingerCasts",
      [](Habits& h) { h.turns = 0; }},
@@ -840,6 +926,65 @@ void lists_are_built(std::string_view list, const char* what, const char* whole,
     }
 }
 
+// What an eye does when it is shaken is a trait, and each eye has its own. A character that does not name it loses its
+// fight without a word: so it is asked for. A character for single eyes has what it leaves out from that of its pack,
+// also the X or the sleep of somebody else: so it is told what it has from there.
+constexpr std::string_view Shaking =
+    "OnShake, OnShakeHard, AfterShake, AfterShakeHard, HardFrom, AfterFrom, AfterTo, FightFrom, FightUntil, LockFrom, "
+    "LockTo, FightNear, FightReach, FightLids, FightBall, FightHome, GlarePace, GlareFrom, GlareTo, GlareGlow, "
+    "AlertTime, Daze, SpinPace, KnockOut, KnockHeld, SpringOpen, SpringHeld, BlowTight, BlowGathers";
+// A fight that moves the iris no further than this part of the opening is not seen as one: a quarter in the eyes of
+// which people said that they do not move at all, and more than a third in the watch as it comes.
+constexpr float Seen                = 0.27f;
+constexpr std::string_view Answered = "OnShake, OnShakeHard, AfterShake, AfterShakeHard";
+void answers_are_said()
+{
+    if (!Characters.given) return;  // That is told by look_through().
+    for (int place = 0; place < Characters.count; ++place) {
+        const std::vector<std::string> eyes = wearers(characters::Worn_by, place);
+        if (eyes.empty()) continue;
+        const auto numbers = Characters.numbers(place);
+        std::vector<std::string> itself, lines, names;
+        for (const auto& [number, who] : numbers) {
+            if (who == Shelf::Who::Itself && place_in(Shaking, number.name) >= 0) itself.push_back(number.name);
+            if (who == Shelf::Who::Pack && place_in(Answered, number.name) >= 0) {
+                // What is nobody's trait need not be told.
+                const All engine = characters::seen_by_engine();
+                const auto own   = std::find_if(engine.begin(), engine.end(),
+                                                [&](const Said& said) { return said.name == number.name; });
+                if (own->line != number.line) lines.push_back(number.line);
+            }
+            if (who == Shelf::Who::Nobody && number.name == "OnShake")
+                refused.push_back(
+                    Characters.path(place) + ", for " + eyes_of(eyes) +
+                    ": nobody has said what it does when the watch is shaken, so its look slips a little and it blinks "
+                    "once. Write what this eye does: inline constexpr Shake OnShake = Shake::Fight; or another name of "
+                    "engine/kinds/answers.h");
+        }
+        // In an eye that is hardly longer than its iris the look has no way to go.
+        const Habits& habits = characters::All[place];
+        std::vector<std::string> small;
+        for (int eye = 0; eye < int(designs().size()); ++eye)
+            if (characters::Worn_by.of[eye] == place && answers_with(habits, Shake::Fight) &&
+                habits.fight_reach == 1.0f && part_of(designs()[eye], way(designs()[eye], 1.0f, 20.0f)) < Seen)
+                small.push_back(design_file(eye));
+        if (!small.empty())
+            left_out.push_back(
+                Characters.path(place) + ", for " + eyes_of(small) +
+                ": its fight is hardly seen, as the iris goes only a quarter of the opening or less. "
+                "Write how much further it goes than in a calm look: inline constexpr float FightReach = "
+                "2.0f; FightLids and FightBall make each blow larger too.");
+        // A file that says nothing of shaking leaves it to its pack on purpose.
+        if (!itself.empty() && !lines.empty()) {
+            std::string told;
+            for (const std::string& line : lines) told += " " + line;
+            left_out.push_back(Characters.path(place) + ", for " + eyes_of(eyes) + ": it says " + joined(itself) +
+                               ", and has the rest of what it does when it is shaken from " + Characters.path(0) + ":" +
+                               told + " Write what is different.");
+        }
+    }
+}
+
 // What the engine knows of all that an eye may do: the words that a list Never may have, beside the names of effects
 // and changes. Each is broken for a reason, which says what to write instead, or holds.
 std::string broken(std::string_view word, int number)
@@ -971,6 +1116,11 @@ int main(int count, char** words)
         return 0;
     }
     if (asked == "idle") return idle_is_idle();
+    if (asked == "shaken") {
+        answers_are_said();
+        for (const std::string& says : refused) std::printf("refused: %s\n", says.c_str());
+        return refused.empty() ? 0 : 1;
+    }
     std::printf("%s: %d eyes\n", PACK, int(designs().size()));
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         if (!asked.empty() && asked != design_file(eye)) continue;
@@ -987,6 +1137,7 @@ int main(int count, char** words)
     lists_are_built("Effects", "effects", "EYES_EFFECTS", EYES_TEXT(EYES_EFFECTS));
     lists_are_built("Changes", "changes", "EYES_CHANGES", EYES_TEXT(EYES_CHANGES));
     never_holds();
+    answers_are_said();
     characters_differ();
     words_are_its_own();
     if (const std::string says = without_a_change(); !says.empty()) left_out.push_back(says);

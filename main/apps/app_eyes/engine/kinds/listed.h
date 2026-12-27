@@ -22,6 +22,14 @@
 //
 // An eye shows nothing that is not on the list of its character. A list with the one word "every" is every effect of
 // the pack, each as often as the others, and one with the one word "none" is no effect at all.
+//
+// A character has a second list of this kind, its gestures: small things that it does by itself, now and then, and
+// without a tap. They are effects too, and the pack builds them in the same line:
+//
+//     inline constexpr Listed Gestures[] = {{"NodOff", 3}, {"Grin"}};
+//
+// How often one of them comes at all is said by GestureOf and GestureEvery (habits.h). A gesture closes nothing, and
+// "every" is no list of gestures: the effects of the power are none.
 
 namespace eyes {
 
@@ -75,6 +83,15 @@ constexpr std::string_view not_built(const Listed (&list)[count], std::string_vi
     for (const Listed& one : list)
         if (place_in(built, one.effect) < 0) return one.effect;
     return {};
+}
+
+// The same for both lists of a character.
+template <std::size_t effects, std::size_t gestures>
+constexpr std::string_view not_built(const Listed (&shown)[effects], const Listed (&made)[gestures],
+                                     std::string_view built)
+{
+    const std::string_view first = not_built(shown, built);
+    return first.empty() ? not_built(made, built) : first;
 }
 
 // Whether a list is one: no effect stands in it twice, "every" and "none" stand alone, and the numbers are in their
@@ -152,6 +169,15 @@ constexpr bool sound_list(const Named (&list)[count])
             if (list[other].change == list[i].change) return false;
     }
     return true;
+}
+
+// The same for a list of gestures.
+template <std::size_t count>
+constexpr bool sound_gestures(const Listed (&list)[count])
+{
+    for (const Listed& one : list)
+        if (one.effect == EveryEffect || one.closes_of != 0) return false;
+    return sound_list(list);
 }
 
 }  // namespace eyes

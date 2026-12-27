@@ -89,10 +89,11 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
-    eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
+    eyes_three_characters eyes_curious_turning eyes_short_temper eyes_drooping eyes_drawn_back eyes_given_styles eyes_given_characters
     eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers
-    eyes_one_character eyes_leaning eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
-    eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_faces
+    eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces eyes_slants
+    eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
+    eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -170,9 +171,12 @@ target_compile_options(eyes_beyond PUBLIC "SHELL:-include \"${repo}/tests/eye_be
 # And two that move the lids and the look, with one that does not: see tests/eye_leaning.h.
 target_compile_definitions(eyes_leaning PUBLIC EYES_EFFECTS=Glow,NodOff,Measure)
 target_compile_options(eyes_leaning PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
+target_compile_options(eyes_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 # And one that moves the faces of the lids, in a pack with characters that have them: see tests/eye_faces.h.
 target_compile_definitions(eyes_faces PUBLIC EYES_PACK=../../../../tests/packs/faces EYES_EFFECTS=Glow,Moods)
 target_compile_options(eyes_faces PUBLIC "SHELL:-include \"${repo}/tests/eye_faces.h\"")
+# The same effect in a pack with eyes whose lids slant by themselves.
+target_compile_options(eyes_slants PUBLIC "SHELL:-include \"${repo}/tests/eye_faces.h\"")
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
     set(eyes_of_eyes_pack_${pack} ${pack})
@@ -212,13 +216,17 @@ target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests
 # and has all else of the pack. What such an eye is, eyes_short_temper has as the one character of all its eyes, and an
 # eye with the first, eyes_curious_turning. In own_lists seven characters say which effects they have, and nothing else.
 # And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In shaken some eyes answer to
-# shaking with something else than a fight, and in fingers three do not let a finger turn their pattern. In own_changes
-# four name their own change into the next eye.
-foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers)
+# shaking with something else than a fight, and in fingers three do not let a finger turn their pattern. In gestures
+# three nod or shine by themselves, with the effects of tests/eye_leaning.h. In taps four take a tap each in another
+# way, and one of them looks past you. In blinks four blink each in another way. In own_changes four
+# name their own change into the next eye.
+foreach(pack same_characters three_characters own_lists own_changes bare shaken fingers gestures taps blinks slants)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
+# The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
+target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
 target_compile_definitions(eyes_curious_turning PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_turning)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
 # The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
@@ -246,7 +254,7 @@ endforeach()
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
 set(test_packs same_styles three_styles three_sizes two_lines two_skins drawn six_eyes same_characters three_characters
-    own_lists own_changes standing bare shaken fingers many_outlines other_tags tall)
+    own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -314,8 +322,8 @@ endif()
 # gaze_preview_one_character shows the eyes of the watch with one character for all of them, and gaze_preview_fingers
 # those that do not turn under a finger. gaze_preview_tall shows those of the pack of the tests whose irises have three
 # heights.
-foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_three_sizes eyes_small eyes_smallest eyes_tall
-        eyes_one_character
+foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_drooping
+        eyes_three_sizes eyes_small eyes_smallest eyes_tall eyes_one_character
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -349,7 +357,10 @@ endfunction()
 add_sheet(eye_sheet eyes "${eyes_of_eyes}")
 foreach(pack ${packs})
     add_sheet(eye_sheet_pack_${pack} eyes_pack_${pack} ${pack})
+    # Nobody loses a fight in silence: every character of a pack says what it does when the watch is shaken.
+    add_test(NAME eye_sheet_shaken_${pack} COMMAND eye_sheet_pack_${pack} shaken)
 endforeach()
+add_test(NAME eye_sheet_shaken COMMAND eye_sheet shaken)
 # What the sheet must find, in packs of the tests that lack it.
 function(add_sheet_test name sheet finds)
     add_test(NAME ${name} COMMAND ${sheet} found)
@@ -362,6 +373,23 @@ add_sheet_test(eye_sheet_test_no_character eye_sheet_bare "refused: the pack nam
 add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
+add_sheet_test(eye_sheet_test_hardly_seen eye_sheet_pack_nova
+               "left out: characters/curious.h, for nova: its fight is hardly seen")
+add_sheet(eye_sheet_answers eyes_shaken shaken)
+add_sheet_test(eye_sheet_test_unsaid eye_sheet_character_still
+               "refused: characters/still.h, for all eyes: nobody has said what it does when the watch is shaken")
+add_sheet_test(eye_sheet_test_from_the_pack eye_sheet_answers
+               "left out: characters/bold.h, for sasuke: it says [^\n]* from characters/uchiha.h: inline constexpr Shake OnShake = Shake::Fight;")
+# What an eye does under a finger, in words: for each thing that a character can say about it.
+add_sheet(eye_sheet_fingers eyes_fingers fingers)
+function(add_finger_test name eye says)
+    add_test(NAME eye_sheet_test_finger_${name} COMMAND eye_sheet_fingers ${eye})
+    set_tests_properties(eye_sheet_test_finger_${name} PROPERTIES PASS_REGULAR_EXPRESSION "finger +${says}\n")
+endfunction()
+add_finger_test(turns three_tomoe "turns its pattern, which stays as it is left")
+add_finger_test(looks itachi "looks at it and goes with it")
+add_finger_test(pushed shisui "is pushed along by it, blinks when it leaves")
+add_finger_test(waits nagato "takes no notice of it, uses its power when it leaves and was more than a tap")
 # Every word of the list Never, and every reason why it does not hold.
 set(never 0)
 foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after a fight"
@@ -644,15 +672,30 @@ add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper ey
 add_same_films(eye_styles_given eye_styles_test_three_styles eye_styles_test_given_styles)
 add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_test_given_characters)
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
+add_eye_test(eye_character_test_drooping eyes_drooping eye_character_test)
+add_eye_test(eye_droop_test eyes_drooping eye_droop_test)
+add_eye_test(effect_effects_test_drooping eyes_drooping effects/effects_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes_one_character eye_character_test)
 # What is drawn is held within what the drawing can follow.
 add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 # The lids and the look in an effect.
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
+# What an eye does by itself: the pack whose eyes have gestures.
+add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
+# What it does with a tap, and where its look rests.
+add_eye_test(eye_tap_test eyes_taps eye_tap_test)
+add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
+# When it blinks.
+add_eye_test(eye_blinks_test eyes_blinks eye_blinks_test)
+add_eye_test(eye_characters_test_blinks eyes_blinks eye_characters_test)
+add_eye_test(eye_characters_test_gestures eyes_gestures eye_characters_test)
 add_eye_test(effect_effects_test_leaning eyes_leaning effects/effects_test)
 # And the faces of the lids in one.
 add_eye_test(eye_faces_test eyes_faces eye_faces_test)
+# And lids that slant without one: in a fight, dizzy or always. One eye makes a gesture after the fight.
+add_eye_test(eye_slant_test eyes_slants eye_slant_test)
+add_eye_test(eye_characters_test_slants eyes_slants eye_characters_test)
 add_eye_test(eye_bounds_test_sizes eyes_beyond_sizes eye_bounds_test)
 # Eyes that stand upright, and those that their power may not turn.
 add_eye_test(eye_upright_test eyes_standing eye_upright_test)

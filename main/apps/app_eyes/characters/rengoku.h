@@ -81,6 +81,13 @@ inline constexpr float PaceVaries   = 0.06f;
 inline constexpr float CastEvery    = 60.0f;
 inline constexpr int CastOf         = 3;
 inline constexpr float CastAgain    = 0.15f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // The fight. He fights at the lightest shaking of the four, fast and far, and stays awake for long afterwards. On the
 // train he held five cars. Each blow is seen in his lids and in the ball. He is never knocked out: `AsWeak` says so,

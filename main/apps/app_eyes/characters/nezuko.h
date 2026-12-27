@@ -83,6 +83,13 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.90f;
 inline constexpr float PaceVaries   = 0.10f;
 inline constexpr float CastAgain    = 0.25f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. Weakly it rocks her to sleep: she is carried in a box on a back, and to her it is every day. Hard, she wakes
 // and fights with quick jumps from side to side. Then she sleeps.
