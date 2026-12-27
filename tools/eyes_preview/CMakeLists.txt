@@ -273,8 +273,8 @@ add_profile_test(eye_profile_test_two_skins eyes_two_skins "PICKED=\"${round_and
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 1 5 "three_tomoe:round itachi:eye_skinned sasuke:eye_all_skin")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 5 7 "sasuke:eye_all_skin sasuke_eternal*:round sarada:round")
 add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round")
-add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball\"")
-add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball")
+add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball\"")
+add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
 add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
 add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
@@ -309,13 +309,15 @@ add_eye_test(eye_skin_test eyes eye_skin_test)
 add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
 add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
 add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
-# The styles of single eyes: for the eye as it is, for every pack, and for the two packs of the tests.
+# The styles of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})
     add_eye_test(eye_styles_test_${pack} eyes_pack_${pack} eye_styles_test)
 endforeach()
 add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
 add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
+# A style with a line along the lids, which lies over the rim of the iris, and with a skin that is lighter than the white.
+add_eye_test(eye_styles_test_six_eyes eyes_six_eyes eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
 # A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.

@@ -347,8 +347,8 @@ PROFILE = "profile.h"
 def measured(pack, picked, *part):
     return [f"-DEYES_PACK=../../../../tests/packs/{pack}", f'-DPICKED="{picked}"', f"-I{ROOT}/tests/chip",
             *(f"-DSTOPWATCH_EYES_PROFILE_{end}={eye}" for end, eye in zip(("FROM", "TO"), part))]
-SIX_EYES = measured("six_eyes", "three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball")
-SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:uchiha izuna:eye_bright_ball", 2, 6)
+SIX_EYES = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
+SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball", 2, 6)
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
@@ -359,6 +359,8 @@ ELSEWHERE = {
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
+    "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
+    "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),
     "the styles of a pack are not looked at when its eyes are measured": ((PROFILE, "if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);", ";"), "eye_profile_test", SKINS_MEASURED),
     "an eye of the watch as it comes is not measured before others of its style": ((PROFILE, "eye >= first && eye < first + count) add(eye);", "false) add(eye);"), "eye_profile_test", STYLES_REST),
     "two eyes of one style are measured": ((PROFILE, "if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes", "eyes"), "eye_profile_test", SKINS_MEASURED),

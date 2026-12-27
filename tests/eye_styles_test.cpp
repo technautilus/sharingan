@@ -158,17 +158,30 @@ Rgb colour(uint16_t swapped)
     return {uint8_t((c >> 11) << 3), uint8_t((c >> 5 & 63) << 2), uint8_t((c & 31) << 3)};
 }
 
-// How many of 48 points around the iris are lit, at this distance from its rim in pixels.
-int lit_around(const Picture& picture, float from_rim)
+// Those of 48 points around the iris that lie in the opening of the lids, at this distance from its rim in pixels: from
+// the right of it, clockwise. Beyond the opening there may be a line along the lids and a skin, and at its edges a mix.
+struct Point {
+    int i;
+    uint16_t pixel;
+};
+std::vector<Point> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
     const float radius = Radius * feel::Size + from_rim;
-    int lit            = 0;
+    std::vector<Point> open;
     for (int i = 0; i < 48; ++i) {
         const float angle = 2.0f * Pi * float(i) / 48.0f;
         const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + radius * std::sin(angle));
-        lit += brightness(picture[y * ScreenSize + x]) > 0;
+        const Lids::Edges lid     = lids.at(x);
+        const Lids::Across across = lids.across(x);
+        const int up = SoftRows[std::max(across.upper, 1)], down = SoftRows[std::max(across.lower, 1)];
+        if ((y - up) * Lids::Sub >= lid.upper && (y + 1 + down) * Lids::Sub <= lid.lower)
+            open.push_back({i, picture[y * ScreenSize + x]});
     }
-    return lit;
+    return open;
+}
+int lit(const std::vector<Point>& points)
+{
+    return int(std::count_if(points.begin(), points.end(), [](const Point& one) { return brightness(one.pixel) > 0; }));
 }
 
 // Each eye, resting as a whole eye: it has the lids of its style, and in the picture its white and its line.
@@ -217,19 +230,23 @@ void each_eye_has_its_style()
         // it: the lightest point is the white itself.
         const float line = style.rim_line * Radius;
         Rgb white{};
-        for (int i = -2; i <= 8; ++i) {
-            const float angle = 2.0f * Pi * float(i) / 48.0f, radius = Radius * feel::Size + 8.0f;
-            const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + radius * std::sin(angle));
-            const Rgb here = colour(picture[y * ScreenSize + x]);
+        int beside = 0;
+        for (const Point& one : open_around(picture, *parts.lids, 8.0f)) {
+            if (one.i > 8 && one.i < 46) continue;
+            ++beside;
+            const Rgb here = colour(one.pixel);
             if (here.r + here.g + here.b > white.r + white.g + white.b) white = here;
         }
+        need(beside >= 3, "between its lids " + name + " has a white beside its iris that this test can look at");
         need(white.r == style.white.r && white.g == style.white.g && white.b == style.white.b,
              name + " has the white of its style, and not " + std::to_string(white.r) + " " + std::to_string(white.g) + " " +
                  std::to_string(white.b));
-        // The black line around the iris is as wide as the style says: all the way round in its middle, also below the
-        // lids, which only make it darker. Without a line the iris is lit up to its rim.
-        if (line >= 3.0f) need(lit_around(picture, -0.5f * line) == 0, name + " has the black line of its style around its iris");
-        if (line == 0.0f) need(lit_around(picture, -2.0f) >= 8, name + " has no black line around its iris: its style has none");
+        // The black line around the iris is as wide as the style says: in its middle all is dark that the lids leave
+        // open. Without a line the iris is lit up to its rim.
+        const auto rim = open_around(picture, *parts.lids, line == 0.0f ? -2.0f : -0.5f * line);
+        need(rim.size() >= 12, "between its lids " + name + " has a rim of its iris that this test can look at");
+        if (line >= 3.0f) need(lit(rim) == 0, name + " has the black line of its style around its iris");
+        if (line == 0.0f) need(lit(rim) >= 8, name + " has no black line around its iris: its style has none");
     }
     need(int(seen.size()) == int(std::count_if(styles::All.begin(), styles::All.end(), [](const Style& one) { return one.whole_eye; })),
          "every style of the pack that shows the whole eye has an eye that this test can look at");
