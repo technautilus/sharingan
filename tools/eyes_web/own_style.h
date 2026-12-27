@@ -1,0 +1,30 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+// The style of an eye that is made in the page: its lids, its white, and all else that a file of styles/ says. What there
+// is to change comes from the table of the engine (engine/kinds/style.h) and is not listed here a second time.
+//
+// Numbers are as a file of styles/ writes them: the line around the iris is in pixels of the screen there.
+#pragma once
+#include "engine.h"
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace eyes::own {
+
+// The fields of a style and the numbers of one, each as the text of an object of JavaScript: page/own.js reads them.
+std::string fields();
+std::string numbers(const Style& style);
+// Writes one field, by its number in the table. A number without a field changes nothing.
+void write(Style& style, int number, const std::array<float, 3>& as_written);
+// What the build or its tests would say against this style, in their words: the first thing, or nothing. Only its ranges,
+// or all of it: that is asked beside the pack, whose iris it has.
+std::string wrong(const Style& style, bool all);
+// An eye of the table with its lids as they lie on one of their arcs, by the number of that in the table.
+void posed(int eye, int arc, std::vector<uint16_t>& picture);
+
+}  // namespace eyes::own
