@@ -352,6 +352,8 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
+              "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
@@ -387,6 +389,7 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

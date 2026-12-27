@@ -88,7 +88,7 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
         eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
-        eyes_same_characters eyes_three_characters eyes_short_temper eyes_beyond
+        eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     set(sources ${eyes_engine})
     if(library STREQUAL "eyes_standing")
@@ -175,6 +175,10 @@ foreach(pack same_characters three_characters)
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
+# The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
+target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
+                           EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
+target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -326,6 +330,7 @@ foreach(pack ${packs})
 endforeach()
 add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_characters_test)
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
+add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library same_characters three_characters short_temper)
