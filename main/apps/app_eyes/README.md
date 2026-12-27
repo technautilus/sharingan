@@ -149,8 +149,10 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, and from the kind `least` to the kind `greatest`. Without it, every eye. |
+| A **track** | A value that rests at zero and follows its keys. An effect has one track or two, and two tracks are two effects at once. If the second one `follows`, they are one movement: its time begins with the last key of the first, and the two are over together. |
 | A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. |
+| A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` or `StareTight` takes off a target what the stare has done, and `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
 | An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), or the larger of the two (`Mix::Most`). The numbers are `Split`, `Glow`, `Near` and `Tight`. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
@@ -159,9 +161,9 @@ using Glow = play::PlayedAs<effects::glow>;
 
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `sound()` in that file lists what it must keep.
 
-The last line makes the class that the roster needs. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage and the heartbeat from descriptions beside their classes, and every picture of them is the same, bit for bit.
+The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
-What a description cannot say yet: which eyes it is for (it fits every eye), that it closes a use of the power, a turn that ends exactly one turn further on, and the bursts of the negative and the blood, which are timed to the panel. Such an effect is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
+What a description cannot say yet: that it is for some eyes by their names, that it closes a use of the power, a turn that ends exactly one turn further on, and the bursts of the negative and the blood, which are timed to the panel. Such an effect is a class. Write yours as a description if tracks can say it: the effects that are classes are to become descriptions too, and a new class would have to be written again then.
 
 ### Add an effect
 
