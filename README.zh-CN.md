@@ -145,6 +145,8 @@ pull request 分两种：
 - **包**：添加或修改眼睛。只包含内容，不改动引擎和默认包。
 - **引擎**：添加供包使用的新功能。没有使用新功能的包，外观和速度保持不变。
 
+每只眼睛的行为来自它自己的角色，不照搬别的眼睛。提交眼睛时需要附上[角色档案](CONTRIBUTING.md#what-an-eye-is-reviewed-by)（英文）：角色是谁、只有这只眼睛才有的动作、对操作的反应，以及资料来源。
+
 如果引擎画不出某只眼睛需要的效果，请提交 [issue](https://github.com/yunho7687/irisling/issues) 并附上对应画面的截图，中文或英文均可。规则和检查方法见 [CONTRIBUTING.md](CONTRIBUTING.md#two-kinds-of-pull-request)（英文）。
 
 ## 编译和烧录
