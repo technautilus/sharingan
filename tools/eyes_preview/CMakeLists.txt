@@ -309,6 +309,7 @@ foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after
     math(EXPR never "${never} + 1")
     add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
 endforeach()
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t StareOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of

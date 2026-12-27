@@ -20,6 +20,8 @@
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
 // lines check.py finds two packs that have one character under two names.
 //
+// eye_sheet_own_lists idle tries out which numbers count for nothing: see Idle.
+//
 // The pack is read once before choice.h reads it: only here can be told what a pack leaves out from what it says.
 #ifdef EYES_PACK
 #define EYES_SHEET_QUOTE(text) #text
@@ -53,6 +55,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -544,6 +547,105 @@ void show(int number)
                      " up");
 }
 
+// Numbers of a character that count for nothing while another one says that the thing never happens: how long a stare
+// lasts, in an eye that never stares. Nobody has to choose them, so they are not told. That they really count for
+// nothing is tried out: idle_is_idle(), the test eye_sheet_test_idle.
+struct Idle {
+    bool (*never)(const Habits&);
+    void (*stop)(Habits&);     // Makes it never happen.
+    std::string_view numbers;  // As a file writes them.
+};
+constexpr float NoJump = 100.0f;  // Further than any look goes.
+constexpr Idle Idles[] = {
+    {[](const Habits& h) { return h.quick_of == 0; }, [](Habits& h) { h.quick_of = 0; }, "QuickFrom, QuickTo"},
+    {[](const Habits& h) { return h.slow_of == 0; }, [](Habits& h) { h.slow_of = 0; }, "SlowFrom, SlowTo"},
+    {[](const Habits& h) { return h.half_of == 0; }, [](Habits& h) { h.half_of = 0; }, "HalfFrom, HalfTo"},
+    {[](const Habits& h) { return h.brief_of == 0; }, [](Habits& h) { h.brief_of = 0; }, "BriefFrom"},
+    {[](const Habits& h) { return h.long_of == 0; }, [](Habits& h) { h.long_of = 0; }, "LongTo, LongTwiceOf"},
+    {[](const Habits& h) { return h.blink_jump >= NoJump; }, [](Habits& h) { h.blink_jump = NoJump; },
+     "BlinkDip, DipTime"},
+    {[](const Habits& h) { return h.away_of == 0; }, [](Habits& h) { h.away_of = 0; },
+     "AwayFrom, AwayTo, AwayHeldFrom, AwayHeldTo"},
+    {[](const Habits& h) { return h.stare_of == 0; }, [](Habits& h) { h.stare_of = 0; },
+     "StareFrom, StareTo, StareEvery, CastEvery, CastOf"},
+    {[](const Habits& h) { return h.ember_of == 0; }, [](Habits& h) { h.ember_of = 0; },
+     "EmberEvery, EmberFrom, EmberTo, EmberHeldFrom, EmberHeldTo, EmberOutFrom, EmberOutTo, EmberNarrow"},
+    {[](const Habits& h) { return h.open_of == 0; }, [](Habits& h) { h.open_of = 0; }, "OpenLeast"},
+    {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
+    {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
+     "NarrowWeak, NarrowStrong, NarrowLeast"},
+};
+bool idle(const EyeDesign& eye, std::string_view name)
+{
+    // An eye that is free never swings back: engine/model/turntable.h.
+    if (name == "UprightPace") return eye.upright == 0;
+    for (const Idle& one : Idles)
+        if (one.never(characters::of(eye)) && place_in(one.numbers, name) >= 0) return true;
+    return false;
+}
+// The field of a number by its name in a file.
+const HabitField& field_of(std::string_view name)
+{
+#define EYES_ONE(number, type, field, Name, own, unit, least, greatest, text) {#Name, #field},
+    static constexpr std::pair<std::string_view, std::string_view> Names[] = {EYES_HABITS(EYES_ONE)};
+#undef EYES_ONE
+    for (const auto& [file, value] : Names)
+        for (const HabitField& field : HabitFields)
+            if (file == name && value == field.name) return field;
+    std::printf("no number is called %s\n", std::string(name).c_str());
+    std::exit(2);
+}
+// Ten minutes of the first eye with this character: left alone, tapped now and then, and shaken now and then.
+std::vector<Pose> life_with(const Habits& habits)
+{
+    constexpr float Refresh = 0.016822f;
+    Life life(7);
+    life.be(designs().front());
+    life.behave_as(habits);
+    std::vector<Pose> poses;
+    for (int picture = 0; picture < 36000; ++picture) {
+        if (picture > 24000 && picture % 700 == 0) life.cast();
+        life.update(Refresh, true, picture > 30000 && picture % 1500 < 120 ? 1.0f : 0.0f);
+        poses.push_back(life.pose());
+    }
+    return poses;
+}
+int idle_is_idle()
+{
+    // Where the build has one character, the life has its numbers as constants, and nobody can change them.
+    if (characters::Beside == 0) return std::puts("This build has one character: nothing to try"), 2;
+    int tried = 0, wrong = 0, moved = 0;
+    for (const Idle& one : Idles) {
+        Habits calm = characters::All[0];
+        one.stop(calm);
+        const std::vector<Pose> usual = life_with(calm), lively = life_with(characters::All[0]);
+        for (int i = 0; i < names_in(one.numbers); ++i) {
+            const std::string_view name = name_in(one.numbers, i);
+            const HabitField& field     = field_of(name);
+            // To both ends of its range, here where it is to count for nothing, and in the usual character.
+            bool counts = false;
+            for (const float end : {field.least, field.greatest}) {
+                const auto with = [&](Habits habits) {
+                    auto* const at   = reinterpret_cast<unsigned char*>(&habits) + field.place;
+                    const auto whole = uint32_t(end);
+                    std::memcpy(at, field.type == HabitField::Type::Count ? static_cast<const void*>(&whole) : &end, 4);
+                    return life_with(habits);
+                };
+                ++tried;
+                if (with(calm) != usual && ++wrong)
+                    std::printf("%s counts, and is called idle\n", std::string(name).c_str());
+                counts = counts || with(characters::All[0]) != lively;
+            }
+            moved += counts;
+            if (!counts)
+                std::printf("%s changes nothing in this life, so the test says nothing of it\n",
+                            std::string(name).c_str());
+        }
+    }
+    std::printf("%d tried, %d wrong, %d numbers that count in the usual character\n", tried, wrong, moved);
+    return wrong > 0;
+}
+
 // What was found, in lines of three sorts: told in this order, whoever has found it first.
 std::vector<std::string> refused, left_out, shared;
 
@@ -562,7 +664,8 @@ void look_through(const Shelf& shelf, const Wearers& worn)
         const Said& number = all[0][i].first;
         std::vector<std::string> eyes;
         for (int eye = 0; eye < int(designs().size()); ++eye)
-            if (all[worn.of[eye]][i].second == Shelf::Who::Nobody) eyes.push_back(design_file(eye));
+            if (all[worn.of[eye]][i].second == Shelf::Who::Nobody && !idle(designs()[eye], number.name))
+                eyes.push_back(design_file(eye));
         if (eyes.empty()) continue;
         if (number.nothing) {
             nothing.push_back(number.name);
@@ -718,6 +821,7 @@ int main(int count, char** words)
         }
         return 0;
     }
+    if (asked == "idle") return idle_is_idle();
     std::printf("%s: %d eyes\n", PACK, int(designs().size()));
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         if (!asked.empty() && asked != design_file(eye)) continue;
