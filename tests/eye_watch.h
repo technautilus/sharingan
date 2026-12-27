@@ -6,8 +6,8 @@
 // A model of the watch for the tests: a panel that is read all the time, and an app that draws for it in the rhythm
 // of AppEyes. It tells which pictures would be late or torn, for work that takes as long as the test says.
 #pragma once
-#include "../main/apps/app_eyes/model/rhythm.h"
-#include "../main/apps/app_eyes/model/room.h"
+#include "../main/apps/app_eyes/engine/model/rhythm.h"
+#include "../main/apps/app_eyes/engine/model/room.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

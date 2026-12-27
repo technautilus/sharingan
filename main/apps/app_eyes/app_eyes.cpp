@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #include "app_eyes.h"
-#include "model/feel.h"
-#include "model/opening.h"
+#include "engine/model/feel.h"
+#include "engine/model/opening.h"
 #include "profile.h"
 #include "soak.h"
 #include <esp_timer.h>

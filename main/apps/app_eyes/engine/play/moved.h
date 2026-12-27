@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../../effects/effect.h"
+#include "../kinds/effect.h"
 #include "track.h"
 #include <algorithm>
 

@@ -16,7 +16,7 @@
 // SideLockTo.
 // - Its power costs it more, tears its lids open more often, and comes by itself more often: Powers, OpenOf, CastEvery.
 // - It fights at less shaking, glares for a shorter time, and stays awake for longer: FightFrom, GlareFrom, AlertTime.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

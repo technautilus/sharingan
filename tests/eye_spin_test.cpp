@@ -7,9 +7,9 @@
 //
 //   cmake -S tools/eyes_preview -B build/eyes_preview && cmake --build build/eyes_preview && build/eyes_preview/eye_spin_test
 #undef NDEBUG
-#include "../main/apps/app_eyes/view/eye_figure.h"
-#include "../main/apps/app_eyes/view/eye_raster.h"
-#include "../main/apps/app_eyes/view/iris.h"
+#include "../main/apps/app_eyes/engine/view/eye_figure.h"
+#include "../main/apps/app_eyes/engine/view/eye_raster.h"
+#include "../main/apps/app_eyes/engine/view/iris.h"
 #include <atomic>
 #include <cassert>
 #include <cstdio>

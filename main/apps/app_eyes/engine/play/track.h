@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../../model/eye_design.h"
+#include "../model/eye_design.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -14,7 +14,7 @@
 // played.h carries it out, and effects/glow.h is one.
 //
 // An effect is one or more tracks. A track is a value that rests at zero and follows its keys: from its moment on, a
-// key sends the value to a target at a pace, through the spring that the lids use (model/soft.h). Its outs say which
+// key sends the value to a target at a pace, through the spring that the lids use (engine/model/soft.h). Its outs say which
 // numbers of the pose get the value. Two tracks are two effects at once, or one movement if the second follows the
 // first.
 namespace eyes::play {

@@ -11,7 +11,7 @@
 // How the lids get heavy: where they rest is a matter of the shape of the eye (styles/), and no character can lower
 // them there. So here a blink is long, most blinks go only half way, and the eye hardly waits for the next one.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

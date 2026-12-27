@@ -139,7 +139,7 @@ endforeach()
 # Its table includes what lies beside that of the watch. The effects are all that there are.
 target_compile_definitions(eyes_standing PUBLIC EYES_PACK=../../../../tests/packs/standing EYES_EFFECTS=${all_effects})
 target_compile_options(eyes_standing PUBLIC ${new_effects})
-target_include_directories(eyes_standing PRIVATE "${eyes}/model")
+target_include_directories(eyes_standing PRIVATE "${eyes}/packs")
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})

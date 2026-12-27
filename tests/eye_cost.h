@@ -11,8 +11,8 @@
 // negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new number here: until it
 // has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
 #pragma once
-#include "../main/apps/app_eyes/model/night.h"
-#include "../main/apps/app_eyes/view/eye_screen.h"
+#include "../main/apps/app_eyes/engine/model/night.h"
+#include "../main/apps/app_eyes/engine/view/eye_screen.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

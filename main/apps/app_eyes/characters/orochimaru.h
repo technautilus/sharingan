@@ -8,7 +8,7 @@
 // as it likes, and never loses interest. A blink is slow, and now and then the lids only sink, with pleasure. When it
 // looks aside it glides there and comes back to you. Its lids fly open for a stare, seldom; for its power they narrow.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

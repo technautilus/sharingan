@@ -13,7 +13,7 @@
 // The glow by itself (Ember...) narrows the lids nearly to the glare, and its light begins at almost nothing: so it is
 // the look that takes your measure. The rest is made from characters/veteran.h, and characters/uchiha.h says what the
 // numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

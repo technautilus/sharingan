@@ -66,5 +66,5 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
 )
 
 # The firmware is built for debugging. The screen of the eye needs full speed for a smooth picture.
-file(GLOB_RECURSE fast_sources "apps/app_eyes/view/*.cpp")
+file(GLOB_RECURSE fast_sources "apps/app_eyes/engine/view/*.cpp")
 set_property(SOURCE ${fast_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)

@@ -14,7 +14,7 @@
 // goes on to the power (CastOf is 1, and CastEvery is shorter than StareEvery by more than the power lasts): so the
 // stare with wide open lids is never seen.
 // characters/uchiha.h is the character of the watch, and says what the numbers are.
-#include "character.h"
+#include "../engine/kinds/character.h"
 
 namespace eyes::feel {
 

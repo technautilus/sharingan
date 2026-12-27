@@ -11,7 +11,7 @@
 // drawn.
 #ifdef STOPWATCH_EYES_SOAK
 #include "profile.h"
-#include "view/eye_screen.h"
+#include "engine/view/eye_screen.h"
 #include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
