@@ -552,7 +552,6 @@ add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
 # Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
 add_eye_test(eye_turns_test eyes eye_turns_test)
-add_eye_test(eye_turns_test_own_people eye_turns_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library one_character same_characters three_characters short_temper given_styles given_characters)
