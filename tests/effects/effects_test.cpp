@@ -36,7 +36,15 @@ int main()
     }
     assert(effects.named("no such effect") == Effects::None && !effects.busy() && effects.left() == 0.0f);
     // Effects::None for one that is not in the list.
-    const int8_t turn = effects.named("turn"), rings = effects.named("ring_push"), glow = effects.named("glow");
+    const int8_t turn = effects.named("turn"), rings = effects.named("ring_push");
+    // What glows and what joins another, by name: the test does not ask the engine for that. Whoever adds an effect of one of
+    // these two adds it here.
+    const std::set<std::string> glowing{"glow", "cero", "hawk_strike", "chakra_surge"};
+    for (int i = 0; i < Effects::Count; ++i) {
+        const std::string name = effects[i].name();
+        need(effects[i].glows() == (glowing.count(name) != 0), "glows() of " + name + " is not what this test says.");
+        assert(i == turn ? std::string(effects[i].joins()) == "ring_push" : effects[i].joins() == nullptr);
+    }
     const auto fits = [&](int8_t effect, const EyeDesign& eye) {
         return effect != Effects::None && effects[effect].fits(eye);
     };
@@ -63,13 +71,13 @@ int main()
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
             // One thing or two, the second after the first and not the same. Only the turn of the last eyes comes
             // together with something: with the push of their rings, right behind it. What closes the power is the
-            // last of all, by itself, and there is one such thing at most. It never follows a glow.
+            // last of all, by itself, and there is one such thing at most. It never follows what glows.
             int ways = 0;
             bool glows = false;
             for (int i = 0; i < program.count; ++i) {
                 const Effects::Part part = program.parts[i];
                 assert(effects[part.effect].fits(eye));
-                glows = glows || part.effect == glow;
+                glows = glows || glowing.count(effects[part.effect].name());
                 if (effects[part.effect].closes()) {
                     assert(i > 0 && i == program.count - 1 && !part.together && !glows);
                     ++closed[part.effect];
@@ -111,7 +119,7 @@ int main()
                      std::string(eye.name) + " closes its power with " + effects[i].name() + " " +
                          std::to_string(closed[i]) + " times in " + std::to_string(uses) + " uses, and should about " +
                          std::to_string(int(share)) + " times: its closes() says one time in " + std::to_string(of) +
-                         ", and it is left out after a glow.");
+                         ", and it is left out after what glows.");
             left -= left / of;
         }
         // All that it can show come up, about as often as each other.

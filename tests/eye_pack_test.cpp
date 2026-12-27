@@ -60,12 +60,14 @@ void used()
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     const Effects& effects = screen->life().effects();
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        // As Effects::pick() counts them: where rings are pushed out, a turn only comes together with that.
-        const int8_t rings = effects.named("ring_push"), turn = effects.named("turn");
-        const bool ringed = rings != Effects::None && effects[rings].fits(all[eye]);
-        int first         = 0;
+        // As Effects::pick() counts them: what joins another effect that the eye can show only comes together with that.
+        const auto joins = [&](int8_t effect) {
+            const int8_t other = effects[effect].joins() ? effects.named(effects[effect].joins()) : Effects::None;
+            return other != Effects::None && effects[other].fits(all[eye]);
+        };
+        int first = 0;
         for (int8_t i = 0; i < Effects::Count; ++i)
-            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !(ringed && i == turn);
+            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !joins(i);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
                              " can show first. It needs two: with " +

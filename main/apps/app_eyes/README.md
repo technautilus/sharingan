@@ -201,6 +201,7 @@ inline constexpr play::Effect negative = {
 | `motion` | `Burst`: the ring of the negative bursts out from the middle to the rim, and the picture comes back the same way. `Flow`: blood runs down from the lower lid, hangs, and runs off; its `back` must be shorter than its `out`. |
 | `out`, `held`, `back` | Seconds until it is there, seconds that it stays, from which the dice pick, and seconds until it has left, also when it is cut short. |
 | `closes_of` | One time in so many it closes a use of the power: what `closes()` returns. A description with tracks can say it too. |
+| `joins` | The name of another effect that it goes with. In an eye that can show both it begins together with that one, and never comes by itself: so the turn goes with the push of the rings. In any other eye it is an effect like all others. |
 
 The two times of a burst are a few refreshes of the panel, less a little: six and three. So its edge comes to the rim right before a picture, and only that one picture sends the whole screen. Another time of it plays as well, but may cost a second such picture, and nothing refuses it.
 
@@ -233,11 +234,11 @@ What every effect must keep:
 
 ### Which effect is shown
 
-`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, with one exception: in the eyes with rings a turn alone would hardly be seen, so what can turn in them turns while the rings are pushed out, and never by itself.
+`Effects::pick()` in `effects/effects.h` decides: one effect that the eye can show, and not the one of the last time, unless it has no other. One time in four a second one follows when the first is over. They never run on top of each other, but for an effect that `joins` another one. In an eye without a white a turn alone would hardly be seen, so what can turn in it turns while the rings are pushed out, and never by itself.
 
-An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the three eyes that have Amaterasu, the black flames that cost an eye its blood: Itachi's, and the two of Sasuke.
+An effect that `closes()` the power is picked apart from the others. It comes at the very end, when all the others are over, and never first or alone. Each of them that the eye can show throws the dice, in the order of the roster, and says itself how often it comes; the first that throws its number closes the power, and the ones after it are not asked. Today there are two. The negative comes one time in six. The blood comes one time in four of the rest, and only in the eyes with the tag `bleeds`: those that have Amaterasu, the black flames that cost an eye its blood, Itachi's and the two of Sasuke.
 
-Neither of them follows a glow: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. A negative never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart. And the blood takes its time, four seconds or so: it wells up along the lid, runs down in two streaks, hangs, and runs off. The lids hold their stare until it begins to run off.
+Neither of them follows an effect that glows, which is each that takes the number `glow` of the pose above rest: a tenth of that light is still there when the next effect begins, so the two would be seen at once, and a picture with the halo is the heaviest there is. A negative never flickers: a place of the screen turns over once and back once, and two negatives are never less than a second apart. And the blood takes its time, four seconds or so: it wells up along the lid, runs down in two streaks, hangs, and runs off. The lids hold their stare until it begins to run off.
 
 ## From one eye to another
 
@@ -278,7 +279,7 @@ Three things that the numbers do not say at once:
 
 - The way back is the way there in a mirror. So let its pieces lie evenly around the middle of the way, or see that it looks right both ways.
 - `pull` draws the shapes together only while the eye spins fast, and never before `morph` has begun. Shapes that are to wait in the pupil need the piece `rings` or `guests` for that.
-- `swell` darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
+- `swell` opens the pupil from the radius `pupil` on, in pixels: that of the eyes that the change is for. It darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
 
 What every change must keep:
 
@@ -659,7 +660,7 @@ A function or a constant that only got another name is told as "renamed only", a
 
 `idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port. A run may take 300 seconds. A pack that needs more is measured in two runs, with `-DSTOPWATCH_EYES_PROFILE_FROM` and `-DSTOPWATCH_EYES_PROFILE_TO`: see [A pack that is too large for one run](packs/README.md#a-pack-that-is-too-large-for-one-run).
 
-At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A `SCENES` line names the eyes. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
+At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in the two that its pack names in `EYES_MEASURED`: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one without a white. A `SCENES` line names the eyes. Of the first eye the fight and each effect that glows are played three times, because no two uses of these are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
 
 For each scene the `POWER` line says how many pictures were late or torn and how much work they were, the `PARTS` lines say where the time of a picture went and how many of its strips were sent, and the `ROOM` line says how near the scene came to a late picture. The three `MOST` lines are the pictures of the scene that cost the most, and `NEAR` is the one that came nearest to being late, each with its parts.
 

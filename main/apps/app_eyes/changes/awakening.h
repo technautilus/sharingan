@@ -26,6 +26,7 @@ struct Awakening {
         .swell    = 14.0f,
         .swollen  = {0.55f, 0.66f},
         .spread   = {0.68f, 0.97f},  // The middle lights up when the pattern is there.
+        .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
     static Way between(const EyeDesign& from, const EyeDesign& to)

@@ -48,6 +48,10 @@ public:
     {
         return _described->closes_of;
     }
+    const char* joins() const override
+    {
+        return _described->joins;
+    }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override
     {
@@ -349,6 +353,12 @@ class PlayedAs final : public PlayerOf<Described> {
 public:
     PlayedAs() : PlayerOf<Described>(Described)
     {
+    }
+    // It does if one of its tracks takes the glow anywhere above rest.
+    bool glows() const override
+    {
+        constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
+        return Glows;
     }
 };
 

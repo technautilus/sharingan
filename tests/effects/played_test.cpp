@@ -568,6 +568,11 @@ static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.per =
 constexpr play::Track After = with(Good, [](play::Track& track) { track.follows = true; });
 constexpr play::Track Later = with(Once, [](play::Track& track) { track.follows = true; });
 static_assert(play::sound(play::Effect{.name = "two", .tracks = {Once, Good}}));
+// It may join another effect: not itself, not nothing, and not if it closes the power.
+static_assert(play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "two"}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "one"}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = ""}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .closes_of = 3, .joins = "two"}));
 static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Once, After}}));
 static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Good, Later}}));
 // The lids let go after another effect may follow.

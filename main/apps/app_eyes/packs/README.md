@@ -70,6 +70,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `tomoe, mangekyo, eternal, rinnegan` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | `bleeds, kamui` |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The 27 eyes of the series |
+   | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
 3. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
@@ -206,7 +207,7 @@ The test cannot say whether the pictures of a pack are ready in time. A refresh 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
 - Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.
 
-The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the two eyes of the series in which the watch as it comes is measured, or in its first and its last eye if it has neither: to measure other eyes of such a pack, build a part of it, as below, with at most four eyes.
+The measuring firmware plays the scenes of the power with the eyes of the pack, under their own names, and asks an eye only for the effects of the pack that it can show. A pack with at most four eyes is measured in each of them. A pack with more is measured in the eyes that its line `EYES_MEASURED` names, or in its first and its last eye without that line.
 
 The README of a pack says which of the two it has: **measured**, with the result, the day and the commit, or **not measured**, with what its cost sheet tells.
 
@@ -214,7 +215,7 @@ Measured means one run of the measuring firmware on one watch. It lets the eyes 
 
 ### A pack that is too large for one run
 
-A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The glow and the fight of the first eye count three times. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
+A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge` and `hawk_strike`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
 
 ```bash
 idf.py -B build/byakugan_measure_1_2 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_TO=2 build

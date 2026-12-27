@@ -29,6 +29,7 @@ struct Kamui {
         .swell    = 10.0f,  // Some of these eyes have no pupil: there it opens for as long as something goes into it.
         .swollen  = {0.38f, 0.62f},
         .spread   = {0.28f, 0.72f},
+        .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
     static Way between(const EyeDesign& from, const EyeDesign& to)

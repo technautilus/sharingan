@@ -50,4 +50,9 @@
     one_tomoe, two_tomoe, three_tomoe, itachi, sasuke, sasuke_eternal, sarada, fugaku, shisui, obito_kakashi, shin,    \
     naori, naka, rai, baru, nanashi, indra, izuna, madara, madara_eternal, nagato, sasuke_rinnegan, momoshiki,         \
     momoshiki_gold, urashiki, urashiki_blue, kaguya
+// Two of them in which the measuring firmware plays the scenes of the power, as all of them would take too long: the
+// heaviest to draw, and one without a white.
+#ifndef EYES_MEASURED
+#define EYES_MEASURED sasuke_eternal, nagato
+#endif
 #endif

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <limits>
+#include <string_view>
 
 // What the description of an effect is made of. A description is a constant: numbers and names, and no code.
 // played.h carries it out, and effects/glow.h is one.
@@ -304,6 +305,7 @@ struct Effect {
     List<Track, MostTracks> tracks = {};
     uint8_t closes_of              = 0;  // One time in so many it closes a use of the power: see Effect::closes().
     Moves moves                    = {};
+    const char* joins              = nullptr;  // The name of an effect that it never comes without: see Effect::joins().
 };
 
 // Whether this eye can show it.
@@ -412,6 +414,9 @@ constexpr bool sound(const Moves& moves)
 constexpr bool sound(const Effect& effect)
 {
     if (effect.name == nullptr || effect.name[0] == 0) return false;
+    // What closes the power comes by itself, at the very end, and nothing waits for itself.
+    if (effect.joins != nullptr && (effect.joins[0] == 0 || effect.closes_of > 0 ||
+                                    std::string_view(effect.joins) == effect.name)) return false;
     if (effect.fits.white < -1 || effect.fits.white > 1) return false;
     // It has tracks or a motion, and not both: one player carries it out.
     if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
