@@ -354,7 +354,18 @@ add_sheet_test(eye_sheet_test_no_character eye_sheet_bare "refused: the pack nam
 add_sheet_test(eye_sheet_test_alike eye_sheet_same_characters "refused: [^\n]* are the same in every number and have the same effects")
 add_sheet(eye_sheet_own_lists eyes_own_lists own_lists)
 add_sheet_test(eye_sheet_test_not_built eye_sheet_own_lists "refused: [^\n]* names effects that the pack does not build")
-add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_own_lists idle)
+# Every word of the list Never, and every reason why it does not hold.
+set(never 0)
+foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after a fight"
+        "\"light\", but its power shows Glow, which glows" "\"looks away\", but it loses interest" "\"stares\", but it stares"
+        "\"tires\", but its lids sink" "\"power by itself\", but a stare may" "\"Glow\", but its power shows it"
+        "\"Rings\", but it is the change between")
+    math(EXPR never "${never} + 1")
+    add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
+endforeach()
+# A build that is given its characters has all that a character can ask for, whatever those of the pack ask for.
+add_sheet(eye_sheet_given_characters eyes_given_characters "${eyes_of_eyes}")
+add_test(NAME eye_sheet_test_idle COMMAND eye_sheet_given_characters idle)
 add_sheet_test(eye_sheet_test_left_out eye_sheet_character_still
                "left out: characters/still.h, for all eyes: inline constexpr uint32_t TwiceOf")
 # The eyes of a pack as bytes and back: for every pack, and for those of the tests. See engine/pack/FORMAT.md. A pack of

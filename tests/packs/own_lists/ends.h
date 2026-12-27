@@ -10,5 +10,7 @@
 namespace eyes::feel {
 
 inline constexpr Listed Effects[] = {{"Turn"}, {.effect = "Negative", .closes_of = 2}};
+// None of these holds.
+inline constexpr std::string_view Never[] = {"stares", "tires", "power by itself", "Rings"};
 
 }  // namespace eyes::feel
