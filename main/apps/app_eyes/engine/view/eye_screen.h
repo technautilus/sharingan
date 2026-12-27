@@ -36,7 +36,7 @@ public:
     // Go this many eyes on at once, also in the middle of a change.
     void step(int eyes);
     // The finger, before update(): every report of the panel, and once for a frame without one. A slide turns the eye,
-    // and a tap asks it for its power.
+    // or does what its character says, and a tap asks it for its power.
     void touch(bool down, int x, int y, uint32_t now);
     // The finger that is on the screen now does nothing until it lifts.
     void ignoreTouch()
@@ -69,10 +69,11 @@ public:
     static void light(const Life::Pose& pose, bool lidded, Iris& iris);
     static void place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,
                       Tears& tears, Inversion& inversion);
-    // The glare makes the iris so many times as light. An eye that glows is lighter already: the two do not add up.
+    // An iris that lights up in the glare is so many times as light. An eye that glows is lighter already: the two do
+    // not add up.
     static float glareLight(const Life::Pose& pose)
     {
-        return 1.0f + feel::GlareLight * pose.glare * (1.0f - pose.glow);
+        return 1.0f + pose.bright * (1.0f - pose.glow);
     }
 
     // One frame: first this, with the time since the last picture was shown. Then prepare() for both halves, which

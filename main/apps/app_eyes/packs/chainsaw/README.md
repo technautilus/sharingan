@@ -11,7 +11,7 @@ A watch has one eye with this pack. It lives, takes a tap, a finger and shaking 
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/makima.h`](../../styles/makima.h): long and low, with an upper lid that covers the top of the iris. The iris takes 46 % of the screen. |
-| Its character | That of the watch as it comes. |
+| Its character | None yet: she rests and blinks like nobody, and her power shows nothing. Her character is [in work](https://github.com/yunho7687/irisling/issues/9). |
 | What its power shows | `Glow, Heartbeat, Negative`. The eye is colours alone, so it has no shape that could turn or be seen twice. |
 | How one eye turns into another | `Rings`, for a key that shows the same eye again. |
 | The eyes | [`makima`](../../../../../tools/eyes/patterns/makima.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |

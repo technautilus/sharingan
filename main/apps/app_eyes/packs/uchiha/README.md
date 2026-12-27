@@ -50,7 +50,7 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 | How one eye turns into another | `Ripples, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
 | The eyes | [The 27 eyes of the series](../../../../../tools/eyes/patterns/README.md#the-eyes-of-the-series), and the watch begins with the first tomoe. |
 
-Every other pack takes from [`pack.h`](pack.h) what it leaves out. So a line that changes here changes all of them, and the watch of everybody: please open an issue first.
+This is the watch of everybody: please open an issue before you change a line of [`pack.h`](pack.h). No other pack takes anything from it.
 
 ## Build it
 

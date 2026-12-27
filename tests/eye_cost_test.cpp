@@ -21,7 +21,6 @@
 #endif
 #include "eye_cost.h"
 #include "eye_pictures.h"
-#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -539,11 +538,11 @@ int main(int argc, char** argv)
     std::vector<Scene> plays;
     for (int eye = 0; eye < eyes; ++eye) {
         plays.push_back({Scene::Kind::Alive, eye, 0, {}, {}});
-        // The list of a character that is made for one eye may have nothing that another eye can show.
-        const std::size_t power = plays.size();
+        // An eye without an effect has no power: a tap only makes it look, and it is alive for long enough to be seen.
+        const size_t before = plays.size();
         for (int effect = 0; effect < Effects::Count; ++effect)
             if (effects.shows(effect, designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
-        if (plays.size() > power) plays.insert(plays.begin() + power, {Scene::Kind::Power, eye, 0, {}, {}});
+        if (plays.size() > before) plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
         plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
         if (eyes > 1)
             plays.push_back({Scene::Kind::Change, eye, 1, {}, {}}),
