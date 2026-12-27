@@ -62,16 +62,17 @@ inline constexpr bool WholeEye = true;
 
 // The line along the lids: it grows towards the outer corner, and flicks up
 // beyond it.
-inline constexpr Rgb LidLine        = {0, 0, 0};
-inline constexpr float UpperLineIn  = 0.12f;
-inline constexpr float UpperLine    = 0.30f;
-inline constexpr float UpperLineOut = 0.24f;
-inline constexpr float LowerLineIn  = 0.05f;
-inline constexpr float LowerLine    = 0.10f;
-inline constexpr float LowerLineOut = 0.16f;
-inline constexpr float TipIn        = 0.00f;
-inline constexpr float TipOut       = 0.30f;
-inline constexpr float TipOutDrop   = -0.20f;
+inline constexpr Rgb LidLine         = {0, 0, 0};
+inline constexpr float UpperLineIn   = 0.12f;
+inline constexpr float UpperLine     = 0.30f;
+inline constexpr float UpperLineOut  = 0.24f;
+inline constexpr float LowerLineIn   = 0.05f;
+inline constexpr float LowerLine     = 0.10f;
+inline constexpr float LowerLineOut  = 0.16f;
+inline constexpr float TipIn         = 0.00f;
+inline constexpr float TipOut        = 0.30f;
+inline constexpr float TipOutDrop    = -0.20f;
+inline constexpr float LowerLineShut = 0.00f;  // Shut, one stroke is left, as in a drawing.
 
 // Tanned. One tone to the rim of the round screen: 8 is beyond it, and a skin
 // that fades costs more.

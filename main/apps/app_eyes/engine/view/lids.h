@@ -123,6 +123,11 @@ public:
     {
         return _made;
     }
+    // By which part the eye of these lids is larger than the pattern of the pack.
+    float larger() const
+    {
+        return _pose.larger;
+    }
     // Wide open: the lids stand clear of the round iris that rests in the middle, and so does the shadow.
     bool wide() const
     {

@@ -202,10 +202,12 @@ PROFILED = ("byakugan", "espada", "gaara", "grandline", "hollow", "orochimaru", 
 def folders():
     """The engine of the eye knows nothing of its content, every link of the pages leads somewhere, and the tool that
     compares two builds finds the objects that belong together. The one that counts the fast memory counts what a watch has
-    said. The packs of PROFILED say who each of their eyes is."""
+    said. The packs of PROFILED say who each of their eyes is. What the guide suggests for a character can be said, and
+    the eyes that it names do it."""
     run(sys.executable, "tests/folders_test.py")
     run(sys.executable, "tests/profiles_test.py", *PROFILED)
     run(sys.executable, "tests/links_test.py")
+    run(sys.executable, "tests/suggestions_test.py")
     run(sys.executable, "tools/compare_objects_test.py")
     run(sys.executable, "tools/fast_memory_test.py")
 
@@ -263,7 +265,7 @@ def drawing_calls(objects):
     functions, each behind its file. A copy of two pixels must be the compiler's own (__builtin_memcpy): std::memcpy is a
     call on the watch, for however few bytes, and none on this computer, so no test here would show it."""
     found = set()
-    for name in ("halo", "inversion", "lid_line", "lids", "skin", "tears"):
+    for name in ("halo", "inversion", "lid_line", "lids", "paint", "skin", "tears"):
         files = [*objects.rglob(f"app_eyes/engine/view/{name}.cpp.obj")]
         if len(files) != 1:
             sys.exit(f"{objects} has {len(files)} objects engine/view/{name}.cpp.obj, and not one.")

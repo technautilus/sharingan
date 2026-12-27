@@ -29,14 +29,14 @@ int own_contours(const EyeDesign& design)
 }
 
 // The columns in which the iris is seen when its ball stands like this: from the first, and before the second. In the
-// middle they are EyeRaster::IrisFrom and IrisTo.
+// middle they are EyeRaster::irisFrom() and irisTo().
 std::pair<int, int> columns(const Eyeball::Pose& look, const Lids& whose)
 {
     Eyeball ball;
     ball.wear(whose);
     ball.set(look);
     const float middle = ball.middleX(), wide = ball.wide();
-    const auto column = [](float at) { return int(Radius + at * (Radius * feel::Size)); };
+    const auto column = [](float at) { return int(Radius + at * (Radius * pattern_size())); };
     return {column(middle - wide), column(middle + wide) + 1};  // Lids::set() keeps them on the screen.
 }
 
@@ -192,7 +192,7 @@ void EyeScreen::move(float seconds)
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
     _arc  = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _fast = !_figure->resting() && std::fabs(_arc) >= EyeRaster::TurnArc;
+    _fast             = !_figure->resting() && std::fabs(_arc) >= EyeRaster::turnArc();
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
@@ -215,6 +215,7 @@ void EyeScreen::pose()
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
     if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
+    if constexpr (styles::Painted) _paint->set(*_lids, _skin->step());
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -329,6 +330,10 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     } else {
         _halo->draw(top, rows, left, width, first);
         clock.to(_times[half].halo);
+    }
+    if constexpr (styles::Painted) {
+        _paint->draw(*_lids, top, rows, left, width, first);
+        clock.to(_times[half].skin);
     }
     _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);

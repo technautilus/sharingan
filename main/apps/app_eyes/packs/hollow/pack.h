@@ -9,6 +9,6 @@
 #define EYES_CHARACTER  hollow_ichigo
 #define EYES_CHARACTERS (grimmjow, grimmjow)
 #define EYES_KINDS      middle
-#define EYES_EFFECTS    Laugh, Pounce
+#define EYES_EFFECTS    Laugh, Pounce, Snicker, Smirk
 #define EYES_CHANGES    NewPupil
 #define EYES_ORDER      hollow_ichigo, grimmjow

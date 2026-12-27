@@ -128,26 +128,27 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 3. **Make the iris a little smaller.** The size that counts is the `IrisSize` of the style of the pack: a smaller one for a single eye gives nothing back. The bytes go in steps: the chip rounds each table up to one of sixteen sizes between two powers of two. `outlines` of 47,328 bytes takes 49,156. So a slightly smaller iris can give back 2 KB, or nothing.
 4. **Look at the log of the watch, if you have one.** `parts outside:` must say `none`. If it names a part, that part is the cause of your late pictures. The count does not know the largest piece: a table can find no place although enough is left in all.
 
-**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026. A watch has measured the default, and `byakugan` as it was before, with 7,355:
+**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026. A watch has measured the default, `byakugan`, `hollow`, `espada` and `kimetsu`, and said the same to 8 bytes:
 
 | Pack | Left, by count |
 | --- | --- |
 | The default | 28,463 |
 | `example` | 27,847 |
 | `byakugan`, with the figure in the slow memory | 27,839 |
+| `nova` | 22,599 |
 | `gaara` | 22,211 |
 | `hollow` | 18,947 |
 | `grandline` | 16,835 |
 | `naruto` | 15,675 |
 | `chainsaw`, `espada`, `orochimaru` | 15,043 |
-| `kimetsu`, `nova` | 10,435 |
+| `kimetsu` | 10,427 |
 
 **In the engine,** in this order:
 
 1. `make_fast()` is for what a loop reads for every pixel or edge. Everything else takes `make_slow()`, and never a plain `new` for a large table: [Fast memory](ARCHITECTURE.md#fast-memory) says why.
 2. Code with `FAST_CODE` takes the same memory as a table, byte for byte. Code that only some packs need stays in the flash first. It gets `FAST_CODE` when a watch has shown that it is needed.
 3. A new table in the fast memory gets a line in `EyeScreen::TableSizes` and one at the end of `app_eyes.cpp`. Without them the count does not know it, and `eye_tables_test` fails.
-4. The figure (20 KB) goes first. It is read once for each outline of a picture and never for a pixel, so a build whose tables would take more than `EyeScreen::MostTaken` keeps it in the slow memory by itself. Of all packs only `byakugan` does. What that costs in time is not measured on a watch yet.
+4. The figure (20 KB) goes first. It is read once for each outline of a picture and never for a pixel, so a build whose tables would take more than `EyeScreen::MostTaken` keeps it in the slow memory by itself. Of all packs only `byakugan` does. On a watch its pictures took 0.12 to 0.14 ms more to prepare than before it did, with all else that had changed in between.
 5. If the figure is not enough: `_soft` and `_lifted` in `Iris` (4 KB) are read only while colours are made anew, and are the next to try.
 
 ## One step less, and no reason
@@ -176,7 +177,7 @@ The sheet sets your pack beside the default. Look for the sentence *than the hea
 | edges of the outlines, pixels that the outlines run through | `edges`, `lay` |
 | pixels filled with colour | `fill` |
 | pixels dimmed by the lids, of the line | `lids` |
-| pixels of the skin | `skin` |
+| pixels of the skin, pixels painted on it | `skin` |
 | pixels of the halo | `halo` |
 | bytes of the fast memory | `fast memory left`. For the number itself build the firmware: `tools/fast_memory.py` |
 

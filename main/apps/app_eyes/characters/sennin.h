@@ -61,8 +61,10 @@ inline constexpr float CastHoldFrom = 0.02f;
 inline constexpr float CastHoldTo   = 0.06f;
 inline constexpr float PaceVaries   = 0.08f;
 
-// Rain does not move him. Hard shaking breaks his stillness: he looks about, short and fast. Then he takes a
-// deep breath and is still again, without a glare. His lids are worried from the first look until that breath.
+// Rain does not move him. Hard shaking breaks his stillness: he looks about. Then he takes a deep breath
+// and is still again, without a glare. His lids are worried from the first look until that breath.
+// Also now nothing about him is fast. Each look takes most of a second, as JumpLeast says: the lids sink a little, the ball
+// comes nearer and the look rolls aside, further than when he is calm; when it has got there the lids fly open.
 inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr Shake OnShakeHard = Shake::Fight;
 inline constexpr After AfterShake  = After::SlowBlink;
@@ -72,7 +74,9 @@ inline constexpr float HardFrom    = 0.60f;
 inline constexpr float LockFrom    = 0.08f;
 inline constexpr float LockTo      = 0.25f;
 inline constexpr float FightNear   = 0.40f;
-inline constexpr float FightReach  = 2.0f;  // His calm look goes only a little way. Now he looks about.
+inline constexpr float FightReach  = 1.7f;
+inline constexpr float FightLids   = 0.20f;
+inline constexpr float FightBall   = 0.06f;
 inline constexpr float GlareGlow   = 0.0f;
 
 // How far his lids go with a face. They are level: he is never angry and never smiles. Only hard shaking worries him,

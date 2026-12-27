@@ -67,6 +67,8 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 
 - **The red sign on his forehead.** The skin has a colour now, but a mark on it cannot be drawn yet.
 
+A shade beside the ring is not missing. A style can have one ([A shade and a fold on the skin](../../README.md#make-a-style)), but in [a still of the series](https://criticalhits.com.br/anime/naruto-por-que-gaara-tem-contornos-pretos-ao-redor-dos-olhos/), from *Shippuden*, his skin is one flat tone right beside the ring, and there is no fold. No still of the first part was at hand for this.
+
 ## Measured on the watch
 
 **No.** It is not measured on a watch. This is what its cost sheet, `build/eyes_preview/eye_cost_pack_gaara`, says against the watch as it comes:
@@ -74,14 +76,14 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 243 | 205 | **19 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
-| Lit pixels | 170,227 | 89,831 | **89 % more** |
-| Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
+| Lit pixels | 170,227 | 89,072 | **91 % more** |
+| Pixels dimmed by the lids | 10,427 | 9,831 | **6 % more** |
 | Pixels of the line along the lids | 29,080 | none | new |
 | Pixels of the skin | 127,608 | none | new |
-| Pixels filled with colour | 57,176 | 90,755 | 37 % less |
+| Pixels filled with colour | 57,176 | 92,290 | 38 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
-| Tables in the fast memory | 130,744 bytes | 131,328 bytes | 584 bytes less |
+| Tables in the fast memory | 130,744 bytes | 131,372 bytes | 628 bytes less |
 
 The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at it shaken hard first: his trembling look sends the most strips. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
@@ -111,9 +113,9 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `gaara` | Signature | It never blinks. It rests on you for sixteen seconds or longer, and now and then it looks up for some seconds, as if at the moon. Its power closes the iris in slowly, as sand does, and then presses once. | 它从不眨眼。它注视你十六秒或更久，偶尔抬眼看几秒，像在看月亮。发动力量时，虹膜像被沙子围住一样慢慢收拢，然后猛地一压。 | まばたきをしません。十六秒以上あなたを見つめ、ときどき月を見るように数秒間上を見ます。力を使うと、砂に囲まれるように虹彩がゆっくり縮み、最後に一度強く締まります。 |
+| `gaara` | Signature | It never blinks, and looks at you for sixteen seconds or longer. With its power the iris closes in slowly, like sand, and then presses once. | 它从不眨眼，一次注视你十六秒或更久。发动力量时，虹膜像被沙子围住一样慢慢收拢，然后猛地一压。 | まばたきをせず、十六秒以上あなたを見つめます。力を使うと、砂に囲まれるように虹彩がゆっくり縮み、最後に一度強く締まります。 |
 | | Never | Blinks. | 眨眼。 | まばたきすること。 |
-| | Shaken | Light shaking does not move it. When it is hard, its lids fly wide open and its look trembles on the spot. When it is over, the lids stay wide for about half a minute. | 轻轻摇晃时它不动。用力摇晃时，它猛地睁大眼睛，视线在原处颤抖。停下后，眼睛还会睁大约半分钟。 | 軽く揺さぶっても動きません。強く揺さぶると目を大きく見開き、視線がその場で震えます。収まっても、約三十秒は見開いたままです。 |
+| | Shaken | Light shaking does not move it. When it is hard, its lids open wide and its look trembles. They stay wide for about half a minute. | 轻轻摇晃时它不动。用力摇晃时，它睁大眼睛，视线颤抖。停下后，眼睛还会睁大约半分钟。 | 軽く揺さぶっても動きません。強く揺さぶると目を大きく見開き、視線が震えます。収まっても、約三十秒は見開いたままです。 |
 
 ## Made by
 

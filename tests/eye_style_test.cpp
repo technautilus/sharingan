@@ -18,6 +18,8 @@ using namespace eyes;
 
 namespace {
 
+constexpr float IrisRadius = Radius * feel::Size;
+
 // What the drawing relies on, whatever the style is: eye_style_rules.h.
 void shape()
 {

@@ -24,6 +24,11 @@ inline constexpr int AwayOf   = 32;
 inline constexpr int StareOf  = 16;  // Each of its stares goes on to the cut: see CastEvery.
 inline constexpr int EmberOf  = 0;
 
+// What it does by itself: it has seen something, and follows it with its eyes.
+inline constexpr int GestureOf      = 30;
+inline constexpr float GestureEvery = 35.0f;
+inline constexpr Listed Gestures[]  = {{"Quarry"}};
+
 // A blink: rare, never half, never slow, and over at once.
 inline constexpr float LidShut     = 0.040f;  // The lids snap shut in two or three pictures,
 inline constexpr float LidHeld     = 0.030f;  // stay shut for two, or one if it is quick: never less,
@@ -85,14 +90,14 @@ inline constexpr float NarrowLeast  = 0.60f;
 // does: StareEvery is longer than CastEvery and the longest cut together.
 inline constexpr float CastEvery  = 50.0f;
 inline constexpr int CastOf       = 1;
-inline constexpr int FollowOf     = 4;  // One time in so many a second effect follows the first.
+inline constexpr int FollowOf     = 0;  // It never strikes twice.
 inline constexpr float StareEvery = 65.0f;
 
-// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
-// three so many end in a blink.
-inline constexpr int BlinkBefore     = 1;
-inline constexpr int AsideBefore     = 1;
-inline constexpr int BlinkAfterPower = 2;
+// Nothing is around the cut: no blink and no look aside before it, and no blink after it. It rests as if nothing had
+// been.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
 
 // Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. When that is over it waits a moment and
 // blinks once, slowly. That is the only slow blink it has.
@@ -107,5 +112,8 @@ inline constexpr float GlareLight = 0.0f;
 inline constexpr bool Turns       = false;
 inline constexpr Finger OnFinger  = Finger::Look;
 inline constexpr float FingerPace = 4.0f;
+
+// What its profile says that it never does.
+inline constexpr std::string_view Never[] = {"light", "turns", "tires", "Loom", "FromAbove"};
 
 }  // namespace eyes::feel

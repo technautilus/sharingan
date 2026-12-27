@@ -15,9 +15,9 @@ Two eyes of Naruto that have no power of the eye, each close by, as the anime dr
 
 **A tap** makes the eye use its power. Orochimaru narrows, lets you wait for a second or two, and strikes: the eye draws back, slowly, and the lids close in on it. Then it is before you at once, with wide open lids. One time in four he does not strike and only fixes you: the lids close in on the slit so slowly that you see it only after a moment, for about three seconds, until a narrow gap looks at you. It stands, and lets go. Sakura is startled: her lids go up. She looks aside with wide, worried eyes, as if to somebody, and back. Then she has decided: both lids close to a firm, angry line, her pupil draws together and stands, and the iris thumps once, hard. One time in four her heart beats instead.
 
-**Shaken,** Orochimaru looks at you and does not move. When it gets hard, his lids spring open once and come back. When it is over, he shuts once, slowly, or he smiles with narrowed eyes if it was hard. Sakura is worried by the least of it: her lids slant and she looks quickly to all sides, and when it gets hard she is dizzy: a spiral turns in her eye. When it is over, she blinks it away and looks at you.
+**Shaken,** Orochimaru looks at you and does not move. When it gets hard, his lids spring open once and come back. When it is over, he shuts once, slowly, or he smiles with narrowed eyes if it was hard. Sakura is worried by the least of it: her lids slant, she looks quickly to all sides, and with each look her lids twitch and fly open wide. When it gets hard she is dizzy: a spiral turns in her eye. When it is over, she blinks it away and looks at you.
 
-![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once and he smiles when it is over, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
 
 *From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 
@@ -100,13 +100,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Strips sent in ten pictures | 237 | 205 | **16 % more** |
-| Lit rows | 466 | 297 | **57 % more** |
-| Lit pixels | 170,579 | 89,831 | **90 % more** |
-| Pixels dimmed by the lids | 15,141 | 9,837 | **54 % more** |
+| Lit rows | 466 | 299 | **56 % more** |
+| Lit pixels | 170,579 | 89,072 | **92 % more** |
+| Pixels dimmed by the lids | 15,141 | 9,831 | **54 % more** |
 | Pixels of the line along the lids | 8,781 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
-| Tables in the fast memory | 137,850 bytes | 131,328 bytes | **6,522 bytes more** |
+| Tables in the fast memory | 137,850 bytes | 131,372 bytes | **6,478 bytes more** |
 
 The skin lights the whole screen, all the time. The heaviest pictures are those of Sakura, whose eye is the taller one: look at her blow first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
@@ -124,12 +124,12 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `orochimaru` | Signature | It waits and does not move, and now and then it narrows its lids in a small smile. Its power is mostly a strike: the iris draws back slowly, and is before you at once. | 它等着，一动不动，偶尔眯起眼睛，微微一笑。它的力量多半是突袭：虹膜慢慢后退，然后一下子到你面前。 | 動かずに待ち、ときどき目を細めてかすかに笑います。力はたいてい襲撃です。虹彩がゆっくり退き、一瞬で目の前に来ます。 |
+| `orochimaru` | Signature | It waits and does not move, and now and then it smiles a little with narrow lids. Its power is mostly a strike: the iris draws back slowly, and is suddenly close to you. | 它等着，一动不动，偶尔眯起眼睛，微微一笑。它的力量多半是突袭：虹膜慢慢后退，然后一下子到你面前。 | 動かずに待ち、ときどき目を細めてかすかに笑います。力はたいてい襲撃です。虹彩がゆっくり退き、一瞬で目の前に来ます。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | It looks at you and does not move. When it gets hard, its lids spring open once, for about half a second. When it is over, it blinks once, slowly, or it smiles with narrowed lids if it was hard. | 它看着你，不动。摇晃变得用力时，眼睑会猛地睁开一次，约半秒。停下后，它慢慢眨一次眼；如果摇得很用力，它会眯起眼睛微笑。 | あなたを見たまま動きません。揺れが強くなると、一度だけ、半秒ほど目を見開きます。収まると、一度ゆっくりまばたきします。強く揺さぶったあとは、目を細めて笑います。 |
-| `sakura` | Signature | It blinks lightly, about 15 times a minute, and often looks aside, now and then with worried lids. With its power it mostly looks aside, worried, comes back, and the iris thumps once, hard. | 它轻轻眨眼，一分钟大约 15 次，常看别处，偶尔眼睑带着担心。发动力量时，它多半先担心地看向一侧，再回来，然后虹膜重重跳动一次。 | 一分間に約 15 回、軽くまばたきし、よく目をそらします。ときどき心配そうな目になります。力を使うと、たいてい心配そうに横を見てから戻り、虹彩が一度強く脈打ちます。 |
+| | Shaken | It looks at you and does not move. When it gets hard, its lids open wide once, for about half a second, and at the end it smiles. | 它看着你，不动。摇晃变得用力时，它睁大眼睛一次，约半秒，停下后会微笑。 | あなたを見たまま動きません。揺れが強くなると、一度だけ、半秒ほど目を見開き、収まると笑います。 |
+| `sakura` | Signature | It blinks about 15 times a minute and often looks aside. With its power it mostly looks aside, worried, and comes back. Then the iris thumps once, hard. | 它一分钟大约眨眼 15 次，常看别处。发动力量时，它多半先担心地看向一侧，再回来，然后虹膜重重跳动一次。 | 一分間に約 15 回まばたきし、よく目をそらします。力を使うと、たいてい心配そうに横を見てから戻り、虹彩が一度強く脈打ちます。 |
 | | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
-| | Shaken | The least of it is enough: the lids slant in worry, and its look jumps to all sides. When it is hard, it gets dizzy, and after a while a spiral turns in the iris. Then it looks at you and blinks. | 稍微一摇就够了：眼睑担心地倾斜，视线向四处跳动。用力摇晃时它会头晕，过一会儿虹膜里出现旋转的螺旋。停下后，它看着你，眨一次眼。 | ほんの少し揺さぶるだけで心配そうな目になり、視線があちこちへ跳びます。強く揺さぶると目を回し、しばらくすると虹彩の中で渦が回ります。収まると、あなたを見てまばたきします。 |
+| | Shaken | Light shaking is enough: its lids slant in worry, and its look jumps to all sides. When it is hard, it gets dizzy, and after a while a spiral turns in the iris. | 轻轻摇晃就够了：眼睑担心地倾斜，视线向四处跳动。用力摇晃时它会头晕，过一会儿虹膜里出现旋转的螺旋。 | 軽く揺さぶるだけで心配そうな目になり、視線があちこちへ跳びます。強く揺さぶると目を回し、しばらくすると虹彩の中で渦が回ります。 |
 
 ## Made by
 

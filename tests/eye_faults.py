@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["packs/eye_designs", "engine/view/eye_figure", "engine/view/eye_raster", "engine/view/eye_screen", "engine/view/halo", "engine/view/inversion", "engine/view/iris",
-           "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/tears"]
+           "engine/view/lids", "engine/view/lid_line", "engine/view/skin", "engine/view/paint", "engine/view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test", "eye_words_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/ring_wave_test", "effects/glow_test", "effects/heartbeat_test", "effects/clench_test", "effects/played_test", "effects/moved_test",
@@ -57,6 +57,8 @@ SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
+PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
+PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
@@ -228,10 +230,10 @@ FAULTS = {
     "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
-    "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
-    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * feel::Size) + 3", "int(Centre * feel::Size) - 3"),
+    "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = 3300"),
+    "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * LargestSize) - 3"),
     "a strip with the halo in it counts as night": (SCREEN, " || halo.in(top, rows)) return Ground::None;", ") return Ground::None;"),
-    "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= IrisFrom || top >= IrisTo", "top + rows <= IrisFrom + 9 || top >= IrisTo"),
+    "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= irisFrom() || top >= irisTo()", "top + rows <= irisFrom() + 9 || top >= irisTo()"),
     "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
     "a strip that was lit is taken for night on the panel": (NIGHT, "_shown[strip]    = ground;", "_shown[strip]    = Ground::Night;"),
     "a block inside the iris takes both colours from one table": (RASTER, "pixel[1] = base1[(first + each) >> NearBits];", "pixel[1] = base0[(first + each) >> NearBits];"),
@@ -327,7 +329,7 @@ FAULTS = {
     "the line gets thinner where a lid is steep": (LINE, "return std::min(quick_root(1.0f + slope * slope), MostSteep);", "return std::min(1.0f + 0.0f * slope, MostSteep);", LINED),
     "the line has one width from corner to corner": (LINE, "return middle + ((side < 0.0f ? in : out) - middle) * side * side;", "return middle + 0.0f * (in + out) * side;", LINED),
     "lids that have met still have two lines": (LINE, "const bool met    = here.upper > here.lower;", "const bool met    = false;", LINED),
-    "the outer point of the line lies where the lids lead": (LINE, " + drop * Unit;", " + 0.0f * drop;", LINED),
+    "the outer point of the line lies where the lids lead": (LINE, " + drop * unit();", " + 0.0f * drop;", LINED),
     "the line ends a piece of the columns too early": (LINE, "run.to = int16_t(std::min(x + Piece, ScreenSize));", "run.to = int16_t(x);", LINED),
     "the line is all there before the white is": (SCREEN, "lids.light(whole ? pose.white : 0.0f);", "lids.light(whole ? 1.0f : 0.0f);", LINED),
     "a strip with the line in it is taken for night": (SCREEN, " || lids.lineIn(top, rows)", "", LINED),
@@ -370,6 +372,22 @@ FAULTS = {
     "the halo is laid on the edge below the eye as on its skin": (SKIN, "eye_to = std::clamp(row(middle + soft), y, until);", "eye_to = std::clamp(row(middle - soft), y, until);", ALL_SKIN),
     "the halo is laid on the point of the eye as on its skin": (SKIN, "eye_from = std::clamp(here.from, y, until), ", "eye_from = std::clamp(here.to, y, until), ", TWO_LINED_SKINS),
     "the skin does not fade": (SKIN, "square <= from ? 0", "square <= 1 << 30 ? 0", SKINNED),
+    "the shade below the eye is as wide as the one above it": (PAINT, "width(s.lower_shade_in, s.lower_shade, s.lower_shade_out, part)", "width(s.upper_shade_in, s.upper_shade, s.upper_shade_out, part)", PAINTED),
+    "the shade ends at the outer corner": (PAINT, "beyond(last, 1, outer, s.shade_out)", "beyond(last, 1, outer, 0.0f)", PAINTED),
+    "the shade goes on beyond a corner without a reach": (PAINT, "if (reach <= 0.0f || part >= 1.0f) {", "if (part >= 1.0f) {\n                break;\n            }\n            if (reach < 0.0f) {", PAINTED),
+    "the shade does not get narrower beyond a corner": (PAINT, "half * quick_root(1.0f - part * part)", "half", PAINTED),
+    "the shade lies over the eye": (PAINT, "lay(_shade, _shaded, &lids,", "lay(_shade, _shaded, nullptr,", PAINTED),
+    "the shade has the colour of the line": (PAINT, "_shaded = tint(_style->lid_shade,", "_shaded = tint(_style->lid_line,", PAINTED),
+    "the paint is a step darker than its colour": (PAINT, "(256 * paint + skin - 1) / skin", "256 * paint / skin", PAINTED),
+    "the fold cuts off the columns of the shade": (PAINT, "run.to   = std::max(run.to, int16_t(std::min((i + 1) * Piece, ScreenSize)));", "run.to   = int16_t(std::min((i + 1) * Piece, ScreenSize));", PAINTED),
+    "the fold lies on the line of the lid": (PAINT, "at.middle()) - s.fold_away * unit;", "at.middle());", PAINTED),
+    "the fold goes from corner to corner": (PAINT, "(s.shape.inner_x + s.fold_in) * radius", "s.shape.inner_x * radius", PAINTED),
+    "the fold ends as wide as it is in its middle": (PAINT, "(1.0f - square * square) : 0.0f", "1.0f : 0.0f", PAINTED),
+    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * feel::Size, unit = radius * Sub;\n    const float inner", PAINTED),
+    "the paint stays where the lids stood": (PAINT, "_lids == &lids && _made == lids.made()", "_lids == &lids", PAINTED),
+    "there is paint without a skin": (PAINT, "_shown             = tone > 0 && (", "_shown             = tone >= 0 && (", PAINTED),
+    "a pixel that the shade has a part of is painted as a whole": (PAINT, "256 - ((256 - part) * has >> 6)", "part + 0 * has", PAINTED),
+    "a strip with paint on it is kept while the lids move": (SCREEN_H, "if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;", "{}", PAINTED),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -404,8 +422,8 @@ FAULTS.update({
     "the style of a pack may be as large as it likes": (STYLE_KIND, " && pack.iris_size <= PackSizeMost;", ";", THREE_SIZES),
     "the table of fields allows a larger iris than the engine draws": (STYLE_KIND, "EYES_AS_WRITTEN, Screen, 0.15f, 0.76f,", "EYES_AS_WRITTEN, Screen, 0.15f, 1.00f,", THREE_SIZES),
     "a build with sizes is taken for one without": (SIZED, "return feel::Alive && style.iris_size", "return false && style.iris_size", THREE_SIZES),
-    "an eye is as much larger as it should be smaller": (SIZED, "return (style.iris_size - All[0].iris_size) * (1.0f / All[0].iris_size);", "return (All[0].iris_size - style.iris_size) * (1.0f / All[0].iris_size);", THREE_SIZES),
-    "the iris of every style has the radius of the pattern": (SIZED, "return Radius * feel::Size * (1.0f + larger(style));", "return Radius * feel::Size;", THREE_SIZES),
+    "an eye is as much larger as it should be smaller": (SIZED, "return (style.iris_size - pack.iris_size) *", "return (pack.iris_size - style.iris_size) *", THREE_SIZES),
+    "the iris of every style has the radius of the pattern": (SIZED, "return Radius * pattern_size() * (1.0f + larger(style));", "return Radius * pattern_size();", THREE_SIZES),
     "the screen does not tell the ball the size of its eye": (SCREEN, TELLS, ";", THREE_SIZES),
     "the drawing takes the size from the white and not from the pose": (SCREEN, "styles::larger(lids.style()) * pose.sized", "styles::larger(lids.style()) * std::min(pose.white * (1.0f / feel::SizeIn), 1.0f)", THREE_SIZES),
     "the pattern alone has the size of its style": (SCREEN, TELLS, "enlarge(look, styles::larger(lids.style()));", THREE_SIZES),
@@ -426,7 +444,7 @@ FAULTS.update({
     "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
     "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger;", "", THREE_SIZES),
     "the line of a small eye begins in the rows of the pattern's corners": (LINE, "slopes.inner * times", "slopes.inner", THREE_SIZES),
-    "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * feel::Size;", THREE_SIZES),
+    "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * pattern_size();", THREE_SIZES),
     "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
     "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
@@ -800,6 +818,16 @@ ELSEWHERE.update({
     "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
+
+# In a build that is given its styles while it runs, and with them the size of the pattern.
+LIVE = ["-DEYES_STYLES_LIVE"]
+ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name, file, old, new in (
+    ("the pattern of a pack that is given has the size of the build", SIZED, "return feel::Alive ? styles::of_pack().iris_size : 1.0f;", "return feel::Size;"),
+    ("a large pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeMost : feel::Size", "feel::Size"),
+    ("a small pack that is given has the room of the build", SIZED, "AnySize ? styles::PackSizeLeast : feel::Size", "feel::Size"),
+    ("the edges of a pack that is given have the room of the build", RASTER_H, "MaxLinks = int(12000 * LargestSize)", "MaxLinks = int(12000 * feel::Size)"),
+    ("the table of the fast spin has the room of the build", RASTER_H, "int(Centre * LargestSize) + 3", "int(Centre * feel::Size) + 3"),
+)})
 
 
 class Refused(Exception):

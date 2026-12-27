@@ -7,6 +7,7 @@
 #include "../kinds/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "../model/sized.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -109,10 +110,11 @@ public:
     }
     // That distance, squared, in pixels of the screen: where the black line around the iris and the edge of the white
     // end, or the halo of an eye that glows.
-    static constexpr float RimEnd = (Radius * feel::Size + 3.0f) * (Radius * feel::Size + 3.0f);
+    static constexpr auto rim_end = [](float size) { return (Radius * size + 3.0f) * (Radius * size + 3.0f); };
     float evenFrom() const
     {
-        constexpr float HaloEnd = Radius * feel::Size * (1.0f + feel::HaloReach) + 1.0f;
+        EYES_FROM_SIZE float HaloEnd = Radius * pattern_size() * (1.0f + feel::HaloReach) + 1.0f;
+        EYES_FROM_SIZE float RimEnd  = rim_end(pattern_size());
         return _halo > 0 ? HaloEnd * HaloEnd : RimEnd;
     }
     // The colour of the halo: that of the iris where it is brightest, as hot as it glows. It is known once whole()
@@ -164,17 +166,29 @@ private:
     static constexpr int StepsEach = 4;  // In a pixel of the distance.
     static constexpr int Steps     = StepsEach * 234;
     // With those beyond the rim, up to the corner of the screen. An eye that fills the screen has none to light.
-    static constexpr int AllSteps  = feel::Alive ? int(330.0f * StepsEach / feel::Size) + 1 : Steps;
+    static constexpr auto all_steps = [](float size) {
+        return feel::Alive ? int(330.0f * StepsEach / size) + 1 : Steps;
+    };
+    static constexpr int AllSteps  = all_steps(SmallestSize);  // So many have room.
     static constexpr int LiftStep  = Steps * 11 / 20;  // From here to the rim an eye without a white gets darker.
     static constexpr int CoreSteps = StepsEach * NearRadius;
     static constexpr int LightEach = 4 * StepsEach;  // The light changes so slowly from the middle to the rim.
-    // The steps are those of an eye that fills the screen. On the screen each is feel::Size as wide. So many of them
-    // lie within NearRadius there, in whole pieces of the light.
-    static constexpr int NearSteps = std::min((int(CoreSteps / feel::Size) + LightEach) / LightEach * LightEach, Steps);
+    // The steps are those of an eye that fills the screen. On the screen each is pattern_size() as wide. So many of
+    // them lie within NearRadius there, in whole pieces of the light.
+    static constexpr auto near_steps = [](float size) {
+        return std::min((int(CoreSteps / size) + LightEach) / LightEach * LightEach, Steps);
+    };
+    // From the square of a step to 16 times that of the distance on the screen, in parts of 1 << Finer.
+    static constexpr int Finer          = 10;
+    static constexpr auto square_factor = [](float size) { return int(size * size * (1 << Finer) + 0.5f); };
+    static constexpr auto has_room      = [](float size) {
+        return int64_t(all_steps(size) + 1) * (all_steps(size) + 1) * square_factor(size) < INT32_MAX;
+    };
+    static_assert(has_room(SmallestSize) && has_room(LargestSize));
     static constexpr int HaloSteps = int(feel::HaloReach * Steps);  // From the rim to where the halo ends.
     // So large may an iris be: styles::PackSizeMost of the screen, which is said beside the table of fields
     // (engine/kinds/style.h) and may not promise more than there is room for.
-    static_assert(!feel::Alive || Steps + HaloSteps < AllSteps,
+    static_assert(!feel::Alive || Steps + HaloSteps < all_steps(LargestSize),
                   "The IrisSize of the style of the pack is too large. The light around the iris has to end before the "
                   "corner of the screen: 0.76 is the largest IrisSize.");
     static_assert(Steps + HaloSteps < int(330.0f * StepsEach / styles::PackSizeMost) + 1,

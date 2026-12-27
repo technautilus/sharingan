@@ -17,17 +17,11 @@ namespace eyes::feel {
 // large, and the lids hold it: each touches it, so no white is seen above or below it, only at its sides. Both lids are
 // nearly halves of an oval, drawn by far points that pull little, so the corners are nearly round and nothing of the
 // eye is a tip. The outer corner lies a little higher than the inner one.
-inline constexpr Outline Shape     = {-1.42f,
-                                      0.20f,
-                                      1.42f,
-                                      -0.04f,
-                                      {-0.08f, -4.78f, 0.35f},
-                                      {0.10f, 4.09f, 0.35f},
-                                      {-0.08f, -4.09f, 0.35f},
-                                      {0.10f, 3.55f, 0.35f},
-                                      {-0.30f, -1.47f, 0.45f},
-                                      {0.10f, 2.93f, 0.35f},
-                                      {0.10f, 2.30f, 0.35f}};
+inline constexpr Outline Shape = {-1.42f, 0.20f, 1.42f, -0.04f,
+                                  {-0.08f, -4.78f, 0.35f}, {0.10f, 4.09f, 0.35f},
+                                  {-0.08f, -4.09f, 0.35f}, {0.10f, 3.55f, 0.35f},
+                                  {-0.30f, -1.47f, 0.45f}, {0.10f, 2.93f, 0.35f},
+                                  {0.10f, 3.17f, 0.35f}};
 inline constexpr float IrisSize    = 0.54f;  // The iris takes this part of the screen: the eye is 1.4 times as long.
 
 // Where the lids stand. Each has a number from 0, wide open, to 1, shut; the lower one has a short way. At the number
@@ -64,29 +58,6 @@ inline constexpr float FightDown   = 0.30f;
 // A clean white with the least warmth. It must be one colour of the panel: see styles/uchiha.h.
 inline constexpr Rgb White      = {240, 236, 232};
 inline constexpr float RimLine  = 5.0f;  // Pixels of the clean black line around the iris: the series draws it heavy.
-// The line along the lids, measured on the character page of the arc of Mugen Train, on his calm face: a heavy bow of
-// the darkest red above, three tenths of the radius of the iris over it. Its ends hang a little, and there it stops:
-// the steep sides of the eye have no line. So the line is thin at the corners, where a wide one would stand as a block.
-// Below a thin stroke under the iris, which reaches neither corner.
-inline constexpr Rgb LidLine        = {40, 24, 32};
-inline constexpr float UpperLineIn  = 0.10f;
-inline constexpr float UpperLine    = 0.32f;
-inline constexpr float UpperLineOut = 0.10f;
-inline constexpr float LowerLineIn  = 0.00f;
-inline constexpr float LowerLine    = 0.06f;
-inline constexpr float LowerLineOut = 0.00f;
-inline constexpr float TipIn        = 0.08f;
-inline constexpr float TipOut       = 0.14f;
-inline constexpr float TipOutDrop   = 0.06f;  // The end of the bow hangs a little.
-inline constexpr float LowerLineShut =
-    0.00f;  // Shut, the series draws one stroke, in a flat bow: that is the last arc of Shape.
-
-// The skin of the face around the eye, in the tone of a still by day (episode 25). One tone to the rim of the screen: a
-// skin that fades costs the watch much more in every picture.
-inline constexpr Rgb Skin       = {248, 216, 176};
-inline constexpr float SkinFull = 8.0f;
-inline constexpr float SkinEnd  = 8.0f;
-
 // Off: no light beside the iris. After the first blink it is still the round pattern, between its lids and on its
 // ball, which is much less work for each picture: the white, or the whole eye of the Rinnegan, is most of the rest.
 inline constexpr bool WholeEye  = true;

@@ -59,6 +59,7 @@ In `engine/view/`:
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
 | `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
 | `skin` | The colour around the eye, beyond the lids and their line, for a style that has one: a round patch that stands still. |
+| `paint` | What is painted on that skin and moves with the lids, for a style that has it: a shade around the line, and the fold above the upper lid. |
 | `halo` | The halo of an eye that glows, where it lies beyond the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
@@ -87,7 +88,7 @@ The lids work the same way. A lid follows the look, and comes nearer to it for e
 An eye is a character, and its traits are its own. Before you add an eye, a character, a pack, or an effect for one of them, write [its profile](packs/README.md#the-profile-of-an-eye): who it is, what only this eye does, whether its pattern turns, how it answers, what it never does, each with a source. The numbers follow from the profile, and not from the file that you copy.
 
 - [Understand the character first](../../../AGENTS.md#understand-the-character-first): the rule, for people and for AI agents.
-- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): ten kinds of characters, and the numbers to begin with.
+- [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): fifteen kinds of people, what is seen, the line that says it, and an eye that does it.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
 What a file or a pack leaves out is nobody's, and nothing of the Uchiha.
@@ -372,7 +373,7 @@ Write [the profile](packs/README.md#the-profile-of-an-eye) of the eye first. Its
 
 Then read [Drawing an eye that people know](ART.md): it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
 
-The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Make it yours*, change its colours, its shapes, its pupil and its lids, and take the drawing, the `pack.h` and the file of its style from *For a pull request*. That `pack.h` has the style, the character and the effects of the pack in which you made the eye, and with a style of your own that one too, which says only what you changed. Replace the character, the effects and what is left of that style with what the profile says. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
+The editor of the [living page](https://yunho7687.github.io/irisling/) writes these files, too: choose an eye, press *Copy and edit*, change its colours, its shapes, its pupil and its lids, and take the drawing, the `pack.h` and the file of its style from *For a pull request*. That `pack.h` has the style, the character and the effects of the pack in which you made the eye, and with a style of your own that one too, which says only what you changed. Replace the character, the effects and what is left of that style with what the profile says. Put them into your copy and go on with step 2. [Its README](../../../tools/eyes_web/README.md#make-an-eye) says what it can change. It has only the shapes that are drawn already, so a new one is a drawing, as here.
 
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
@@ -510,7 +511,7 @@ A style must keep these things, because the drawing relies on them, or because t
 
 - Both corners lie on the round screen.
 - Wide open, the lids and the shadow stand clear of the iris that rests in the middle. A pattern that turns fast is drawn without the lids then.
-- The white, the line along the lids and the skin are each one colour of the panel: red and blue in steps of 8, green in steps of 4.
+- The white, the line along the lids, the skin and the shade are each one colour of the panel: red and blue in steps of 8, green in steps of 4. The shade, and the line in a style with a fold, have no more of red, green or blue than the skin.
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1. A tall iris, below, also at its furthest looks up and down.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
@@ -559,6 +560,35 @@ inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. **One tone to the rim is the cheap one**, though it is the larger: it is laid two pixels at a time. Where a patch fades, each pixel is looked up by its distance from the middle, and there is no way around it. A build with a skin takes about another 6 KB of the fast memory: 3 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
+
+**A shade and a fold on the skin.** Around an eye with a skin a style can paint two things more. The *shade* is a wider band outside the line, in a colour of its own: make-up, dark rims, the orange of a sage. The *fold* is the thin line that a face has above the upper lid. Both move with the lids.
+
+![Four eyes open and shut: with a fold close above the lid, with a fold high above it, with a dark violet shade around both lids and a fold, and with an orange patch around the outer half](../../../docs/images/shade-and-fold.png)
+
+```cpp
+inline constexpr Rgb LidShade        = {128, 88, 104};  // One colour of the panel, no lighter than Skin.
+inline constexpr float UpperShadeIn  = 0.16f;  // So far above the line of the upper lid it reaches, in radii of the iris: at the inner corner,
+inline constexpr float UpperShade    = 0.26f;  // half way between the corners,
+inline constexpr float UpperShadeOut = 0.20f;  // and at the outer corner.
+inline constexpr float LowerShadeIn  = 0.20f;  // The same below the line of the lower lid.
+inline constexpr float LowerShade    = 0.36f;
+inline constexpr float LowerShadeOut = 0.26f;
+inline constexpr float ShadeIn       = 0.44f;  // It goes on so far beyond the inner corner, and is round there: 0 ends it at the corner.
+inline constexpr float ShadeOut      = 0.44f;  // The same beyond the outer one.
+
+inline constexpr float Fold     = 0.03f;  // How wide the fold is. It has the colour LidLine. 0: no fold.
+inline constexpr float FoldAway = 0.56f;  // It lies so far above the line of the upper lid,
+inline constexpr float FoldIn   = 0.20f;  // ends so far before the inner corner,
+inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It thins out at both ends.
+```
+
+- What you leave out is 0, and there is none of it. Without a skin neither is drawn.
+- The widths and the distance count straight up and down, not across the lid. So the shade is a little thinner beside a steep lid: give the corners more there.
+- A patch at one side only: leave the widths at the other corner at 0. `styles/sennin.h` does so.
+- The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
+- They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
+- In a style for a right eye, exchange the numbers of the two corners by hand, as for the line.
+- What it costs: every strip that has some of it is sent in each picture, as those of the line are, and each of its pixels is worked out. The sheet counts them: "pixels painted on the skin". It takes no fast memory: its tables, 1.7 KB, and its code lie in the other memories. No watch has measured it yet.
 
 **The faces of the lids.** An eye can smile, worry and be angry with its lids. Every style has these faces without a line of its own: the engine makes them from the lids at rest.
 
@@ -631,19 +661,23 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 ### Make a character
 
-1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. `characters/uchiha.h` says every number and explains it, so take the lines from there, but do not copy the whole file: its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
+1. Copy `characters/plain.h` to `characters/<name>.h` and add what makes this eye somebody: a number for each trait, and its effects. What you do not say is nobody's: the eye rests on you, blinks, and has no trait. Every line that you can write is in the list of [`engine/kinds/habits.h`](engine/kinds/habits.h), with what it is, its unit and its range, and `characters/makima.h` shows how such a file looks. In the first lines of the file write your own name. Do not copy `characters/uchiha.h`: it explains the numbers at length, but its stares, its glare and its tiredness are those of an Uchiha. A character for single eyes of a pack takes what it leaves out from the character of the pack: see `characters/still.h`. Go through them with [the profile](packs/README.md#the-profile-of-an-eye) beside you: [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom) says where to begin, [an example](../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to the numbers, and for what no source says there are [the quiet values](characters/README.md#quiet-values).
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
 3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has none, and a tap only makes the eye look at you.
 4. Look at it for a while. Pauses say more than movement:
 
    ```bash
-   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name> && cmake --build build/preview_<name>
+   cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name>
+   cmake --build build/preview_<name> --target gaze_preview eye_sheet   # only these two: without --target it is everything
    build/preview_<name>/gaze_preview film build/out.rgb three_tomoe 60  # a minute of its life, at half size
    magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif
    build/preview_<name>/gaze_preview count three_tomoe                  # how often it does what in a minute, as a mean of 80
+   build/preview_<name>/eye_sheet three_tomoe                           # its sheet: all that it does, and what nobody has chosen
    ```
 
-   A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others.
+   A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others. [The sheet](packs/README.md#the-sheet-of-an-eye) is there to be laid beside the profile. The first lines of `tools/eyes_preview/gaze_preview.cpp` say how to film a tap, a finger and shaking.
+
+   This build has the eyes of the watch as it comes. To see your character in an eye of a pack, name the pack too: with `-DEYES_PACK=chainsaw` before `-DEYES_CHARACTER=<name>` it is the eye `makima`, which is rings and has no pattern of anybody's power.
 5. Run `build/eyes_preview/eye_character_test_<name>` in the usual build. It tests what a character must keep.
 6. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
 
@@ -691,6 +725,18 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 ![An Uchiha, Rengoku and Tanjiro, shaken as hard, the last two before and after](../../../docs/images/fight-round.gif)
 
 Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
+
+The same numbers make different people. What tells them apart most is how long a look takes, `JumpLeast`, and how soon the next one comes, `LockFrom`:
+
+![An Uchiha, Neji, Sakura and Naruto in Sage Mode while the watch is shaken: Neji goes to each point in one exact jump and his lids hardly move, the lids of Sakura fly open at each quick look, and the sage rolls his look slowly aside under heavy lids](../../../docs/images/four-fights.gif)
+
+| | `FightReach` | `FightLids` | `FightBall` | A look takes | The iris goes this part of the opening |
+| --- | --- | --- | --- | --- | --- |
+| Neji: short and exact | 1.8 | 0.08 | 0.02 | 0.02 s and more | 33 %, before 18 % |
+| Sakura: quick and alarmed | 1.5 | 0.25 | 0.03 | 0.03 s and more | 27 % and more, before 18 % |
+| The sage: heavy | 1.7 | 0.20 | 0.06 | 0.8 s and more | 43 %, before 25 % |
+
+The parts are from the sheet of the eye, which calls a fight hardly seen below 27 %: `eye_sheet_pack_<name>`. Sakura fights only while the shaking is weak, and is dizzy after that: so hers is that of weak shaking, and in the film she is shaken at 1.5 g and the others at 3 g.
 
 **An eye that does not fight** can still show that the shaking has become hard. All four numbers are off by default.
 
@@ -747,7 +793,7 @@ A character that says nothing is `Disturbed` and blinks once: a fight is a trait
 
 *The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
 
-`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
+`Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so, and `curious`: the maker of [`nova`](packs/nova/README.md) lets that eye turn. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
 An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
 
@@ -827,7 +873,7 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` and `{{"none"}}` have no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
-- `{{"none"}}` is no effect: a tap only makes the eye look at you. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
+- `{{"none"}}` is no effect: a tap only makes the eye look at you. All the rest of the answer stays: the wait (`TapWaitFrom`), a blink before or after it, and the lid that hangs goes up. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
@@ -860,7 +906,7 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 `Droop` lets the upper lid of an eye hang at rest: 0 is where the style has it, 1 would be shut, and 0.6 is the most. It is the trait of one who is proud, tired or bored, and not the shape of the eye, so two characters with one style may differ in it.
 
-- When the eye has used its power, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
+- When the eye has answered a tap, with an effect or without one, and in a fight, the lid is up where `UpperAlert` of the style says. It stays there for `AlertTime` seconds and then sinks again, in about two seconds.
 - A stare opens the eye as before. When it loses interest, the lid never goes up for that.
 - With 0.45 the lid of an ordinary eye reaches over its pupil. Look at yours: it depends on `UpperRest` of the style.
 
@@ -1015,6 +1061,8 @@ A part of your own has its sheet by itself, under its name: `eye_cost_pack_<name
 - Two things laid over the eye in one picture which the default never has together get a sentence of their own.
 - The bytes are what the tables ask of the fast memory. A larger iris has larger tables. Whether each finds a piece that is large enough, only the line in the log of the watch says: see [On the watch](#on-the-watch).
 - *Pixels are lit that no count of this sheet knows* means that something new is drawn. Give it a count in [`tests/eye_cost.h`](../../../tests/eye_cost.h). It is found only outside the opening of the lids: what is new inside it you have to count unasked.
+
+For a character by itself, only the first of these matters, and what it says of eyes at rest and alive. A sentence about a change between two eyes of `uchiha` tells you nothing: your eye has other neighbours.
 
 A count beyond the default is no verdict. It says what to look at on the watch, and belongs into your pull request. Less than 10 % more is not told: another choice throws its dice in another order, and other things happen to meet in one picture.
 

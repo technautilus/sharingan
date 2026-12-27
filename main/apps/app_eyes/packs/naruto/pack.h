@@ -9,7 +9,7 @@
 #define EYES_STYLE     naruto
 #define EYES_CHARACTER naruto
 
-// The lids of the pack are those of his own eye. The fox has black rims, the sage narrower lids and the orange around
+// The lids of the pack are those of his own eye. The fox has black rims, the sage narrower lids and the orange beside
 // them, and the last eye the lighter skin and line of a face beside a cloak of light.
 #define EYES_STYLES (kyuubi, kyuubi), (sennin, sennin), (rikudo_sennin, rikudo_sennin)
 

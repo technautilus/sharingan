@@ -16,6 +16,7 @@
 #include "inversion.h"
 #include "iris.h"
 #include "lids.h"
+#include "paint.h"
 #include "signs.h"
 #include "skin.h"
 #include "tears.h"
@@ -119,6 +120,9 @@ public:
     Ground ground(int strip) const
     {
         const Ground night = ground(strip, _lidded, *_lids, _raster, *_halo, *_tears, _inversion);
+        // What is painted on the skin goes with the lids.
+        if constexpr (styles::Painted)
+            if (_paint->in(strip * EyeRaster::StripRows, EyeRaster::StripRows)) return Ground::None;
         if constexpr (styles::Skinned) return _skin->ground(night, strip * EyeRaster::StripRows, EyeRaster::StripRows);
         return night;
     }
@@ -183,6 +187,10 @@ public:
     const EyeFigure& figure() const  // For the tests.
     {
         return *_figure;
+    }
+    const auto& paint() const  // For the count of the tests: it lies in the other memory, so parts() has it not.
+    {
+        return _paint;
     }
     float speed() const
     {
@@ -260,6 +268,7 @@ private:
     const Fast<Tears> _tears = make_slow<Tears>();
     Inversion _inversion;
     [[no_unique_address]] decltype(skin_of_the_build()) _skin = skin_of_the_build();
+    [[no_unique_address]] decltype(paint_of_the_build()) _paint = paint_of_the_build();
 
     std::array<PartTimes, Halves> _times{};
     std::array<uint32_t, TintJobs> _tinted{};  // Each job for itself: two cores may be at two jobs of one half.

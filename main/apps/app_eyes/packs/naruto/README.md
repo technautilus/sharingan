@@ -1,6 +1,6 @@
 # naruto: the four eyes of Naruto Uzumaki
 
-![A clear blue eye blinks and looks around; after a tap its lower lid is pushed up in a grin, then both lids fly open, and at a key its round pupil becomes an upright slit in a red iris](preview.gif)
+![A clear blue eye blinks and looks around; after a tap its lower lid is pushed up in a grin, then both lids fly open, and at a key its round pupil becomes an upright slit in a red iris, which then opens with angry lids](preview.gif)
 
 The hero of the story that the eyes of the watch come from has no Sharingan, but he has four eyes all the same. The right key goes from one to the next, as he got them. In the preview the eye is tapped, and then the key is pressed.
 
@@ -10,7 +10,7 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 | --- | --- |
 | [`naruto`](../../../../../tools/eyes/patterns/naruto.py) | **His own.** Clear blue in two flat tones, a round pupil, and one tall light at its left. A heavy black bow lies over it, whose outer end sinks to a point. |
 | [`kyuubi`](../../../../../tools/eyes/patterns/kyuubi.py) | **The Nine-Tails breaks out in him.** Red, with the upright slit of a fox. His skin is red with the light of its chakra. Black rims run all around the eye, heavy above and below, and pointed at both corners. It is the one that its power tires. |
-| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. The paint of the toads is all around it, orange to the rim of the screen, his lids are narrower, so that the upper one hides the top fifth of the iris, and his outline is the heaviest of the four. |
+| [`sennin`](../../../../../tools/eyes/patterns/sennin.py) | **Sage Mode.** Golden, with the short lying bar of a toad's eye, round at its ends. The paint of the toads lies around its outer half, orange to the rim of the screen, his lids are narrower, so that the upper one hides the top fifth of the iris, and his outline is the heaviest of the four. |
 | [`rikudo_sennin`](../../../../../tools/eyes/patterns/rikudo_sennin.py) | **Six Paths Sage Mode.** Bright yellow. The slit of the fox lies across the bar of the toad, and they make a cross whose arms thin to their ends. His lids stand open, clear of the iris. His face has no paint, and is light beside his bright cloak. The outline of the eye is a greyish brown, not black: broad above, and thin below. |
 
 Each eye is Naruto in another state, and each behaves so:
@@ -19,7 +19,7 @@ Each eye is Naruto in another state, and each behaves so:
 | --- | --- | --- | --- |
 | `naruto` | Never rests: he blinks fast, looks about and right back at you, and stares with his eyes wide open. Now and then he laughs at you with shut lids, and grins. | He grins: the lower lid is pushed up for a second, over half of the pupil. Then he means it: the lids fly open, a little angry, and he is nearer and does not blink. Now and then the chakra wells up in three waves instead. | Gets dizzy: his look swims, and then a black spiral turns in the iris. Hard: he is knocked out for a moment, with an X. When it is over the spiral slows down, he blinks it away, laughs, and is himself again. |
 | `kyuubi` | His look never leaves you, and his lids are angry by a half. His iris trembles, and now and then it draws tight for a moment. He seldom blinks, and fast. Now and then the lower lid creeps up: he sneers. | The lids narrow and get angry, the iris shrinks and trembles, harder and harder. Then it breaks open, the lids are torn apart, and at the height everything stops. Now and then it thumps like a heart instead. Afterwards he is tired. | A little is enough. He fights with wholly angry lids, and then glares at you for a long time. |
-| `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. Now and then he takes a deep breath: the lid sinks half way, and rises. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness and looks about, with worried lids. Then he takes a deep breath, and is still again. |
+| `sennin` | Nothing is fast. His look glides a little way and glides back, and he blinks slowly. Now and then he takes a deep breath: the lid sinks half way, and rises. | He gathers: for more than two seconds nothing moves but the bar, which draws together evenly. Then the lids open once, wide and slowly, the iris comes nearer in one wave, and all of it sinks back. | Weakly: nothing. Hard: he loses his stillness, but nothing gets fast: with worried lids that sink he rolls his look far aside, and there the lids fly open. Then he takes a deep breath, and is still again. |
 | `rikudo_sennin` | Open lids and even blinks. His look jumps far aside and up, the lids narrow a little while it holds the place, and it jumps back. | He has sensed something: the look is up and aside at once, stays there for a second while the lid sinks a little, and is back on you. Then the lids are wider than at rest, and the chakra wells up once, evenly. | Nothing, weakly or hard. When it is over he blinks. After hard shaking he looks aside once instead, to something that he has sensed. |
 
 ![The same blue eye four times, side by side, with the four characters: the first looks about, the second trembles, shrinks and breaks open, the third glides and gathers, the fourth looks far aside and up and is back](characters.gif)
@@ -30,7 +30,7 @@ Each eye is Naruto in another state, and each behaves so:
 
 *What each of them does by itself, now and then: [`Cheer`](../../effects/README.md#cheer), [`Sneer`](../../effects/README.md#sneer), [`DeepBreath`](../../effects/README.md#deep_breath) and [`Notice`](../../effects/README.md#notice). No two of them are alike, and none is a use of the power.*
 
-![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and looks about below, a little worried; the yellow one stays still](shaken.gif)
+![The four eyes shaken weakly above and hard below: a spiral, and below also an X, in the blue eye, which laughs when it is over; the red one darts about with angry lids and glares; the golden one is still above and rolls its look far aside below, with lids a little worried, and then takes a deep breath; the yellow one stays still, and after hard shaking looks up and aside once](shaken.gif)
 
 *The four eyes shaken for as long as the bar is white: above at 1.5 g, below at 3 g.*
 
@@ -94,12 +94,11 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Habits | No jump at all. When his look moves, it glides a little way, slowly, and glides back. Slow, whole blinks. He is never a still picture for longer than about six seconds, because a watch on which nothing moves looks stopped; the stillness in which nothing moves belongs to the signature. Once or twice in a minute he takes a deep breath: the upper lid sinks half way, slowly, and rises (`DeepBreath`). The lids do not shut, as no source says that they do. A conclusion from the stillness: "The first challenge is 'Don't move'", and to take in the energy of nature takes a long time (episode 155 [17]). His lids are level: no smile, and no anger, also not in a fight. |
 | A tap | Does not startle him. The eye stays as it is, and gathers; then comes the one opening. |
 | A finger | Nothing gives way: the bar stays where it lies, for as long as the finger does. A conclusion from the stillness. |
-| Shaking | Weakly: unmoved, as in the rain. Hard: he loses it. A bird lands on his shoulder, his concentration is gone and he falls (episode 156 [8]): the eye flies open, blinks fast, looks about, worried by a half, for a moment the boy again. It is the only worry in this pack. Then he gathers himself with a deep breath, and is still. |
+| Shaking | Weakly: unmoved, as in the rain. Hard: he loses it. A bird lands on his shoulder, his concentration is gone and he falls (episode 156 [8]): the eye flies open, blinks fast, looks about, worried by a half, for a moment the boy again. It is the only worry in this pack. Then he gathers himself with a deep breath, and is still. Today he does not look about fast: each look takes most of a second, because his look has one speed for all that it does. The lids sink for it and fly open when it has arrived. |
 | Effects | `Gather`: the bar draws together, and the one opening lets it go. It was made for this eye, because no other fits: `Heartbeat` is not for calm eyes, `ChakraSurge` comes in three waves, and no source speaks of a light in the eye. |
 | Never | Restless looks, small jumps, quick or double blinks, trembling, rage, a glow, a stare that threatens. |
 | Not known | How he blinks, and whether his eyes are open or shut while he gathers. |
-| Skin and line | The orange is the paint around his eyes, "orange pigmentation around his yellow eyes" (chapter 418, page 6 [14]). In the still it is a patch around the outer half of the eye, and at the inner corner there is ordinary skin. [15] The engine has one tone of skin, so here the orange goes to the rim of the screen. The outline is the heaviest above, and grows below towards the outer corner, as in the still. [15] |
-| Not possible yet | The edge of the orange patch: see [What is missing](#what-is-missing). |
+| Skin and line | The orange is the paint around his eyes, "orange pigmentation around his yellow eyes" (chapter 418, page 6 [14]). In the still it is a patch around the outer half of the eye, and at the inner corner there is ordinary skin. [15] So it is here: it begins above the middle of the iris, is 0.56 radii of the iris high at the outer corner, and goes on to the rim of the screen, which cuts off the last part of it. In the still it ends 1.65 radii beyond the corner. The outline is the heaviest above, and grows below towards the outer corner, as in the still. [15] |
 
 **Sources.** [7] [Sage Mode](https://naruto.fandom.com/wiki/Sage_Mode), as a pointer to chapter 409. [8] [*Naruto: Shippuden*, episode 156](https://naruto.fandom.com/wiki/Surpassing_the_Master), after chapters 417 to 420. [14] [Naruto Uzumaki](https://naruto.fandom.com/wiki/Naruto_Uzumaki), as a pointer to chapter 418. [15] [A still at CBR](https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/09/Naruto-sage-mode-Cropped.jpg). [17] [The official page of episode 155](https://naruto-official.com/en/anime/naruto2/list/01_599), "The First Challenge".
 
@@ -132,14 +131,13 @@ Each signature has a part in the lids or in the look that none of the others has
 | --- | --- | --- | --- |
 | `naruto` | Smile 0.15, slant 0: the smile is not there. The laughing bow is, now and then, by itself. | Nothing. The laughing bow one time in five was a wish of the art director. It is a gesture now, because in the stills of his grin the eyes are open. | Dizzy, then a fast double blink, and the grin: all of it is there. The second blink is the laugh. |
 | `kyuubi` | Slant 0.5, which is there. The iris draws tight for a moment, and the lids do not move. Now and then the smile is 0.5, as a sneer: this is there. | The slant is there: it goes to 1 while the iris shrinks, and 0.6 of it stays through the stop, because all of it would hide that the lid is torn open. Lids that are torn all the way open. | Slant 1, and it stays for the whole glare: this is there. |
-| `sennin` | Level, smile 0. | Nothing: no blink before it or after it, which is there. | Weakly: nothing. Hard: the lids fly open and the slant is -0.5, which is there. Two fast blinks are not. Looks to three places. Then he is level and still. Slant 0 in every fight. |
+| `sennin` | Level, smile 0. | Nothing: no blink before it or after it, which is there. | Weakly: nothing. Hard: the lids fly open and the slant is -0.5, which is there. Looks to two or three places, slowly and far. Two fast blinks are not there. Then he is level and still. Slant 0 in every fight. |
 | `rikudo_sennin` | The upper lid high. Slant 0, smile 0. The lids narrow by a fifth when he looks aside, which is there. | Nothing. | Weakly: nothing. Hard: the look aside of the signature, once, which is there. |
 
 ## What is missing
 
 The engine cannot draw these yet, so the four eyes are without them:
 
-- **The edge of the orange paint** of Sage Mode. It should be a patch, widest beyond the outer corner, with ordinary skin at the inner one. Now all of the skin is orange.
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him. The screen shows only what lies close around the eye, and they lie further down.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 - **A lid with a corner.** The lids of the anime are nearly straight strokes that meet at an angle. Here a lid is one bow.
@@ -149,7 +147,7 @@ The engine cannot draw these yet, so the four eyes are without them:
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/naruto.h`](../../styles/naruto.h): measured from pictures of the anime. Large, open and nearly level, with an outer corner close to the iris, and an iris that touches both lids. The iris takes 44 % of the screen, against 42 % in the watch as it comes. The line along the lids is nearly black, and the skin that of his face. |
-| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): broad black rims, a skin red with the chakra, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids, the line and the skin. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
+| What single eyes change | [`kyuubi`](../../styles/kyuubi.h): broad black rims, a skin red with the chakra, and lids that open only half as wide as those of the others. [`sennin`](../../styles/sennin.h): the lids, the line, and the orange around the outer half of the eye, on the skin of the pack. [`rikudo_sennin`](../../styles/rikudo_sennin.h): an upper lid that stands clear of the iris, a look aside that goes above the level, the line, the skin, and a lighter white, because that skin is nearly white itself. |
 | Its characters | One for each eye: [`naruto`](../../characters/naruto.h), [`kyuubi`](../../characters/kyuubi.h), [`sennin`](../../characters/sennin.h) and [`rikudo_sennin`](../../characters/rikudo_sennin.h). [The page of the characters](../../characters/README.md#the-four-of-naruto) has their numbers. |
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | What each does by itself | `naruto`: `Cheer`. `kyuubi`: `Sneer`. `sennin`: `DeepBreath`. `rikudo_sennin`: `Notice`. [They](../../effects/README.md#cheer) came with this pack too. |
@@ -167,11 +165,11 @@ Without a watch, and as the preview above was made:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview --target gaze_preview_pack_naruto
-build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 13 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
+build/eyes_preview/gaze_preview_pack_naruto film build/out.rgb naruto 14 2 1 -1 -1 0.6 7.6 4.2    # a tap after 4.2 s, a key after 7.6 s
 magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif                          # with ImageMagick
 ```
 
-`preview.gif` is that film from 2.6 s to 11.6 s, with every second picture and 96 colours.
+`preview.gif` is that film from 2.6 s to 13.4 s, with every second picture and 96 colours.
 
 ## Measured on the watch
 
@@ -179,16 +177,16 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 | The largest in one picture | This pack | The watch as it comes |
 | --- | --- | --- |
-| Pixels filled with colour | 57,127 | 90,755 |
-| Lit pixels | 170,580 | 89,831 |
-| Rows with light in them | 466 | 297 |
+| Pixels filled with colour | 57,127 | 92,290 |
+| Lit pixels | 170,580 | 89,072 |
+| Rows with light in them | 466 | 299 |
 | Strips sent in ten pictures | 242 | 205 |
-| Pixels dimmed by the lids | 9,689 | 9,837 |
+| Pixels dimmed by the lids | 9,689 | 9,831 |
 | Pixels of the line along the lids | 27,118 | 0 |
 | Pixels of the skin | 161,591 | 0 |
-| Pixels of the halo in the night | 12,670 | 14,032 |
+| Pixels of the halo in the night | 12,670 | 13,664 |
 | Outlines drawn | 6 | 30 |
-| Fast memory for the tables | 137,040 bytes | 131,328 bytes |
+| Fast memory for the tables | 137,040 bytes | 131,372 bytes |
 
 The skin is what costs: the whole screen is lit in every calm picture. It has one tone to the rim, because one that fades asks for much more time. The heaviest scene in strips is `Grin` in the eye of Naruto himself, the largest halo is that of `ChakraSurge` in the same eye, and the longest line is that of the sage in `Gather`: these three and the eye at rest are the pictures to look at on a watch. The line is as wide as in the stills. [Measured, or not](../README.md#measured-or-not) says how one is asked.
 
@@ -217,18 +215,18 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `naruto` | Signature | It is never still for long: it blinks fast and looks about, and now and then it laughs with shut lids. Its power is mostly a grin: the lower lid comes up, and then the eye is wide open and close to you. | 它静不了多久：快速眨眼，四处张望，时不时闭着眼笑。它的力量多半是咧嘴一笑：下眼睑抬起，然后眼睛大睁，靠近你。 | 長くはじっとしていません。素早くまばたきし、あちこちを見て、ときどき目を閉じて笑います。力はたいてい笑顔です。下まぶたが上がり、それから目を見開いて近づきます。 |
+| `naruto` | Signature | It blinks fast, looks about, and now and then laughs with shut lids. Its power is mostly a grin: the lower lid comes up, and then the eye is wide open. | 它快速眨眼，四处张望，时不时闭着眼笑。它的力量多半是咧嘴一笑：下眼睑抬起，然后眼睛大睁。 | 素早くまばたきし、あちこちを見て、ときどき目を閉じて笑います。力はたいてい笑顔です。下まぶたが上がり、それから目を見開きます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | It gets dizzy: its look swims, and when you shake more strongly a spiral turns in the iris. When it is hard, it is knocked out for a moment and shows an X. When it is over, it laughs. | 它会头晕：视线打转，摇得更重时，虹膜里出现旋转的螺旋。用力摇晃时，它会晕倒一瞬，露出一个叉。停下后，它会笑。 | 目を回します。視線が泳ぎ、もう少し強く揺さぶると虹彩の中で渦が回ります。激しく揺さぶると、一瞬気絶してバツ印が出ます。収まると、笑います。 |
-| `kyuubi` | Signature | Its look stays on you, and its lids slant a little, angrily. Now and then the lower lid creeps up in a sneer. Its power is mostly rage: the iris shrinks and trembles, breaks open wide, and stops dead at the height. | 它的视线停在你身上，眼睑微微斜着，带着怒气。下眼睑时不时慢慢抬起，像在冷笑。它的力量多半是怒火：虹膜缩小、颤抖，猛然张开，在最高点突然停住。 | 視線はあなたから離れず、まぶたは怒ったように少しつり上がっています。ときどき下まぶたがじわりと上がり、あざ笑います。力はたいてい怒りです。虹彩が縮んで震え、一気に大きく開き、頂点でぴたりと止まります。 |
+| | Shaken | It gets dizzy: its look swims, and a spiral turns in the iris. Hard shaking shows an X for a moment. When it is over, it laughs. | 它会头晕：视线打转，虹膜里出现旋转的螺旋。用力摇晃时，有一瞬会出现一个叉。停下后，它会笑。 | 目を回します。視線が泳ぎ、虹彩の中で渦が回ります。強く揺さぶると、一瞬バツ印が出ます。収まると、笑います。 |
+| `kyuubi` | Signature | Its look stays on you, and its lids slant a little, angrily. Its power is mostly rage: the iris shrinks and trembles, and then breaks open wide. | 它的视线停在你身上，眼睑微微斜着，带着怒气。它的力量多半是怒火：虹膜缩小、颤抖，然后猛然张开。 | 視線はあなたから離れず、まぶたは怒ったように少しつり上がっています。力はたいてい怒りです。虹彩が縮んで震え、一気に大きく開きます。 |
 | | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
-| | Shaken | A little is enough: it fights with angry lids. Then it keeps them narrow for two to four seconds and looks at you. | 轻轻一摇就够了：它竖起怒眼战斗，然后眯着眼睛看你两到四秒。 | 少し揺さぶるだけで、怒りの目つきで戦います。そのあと二秒から四秒、目を細めてあなたを見ます。 |
-| `sennin` | Signature | Its look glides aside and back, and now and then the upper lid sinks and rises slowly, like a deep breath. With its power the pattern draws together for more than two seconds, and then the eye opens wide once. | 视线滑向一侧，再滑回来。上眼睑时不时慢慢落下又抬起，像一次深呼吸。发动力量时，花纹收拢两秒多，然后眼睛大大睁开一次。 | 視線が横へ滑り、また滑って戻ります。ときどき上まぶたが深呼吸のようにゆっくり下がり、また上がります。力を使うと、模様が二秒以上かけて縮まり、それから目が一度大きく開きます。 |
+| | Shaken | Light shaking is enough: its lids turn angry, and its look jumps from point to point. Then it looks at you with narrow lids. | 轻轻一摇就够了：它竖起怒眼，视线从一点跳到另一点。停下后，它眯着眼睛看你。 | 軽く揺さぶるだけで怒りの目つきになり、視線が点から点へ跳びます。収まると、目を細めてあなたを見ます。 |
+| `sennin` | Signature | Its look glides aside and back. With its power the pattern draws together for more than two seconds, and then the eye opens wide once. | 视线滑向一侧，再滑回来。发动力量时，花纹收拢两秒多，然后眼睛大大睁开一次。 | 視線が横へ滑り、また滑って戻ります。力を使うと、模様が二秒以上かけて縮まり、それから目が一度大きく開きます。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
-| | Shaken | Light shaking does not move it. When it is hard, it loses its stillness: its look jumps about, and its lids are worried. Then it takes a deep breath with its lids. | 轻轻摇晃时它不动。用力摇晃时，它失去平静：视线跳来跳去，眼神担忧。停下后，眼睑慢慢落下再抬起，像一次深呼吸。 | 軽く揺さぶっても動きません。強く揺さぶると静けさを失い、視線が跳び回り、心配そうな目つきになります。収まると、まぶたが深呼吸のようにゆっくり下がり、また上がります。 |
-| `rikudo_sennin` | Signature | Its look jumps up and far aside, holds there with narrower lids and jumps back. With its power it looks at a place where you see nothing, for about a second, and is back on you. | 视线远远跳向斜上方，眼睑略微收窄，停住，再跳回来。发动力量时，它看向一个你什么也看不到的地方，约一秒，再回到你身上。 | 視線が斜め上へ遠く跳び、まぶたを少し細めて止まり、跳んで戻ります。力を使うと、あなたには何も見えない場所を一秒ほど見て、あなたに戻ります。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look rolls slowly far aside, with worried lids. Then its upper lid sinks and rises slowly, like a deep breath. | 轻轻摇晃时它不动。用力摇晃时，视线慢慢转向一侧深处，眼神担忧。停下后，上眼睑慢慢落下再抬起，像一次深呼吸。 | 軽く揺さぶっても動きません。強く揺さぶると、心配そうな目つきで視線がゆっくり大きく横へ動きます。収まると、上まぶたが深呼吸のようにゆっくり下がり、また上がります。 |
+| `rikudo_sennin` | Signature | Its look jumps up and far aside, holds there and jumps back. With its power it looks for about a second at a place where you see nothing. | 视线远远跳向斜上方，停住，再跳回来。发动力量时，它看向一个你什么也看不到的地方，约一秒。 | 視線が斜め上へ遠く跳び、止まり、跳んで戻ります。力を使うと、あなたには何も見えない場所を一秒ほど見ます。 |
 | | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks, or after hard shaking looks up and aside once. | 无论摇得多用力，它都不动。停下后，它眨一次眼；用力摇晃之后，则向斜上方看一眼。 | どれだけ強く揺さぶっても動きません。収まるとまばたきします。強く揺さぶったあとは、一度斜め上を見ます。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks, or looks up and aside once. | 无论摇得多用力，它都不动。停下后，它眨一次眼，或者向斜上方看一眼。 | どれだけ強く揺さぶっても動きません。収まると、まばたきするか、一度斜め上を見ます。 |
 
 ## Made by
 

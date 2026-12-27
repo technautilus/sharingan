@@ -52,7 +52,7 @@ public:
 
 private:
     // The radius of the iris in pixels: of the pattern of the pack. No eye of the pack is larger.
-    static constexpr float IrisRadius = Radius * feel::Size;
+    static constexpr float IrisRadius = Radius * LargestSize;
     // Where a streak runs: its middle, in radii of the iris from the middle of the eye, and half of its width. And
     // the part of the way of the blood in which it runs from the lid to the rim.
     struct Streak {
@@ -94,7 +94,9 @@ private:
     // bleeds now has: it is the eye of the lids that set() was given.
     static constexpr auto SpansOf = [] {
         std::array<std::array<Span, Streaks>, std::tuple_size_v<decltype(styles::All)>> all{};
-        for (std::size_t i = 0; i < all.size(); ++i) all[i] = Around(styles::iris_radius(styles::All[i]));
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            all[i] = Around(IrisRadius * (1.0f + styles::larger(styles::All[i], styles::All[0])));
+        }
         return all;
     }();
     float irisRadius() const

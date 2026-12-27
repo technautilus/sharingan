@@ -43,9 +43,9 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 
 **Under a finger** nothing turns either. It pushes the look of Hinata away a little, and she comes back softly. Neji does nothing: he has seen it coming. The iris of Toneri is pushed away and comes back slowly. The look of Boruto goes with the finger, exactly.
 
-**When you shake the watch:** weak shaking does not move Neji and Toneri. Hinata gets dizzy: her look swims, and then a spiral turns in her eye. When it is gone she looks at you, and holds that look for some seconds. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump under cold lids, and when it is over he glares at you, without a light. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+**When you shake the watch:** weak shaking does not move Neji and Toneri. Hinata gets dizzy: her look swims, and then a spiral turns in her eye. When it is gone she looks at you, and holds that look for some seconds. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with one exact jump, far enough to be seen in an eye that its iris nearly fills, his lids cold, and when it is over he glares at you, without a light. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
 
-![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once and he smiles when it is over, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
 
 *From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 
@@ -175,9 +175,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**Not measured** as it is now: with a line along the lids, a skin around the eye, a style and a character for each eye, the effects `SoftBeats`, `Tide` and `Omen`, gestures, and changes that do not turn. A line and a skin cost time in every picture. In the first pack that a watch has measured with them, pictures were late in every scene, and this pack has less time to give.
+**Measured** on 27 December 2026, at commit 6b5ffe76, in one run of the measuring firmware on a C152. Not measured on a C152-V11. Since then each eye has got a habit of its own, its lids do more, and the fight of Neji has been changed, so that it is seen. All of that is **not measured**.
 
-What a watch has measured is this pack without them. In two runs of the measuring firmware on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne; a pack should have half a millisecond at least:
+No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.25 ms more work. 27,839 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
+
+Before it had a line and a skin it was in time without that line. In two runs on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne then; a pack should have half a millisecond at least:
 
 | | Far sight, heartbeat | Glow | Negative | Fight |
 | --- | --- | --- | --- | --- |
@@ -186,7 +188,7 @@ What a watch has measured is this pack without them. In two runs of the measurin
 | `tenseigan` | 4 ms or more | 1 ms | 1.5 ms | 1.25 ms |
 | `jogan` | 4 ms or more | 2.75 ms | 3.5 ms | 2.75 ms |
 
-The glow of the activated Byakugan has the heaviest picture: 17.05 ms. The first run, at commit 8c976d9, left it and the Tenseigan only 0.25 ms in a glow. So their patterns were made lighter: the flower is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63.
+The glow of the activated Byakugan had the heaviest picture then: 17.05 ms. The first run, at commit 8c976d9, left it and the Tenseigan only 0.25 ms in a glow. So their patterns were made lighter: the flower is 6 outlines now and not 12, and looks the same. The activated Byakugan is 6 outlines and not 11, and its wreath has 50 hairs, where it had 63.
 
 The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack asks for now:
 
@@ -194,17 +196,17 @@ The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack 
 | --- | --- | --- | --- |
 | Pixels of the skin around the eye | 163,615 | none | new |
 | Pixels of the line along the lids | 15,184 | none | new |
-| Pixels of the halo, when the Tenseigan glows | 22,354 | 14,032 | 59 % more |
-| Pixels dimmed by the lids, when Hinata is shaken | 15,856 | 9,837 | 61 % more |
-| Lit pixels, as the skin fills the screen | 170,580 | 89,831 | 90 % more |
+| Pixels of the halo, when the Tenseigan glows | 22,354 | 13,664 | 64 % more |
+| Pixels dimmed by the lids, when Hinata is shaken | 15,856 | 9,831 | 61 % more |
+| Lit pixels, as the skin fills the screen | 170,580 | 89,072 | 92 % more |
 | Strips sent in ten pictures, when the Jōgan is shaken hard | 261 | 205 | 27 % more |
-| Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 90,755 | 86 % more |
+| Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 92,290 | 83 % more |
 | Pixels from the table of the fast spin, as nothing turns | none | 30,100 | none |
 | Outlines, when the Tenseigan becomes another eye | 12 | 30 | 60 % less |
-| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,612 | 70 % less |
-| Bytes of the fast memory, for all tables | 124,092 | 131,328 | 7,236 less, as the figure of this pack, 19,628 bytes, lies in the slow memory |
+| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,613 | 70 % less |
+| Bytes of the fast memory, for all tables | 124,092 | 131,372 | 7,280 less, as the figure lies in the slow memory |
 
-Without the line and the skin most of what is more comes from the large iris: that pack left 19,983 bytes of the fast memory, and no table lay outside it. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+[Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 
@@ -222,18 +224,18 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `byakugan` | Signature | It cannot hold your look: its own slips down and aside, and comes back. Now and then it looks down with worried lids, then up at you, and smiles a little. After a tap it stays on you, and the iris swells twice, softly. | 它不敢一直与你对视：视线向斜下方滑开，又回来。有时它垂下视线，眼睑显得担忧，然后抬眼看你，微微一笑。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 目を合わせ続けられず、視線が斜め下へそれては戻ります。ときどき心配そうなまぶたで下を見て、それからあなたを見て少しほほえみます。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
+| `byakugan` | Signature | Its look slips down and aside, and comes back. Now and then it looks down, worried, and then smiles at you a little. After a tap it stays on you, and the iris swells twice, softly. | 视线向斜下方滑开，又回来。有时它担忧地垂下视线，然后对你微微一笑。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 視線が斜め下へそれては戻ります。ときどき心配そうに下を見て、それからあなたに少しほほえみます。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
 | | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
-| | Shaken | It gets dizzy, even from light shaking: its look swims. When you shake more strongly, a spiral turns in the iris. When it is over, it looks at you for some seconds. | 轻轻摇晃也会让它头晕：视线打转。摇得更重时，虹膜里出现旋转的螺旋。停下后，它会看着你几秒钟。 | 軽く揺さぶるだけでも目を回します。視線が泳ぎます。もう少し強く揺さぶると、虹彩の中で渦が回ります。収まると、数秒間あなたを見つめます。 |
-| `byakugan_active` | Signature | It does not look aside. Now and then its lids go cold for two seconds. Its power is the far sight: the iris comes nearer in two short pulls and goes back softly. | 它不看别处。有时它的眼睑会冷冷地收紧两秒。它的力量是远视：虹膜分两次短促地靠近，再轻轻退回。 | 目をそらしません。ときどき、まぶたが二秒ほど冷たく細まります。力は遠くを見ることです。虹彩が二度短く近づき、静かに戻ります。 |
+| | Shaken | It gets dizzy, even from light shaking: its look swims. When you shake more strongly, a spiral turns in the iris. Then it looks at you for some seconds. | 轻轻摇晃也会让它头晕：视线打转。摇得更重时，虹膜里出现旋转的螺旋。停下后，它会看着你几秒钟。 | 軽く揺さぶるだけでも目を回し、視線が泳ぎます。もう少し強く揺さぶると、虹彩の中で渦が回ります。収まると、数秒間あなたを見つめます。 |
+| `byakugan_active` | Signature | It does not look aside. Now and then its lids go cold for two seconds. With its power the iris comes nearer in two short pulls and goes back softly. | 它不看别处。有时它的眼睑会冷冷地收紧两秒。发动力量时，虹膜分两次短促地靠近，再轻轻退回。 | 目をそらしません。ときどき、まぶたが二秒ほど冷たく細まります。力を使うと、虹彩が二度短く近づき、静かに戻ります。 |
 | | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
-| | Shaken | Light shaking does not move it, and at the end it blinks once, quickly. When it is hard, its look follows with short jumps, and then it narrows its lids at you. | 轻轻摇晃时它不动，停下后快速眨一次眼。用力摇晃时，视线以短促的跳动跟随，然后它眯起眼睛看你。 | 軽く揺さぶっても動かず、収まると一度素早くまばたきします。強く揺さぶると視線が短く跳んで追い、そのあと目を細めてあなたを見ます。 |
-| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Rarely its lids press twice, as if it hurt. Its power is three swells of light, each larger than the last. | 平时几乎闭着，偶尔慢慢睁开。难得有时，眼睑会像疼痛一样紧压两次。它的力量是三次涌起的光，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。まれに、痛むようにまぶたが二度きつく閉じかけます。力は三度の光のうねりで、だんだん大きくなります。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look follows with short jumps, and then it narrows its lids at you. | 轻轻摇晃时它不动。用力摇晃时，视线以短促的跳动跟随，然后它眯起眼睛看你。 | 軽く揺さぶっても動きません。強く揺さぶると視線が短く跳んで追い、そのあと目を細めてあなたを見ます。 |
+| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Rarely its lids press twice, as if it hurt. Its power is light that swells three times, each time stronger. | 平时几乎闭着，偶尔慢慢睁开。难得有时，眼睑会像疼痛一样紧压两次。发动力量时，光涌起三次，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。まれに、痛むようにまぶたが二度きつく閉じかけます。力を使うと光が三度うねり、だんだん強くなります。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Light shaking does not move it. When it is hard, it fights, and then its lids hang down to a slit for about two seconds, without a light. | 轻轻摇晃时它不动。用力摇晃时它会战斗，之后眼睑垂成一条缝，约两秒，没有光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと二秒ほど、光のないまま細い隙間までまぶたが下がります。 |
-| `jogan` | Signature | It lights up by itself. Now and then it narrows and studies you. With its power it shines, and mostly it also looks at a place beside you where you see nothing. | 它会自己亮起来。有时它眯起来，仔细打量你。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ひとりでに光ります。ときどき細まって、あなたをじっと観察します。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所も見ます。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point, and then its lids sink to a slit for about two seconds. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点，之后眼睑垂成一条缝，约两秒。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。そのあと二秒ほど、細い隙間までまぶたが下がります。 |
+| `jogan` | Signature | Now and then it lights up by itself, or narrows and studies you. With its power it shines, and mostly it looks at a place beside you where you see nothing. | 它时不时会自己亮起来，或者眯起来仔细打量你。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ときどきひとりでに光ったり、細まってあなたをじっと観察したりします。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所を見ます。 |
 | | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
-| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it narrows its lids and shines. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| | Shaken | Its look jumps from point to point. Then it narrows its lids and glows. | 视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 視線が点から点へ跳びます。収まると目を細めて光ります。 |
 
 ## Made by
 
