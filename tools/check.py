@@ -90,9 +90,11 @@ def readme():
 
 
 def folders():
-    """The engine of the eye knows nothing of its content, and every link of the pages leads somewhere."""
+    """The engine of the eye knows nothing of its content, every link of the pages leads somewhere, and the tool that
+    compares two builds finds the objects that belong together."""
     run(sys.executable, "tests/folders_test.py")
     run(sys.executable, "tests/links_test.py")
+    run(sys.executable, "tools/compare_objects_test.py")
 
 
 def site():

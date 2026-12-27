@@ -215,6 +215,24 @@ foreach(pack ${packs})
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
     add_eye_test(effect_effects_test_${pack} eyes_pack_${pack} effects/effects_test)
 endforeach()
+# What the measuring firmware plays, for a whole pack and for its parts: the parts together are the whole. And which
+# numbers a build takes for a part.
+function(add_profile_test name library)
+    add_executable(${name} "${repo}/tests/eye_profile_test.cpp")
+    target_link_libraries(${name} PRIVATE ${library})
+    target_include_directories(${name} PRIVATE "${repo}/tests/chip")
+    target_compile_definitions(${name} PRIVATE ${ARGN})
+    add_test(NAME ${name} COMMAND ${name} "${CMAKE_CURRENT_BINARY_DIR}/${name}.log")
+endfunction()
+foreach(part "1 2" "3 4" "4 4")
+    string(REPLACE " " ";" part "${part}")
+    list(GET part 0 from)
+    list(GET part 1 to)
+    add_profile_test(eye_profile_test_byakugan_${from}_${to} eyes_pack_byakugan STOPWATCH_EYES_PROFILE_FROM=${from}
+                     STOPWATCH_EYES_PROFILE_TO=${to})
+endforeach()
+add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan)
+add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
 # The others are there to be read: eye_cost_style_<name>, eye_cost_character_<name>, eye_cost_change_<name>,
@@ -235,6 +253,10 @@ if(eyes_chosen)
     # All other tests are written for the watch as it comes.
     return()
 endif()
+# The watch as it comes has too many eyes to be measured in all of them: its parts are chosen from in the same way.
+add_profile_test(eye_profile_test eyes)
+add_profile_test(eye_profile_test_1_14 eyes STOPWATCH_EYES_PROFILE_FROM=1 STOPWATCH_EYES_PROFILE_TO=14)
+add_profile_test(eye_profile_test_15_27 eyes STOPWATCH_EYES_PROFILE_FROM=15 STOPWATCH_EYES_PROFILE_TO=27)
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes ${test})
     add_eye_test(${test}_still eyes_still ${test})
