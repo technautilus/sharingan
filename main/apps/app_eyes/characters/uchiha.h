@@ -166,6 +166,11 @@ inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the 
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.
 inline constexpr float UprightPace = 6.0f;
 
+// Small things that it does by itself, now and then: it has none.
+inline constexpr int GestureOf      = 0;      // Of a hundred times,
+inline constexpr float GestureEvery = 20.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"none"}};
+
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};
 

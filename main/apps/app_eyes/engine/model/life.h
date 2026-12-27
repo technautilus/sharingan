@@ -40,6 +40,10 @@ namespace eyes {
  * eye stays alive under it: it looks at the finger, or its iris is pushed along, or it goes on with what it does
  * (OnFinger). When the finger has gone the look comes back, and the eye may blink or use its power.
  *
+ * Now and then it makes a gesture of its own, if its character has some (Gestures): a nod, a twitch, a grin. That is an
+ * effect, and no use of the power: nothing comes before it or after it, its lids and its look stay where they are but
+ * for what the gesture does with them, and whatever ends the calm ends it.
+ *
  * Nothing of it is a film. One side decides what comes next: where to look, which pose the lids should take, when
  * to blink. The other side is the body: a jump takes the longer the further it goes, a far one may shut the lid for a
  * moment, the lids follow the ball a little late, fly open fast and come back slowly, and a look that holds a point
@@ -130,6 +134,7 @@ public:
         _since_stare += seconds;
         _since_ember += seconds;
         _since_cast += seconds;
+        wait(_gesture, seconds);
         for (float left = seconds; left > 0.0f;) {
             const Step& step = _steps[_at];
             const float used = std::min(left, step.time - _done);
@@ -224,14 +229,19 @@ public:
     // It uses its power: from the first of it until nothing of any effect is left in the picture.
     bool casting() const
     {
-        return _casting || _effects.busy();
+        return _casting || (_effects.busy() && !gesturing());
+    }
+    // It makes a gesture by itself, from the first of it until nothing of it is left in the picture.
+    bool gesturing() const
+    {
+        return moves(_gesture);
     }
     // It does what is the most work to draw: it uses its power, it fights, or it glows by itself. All of that is one
     // scene, without a gap: from the picture in which it begins until its last light is gone. So the way from a fight
     // to its glare belongs to it, and what comes before and after a light in the same plan.
     bool heavy() const
     {
-        if (casting() || _asked || _fight || _won || _glow.value > 0.0f) return true;
+        if (casting() || _asked || _fight || _won || _glow.value > 0.0f || lit(_gesture)) return true;
         return std::any_of(_steps.begin(), _steps.begin() + _count,
                            [](const Step& step) { return step.act == Act::Glow; });
     }
@@ -354,6 +364,15 @@ private:
         Soft tight;               // The pattern draws together a little under it.
     };
     [[no_unique_address]] std::conditional_t<characters::AllTurn, Turning, Touched> _finger;
+
+    // The gestures. In a build in which no eye has one there is nothing of them.
+    struct Calm {};
+    struct Gesturing {
+        bool on     = false;    // One is in the picture,
+        bool glows  = false;    // and it makes the eye glow.
+        float since = LongAgo;  // Seconds since the last one was chosen.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Gesture, Gesturing, Calm> _gesture;
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -516,6 +535,84 @@ private:
         }
         _seen = true;
         return true;
+    }
+    static bool moves(const Calm&)
+    {
+        return false;
+    }
+    static bool moves(const Gesturing& my)
+    {
+        return my.on;
+    }
+    static bool lit(const Calm&)
+    {
+        return false;
+    }
+    static bool lit(const Gesturing& my)
+    {
+        return my.on && my.glows;
+    }
+    static void wait(Calm&, float)
+    {
+    }
+    static void wait(Gesturing& my, float seconds)
+    {
+        my.since += seconds;
+    }
+    // Whether it may be a gesture now: the last one is long ago, and nothing of it is left.
+    bool may(const Calm&) const
+    {
+        return false;
+    }
+    bool may(const Gesturing& my) const
+    {
+        return _habits->gesture_of > 0 && !my.on && my.since >= _habits->gesture_every;
+    }
+    // One of them, while the look and the lids go on as they are. False: this eye can show none.
+    bool gesture(Calm&)
+    {
+        return false;
+    }
+    bool gesture(Gesturing& my)
+    {
+        const int8_t which = _effects.gesture(*_eye, _dice);
+        if (which == Effects::None) return false;
+        const float varies = between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies);
+        const Times times  = _effects[which].plan({*_eye, _habits->power(_eye->kind).pace * varies, *_habits}, _dice);
+        my.since           = 0.0f;
+        add(Act::Show, 0.0f, {}, Lid::Calm, 0.0f, which);
+        add(Act::Wait, times.over);
+        return true;
+    }
+    // An effect begins, for the power or as a gesture.
+    static void show(Calm&, bool, bool)
+    {
+    }
+    static void show(Gesturing& my, bool casting, bool glows)
+    {
+        my.on    = !casting;
+        my.glows = glows;
+    }
+    // Nothing of an effect is in the picture any more.
+    static void rest(Calm&)
+    {
+    }
+    static void rest(Gesturing& my)
+    {
+        my.on = false;
+    }
+    // The power comes in the middle of a gesture: that one goes, and no effect begins before it is over. So long the
+    // stare is held at least.
+    static float cut(Calm&)
+    {
+        return 0.0f;
+    }
+    float cut(Gesturing& my)
+    {
+        if (!my.on) return 0.0f;
+        _effects.stop();
+        my.on = false;
+        return _effects.left();
     }
     static void take(Turning&, const Touch&)
     {
@@ -738,6 +835,7 @@ private:
             break;
         case Act::Show:
             _effects.begin(step.effect);
+            show(_gesture, _casting, _effects[step.effect].glows());
             break;
         case Act::Glow:
             _glow_to   = step.to.x;
@@ -798,7 +896,10 @@ private:
         // What shows the power goes its own way. The power is not used up before the last of it is gone.
         _effects.update(seconds);
         if constexpr (Effects::Leans) _lean = _effects.lean();
-        if (_effects.busy()) _since_cast = 0.0f;
+        if (!_effects.busy())
+            rest(_gesture);
+        else if (!gesturing())
+            _since_cast = 0.0f;
         // The white comes up as soon as the lids are not shut any more. An eye that fights has no time for a blink:
         // it is lit at once.
         if (_awake && _blink < 1.0f) _white = std::min(_white + seconds / feel::WhiteIn, 1.0f);
@@ -977,6 +1078,8 @@ private:
         // What cannot be now leaves its share to the next. A share of none gets nothing from that: it never happens.
         else if (_habits->stare_of > 0 && dice < stares && _since_stare >= _habits->stare_every) what = 3;  // The stare.
         else if (_habits->ember_of > 0 && dice < glows && _since_ember >= _habits->ember_every) what = 4;   // It glows.
+        else if (may(_gesture) && dice < glows + _habits->gesture_of)
+            what = 5;  // One of its gestures.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {
@@ -1024,6 +1127,10 @@ private:
             add(Act::Wait, between(_habits->ember_out_from, _habits->ember_out_to));
             blink();
             break;
+        case 5:
+            if (gesture(_gesture)) break;
+            _last = 0;
+            [[fallthrough]];
         default: {
             // It rests on you, mostly for a few seconds: now and then only for a moment, or for a long time.
             const uint32_t dice = next() % 100;
@@ -1077,7 +1184,9 @@ private:
             lids(Lid::Stare, _habits->snap_pace);
         }
         add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
-        add(Act::Lock, between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f));
+        const float hold =
+            between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f);
+        add(Act::Lock, std::max(hold, cut(_gesture)));
         // What shows the power this time: Effects picks it. Each effect throws its own dice now, and begins when
         // those before it are over, or together with the one before it. The lids strain from the first one on, and
         // let go while the last of it runs out.

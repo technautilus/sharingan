@@ -207,6 +207,10 @@
            "After the shaking it looks at you, or sleeps, so long or longer")                                          \
     number(115, float, after_to, AfterTo, 3.5f, Seconds, 0.0f, 60.0f,                                                  \
            "It does so long at most")                                                                                  \
+    number(146, uint32_t, gesture_of, GestureOf, 0, Hundred, 0, 90,                                                    \
+           "Of a hundred times it does one of its gestures: the list Gestures")                                        \
+    number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \
+           "It makes no gesture more often than this")                                                                 \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
     number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
@@ -242,6 +246,7 @@ inline constexpr Power Powers[] = {
 EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
 inline constexpr Listed Effects[] = {{NoEffect}};  // Of its power: listed.h. No number: it lies beside the value.
+inline constexpr Listed Gestures[] = {{NoEffect}};  // What it does by itself now and then, in the same way.
 
 template <std::size_t count>
 constexpr std::array<Power, Kinds> each_kind(const Power (&powers)[count])

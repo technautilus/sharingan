@@ -182,6 +182,22 @@ public:
         return program;
     }
 
+    // One of the gestures of this eye, each as often as the list of its character says, or None if there is none that
+    // it can show.
+    int8_t gesture(const EyeDesign& eye, Dice& dice) const
+    {
+        const Shares& given = characters::moves_of(eye);
+        const auto share    = [&](int8_t i) { return fits(i, eye) ? uint32_t(given.share[i]) : 0u; };
+        uint32_t shares     = 0;
+        int8_t which        = None;
+        for (int8_t i = 0; i < Count; ++i)
+            if (share(i) > 0) shares += share(i), which = i;
+        if (which == None || shares == share(which)) return which;
+        uint32_t at = dice.next() % shares;
+        for (which = 0; at >= share(which); ++which) at -= share(which);
+        return which;
+    }
+
     void begin(int which)
     {
         (*this)[which].begin();

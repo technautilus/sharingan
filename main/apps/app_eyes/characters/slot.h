@@ -25,8 +25,9 @@ namespace eyes::characters {
 namespace pack::EYES_SLOT_SPACE {
 inline constexpr Habits Whole = EYES_HABITS_HERE;
 inline constexpr Shares Share = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Moves = shares_in<Shares>(Gestures, EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
-inline constexpr std::string_view NotBuilt = not_built(Effects, EYES_TEXT(EYES_EFFECTS));
+inline constexpr std::string_view NotBuilt = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
 // A file that the build has read before is not read again, and would be the character of the pack without a word.
 static_assert(!same_places(EYES_HABIT_PLACES, Places) || std::string_view(EYES_TEXT(EYES_SLOT_FILE)) == EYES_TEXT(EYES_CHARACTER),
               "A character of EYES_CHARACTERS says nothing of its own: its file is named twice in the pack. Name it "
@@ -36,6 +37,8 @@ template <>
 inline constexpr Habits Slot<EYES_SLOT> = pack::EYES_SLOT_SPACE::Whole;
 template <>
 inline constexpr Shares SlotShare<EYES_SLOT> = pack::EYES_SLOT_SPACE::Share;
+template <>
+inline constexpr Shares SlotMoves<EYES_SLOT> = pack::EYES_SLOT_SPACE::Moves;
 template <>
 inline constexpr std::string_view SlotNotBuilt<EYES_SLOT> = pack::EYES_SLOT_SPACE::NotBuilt;
 }  // namespace eyes::characters
