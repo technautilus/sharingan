@@ -14,27 +14,35 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same. `gaze_preview count` counts them: see [Make a character](../README.md#make-a-character).
 
-Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises, and `hollow_ichigo`, who cannot wait. They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+Four are the habits of characters of Bleach: `ulquiorra`, whom nothing moves, comes with the pack [`espada`](../packs/espada/README.md), and `hollow_ichigo`, who has no rest, with the pack [`hollow`](../packs/hollow/README.md). Two are for single eyes and say only what they change: `ulquiorra_segunda`, whose look stays on you while his lids sink and come back, and `grimmjow`, who lies still and then jumps.
 
-One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
+![One plain yellow eye four times, side by side, each with one of the four characters](../../../../docs/images/characters-bleach.gif)
 
-`naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
+*From the left: `ulquiorra`, `ulquiorra_segunda`, `hollow_ichigo` and `grimmjow`, all in one and the same plain eye. All four are tapped when the clock in the corner says 24 seconds.*
+
+Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hinata`, `neji`, `toneri` and `boruto`](#hinata-neji-toneri-and-boruto). An older one, `hyuga`, was for all eyes of that pack: calm, with a long gaze and a sudden stare, and it hardly ever looks aside. No pack names it now.
+
+`naruto`, who never rests, comes with [the pack of its name](../packs/naruto/README.md). Its other three eyes have characters of their own: `kyuubi`, `sennin` and `rikudo_sennin`. See [The four of Naruto](#the-four-of-naruto).
 
 `orochimaru`, a snake that waits and enjoys it, comes with [the pack of its name](../packs/orochimaru/README.md): he shuts 4 times in a minute, slowly, and hardly looks aside. So does `sakura`, open and worried about others: she shuts 17 times and looks aside 10 times.
 
 `gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
 
-`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
+`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
-Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom only very hard shaking moves.
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
 
-`makima`, who rests on you without end, blinks seldom and slowly, and is startled by nothing, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
+`makima`, who rests on you without end, blinks seldom and slowly, and is moved by neither a tap nor shaking, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
 
 These five say what the power costs an eye in four equal lines: they are no Uchiha, and pay the same whatever kind the table takes their eye for.
 
-<img src="../../../../docs/images/character-kimetsu-chainsaw.gif" width="775" alt="Five eyes side by side. Tapped, the first opens wide, the lids of the second fly up, the third shines, the fourth narrows its lids and the fifth does not move. Shaken, the first and the third dart about and then glare, and the other three stay as they are">
+<img src="../../../../docs/images/character-kimetsu-chainsaw.gif" width="775" alt="Five eyes side by side. Tapped, the first opens wide, the lids of the second fly up, the third shines, the fourth narrows its lids and the fifth does not move">
 
-*From the left `tanjiro`, `nezuko`, `rengoku`, `muzan` and `makima`, each in its own eye, at the same seconds and at real speed. The bar below is white while the eyes are tapped, after 2.7 seconds, and while they are shaken at four tenths of the hardest, from 7.1 to 9.1 seconds. The light after the tap is the effect of their packs, not a trait of these characters.*
+*From the left `tanjiro`, `nezuko`, `rengoku`, `muzan` and `makima`, each in its own eye, at the same seconds and at real speed. The bar below is white while the eyes are tapped. The light after the tap is the effect of their packs, not a trait of these characters.*
+
+<img src="../../../../docs/images/character-kimetsu-chainsaw-shaken.gif" width="775" alt="The same five eyes, shaken weakly above and hard below. Above, the first and the third fight, the lids of the second sink until it sleeps, and the last two do not move. Below, the first turns into a white eye with a dot for half a second, the second fights and then sleeps, the third fights, the fourth is shut, and the fifth does not move">
+
+*The same five, shaken for as long as the bar is white: above at 0.9 g, as a hand does it that is not in earnest, below at 3 g. [Make a character](../README.md#make-a-character) says which answers there are.*
 
 Ten more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
 
@@ -127,6 +135,40 @@ It looks at you and hardly moves, often for ten seconds at a time, and its blink
 <img src="../../../../docs/images/character-curious.gif" width="220" alt="The eye glances to one side and the other, near and far, and blinks now fast, now only half way">
 
 It peeks to the left and to the right, near or as far as the corner, for an instant or for longer, and it is not still while it looks at you either. Its blinks are fast, slow, half or double. A tap surprises it: nearly every second time its lids fly up, the widest in the eyes with tomoe.
+
+## The four of Naruto
+
+![The same blue eye four times, with the characters naruto, kyuubi, sennin and rikudo_sennin](../packs/naruto/characters.gif)
+
+The pack [`naruto`](../packs/naruto/README.md) has one person in four states, and each state behaves in its own way. [Their profiles](../packs/naruto/README.md#profiles) say why, with the sources.
+
+| Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
+| --- | --- | --- | --- |
+| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy. | 26 times, fast | 10 times |
+| `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. | 8 times, fast | never |
+| `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. | 7 times, slowly | 8 times, a little way, gliding |
+| `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
+
+The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`.
+
+## hinata, neji, toneri and boruto
+
+Four people, each with a character and a style of their own. The [page of their pack](../packs/byakugan/README.md#profiles) says who they are, with the sources. The means of eighty minutes, in a minute:
+
+| | `hinata` | `neji` | `toneri` | `boruto` |
+| --- | --- | --- | --- | --- |
+| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
+| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
+| Lights up by itself | never | never | 4 times | 2 times |
+| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
+| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
+| Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps | falls to the slit, without a light | the same |
+| Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
+
+They are made for the styles of that pack. How far a lid sinks and a look goes is said there.
 
 ---
 

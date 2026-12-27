@@ -90,6 +90,7 @@ struct Sizes {
     uint16_t looks    = 0;  // Of the pack.
     uint16_t characters = 0;
     float iris        = 0.0f;  // The largest of the looks. The tables of the drawing are made for it.
+    uint16_t listed = 0, never = 0;  // Of one character, at most: the effects on its list, and what it never does.
 };
 
 /**
@@ -196,6 +197,9 @@ inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
 inline constexpr int MostLooks = 17, MostCharacters = 17;  // That of the pack, and 16 for single eyes.
+// On the two lists of a character. It may name more effects than an engine builds: those that this one has not are
+// skipped.
+inline constexpr int MostListed = 32, MostNever = 32;
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
 
 /**
@@ -421,8 +425,7 @@ constexpr std::array<Field, count> fields_of(const std::array<One, count>& table
     for (std::size_t i = 0; i < count; ++i) all[i] = field_of(table[i]);
     return all;
 }
-inline constexpr auto LookFields      = fields_of(StyleFields);
-inline constexpr auto CharacterFields = fields_of(HabitFields);
+inline constexpr auto LookFields = fields_of(StyleFields);
 
 inline constexpr Values ALook = [] {
     Values look = values<Style>("look", LookFields);
@@ -459,7 +462,86 @@ inline constexpr Values ALook = [] {
     };
     return look;
 }();
-inline constexpr Values ACharacter = values<Habits>("character", CharacterFields);
+
+/**
+ * @brief A character as a file has it: its numbers, and the two lists that are beside them (engine/kinds/listed.h,
+ * habits.h). An empty list of effects is no effect.
+ */
+struct Character {
+    Habits habits{};
+    std::span<const Listed> effects;
+    struct Word {
+        std::string_view word;
+    };
+    std::span<const Word> never;  // Words for people and for a check. The engine does not read them.
+};
+
+inline constexpr auto ListedFields = std::to_array<Field>({
+    {1, "effect", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(Listed, effect),
+     "The name of an effect, or alone on its list \"every\" or \"none\""},
+    {2, "share", Type::U16, 1, Held::Same, Unit::None, 1.0f, 1.0f, float(MostShare), offsetof(Listed, share),
+     "It comes so many times as often as an effect with 1"},
+    {3, "closes_of", Type::U16, 1, Held::Same, Unit::OneOf, 0.0f, 0.0f, float(MostClosesOf),
+     offsetof(Listed, closes_of),
+     "Of an effect that closes the power: one time in so many it comes, 0 as it says itself"},
+});
+inline constexpr auto NeverFields  = std::to_array<Field>({
+    {1, "word", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(Character::Word, word),
+     "What the eye never does: a word of the guide, or the name of an effect or of a change"},
+});
+inline constexpr Values AListed    = [] {
+    Values listed  = values<Listed>("listed", ListedFields);
+    listed.follows = [](const void* before, const void* next) {
+        const auto alone = [](const void* one) {
+            const std::string_view effect = static_cast<const Listed*>(one)->effect;
+            return effect == EveryEffect || effect == NoEffect;
+        };
+        return !before || !next || (!alone(before) && !alone(next));
+    };
+    listed.rule = "\"every\" and \"none\" stand alone on a list of effects";
+    return listed;
+}();
+inline constexpr Values ANever = values<Character::Word>("never", NeverFields);
+
+// Its numbers are those of the engine, and the two lists are among them: a file has its fields in the order of their
+// numbers.
+inline constexpr auto CharacterFields = [] {
+    constexpr auto numbers = fields_of(HabitFields);
+    std::array<Field, numbers.size() + 2> all{};
+    std::copy(numbers.begin(), numbers.end(), all.begin());
+    static_assert(offsetof(Character, habits) == 0);
+    all[numbers.size()]     = {150,
+                               "effects",
+                               Type::List,
+                               0,
+                               Held::List,
+                               Unit::None,
+                               0.0f,
+                               0.0f,
+                               float(MostListed),
+                               offsetof(Character, effects),
+                               "What its power shows, and how often each: without one it shows nothing",
+                               &AListed,
+                               1,
+                               &Sizes::listed};
+    all[numbers.size() + 1] = {151,
+                               "never",
+                               Type::List,
+                               0,
+                               Held::List,
+                               Unit::None,
+                               0.0f,
+                               0.0f,
+                               float(MostNever),
+                               offsetof(Character, never),
+                               "What its eye never does",
+                               &ANever,
+                               1,
+                               &Sizes::never};
+    std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
+    return all;
+}();
+inline constexpr Values ACharacter = values<Character>("character", CharacterFields);
 
 // ---------------------------------------------------- The records ----------------------------------------------------
 
@@ -480,7 +562,7 @@ struct Looks {
     std::span<const Style> looks;
 };
 struct Characters {
-    std::span<const Habits> characters;
+    std::span<const Character> characters;
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -521,6 +603,10 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      offsetof(Sizes, characters), "How many characters"},
     {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
      "The iris_size of its first look, which is the largest, 0 without a look"},
+    {10, "listed", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Sizes, listed),
+     "The most effects on the list of one character"},
+    {11, "never", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Sizes, never),
+     "The most words of one character for what it never does"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.

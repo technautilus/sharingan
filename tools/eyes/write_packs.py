@@ -4,6 +4,9 @@
     python3 tools/eyes/write_packs.py              every pack
     python3 tools/eyes/write_packs.py kimetsu      only this one
     python3 tools/eyes/write_packs.py --check      writes nothing, and says whether the files are what they should be
+    python3 tools/eyes/write_packs.py ../../../../tests/packs/two_skins --to build/two_skins.bin
+                                                   the file of a pack that lies elsewhere, as EYES_PACK names it: a build
+                                                   of such a pack asks for this by itself
 
 It is asked for after a change of a pack.h, of the page of a pack, or of a file of styles/ or characters/, which may be
 a part of several packs. After a change of a drawing bake_eyes.py makes the table and then calls this: so one command is
@@ -45,10 +48,16 @@ def plain(markdown):
 
 
 def order(pack):
-    """The files of the eyes that a pack names."""
-    lines = (PACKS / pack / "pack.h").read_text(encoding="utf-8").replace("\\\n", " ")
-    if found := re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE):
-        return [file.strip() for file in found.group(1).split(",")]
+    """The files of the eyes that a pack names, or that the pack names which it includes for all that it does not say."""
+    file = PACKS / pack / "pack.h"
+    while file.is_file():
+        lines = file.read_text(encoding="utf-8").replace("\\\n", " ")
+        if found := re.search(r"^#define\s+EYES_ORDER\s+(.*)$", lines, re.MULTILINE):
+            return [eye.strip() for eye in found.group(1).split(",")]
+        found = re.search(r'^#include\s+"(.*pack\.h)"', lines, re.MULTILINE)
+        if not found:
+            break
+        file = file.parent / found.group(1)
     raise Wrong(f"packs/{pack}/pack.h names no eye: it needs the line #define EYES_ORDER one_eye, another")
 
 
@@ -70,12 +79,13 @@ def about(pack):
     """Title, author, licence, credits and tool, as the page of the pack has them."""
     page = PACKS / pack / "README.md"
     text = page.read_text(encoding="utf-8") if page.is_file() else ""
-    title = re.match(r"# " + re.escape(pack) + r": ([^,\n]+)", text)
+    name = Path(pack).name
+    title = re.match(r"# " + re.escape(name) + r": ([^,\n]+)", text)
     made = re.search(r"^## Made by\n+(.+)$", text, re.MULTILINE)
     lines = credits_of(order(pack))
     if not text:
         print(f"packs/{pack} has no README.md: its file does not say who made it")
-        return [pack, "", SHARED if lines else "", "\n".join(lines), TOOL]
+        return [name, "", SHARED if lines else "", "\n".join(lines), TOOL]
     if not title or not made:
         raise Wrong(f"packs/{pack}/README.md must begin with '# {pack}: ' and its title, and have a part 'Made by'")
     author = re.match(r"(.+?)\.(?: |$)", plain(made[1]))
@@ -96,8 +106,11 @@ def compiler():
 
 def written(pack, folder):
     """The bytes of the file of a pack."""
-    program, file = folder / pack, folder / f"{pack}.bin"
-    made = subprocess.run([*compiler(), "-std=c++20", f"-DEYES_PACK={pack}", f"-I{ROOT / 'main'}", f"-I{ROOT}",
+    program, file = folder / Path(pack).name, folder / f"{Path(pack).name}.bin"
+    # A pack of the tests may have eyes that no watch has, in a table of its own.
+    table = (PACKS / pack / "eye_designs.cpp").resolve()
+    own = [f'-DEYES_TABLE="{table}"', f"-I{PACKS}"] if table.is_file() else []
+    made = subprocess.run([*compiler(), "-std=c++20", f"-DEYES_PACK={pack}", *own, f"-I{ROOT / 'main'}", f"-I{ROOT}",
                            str(ROOT / "tools/eyes_pack/pack_write.cpp"), "-o", str(program)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if made.returncode:
@@ -130,12 +143,25 @@ def write(packs=(), check=False):
     return changed
 
 
+def write_to(pack, file):
+    """Writes the file of one pack, which may lie outside of packs/, to a place that somebody names."""
+    if not (PACKS / pack / "pack.h").is_file():
+        raise Wrong(f"there is no {PACKS / pack / 'pack.h'}")
+    with tempfile.TemporaryDirectory() as folder:
+        file.write_bytes(written(pack, Path(folder)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("packs", nargs="*", help="only these")
     parser.add_argument("--check", action="store_true", help="write nothing, and say whether the files are right")
+    parser.add_argument("--to", type=Path, metavar="FILE", help="write the file of one pack here, wherever that pack lies")
     given = parser.parse_args()
+    if given.to and (len(given.packs) != 1 or given.check):
+        parser.error("--to is for one pack, and not with --check")
     try:
+        if given.to:
+            return write_to(given.packs[0], given.to)
         write(given.packs, given.check)
     except Wrong as wrong:
         sys.exit(str(wrong))

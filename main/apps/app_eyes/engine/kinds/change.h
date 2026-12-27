@@ -111,6 +111,19 @@ struct Change {
         back.sink     = sink.mirrored();
         return back;
     }
+    // Without its turn it would be another change: it spins into rings, or its shapes swing on their way.
+    constexpr bool lives_by_its_turn() const
+    {
+        return smear > 0.0f || swing != 0.0f;
+    }
+    // The same for eyes that do not turn.
+    constexpr Change unturned() const
+    {
+        Change still = *this;
+        still.turn   = 0.0f;
+        still.bounce = 0.0f;
+        return still;
+    }
     // How much there is of something that is complete in a piece of the way, 0..1.
     constexpr float around(Span piece, float way) const
     {

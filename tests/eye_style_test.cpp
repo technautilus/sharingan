@@ -33,6 +33,9 @@ void aside()
     const auto lids = std::make_unique<Lids>();  // The same lids, over the whole screen.
     Eyeball seen;
     Picture picture, ball;
+    // Without its lids an eye is the pattern alone, and round. A tall iris is compared with a ball of its height.
+    const float taller = styles::taller(styles::of(eye_of(kinds::Mangekyo)));
+    eye.taller_alone   = taller;
     for (const float near : {0.0f, feel::StareNear}) {
         for (const float x : {-1.0f, -0.5f, 0.0f, 0.5f, 1.0f}) {
             for (const float y : {-feel::FightUp, 0.0f, feel::FightDown}) {
@@ -45,7 +48,9 @@ void aside()
                 eye.draw(pose, ball, false);
                 eye.draw(pose, picture);
                 lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
-                seen.set({pose.look.x, pose.look.y, pose.near});
+                Eyeball::Pose looks{pose.look.x, pose.look.y, pose.near};
+                heighten(looks, taller);  // With all of its white the eye has all of its height.
+                seen.set(looks);
                 int cut = 0;
                 for (int column = 0; column < ScreenSize; ++column) {
                     const Rows at = rows(*lids, column);

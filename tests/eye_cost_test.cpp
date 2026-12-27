@@ -373,11 +373,9 @@ private:
     {
         static const std::vector<std::string> names = names_in(COST_TEXT(EYES_CHANGES));
         const int count = int(designs().size()), to = (_screen->current() + _scene.which + count) % count;
-        const auto kind = changes::Roster::pick(designs()[_screen->current()], designs()[to]);
-        int place       = 0;
-        while (changes::Roster::All[place] != &kind.change) ++place;
+        const int place = changes::Roster::place(changes::between(designs()[_screen->current()], designs()[to]).change);
         _screen->step(_scene.which);
-        run("change " + names[place], 1.3f);
+        run("change " + (place < 0 ? "in place of a turn" : names[place]), 1.3f);
     }
 };
 

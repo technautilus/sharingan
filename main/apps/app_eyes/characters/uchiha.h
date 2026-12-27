@@ -154,6 +154,11 @@ inline constexpr float HardFrom    = 0.60f;          // It would be hard when so
 inline constexpr After AfterShake  = After::Glare;
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
+// Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
+inline constexpr Sign Daze       = Sign::Spiral;  // this one turns while it is dizzy,
+inline constexpr float SpinPace  = 1.7f;          // so many times in a second at most,
+inline constexpr Sign KnockOut   = Sign::Cross;   // and this one stands there when it is knocked out,
+inline constexpr float KnockHeld = 0.9f;          // for so long.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -174,5 +179,8 @@ inline constexpr float UprightPace = 6.0f;
 
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};
+
+// Its change into the next eye: none of its own. The pack says it by the kinds of the two eyes.
+inline constexpr Named Changes[] = {{"none"}};
 
 }  // namespace eyes::feel

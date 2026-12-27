@@ -31,15 +31,20 @@ struct Snap {
     };
     static constexpr Needs Asks = Needs::Nothing;
     static constexpr AskedWords Words = {.kind = "mangekyo"};
-    static bool blades(const EyeDesign& eye, uint8_t kind)
+    static bool blades(const EyeDesign& eye)
     {
-        return is_kind(eye, kind) && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
+        return !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
                std::all_of(eye.contours.begin(), eye.contours.end(),
                            [](const Contour& shape) { return shape.repeat == 3 && !shape.hole; });
     }
+    // An eye that names it may be of any kind, but it needs the blades.
+    static bool can(const EyeDesign& from, const EyeDesign& to)
+    {
+        return blades(from) && blades(to);
+    }
     static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
-        return blades(from, asked.kind) && blades(to, asked.kind) ? upward(from, to) : Way::None;
+        return is_kind(from, asked.kind) && is_kind(to, asked.kind) && can(from, to) ? upward(from, to) : Way::None;
     }
 };
 
