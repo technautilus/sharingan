@@ -21,6 +21,18 @@ open build/eyes_web/page/index.html
 
 **The language.** `?lang=zh` in a link gives the page in Chinese, `?lang=ja` in Japanese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
 
+## Shake the eye
+
+| | What it does | Strength for the eye |
+| --- | --- | --- |
+| Press *Shake* briefly | Shakes weakly, until the eye has fought for a moment | about 0.25 |
+| Hold *Shake*, or the space bar on it | Grows from 0.3 seconds on, is at the hardest after 1.5 seconds, and stays there until you let go | up to about 0.95 |
+| *Use the motion sensor*, on a phone | You shake the phone itself | what the sensor says |
+
+The bar on the button shows the strength, from 0 to 1. This is the number that the life of the eye gets on the watch, and it comes from the same class, [`shaking.h`](../../main/apps/app_eyes/engine/model/shaking.h): the button stands for a hand that moves the watch to and fro four times a second, with 0.8 to 3 g. How hard a real hand shakes has not been measured.
+
+The browser gives the motion sensor only to a page with an `https` address, and an iPhone asks its owner first. So the button for it is there on a phone at the published address, and not on a computer or in a page that is opened from the disk. The page keeps nothing of what the sensor says and sends it nowhere. While a finger lies on the eye, or while the eye still turns after a key, shaking does nothing, as on the watch.
+
 ## Make an eye
 
 - **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings, and how the eye stands. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle. *Upright* says in how many positions the pattern stands as it should: turned by a finger, it swings back to the nearest one. A slit wants it, and [an eye that stands upright](../../main/apps/app_eyes/README.md#an-eye-that-stands-upright) says more.
@@ -45,7 +57,7 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 
 | File | What it is |
 | --- | --- |
-| `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, picture. Any other front end can use them too. |
+| `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, motion sensor, picture. Any other front end can use them too. |
 | `engine.h` | The files of the engine that these functions need. [`../eyes_preview/engine.cmake`](../eyes_preview/engine.cmake) says where the engine lies and which files it has. |
 | `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
@@ -53,10 +65,11 @@ A language is one file of [`page/words/`](page/words/), and no word stands in th
 | `words.py` | Writes the words of all languages and the names of the packs and the eyes into one file of the page. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
+| `test/shaking.mjs` | Presses the button for the shaking briefly and for long, with the finger and with the keys, and shakes a phone: how hard the eye is shaken has to be what the table above says. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
 | `test/languages.mjs` | Visits the page in every language, in a browser that is only as large as the test needs (`test/small_browser.mjs`): every picture has to be the same, and every word another. |
 
-`python3 tools/check.py page` builds all of it and runs the four tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
+`python3 tools/check.py page` builds all of it and runs the five tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
 
 ## Publish it
 

@@ -34,7 +34,7 @@ function scene(eyes) {
   run(0.3, (time) => [1, Math.round(110 + 700 * time), 200]);
   run(2);
   for (const eye of [1, 1, -1, eyes >> 1]) calls.push(["eye_step", eye]), run(1.1);
-  calls.push(["eye_shake", 1]), run(1.5), calls.push(["eye_shake", 0]), run(4);
+  calls.push(["eye_shake", 2]), run(1.5), calls.push(["eye_shake", 0]), run(4);
   return calls;
 }
 
