@@ -376,9 +376,26 @@ constexpr Character stare_on(Channel channel)
     return channel == Channel::Near ? Character::StareNear : channel == Channel::Tight ? Character::StareTight : Character::None;
 }
 
-// Whether the player can carry a track out, and it ends by itself. A description that is not sound does not compile
-// (PlayedAs in played.h); this is the list of what it must keep.
-constexpr bool sound(const Track& track)
+// What a description breaks, in words for whoever has to change it: nothing if it is sound. The compiler asks for the
+// effects that are compiled (PlayedAs in played.h), and whoever takes a description while the engine runs has to ask
+// for himself. This is the list of what a description must keep, and there is no second one.
+//
+// It holds the numbers against each other. That each is a number at all, and not infinite, must be known before.
+struct Broken {
+    const char* rule = nullptr;
+    int8_t track     = -1;  // In which of its tracks, or in none of them.
+
+    constexpr explicit operator bool() const
+    {
+        return rule != nullptr;
+    }
+};
+
+// The numbers that the words below say.
+static_assert(MostPlanned == 8 && SettleEnd == 8.0f);
+
+// For a track by itself: the player can carry it out, and it ends by itself.
+constexpr const char* broken(const Track& track)
 {
     const auto range = [](const Range& of) { return of.from <= of.to; };
     const auto runs  = [](const Pace& pace) {
@@ -388,24 +405,30 @@ constexpr bool sound(const Track& track)
     const auto length = [&](const Time& time) {
         return time.times >= 0.0f && range(time.varies) && time.per != Per::Key;
     };
-    if (track.keys.count == 0 || track.outs.count == 0) return false;
-    if (track.beats.from < 1 || track.beats.from > track.beats.to) return false;
-    if (track.beats.to * track.keys.count > MostPlanned) return false;
+    if (track.keys.count == 0) return "a track has a key";
+    if (track.outs.count == 0) return "a track has an out";
+    if (track.beats.from < 1 || track.beats.from > track.beats.to) return "beats go from 1 or more up";
+    if (track.beats.to * track.keys.count > MostPlanned) return "all beats of a track have 8 keys together at most";
+    if (!length(track.every)) return "the time between two beats is 0 or more, and not in the pace of a key";
     // Beats that all begin at once are one beat.
-    if (!length(track.every) || (track.beats.to > 1 && track.every.times <= 0.0f)) return false;
+    if (track.beats.to > 1 && track.every.times <= 0.0f) return "there is time between two beats";
     for (int at = 0; at < track.keys.count; ++at) {
         const Key& key = track.keys[at];
-        if (!length(key.at) || !range(key.to.of) || key.to.like >= at || key.to.like < -1) return false;
-        if (key.pace <= 0.0f || key.pace_per == Per::Key) return false;
-        if (key.held < 0.0f || (key.held > 0.0f && !runs(key.back))) return false;
+        if (!length(key.at)) return "a key comes at 0 or later, and not in the pace of a key";
+        if (!range(key.to.of)) return "what the dice give goes from the smaller to the larger";
+        if (key.to.like >= at || key.to.like < -1) return "a key is like an earlier one of its track";
+        if (key.pace <= 0.0f || key.pace_per == Per::Key) return "a key has a pace above 0, and not in that of a key";
+        if (key.held < 0.0f) return "a key is held for 0 seconds or more";
+        if (key.held > 0.0f && !runs(key.back)) return "a key that is held has a pace for its way back";
         if (key.to.less != Character::None) {
             // It is taken off the value itself: so that must be what one number of the pose gets, and the number that
             // the stare has moved by this name.
             const Out& out = track.outs[0];
-            if (track.outs.count != 1 || out.mix != Mix::Add || out.times != 1.0f || out.less != Character::None) return false;
-            if (key.to.less != stare_on(out.channel)) return false;
+            if (track.outs.count != 1 || out.mix != Mix::Add || out.times != 1.0f || out.less != Character::None)
+                return "a key takes the stare off only in a track with one out that adds the value as it is";
+            if (key.to.less != stare_on(out.channel)) return "a key takes off what the stare does to its own number";
             // What the stare has done lies on one side of rest: on the other one there is nothing to take off.
-            if (key.to.other_way > 0) return false;
+            if (key.to.other_way > 0) return "a key that takes the stare off goes to one side only";
         }
     }
     // It comes to rest by itself: its last key sends it there, or lets it go back. And if a cut lets it finish what is
@@ -414,67 +437,95 @@ constexpr bool sound(const Track& track)
         const Amount& to = track.keys[at].to;
         const bool rests =
             to.like < 0 && to.less == Character::None && (to.times == 0.0f || (to.of.from == 0.0f && to.of.to == 0.0f));
-        if (!rests && track.keys[at].held <= 0.0f && !settles(track)) return false;
+        if (!rests && track.keys[at].held <= 0.0f && !settles(track))
+            return "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish";
     }
     for (const Out& out : track.outs) {
         // A turn is a step: the value itself, added in every picture, would turn on and on. All others are places, and
         // the steps of a place are a flicker.
-        if ((out.channel == Channel::Turn) != (out.mix == Mix::Step)) return false;
+        if ((out.channel == Channel::Turn) != (out.mix == Mix::Step))
+            return "a turn goes by steps, and nothing else does";
         // The stare lies under what is added, and only by its own name: the larger of two has it already.
-        if (out.less != Character::None && (out.mix != Mix::Add || out.less != stare_on(out.channel))) return false;
+        if (out.less != Character::None && (out.mix != Mix::Add || out.less != stare_on(out.channel)))
+            return "an out takes off what the stare does to its own number, and only if it adds";
     }
     // What settles is one key from the beginning on, and has no other end than its own: no cut, no way back. Where it
     // is then is no rest, so only its steps may be seen.
     if (settles(track)) {
         const Key& key = track.keys[0];
         for (const Out& out : track.outs)
-            if (out.mix != Mix::Step) return false;
-        if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f) return false;
-        if (track.cut != Cut::Finish || track.gone != 0.0f) return false;
+            if (out.mix != Mix::Step) return "what settles is seen by its steps";
+        if (track.keys.count > 1 || track.beats.to > 1 || key.at.times != 0.0f || key.held > 0.0f)
+            return "what settles is one key, at once, and not held";
+        if (track.cut != Cut::Finish || track.gone != 0.0f) return "what settles has its own end, and no cut";
         // It is there after SettleEnd, whatever a description would like: so it says that nothing of it is left then.
-        if (track.after.per != Per::Key || track.after.left != SettleEnd) return false;
+        if (track.after.per != Per::Key || track.after.left != SettleEnd)
+            return "of what settles nothing is left after 8, in the pace of its key";
     }
     for (const Key& key : track.keys)
-        if (key.curve == Curve::Settle && !settles(track)) return false;
+        if (key.curve == Curve::Settle && !settles(track)) return "only the first key of a track can settle";
     // And then it is over: a value on a spring never is zero.
-    if ((track.gone <= 0.0f && !settles(track)) || (track.cut == Cut::Rest && !runs(track.cut_pace))) return false;
+    if (track.gone <= 0.0f && !settles(track)) return "a track has a size above 0 at which it counts as gone";
+    if (track.cut == Cut::Rest && !runs(track.cut_pace)) return "a track that a cut sends to rest has a pace for it";
     const After& after = track.after;
-    return after.per != Per::Pace && after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f &&
-           after.left_gone >= 0.0f;
+    if (after.per == Per::Pace) return "what comes after the last key is in seconds or in the pace of that key";
+    if (!(after.held >= 0.0f && after.held <= after.over && after.left >= 0.0f && after.left_gone >= 0.0f))
+        return "after its last key a track is held for 0 or more, and is over then or later";
+    return nullptr;
 }
 
 // The same for a motion: it comes, and it leaves, in a time that ends.
-constexpr bool sound(const Moves& moves)
+constexpr const char* broken(const Moves& moves)
 {
     const auto ends = [](float seconds) { return seconds > 0.0f && seconds < std::numeric_limits<float>::infinity(); };
+    if (!ends(moves.out) || !ends(moves.back)) return "a motion comes and leaves, each in a time that ends";
     // The end of a flow would never catch up with its head.
-    if (moves.motion == Motion::Flow && moves.back >= moves.out) return false;
-    return ends(moves.out) && moves.held.from >= 0.0f && moves.held.from <= moves.held.to && ends(moves.held.to) &&
-           ends(moves.back);
+    if (moves.motion == Motion::Flow && moves.back >= moves.out) return "a flow leaves faster than it comes";
+    if (!(moves.held.from >= 0.0f && moves.held.from <= moves.held.to && ends(moves.held.to)))
+        return "a motion stays for a time that ends";
+    return nullptr;
 }
 
-constexpr bool sound(const Effect& effect)
+constexpr Broken broken(const Effect& effect)
 {
-    if (effect.name == nullptr || effect.name[0] == 0) return false;
-    // What closes the power comes by itself, at the very end, and nothing waits for itself.
-    if (effect.joins != nullptr && (effect.joins[0] == 0 || effect.closes_of > 0 ||
-                                    std::string_view(effect.joins) == effect.name)) return false;
-    if (effect.fits.white < -1 || effect.fits.white > 1) return false;
-    if (effect.fits.tags == nullptr || !sound_words(effect.fits.tags, MostTags)) return false;
+    if (effect.name == nullptr || effect.name[0] == 0) return {"an effect has a name"};
+    if (effect.joins != nullptr) {
+        if (effect.joins[0] == 0) return {"what an effect goes with has a name"};
+        // What closes the power comes by itself, at the very end, and nothing waits for itself.
+        if (effect.closes_of > 0) return {"what closes the power goes with no other effect"};
+        if (std::string_view(effect.joins) == effect.name) return {"an effect does not go with itself"};
+    }
+    if (effect.fits.white < -1 || effect.fits.white > 1)
+        return {"an effect is for eyes with a white, without, or both"};
+    if (effect.fits.tags == nullptr || !sound_words(effect.fits.tags, MostTags))
+        return {"the tags that an effect asks for are words, each there once"};
     // It has tracks or a motion, and not both: one player carries it out.
-    if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
-    if (effect.tracks.count == 0) return false;
-    if (effect.tracks[0].follows) return false;  // There is none before it.
-    for (const Track& track : effect.tracks)
-        if (!sound(track)) return false;
+    if (effect.moves.motion != Motion::None)
+        return {effect.tracks.count != 0 ? "an effect has tracks or a motion, and not both" : broken(effect.moves)};
+    if (effect.tracks.count == 0) return {"an effect has a track or a motion"};
+    if (effect.tracks[0].follows) return {"the first track follows none", 0};
+    for (int8_t i = 0; i < effect.tracks.count; ++i)
+        if (const char* const rule = broken(effect.tracks[i])) return {rule, i};
     // What settles has its own end, and shares it with no other track.
-    for (int i = 1; i < effect.tracks.count; ++i)
-        if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
+    for (int8_t i = 1; i < effect.tracks.count; ++i)
+        if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1])))
+            return {"what settles follows no track, and none follows it", i};
     for (const Channel channel : Channels) {
         const Reach far = reach(effect.tracks, channel), most = limits(channel);
-        if (far.least < most.least || far.greatest > most.greatest) return false;
+        if (far.least < most.least || far.greatest > most.greatest)
+            return {"all tracks together take a number of the pose no further than the drawing is made for"};
     }
-    return true;
+    return {};
+}
+
+// Whether nothing is broken.
+constexpr bool sound(const Track& track)
+{
+    return broken(track) == nullptr;
+}
+constexpr bool sound(const Effect& effect)
+{
+    return !broken(effect);
 }
 
 }  // namespace eyes::play
