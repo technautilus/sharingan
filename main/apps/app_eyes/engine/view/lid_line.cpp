@@ -95,6 +95,19 @@ struct Tip {
     }
 };
 
+// What the line is made from, for an eye that is so many times as large as the pattern of the pack: the corners of
+// the lids, and the widths and the tips of the line, count in radii of its own iris.
+[[maybe_unused]] Style grown(Style style, float times)
+{
+    Outline& o = style.shape;
+    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;
+    for (float Style::* const length :
+         {&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,
+          &Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})
+        style.*length *= times;
+    return style;
+}
+
 }  // namespace
 
 void LidLine::light(const Style& style, float light)
@@ -111,6 +124,15 @@ void LidLine::light(const Style& style, float light)
 
 void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& slopes)
 {
+    // Around an eye with a size of its own: all that follows is written for the pattern of the pack, and gets the
+    // lengths of the style as such an eye has them.
+    if constexpr (styles::Sized) {
+        if (slopes.larger != 0.0f) {
+            make(grown(style, 1.0f + slopes.larger), lids,
+                 LidSlopes{slopes.upper_in, slopes.upper_out, slopes.lower_in, slopes.lower_out});
+            return;
+        }
+    }
     _stale = false;
     _first = ScreenSize, _last = 0;
     if (!styles::has_line(style)) {
