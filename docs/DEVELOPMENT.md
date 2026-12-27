@@ -197,6 +197,7 @@ For example Orochimaru and Mihawk.
 | Then strikes at once | `Effects` with `Strike`, `HawkStrike` or `Pounce` | `orochimaru`, `hawk`, `grimmjow` |
 | Follows a finger slowly, as something that moves | `OnFinger` `Finger::Look`, `FingerPace` 2 to 4 | `orochimaru`, `hawk` |
 | Shaken: keeps its eye on you, and the lids spring open when it is hard | `OnShake` `Shake::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
+| Answers hard shaking with its power, when it is over | `AfterShakeHard` `After::Power` | `hawk` |
 | Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `Gestures` with `Relish` | `orochimaru` |
 | A slit that narrows and opens | *Not possible yet* | |
 

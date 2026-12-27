@@ -698,7 +698,7 @@ A character must keep this, and the test says which of it yours does not:
 | --- | --- |
 | `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example. `Power`: it uses its power, and shows its signature |
 | `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
@@ -711,6 +711,18 @@ inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shut
 inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
 inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
+```
+
+**An eye that answers with its power** has `After::Power`, for `AfterShake`, for `AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows the first name of its list `Effects`, alone, also if a tap mostly shows another. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if `Effects` is `every` or `none`, if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
+
+![Mihawk, shaken weakly and then hard: after the weak shaking he blinks slowly, after the hard one his lids narrow and the iris thrusts forward once](../../../docs/images/power-after-shaking.gif)
+
+Mihawk of the pack [`grandline`](packs/grandline/README.md) says it for hard shaking.
+
+```cpp
+inline constexpr Shake OnShake        = Shake::Unmoved;    // Nothing moves him.
+inline constexpr After AfterShake     = After::SlowBlink;  // After weak shaking one slow blink,
+inline constexpr After AfterShakeHard = After::Power;      // after hard shaking his one cut.
 ```
 
 **A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.

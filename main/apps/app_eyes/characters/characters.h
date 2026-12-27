@@ -312,6 +312,15 @@ constexpr bool one_moves()
 }
 inline constexpr bool Gesture = Live || one_moves();
 
+// Whether some eye of the build uses its power when the shaking is over. If not, the build has nothing of it.
+constexpr bool one_strikes()
+{
+    for (const Habits& habits : All)
+        if (habits.after_shake == After::Power || habits.after_shake_hard == After::Power) return true;
+    return false;
+}
+inline constexpr bool Strikes = Live || one_strikes();
+
 // Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
 constexpr bool one_slants()
 {
@@ -366,6 +375,21 @@ inline const Shares& shares_of(const EyeDesign& eye)
     return given_shares(eye);
 #else
     return built_shares(eye);
+#endif
+}
+// The signature of an eye by its place in EYES_EFFECTS, or -1 (engine/kinds/listed.h). Only asked if Strikes.
+inline int8_t signature_of(const EyeDesign& eye)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    return shares_of(eye).first;
+#else
+    static constexpr auto First = [] {
+        std::array<int8_t, AllLists.size()> first{};
+        for (std::size_t i = 0; i < first.size(); ++i)
+            first[i] = signature_in(AllLists[i].effects, EYES_TEXT(EYES_EFFECTS));
+        return first;
+    }();
+    return First[Beside > 0 ? place_of(eye) : 0];
 #endif
 }
 // The changes that the character of an eye names for itself.

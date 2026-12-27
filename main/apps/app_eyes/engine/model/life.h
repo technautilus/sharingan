@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <numbers>
 #include <type_traits>
+#include <utility>
 
 namespace eyes {
 
@@ -456,6 +457,9 @@ private:
     {
         Life fresh(_dice.state());
         fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
+        if constexpr (characters::Strikes) {
+            if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
+        }
         fresh.wear(*this);
         fresh.behave_as(*this);
         *this = fresh;
@@ -1077,6 +1081,9 @@ private:
     void ends()
     {
         ending(_slant, true);
+        if constexpr (characters::Strikes) {
+            if (after(_answering) == After::Power && strikes()) return;
+        }
         switch (after(_answering)) {
             case After::Gesture: {
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
@@ -1113,6 +1120,18 @@ private:
                 break;
         }
         _last = 0;
+    }
+    // It looks at you for a moment, and what plan() does next is the power, with its signature. False: it has none, or
+    // has only just used its power.
+    bool strikes()
+    {
+        const int8_t first = characters::signature_of(*_eye);
+        if (first == Effects::None || !_effects.fits(first, *_eye) || _since_cast < _habits->cast_again) return false;
+        if (_awake) lids(Lid::Calm, _habits->settle_pace);
+        add(Act::Lock, between(0.2f, 0.4f));
+        _wish = first;
+        _last = 0;
+        return true;
     }
     void blink_for(float shut, float held, float open)
     {
@@ -1451,6 +1470,11 @@ private:
         // Its own light goes out too, unless what comes now lights it again: fast, if this cuts something short.
         if (_glow_to != 0.0f || _fight || _asked) _glow_pace = _habits->lid_pace;
         _glow_to = 0.0f;
+        // The shaking is over, and it answers with its power: now, or not at all if anything else comes first.
+        int8_t answer = Effects::None;
+        if constexpr (characters::Strikes) {
+            if (!_asked) answer = std::exchange(_wish, Effects::None);
+        }
         if (_fight) {
             _asked = false;
             // One jump and its stop. Harder shaking: further and shorter. An eye that was only a pattern has no time
@@ -1496,6 +1520,12 @@ private:
             return power(true);
         }
         if (answers(_answering) || felt(_finger)) return;
+        if constexpr (characters::Strikes) {
+            if (answer != Effects::None) {
+                _wish = answer;
+                return power(false);
+            }
+        }
         if (spent) {
             // The use of its power has woken an eye whose lid hangs.
             if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);
