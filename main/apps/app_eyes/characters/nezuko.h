@@ -87,6 +87,8 @@ inline constexpr float CastAgain    = 0.25f;
 // The fight. Light shaking does not wake her: she is carried in a box on a back, and to her it is every day. Shaken
 // hard, she fights with quick jumps from side to side, and her fire is in the look afterwards. Then she is asleep
 // again soon.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
 inline constexpr float FightFrom  = 0.55f;
 inline constexpr float FightUntil = 0.30f;
 inline constexpr float LockFrom   = 0.09f;
@@ -97,8 +99,12 @@ inline constexpr float GlareFrom  = 0.6f;
 inline constexpr float GlareTo    = 1.0f;
 inline constexpr float AlertTime  = 2.0f;
 inline constexpr float GlareGlow  = 0.35f;
+inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
 
 // Her eye has an above and a below, and she comes back to it slowly.
 inline constexpr float UprightPace = 3.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

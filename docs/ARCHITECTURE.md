@@ -184,9 +184,9 @@ flowchart TD
     opt["EYES_PACK=kimetsu<br/>(nothing: uchiha)"] --> cmake["choice.cmake<br/>is there such a pack?"]
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
-    def["packs/uchiha/pack.h<br/>for each line that is left out"] --> choice
+    def["packs/left_out.h<br/>nobody's, for each line that is left out"] --> choice
     choice --> lids["styles/kimetsu.h"]
-    choice --> habits["characters/uchiha.h"]
+    choice --> habits["characters/plain.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
     packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>the eyes that are named"]
@@ -259,7 +259,7 @@ In the engine each is one plain value, `Style` (`engine/kinds/style.h`) and `Hab
 
 A pack names one style for all its eyes with `EYES_STYLE`, and others for single eyes with `EYES_STYLES (dark, madara), (cold, itachi, sasuke)`. `EYES_CHARACTER` and `EYES_CHARACTERS` work the same way.
 
-**What is left out.** The defaults in these lists are the numbers of the default pack, the Uchiha. A pack that names no character, or a character that leaves out a number, gets theirs. An eye of another series writes out what differs: [the profile of an eye](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) comes first, and its numbers follow from it. A fallback that belongs to nobody is in work.
+**What is left out.** The defaults in these lists are nobody's: a plain shape, quiet habits, no trait and no effect. A pack that names no character, or a character that leaves out a number, gets them. What an eye is comes from [its profile](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye), and its character says that and nothing else.
 
 **What it costs.** With one style in the build, every number is a constant in the machine code. With more, the parts read them through a pointer. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A watch with one style pays nothing for the support of several. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
@@ -338,8 +338,8 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. Effects for single eyes, by a list in the character. Effects that move the lids and the look. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | Irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** a neutral fallback in place of the numbers of the Uchiha, a choice for each eye whether its pattern turns, gestures, and other answers to shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack. A smaller iris for single eyes. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **In work** | Irises that are taller than wide, shapes in other colours than black, highlights on the iris. **Traits of its own:** a choice for each eye whether its pattern turns, what it does under a finger, gestures, and its answer to a tap ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The shapes of the eye, the characters, the lists of effects and changes, and the controls in the file of the pack too. Then **the pack file**: one file with all of a pack, loaded by a watch without a new build. The partition `packs` in `partitions.csv` is reserved for it, and nothing reads it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary
@@ -354,7 +354,8 @@ State of December 2026. `git log` has the current state.
 | **character** | How an eye behaves, in numbers. In code: `Habits` |
 | **content** | Packs, styles, characters, effects, changes, eyes |
 | **cost** | What a picture takes of its refresh, without the waiting for the reading line |
-| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha` |
+| **default**, or *the watch as it comes* | The build without a pack: the pack `uchiha`. It is a pack like any other: no other pack takes anything from it |
+| **nobody's**, or *plain* | What an eye has that its pack does not say: a level shape, quiet habits, no effect, no trait. `packs/left_out.h`, `styles/plain.h`, `characters/plain.h` |
 | **design** | One eye as data: `EyeDesign` |
 | **dice** | The random numbers of the engine. The same seed gives the same life |
 | **effect** | What shows the power of an eye |

@@ -47,7 +47,8 @@ struct Pose {
     Look look{0.0f, 0.0f};
     float upper  = 0.0f;  // The lids: 0 wide open, 1 shut.
     float lower  = 0.0f;
-    float glare  = 0.0f;  // How far they are narrowed to the glare, 0..1. The iris is lighter by as much.
+    float glare  = 0.0f;  // How far they are narrowed to the glare, 0..1,
+    float bright = 0.0f;  // and by which part the iris is lighter for that: some eyes light up when they narrow.
     float follow = 0.0f;  // How far the lids have gone down with the look, in radii.
     float white  = 0.0f;  // How much of the eye around the iris is lit, 0..1: nothing before the first blink.
     float press  = 0.0f;  // A shut lid presses the ball flat by this part.

@@ -83,6 +83,8 @@ inline constexpr float CastAgain    = 1.0f;  // He does not answer twice.
 // The fight. Shaking does not move him: only the hardest makes him look about, and slowly. Then his look comes to you
 // and holds you for a long time, without a light. It begins at four fifths of the hardest and no later, because the
 // cost sheet shakes an eye that hard and asks for a fight; that he is not moved at all is not a number yet.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
 inline constexpr float FightFrom  = 0.80f;
 inline constexpr float FightUntil = 0.50f;
 inline constexpr float LockFrom   = 0.45f;
@@ -93,8 +95,12 @@ inline constexpr float GlareFrom  = 4.0f;
 inline constexpr float GlareTo    = 6.0f;
 inline constexpr float AlertTime  = 0.0f;
 inline constexpr float GlareGlow  = 0.0f;
+inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
 
 // His slit stands, and it is back at once when a finger has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

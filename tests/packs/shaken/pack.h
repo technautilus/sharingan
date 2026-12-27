@@ -11,3 +11,7 @@
     (../../../../tests/packs/shaken/disturbed, itachi), (../../../../tests/packs/shaken/unmoved, shisui),              \
     (../../../../tests/packs/shaken/shuts, izuna), (../../../../tests/packs/shaken/rocked, nagato),                \
     (../../../../tests/packs/shaken/bold, sasuke)
+// clang-format on
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

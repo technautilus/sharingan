@@ -186,7 +186,10 @@ EYE = Eye(name="one", {}
     assert said(["calm"], [], kind="wild", tags=["glows"]) == ["is of the kind 'wild'"]
     assert said(["calm"], ["glows"], tags=["sings", "glows"]) == ["has no kind", "has the tag 'sings'"]
     assert said([], [], kind="wild", tags=["glows"]) == [] == said([], [])
-    assert listed("EYES_KINDS") == listed("EYES_KINDS", "kimetsu") and len(listed("EYES_KINDS")) == 4
+    assert listed("EYES_KINDS")[0] == "tomoe" and len(listed("EYES_KINDS")) == 4
+    # What a pack leaves out is that of nobody, and not that of the watch as it comes.
+    assert listed("EYES_KINDS", "kimetsu") == ["low", "middle", "high", "highest"]
+    assert listed("EYES_CHARACTER", "kimetsu") == ["plain"] and listed("EYES_TAGS", "kimetsu") == []
 
 
 def from_levels():

@@ -163,7 +163,7 @@ void EyeScreen::pose()
 
 void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
 {
-    // The glare makes the iris lighter, not the white.
+    // The glare may make the iris lighter, not the white.
     iris.whole(whole_eye(pose, lidded, iris) ? pose.white / glareLight(pose) : 0.0f);
     // The glow is in the iris and in the halo around it.
     iris.glow(lidded ? pose.glow : 0.0f);

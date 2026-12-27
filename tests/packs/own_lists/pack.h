@@ -16,3 +16,6 @@
     (../../../../tests/packs/own_lists/nothing, izuna),                                                                \
     (../../../../tests/packs/own_lists/stranger, sarada)
 // clang-format on
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

@@ -15,7 +15,7 @@ This applies to people and to AI agents. An AI agent that is asked for an eye te
 3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
 4. **Numbers and code.**
 
-[AGENTS.md](../AGENTS.md#understand-the-character-first) has the full rule: the questions of the profile, what to do when nobody answers, and what still comes from the Uchiha in the engine of today.
+[AGENTS.md](../AGENTS.md#understand-the-character-first) has the full rule: the questions of the profile and what to do when nobody answers.
 
 **The test: the pattern covered.** Could one tell who it is without the pattern? To see it, film one plain eye with two characters and compare:
 
@@ -41,16 +41,16 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 | --- | --- | --- | --- | --- |
 | Calm, in control | Itachi, Makima | Few and slow blinks, a long look at you, small movements. Shaken: unmoved | `HoldFrom`, `HoldTo` and `SlowOf` up; `GlanceOf` and `TinyJump` down; `StillOf` near 100 | Wide lids, trembling, `Heartbeat` |
 | Proud, enjoys a fight | Madara, Grimmjow | Lids half lowered, a slow look, then one strong push. Shaken: fights and glares | The lids at rest are a matter of the style. `JumpEach`, `GlareFrom` and `GlareTo` up; `GlarePace` down | Dizziness |
-| Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: fights first, then dizzy (*in work*) | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
-| Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: dizzy (*in work*) | `LidOpen` up; `GlareGlow` 0 and `GlareTo` down; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
-| Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: dizzy, then an X (*in work*) | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
+| Hot-headed, warm | Naruto, Rengoku | Fast blinks, wide open, looks about. A grin with the lower lid (*in work*). Shaken: fights first | `QuickOf`, `GlanceOf`, `StareOf` and `OpenOf` up; `HoldTo` down | A long, cold stare |
+| Gentle, kind | Tanjiro, Sakura | Soft, ordinary blinks, a warm look, and a clear change to a focused one at a tap. Shaken: disturbed, blinks once | `LidOpen` up; `OpenOf` and `StillOf` low, so that the lids narrow for the power | `Negative`, `Blood` |
+| Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: rocked to sleep; an X at hard shaking (*in work*) | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
 | Hunter, animal | Orochimaru, Mihawk | Hardly blinks, waits, then strikes at once. A slit that narrows (*not possible yet*). Shaken: keeps its target | `HoldTo` and `LongOf` up; `TinyJump` near 0; `LockFrom` and `LockTo` up. The effects `Strike`, `HawkStrike` | Restless looks |
 | Empty, without feeling | Ulquiorra | Nothing moves without need, and the lids take no part in the power. Shaken: unmoved | `StillOf` 100; `StareOf` 0; `GlanceOf` low | Trembling, a grin |
 | Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter (*in work*). Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
 | Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. The test asks for twenty blinks in ten minutes | Half-shut lids |
 | Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
 
-**Shaking.** Today every eye fights when the watch is shaken, and the numbers say how. An eye that is *unmoved* sets `FightFrom` to 1: then only the hardest shaking starts a fight. Dizziness, the spiral and the X are in work.
+**Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. The others are disturbed, unmoved, rocked to sleep, or shut the eye: [the guide](../main/apps/app_eyes/README.md#make-a-character) lists the answers. The spiral and the X are in work.
 
 ### Whose trait it is
 
@@ -77,7 +77,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
 | The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
 | The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn. `NewPupil` has no turn, and `Dilate` a small one of 60 degrees |
-| A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `EmberOf` in the character | The Uchiha | Eyes whose power is no light: set both to 0 |
+| A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `GlareLight` and `EmberOf` in the character | The Uchiha | Eyes whose power is no light: leave them out |
 
 A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
 
@@ -88,7 +88,7 @@ An example: Makima of *Chainsaw Man*. The pack [`chainsaw`](../main/apps/app_eye
 | What the source says | What it means for the eye | What it becomes |
 | --- | --- | --- |
 | "Usually quiet and stoic", and an "extremely stoic and calm demeanor" while she kills. [Slashfilm on episode 9](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/) | She rests on you, blinks seldom and slowly, and a tap does not startle her. That she blinks seldom is a conclusion: no source says how she blinks. | `HoldFrom` 6, `HoldTo` 12, `SlowOf` 100, `GlanceOf` 4, `StillOf` 100 |
-| Shot on the way to Kyoto, she survives, and "she denies getting shot at all". [List of episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Slashfilm | Shaking does not move her. | `FightFrom` 1 |
+| Shot on the way to Kyoto, she survives, and "she denies getting shot at all". [List of episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Slashfilm | Shaking does not move her. | `OnShake` `Shake::Unmoved` |
 | She has prisoners recite names and makes signs with her hands. Far away her enemies are crushed, and the prisoners fall dead "one by one". The same two pages | Her signature is a grip: the rings draw in around the pupil in steps, and nothing else moves. There is no light in the scene. | An effect of her own with the channel `Tight`, not made yet. No `Glow`, no `Heartbeat`, no `Negative`; `EmberOf` 0, `GlareGlow` 0 |
 
 As a file of `characters/`:
@@ -114,8 +114,8 @@ inline constexpr int OpenOf       = 0;      // A tap does not move her lids.
 inline constexpr int StillOf      = 100;
 inline constexpr int EmberOf      = 0;      // No light by itself, and none in the glare.
 inline constexpr float GlareGlow  = 0.0f;
-inline constexpr float FightFrom  = 1.0f;   // Only the hardest shaking moves her.
-inline constexpr float FightUntil = 0.9f;
+inline constexpr Shake OnShake    = Shake::Unmoved;     // Shaking does not move her,
+inline constexpr After AfterShake = After::SlowBlink;  // and after it she blinks once, slowly.
 
 }  // namespace eyes::feel
 ```

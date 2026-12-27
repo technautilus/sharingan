@@ -100,7 +100,7 @@ void picture()
     const Pose poses[] = {
         {.upper = U, .lower = L, .white = 1.0f},
         {.white = 1.0f, .near = feel::StareNear, .tight = feel::StareTight},
-        {.upper = U, .lower = L, .glare = 0.6f, .white = 1.0f},
+        {.upper = U, .lower = L, .glare = 0.6f, .bright = 0.18f, .white = 1.0f},
         {.look = {0.5f, 0.1f}, .upper = feel::UpperBored, .lower = feel::LowerBored, .follow = 0.1f, .white = 1.0f},
         {.look = {0.85f, 0.0f}, .upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1.0f},
     };
@@ -309,7 +309,13 @@ void gapless()
     for (int step = 0; step <= 100; ++step) {
         for (const float lower : {0.0f, feel::LowerRest, 0.8f, 1.0f}) {
             for (const float glare : {0.0f, 1.0f}) {
-                eye.draw({.upper = step / 100.0f, .lower = lower, .glare = glare, .white = 1.0f, .glow = 1.0f}, picture);
+                eye.draw({.upper  = step / 100.0f,
+                          .lower  = lower,
+                          .glare  = glare,
+                          .bright = 0.3f * glare,
+                          .white  = 1.0f,
+                          .glow   = 1.0f},
+                         picture);
                 for (int x = 0; x < ScreenSize; ++x) {
                     const Lids::Edges edges = eye.lids->at(x);
                     // Beyond a corner the lids have met, and the light goes on around the point where they did.
@@ -439,7 +445,13 @@ void glare()
     PosedEye eye(2);
     Picture picture;
     const auto light = [&](float glare) {
-        eye.draw({.upper = feel::UpperRest, .lower = feel::LowerRest, .glare = glare, .white = 1.0f, .glow = 1.0f}, picture);
+        eye.draw({.upper  = feel::UpperRest,
+                  .lower  = feel::LowerRest,
+                  .glare  = glare,
+                  .bright = 0.3f * glare,
+                  .white  = 1.0f,
+                  .glow   = 1.0f},
+                 picture);
         long sum = 0;
         // A piece of the iris beside the pupil, far from the lids and their shade.
         for (int y = int(Middle); y < int(Middle) + 24; ++y) {

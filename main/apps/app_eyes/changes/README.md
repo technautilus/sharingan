@@ -66,7 +66,7 @@ The changes of a watch are one line of its [pack](../packs/README.md). Two eyes 
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 ```
 
-For other changes, make a pack of your own. One line is enough, in `packs/mine/pack.h`: what a pack does not say is as in the watch as it comes. With the first three it is this. Leave out the names that you do not want:
+For other changes, make a pack of your own. Copy `packs/uchiha/pack.h` to `packs/mine/pack.h` for the same eyes, and change this line. With the first three it is this. Leave out the names that you do not want:
 
 ```cpp
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings

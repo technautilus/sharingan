@@ -85,6 +85,8 @@ inline constexpr float CastAgain    = 0.30f;
 
 // The fight. He holds one point for longer than others, is thrown off it and comes back to it: the rooms that turn,
 // in episodes 11 to 13. His jumps are short. Afterwards he looks at you for a moment without a light.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
 inline constexpr float FightFrom  = 0.18f;
 inline constexpr float FightUntil = 0.08f;
 inline constexpr float LockFrom   = 0.22f;
@@ -95,8 +97,12 @@ inline constexpr float GlareFrom  = 1.0f;
 inline constexpr float GlareTo    = 1.6f;
 inline constexpr float AlertTime  = 8.0f;
 inline constexpr float GlareGlow  = 0.0f;  // No light: no page that was opened for him has his eyes shine.
+inline constexpr float GlareLight = 0.30f;  // The iris is so much lighter when the lids narrow.
 
 // His eye has an above and a below, and he stands straight again soon.
 inline constexpr float UprightPace = 9.0f;
+
+// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

@@ -196,27 +196,27 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign urashiki = {"大筒木浦式", kind_of("rinnegan"), false, 0, urashiki_Shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, urashiki_Rings, 9.941f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign urashiki_blue = {"浦式 · 蓝色", kind_of("rinnegan"), false, 0, {}, {144, 168, 228}, {104, 132, 208}, {60, 80, 160}, urashiki_blue_Rings, 11.029f, 0.000f, 0.000f};
 [[maybe_unused]] constexpr EyeDesign kaguya = {"辉夜 · 十尾 · 斑", kind_of("rinnegan"), false, 0, kaguya_Shapes, {176, 8, 6}, {220, 20, 12}, {160, 6, 4}, kaguya_Rings, 21.591f, 0.000f, 0.000f};
-[[maybe_unused]] constexpr EyeDesign bijuu_sennin = {"九尾仙人", kind_of("eternal"), true, 0, bijuu_sennin_Shapes, {255, 236, 110}, {255, 232, 89}, {16, 8, 0}, {}, 0.000f, 0.000f, 0.000f, bijuu_sennin_Stops, 2, false};
+[[maybe_unused]] constexpr EyeDesign bijuu_sennin = {"九尾仙人", kind_of("high"), true, 0, bijuu_sennin_Shapes, {255, 236, 110}, {255, 232, 89}, {16, 8, 0}, {}, 0.000f, 0.000f, 0.000f, bijuu_sennin_Stops, 2, false};
 [[maybe_unused]] constexpr EyeDesign byakugan = {"白眼", kind_of("tomoe"), true, 0, {}, {208, 194, 226}, {254, 244, 255}, {204, 186, 218}, {}, 0.000f, 0.000f, 0.000f, byakugan_Stops};
 [[maybe_unused]] constexpr EyeDesign byakugan_active = {"白眼 · 开", kind_of("tomoe"), true, 0, byakugan_active_Shapes, {255, 250, 255}, {251, 243, 254}, {226, 214, 242}, {}, 0.000f, 0.000f, 0.000f, byakugan_active_Stops, 1, true};
 [[maybe_unused]] constexpr EyeDesign example = {"example", kind_of("mangekyo"), true, 0, example_Shapes, {92, 0, 0}, {216, 12, 8}, {154, 4, 2}, {}, 40.387f, 0.000f, 0.000f};
-[[maybe_unused]] constexpr EyeDesign grimmjow = {"グリムジョー", kind_of("mangekyo"), true, 0, {}, {32, 92, 176}, {91, 170, 232}, {6, 8, 14}, {}, 40.387f, 0.000f, 0.000f, grimmjow_Stops};
-[[maybe_unused]] constexpr EyeDesign hollow_ichigo = {"内なる虚", kind_of("mangekyo"), true, 0, {}, {250, 226, 92}, {245, 217, 76}, {44, 32, 8}, {}, 41.940f, 0.000f, 0.000f, hollow_ichigo_Stops};
+[[maybe_unused]] constexpr EyeDesign grimmjow = {"グリムジョー", kind_of("middle"), true, 0, {}, {32, 92, 176}, {91, 170, 232}, {6, 8, 14}, {}, 40.387f, 0.000f, 0.000f, grimmjow_Stops};
+[[maybe_unused]] constexpr EyeDesign hollow_ichigo = {"内なる虚", kind_of("middle"), true, 0, {}, {250, 226, 92}, {245, 217, 76}, {44, 32, 8}, {}, 41.940f, 0.000f, 0.000f, hollow_ichigo_Stops};
 [[maybe_unused]] constexpr EyeDesign jogan = {"净眼", kind_of("rinnegan"), false, 0, {}, {190, 226, 246}, {94, 95, 100}, {94, 95, 100}, jogan_Rings, 0.000f, 0.000f, 0.000f, jogan_Stops};
-[[maybe_unused]] constexpr EyeDesign kyuubi = {"九尾", kind_of("mangekyo"), true, 0, kyuubi_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, kyuubi_Stops, 2, false};
-[[maybe_unused]] constexpr EyeDesign makima = {"玛奇玛", kind_of("mangekyo"), true, 0, {}, {84, 14, 10}, {255, 214, 81}, {132, 28, 14}, {}, 0.000f, 0.000f, 0.000f, makima_Stops};
-[[maybe_unused]] constexpr EyeDesign mihawk = {"鷹の目", kind_of("mangekyo"), true, 0, mihawk_Shapes, {255, 232, 72}, {252, 180, 18}, {8, 4, 0}, {}, 43.493f, 0.000f, 0.000f, mihawk_Stops};
-[[maybe_unused]] constexpr EyeDesign muzan = {"鬼舞辻无惨", kind_of("mangekyo"), true, 0, muzan_Shapes, {255, 156, 130}, {238, 87, 78}, {64, 4, 16}, {}, 0.000f, 0.000f, 0.000f, muzan_Stops, 2, true};
-[[maybe_unused]] constexpr EyeDesign naruto = {"うずまきナルト", kind_of("tomoe"), true, 0, naruto_Shapes, {255, 255, 255}, {62, 132, 226}, {4, 8, 20}, {}, 0.000f, 0.000f, 0.000f, naruto_Stops, 1, true};
-[[maybe_unused]] constexpr EyeDesign nezuko = {"灶门祢豆子", kind_of("mangekyo"), true, 0, nezuko_Shapes, {255, 255, 255}, {231, 109, 179}, {104, 22, 78}, {}, 0.000f, 0.000f, 0.000f, nezuko_Stops, 1, true};
-[[maybe_unused]] constexpr EyeDesign nova = {"Nova", kind_of("mangekyo"), true, 0, nova_Shapes, {255, 250, 228}, {255, 66, 156}, {21, 14, 59}, {}, 0.000f, 0.000f, 0.000f, nova_Stops, 4, false};
-[[maybe_unused]] constexpr EyeDesign orochimaru = {"大蛇丸", kind_of("eternal"), true, 0, orochimaru_Shapes, {122, 100, 46}, {197, 168, 86}, {0, 0, 0}, {}, 0.000f, 0.000f, 0.000f, orochimaru_Stops, 1, false};
-[[maybe_unused]] constexpr EyeDesign rengoku = {"炼狱杏寿郎", kind_of("mangekyo"), true, 0, {}, {255, 255, 255}, {255, 214, 101}, {104, 44, 6}, {}, 0.000f, 0.000f, 0.000f, rengoku_Stops};
-[[maybe_unused]] constexpr EyeDesign sennin = {"仙人", kind_of("eternal"), true, 0, sennin_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, sennin_Stops, 2, false};
-[[maybe_unused]] constexpr EyeDesign tanjiro = {"灶门炭治郎", kind_of("mangekyo"), true, 0, tanjiro_Shapes, {255, 255, 255}, {210, 31, 87}, {104, 10, 38}, {}, 0.000f, 0.000f, 0.000f, tanjiro_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign kyuubi = {"九尾", kind_of("middle"), true, 0, kyuubi_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, kyuubi_Stops, 2, false};
+[[maybe_unused]] constexpr EyeDesign makima = {"玛奇玛", kind_of("middle"), true, 0, {}, {84, 14, 10}, {255, 214, 81}, {132, 28, 14}, {}, 0.000f, 0.000f, 0.000f, makima_Stops};
+[[maybe_unused]] constexpr EyeDesign mihawk = {"鷹の目", kind_of("middle"), true, 0, mihawk_Shapes, {255, 232, 72}, {252, 180, 18}, {8, 4, 0}, {}, 43.493f, 0.000f, 0.000f, mihawk_Stops};
+[[maybe_unused]] constexpr EyeDesign muzan = {"鬼舞辻无惨", kind_of("middle"), true, 0, muzan_Shapes, {255, 156, 130}, {238, 87, 78}, {64, 4, 16}, {}, 0.000f, 0.000f, 0.000f, muzan_Stops, 2, true};
+[[maybe_unused]] constexpr EyeDesign naruto = {"うずまきナルト", kind_of("low"), true, 0, naruto_Shapes, {255, 255, 255}, {62, 132, 226}, {4, 8, 20}, {}, 0.000f, 0.000f, 0.000f, naruto_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign nezuko = {"灶门祢豆子", kind_of("middle"), true, 0, nezuko_Shapes, {255, 255, 255}, {231, 109, 179}, {104, 22, 78}, {}, 0.000f, 0.000f, 0.000f, nezuko_Stops, 1, true};
+[[maybe_unused]] constexpr EyeDesign nova = {"Nova", kind_of("middle"), true, 0, nova_Shapes, {255, 250, 228}, {255, 66, 156}, {21, 14, 59}, {}, 0.000f, 0.000f, 0.000f, nova_Stops, 4, false};
+[[maybe_unused]] constexpr EyeDesign orochimaru = {"大蛇丸", kind_of("high"), true, 0, orochimaru_Shapes, {122, 100, 46}, {197, 168, 86}, {0, 0, 0}, {}, 0.000f, 0.000f, 0.000f, orochimaru_Stops, 1, false};
+[[maybe_unused]] constexpr EyeDesign rengoku = {"炼狱杏寿郎", kind_of("middle"), true, 0, {}, {255, 255, 255}, {255, 214, 101}, {104, 44, 6}, {}, 0.000f, 0.000f, 0.000f, rengoku_Stops};
+[[maybe_unused]] constexpr EyeDesign sennin = {"仙人", kind_of("high"), true, 0, sennin_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, sennin_Stops, 2, false};
+[[maybe_unused]] constexpr EyeDesign tanjiro = {"灶门炭治郎", kind_of("middle"), true, 0, tanjiro_Shapes, {255, 255, 255}, {210, 31, 87}, {104, 10, 38}, {}, 0.000f, 0.000f, 0.000f, tanjiro_Stops, 1, true};
 [[maybe_unused]] constexpr EyeDesign tenseigan = {"转生眼", kind_of("eternal"), true, 0, tenseigan_Shapes, {48, 122, 150}, {243, 249, 209}, {34, 86, 130}, {}, 0.000f, 0.000f, 0.000f, tenseigan_Stops};
-[[maybe_unused]] constexpr EyeDesign ulquiorra = {"ウルキオラ", kind_of("mangekyo"), true, 0, ulquiorra_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_Stops, 1, false};
-[[maybe_unused]] constexpr EyeDesign ulquiorra_segunda = {"ウルキオラ · 第二階層", kind_of("eternal"), true, 0, ulquiorra_segunda_Shapes, {150, 128, 20}, {228, 206, 51}, {12, 18, 12}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_segunda_Stops, 1, false};
+[[maybe_unused]] constexpr EyeDesign ulquiorra = {"ウルキオラ", kind_of("middle"), true, 0, ulquiorra_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_Stops, 1, false};
+[[maybe_unused]] constexpr EyeDesign ulquiorra_segunda = {"ウルキオラ · 第二階層", kind_of("high"), true, 0, ulquiorra_segunda_Shapes, {150, 128, 20}, {228, 206, 51}, {12, 18, 12}, {}, 0.000f, 0.000f, 0.000f, ulquiorra_segunda_Stops, 1, false};
 
 // The compiler stops at the next line if a pack names an eye that is not drawn above: a file of tools/eyes/patterns/
 // that is not there, or one that bake_eyes.py has not put into this table yet.
