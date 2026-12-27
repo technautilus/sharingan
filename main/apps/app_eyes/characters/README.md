@@ -18,6 +18,8 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
 
+`orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
+
 ## Choose one
 
 Name it when you build, here `sleepy`. Give that build a folder of its own, so that your usual build stays what it is:

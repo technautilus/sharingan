@@ -76,6 +76,17 @@ The chakra wells up in three waves, each larger and brighter than the one before
 - **Its file:** [`chakra_surge.h`](chakra_surge.h), a description
 - **Made by:** Yunho Ding, with Claude
 
+### `strike`
+
+<img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly, is large before you at once, and sinks back">
+
+A snake strikes. The eye draws back and its pattern draws together, slowly, as a snake coils. Then it is before you at once, larger than it ever is, and sinks back slowly. A strong eye takes its time to coil.
+
+- **Which eyes:** all
+- **To have it:** name `Strike` in the list of a pack, as below
+- **Its file:** [`strike.h`](strike.h), a description with all its numbers
+- **Made by:** Yunho Ding, with Claude
+
 ## Choose your effects
 
 The effects of a watch are one line of its [pack](../packs/README.md). This is the watch as it comes, in [`packs/uchiha/pack.h`](../packs/uchiha/pack.h):
@@ -90,7 +101,7 @@ For other effects, make a pack of your own. One line is enough, in `packs/mine/p
 #define EYES_EFFECTS Turn, Afterimage, RingPush, Glow, Negative, Blood, Heartbeat, Clench
 ```
 
-Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. The Rinnegan can show `ring_push`, `glow` and `heartbeat`; the other eyes can show `turn`, `afterimage`, `glow`, `heartbeat` and `clench`.
+Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 
