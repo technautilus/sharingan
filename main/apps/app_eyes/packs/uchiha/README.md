@@ -29,7 +29,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Yes.** In the measuring run of the firmware no picture of this pack is late, and the heaviest one is ready 0.6 ms before the end of its refresh of 16.8 ms. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
+**Yes.** In the measuring run of the firmware no picture of this pack is late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
 ## Made by
 

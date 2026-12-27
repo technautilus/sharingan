@@ -7,6 +7,7 @@
 // Only with -DSTOPWATCH_EYES_PROFILE=ON: presses the keys by itself and prints the times of every change, and then of
 // the power of the eye and of a fight. The long tests in soak.h measure in the same way.
 #ifdef STOPWATCH_EYES_PROFILE
+#include "model/room.h"
 #include "view/eye_screen.h"
 #include "view/part_times.h"
 #include <esp_timer.h>
@@ -15,8 +16,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <iterator>
 #include <string_view>
+#include <utility>
 
 namespace eyes {
 
@@ -30,11 +31,18 @@ public:
     // The panel: microseconds for a refresh and for a line, and when it read line 0 before the last signal.
     float period = 16821.65f, line = 34.9f;
 
+    // The app has its turn again. What lies between two pictures up to here is the main loop's, with its sleep until
+    // the next tick, and not the app's.
+    void entered()
+    {
+        _entered = uint32_t(esp_timer_get_time());
+    }
     void frame(uint32_t zero)  // The panel read line 0 at this time.
     {
         _zero  = zero;
         _frame = {};
         _begin = uint32_t(esp_timer_get_time());
+        _bus   = _begin;
         _low = 1e9f, _high = -1e9f;
     }
     void prepared()
@@ -46,14 +54,18 @@ public:
         _frame.draw += us;
         if (us > _frame.worst) _frame.worst = us;
     }
-    // A strip was ready this long before the reading line had passed it.
-    void waited(uint32_t us)
+    // A strip was ready this long before the reading line had passed it, and waited for the line until this time.
+    // While the bus still sent the strip before it, it would have waited for the bus instead.
+    void waited(uint32_t us, uint32_t until)
     {
         _frame.line += us;
+        _frame.bus += uint32_t(std::clamp(int32_t(_bus - (until - us)), int32_t(0), int32_t(us)));
     }
-    // A strip that changes the picture was sent between these times.
-    void sent(int top, int rows, uint32_t from, uint32_t to)
+    // A strip is sent between these times, and it changes the picture or not.
+    void sent(int top, int rows, uint32_t from, uint32_t to, bool change)
     {
+        _bus = to;
+        if (!change) return;
         // The refresh that first shows what was written.
         const float a = (float(int32_t(from - _zero)) - top * line) / period;
         const float b = (float(int32_t(to - _zero)) - (top + rows - 1) * line) / period;
@@ -79,19 +91,29 @@ public:
     };
 
     struct Frame {
-        uint32_t prepare = 0, draw = 0, worst = 0, total = 0, line = 0;
+        uint32_t prepare = 0, draw = 0, worst = 0, total = 0;
+        // Of the total it waited so long for the reading line, and of that the bus would have taken this much anyway.
+        uint32_t line = 0, bus = 0;
         // From the refresh of the last picture to its own, which tells a late picture: a picture ends with the last
         // strip that it sends, early or late in its refresh. And the time between the two pictures without the wait
-        // for the refresh: the keys, the finger and whatever else the watch does.
-        uint32_t gap = 0, between = 0;
+        // for the refresh: the keys, the finger and whatever else the watch does. So much of that passed before the
+        // app had its turn again.
+        uint32_t gap = 0, between = 0, loop = 0;
+        // What it takes of its refresh, and how much later its first strip could have been ready: see model/room.h.
+        uint32_t cost = 0;
+        int32_t spare = 0;
         Shown shown;
-        float low = 0, high = 0, speed = 0;
-        int copies = 0;
-        bool torn  = false;
+        // Its first and its last strip were written so many refreshes after the reading line of its own refresh had
+        // passed them: between 0 and 1, both, in a picture that is whole.
+        float low = 0, high = 0;
+        float speed = 0;
+        int copies  = 0;
+        bool torn   = false;
     };
 
 protected:
     uint32_t _before = 0;  // When the refresh of the last picture began, 0 if the time since then does not count.
+    Room _room;            // Of the pictures since its beginning.
 
     Frame close(const Shown& shown)
     {
@@ -100,22 +122,36 @@ protected:
         _frame.total        = now - _begin;
         _frame.gap          = _before ? shown.start - _before : 0;
         _frame.between      = _before && idle > shown.slot ? idle - shown.slot : 0;
-        // A picture without a strip that changes it leaves the panel as it is.
-        const bool changed  = _low <= _high;
-        _frame.low          = changed ? _low : 0.0f;
-        _frame.high         = changed ? _high : 0.0f;
-        _frame.torn         = changed && std::ceil(_low) != std::ceil(_high);
-        _frame.speed        = shown.speed;
-        _frame.copies       = shown.copies;
-        _frame.shown        = shown;
-        _before             = shown.start;
-        _ended              = now;
+        _frame.loop         = std::min(_entered - _ended, _frame.between);
+        const Room::Picture picture{.total     = _frame.total,
+                                    .line      = _frame.line - _frame.bus,
+                                    .between   = _frame.between,
+                                    .slot      = shown.slot,
+                                    .left      = shown.left,
+                                    .behind    = shown.behind,
+                                    .refreshes = shown.rhythm};
+        _frame.cost  = Room::cost(picture);
+        _frame.spare = _room.add(picture);
+        // A picture without a strip that changes it leaves the panel as it is. The strips were measured from the
+        // refresh in which the work began: the picture's own may be a later one.
+        const bool changed = _low <= _high;
+        const float own    = float(int32_t(shown.start - _zero)) / period;
+        _frame.low         = changed ? _low - own : 0.0f;
+        _frame.high        = changed ? _high - own : 0.0f;
+        _frame.torn        = changed && std::ceil(_low) != std::ceil(_high);
+        _frame.speed       = shown.speed;
+        _frame.copies      = shown.copies;
+        _frame.shown       = shown;
+        _before            = shown.start;
+        _ended             = now;
         return _frame;
     }
 
 private:
     uint32_t _zero = 0, _begin = 0;
-    uint32_t _ended = 0;  // The last picture.
+    uint32_t _ended   = 0;  // The last picture,
+    uint32_t _entered = 0;  // and the app had its turn again.
+    uint32_t _bus     = 0;  // Until then the bus sends the last strip.
     float _low = 0, _high = 0;
     Frame _frame;
 };
@@ -175,29 +211,28 @@ public:
     void power(uint32_t now, EyeScreen& screen)
     {
         if (_flick != 4) return;
-        if (!feel::Alive || _scene == int(std::size(Scenes))) {
+        const Life& life       = screen.life();
+        const Effects& effects = life.effects();
+        const auto all         = designs();
+        if (feel::Alive && _eye_count < 0) choose();
+        // What an eye cannot show has no scene.
+        while (_at.eye < _eye_count && !fight() && !effects[_at.effect].fits(all[_eyes[_at.eye]])) next();
+        if (_at.eye >= _eye_count) {
             ++_flick;
             _last = now;
             return;
         }
-        const Scene& scene = Scenes[_scene];
-        // An effect that the list of this build does not have (EYES_EFFECTS) has no scene in it.
-        if (scene.effect != nullptr && screen.life().effects().named(scene.effect) == Effects::None) {
-            ++_scene;
-            return;
-        }
-        const int eyes     = int(designs().size());
-        const int ahead    = ((eye_named(scene.eye) - screen.current()) % eyes + eyes) % eyes;
-        const Life& life   = screen.life();
-        _shown             = life.casting() || life.pose().glow > 0.0f;
+        const int eyes  = int(all.size());
+        const int ahead = ((_eyes[_at.eye] - screen.current()) % eyes + eyes) % eyes;
+        _shown          = life.casting() || life.pose().glow > 0.0f;
         if (_running) {
             const uint32_t since = now - _scene_time;
-            if (scene.effect == nullptr && since < FightTime) screen.shake(FightShake);
-            if (since < (scene.effect != nullptr ? CastTime : FightTime + GlareTime)) return;
-            tell(scene);
+            if (fight() && since < FightTime) screen.shake(FightShake);
+            if (since < (fight() ? FightTime + GlareTime : CastTime)) return;
+            tell(all[_eyes[_at.eye]].name, fight() ? "fight" : effects[_at.effect].name());
             _running = false;
             _last    = now;
-            ++_scene;
+            next();
         } else if (ahead != 0) {
             // The short way round, a key at a time.
             if (now - _last < KeyTime) return;
@@ -205,8 +240,7 @@ public:
             _last = now;
         } else if (now - _last >= RestTime && screen.still()) {
             // The eye does not take every wish: it may be busy with itself. Then it is asked again.
-            const int8_t effect = scene.effect != nullptr ? life.effects().named(scene.effect) : Effects::None;
-            if (scene.effect != nullptr && !screen.cast(effect)) return;
+            if (!fight() && !screen.cast(int8_t(_at.effect))) return;
             // The picture before this one was one of the rest: so the first one of the scene counts too, the one in
             // which the lids may come for the first time.
             _running    = true;
@@ -214,6 +248,8 @@ public:
             _scenes     = {};
             _sums       = {};
             _heaviest   = {};
+            _nearest    = {};
+            _room.begin();
         }
     }
     void done(uint32_t now, uint32_t stack)
@@ -233,7 +269,9 @@ public:
             if (!_running) return;
             count(_scenes[0], frame);
             _sums[0].add(frame);
-            if (frame.prepare + frame.draw > _heaviest.prepare + _heaviest.draw) _heaviest = frame;
+            if (frame.spare == _room.nearest()) _nearest = frame;
+            for (Frame held = frame; Frame& place : _heaviest)
+                if (held.cost > place.cost) std::swap(held, place);
             if (_shown) {
                 count(_scenes[1], frame, false);
                 _sums[1].add(frame);
@@ -311,17 +349,66 @@ private:
         _before = 0;
     }
 
-    // The power. An eye that is heavy to draw, and one of the last eyes: each with what it can show, and with a fight.
-    struct Scene {
-        const char* eye;     // Its name in the designs.
-        const char* effect;  // The name of the effect, or nullptr for a fight.
+    // The power. The scenes of an eye are the effects of the build that it can show, each alone and in their order
+    // there (EYES_EFFECTS), and a fight after them. A watch with few eyes is measured in each of them. The watch as
+    // it comes has too many: of its eyes the one that is heaviest to draw and one of the last eyes are measured, by
+    // their names in the designs. A pack with many eyes that has neither is measured in its first and its last eye.
+    static constexpr const char* Chosen[] = {"佐助 · 永恒", "长门 · 斑"};
+    static constexpr int MostEyes         = 4;
+    // The glow and the fight of the first of these eyes are the heaviest scenes, and no two uses of the power are
+    // the same: they are played so many times.
+    static constexpr int Times = 3;
+
+    std::array<int, MostEyes> _eyes{};  // Their numbers in the designs.
+    int _eye_count = -1;                // Not chosen yet.
+    struct At {
+        int eye    = 0;  // Which of them,
+        int effect = 0;  // its number in the effects, or their count for the fight,
+        int time   = 0;  // and how often the scene has been played.
     };
-    static constexpr Scene Scenes[] = {
-            {"佐助 · 永恒", "turn"},  {"佐助 · 永恒", "afterimage"}, {"佐助 · 永恒", "glow"},   {"佐助 · 永恒", "negative"},
-            {"佐助 · 永恒", "blood"}, {"佐助 · 永恒", "heartbeat"},  {"佐助 · 永恒", "clench"}, {"佐助 · 永恒", nullptr},
-            {"长门 · 斑", "ring_push"}, {"长门 · 斑", "glow"},       {"长门 · 斑", "negative"}, {"长门 · 斑", "heartbeat"},
-            {"长门 · 斑", nullptr},
-    };
+    At _at;
+
+    bool fight() const
+    {
+        return _at.effect == Effects::Count;
+    }
+    void next()
+    {
+        constexpr int Glows = place_of<Glow>(static_cast<Effects::Roster*>(nullptr));
+        const bool heavy    = _at.eye == 0 && (fight() || _at.effect == Glows);
+        if (++_at.time < (heavy ? Times : 1)) return;
+        _at = fight() ? At{.eye = _at.eye + 1} : At{.eye = _at.eye, .effect = _at.effect + 1};
+    }
+    void choose()
+    {
+        const auto all = designs();
+        const int eyes = int(all.size());
+        _eye_count     = 0;
+        if (eyes <= MostEyes) {
+            for (int i = 0; i < eyes; ++i) _eyes[_eye_count++] = i;
+        } else {
+            for (const char* name : Chosen) {
+                const int eye = eye_named(name);
+                if (eye >= 0) _eyes[_eye_count++] = eye;
+                if (eye < 0) std::printf("SCENES this pack has no eye %s\n", name);
+            }
+            if (_eye_count == 0) {
+                _eyes      = {0, eyes - 1};
+                _eye_count = 2;
+            }
+        }
+        std::printf("SCENES in %d of %d eyes:", _eye_count, eyes);
+        for (int i = 0; i < _eye_count; ++i) std::printf("%s %s", i > 0 ? "," : "", all[_eyes[i]].name);
+        std::printf(
+            "\nLATE a picture is late when its first strip is not ready %.1f ms before the end of its refresh, or sooner "
+            "by what the strips of the picture before it fell behind the reading line: then it is shown a refresh later "
+            "(spare= is how much later that strip could have been ready).\n"
+            "COST a picture may cost more than a refresh of %.2f ms (cost= is total - line + bus + between) and not be "
+            "late, because its work begins so early that its first strip is ready when its refresh begins: the next "
+            "picture only begins later by what was over, and it takes a row of such pictures to use up the time that a "
+            "first strip has to spare.\n",
+            Rhythm::LastChance / 1000.0, period / 1000.0);
+    }
     static constexpr uint32_t KeyTime   = 130;    // Milliseconds from one key to the next on the way to an eye,
     static constexpr uint32_t RestTime  = 1500;   // and of rest before the eye is asked.
     static constexpr uint32_t CastTime  = 9000;   // A scene with an effect lasts so long: the stare and all of the effect.
@@ -329,43 +416,51 @@ private:
     static constexpr uint32_t GlareTime = 6000;   // and the eye is watched for so long after it.
     static constexpr float FightShake   = 0.8f;   // How hard, 0..1.
 
-    int _scene           = 0;
     bool _running        = false;  // The scene is measured.
     bool _shown          = false;  // The eye uses its power now, or glows.
     uint32_t _scene_time = 0;
     std::array<Band, 2> _scenes{};  // All pictures of the scene, and those with the power or a glow in them.
     // Where their time went, in microseconds: before the first strip, in the strips, in sending them, in waiting for
-    // the reading line of the panel, between this picture and the one before it, and in waiting for the other core.
-    // And how many of their strips were sent.
+    // the reading line of the panel, between this picture and the one before it (and how much of that in the main
+    // loop), and in waiting for the other core. And how many of their strips were sent.
     struct Sums {
-        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, between = 0, partner = 0, strips = 0;
+        uint32_t frames = 0, prepare = 0, draw = 0, send = 0, line = 0, bus = 0, between = 0, loop = 0, partner = 0;
+        uint32_t strips = 0;
         PartTimes parts;
         void add(const Frame& frame)
         {
             ++frames;
             strips += uint32_t(frame.shown.strips);
             prepare += frame.prepare, draw += frame.draw, send += frame.shown.dma, line += frame.line;
+            bus += frame.bus;
             between += frame.between;
+            loop += frame.loop;
             partner += frame.shown.partner;
             parts += frame.shown.parts;
         }
     };
     std::array<Sums, 2> _sums{};
-    Frame _heaviest{};  // The picture of the scene with the most work: what is added to a picture must fit beside it.
+    // The pictures of the scene that cost the most, the heaviest first: what is added to a picture must fit beside
+    // them. And the one that came nearest to being late.
+    std::array<Frame, 3> _heaviest{};
+    Frame _nearest{};
 
+    // The number of the eye with this name, or -1.
     static int eye_named(std::string_view name)
     {
         const auto all = designs();
         for (int i = 0; i < int(all.size()); ++i)
             if (name == all[i].name) return i;
-        return 0;
+        return -1;
     }
-    void tell(const Scene& scene)
+    void tell(const char* eye, const char* effect)
     {
         const Band &all = _scenes[0], &lit = _scenes[1];
-        std::printf("POWER %s %s: frames=%d late=%d torn=%d slow=%d work avg=%.1f max=%.1f ms; "
+        char again[16]  = "";
+        if (_at.time > 0) std::snprintf(again, sizeof(again), " (%d)", _at.time + 1);
+        std::printf("POWER %s %s%s: frames=%d late=%d torn=%d slow=%d work avg=%.1f max=%.1f ms; "
                     "with the power or a glow: frames=%d work avg=%.1f max=%.1f ms\n",
-                    scene.eye, scene.effect != nullptr ? scene.effect : "fight", all.frames, all.late, all.torn, all.slow,
+                    eye, effect, again, all.frames, all.late, all.torn, all.slow,
                     all.work / 1000.0 / std::max(all.frames, 1), all.most / 1000.0, lit.frames,
                     lit.work / 1000.0 / std::max(lit.frames, 1), lit.most / 1000.0);
         const char* const which[2] = {"of all pictures", "with the power or a glow"};
@@ -374,15 +469,33 @@ private:
             if (s.frames == 0) continue;
             const double each = 0.001 / s.frames;  // To milliseconds for a picture.
             const PartTimes& p = s.parts;
-            std::printf("PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f between=%.2f partner=%.2f; "
-                        "of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f fill=%.2f edges=%.2f lay=%.2f "
-                        "lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f blur=%.2f lookup=%.2f dim=%.2f\n",
-                        which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each, s.between * each,
-                        s.partner * each, p.figure * each, p.pose * each, p.iris * each, p.outlines * each, p.sort * each, p.fill * each,
-                        p.edges * each, p.lay * each, p.lids * each, p.halo * each, p.blood * each, p.negative * each,
-                        p.table * each, p.blur * each, p.lookup * each, p.dim * each);
+            std::printf(
+                "PARTS %s, ms for one: strips=%.1f prep=%.2f draw=%.2f send=%.2f line=%.2f bus=%.2f between=%.2f "
+                "loop=%.2f partner=%.2f; of both cores: figure=%.2f pose=%.2f iris=%.2f outlines=%.2f sort=%.2f "
+                "fill=%.2f edges=%.2f lay=%.2f lids=%.2f halo=%.2f blood=%.2f negative=%.2f table=%.2f blur=%.2f "
+                "lookup=%.2f dim=%.2f\n",
+                which[i], double(s.strips) / s.frames, s.prepare * each, s.draw * each, s.send * each, s.line * each,
+                s.bus * each, s.between * each, s.loop * each, s.partner * each, p.figure * each, p.pose * each,
+                p.iris * each, p.outlines * each, p.sort * each, p.fill * each, p.edges * each, p.lay * each,
+                p.lids * each, p.halo * each, p.blood * each, p.negative * each, p.table * each, p.blur * each,
+                p.lookup * each, p.dim * each);
         }
-        print("MOST", 0, _heaviest);
+        // The room of the scene: see model/room.h. With a late picture in it there is none to tell.
+        const Room::Row row = _room.worst();
+        std::printf(
+            "ROOM a refresh is %.2f ms; the heaviest pictures cost=%.2f %.2f %.2f ms; nearest to late: spare=%.2f ms; "
+            "worst row over a refresh: pictures=%d over=%.2f ms; ",
+            period / 1000.0, _heaviest[0].cost / 1000.0, _heaviest[1].cost / 1000.0, _heaviest[2].cost / 1000.0,
+            _room.nearest() / 1000.0, row.pictures, row.over / 1000.0);
+        if (all.late > 0) {
+            std::printf("bears=none, with late pictures\n");
+        } else {
+            std::printf("bears=%.2f ms more work in every picture%s\n", _room.bears() / 1000.0,
+                        _room.bears() >= Room::Limit ? ", or more than that" : "");
+        }
+        for (int i = 0; i < int(_heaviest.size()); ++i)
+            if (_heaviest[i].cost > 0) print("MOST", i, _heaviest[i]);
+        print("NEAR", 0, _nearest);
         for (int i = 0; i < _odds; ++i) print("ODD", i, _odd[i]);
         _odds   = 0;
         _before = 0;
@@ -395,10 +508,13 @@ private:
     static void print(const char* what, int i, const Frame& f)
     {
         const Shown& s = f.shown;
-        std::printf("%s %2d prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
-                    "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu slot=%lu between=%lu",
-                    what, i, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "", f.speed,
-                    f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, s.slot, f.between);
+        std::printf(
+            "%s %2d cost=%lu spare=%ld prep=%lu draw=%lu strip=%lu total=%lu gap=%lu lag=%.2f..%.2f %s v=%.1f n=%d "
+            "step=%d/%d here=%lu there=%lu partner=%lu dma=%lu sent=%d line=%lu bus=%lu slot=%lu between=%lu "
+            "loop=%lu",
+            what, i, f.cost, f.spare, f.prepare, f.draw, f.worst, f.total, f.gap, f.low, f.high, f.torn ? "TORN" : "",
+            f.speed, f.copies, s.steps, s.rhythm, s.here, s.there, s.partner, s.dma, s.strips, f.line, f.bus, s.slot,
+            f.between, f.loop);
         const PartTimes& p = s.parts;
         std::printf(" figure=%lu pose=%lu iris=%lu table=%lu blur=%lu outlines=%lu sort=%lu fill=%lu lookup=%lu dim=%lu "
                     "edges=%lu lay=%lu lids=%lu halo=%lu blood=%lu negative=%lu\n",

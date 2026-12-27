@@ -39,6 +39,13 @@ std::pair<int, int> columns(const Eyeball::Pose& look)
     return {column(middle - wide), column(middle + wide) + 1};  // Lids::set() keeps them on the screen.
 }
 
+// Before the first blink the light is in the iris only. In a style without anything beside the iris this is so for
+// ever.
+bool whole_eye(const Life::Pose& pose, bool lidded)
+{
+    return feel::WholeEye && lidded && pose.white > 0.0f;
+}
+
 }  // namespace
 
 EyeScreen::EyeScreen(int first, uint32_t seed) : _index(first), _life(seed) {}
@@ -81,7 +88,7 @@ void EyeScreen::leave()
     _leaving = true;
 }
 
-void EyeScreen::update(float seconds)
+void EyeScreen::move(float seconds)
 {
     const bool first = !_started;
     if (first) {
@@ -99,13 +106,15 @@ void EyeScreen::update(float seconds)
 
     _life.be(designs()[_index]);
     _life.update(seconds, idle(), _shaken);
-    const Life::Pose pose = _life.pose();
-    _lidded               = !_life.quiet();
+    _pose   = _life.pose();
+    _lidded = !_life.quiet();
     // The hand turns the pattern, and with its power the eye turns it by itself.
-    const float own = seconds > 0.0f ? pose.turn : 0.0f;
+    const float own = seconds > 0.0f ? _pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
     clock.to(_times[0].figure);
-    put(pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
+    // The colours come first. Their tables are the most work before the first strip, and they need nothing of the
+    // lids, the ball and the halo: once this is done, another core can make them while this one goes on.
+    light(_pose, _lidded, *_iris);
 
     // The colours and the blur follow the change. In a fast spin the shapes draw together, once they change, and the
     // iris lights up, as much as the kind of change says: both follow softly, also from one kind to another.
@@ -120,47 +129,58 @@ void EyeScreen::update(float seconds)
     if (pull == 0.0f && _pull < 0.001f) _pull = 0.0f;
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
-    const float arc   = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _raster.begin(*_figure, 1.0f - _pull, arc, _lidded ? pose.split : 0.0f);
-    _fast = !_figure->resting() && std::fabs(arc) >= EyeRaster::TurnArc;
+    _arc  = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
+    _fast = !_figure->resting() && std::fabs(_arc) >= EyeRaster::TurnArc;
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
     const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? Pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
-    _iris->set(spread, _light * (1.0f + _flare) * glareLight(pose), _breath, hurry);
+    _iris->set(spread, _light * (1.0f + _flare) * glareLight(_pose), _breath, hurry);
     clock.to(_times[0].pose);
 }
 
-void EyeScreen::put(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, Iris& iris, Halo& halo,
-                    Tears& tears, Inversion& inversion)
+void EyeScreen::pose()
 {
-    // Before the first blink the light is in the iris only, and the lids need no more than the columns in which that is
-    // seen. In a style without anything beside the iris this is so for ever, also when the eye looks aside.
-    const bool whole = feel::WholeEye && lidded && pose.white > 0.0f;
+    PartClock clock;
+    place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
+    _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
+    clock.to(_times[0].pose);
+}
+
+void EyeScreen::light(const Life::Pose& pose, bool lidded, Iris& iris)
+{
+    // The glare makes the iris lighter, not the white.
+    iris.whole(whole_eye(pose, lidded) ? pose.white / glareLight(pose) : 0.0f);
+    // The glow is in the iris and in the halo around it.
+    iris.glow(lidded ? pose.glow : 0.0f);
+}
+
+void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster& raster, const Iris& iris, Halo& halo,
+                      Tears& tears, Inversion& inversion)
+{
+    // Without the whole eye the lids need no more than the columns in which the iris is seen, also when the eye looks
+    // aside.
+    const bool whole = whole_eye(pose, lidded);
     const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look);
         lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
     }
     raster.look(look, lidded ? &lids : nullptr, whole);
-    // The glare makes the iris lighter, not the white.
-    iris.whole(whole ? pose.white / glareLight(pose) : 0.0f);
-    // The glow is in the iris and in the halo around it, which has its colour: on the eye, and in the night beyond
-    // the lids, where it is gone with the eye.
-    iris.glow(lidded ? pose.glow : 0.0f);
+    // The halo has the colour of the iris: on the eye, and in the night beyond the lids, where it is gone with the
+    // eye.
     halo.set(lids, whole ? pose.glow * pose.white : 0.0f, iris.glowing(), look);
     // Only a whole eye bleeds: the blood hangs from its lower lid, which is there from corner to corner.
     tears.set(lids, whole ? pose.blood : Flow{});
     inversion.set(lidded ? pose.negative : Zone{});
 }
 
-void EyeScreen::prepare(int half)
+void EyeScreen::tint(int job)
 {
     PartClock clock;
-    _iris->update(half);
-    clock.to(_times[half].iris);
-    _raster.build(half, *_figure, *_iris);
+    _iris->make(job);
+    clock.to(_tinted[job]);
 }
 
 void EyeScreen::finish()

@@ -33,7 +33,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_konpeito film build/out.r
 | --- | --- | --- |
 | Pictures late | none | none |
 | Pictures torn | none | none |
-| Least room before the refresh | 0.64 ms, in the negative; 0.92 ms in the glow and in the fight | 0.6 ms |
+| Cost of the heaviest picture | 17.3 ms, in a fight | 17.1 ms, in the glow |
 | Fast memory left | 13,731 bytes, the largest piece 11,264 | 19,875 bytes, the largest piece 13,824 |
 | Tables outside the fast memory | none | none |
 

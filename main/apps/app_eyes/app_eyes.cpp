@@ -132,6 +132,9 @@ bool AppEyes::soakOpens()
 
 void AppEyes::onRunning()
 {
+#ifdef STOPWATCH_EYES_PROFILE
+    profile.entered();
+#endif
     keepRhythm();
 
     // The usual click and vibration, and the state for the launcher.
@@ -214,6 +217,9 @@ void AppEyes::onRunning()
 
     if (_panel.value() > 0) {
         draw();
+        // The main loop sleeps until its next tick before it comes back here. A picture that must begin sooner than
+        // that would begin late by the rest of the tick, and it is the pictures without time that have none to lose.
+        if (_rhythm.due(clock_us(), portTICK_PERIOD_MS * 1000)) GetHAL().skipLoopRest();
     } else {
         _rhythm.stop();
         _night.forget();
@@ -255,8 +261,14 @@ void AppEyes::draw()
     profile.frame(_display->refreshStart());
 #endif
     const int steps = _rhythm.begin(begin, _display->refreshStart());
-    _screen->update(steps * (Rhythm::Refresh / 1e6f));
-    _partner->both([this](int half) { _screen->prepare(half); });
+    _screen->move(steps * (Rhythm::Refresh / 1e6f));
+    // The tables of the colours are the most work before the first strip, and need nothing of what this core works
+    // out next. So the other core begins with them at once, and this one takes what is left of them when it comes.
+    const auto tint = [this](int job) { _screen->tint(job); };
+    _partner->start(EyeScreen::TintJobs, tint);
+    _screen->pose();
+    _partner->join();
+    _partner->both([this](int half) { _screen->outline(half); });
     _screen->finish();
     _work_us += clock_us() - begin;
 #ifdef STOPWATCH_EYES_PROFILE
@@ -313,8 +325,8 @@ void AppEyes::draw()
         const uint32_t pushed = clock_us();
         dma += (from - ready_from) + (pushed - push);
         profile.drawn(drawn - from);
-        profile.waited(line);
-        if (change) profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40);
+        profile.waited(line, push);
+        profile.sent(top, rows, pushed, pushed + width * rows * 2 / 40, change);
 #endif
     }
     _display->EndFrame();
