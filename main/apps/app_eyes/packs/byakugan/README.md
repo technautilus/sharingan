@@ -13,9 +13,9 @@ The right key leads from one eye to the next.
 | [`tenseigan`](../../../../../tools/eyes/patterns/tenseigan.py) | Toneri | A pale lotus of twelve petals around a teal pupil, in a blue iris. |
 | [`jogan`](../../../../../tools/eyes/patterns/jogan.py) | Boruto, his right eye | A small iris, a ring of bright light around a pale blue pupil, in an eye that is dark where others are white. |
 
-![Each of the four eyes at rest, half covered by its lid, looking up and aside, turning fast, looking far away, and shining](eyes.png)
+![Each of the four eyes at rest, half covered by its lid, looking up and aside, looking at a finger, looking far away, and shining](eyes.png)
 
-From the left: at rest, half covered, up and aside, in a fast turn, and in two casts, the far sight and the glow.
+From the left: at rest, half covered, up and aside, looking at a finger at its left, and in two casts, the far sight and the glow.
 
 **When you tap**, the eye looks straight at you and does one of these, never the same one first twice in a row:
 

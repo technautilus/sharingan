@@ -1,12 +1,13 @@
 # The characters of the eye
 
-A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and what it does when the watch is shaken. It changes nothing in the eyes themselves, and nothing in what the keys, a finger, a tap and shaking do. One character is built into the firmware, or one for each eye.
+A character is how the eye behaves: how often it blinks and how, where it looks when nobody touches it, how it takes a tap, and what it does under a finger and when the watch is shaken. It changes nothing in the eyes themselves, and nothing in what the keys do. One character is built into the firmware, or one for each eye.
 
 | Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Made by |
 | --- | --- | --- | --- | --- |
-| `uchiha` | **The one that the watch has.** It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
+| `uchiha` | **The one that the watch has**, for 17 of its eyes. It rests on you, calm and sure of itself, and now and then does something sudden. | 11 times | 7 times | Yunho Ding |
 | `restless` | The example: it blinks often, glances about, and never rests on you for long. | 19 times | 19 times | Yunho Ding |
 | `still` | The example of one that says only what it changes: it rests on you and hardly moves. | 10 times | 1 time | Yunho Ding, with Claude |
+| [`plain`](#plain) | Nobody's: what an eye has whose pack gives it no character. It rests on you and blinks, now fast and now slow, and has no trait, no mood and no effect. | 12 times | 3 times | Yunho Ding, with Claude |
 | [`sleepy`](#sleepy) | Its lids sink again and again, and it has to be woken. | 4 times, slowly, and 10 times half way | 5 times, slowly | Yunho Ding, with Claude |
 | [`veteran`](#veteran) | It is on you and does not let go. | 7 times, fast | 3 times | Yunho Ding, with Claude |
 | [`curious`](#curious) | It has to look at everything. | 15 times, and 12 times half way | 17 times | Yunho Ding, with Claude |
@@ -19,9 +20,23 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
 
-`orochimaru`, a snake that waits and hardly blinks, comes with [the pack of its name](../packs/orochimaru/README.md).
+`orochimaru`, a snake that waits and enjoys it, comes with [the pack of its name](../packs/orochimaru/README.md): he shuts 4 times in a minute, slowly, and hardly looks aside. So does `sakura`, open and worried about others: she shuts 17 times and looks aside 10 times.
+
+`gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
 
 `hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
+
+Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, and is torn awake by a tap; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, and whom only very hard shaking moves.
+
+`makima`, who rests on you without end, blinks seldom and slowly, and is startled by nothing, comes with the pack [`chainsaw`](../packs/chainsaw/README.md).
+
+These five say what the power costs an eye in four equal lines: they are no Uchiha, and pay the same whatever kind the table takes their eye for.
+
+<img src="../../../../docs/images/character-kimetsu-chainsaw.gif" width="775" alt="Five eyes side by side. Tapped, the first opens wide, the lids of the second fly up, the third shines, the fourth narrows its lids and the fifth does not move. Shaken, the first and the third dart about and then glare, and the other three stay as they are">
+
+*From the left `tanjiro`, `nezuko`, `rengoku`, `muzan` and `makima`, each in its own eye, at the same seconds and at real speed. The bar below is white while the eyes are tapped, after 2.7 seconds, and while they are shaken at four tenths of the hardest, from 7.1 to 9.1 seconds. The light after the tap is the effect of their packs, not a trait of these characters.*
+
+Ten more are for single eyes of the pack `uchiha`: [see below](#for-the-eyes-of-the-pack-uchiha).
 
 Each character is one file of numbers in this folder. What acts them out belongs to the engine: [`engine/model/life.h`](../engine/model/life.h).
 
@@ -31,17 +46,7 @@ A character of this folder belongs to somebody, or was made as an example. For a
 
 ### Quiet values
 
-A number that a file leaves out is that of the Uchiha today: their glances, their stare, the light in their glare. A fallback that belongs to nobody is [in work](https://github.com/yunho7687/irisling/issues/9). Until then, a character of which some habits are not known says these five, and its page lists them as open:
-
-```c++
-inline constexpr int GlanceOf    = 8;     // It hardly looks aside,
-inline constexpr int AwayOf      = 0;     // never loses interest,
-inline constexpr int StareOf     = 0;     // and never stares, or uses its power, by itself.
-inline constexpr int EmberOf     = 0;     // It never glows by itself,
-inline constexpr float GlareGlow = 0.0f;  // and its glare after shaking has no light.
-```
-
-With these alone it shuts 14 times in a minute and looks aside 2 times, and the test of a character passes.
+A number that a file leaves out is nobody's, and it is the quiet one: [`plain.h`](plain.h) says nothing at all. Such an eye rests on you, blinks and glances aside a little. A finger does not turn its pattern: the eye looks at it. It never loses interest, never stares or glows by itself, has no light in its glare and no effect, and it does not fight when the watch is shaken. So a habit that no source tells of is left out of the file, and the page of the pack lists it as open.
 
 ## Choose one
 
@@ -56,11 +61,52 @@ The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=`
 
 [Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
 
+The file of a pack has the numbers of its characters too. After a change in a character that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes: a test says when one is out of date.
+
 ## For single eyes
 
 A [pack](../packs/README.md#a-character-for-single-eyes) has one character for its eyes, and may give single eyes another one: `#define EYES_CHARACTERS (still, sarada), (veteran, madara)`. Any character of this folder can be named there.
 
-A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is that of the watch as it comes. Built alone, as `-DEYES_CHARACTER=still`, it is the character of the watch, more at rest.
+A file that is made for single eyes says only what it changes. [`still.h`](still.h) has five numbers and a list of one effect: the eye hardly ever looks aside, rests on you for longer, and makes smaller tiny jumps, and its power only glows. Its blinks and its fight are those of its pack. A number that such a file leaves out is that of the character of the pack; one that the pack leaves out too is nobody's, as in `plain`. Built alone, as `-DEYES_CHARACTER=still`, it is `plain`, more at rest.
+
+## plain
+
+<img src="../../../../docs/images/character-plain.gif" width="360" alt="Tanjiro's eye twice, tapped again and again. On the left its lid sinks, it glows, loses interest and shows a negative. On the right it rests, blinks and glances aside">
+
+What an eye has that nobody has given a character: it rests on you, blinks now fast and now slowly, and glances aside now and then. It does not stare, tire, lose interest or glow, and a tap only makes it look at you. The file is empty, because these are the engine's own numbers.
+
+The picture shows why. Both are Tanjiro's eye, tapped at the same times. On the left he has the character `uchiha`, as every eye had until it was given one of its own: he is bored, glares and turns the picture into its negative, and none of that is Tanjiro. On the right he has `plain`, which says nothing about him, until his own character is there.
+
+## For the eyes of the pack `uchiha`
+
+Ten characters, each for one eye. Each file says only what differs from [`uchiha.h`](uchiha.h), and which effects are its own.
+
+The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so does the watch as it comes. Its other 17 eyes have the character `uchiha`. None of the ten is measured on a watch.
+
+| Name | Eye | What it is like | Shuts, in a minute | Looks aside, in a minute | Its effects |
+| --- | --- | --- | --- | --- | --- |
+| `itachi` | `itachi` | Rests on you for long. A lid that sinks a little now and then. His lids do not move for his power, and only hard shaking moves him. | 6 times, slowly | Less than once | `Turn`; every second time `Negative` after it, seldom `Blood` |
+| `sasuke_boy` | `one_tomoe` | Frightened: blinks fast and looks everywhere. A tap startles him, and so does the weakest shaking. | 28 times, and 5 times half way | 16 times | `Turn`, `Glow` |
+| `sasuke_team` | `two_tomoe` | Alert: quick blinks, short looks, always back to you. | 16 times, fast | 7 times | `Turn`, `Glow` |
+| `sasuke_leaving` | `three_tomoe` | Angry and sure: a tap narrows his lids, and the power is there at once. | 13 times, fast | 2 times, far | `Turn`, `Afterimage`, `Glow` |
+| `sasuke_eternal` | `sasuke_eternal` | Quiet and exact. A steady stare before the power, and few, exact jumps when he fights. | 9 times | 2 times | `Afterimage`, `Turn`; seldom `Blood` after them |
+| `shisui` | `shisui` | Open and steady. A look aside is there and back in a tenth of a second or two. His power is one very slow turn. | 13 times, softly | 3 times, very fast | `Turn`, `Afterimage` |
+| `kakashi` | `obito_kakashi` | Distant: slow blinks, many of them only half, and a look that drifts away. Shaking does not reach him. | 4 times, slowly, and 2 times half way | 4 times, slowly | `Afterimage`, `Turn` |
+| `madara` | `madara_eternal` | Takes his time. For his power the lids rise slowly, and the eye comes nearer. After a fight he glows for long. | 7 times, slowly | 2 times, slowly | `Glow`, `Turn` |
+| `nagato` | `nagato` | Weary: hardly any movement, also when he is shaken. For a while after his power a tap finds none. | 4 times, slowly | Less than once, and for long | `RingPush`, `Glow` |
+| `kaguya` | `kaguya` | Not human: the lids go down and come up slowly, the look glides, and shaking does not reach her. | 3 times, very slowly | Once, for long | `Glow` |
+
+![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)
+
+*Each eye after a tap, in the order of the table, about six seconds from left to right.*
+
+[The profiles of the pack](../packs/uchiha/README.md) say why each of them is like that, with the sources. What the files cannot say yet:
+
+- **Dizzy.** Sasuke as a boy is to get dizzy when he is shaken hard. Now he looks everywhere at once.
+- **The power of its own.** Kamui is a change between two eyes and not an effect, so `kakashi` has `Afterimage` and `Turn` in its place. Shisui turns once around instead of half a step of his star. Kaguya has no wave through the rings, and Madara no heavy push.
+- **A blink before the power every time.** Now it comes in one use of four. Shisui sinks his lids a little instead, as the sign that the tap was taken.
+- **How the lids stand at rest.** That is a matter of the [style](../styles/README.md). So the lids of Kakashi do not stand half down here.
+- **Up or down.** Kaguya looks aside to any side, and not up.
 
 ## sleepy
 
@@ -82,4 +128,4 @@ It peeks to the left and to the right, near or as far as the corner, for an inst
 
 ---
 
-The pictures show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures: see [CREDITS.md](../CREDITS.md).
+The pictures of `sleepy`, `veteran` and `curious` show the eye with three tomoe, left alone, at real speed. They are not filmed: the preview tool draws them with the code of the watch. The shape of the tomoe is from a drawing under CC BY-SA 3.0, and so are these pictures. The shapes in the picture of the ten characters have the licences that are named for each eye: see [CREDITS.md](../CREDITS.md).

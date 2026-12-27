@@ -6,7 +6,7 @@ This page keeps the list of all numbers, also of those that are only kept for so
 it here first.
 
 A pack file holds what a watch shows, as data: an engine that reads it needs no compiler. Today the eyes can be in it,
-with their outlines. The other records wait until what they hold is a value and no code. The tables of this page are in
+with their outlines, their looks and their characters. The other records wait until what they hold is a value and no code. The tables of this page are in
 [`fields.h`](fields.h) for the engine, and [a test](../../../../../tests/pack_fields_test.cpp) holds the two together.
 
 ## The promises
@@ -65,8 +65,8 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 3 | kinds | yes | What an eye can be in this pack, and the words that its eyes can be tagged with. | here |
 | 4 | outlines | yes | The outlines that the eyes share: 64 points each. | here |
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
-| 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | not yet. The numbers of its fields: [`style.h`](../kinds/style.h) |
-| 7 | characters | yes | How the eye behaves: a list in the same way. | not yet. The numbers of its fields: [`habits.h`](../kinds/habits.h) |
+| 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
+| 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
 | 8 | effects | yes | The descriptions of the power, in the order in which the dice pick. | not yet |
 | 9 | changes | yes | How one eye turns into another, and the rule which change two eyes get. | not yet |
 | 10 | habits | yes | What the eye does by itself. | not yet |
@@ -155,10 +155,13 @@ the number.
 | 4 | rings | u16 | The most rings of one eye. |
 | 5 | stops | u16 | The most colours along the radius of one iris. |
 | 6 | shapes | u16 | The most shapes of one eye: its contours, each as often as it is repeated. |
+| 7 | looks | u16 | How many looks: as many as the record `looks` has, 0 without it. |
+| 8 | characters | u16 | How many characters, in the same way. |
+| 9 | iris | f32 | The `iris_size` of the first look, which is the largest, in parts of the radius of the screen, 0 without looks. The tables of the drawing are made for it. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
-36 shapes in an eye (and so no more contours), 32 rings and 32 stops. Later records add their own
-fields here (the size of the iris, tracks of an effect).
+36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 17 characters and an iris of 0.76. Later
+records add their own fields here (tracks of an effect).
 
 ### kinds (3)
 
@@ -200,7 +203,7 @@ An eye:
 | 8 | rings | list | | Its rings: see below. |
 | 9 | pupil | f32 | length of an eye | The radius of the black middle, 0 without one. |
 | 10 | core | f32 × 2 | length of an eye | The ring that keeps its colour above the shapes, from and to. |
-| 11 | look | u16 | | Its place in the looks of the pack. 0, the default: the first one, which is that of the pack. |
+| 11 | look | u16 | | Its place in the looks of the pack. 0, the default: the first one, which is that of the pack. Any other must be there. |
 | 12 | character | u16 | | The same for the characters of the pack. |
 | 13 | inks | *kept* | | The colours of its shapes, a list. An ink: field 1 `colour` (u8 × 3), field 2 `strength` (f32, parts of one; 1, the default, lets nothing of the iris through). |
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
@@ -240,10 +243,65 @@ A ring. Each is at least one length of an eye further out than the one before:
 Two contours that have the same outline name the same place in the pool. The engine knows by that which eyes belong
 together: the pattern of one may be a part of the other's.
 
+### looks (6)
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | looks | list | The look of the pack, and then those that single eyes have: at least one. |
+
+A look has the fields of [`style.h`](../kinds/style.h), with the numbers and the names that they have there. That file is the
+register of them, as this page is for all else: whoever needs a new number for a look takes it there. Every number is what
+the value of the engine has: `rim_line` is in parts of the radius of the screen, not in pixels as a file of `styles/` says it.
+
+| In `style.h` | In the file |
+|---|---|
+| a number (`float`) | f32 |
+| a flag (`bool`) | u8: 0 or 1 |
+| a colour (`Rgb`) | u8 × 3 |
+| a corner, 1 and 2 | f32 × 2: to the right, and down |
+| an arc, 3 to 9 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
+
+The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
+room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
+same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_eye` is 1).
+
+### characters (7)
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | characters | list | The character of the pack, and then those that single eyes have: at least one. |
+
+A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a number is an f32, a count (`uint32_t`) a u32,
+and a flag a u8. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
+a later kind, or of none, pays as the fourth.
+
+These numbers of a character are kept (issue 9):
+
+| Field | What |
+|---|---|
+| 102 to 109 | Whether its pattern turns, what a finger does, its signature and how often that comes |
+| 110 to 139 | What shaking does |
+| 140 to 149 | What a tap does |
+| 150 | Its effects: a list of values, each with 1 the name of the effect (text), 2 its share (u16) and 3 how often it closes the power (u16) |
+| 151 | What it never does: a list of values, each with 1 a name (text) |
+| from 152 on | More lists |
+
+An effect stands there with its name and not with a number, because the effects are compiled and each build has its own. A
+name that the build does not have is skipped, as a word that nobody has is.
+
+A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
+writer leaves out none.
+
 ## What is open
 
-- **Words of another build.** The effects and the changes are still compiled, and ask for the words of the pack of their
-  build by number. So a file is only for a build with the same lists, until effects and changes are in the file too.
+- **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
+  styles and the characters that were compiled with it. A pack of this repository has the same in its file. So a file with
+  as many eyes and with other looks is not refused, and its eyes are shown in the looks of the build.
+
+- **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
+  a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
+- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
+  eyes by it: `effects/blood.h` and `changes/kamui.h`.
 - **Two places in the partition.** The file does not know of them. The front end of the watch keeps two places,
   each with a counter before the file, and shows the sound file with the higher counter.
 - **The seed of the life** is not in the file: it belongs to the device.

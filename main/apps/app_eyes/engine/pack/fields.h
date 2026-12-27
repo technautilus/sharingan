@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../kinds/habits.h"
+#include "../kinds/style.h"
 #include "../model/eye_design.h"
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -20,7 +23,9 @@
  * least and the greatest that it may be, where it lies in the value that the engine draws from, and a line of text.
  *
  * What reads a pack, checks it, writes it, or spells it as JSON is a loop over these tables, and has no line for a
- * single field. So a new field is a new line here, in FORMAT.md, and in the drawings that say it, and nothing else.
+ * single field. So a new field is a new line here, in FORMAT.md, and in the drawings that say it, and nothing else. The
+ * fields of a look and of a character are not even here: their tables are made of those in engine/kinds/style.h and
+ * engine/kinds/habits.h, and a new number there is a new field of the file.
  * tests/pack_fields_test.cpp fails if a value has something in it that no table knows.
  *
  * A number is never used for something else, also not when its field is gone: FORMAT.md keeps the list of them.
@@ -53,6 +58,12 @@ enum class Unit : uint8_t {
     Part,     // Parts of one.
     Colour,   // 0 to 255 for each of red, green and blue.
     Point,    // 1/64 of a length of an eye.
+    Screen,   // Parts of the radius of the screen.
+    Times,    // So many times something else.
+    Seconds,
+    Pace,     // Per second.
+    Hundred,  // Of a hundred times, so many.
+    OneOf,    // One time in so many.
 };
 
 // How a field lies in the value of the engine.
@@ -76,6 +87,9 @@ struct Sizes {
     uint16_t rings    = 0;
     uint16_t stops    = 0;
     uint16_t shapes   = 0;  // Its contours, each as often as it is repeated.
+    uint16_t looks    = 0;  // Of the pack.
+    uint16_t characters = 0;
+    float iris        = 0.0f;  // The largest of the looks. The tables of the drawing are made for it.
 };
 
 /**
@@ -100,7 +114,7 @@ struct Field {
     float own;              // What each of its numbers is when a file leaves the field out. A text and a list are empty.
     float least, greatest;  // Of each number. Of a text its length in bytes, and of a list and a row how many it has.
     uint16_t place;         // In the value of the engine, in bytes.
-    const char* text;
+    const char* text;       // Nothing for a field of a look or of a character: style.h and habits.h have it.
 
     // Of a list and a row.
     const Values* of             = nullptr;  // What the values of the list are.
@@ -109,6 +123,14 @@ struct Field {
     uint16_t Sizes::* most_in_all = nullptr;  // and of how many they may be when each counts as Values::counts says.
     // Of a word and of words: which list they are of.
     std::string_view Words::* words = nullptr;
+    // Where a file leaves it out it stays what the value begins with, Style{} or Habits{}, and `own` says nothing.
+    bool begins = false;
+    // What `sizes` says that it is at most,
+    float Sizes::* within = nullptr;
+    // and of a place in a list of the pack, how long that list is. Where there is no list, 0 is a place.
+    uint16_t Sizes::* place_in = nullptr;
+    // Of a list with a second row (Values::beside_size): where that lies, in the value that has the list.
+    uint16_t beside = 0;
 };
 
 /**
@@ -123,6 +145,8 @@ struct Values {
     bool (*holds)(const void* value)                      = nullptr;
     bool (*follows)(const void* before, const void* next) = nullptr;
     const char* rule                                      = nullptr;
+    // What must hold in a value of a list by its place there and by what `sizes` says: what is wrong, or nothing.
+    const char* (*against)(const void* value, uint32_t place, const Sizes& sizes) = nullptr;
     // How many of `most_in_all` a value of a list is.
     int (*counts)(const void* value)                      = nullptr;
 
@@ -133,6 +157,10 @@ struct Values {
     // A list lies in another value as a std::span of what is kept.
     void (*put)(void* list, const void* first, std::size_t count);
     std::pair<const void*, std::size_t> (*get)(const void* list);
+    // What else is kept of each value of a list, in a row of its own: where the row of the values may only have those.
+    std::size_t beside_size                                                  = 0;  // In bytes. It may lie anywhere.
+    void (*keep_beside)(void* kept, const void* value)                       = nullptr;
+    void (*put_beside)(void* list, const void* first, std::size_t count)     = nullptr;
 };
 
 // A kind of value of which `Kept` stays in the memory. Its table may know more than the engine draws from.
@@ -167,6 +195,7 @@ inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room fo
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
+inline constexpr int MostLooks = 17, MostCharacters = 17;  // That of the pack, and 16 for single eyes.
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
 
 /**
@@ -183,6 +212,11 @@ struct Eye {
         return design;
     }
 };
+// What an eye wears, for an engine that keeps only its design: the same two places.
+struct Worn {
+    uint8_t look = 0, character = 0;
+};
+static_assert(MostLooks <= 256 && MostCharacters <= 256);
 
 inline constexpr auto StopFields = std::to_array<Field>({
     {1, "at", Type::F32, 1, Held::Same, Unit::Radii, 0.0f, 0.0f, 1.0f, offsetof(Stop, at),
@@ -275,10 +309,12 @@ inline constexpr auto EyeFields = std::to_array<Field>({
      "The radius of the black middle, 0 without one"},
     {10, "core", Type::F32, 2, Held::Same, Unit::Length, 0.0f, 0.0f, Farthest, offsetof(Eye, design.core_in),
      "The ring that keeps its colour above the shapes: from, and to"},
-    {11, "look", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, 255.0f, offsetof(Eye, look),
-     "Its place in the looks of the pack: 0 is that of the pack"},
-    {12, "character", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, 255.0f, offsetof(Eye, character),
-     "Its place in the characters of the pack: 0 is that of the pack"},
+    {11, "look", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostLooks - 1), offsetof(Eye, look),
+     "Its place in the looks of the pack: 0 is that of the pack", nullptr, 1, nullptr, nullptr, nullptr, false, nullptr,
+     &Sizes::looks},
+    {12, "character", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters - 1), offsetof(Eye, character),
+     "Its place in the characters of the pack: 0 is that of the pack", nullptr, 1, nullptr, nullptr, nullptr, false, nullptr,
+     &Sizes::characters},
     {16, "upright", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 12.0f, offsetof(Eye, design.upright),
      "In how many positions its pattern stands as it should: 0 is in every one"},
     {17, "turns", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(Eye, design.turns),
@@ -303,8 +339,119 @@ inline constexpr Values AnEye = [] {
         return eye.design.core_in <= eye.design.core_out;
     };
     eye.rule = "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger";
+    if constexpr (!std::is_same_v<Kept, Eye>) {
+        eye.beside_size = sizeof(Worn);
+        eye.keep_beside = [](void* kept, const void* value) {
+            const Eye& eye = *static_cast<const Eye*>(value);
+            ::new (kept) Worn{uint8_t(eye.look), uint8_t(eye.character)};
+        };
+        eye.put_beside = [](void* list, const void* first, std::size_t count) {
+            *static_cast<std::span<const Worn>*>(list) = {static_cast<const Worn*>(first), count};
+        };
+    }
     return eye;
 }();
+
+// ----------------------------------------------- A look and a character -----------------------------------------------
+
+constexpr Unit unit_of(StyleField::Unit unit)
+{
+    switch (unit) {
+        case StyleField::Unit::Iris: return Unit::Radii;
+        case StyleField::Unit::Screen: return Unit::Screen;
+        case StyleField::Unit::Part: return Unit::Part;
+        case StyleField::Unit::Times: return Unit::Times;
+        case StyleField::Unit::Colour: return Unit::Colour;
+        default: return Unit::None;
+    }
+}
+constexpr Unit unit_of(HabitField::Unit unit)
+{
+    switch (unit) {
+        case HabitField::Unit::Seconds: return Unit::Seconds;
+        case HabitField::Unit::Pace: return Unit::Pace;
+        case HabitField::Unit::Hundred: return Unit::Hundred;
+        case HabitField::Unit::OneOf: return Unit::OneOf;
+        case HabitField::Unit::Part: return Unit::Part;
+        case HabitField::Unit::Times: return Unit::Times;
+        case HabitField::Unit::Iris: return Unit::Radii;
+        default: return Unit::None;
+    }
+}
+
+// A line of the table of a style as one of a file. A point is two numbers and an arc three, a colour is three bytes and
+// a flag one. Its line of text stays there: the watch reads these tables too, and would carry all of them for nobody.
+constexpr Field field_of(const StyleField& one)
+{
+    const bool bytes = one.type == StyleField::Type::Flag || one.type == StyleField::Type::Colour;
+    return {.number   = one.number,
+            .name     = one.name,
+            .type     = bytes ? Type::U8 : Type::F32,
+            .count    = uint8_t(one.numbers()),
+            .held     = Held::Same,
+            .unit     = unit_of(one.unit),
+            .own      = 0.0f,
+            .least    = one.least,
+            .greatest = one.greatest,
+            .place    = one.place,
+            .text     = nullptr,
+            .begins   = true,
+            .within   = one.place == offsetof(Style, iris_size) ? &Sizes::iris : nullptr};
+}
+constexpr Field field_of(const HabitField& one)
+{
+    const Type type = one.type == HabitField::Type::Flag    ? Type::U8
+                      : one.type == HabitField::Type::Count ? Type::U32
+                                                            : Type::F32;
+    return {.number = one.number, .name = one.name, .type = type, .count = 1, .held = Held::Same, .unit = unit_of(one.unit),
+            .own = 0.0f, .least = one.least, .greatest = one.greatest, .place = one.place, .text = nullptr, .begins = true};
+}
+template <typename One, std::size_t count>
+constexpr std::array<Field, count> fields_of(const std::array<One, count>& table)
+{
+    std::array<Field, count> all{};
+    for (std::size_t i = 0; i < count; ++i) all[i] = field_of(table[i]);
+    return all;
+}
+inline constexpr auto LookFields      = fields_of(StyleFields);
+inline constexpr auto CharacterFields = fields_of(HabitFields);
+
+inline constexpr Values ALook = [] {
+    Values look = values<Style>("look", LookFields);
+    // The third number of an arc has a range of its own.
+    look.holds = [](const void* value) {
+        const Outline& shape = static_cast<const Style*>(value)->shape;
+        for (const Arc& arc : {shape.wide_upper, shape.wide_lower, shape.rest_upper, shape.rest_lower, shape.glare_upper,
+                               shape.glare_lower, shape.shut})
+            if (!(arc.pull >= PullLeast && arc.pull <= PullMost)) return false;
+        return true;
+    };
+    look.rule = "the third number of an arc says how hard it is pulled: 0.05 to 8";
+    // The pattern has the size of the first look, and a single eye may be smaller than it. The rules are those of a
+    // build (engine/kinds/style.h), asked with a look of the size that the record `sizes` says.
+    look.against = [](const void* value, uint32_t place, const Sizes& sizes) -> const char* {
+        const Style& one = *static_cast<const Style*>(value);
+        if (place == 0) {
+            if (!styles::pack_size_fits(one)) return "the iris of the first look is 0.27 to 0.76 of the screen";
+            return one.iris_size == sizes.iris ? nullptr
+                                               : "the first look has the largest iris, and sizes says how large";
+        }
+        Style first     = one;
+        first.iris_size = sizes.iris;
+        switch (styles::size_of(first, one)) {
+            case styles::SizeOf::NoWhite:
+                return "only a look with the whole eye has an iris of another size than the first look";
+            case styles::SizeOf::Larger:
+                return "no iris is larger than that of the first look";
+            case styles::SizeOf::Small:
+                return "an iris is at least 0.6 of that of the first look";
+            default:
+                return nullptr;
+        }
+    };
+    return look;
+}();
+inline constexpr Values ACharacter = values<Habits>("character", CharacterFields);
 
 // ---------------------------------------------------- The records ----------------------------------------------------
 
@@ -318,6 +465,14 @@ template <typename Kept>
 struct Eyes {
     uint16_t first = 0;
     std::span<const Kept> eyes;
+    std::span<const Worn> worn{};  // One for each eye, but nothing where Kept has it itself.
+};
+// That of the pack first, and then those that single eyes have.
+struct Looks {
+    std::span<const Style> looks;
+};
+struct Characters {
+    std::span<const Habits> characters;
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -340,7 +495,8 @@ inline constexpr auto WordsFields = std::to_array<Field>({
 });
 
 inline constexpr auto SizesFields = std::to_array<Field>({
-    {1, "eyes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes), offsetof(Sizes, eyes), "How many eyes"},
+    {1, "eyes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes), offsetof(Sizes, eyes),
+     "How many eyes"},
     {2, "outlines", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOutlines), offsetof(Sizes, outlines),
      "How many outlines"},
     {3, "contours", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, contours),
@@ -351,6 +507,12 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "The most stops of one eye"},
     {6, "shapes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, shapes),
      "The most shapes of one eye: its contours, each as often as it is repeated"},
+    {7, "looks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostLooks), offsetof(Sizes, looks),
+     "How many looks"},
+    {8, "characters", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters),
+     offsetof(Sizes, characters), "How many characters"},
+    {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
+     "The iris_size of its first look, which is the largest, 0 without a look"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.
@@ -366,7 +528,17 @@ inline constexpr auto EyesFields = std::to_array<Field>({
     {1, "first", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes - 1), offsetof(Eyes<Kept>, first),
      "The place of the eye that is shown first"},
     {2, "eyes", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(MostEyes), offsetof(Eyes<Kept>, eyes),
-     "The eyes, in the order in which the right key goes through them", &AnEye<Kept>, 1, &Sizes::eyes},
+     "The eyes, in the order in which the right key goes through them", &AnEye<Kept>, 1, &Sizes::eyes,
+     nullptr, nullptr, false, nullptr, nullptr, offsetof(Eyes<Kept>, worn)},
+});
+
+inline constexpr auto LooksFields = std::to_array<Field>({
+    {1, "looks", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(MostLooks), offsetof(Looks, looks),
+     "The look of the pack, and then those that single eyes have", &ALook, 1, &Sizes::looks},
+});
+inline constexpr auto CharactersFields = std::to_array<Field>({
+    {1, "characters", Type::List, 0, Held::List, Unit::None, 0.0f, 1.0f, float(MostCharacters), offsetof(Characters, characters),
+     "The character of the pack, and then those that single eyes have", &ACharacter, 1, &Sizes::characters},
 });
 
 /**
@@ -379,6 +551,8 @@ struct Pack {
     Words words;
     Outlines outlines;
     Eyes<Kept> eyes;
+    Looks looks;
+    Characters characters;
 };
 
 struct Record {
@@ -457,6 +631,8 @@ inline constexpr auto Records = std::to_array<Record>({
     {3, "kinds", true, false, offsetof(Pack<Kept>, words), TheWords},
     {4, "outlines", true, false, offsetof(Pack<Kept>, outlines), values<Outlines>("outlines", OutlinesFields)},
     {5, "eyes", true, true, offsetof(Pack<Kept>, eyes), TheEyes<Kept>},
+    {6, "looks", true, false, offsetof(Pack<Kept>, looks), values<Looks>("looks", LooksFields)},
+    {7, "characters", true, false, offsetof(Pack<Kept>, characters), values<Characters>("characters", CharactersFields)},
 });
 
 }  // namespace eyes::pack

@@ -3,10 +3,10 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The eyes of a pack as bytes and back (engine/pack/): they are the same eyes, to the last bit. For every pack. With a
-// file behind its name it also asks whether that file, the pack.bin of the pack, holds the eyes of this build.
+// The eyes, the looks and the characters of a pack as bytes and back (engine/pack/): they are the same, to the last bit. For
+// every pack. With a file behind its name it also asks whether that file, the pack.bin of the pack, holds those of this build.
 #include "apps/app_eyes/engine/pack/json.h"
-#include "apps/app_eyes/engine/pack/reader.h"
+#include "apps/app_eyes/engine/pack/table.h"
 #include "eye_pictures.h"
 #include "tools/eyes_pack/compiled.h"
 #include <fstream>
@@ -49,6 +49,78 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
     for (std::size_t i = 0; i < a.stops.size(); ++i)
         need(same(a.stops[i].at, b.stops[i].at) && same(a.stops[i].colour, b.stops[i].colour),
              which + ": its stop " + std::to_string(i));
+}
+
+bool same(bool a, bool b)
+{
+    return a == b;
+}
+bool same(uint32_t a, uint32_t b)
+{
+    return a == b;
+}
+bool same(Shake a, Shake b)
+{
+    return a == b;
+}
+bool same(After a, After b)
+{
+    return a == b;
+}
+bool same(Finger a, Finger b)
+{
+    return a == b;
+}
+bool same(const Arc& a, const Arc& b)
+{
+    return same(a.x, b.x) && same(a.y, b.y) && same(a.pull, b.pull);
+}
+void same_look(const Style& a, const Style& b, const std::string& which)
+{
+    const Outline &one = a.shape, &other = b.shape;
+    need(same(one.inner_x, other.inner_x) && same(one.inner_y, other.inner_y) && same(one.outer_x, other.outer_x) &&
+             same(one.outer_y, other.outer_y), which + ": its corners");
+    need(same(one.wide_upper, other.wide_upper) && same(one.wide_lower, other.wide_lower) &&
+             same(one.rest_upper, other.rest_upper) && same(one.rest_lower, other.rest_lower) &&
+             same(one.glare_upper, other.glare_upper) && same(one.glare_lower, other.glare_lower) &&
+             same(one.shut, other.shut), which + ": its arcs");
+#define EYES_ONE(number, type, name, ...) need(same(a.name, b.name), which + ": " #name);
+    EYES_STYLE_NUMBERS(EYES_ONE)
+#undef EYES_ONE
+}
+void same_character(const Habits& a, const Habits& b, const std::string& which)
+{
+    for (std::size_t i = 0; i < a.powers.size(); ++i) {
+        const Power &one = a.powers[i], &other = b.powers[i];
+        need(same(one.open, other.open) && same(one.strain, other.strain) && same(one.pace, other.pace) && one.tires == other.tires,
+             which + ": what the power costs the kind " + std::to_string(i));
+    }
+#define EYES_ONE(number, type, name, ...) need(same(a.name, b.name), which + ": " #name);
+    EYES_HABITS(EYES_ONE)
+#undef EYES_ONE
+}
+// Those of the build, as the engine wears them.
+template <typename Kept>
+void same_parts(const Pack<Kept>& pack)
+{
+    const auto &looks = pack.looks.looks;
+    const auto &characters = pack.characters.characters;
+    need(looks.size() == styles::All.size() && characters.size() == characters::All.size(), "all looks and characters are there");
+    for (std::size_t i = 0; i < looks.size(); ++i) same_look(looks[i], styles::All[i], "the look " + std::to_string(i));
+    for (std::size_t i = 0; i < characters.size(); ++i)
+        same_character(characters[i], characters::All[i], "the character " + std::to_string(i));
+    need(pack.sizes.looks == looks.size() && pack.sizes.characters == characters.size() &&
+             same(pack.sizes.iris, std::max_element(looks.begin(), looks.end(), [](const Style& a, const Style& b) {
+                                       return a.iris_size < b.iris_size;
+                                   })->iris_size), "sizes says how many they are, and how large the largest iris is");
+    if constexpr (std::is_same_v<Kept, Eye>) {
+        // The eye of the build and that of the file have the same one.
+        const auto eyes = pack.eyes.eyes;
+        for (std::size_t i = 0; i < eyes.size(); ++i) {
+            same_look(looks[eyes[i].look], styles::of(designs()[i]), std::string(eyes[i].id) + ", its look");
+            same_character(characters[eyes[i].character], characters::of(designs()[i]), std::string(eyes[i].id) + ", its character");
+        }
+    }
 }
 
 // The engine finds out by the place of the points whether one eye has the outline of another.
@@ -107,11 +179,13 @@ void there_and_back(const std::vector<uint8_t>& bytes, const Compiled& from)
         same_eye(*before.back(), *after.back(), which);
     }
     need(shared(before) == shared(after), "eyes that have an outline together have it together in the bytes too");
+    same_parts(pack);
     need(pack.about.title == from.pack.about.title && pack.about.credits == from.pack.about.credits &&
              pack.about.author.empty(), "the texts about the pack");
     if constexpr (std::is_same_v<Kept, EyeDesign>)
-        std::printf("%zu eyes, %zu outlines: %zu bytes, and a room of %zu bytes here\n", eyes.size(),
-                    pack.outlines.points.size() / NumbersEach, bytes.size(), needs);
+        std::printf("%zu eyes, %zu outlines, %zu looks, %zu characters: %zu bytes, and a room of %zu bytes here\n", eyes.size(),
+                    pack.outlines.points.size() / NumbersEach, pack.looks.looks.size(), pack.characters.characters.size(),
+                    bytes.size(), needs);
     else need(write(pack) == bytes, "what was read is written as the same bytes");
 }
 
@@ -171,7 +245,7 @@ void shown(const Compiled& from)
 }
 
 // The file of the pack in the repository is what tools/eyes/write_packs.py makes of the pack as it is now: its eyes, the
-// first of them, and the style and the character of each. The texts are taken from the file, as only that tool knows them.
+// first of them, and all styles and characters. The texts are taken from the file, as only that tool knows them.
 void the_file(const char* name)
 {
     std::ifstream file(name, std::ios::binary);
@@ -186,8 +260,24 @@ void the_file(const char* name)
     Room room(needs);
     Pack<Eye> pack;
     need(!read(bytes, room.span(), pack), "the file is read");
+    same_parts(pack);
     const Compiled now(pack.about);
     need(write(now.pack) == bytes, "the pack is another one than in " + again);
+    // And the table that an engine draws from says of each eye what the build says of it.
+    std::unique_ptr<Room> kept;
+    Table table;
+    need(!table.fill(bytes, [&](std::size_t size) {
+             kept = std::make_unique<Room>(size);
+             return kept->all.get();
+         }), "the table is filled");
+    need(table.eyes().size() == designs().size() && same(table.iris(), styles::All[0].iris_size),
+         "the table has its eyes and the size of its iris");
+    for (std::size_t i = 0; i < table.eyes().size(); ++i) {
+        const EyeDesign &its = table.eyes()[i], &built = designs()[i];
+        const std::string which = "the eye " + std::to_string(i);
+        same_look(*table.look(its), styles::of(built), which + ", its look");
+        same_character(*table.character(its), characters::of(built), which + ", its character");
+    }
     need(!pack.about.title.empty() && !pack.about.tool.empty(), "the file has a title, and says what wrote it");
 }
 

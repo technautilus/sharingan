@@ -139,14 +139,14 @@ Rgb mixed(const Stop& a, const Stop& b, double at)
 
 #ifdef EYES_STYLES_LIVE
 }  // namespace eyes::own
-// What the engine asks for the style of an eye that is not one of the pack. Each room has its own, so an eye that has
-// changed its style wears another one than before.
+// What the engine asks for the style of every eye. One of the pack has what the pack says. An eye that is made here has that
+// of its room: so one that has changed its style wears another one than before.
 const eyes::Style& eyes::styles::given(const EyeDesign& eye)
 {
     using namespace own;
     const auto& all = table();
     const auto at   = (std::uintptr_t(&eye) - std::uintptr_t(all.data())) / sizeof(EyeDesign) - pack_size();
-    return at < rooms.size() ? rooms[at].style : All[0];
+    return at < rooms.size() ? rooms[at].style : built(eye);
 }
 namespace eyes::own {
 #endif
