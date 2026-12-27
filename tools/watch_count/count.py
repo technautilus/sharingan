@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 OUT = ROOT / "build/watch_count"
 TOOLS = "xtensa-esp32s3-elf-"
-HOOKS = ("_Znwj __divsf3 atan2f ceilf cosf esp_timer_get_time exp2f expf floorf fmodf hypotf logf lroundf memcmp memcpy "
+HOOKS = ("_Znwj __divsf3 atan2f ceilf cosf esp_timer_get_time exp2f expf floorf fmodf hypotf logf lroundf memchr memcmp memcpy "
          "memmove memset powf remainderf roundf sinf sqrtf strlen sim_drawn sim_given sim_picture sim_room").split()
 
 

@@ -937,6 +937,8 @@ ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name
     ("the places of the fast spin end too soon", RASTER_H, "(reach_at(size) + 1) * (reach_at(size) + 2) / 2", "(reach_at(size) + 1) * reach_at(size) / 2"),
     ("the figure of a pack that is given lies where that of the build does", SCREEN_H, "tables_at(pattern_size())[FigureTable] > 0", "FigureInFast"),
     ("the shades of the fast spin end too soon", RASTER_H, "distances_at(size) * sizeof(Shades::value_type)", "rings_at(size) * sizeof(Shades::value_type)"),
+    ("a table asks no ring that the table before it has passed", IRIS, "        passed = 0;\n", ""),
+    ("a ring is passed before its end", IRIS, "design.rings[at].width / 2 + Reach) ++at;", "0.0f) ++at;"),
 )})
 
 
