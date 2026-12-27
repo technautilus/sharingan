@@ -59,6 +59,14 @@ bool same(uint32_t a, uint32_t b)
 {
     return a == b;
 }
+bool same(Shake a, Shake b)
+{
+    return a == b;
+}
+bool same(After a, After b)
+{
+    return a == b;
+}
 bool same(const Arc& a, const Arc& b)
 {
     return same(a.x, b.x) && same(a.y, b.y) && same(a.pull, b.pull);

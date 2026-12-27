@@ -125,6 +125,12 @@ inline constexpr float LockFrom   = 0.10f;  // The look stays locked on a point 
 inline constexpr float LockTo     = 0.35f;  // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
 inline constexpr float FightNear = 0.55f;
+// For an eye that is hardly longer than its iris there are four numbers more, as such a fight is hardly seen in it. This
+// one is long, and needs none of them.
+inline constexpr float FightReach   = 1.0f;  // The look goes so many times as far as in the calm eye.
+inline constexpr float FightLids    = 0.0f;  // With each jump the lids come together by this part,
+inline constexpr float FightBall    = 0.0f;  // and the ball comes nearer by this part.
+inline constexpr uint32_t FightHome = 0;     // Of a hundred jumps so many go back to the middle.
 inline constexpr float GlarePace = 8.0f;  // After the fight the eye has found you: the lids narrow slowly,
 inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
