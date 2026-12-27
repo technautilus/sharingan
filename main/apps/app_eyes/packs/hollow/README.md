@@ -58,7 +58,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Pixels of the halo in the night | 12,600 | 14,032 | 10 % less |
 | Lit rows | 227 | 297 | 24 % less |
 | Strips sent in ten pictures | 155 | 205 | 24 % less |
-| Lit pixels | 54,707 | 89,831 | 39 % less |
+| Lit pixels | 55,248 | 89,831 | 38 % less |
 | Pixels filled with colour | 52,775 | 90,755 | 42 % less |
 | Pixels dimmed by the lids | 4,188 | 9,837 | 57 % less |
 | Outlines | 2 | 30 | 93 % less |

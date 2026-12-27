@@ -37,7 +37,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 
 ## Measured on the watch
 
-**No.** Its tests pass, and nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_orochimaru`, says what to look at there: when the eye glows, its halo has 11 % more pixels than in the heaviest measured picture of the watch as it comes. In a fight the lids dim 9 % more, and its tables take 1,846 bytes more of the fast memory. At rest it fills 28 % more pixels with colour than a picture of the watch as it comes that is alike. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**No.** Its tests pass, and nobody has measured it on a watch. Its cost sheet, `build/eyes_preview/eye_cost_pack_orochimaru`, says what to look at there: when the eye glows, its halo has 10 % more pixels than in the heaviest measured picture of the watch as it comes. In a fight the lids dim 9 % more, and its tables take 1,846 bytes more of the fast memory. At rest it fills 28 % more pixels with colour than a picture of the watch as it comes that is alike. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Made by
 

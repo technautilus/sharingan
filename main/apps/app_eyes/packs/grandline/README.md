@@ -57,10 +57,10 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Pixels filled with colour | 62,680 | 90,755 | 69 % |
 | Outlines drawn | 4 | 30 | 13 % |
 | Pixels dimmed by the lids | 6,874 | 9,837 | 70 % |
-| Pixels of the halo in the night | 14,910 | 14,032 | 106 % |
+| Pixels of the halo in the night | 14,709 | 14,032 | 105 % |
 | Tables in the fast memory | 130,570 bytes | 131,328 bytes | 99 % |
 
-So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 6 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
+So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
 
 ## Made by
 

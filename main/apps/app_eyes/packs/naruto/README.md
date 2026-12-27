@@ -65,12 +65,12 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
 | Pixels filled with colour | 57,127 | 90,755 | 37 % fewer |
-| Lit pixels | 64,300 | 89,831 | 28 % fewer |
-| Rows with light in them | 302 | 297 | 2 % more |
+| Lit pixels | 64,894 | 89,831 | 28 % fewer |
+| Rows with light in them | 304 | 297 | 2 % more |
 | Rows with light in them, at rest | 223 | 133 | 68 % more |
 | Strips sent in ten pictures | 205 | 205 | the same |
-| Pixels dimmed by the lids | 5,804 | 9,837 | 41 % fewer |
-| Pixels of the halo in the night | 18,166 | 14,032 | 29 % more |
+| Pixels dimmed by the lids | 5,803 | 9,837 | 41 % fewer |
+| Pixels of the halo in the night | 18,095 | 14,032 | 29 % more |
 | Outlines drawn | 2 | 30 | 7 % |
 | Fast memory for the tables | 132,364 bytes | 131,328 bytes | 1,036 more |
 
