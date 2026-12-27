@@ -6,6 +6,8 @@
 // What the measuring firmware plays, on the computer: profile.h with the real eyes, and a clock that this test turns
 // on. It is built for a whole pack and for its parts (STOPWATCH_EYES_PROFILE_FROM and _TO), and asks each of them for
 // exactly its share of the changes and of the scenes: so the logs of the parts together are that of the whole pack.
+// In a pack whose eyes have several styles it must measure one eye of each, and say so. Which eyes those are is written
+// down for each such build (PICKED, in tools/eyes_preview/CMakeLists.txt).
 // The times in such a log mean nothing here: nothing is drawn, and only a watch can measure.
 #undef NDEBUG
 #include "../main/apps/app_eyes/engine/view/eye_screen.h"
@@ -21,6 +23,7 @@
 #include <fstream>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -86,11 +89,43 @@ Log run(const char* file)
     return log;
 }
 
-// "POWER <eye> <effect>[ (<time>)]" for each scene of a run of the whole pack, and which eye it is.
+#ifdef PICKED
+// "<eye>:<style> <eye>:<style>", by the names of their files, with a * behind the eye whose heaviest scenes are played
+// more than once.
+struct Picked {
+    int eye;
+    bool often;
+    std::string style;
+};
+std::vector<Picked> picked()
+{
+    std::vector<Picked> all;
+    std::istringstream words(PICKED);
+    for (std::string word; words >> word;) {
+        const auto colon  = word.find(':');
+        const bool often  = word[colon - 1] == '*';
+        const auto file   = word.substr(0, colon - often);
+        int eye           = 0;
+        while (file != eyes::design_file(eye)) assert(++eye < int(eyes::designs().size()));
+        all.push_back({eye, often, word.substr(colon + 1)});
+    }
+    return all;
+}
+#endif
+
+// "POWER <eye> <effect>[ (<time>)]" for each scene of a run of the whole pack, and which eye it is. With PICKED: for
+// each scene of this run.
 std::vector<std::pair<int, std::string>> scenes_of_all()
 {
     const auto all = eyes::designs();
     std::vector<int> measured;
+    int often = -1;  // The eye whose glow and fight are played three times.
+#ifdef PICKED
+    for (const Picked& one : picked()) {
+        measured.push_back(one.eye);
+        if (one.often) often = one.eye;
+    }
+#else
     if (all.size() <= 4) {
         for (int i = 0; i < int(all.size()); ++i) measured.push_back(i);
     } else {
@@ -99,13 +134,15 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
                 if (name == eyes::design_file(i)) measured.push_back(i);
         assert(measured.size() == 2);
     }
+    often = measured[0];
+#endif
     // Of these no two uses are the same: the fight, and what glows.
     const std::set<std::string> heavy{"fight", "glow", "cero", "hawk_strike", "chakra_surge"};
     std::vector<std::pair<int, std::string>> scenes;
     const Effects effects;
     for (const int eye : measured) {
         const auto play = [&](const std::string& what) {
-            const int times = eye == measured[0] && heavy.count(what) ? 3 : 1;
+            const int times = eye == often && heavy.count(what) ? 3 : 1;
             for (int i = 1; i <= times; ++i)
                 scenes.push_back({eye, std::string("POWER ") + all[eye].name + " " + what +
                                            (i > 1 ? " (" + std::to_string(i) + ")" : "")});
@@ -133,6 +170,21 @@ int main(int count, char** arguments)
         if (line.starts_with("POWER ")) played.push_back(line.substr(0, line.find(": frames=")));
     for (const auto& scene : played) std::fprintf(stderr, "%s\n", scene.c_str());
     assert(!expected.empty() && played == expected);
+
+    // The log names the eyes that were measured, and the style of each where they have several.
+    std::string named;
+#ifdef PICKED
+    for (const auto& [eye, often, style] : picked())
+        named += std::string(named.empty() ? ": " : ", ") + eyes::designs()[eye].name + " (style " + style + ")";
+#endif
+    int told = 0;
+    for (const std::string& line : log.lines) {
+        if (!line.starts_with("SCENES in ")) continue;
+        std::fprintf(stderr, "%s\n", line.c_str());
+        ++told;
+        assert(named.empty() ? line.find("(style ") == std::string::npos : line.ends_with(" eyes" + named));
+    }
+    assert(told == 1);
 
     // Its share of the changes: from each of its eyes to the next one of the pack, and all of them back again. A whole
     // run begins with the eye of the watch.

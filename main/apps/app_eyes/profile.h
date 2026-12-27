@@ -353,8 +353,9 @@ private:
 
     // The power. The scenes of an eye are the effects of the build that it can show, each alone and in their order
     // there (EYES_EFFECTS), and a fight after them. A watch with few eyes is measured in each of them. The watch as
-    // it comes has too many: its pack names those that are measured: EYES_MEASURED. A pack with many eyes
-    // that names none is measured in its first and its last eye.
+    // it comes has too many: its pack names those that are measured, in EYES_MEASURED. A pack with many eyes that names
+    // none is measured in its first and its last eye. If its eyes have several styles, it is measured in one eye of
+    // each: see one_of_each().
     static constexpr int MostEyes = 4;
     static_assert(names_in(MeasuredEyes) <= MostEyes, "EYES_MEASURED names more than four eyes");
     // A part of a pack (profile_part.h) is chosen from in the same way.
@@ -362,8 +363,9 @@ private:
     // the same: they are played so many times. In a part only if this eye is in it, as in a run of the whole pack.
     static constexpr int Times = 3;
 
-    std::array<int, MostEyes> _eyes{};  // Their numbers in the designs.
-    int _eye_count = -1;                // Not chosen yet.
+    using Eyes = std::array<int, std::max(MostEyes, 1 + styles::Beside)>;
+    Eyes _eyes{};         // Their numbers in the designs.
+    int _eye_count = -1;  // Not chosen yet.
     struct At {
         int eye    = 0;  // Which of them,
         int effect = 0;  // its number in the effects, or their count for the fight,
@@ -377,14 +379,56 @@ private:
     }
     void next(const Effects& effects)
     {
-        const bool first    = ProfilePart::Given ? _eyes[_at.eye] == first_of_all() : _at.eye == 0;
-        const bool heavy    = first && (fight() || effects[_at.effect].glows());
+        const bool first = ProfilePart::Given ? _eyes[_at.eye] == first_of_all() : _at.eye == 0;
+        const bool heavy = first && (fight() || effects[_at.effect].glows());
         if (++_at.time < (heavy ? Times : 1)) return;
         _at = fight() ? At{.eye = _at.eye + 1} : At{.eye = _at.eye, .effect = _at.effect + 1};
+    }
+    // One eye of each style that these eyes have, and how many that are: of two styles or more, or 0. An eye that the
+    // pack names in EYES_MEASURED comes before the others of its style, and else the one with the most outlines does, as
+    // the heaviest to draw.
+    static int one_of_each(int first, int count, Eyes& eyes)
+    {
+        const auto all = designs();
+        std::array<bool, 1 + styles::Beside> has{};
+        int found      = 0;
+        const auto add = [&](int eye) {
+            if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes[found++] = eye;
+        };
+        for (int i = 0; i < names_in(MeasuredEyes); ++i)
+            if (const int eye = place_in(Order, name_in(MeasuredEyes, i)); eye >= first && eye < first + count) add(eye);
+        for (int style = 0; style < int(has.size()); ++style) {
+            int most = 0, heaviest = -1;
+            for (int eye = first; eye < first + count; ++eye) {
+                if (styles::Worn_by.of[eye] != style) continue;
+                int outlines = 0;
+                for (const Contour& contour : all[eye].contours) outlines += contour.repeat;
+                if (heaviest < 0 || outlines > most) most = outlines, heaviest = eye;
+            }
+            if (heaviest >= 0) add(heaviest);
+        }
+        return found > 1 ? found : 0;
+    }
+    // The name of the file of a style, by its place in styles::All.
+    static std::string_view style_named([[maybe_unused]] int place)
+    {
+        std::string_view name = EYES_TEXT(EYES_STYLE);
+#ifdef EYES_STYLES
+        if (place > 0) {
+            name = EYES_TEXT(EYES_STYLES);
+            for (; place > 0; --place) name.remove_prefix(name.find('(') + 1);
+            name = name_in(name, 0);
+        }
+#endif
+        return name.substr(name.rfind('/') + 1);  // A style of the tests lies elsewhere.
     }
     // The first eye that a run of the whole pack is measured in.
     static int first_of_all()
     {
+        if constexpr (styles::Beside > 0) {
+            Eyes eyes{};
+            if (int(designs().size()) > MostEyes && one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];
+        }
         return int(designs().size()) > MostEyes && !MeasuredEyes.empty() ? place_in(Order, name_in(MeasuredEyes, 0)) : 0;
     }
     void choose()
@@ -393,9 +437,11 @@ private:
         const int eyes  = int(all.size());
         const int count = ProfilePart::Given ? ProfilePart::Count : eyes;
         _eye_count      = 0;
+        if constexpr (styles::Beside > 0)
+            if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);
         if (count <= MostEyes) {
             for (int i = 0; i < count; ++i) _eyes[_eye_count++] = ProfilePart::First + i;
-        } else {
+        } else if (_eye_count == 0) {
             for (int i = 0; i < names_in(MeasuredEyes); ++i) {
                 const int eye = place_in(Order, name_in(MeasuredEyes, i));
                 if (!ProfilePart::Given || ProfilePart::has(eye)) _eyes[_eye_count++] = eye;
@@ -406,7 +452,13 @@ private:
             }
         }
         std::printf("SCENES in %d of %d eyes:", _eye_count, eyes);
-        for (int i = 0; i < _eye_count; ++i) std::printf("%s %s", i > 0 ? "," : "", all[_eyes[i]].name);
+        for (int i = 0; i < _eye_count; ++i) {
+            std::printf("%s %s", i > 0 ? "," : "", all[_eyes[i]].name);
+            if constexpr (styles::Beside > 0) {
+                const std::string_view style = style_named(styles::Worn_by.of[_eyes[i]]);
+                std::printf(" (style %.*s)", int(style.size()), style.data());
+            }
+        }
         std::printf(
             "\nLATE a picture is late when its first strip is not ready %.1f ms before the end of its refresh, or sooner "
             "by what the strips of the picture before it fell behind the reading line: then it is shown a refresh later "
