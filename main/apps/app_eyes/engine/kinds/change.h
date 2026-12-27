@@ -68,7 +68,7 @@ struct Change {
     Span rings{0.0f, 0.0f};  // The piece of the way with all of it,
     float dissolve = 0.0f;   // and the part of the way that it takes to get there, and to get back.
 
-    // The pupil gets this many pixels larger, for all of this piece and with the same way there and back. It covers the
+    // The pupil gets this many pixels larger than `pupil` below, for all of this piece and with the same way there and back. It covers the
     // gaps that the shapes leave beside it before they have closed around the middle. The red middle that some eyes
     // have over their shapes (EyeDesign, core) is not covered.
     float swell = 0.0f;
@@ -81,6 +81,9 @@ struct Change {
 
     Colours colours = Colours::Spread;
     Span spread;  // The new colours go from the middle to the rim in this piece.
+
+    // The radius of the pupil that begins to swell, in pixels: that of the eyes that the change is for. Only for `swell`.
+    float pupil = 0.0f;
 
     // The same kind for the way back. Every piece lies in a mirror then: a change whose pieces do not lie evenly around
     // the middle of the way looks different there.
@@ -126,8 +129,8 @@ enum class Needs : uint8_t {
     Own,    // The shapes of the lesser of the two eyes, which the other shapes join.
 };
 
-// Whether an eye has all shapes of another one, and more: it is the Eternal Mangekyo of that person. Its first contours
-// are the person's own.
+// Whether an eye has all shapes of another one, and more: it is what that one has grown into. Its first contours are
+// those that it had before.
 inline bool contains(const EyeDesign& eye, const EyeDesign& own)
 {
     return !own.contours.empty() && own.contours.size() < eye.contours.size() &&
@@ -142,7 +145,7 @@ inline bool contains(const EyeDesign& eye, const EyeDesign& own)
 // to the one that stands later in the list of the eyes.
 inline Way upward(const EyeDesign& from, const EyeDesign& to)
 {
-    return level_of(to) < level_of(from) || (level_of(to) == level_of(from) && &to < &from) ? Way::Backward : Way::Forward;
+    return to.kind < from.kind || (to.kind == from.kind && &to < &from) ? Way::Backward : Way::Forward;
 }
 
 }  // namespace eyes

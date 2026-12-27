@@ -46,6 +46,9 @@ foreach(words few none)
 endforeach()
 target_compile_definitions(eye_words_test_few PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=glows" WORDS_FEW)
 target_compile_definitions(eye_words_test_none PRIVATE EYES_KINDS= EYES_TAGS= WORDS_NONE)
+# And eyes that have none of the words of their build: what asks for a word is for none of them.
+add_small_test(eye_strangers_test "${repo}/main/apps/app_eyes/packs/eye_designs.cpp")
+target_compile_definitions(eye_strangers_test PRIVATE "EYES_KINDS=calm,wild" "EYES_TAGS=sings" EYES_EFFECTS=Blood)
 add_small_test(panel_brightness_test "${repo}/main/apps/common/panel_brightness.cpp")
 
 # The file of a pack: main/apps/app_eyes/engine/pack/FORMAT.md.

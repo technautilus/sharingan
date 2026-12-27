@@ -5,8 +5,10 @@
     python3 tools/eyes/words_for_levels.py <file.py> ...    only these
 
 An eye of the last level also gets white=False, and the four eyes that an effect or a change knew by their names get their
-tag. A file without a `level` stays as it is, so the tool can be run as often as one likes: for a branch with drawings
-in the old form, run it after the merge, and then bake_eyes.py. It needs nothing but Python.
+tag. A file without a `level` stays as it is, so the tool can be run as often as one likes. On a branch with drawings
+in the old form, run it before the merge and commit what it did: then only lines that both sides changed are in
+conflict. The table packs/eye_designs.cpp is written anew by bake_eyes.py after the merge. An effect or a test of that
+branch that asks for a `Level` is changed by hand: an effect gets a tag. It needs nothing but Python.
 """
 
 from pathlib import Path

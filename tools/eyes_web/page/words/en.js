@@ -1,0 +1,258 @@
+// The page in English. A language is one file like this: ../language.js says how the words come into the page, and
+// ../../test/words.mjs that no language lacks one. {name} is a place that the page fills.
+WORDS.en = {
+  tag: "en",          // As a browser names the language.
+  called: "English",  // In the switch on the page.
+
+  title: "Irisling",
+  languages: "Language",
+  packList: "Packs",
+  livingEye: "A living eye",
+  eyeBefore: "The eye before",
+  nextEye: "The next eye",
+  tap: "Tap",
+  tapDoes: "its power",
+  drag: "Drag",
+  dragDoes: "turn it",
+  keysDo: "next eye",
+  shake: "Shake",
+  makeOwn: "Make it yours",
+  edit: "Edit",
+  eyeList: "Eyes",
+  sameCode: "This page runs the same code as the watch.",
+  source: "Source",
+  credits: "Credits",
+  noName: "No name",
+  myEye: "My {eye}",
+  percent: "{n} %",
+  pixels: "{n} px",
+
+  // The editor.
+  editor: "Editor",
+  name: "Name",
+  done: "Done",
+  remove: "Remove",
+  colours: "Colours",
+  colour: "Colour",
+  colourNumber: "Colour {n}",
+  inTheMiddle: "in the middle",
+  atTheRim: "at the rim",
+  wayOut: "{part} of the way out",
+  shapes: "Shapes",
+  anotherShape: "Another shape",
+  swapShape: "Another shape in its place",
+  timesAround: "Times around",
+  furtherOut: "Further out",
+  angle: "Angle",
+  noRoom: "There is no room for this shape: the watch shows {most} outlines at once.",
+  pupil: "Pupil",
+  size: "Size",
+  rings: "Rings",
+  anotherRing: "Another ring",
+  distance: "Distance",
+  width: "Width",
+  darkness: "Darkness",
+  stands: "How it stands",
+  upright: "Upright",
+  uprightFree: "free",
+  uprightOne: "1 way",
+  uprightWays: "{n} ways",
+  mayTurn: "Its power may turn it",
+
+  // The eye around its pattern.
+  around: "The eye around it",
+  posedEye: "The eye with these lids",
+  dragPoints: "Drag the points.",
+  sentence: "{text}.",
+  poseRest: "At rest",
+  poseWide: "Wide open",
+  poseGlare: "Glare",
+  poseShut: "Shut",
+  upperBend: "Upper bend",
+  lowerBend: "Lower bend",
+  bend: "Bend",
+  groupWhite: "White",
+  groupShadow: "Shadow",
+  groupSkin: "Skin",
+  groupLids: "A line along the lids",
+  groupMore: "More",
+  skinToRim: "Skin up to the rim",
+  slowSkin: "A skin is still slow on the watch: the eye stutters there until that is repaired.",
+  asInPack: "All as in the pack",
+
+  save: "Save",
+  open: "Open",
+  delete: "Delete",
+  deleteSure: "Click again to delete",
+
+  // Its cost sheet.
+  onWatch: "On a watch",
+  wholeSheet: "The whole sheet",
+  counting: "Counting\u2026",
+  counted: "{verdict} ({part} counted)",
+  heavier: "Heavier than the watch as it comes, which was measured. It may stutter.",
+  notHeavierYet: "No heavier than the measured watch up to now.",
+  notHeavier: "No heavier than the watch as it comes, which was measured in time.",
+  isNew: "new",
+  noSheet: "The cost sheet is not there.",
+  notCounted: "This eye could not be counted.",
+
+  // The files for a pull request.
+  request: "For a pull request",
+  close: "Close",
+  fileName: "Name of the file",
+  download: "Download",
+  nameTaken: "There is an eye with this name already.",
+  packTaken: "There is a pack with this name already.",
+  styleTaken: "There is a style with this name already.",
+  nameWrong: "Small letters and digits, in words joined by one _, and no word of a programming language.",
+  onePower: "An eye on a watch needs two powers, and this pack has only one for your eye. Choose another pack above the eye, or let its power turn it.",
+  putBoth: "Put these files into your copy of the repository and run {1}. {2} has the rest.",
+  guide: "The guide",
+
+  // What may be wrong with the file of an eye.
+  notSaved: "This is not a saved eye.",
+  otherVersion: "This eye was saved by another version of the page.",
+  notInRange: "{what} must be a number from {least} to {most}.",
+  noList: "The file has no sound list of {what}.",
+  listColours: "colours",
+  listShapes: "shapes",
+  listRings: "rings",
+  listCore: "distances of the core",
+  noLevel: "The level of this eye is not known here.",
+  colourForm: "A colour must be written as #rrggbb.",
+  colourPlace: "The place of a colour",
+  noDrawing: "This page has no drawing \"{drawing}\".",
+  noPiece: "The drawing \"{drawing}\" has no such piece.",
+  timesWhole: "A shape goes around a whole number of times.",
+  shapeTimes: "How often a shape goes around",
+  shapeOut: "How far out a shape is",
+  shapeAngle: "The angle of a shape",
+  ringRadius: "The radius of a ring",
+  ringWidth: "The width of a ring",
+  ringStrength: "The strength of a ring",
+  thePupil: "The pupil",
+  theCore: "The core",
+  uprightNumber: "In how many positions it stands upright",
+  uprightWhole: "An eye stands upright in a whole number of positions.",
+  turnsForm: "Whether its power may turn it must be true or false.",
+  colourOrder: "The colours must go from 0 to 1, each further out than the last.",
+  coreOrder: "The core must go from the smaller distance to the larger one.",
+  noKind: "The kind of this eye is not known here.",
+  whiteForm: "Whether the eye has a white must be true or false.",
+  listTags: "tags",
+  noTag: "A tag of this eye is not known here.",
+  noStyle: "The file has no sound style.",
+  styleUnknown: "The style has a number that is not known here: \"{name}\".",
+  styleValue: "The style has no sound \"{name}\".",
+  outlineWhole: "The outline of the lids is not whole.",
+  tooMany: "This eye has more shapes than the watch can show.",
+
+  // With ?rate in the address.
+  rate: "{rate} pictures a second\nlongest gap {gap} ms, {late} over {limit} ms\nready after {ready} ms at most\nin the last {seconds} seconds",
+
+  // The file of a pack: one that a visitor opens, and one of their own eyes.
+  openPack: "Open a pack file",
+  packRefused: "This file cannot be opened. {reason}",
+  packPlace: "Place in the file: {1}",
+  packTooLarge: "It is larger than {most} MB. A pack file is smaller.",
+  packUnread: "The browser could not read it.",
+  packNoIris: "Its iris takes {size} of the screen. No pack of this page has an iris of this size.",
+  packStyle: "A shape of the eye in it breaks a rule. {reason}",
+  packWent: "The page has switched to the pack \"{pack}\", because its iris has the size that this file needs.",
+  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
+  packNoTitle: "A pack without a title",
+  packAuthor: "Author: {author}",
+  packLicence: "Licence: {licence}",
+  packEyes: "Eyes: {n}",
+  packCredits: "Credits in the file",
+  manyEyes: "There are more than 200 eyes.",
+  manyOutlines: "The eyes have more than 1000 different outlines.",
+  manyStyles: "The eyes have more than 17 different shapes, that of the pack included.",
+  savePack: "Save a pack file",
+  packTitle: "Title of the pack",
+  yourName: "Author",
+  yourLicence: "Licence",
+  mayBeEmpty: "These three lines may stay empty.",
+  allMyEyes: "All my eyes ({n})",
+  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now, with the character of that pack.",
+  creditsWritten: "These credits are written into the file, because shapes of the eyes come from these drawings:",
+  packNotSaved: "The file cannot be saved. {reason}",
+  packEyeWrong: "The eye \"{eye}\" breaks a rule. {reason}",
+
+  // The names of the packs. One without a line here is called as its folder.
+  packs: {},
+  // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
+  counts: {},
+  // The numbers of a style, as [name on its control, what it is], by the names in engine/kinds/style.h; and why the build
+  // refuses a style, by the sentences in tests/eye_style_rules.h. These are English already, too.
+  fields: {},
+  refusals: {},
+  // Why a pack file is refused, by the sentences of main/apps/app_eyes/engine/pack/: those are for whoever reads its code.
+  reasons: {
+    "the file does not lie at a multiple of 4":
+      "The page has put the file in a wrong place of its memory.",
+    "this is no pack":
+      "It is not a pack file.",
+    "this engine does not read this version":
+      "It was written for another version of the format.",
+    "it needs more words than this engine has":
+      "It needs a newer version of this page.",
+    "a length is not what is there":
+      "It is damaged or cut short: a length in it does not match its content.",
+    "the checksum is another one":
+      "It is damaged: its checksum does not match its content.",
+    "the numbers must go up":
+      "Its parts are in the wrong order, or one is there twice.",
+    "it must be there":
+      "A part that every pack needs is missing.",
+    "this engine does not know it, and it is marked as needed":
+      "It needs a part that this page does not know.",
+    "it has another type than it should have":
+      "A value has another type than the format says.",
+    "it is out of its range":
+      "A number or a length is outside its range.",
+    "there are more than the record sizes says":
+      "It has more of something than it states at its beginning.",
+    "it is no finite number":
+      "A value is not a number.",
+    "it is no UTF-8 text":
+      "A text is not valid UTF-8.",
+    "there is no such outline":
+      "A shape uses an outline that is not in the file.",
+    "it has a word that the pack does not list, or has one twice":
+      "An eye has a kind or a tag that the pack does not list, or has a tag twice.",
+    "the pack does not have so many of them":
+      "An eye uses a shape of the eye or a character that is not in the file.",
+    "it breaks a rule":
+      "A value breaks a rule of the format.",
+    "there must be zeros up to the next multiple of 4":
+      "A gap between two parts is not filled with zeros.",
+    "there is no room for it":
+      "There is not enough memory for it.",
+    "the record sizes says another number of them":
+      "It states another number of shapes of the eye or of characters than it has.",
+    "words have small letters, digits and _, one space between them, none is there twice, and there are 255 kinds and 15 tags at most":
+      "Kinds and tags have small letters, digits and _, each is listed once, and a pack has 255 kinds and 15 tags at most.",
+    "the eye that is shown first is one of the eyes":
+      "The eye that is to be shown first is not in the file.",
+    "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger":
+      "The file name of an eye has small letters, digits and _, and its core goes from the smaller distance to the larger one.",
+    "the stops go from the middle, 0, to the rim, 1, each further out than the last":
+      "The colours of an eye must go from 0 to 1, each further out than the last.",
+    "a contour lies less than 270 from the middle of the eye":
+      "A shape lies too far from the middle of the eye.",
+    "the rings go outward, each by 1 or more":
+      "The rings of an eye must go outward, each further out than the last.",
+    "the third number of an arc says how hard it is pulled: 0.05 to 8":
+      "The bend of a lid must be from 0.05 to 8.",
+    "the iris of the first look is 0.27 to 0.76 of the screen":
+      "The iris must take 27 % to 76 % of the screen.",
+    "the first look has the largest iris, and sizes says how large":
+      "The first shape of the eye must have the largest iris, and the file must state its size.",
+    "only a look with the whole eye has an iris of another size than the first look":
+      "Only a shape with the whole eye may have an iris of another size than the first one.",
+    "an iris is at least half as large as that of the first look":
+      "An iris must be at least half as large as that of the first shape of the eye.",
+  },
+};

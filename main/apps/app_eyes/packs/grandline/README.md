@@ -13,13 +13,13 @@ There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py)
 ## What it does
 
 - **Left alone,** it sits on you like a hawk, up to twenty seconds without a blink. A blink is over before you are sure of it. It checks a corner with one jump, or takes your measure with narrowed lids and a faint light. Now and then it is bored: its look drifts off, and comes back in no hurry.
-- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment.
+- **Tap it:** its lids hardly move, as nothing startles it. It **strikes**: the ring draws together, and then it is there with one thrust and a flash. Or the ring is driven outwards in three pushes, like **a wave** on water. Or it **clenches**, or it **glows**. Each of the four comes about as often as the others. Sometimes the picture turns into its **negative** at the end, for a moment: not after a strike or a glow, whose light would still be in the picture.
 - **Turn it with a finger:** the inner ring is drawn as if with a brush, thicker on one side. So you see it turn, which a perfect ring would not show.
 - **Shake it:** its look jumps from point to point. Then it has found you, and glares.
 
 ## What is missing
 
-The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: today everything beyond the lids is black, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
+The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: this style has neither a [line along the lids nor a skin](../../README.md#make-a-style) yet, which a style can have now, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
 
 ## What it names
 
@@ -61,6 +61,12 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Tables in the fast memory | 130,570 bytes | 131,328 bytes | 99 % |
 
 So it asks for less than the watch as it comes in nearly everything. It asks for more in two things: the halo of its glow is 5 % larger, and at rest its eye is taller, as it is so slanted: 212 lit rows, 59 % more than a picture of the watch as it comes that is alike.
+
+## In the list of the README
+
+| Eye | One Piece | 海贼王 |
+| --- | --- | --- |
+| `mihawk` | Mihawk | 鹰眼米霍克 |
 
 ## Made by
 

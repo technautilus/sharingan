@@ -403,7 +403,7 @@ Cast cast(Life& life, const EyeDesign& eye)
         assert(after < int(feel::CastAgain / Refresh) + 3 && i < 600);
         life.update(Refresh, true);
     }
-    const bool rings = level_of(eye) == Level::Rinnegan;
+    const bool rings = !eye.white;
     Cast result;
     int pictures = 0, first = -1, last = -1, shown = -1;
     float before = 0.0f, way = 0.0f, apart = 0.0f, light = 0.0f;
@@ -566,7 +566,7 @@ void power()
         Kind& kind = kinds[level];
         for (int at = 0; at < 1500; at += 11) {
             Life life(1000 + at);
-            const EyeDesign& eye = eye_of(Level(level));
+            const EyeDesign& eye = eye_of(uint8_t(level));
             life.be(eye);
             for (int i = 0; i < at; ++i) life.update(Refresh, true);
             Cast one = cast(life, eye);
@@ -604,9 +604,9 @@ void power()
         std::printf("    it shows after %.2f..%.2f s; the turn takes %.2f..%.2f s with %.1f..%.1f rad/s at most\n", kind.began[0],
                     kind.began[1], kind.lasted[0], kind.lasted[1], kind.fastest[0], kind.fastest[1]);
         // One thing shows it, or two.
-        const int push = Cast::Pushed | (eye_of(Level(level)).contours.empty() ? 0 : int(Cast::Turned));
-        const int ways[3] = {level == int(Level::Rinnegan) ? push : int(Cast::Turned),
-                             level == int(Level::Rinnegan) ? 0 : int(Cast::Parted), Cast::Glowed};
+        const int push = Cast::Pushed | (eye_of(uint8_t(level)).contours.empty() ? 0 : int(Cast::Turned));
+        const int ways[3] = {level == int(kinds::Rinnegan) ? push : int(Cast::Turned),
+                             level == int(kinds::Rinnegan) ? 0 : int(Cast::Parted), Cast::Glowed};
         int alone[3] = {}, two = 0, dark = 0;  // Dark: without a glow.
         for (int shows = 1; shows < 16; ++shows) {
             if (!(shows & Cast::Glowed)) dark += kind.shows[shows];
@@ -624,11 +624,11 @@ void power()
         assert(kind.began[1] - kind.began[0] > 0.4f && kind.blinked > 5 && kind.aside > 5);
         assert(2 * kind.forward > 3 * kind.backward && kind.backward > 3 && kind.blinks[1] > 10);
         assert(alone[0] > 20 && alone[2] > 20 && two > 5 && alone[0] + alone[1] + alone[2] + two == kind.count);
-        assert(level == int(Level::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
+        assert(level == int(kinds::Rinnegan) ? alone[1] == 0 : alone[1] > 20);
         // Only now and then, of the times without a glow. And blood only in an eye that has Amaterasu, of the times
         // that the negative leaves to it.
         assert(dark > 40 && kind.closed > dark / (3 * effects::negative.closes_of) && kind.closed < 2 * dark / effects::negative.closes_of);
-        if (Blood().fits(eye_of(Level(level)))) assert(kind.bled > dark / (3 * effects::blood.closes_of) && kind.bled < 2 * dark / effects::blood.closes_of);
+        if (Blood().fits(eye_of(uint8_t(level)))) assert(kind.bled > dark / (3 * effects::blood.closes_of) && kind.bled < 2 * dark / effects::blood.closes_of);
         else assert(kind.bled == 0);
         assert(kind.fastest[1] < 15.0f && kind.lasted[1] < 3.2f);
         // From hardly anything to all that the kind opens them, and open only now and then.
@@ -649,10 +649,10 @@ void power()
     assert(kinds[0].blinks[2] > 3 && kinds[2].blinks[0] > 10);
     // Nothing but rings: no turn, and nothing is seen twice. The push and the glow take turns.
     Life ringed;
-    ringed.be(eye_of(Level::Rinnegan, false));
+    ringed.be(eye_of(kinds::Rinnegan, false));
     Cast rings{};
     for (int i = 0, last = 0; i < 6; ++i) {
-        const Cast now = cast(ringed, eye_of(Level::Rinnegan, false));
+        const Cast now = cast(ringed, eye_of(kinds::Rinnegan, false));
         assert(now.first != last && !(now.shows() & (Cast::Turned | Cast::Parted)));
         last = now.first;
         if (now.shows() & Cast::Pushed) rings = now;

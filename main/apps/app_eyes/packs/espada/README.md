@@ -48,7 +48,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 - **Ulquiorra's tear line,** which runs from the lower lid down his cheek. Nothing can be drawn on the skin yet.
 - **Grimmjow's green mark** behind the outer corner, for the same reason.
-- **Grimmjow's own lids.** A pack has one shape of the eye, so here he looks out of Ulquiorra's lids. His own are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
+- **Grimmjow's own lids.** This pack has one shape of the eye, so here he looks out of Ulquiorra's lids; [a style for single eyes](../README.md#a-style-for-single-eyes) could give him his own, but with an iris as large as Ulquiorra's: all eyes of a pack share one size. His lids are drawn already, in [`styles/grimmjow.h`](../../styles/grimmjow.h): a long, arched eye with a small iris that stands almost free. `-DEYES_STYLE=grimmjow` behind the line above builds the pack with them; then Ulquiorra has them as well.
 
 ## Measured on the watch
 
@@ -68,6 +68,13 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 The outlines, which take most of the time in the watch as it comes, are nearly nothing here. The lids and the halo ask for more than any measured picture of it. The watch as it comes leaves 19,875 bytes of the fast memory free, and this pack takes 1,854 of them.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+
+## In the list of the README
+
+| Eye | Bleach | 死神 |
+| --- | --- | --- |
+| `ulquiorra` | Ulquiorra | 乌尔奇奥拉 |
+| `grimmjow` | Grimmjow | 葛力姆乔 |
 
 ## Made by
 

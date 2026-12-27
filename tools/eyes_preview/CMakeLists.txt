@@ -87,8 +87,8 @@ list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libra
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
-    eyes_skinned eyes_all_skin eyes_two_skins eyes_same_styles eyes_three_styles eyes_bright_ball
-    eyes_same_characters eyes_three_characters eyes_short_temper eyes_live eyes_beyond
+    eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
+    eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_live eyes_beyond
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -139,6 +139,8 @@ target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/pac
 target_compile_definitions(eyes_skinned PUBLIC EYES_STYLE=../../../../tests/eye_skinned)
 target_compile_definitions(eyes_all_skin PUBLIC EYES_STYLE=../../../../tests/eye_all_skin)
 target_compile_definitions(eyes_two_skins PUBLIC EYES_PACK=../../../../tests/packs/two_skins)
+# Nor has one more than four eyes in several styles without those in which the watch as it comes is measured.
+target_compile_definitions(eyes_six_eyes PUBLIC EYES_PACK=../../../../tests/packs/six_eyes)
 # And a character that no part of the app has: see tests/eye_never_stares.h.
 target_compile_definitions(eyes_never_stares PUBLIC EYES_CHARACTER=../../../../tests/eye_never_stares)
 # And an effect that no pack has, which takes a number of the pose further than it can be drawn: see tests/eye_beyond.h.
@@ -171,6 +173,10 @@ foreach(pack same_characters three_characters)
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_short_temper)
+# The pack with three characters once more, with effects that draw the ball back: a key may come while one does.
+target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
+                           EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
+target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
 # The watch as it comes, which is given its characters while it runs: those of the file of the pack three_characters.
 target_compile_definitions(eyes_live PUBLIC EYES_CHARACTERS_LIVE)
 # What the build has chosen is the eye as it is.
@@ -183,7 +189,7 @@ endforeach()
 
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
-set(test_packs same_styles three_styles two_lines two_skins same_characters three_characters standing)
+set(test_packs same_styles three_styles two_lines two_skins six_eyes same_characters three_characters standing)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -200,6 +206,8 @@ foreach(pack ${test_packs})
         DEPENDS pack_write_${pack}
         VERBATIM)
 endforeach()
+# Two libraries are of one pack.
+set(eyes_of_eyes_drawn_back test_three_characters)
 # The eyes of standing are in a table of their own, which includes what lies beside that of the watch.
 set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
 target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
@@ -294,6 +302,8 @@ foreach(part "1 2" "3 4" "4 4")
                      STOPWATCH_EYES_PROFILE_TO=${to})
 endforeach()
 add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan)
+# An effect of its own that glows is played as often as the glow.
+add_profile_test(eye_profile_test_grandline eyes_pack_grandline)
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
@@ -319,6 +329,21 @@ endif()
 add_profile_test(eye_profile_test eyes)
 add_profile_test(eye_profile_test_1_14 eyes STOPWATCH_EYES_PROFILE_FROM=1 STOPWATCH_EYES_PROFILE_TO=14)
 add_profile_test(eye_profile_test_15_27 eyes STOPWATCH_EYES_PROFILE_FROM=15 STOPWATCH_EYES_PROFILE_TO=27)
+# Eyes with several styles: one eye of each is measured, in a part too. Which ones is said here, with a star at the one
+# whose heaviest scenes are played more than once, if it is in the part.
+function(add_picked_test name library from to picked)
+    add_profile_test(${name}_${from}_${to} ${library} STOPWATCH_EYES_PROFILE_FROM=${from}
+                     STOPWATCH_EYES_PROFILE_TO=${to} "PICKED=\"${picked}\"")
+endfunction()
+set(round_and_skins "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
+add_profile_test(eye_profile_test_two_skins eyes_two_skins "PICKED=\"${round_and_skins}\"")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 1 5 "three_tomoe:round itachi:eye_skinned sasuke:eye_all_skin")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 5 7 "sasuke:eye_all_skin sasuke_eternal*:round sarada:round")
+add_picked_test(eye_profile_test_two_skins eyes_two_skins 6 27 "sasuke_eternal*:round nagato:round")
+add_profile_test(eye_profile_test_six_eyes eyes_six_eyes "PICKED=\"three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball\"")
+add_picked_test(eye_profile_test_six_eyes eyes_six_eyes 2 6 "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
+add_picked_test(eye_profile_test_three_styles eyes_three_styles 12 27 "nagato:eye_bright_ball madara:cold madara_eternal:uchiha")
+add_profile_test(eye_profile_test_example eyes_pack_example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes ${test})
     add_eye_test(${test}_still eyes_still ${test})
@@ -351,13 +376,17 @@ add_eye_test(eye_skin_test eyes eye_skin_test)
 add_eye_test(eye_skin_test_skinned eyes_skinned eye_skin_test)
 add_eye_test(eye_skin_test_all_skin eyes_all_skin eye_skin_test)
 add_eye_test(eye_skin_test_two_skins eyes_two_skins eye_skin_test)
-# The styles of single eyes: for the eye as it is, for every pack, and for the two packs of the tests.
+# The styles of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})
     add_eye_test(eye_styles_test_${pack} eyes_pack_${pack} eye_styles_test)
 endforeach()
 add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
 add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
+# A style with a line along the lids, which lies over the rim of the iris, and with a skin that is lighter than the white.
+add_eye_test(eye_styles_test_six_eyes eyes_six_eyes eye_styles_test)
+add_eye_test(eye_styles_test_two_lines eyes_two_lines eye_styles_test)
+add_eye_test(eye_styles_test_two_skins eyes_two_skins eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
 # A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.
@@ -383,6 +412,7 @@ foreach(pack ${packs})
 endforeach()
 add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_characters_test)
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
+add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
 foreach(library same_characters three_characters short_temper live)

@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import sys
 
+from compare_objects import sections
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
 TESTS = OUT / "tests"
@@ -63,17 +65,22 @@ def previews():
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
+def commands(page):
+    """The blocks of commands of a page, without what is said beside them."""
+    blocks = re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
+    return [[line.split(" #")[0].rstrip() for line in block.splitlines()] for block in blocks]
+
+
 def readme():
-    """The commands of the READMEs that draw the eyes, in a copy of the repository without a component."""
-    blocks = {}
-    for page in ("README.md", "README.zh-CN.md"):
-        found = [block for block in re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
-                 if "eyes_preview" in block]
-        if len(found) != 1:
-            sys.exit(f"{page} has {len(found)} blocks of commands with eyes_preview, and not one.")
-        blocks[page] = [line.split(" #")[0].rstrip() for line in found[0].splitlines()]
-    if blocks["README.md"] != blocks["README.zh-CN.md"]:
-        sys.exit("The two READMEs do not draw the eyes with the same commands.")
+    """The READMEs list the eyes that the packs have. The pages give the same commands in both languages, and those of
+    docs/PREVIEW.md draw the eyes in a copy of the repository without a component."""
+    for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
+        if commands(page) != commands(other):
+            sys.exit(f"{page} and {other} do not give the same commands.")
+    run(sys.executable, "tools/readme_media/eye_list.py", "--check")
+    found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
+    if len(found) != 1:
+        sys.exit(f"docs/PREVIEW.md has {len(found)} blocks of commands with eyes_preview, and not one.")
     copy = OUT / "readme"
     shutil.rmtree(copy, ignore_errors=True)
     files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
@@ -82,11 +89,11 @@ def readme():
         if (ROOT / file).is_file():  # Not one that is deleted, but not yet in a commit.
             (copy / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, copy / file)
-    for line in blocks["README.md"]:
+    for line in found[0]:
         print("+", line, flush=True)
         subprocess.run(line, shell=True, cwd=copy, check=True)
     if not list((copy / "build").glob("*/out/eye-*.png")):
-        sys.exit("The commands of the README draw no eye.")
+        sys.exit("The commands of docs/PREVIEW.md draw no eye.")
 
 
 def folders():
@@ -128,16 +135,36 @@ def page():
         sys.exit("The page needs Emscripten (emcc): see tools/eyes_web/README.md.")
     run("emcmake", "cmake", "-S", "tools/eyes_web", "-B", OUT / "web", "-G", "Ninja")
     run("cmake", "--build", OUT / "web")
-    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja")
+    run("node", "tools/eyes_web/test/styles.mjs", "write", OUT / "web/page", OUT / "written")
+    run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja", f"-DEYES_WEB_WRITTEN={OUT / 'written'}")
     run("cmake", "--build", OUT / "web_here")
     run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
+    run("node", "tools/eyes_web/test/styles.mjs", "compare", OUT / "web/page", OUT / "web_here")
     run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
+    run("node", "tools/eyes_web/test/pack_files.mjs", OUT / "web/page")
+    run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")
 
 
 def idf_is_active():
     return "IDF_PATH" in os.environ and shutil.which("python") is not None
+
+
+def drawing_calls(objects):
+    """Where the drawing around the eye calls a function of the C library that copies or fills memory: the names of those
+    functions, each behind its file. A copy of two pixels must be the compiler's own (__builtin_memcpy): std::memcpy is a
+    call on the watch, for however few bytes, and none on this computer, so no test here would show it."""
+    found = set()
+    for name in ("halo", "inversion", "lid_line", "lids", "skin", "tears"):
+        files = [*objects.rglob(f"app_eyes/engine/view/{name}.cpp.obj")]
+        if len(files) != 1:
+            sys.exit(f"{objects} has {len(files)} objects engine/view/{name}.cpp.obj, and not one.")
+        for (section, _), (_, _, refers, _) in sections(files[0]).items():
+            # What draws lies in the fast memory, or is a part of draw() that the compiler has taken out of it.
+            if section.startswith(".iram1") or "4draw" in section:
+                found |= {f"{name}.cpp: {called}" for _, _, called, _ in refers if called in ("memcpy", "memmove", "memset")}
+    return sorted(found)
 
 
 def build_firmware(name, profile="OFF", soak=0, pack=""):
@@ -145,7 +172,7 @@ def build_firmware(name, profile="OFF", soak=0, pack=""):
     if not idf_is_active():
         sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
     environment = dict(os.environ)
-    environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "Build" in README.md.
+    environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "It does not build?" in docs/FLASH.md.
     command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
                f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
                f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DEYES_PACK={pack}", "build"]
@@ -161,6 +188,8 @@ def build_firmware(name, profile="OFF", soak=0, pack=""):
         sys.exit(f"The firmware ({name}) does not build.")
     if warnings:
         sys.exit(f"The firmware ({name}) builds with {len(warnings)} warnings:\n" + "".join(warnings))
+    if calls := drawing_calls(FIRMWARE / "esp-idf/main"):
+        sys.exit(f"The firmware ({name}) calls a function for each few pixels that it draws:\n" + "\n".join(calls))
     print(f"The firmware ({name}) builds without a warning.", flush=True)
 
 

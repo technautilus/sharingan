@@ -6,6 +6,7 @@
 #include "eye_api.h"
 #include "engine.h"
 #include "own_eyes.h"
+#include "own_style.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -109,7 +110,7 @@ int eye_count()
 }
 int eye_first()
 {
-    return FirstEye;
+    return own::pack_first();
 }
 const char* eye_name(int eye)
 {
@@ -122,6 +123,10 @@ void eye_open(int eye, uint32_t seed)
     hand    = {};
     touched = false;
     opens   = true;
+}
+void eye_close()
+{
+    screen = nullptr;
 }
 int eye_current()
 {
@@ -322,6 +327,16 @@ void own_stand(int upright, int turns)
 {
     own::stand(upright, turns != 0);
 }
+void own_style(int field, float first, float second, float third)
+{
+    own::write(own::style(), field, {first, second, third});
+}
+const char* own_style_wrong(int all)
+{
+    static std::string text;
+    text = own::wrong(own::style(), all != 0);
+    return text.c_str();
+}
 int own_place()
 {
     return own::place();
@@ -329,6 +344,12 @@ int own_place()
 const uint8_t* own_still()
 {
     return eye_still(own::place_still());
+}
+const uint8_t* own_posed(int arc)
+{
+    static std::vector<uint16_t> still;
+    own::posed(own::place_still(), arc, still);
+    return rgba(still);
 }
 const float* own_outlines(int eye)
 {
@@ -349,6 +370,22 @@ const float* own_stands(int eye)
     const EyeDesign& its = designs()[eye];
     all[0] = its.upright, all[1] = its.turns;
     return all;
+}
+
+const char* style_fields()
+{
+    static const std::string text = own::fields();
+    return text.c_str();
+}
+const char* style_numbers(int eye)
+{
+    static std::string text;
+    text = own::numbers(eye < 0 ? styles::All[0] : styles::of(designs()[eye]));
+    return text.c_str();
+}
+const char* style_files()
+{
+    return EYES_TEXT(EYES_STYLE_FILES);
 }
 
 const char* pack_style()

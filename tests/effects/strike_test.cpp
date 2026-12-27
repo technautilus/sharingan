@@ -15,13 +15,13 @@ int main()
 {
     Strike strike;
     for (const EyeDesign& eye : designs()) assert(strike.fits(eye));
-    check(strike, eye_of(Level::Tomoe));
-    check(strike, eye_of(Level::Eternal));
+    check(strike, eye_of(kinds::Tomoe));
+    check(strike, eye_of(kinds::Eternal));
     float before = 0.0f;
     for (const float pace : {5.6f, 4.6f, 3.8f}) {
         float soonest = 100.0f;
         for (uint32_t seed = 1; seed <= 200; ++seed) {
-            const Shown shown = show(strike, eye_of(Level::Tomoe), seed, pace);
+            const Shown shown = show(strike, eye_of(kinds::Tomoe), seed, pace);
             const int count   = int(shown.poses.size());
             int most = 0, turn = 1;
             while (turn < count && shown.poses[turn].near < shown.poses[turn - 1].near) ++turn;
@@ -43,7 +43,7 @@ int main()
         before = soonest;
     }
     // Cut short in the coil, no strike comes.
-    const Shown cut = show(strike, eye_of(Level::Tomoe), 3, 3.8f, 0.5f);
+    const Shown cut = show(strike, eye_of(kinds::Tomoe), 3, 3.8f, 0.5f);
     for (const Pose& pose : cut.poses) assert(pose.near <= 0.0f);
     assert(cut.took() < 1.0f);
     std::puts("ok");

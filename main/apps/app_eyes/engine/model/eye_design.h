@@ -42,8 +42,6 @@ struct Stop {
     Rgb colour;
 };
 
-enum class Level : uint8_t { Tomoe, Mangekyo, Eternal, Rinnegan };
-
 /**
  * @brief One eye: what is round belongs to the iris and is a function of the distance from the middle only.
  */
@@ -66,12 +64,6 @@ struct EyeDesign {
                           // of its drawing. 0: it is free, and stays where the finger leaves it.
     bool turns = true;    // Its power may turn it: see play::fits() in engine/play/track.h.
 };
-
-// The kinds of the watch as it comes, for as long as not everything asks for the words of the pack.
-constexpr Level level_of(const EyeDesign& eye)
-{
-    return Level(eye.kind);
-}
 
 // The eyes of the watch, in their order.
 std::span<const EyeDesign> designs();

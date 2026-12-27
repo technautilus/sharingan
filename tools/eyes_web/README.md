@@ -2,11 +2,13 @@
 
 The eye of the watch in a browser: tap it, drag it, press the arrow keys, shake it. The page holds every pack of the repository. *Make it yours* copies the eye that you see and opens the editor.
 
-It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
+It is the engine of the watch itself, `main/apps/app_eyes/engine/`, with the packs and their parts, compiled to WebAssembly without a change. Two options of the build are for the page: with `EYES_STYLES_LIVE` ([`styles/styles.h`](../../main/apps/app_eyes/styles/styles.h)) and `EYES_CHARACTERS_LIVE` an eye can be given a style and a character while it runs, where a watch has those that its pack names. No part of an eye is drawn in JavaScript. So what you see here is what the watch draws, but for one thing: the page says nothing about time. A picture that a computer draws in a fifth of a millisecond may be late on the watch.
 
 ## Open it
 
-**Without building anything:** every pull request has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
+**The eyes of `main`** are at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), also [in Chinese](https://yunho7687.github.io/irisling/?lang=zh) and [in Japanese](https://yunho7687.github.io/irisling/?lang=ja).
+
+**Those of a pull request,** without building anything: each one has the page. Open its check on GitHub, go to *Summary*, download the artifact `eyes-page`, unpack it and open `index.html`. It is a folder of plain files and needs no server.
 
 **From the source** you need [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), CMake and Ninja:
 
@@ -17,15 +19,42 @@ open build/eyes_web/page/index.html
 
 `-DEYES_WEB_PACKS="kimetsu;chainsaw"` makes a page of these packs only. A link can name a pack and an eye: `index.html#kimetsu/nezuko`. With `?rate` the page says how evenly its pictures come: `index.html?rate`, or `index.html?rate#kimetsu/nezuko`.
 
+**The language.** `?lang=zh` in a link gives the page in Chinese, `?lang=ja` in Japanese and `?lang=en` in English: `index.html?lang=zh#kimetsu/nezuko`. A link without it gives the language that the visitor chose on the page last time, and else the first one of the browser that the page has. The switch at the top right changes only the words: the eye lives on, and the editor stays as it is.
+
 ## Make an eye
 
 - **What can be changed:** the colours of the iris, the black shapes, the pupil and the rings, and how the eye stands. A click on the colour bar adds a colour, and a drag moves it. A shape comes from a shelf with every shape that is drawn in the repository; you say how often it goes around, how far out it lies and at which angle. *Upright* says in how many positions the pattern stands as it should: turned by a finger, it swings back to the nearest one. A slit wants it, and [an eye that stands upright](../../main/apps/app_eyes/README.md#an-eye-that-stands-upright) says more.
-- **What you see:** every change is shown as the watch goes from one eye to another. The lids, the white, the character and the power are those of the pack that is chosen above the eye: choose another pack, and your eye looks out of that one.
+- **The eye around it:** the lids, the white, the shadow, the line around the iris, a line along the lids and a skin. Drag the points on the picture: the two corners, and the middle of each lid as it lies at rest, wide open, in the glare and shut. The controls are made from the table of the styles in the engine ([`engine/kinds/style.h`](../../main/apps/app_eyes/engine/kinds/style.h)), with its names and its limits, so a new number is there by itself. What a build would refuse is refused here in the same words. The size of the iris is that of the pack: it cannot change from eye to eye yet. A skin is one tone up to the rim, and is still slow on the watch.
+- **What you see:** every change is shown as the watch goes from one eye to another. What you have not changed around the eye is as in the pack that is chosen above it, and so are the character and the power: choose another pack, and your eye looks out of that one.
 - **On a watch:** the cost sheet of [`tests/eye_cost_test.cpp`](../../tests/eye_cost_test.cpp), counted beside the page. It plays the scenes of the test with your eye, as on a watch that has it alone, and sets the largest counts beside those of the watch as it comes, which has been measured. The first words come soon, and the whole sheet takes half a minute or more.
-- **Save** writes a small JSON file, and **Open** reads it. This form is a **trial**: a later version of the page may not read it. This one still reads the files of the version before it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
-- **For a pull request** gives the two files that the repository wants of a new eye: its drawing, `tools/eyes/patterns/<name>.py`, and a pack with this eye alone, `packs/<name>/pack.h`. Put them into your copy and run `tools/eyes/bake_eyes.py`. [Add an eye](../../main/apps/app_eyes/README.md#add-an-eye) says what is left to do.
+- **Save** writes a small JSON file, and **Open** reads it, in the pack in which it was made. This form is a **trial**: a later version of the page may not read it. This one still reads the files of the two versions before it. [`page/own.js`](page/own.js) says what is in it. The browser also keeps your eyes until you delete them.
+- **Save a pack file** writes this eye, or all of yours, as one file: the form that a watch reads ([`FORMAT.md`](../../main/apps/app_eyes/engine/pack/FORMAT.md)). The eyes are in it as the open pack shows them, each with what is around it, and with the character and the words of that pack. The title, the author and the licence are yours to write, and may stay empty: the page never chooses a licence for you. Where a shape comes from somebody's drawing, the credits and the licence of that drawing are in the file without a question.
+- **For a pull request** gives the files that the repository wants of a new eye: its drawing, `tools/eyes/patterns/<name>.py`, and a pack with this eye alone, `packs/<name>/pack.h`. If you have changed what is around it, there is a third one, `styles/<name>.h`: it says only what is not as in the style of the pack, and the pack names it ([a style for single eyes](../../main/apps/app_eyes/packs/README.md#a-style-for-single-eyes)). Put them into your copy and run `tools/eyes/bake_eyes.py`. [Add an eye](../../main/apps/app_eyes/README.md#add-an-eye) says what is left to do.
 
 A shape of your own cannot be drawn here: that is a file of [`tools/eyes/patterns/`](../eyes/patterns/README.md).
+
+## Open a pack file
+
+*Open a pack file*, or a file dropped on the page, is a `pack.bin`: that of a pack of the repository, or one that somebody has saved here. It gets a tab beside the packs, with its title, its author, its licence and the credits.
+
+- **From the file** come its eyes, their kinds and tags, the shape of the eye and the character. **From the pack** that was open come the powers and the changes. The page says so.
+- **Its eyes** are looked at, and cannot be changed here.
+- **A file may come from anybody.** The reader of the watch, [`check.h`](../../main/apps/app_eyes/engine/pack/check.h), goes through all of it before anything of it is used. The rules for the shape of an eye are asked too, those that a build asks in its tests. Its texts are put into the page as text, and never as HTML.
+- **What is refused** is refused as a whole, with the reason and the place in the file.
+- **The iris:** the tables of the engine are made for one size of it. If a file has another size than the open pack, the page goes to a pack with the size of the file and says so. A size that no pack has is refused.
+
+## The words of the page
+
+A language is one file of [`page/words/`](page/words/), and no word stands in the code. The words describe plainly: a sentence names what is done and what comes of it. To add a language, copy `en.js`, name it by the code of the language, such as `ko.js`, and translate it: the build finds it, and the switch and `?lang=ko` have it.
+
+- **The eyes and the series** are called as in the list of the README: the build reads the table *In the list of the README* on the page of each pack, through [`eye_list.py`](../readme_media/eye_list.py). A language without a column there shows the English names.
+- **The packs** are called by their folder. A language may give one another name, under `packs`.
+- **The cost sheet** counts by the names in [`tests/eye_cost.h`](../../tests/eye_cost.h). Other languages have their words for them under `counts`: a new count wants a line there.
+- **The style:** the names of its numbers and what each of them is come from the table in [`style.h`](../../main/apps/app_eyes/engine/kinds/style.h), and the reasons of a refusal from [`tests/eye_style_rules.h`](../../tests/eye_style_rules.h). Other languages have theirs under `fields` and `refusals`: a new number, or a new sentence of a rule, wants a line there.
+- **A pack file that is refused:** the reasons are the sentences of [`engine/pack/`](../../main/apps/app_eyes/engine/pack/), which are for whoever reads its code. Every language has its own for them under `reasons`, English too: a new reason wants a line in each.
+- **The files for a pull request** are the same in every language.
+
+`test/languages.mjs` finds a word that is missing in one language, and one that the page does not change with the language.
 
 ## How it is made
 
@@ -33,19 +62,25 @@ A shape of your own cannot be drawn here: that is a file of [`tools/eyes/pattern
 | --- | --- |
 | `eye_api.h`, `eye_api.cpp` | The eye behind plain functions of C: open, key, finger, shake, picture. Any other front end can use them too. |
 | `engine.h` | The files of the engine that these functions need. [`../eyes_preview/engine.cmake`](../eyes_preview/engine.cmake) says where the engine lies and which files it has. |
-| `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack and those that are made in the page. |
+| `own_eyes.h`, `own_eyes.cpp` | The table of the eyes. The engine asks for its eyes through `designs()` alone, so this file gives it those of the pack, or of the file of a visitor, and those that are made in the page. |
+| `own_style.h`, `own_style.cpp` | The style of an eye that is made in the page: the table of the engine for the controls, what the build and its tests would refuse ([`tests/eye_style_rules.h`](../../tests/eye_style_rules.h)), and the picture with the points. |
+| `pack_api.cpp` | The file of a pack: checks and reads one, and writes one of the eyes that were made here, with [`engine/pack/`](../../main/apps/app_eyes/engine/pack/). |
 | `cost.cpp` | The cost sheet of one eye, from the code of the test. |
-| `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. |
+| `page/` | The page. `page.js` passes on the finger, the keys and the time, and shows the pictures. `editor.js` is the editor, and `own.js` the eye that it changes: its JSON file and the files for a pull request. `visitor.js` opens and saves pack files, and `packfile.js` has the texts around them. `language.js` puts the words into the page. |
+| `words.py` | Writes the words of all languages, the names of the eyes, and the iris and the words of each pack into one file of the page. |
 | `test/same_pictures.mjs` | Plays one scene twice, with the page's own module in Node and with the engine as your computer compiles it, and compares every picture. |
+| `test/styles.mjs` | Shows that styles which can change draw what the ordinary build draws: every pack is compiled with the option and without it, and the pictures of the scene are the same, bit for bit. Then it changes every number of a style in each pack, has the editor write the file, compiles that, and compares the pictures again. |
 | `test/stands_upright.mjs` | Turns an eye with a finger, lets go, and looks how it lies then. |
 | `test/old_files.mjs` | Opens an eye that was saved with an older version of the page, and files that are no eye. |
 | `test/written_files.mjs` | Lets the drawing tool read what the editor writes, for two eyes of every drawing, and compares the outlines with those in the page. |
+| `test/pack_files.mjs` | Reads the ten `pack.bin` and writes them again, byte for byte, and shows each beside its pack: every picture is the same. Then it changes random bytes of them and cuts off their ends, some twelve thousand times: each has to be refused with a reason that every language can say, or be a sound pack with other eyes. |
+| `test/languages.mjs` | Visits the page in every language, in a browser that is only as large as the test needs (`test/small_browser.mjs`): every picture has to be the same, and every word another. |
 
-`python3 tools/check.py page` builds all of it and runs the three tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
+`python3 tools/check.py page` builds all of it and runs the tests. The two sides of the first agree because both work out a multiplication and an addition in two steps: `-ffp-contract=off`, for everything that is built on the computer. The firmware is built without that option.
 
 ## Publish it
 
-The check can publish a site with GitHub Pages: this page, of every commit on `main`, and in the folder `install/` the page that puts a ready firmware on a watch, of the newest release. That is off. To switch it on:
+The check can publish a site with GitHub Pages: this page, of every commit on `main`, and in the folder `install/` the page that puts a ready firmware on a watch, of the newest release. That is on, at [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/), and still without `install/`. A copy of the repository has it off. To switch it on there:
 
 1. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
 2. *Settings → Secrets and variables → Actions → Variables*: a new repository variable `PUBLISH_PAGE` with the value `true`.

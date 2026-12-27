@@ -8,9 +8,10 @@ The engine is main/apps/app_eyes/engine/, and it has three rules:
 1. It includes itself and standard C++, and nothing else. To the content there is one door, choice.h: what a pack names
    comes in as EYES_FILE(<folder>, EYES_STYLE), and the list of a shelf as EYES_FILE(<folder of the shelf>, effects).
 2. It knows nothing of the chip: no ESP-IDF, no FreeRTOS, no hal/. Two files are the seams to it: SEAMS.
-3. It names no eye, and no kind of eye. An effect and a change name no eye either: they are for every pack.
+3. It is for eyes of every series. It names no eye, no kind of eye and nobody who has one, not even in a comment: WORDS.
+   Nor does the app around it: APP_FILES. An effect and a change name no eye either, as they are for every pack.
 
-What breaks the third rule today is in KNOWN and LEVELS below, and goes when packs have kinds and tags of their own.
+What an eye is, the engine learns from the pack, as numbers: engine/model/words.h.
 It needs nothing but Python, and compiles nothing.
 """
 
@@ -18,18 +19,23 @@ from pathlib import Path
 import posixpath
 import re
 import sys
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "main/apps/app_eyes"
 SHELVES = ("styles", "characters", "effects", "changes")
 SEAMS = ("engine/view/fast_memory.h", "engine/view/part_times.h")
-# The eyes that a file names although it should not, by the names of their files.
-KNOWN = {"effects/blood.h": {"itachi", "sasuke", "sasuke_eternal"},
-         "changes/kamui.h": {"obito_kakashi"}}
-# How many lines of a file of the engine ask for the kind of an eye (Level), which is one of the four kinds of a series.
-LEVELS = {"engine/kinds/change.h": 1, "engine/model/eye_design.h": 3,
-          "engine/play/track.h": 3, "engine/view/iris.cpp": 1}
-
+# What no file of the engine says, in any case and as a part of a longer word too: the kinds of the eyes of one series, its
+# clans and people, and what stands for them. Whoever draws eyes of another series adds the words of that one.
+WORDS = ("tomoe", "mangek", "eternal", "rinne", "sharingan", "byakugan", "tenseigan", "jogan", "jougan",
+         "senringan", "amaterasu", "kamui", "susanoo", "tsukuyomi", "izanagi", "uchiha", "hyuga", "hyuuga", "otsutsuki",
+         "uzumaki", "itachi", "sasuke", "sarada", "fugaku", "shisui", "obito", "kakashi", "naori", "nanashi", "indra",
+         "izuna", "madara", "nagato", "momoshiki", "urashiki", "kaguya", "naruto", "boruto", "kyuubi", "orochimaru",
+         "brother", "last eyes")
+# Names that are parts of other words, as whole words only.
+SHORT_WORDS = ("shin", "naka", "rai", "baru")
+APP_FILES = ("app_eyes.cpp", "app_eyes.h", "partner.h", "profile.h", "soak.h")
+SAID = re.compile("|".join(WORDS) + r"|(?<![a-z])(?:" + "|".join(SHORT_WORDS) + ")(?![a-z])", re.IGNORECASE)
 
 def code_of(text):
     """The text without its comments: a comment may name an eye as an example."""
@@ -47,6 +53,17 @@ def eyes():
     # itachi, Itachi, "sasuke_eternal", SasukeEternal, and the name that the drawing gives the eye.
     return {file: re.compile(rf"(?<![A-Za-z0-9])(?:{file}|{file.replace('_', '')})(?![A-Za-z0-9])|"
                              f'"{re.escape(name)}"', re.IGNORECASE) for file, name in found}
+
+
+def said(text):
+    """What a file says of one series, comments and all: (line, what)."""
+    for number, line in enumerate(text.split("\n"), 1):
+        for word in SAID.finditer(line):
+            yield number, f'it says "{word[0].strip()}", and it is for the eyes of every series'
+        for letter in line:
+            if letter.isalpha() and not unicodedata.name(letter, "").startswith("LATIN"):
+                yield number, f"{letter} is no Latin letter: it may be the name of an eye"
+                break
 
 
 def includes(file, code):
@@ -80,33 +97,26 @@ def main():
     wrong, drawn = [], eyes()
     files = sorted(file.relative_to(APP).as_posix() for folder in ("engine", "effects", "changes")
                    for file in (APP / folder).rglob("*") if file.suffix in (".h", ".cpp"))
+    files += [file for file in APP_FILES if (APP / file).is_file()]
     if not any(file.startswith("engine/") for file in files):
         sys.exit("There is no engine/.")
     for file in files:
-        code = code_of((APP / file).read_text(encoding="utf-8"))
+        text = (APP / file).read_text(encoding="utf-8")
+        code = code_of(text)
         lines = code.split("\n")
-        known = KNOWN.get(file, set())
         named = {eye: number for number, line in enumerate(lines, 1) if not line.lstrip().startswith("#include")
                  for eye, names in drawn.items() if names.search(line)}
-        wrong += [f"{file}:{named[eye]}: it names the eye {eye}: only a pack does that" for eye in sorted(named.keys() - known)]
-        if known - named.keys():
-            wrong.append(f"{file}: it does not name {', '.join(sorted(known - named.keys()))} any more. Good: take that out "
-                         "of KNOWN in this test, so that it stays so")
+        wrong += [f"{file}:{named[eye]}: it names the eye {eye}: only a pack does that" for eye in sorted(named)]
+        if file.startswith("engine/") or file in APP_FILES:
+            wrong += [f"{file}:{number}: {what}" for number, what in said(text)]
         if not file.startswith("engine/"):
             continue
         wrong += [f"{file}:{number}: {what}" for number, what in includes(file, code)]
-        asking = [number for number, line in enumerate(lines, 1) if re.search(r"\b(?:[Ll]evel|level_of)\b", line)]
-        if len(asking) > LEVELS.get(file, 0):
-            wrong.append(f"{file}: {len(asking)} lines ask for the kind of an eye (Level), and {LEVELS.get(file, 0)} are "
-                         f"known: {', '.join(map(str, asking))}. The engine is for eyes of every series")
-        elif len(asking) < LEVELS.get(file, 0):
-            wrong.append(f"{file}: only {len(asking)} lines ask for the kind of an eye (Level) now. Good: write that in "
-                         "LEVELS of this test, so that it stays so")
-    if gone := [file for file in (*SEAMS, *KNOWN, *LEVELS) if file not in files]:
+    if gone := [file for file in (*SEAMS, *APP_FILES) if file not in files]:
         wrong.append(f"This test knows files that are not there: {', '.join(gone)}")
     for line in wrong:
         print(line)
-    print(f"{len(files)} files, {len(drawn)} eyes: {f'{len(wrong)} things are wrong' if wrong else 'the engine knows no more of the content than is written here'}")
+    print(f"{len(files)} files, {len(drawn)} eyes: {f'{len(wrong)} things are wrong' if wrong else 'the engine knows nothing of the content'}")
     return 1 if wrong else 0
 
 

@@ -14,10 +14,9 @@ const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not 
 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
+let visitor = null;  // The file of a pack that is shown in place of its eyes: { bytes, tab }, and what is in it.
 let image = null;
 const modules = {};  // Those that are loaded, by their names.
-
-const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
 
 function script(name) {
   return modules[name] ??= new Promise((done, failed) => {
@@ -34,33 +33,47 @@ const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => m
 function button(parent, title, use) {
   const made = document.createElement("button");
   made.type = "button";
-  if (title) made.title = title;
+  if (title) write(made, title, "title");  // Words, as language.js has them.
   made.addEventListener("click", use);
   parent.append(made);
   return made;
 }
 
+// Gives the visitor a file: a text, or bytes.
+function download(name, content, type = "text/plain") {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
 // ------------------------------------------------ The packs and the eyes ------------------------------------------
 
 // The eyes in the order of the keys: first those of the pack, each { place, file }, then those that were made here, each
-// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown.
+// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown. The
+// file of a visitor shows its own eyes alone, each { place, file, name }.
 let items = [];
 let shown = null;         // The one on the screen.
 const placed = new Map();  // Which eye that was made is at a place.
 
 const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
 let made = [];
+let unread = [];  // What no eye can be made of here, as it was: another pack or another version may read it.
 
 function keep() {
-  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+  try { localStorage.setItem(Kept, `[${[...made.map(Own.save), ...unread].join(",")}]`); } catch { /* Then they live as long as the page. */ }
 }
 function remember() {
-  try {
-    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
-  } catch { /* What another version has kept is no eye here. */ }
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
+  for (const eye of kept) {
+    const text = JSON.stringify(eye);
+    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+  }
 }
 
-const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);
+const nameOf = (item) => item.name ?? (item.own ? item.own.name || word("noName") : eyeName(item.file));
 const isOwn = (item, eye) => item.own === eye;
 
 function place(item) {
@@ -71,13 +84,17 @@ function place(item) {
   return at;
 }
 
-async function open(name, wanted) {
-  pack = name;
-  for (const tab of get("packs").children) tab.setAttribute("aria-pressed", tab.dataset.pack === name);
+// The pack with this name, or the file of a visitor in it: visitor.js.
+async function open(name, wanted, file = null) {
+  pack = name, visitor = file;
+  for (const tab of get("packs").children) tab.setAttribute("aria-pressed", file ? tab === file.tab : tab.dataset.pack === name);
+  if (!file) get("visitor").hidden = true;  // Its tab brings the words about a file back.
   const loaded = await load(name);
-  if (pack !== name) return;  // Another one was chosen in the meantime.
+  if (pack !== name || visitor !== file) return;  // Another one was chosen in the meantime.
   if (!engine) engine = loaded, remember();
   engine = loaded;
+  if (file) PackFile.read(engine, file.bytes), engine._file_show();
+  else engine._file_hide();
   placed.clear();
   events.length = 0;
   const size = engine._eye_size();
@@ -88,7 +105,7 @@ async function open(name, wanted) {
   const own = shown?.own;
   shown = null;
   list();
-  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
@@ -96,15 +113,15 @@ async function open(name, wanted) {
 // The row of the eyes.
 function list() {
   const count = engine._eye_count();
-  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)) }));
-  for (const own of made) items.push({ own });
+  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)), name: visitor?.eyes[i].name }));
+  if (!visitor) for (const own of made) items.push({ own });
   const row = get("eyes");
   row.replaceChildren();
   const alone = items.length < 2;
   row.hidden = get("before").hidden = get("after").hidden = get("keys").hidden = alone;
   forgetSmall(row);
   for (const item of items) {
-    const it = button(row, nameOf(item), () => go(item));
+    const it = button(row, () => nameOf(item), () => go(item));
     const picture = document.createElement("canvas");
     picture.width = picture.height = 104;
     it.append(picture);
@@ -134,8 +151,8 @@ function step(eyes) {
 
 function show(item) {
   shown = item;
-  get("name").textContent = nameOf(item);
-  history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
+  write(get("name"), () => nameOf(item));
+  history.replaceState(null, "", item.own || visitor ? `#${pack}` : `#${pack}/${item.file}`);
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
   Editor.follow(item.own ?? null);
@@ -265,16 +282,20 @@ const rate = new URLSearchParams(location.search).has("rate") ? (() => {
     if (now - told < 500 || pictures.length < 2) return;
     told = now;
     const time = now - pictures[0].now, gaps = pictures.slice(1).map((one, i) => one.now - pictures[i].now);
-    text.textContent = `${(gaps.length / time * 1000).toFixed(1)} pictures a second\n` +
-        `longest gap ${Math.max(...gaps).toFixed(0)} ms, ${gaps.filter((gap) => gap > Late).length} over ${Late} ms\n` +
-        `ready after ${Math.max(...pictures.map((one) => one.work)).toFixed(1)} ms at most\n` +
-        `in the last ${Math.round(time / 1000)} seconds`;
+    text.textContent = word("rate", {
+      rate: (gaps.length / time * 1000).toFixed(1), gap: Math.max(...gaps).toFixed(0), late: gaps.filter((gap) => gap > Late).length,
+      limit: Late, ready: Math.max(...pictures.map((one) => one.work)).toFixed(1), seconds: Math.round(time / 1000),
+    });
   };
 })() : null;
 
 function start() {
-  for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
-  [...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; });
+  Language.start();
+  for (const name of PACKS) {
+    const tab = button(get("packs"), () => seriesName(name), () => open(name));
+    write(tab, () => packName(name));
+    tab.dataset.pack = name;
+  }
   const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
   open(PACKS.includes(asked) ? asked : PACKS[0], eye);
   requestAnimationFrame(frame);

@@ -49,6 +49,17 @@ public:
     {
         return 0;
     }
+    // The name of another effect that it goes with: in an eye that can show both, it begins together with that one and never
+    // comes by itself. Null: it goes with none.
+    virtual const char* joins() const
+    {
+        return nullptr;
+    }
+    // Whether it makes the eye glow. Nothing closes a use of the power after that.
+    virtual bool glows() const
+    {
+        return false;
+    }
     // It will be used: it throws the dice for how it will be this time, and says how long that takes.
     virtual Times plan(const Cue& cue, Dice& dice) = 0;
     // It begins, as planned. The picture in which it begins counts in full.

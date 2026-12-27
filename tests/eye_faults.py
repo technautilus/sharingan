@@ -64,8 +64,8 @@ STYLE_FAULTS = {
     "the life keeps the style of the last eye": (LIFE, "        if (!(wears(eye) && behaves_as(eye)) && !_ending && feel::Alive && !quiet()) leave();\n        wear(eye);\n", ""),
     "the life leaves its pose with the numbers of the next eye": (LIFE, "        if (!(wears(eye) && behaves_as(eye)) && !_ending && feel::Alive && !quiet()) leave();\n", ""),
     "a life that begins anew has the style of the pack": (LIFE, "        fresh.wear(*this);\n", ""),
-    "the drawing never puts on the style of the next eye": (SCREEN, "    if (styles::Beside > 0 && !_lidded) _iris->wear(_life);\n", ""),
-    "the drawing puts on the next style under lids that are seen": (SCREEN, "if (styles::Beside > 0 && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
+    "the drawing never puts on the style of the next eye": (SCREEN, "    if ((styles::Beside > 0 || styles::Live) && !_lidded) _iris->wear(_life);\n", ""),
+    "the drawing puts on the next style under lids that are seen": (SCREEN, "if ((styles::Beside > 0 || styles::Live) && !_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
     "lids that put on another style stand as they stood": (LIDS, "        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
     "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
@@ -95,6 +95,7 @@ FAULTS = {
     "the presses add up the speed of the hand without an end": (FIGURE, "_speed = std::clamp(_speed + _hand_speed, -feel::TopSpeed, feel::TopSpeed);", "_speed += _hand_speed;"),
     "a press brakes a fast eye": (FIGURE, "-feel::TopSpeed, feel::TopSpeed", "-MaxSpeed, MaxSpeed"),
     "a press brakes a fast eye a picture later": (FIGURE, "std::max(MaxSpeed, std::fabs(_speed))", "MaxSpeed"),
+    "the pupil of a change begins to swell from nothing": (AWAKENING, ".pupil    = 38.833f", ".pupil    = 0.0f"),
     "the pupil does not cover the gaps": (AWAKENING, ".swell    = 14.0f", ".swell    = 0.0f"),
     "outlines of an eye at rest are kept in a spin": (RASTER, "= !_turning && resting;", "= _kept || (!_turning && resting);"),
     "a tap with a small shake turns the eye": (TURNTABLE, "(_down || _lifted) && !_follows", "_down && !_follows"),
@@ -129,10 +130,13 @@ FAULTS = {
     "the tremble goes on when the iris springs open": (CLENCH, ".at = {.times = 6.65f, .per = play::Per::Pace}", ".at = {.times = 7.65f, .per = play::Per::Pace}"),
     "the tremble is as fast as a turn": (CLENCH, "play::Mix::Step, 0.034f", "play::Mix::Step, 0.074f"),
     "the clench does not mind the stare that is there": (PLAYED, "out.times - Playing::number(out.less)", "out.times"),
-    "the last eyes clench": (CLENCH, "{.shapes = true, .greatest = Level::Eternal}", "{.shapes = true}"),
+    "the last eyes clench": (CLENCH, "{.shapes = true, .white = 1}", "{.shapes = true}"),
     "the two images never go together again": (AFTERIMAGE, ".at = {.times = 1.0f, .varies = {0.15f, 0.40f}}", ".at = {.times = 1000.0f, .varies = {0.15f, 0.40f}}"),
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
-    "a turn alone in the last eyes": (EFFECTS, "!(ringed && i == Turns) && fits(i)", "fits(i)"),
+    "a turn alone in the last eyes": (EFFECTS, "with[i] == None && fits(i)", "fits(i)"),
+    "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
+    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && fits(i)) program.add(i, true);", ";"),
+    "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;", ""),
@@ -147,7 +151,7 @@ FAULTS = {
     "one of the tags that are asked for is enough": (WORDS, "return (eye.tags & tags) == tags;", "return (eye.tags & tags) != 0;"),
     "a kind beyond the table is read from behind it": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind & 7]"),
     "a kind beyond the table pays as the first": (HABITS, "powers[kind < characters::Kinds ? kind : characters::Kinds - 1]", "powers[kind < characters::Kinds ? kind : 0]"),
-    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.least = Level::Rinnegan},", ""),
+    "any eye pushes its rings out": (RING_PUSH, ".fits   = {.white = 0},", ""),
     "an effect forgets what the stare has done already": (PLAYED, "const float less = number(key.to.less);", "const float less = 0.0f;"),
     "a value that swings past its rest is taken to be there": (PLAYED, "std::fabs(_value.value) < track.gone", "_value.value < track.gone"),
     "a cut does not reach a key that holds at rest": (PLAYED, "if (_to != 0.0f || _until != Never) _to", "if (_to != 0.0f) _to"),
@@ -155,7 +159,8 @@ FAULTS = {
     "a track that follows begins with the one before it": (PLAYED, "tracks()[i].follows ? _tracks[i - 1].last() : 0.0f", "0.0f"),
     "a track that others follow is over before them": (PLAYED, "next < tracks().count && tracks()[next].follows; ++next)", "false; ++next)"),
     "an effect for eyes with shapes is shown by rings": (TRACK, "(!those.shapes || !eye.contours.empty())", "true"),
-    "an effect for some kinds of eyes is shown by all greater ones": (TRACK, " && level_of(eye) <= those.greatest", ""),
+    "an effect for eyes without a white is shown by all": (TRACK, "eye.white == (those.white > 0)", "eye.white >= (those.white > 0)"),
+    "an effect asks for tags, and every eye shows it": (TRACK, " &&\n           has_tags(eye, those.tags);", ";"),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
     "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
@@ -184,7 +189,7 @@ FAULTS = {
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.glare * (1.0f - pose.glow)", "pose.glare"),
-    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .greatest = Level::Eternal", ".shapes = true"),
+    "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
@@ -244,7 +249,7 @@ FAULTS = {
     "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
     "a ring is not asked where its edge still lies": (IRIS, "if (std::fabs(d - radius) > like.width / 2 + Reach) return;", "if (std::fabs(d - radius) > like.width / 2 - 0.5f * Reach) return;"),
-    "any eye bleeds": (BLOOD, "return std::find(Eyes.begin(), Eyes.end(), std::string_view(eye.name)) != Eyes.end();", "return true;"),
+    "any eye bleeds": (BLOOD, '    .fits      = {.tags = tag_of("bleeds")},\n', ""),
     "all of the blood is there at once": (MOVED, "_to = std::min(_to + seconds / moves().out, 1.0f);", "_to = 1.0f;"),
     "the blood never runs off": (BLOOD, ".held   = {0.9f, 2.0f},", ".held   = {1000.0f, 1000.0f},"),
     "blood that is cut short stays": (MOVED, "if (_leaving) _from += seconds / moves().back;", "if (_time > _leave) _from += seconds / moves().back;"),
@@ -296,9 +301,11 @@ FAULTS = {
     "an eye without a line ends where the line of the eye before did": (LINE, "        _places = {};", "", TWO_LINES),
     "the tone of the skin is not in the number of a strip": (SKIN_H, "return Ground(unsigned(ground) + _step * Kinds);", "return Ground(unsigned(ground) + Kinds);", SKINNED),
     "a strip with skin in it is taken for night": (SKIN_H, "return Ground(unsigned(ground) + _step * Kinds);", "return ground;", SKINNED),
-    "the tone of the skin changes in every picture": (SKIN, "another ? 0 : _changed ? _step : wanted;", "another ? 0 : wanted;", SKINNED),
+    "the tone of the skin changes in every picture": (SKIN, "another && _step > 0 ? 0 : _changed ? _step : wanted;", "another && _step > 0 ? 0 : wanted;", SKINNED),
     "the skin goes in as many tones as it comes": (SKIN, "!styles::has_skin(*_style) || goes ? 0", "!styles::has_skin(*_style) ? 0", SKINNED),
-    "a skin takes over the tone of the eye before": (SKIN, "another ? 0 : _changed ? _step : wanted;", "_changed ? _step : wanted;", TWO_SKINS),
+    "a skin takes over the tone of the eye before": (SKIN, "another && _step > 0 ? 0 : _changed ? _step : wanted;", "_changed ? _step : wanted;", TWO_SKINS),
+    "the first picture of an eye has the night for its skin": (SKIN, "another && _step > 0 ? 0 :", "another ? 0 :", TWO_SKINS),
+    "the skin of the next eye comes in the picture after the last one went": (SKIN, "another && _step > 0 ? 0 : _changed ? _step", "another && _step > 0 ? 0 : _changed && !another ? _step", TWO_SKINS),
     "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
     "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone", "tone", SKINNED),
     "the halo is lost in the skin": (SKIN, "            if (halo) {", "            if (false) {", SKINNED),
@@ -347,6 +354,18 @@ CHARACTER_FAULTS = {
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
 STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+DRAWN_BACK = [*THREE_CHARACTERS, "-DEYES_BALL_DRAWN_BACK", "-UEYES_EFFECTS", "-DEYES_EFFECTS=Turn,Clench,Strike,Negative",
+              "-include", "apps/app_eyes/effects/clench.h", "-include", "apps/app_eyes/effects/strike.h"]
+# The measuring firmware in packs whose eyes have several styles, and in a part of one.
+PROFILE = "profile.h"
+def measured(pack, picked, *part):
+    return [f"-DEYES_PACK=../../../../tests/packs/{pack}", f'-DPICKED="{picked}"', f"-I{ROOT}/tests/chip",
+            *(f"-DSTOPWATCH_EYES_PROFILE_{end}={eye}" for end, eye in zip(("FROM", "TO"), part))]
+SIX_EYES = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball")
+SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids izuna:eye_bright_ball", 2, 6)
+SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
+STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
+SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
@@ -354,6 +373,18 @@ ELSEWHERE = {
     "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "an eye swings back upright at the pace of the pack": ((SCREEN, "_life.habits().upright_pace", "characters::All[0].upright_pace"), "eye_upright_test", STANDING),
+    "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
+    "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),
+    "the styles of a pack are not looked at when its eyes are measured": ((PROFILE, "if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);", ";"), "eye_profile_test", SKINS_MEASURED),
+    "an eye of the watch as it comes is not measured before others of its style": ((PROFILE, "eye >= first && eye < first + count) add(eye);", "false) add(eye);"), "eye_profile_test", STYLES_REST),
+    "two eyes of one style are measured": ((PROFILE, "if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes", "eyes"), "eye_profile_test", SKINS_MEASURED),
+    "of each style the first eye is measured, and not the heaviest": ((PROFILE, "heaviest < 0 || outlines > most", "heaviest < 0"), "eye_profile_test", SIX_EYES),
+    "of two eyes that are as heavy the last is measured": ((PROFILE, "outlines > most", "outlines >= most"), "eye_profile_test", SIX_EYES),
+    "an outline that is repeated counts once": ((PROFILE, "outlines += contour.repeat;", "++outlines;"), "eye_profile_test", SIX_EYES),
+    "the log names the style of another eye": ((PROFILE, "style_named(styles::Worn_by.of[_eyes[i]])", "style_named(styles::Worn_by.of[i])"), "eye_profile_test", SIX_EYES),
+    "a part measures eyes that are not in it": ((PROFILE, "one_of_each(ProfilePart::First, count, _eyes)", "one_of_each(0, count, _eyes)"), "eye_profile_test", STYLES_REST),
+    "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
+    "a part whose eyes have one style is measured in one eye": ((PROFILE, "return found > 1 ? found : 0;", "return found;"), "eye_profile_test", SKINS_REST),
     "the engine's own character is not that of the watch as it comes": ((HABITS, "HoldFrom, 2.2f,", "HoldFrom, 2.3f,"), CHARACTERS_TEST, []),
     "an effect takes the stare off the larger of two": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.less != stare_on(out.channel))"), "effects/played_test", []),
     "an effect takes the stare off another number of the pose": ((TRACK, "(out.mix != Mix::Add || out.less != stare_on(out.channel))", "(out.mix != Mix::Add)"), "effects/played_test", []),
@@ -382,6 +413,7 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
@@ -395,9 +427,12 @@ ELSEWHERE.update({name: ((file, ONCE, f"{ONCE}#include {what}\n"), "folders_test
     ("the engine includes FreeRTOS", NIGHT, "<freertos/FreeRTOS.h>"),
     ("the engine includes the display of the watch", HALO_H, "<hal/direct_display.h>"))})
 ELSEWHERE.update({
-    "the engine names an eye": ((IRIS, "level_of(design) == Level::Rinnegan && ", 'std::string_view(design.name) != "宇智波斑" && level_of(design) == Level::Rinnegan && '), "folders_test", []),
-    "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (level_of(eye) == Level::Eternal) return;"), "folders_test", []),
-    "one more eye bleeds by its name": ((BLOOD, '{"宇智波鼬", ', '{"宇智波鼬", "宇智波止水", '), "folders_test", []),
+    "the engine names an eye": ((IRIS, "!design.white && ", 'std::string_view(design.name) != "宇智波斑" && !design.white && '), "folders_test", []),
+    "the engine asks for a kind of eye by its word": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (is_kind(eye, kind_of(\"eternal\"))) return;"), "folders_test", []),
+    "a comment of the engine speaks of one series": ((IRIS, "// An eye without a white is", "// A Rinnegan is"), "folders_test", []),
+    "a comment of the engine has a word that is not Latin": ((IRIS, "// An eye without a white is", "// 轮回眼 is"), "folders_test", []),
+    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
+    "an effect asks for an eye by its name": ((BLOOD, 'tag_of("bleeds")', 'tag_of("itachi")'), "folders_test", []),
 })
 
 
@@ -434,7 +469,8 @@ def attempt(name):
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
         compiled(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program])
-        return subprocess.run([program], capture_output=True).returncode != 0
+        log = [f"{program}.log"] if test == "eye_profile_test" else []
+        return subprocess.run([program, *log], capture_output=True).returncode != 0
 
     def search():
         if elsewhere and elsewhere[1] == "folders_test":

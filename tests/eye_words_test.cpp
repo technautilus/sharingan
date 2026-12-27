@@ -61,6 +61,7 @@ static_assert(kind_of("tomoe") == NoKind && tag_of("bleeds") == NoTag && tags_of
 #else
 static_assert(kind_of("tomoe") == 0 && kind_of("rinnegan") == 3 && kind_of("calm") == NoKind);
 static_assert(tag_of("bleeds") == 1 && tag_of("kamui") == 2 && tags_of("kamui, glows") == 2);
+static_assert(tag_of("bleeds", "kamui") == 3 && !has_tags(eye(0, 0x7fff), tag_of("bleeds", "glows")));
 #endif
 
 // Each kind pays what its line says. A kind beyond the table pays as the last one, and so does an eye without a kind.

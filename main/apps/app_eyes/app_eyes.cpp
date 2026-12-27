@@ -45,7 +45,7 @@ eyes::Profile profile;
 #endif
 
 // The log keeps the name that the app had first: the tools that read what a watch has measured look for it.
-constexpr const char* LogTag = "Sharingan";
+constexpr const char* LogTag = "Irisling";
 
 }  // namespace
 

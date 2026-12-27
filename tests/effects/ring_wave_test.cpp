@@ -26,11 +26,11 @@ int main()
 {
     RingWave wave;
     for (const EyeDesign& eye : designs()) assert(wave.fits(eye));
-    check(wave, eye_of(Level::Tomoe));
-    check(wave, eye_of(Level::Rinnegan, false));
+    check(wave, eye_of(kinds::Tomoe));
+    check(wave, eye_of(kinds::Rinnegan, false));
     float least = 1.0f, most = 0.0f, quick = 9.0f, slow = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
-        const Shown shown = show(wave, eye_of(Level::Tomoe), seed, 3.2f);
+        const Shown shown = show(wave, eye_of(kinds::Tomoe), seed, 3.2f);
         const int count   = int(shown.poses.size());
         const auto tight  = [&](int i) { return i < 0 || i >= count ? 0.0f : shown.poses[i].tight; };
         float together    = 0.0f;
@@ -63,6 +63,6 @@ int main()
     assert(most - least > 0.01f && slow - quick > 0.3f * (GatherTo - GatherFrom) * GatherTime);
     // Cut short in the middle of it, the rings are back soon.
     for (const float after : {0.5f, 1.5f, 1.8f})
-        assert(show(wave, eye_of(Level::Tomoe), 3, 3.2f, after).took() < after + 1.6f);
+        assert(show(wave, eye_of(kinds::Tomoe), 3, 3.2f, after).took() < after + 1.6f);
     std::puts("ok");
 }
