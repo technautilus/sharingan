@@ -18,7 +18,9 @@
 #include "negative.h"
 #include "ring_push.h"
 #include "ring_wave.h"
+#include "soft_beats.h"
 #include "strike.h"
+#include "tide.h"
 #include "turn.h"
 #include "twinkle.h"
 #include <array>

@@ -71,6 +71,24 @@ The eye sees far away, like a telescope. The iris comes nearer in two short pull
 - **Its file:** [`farsight.h`](farsight.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
+### `soft_beats`
+
+The iris swells twice, a second apart, a little and softly, and sinks back so slowly after the second beat that the look can rest in it. It is for an eye that holds your look and is moved by it. `heartbeat` is the hard one: it thumps in pairs.
+
+- **Which eyes:** all
+- **To have it:** name `SoftBeats` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Hinata.
+- **Its file:** [`soft_beats.h`](soft_beats.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `tide`
+
+A pulse that grows, with light. Three slow swells of the iris, each larger and brighter than the one before, and after each the eye falls back a good way. The last one goes out slowly.
+
+- **Which eyes:** all
+- **To have it:** name `Tide` in the list of a pack. The pack [`byakugan`](../packs/byakugan/README.md) has it for Toneri.
+- **Its file:** [`tide.h`](tide.h), a description with one track for the ball and the light
+- **Made by:** Yunho Ding, with Claude
+
 ### `chakra_surge`
 
 <img src="../../../../docs/images/chakra_surge.gif" width="233" alt="A yellow eye with a cross as its pupil comes nearer in three steps, gets brighter with each, shines for a moment and lets go">
