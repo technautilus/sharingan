@@ -67,7 +67,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Strips sent in ten pictures | 218 | 205 | **6 % more** |
+| Strips sent in ten pictures | 219 | 205 | **7 % more** |
 | Lit rows | 466 | 297 | **57 % more** |
 | Lit pixels | 170,572 | 89,831 | **90 % more** |
 | Pixels dimmed by the lids | 10,427 | 9,837 | **6 % more** |
@@ -75,7 +75,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_gaara film build/out.rgb 
 | Pixels of the skin | 145,179 | none | new |
 | Pixels filled with colour | 49,023 | 90,755 | 46 % less |
 | Outlines drawn | 2 | 30 | 93 % less |
-| Tables in the fast memory | 128,972 bytes | 131,328 bytes | 2,356 bytes less |
+| Tables in the fast memory | 130,712 bytes | 131,328 bytes | 616 bytes less |
 
 The skin lights the whole screen, all the time, and the line is the broadest that a pack has: look at its power and at a fight first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 

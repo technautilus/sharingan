@@ -100,7 +100,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_orochimaru film build/out
 | Pixels of the line along the lids | 8,806 | none | new |
 | Pixels of the skin | 165,846 | none | new |
 | Outlines drawn | 13 | 30 | 57 % less |
-| Tables in the fast memory | 136,074 bytes | 131,328 bytes | **4,746 bytes more** |
+| Tables in the fast memory | 137,810 bytes | 131,328 bytes | **6,482 bytes more** |
 
 The skin lights the whole screen, all the time. The heaviest pictures are those of Sakura, whose eye is the taller one: look at her blow first. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
