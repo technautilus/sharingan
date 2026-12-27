@@ -8,6 +8,39 @@ Irisling is a personal project, maintained by its owner. Everyone is welcome to 
 
 By opening a pull request you agree that your work is published under the [MIT licence](LICENSE). Do not add pictures, fonts or sounds that may not be passed on, and name the source and licence of those that you add in [THIRD_PARTY.md](THIRD_PARTY.md).
 
+New here? [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) lists every thing that you can change. [How Irisling works](docs/ARCHITECTURE.md) follows a picture from the tap to the panel. [Changing Irisling, and proving it](docs/DEVELOPMENT.md) is for changes to the code, and [AGENTS.md](AGENTS.md) is the page for AI agents.
+
+## Two kinds of pull request
+
+Irisling is an engine and its packs. The **engine** draws an eye, any eye, and makes it live. A **pack** says which eyes a watch has, how they look and what they do. So a pull request is one of two kinds. If yours is both, please split it: the engine first, and then the pack that uses it.
+
+### A pack, or something for one
+
+You make a new pack, or change one, or add a part that a pack can name.
+
+- **It may touch** content only: the folder of the pack, your drawings in `tools/eyes/patterns/`, your files in `styles/`, `characters/`, `effects/` and `changes/` with their tests and their entries on the pages, one `#include` each in `effects/effects.h` and `changes/changes.h`, and the table `packs/eye_designs.cpp`, which the tool writes.
+- **It does not touch** `engine/`, and not `packs/uchiha/`, the watch that everybody gets. [`tests/folders_test.py`](tests/folders_test.py) holds the border: the engine may not name anything of your pack.
+- **What proves it:** the tests with the name of your pack pass. The pack has a page that says what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
+
+*An example: [`grandline`](main/apps/app_eyes/packs/grandline/README.md) (`221c852`), the hawk eyes of Mihawk. It is one drawing, one style, one character, one effect with its test, the page, and the small file `pack.h`. Not one line of the engine changed.*
+
+### An improvement of the engine
+
+You give packs something new to say: a field of an eye, a number of a style or of a character, a part of the drawing, a block of the player of effects.
+
+- **It may touch** `engine/`, its tests, the tools that write or show the new thing, and the guide.
+- **It does not** name an eye or a series, and does not change how the default looks. Please open an issue first.
+- **The rule:** a pack that does not use the new thing pays nothing for it, and stays the same picture for picture. So the new thing has a default that means "as before".
+- **What proves it:** the films of the default are the same before and after. The objects of the default firmware are compared. Deliberate faults in the new code are found by its tests. And a maintainer makes a measuring run on a watch: you do not need one, only say that it is open. [How a change is proven](docs/DEVELOPMENT.md#how-a-change-is-proven) has the commands.
+
+*An example: the line along the lids (`3c0038d`). It is a new part of the drawing, `engine/view/lid_line.cpp`, and ten numbers of a style that are all zero or black if a style does not say them. With it came a test of its own and deliberate faults. The pictures of the default stayed the same.*
+
+### How the two meet
+
+Sooner or later your eye needs something that the engine cannot draw. Then do not bend the pack, and do not put a special case for it into the engine. Write under *What is missing* on the page of your pack what the engine lacks, and [open an issue](https://github.com/yunho7687/irisling/issues) with the still that shows it. That is a wish, and it becomes a pull request for the engine, by you or by somebody else. The pack uses it afterwards.
+
+*An example: the page of [`kimetsu`](main/apps/app_eyes/packs/kimetsu/README.md) said what it could not have: *a lid for each eye*. Rengoku's eye is wide open in the series and Muzan's narrow, but a pack had one shape for all. Other packs had the same trouble. It became [a style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes) (`3de1a38`), which every pack can use now, and the default watch pays nothing for it. The line along the lids and the skin around the eye came the same way: a maker cannot draw a face when all beyond the lids is black.*
+
 ## Something of your own for the eye
 
 Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
@@ -26,7 +59,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 
 ## Build
 
-[README.md](README.md#build) describes how to build and flash the firmware. It should build without warnings from `main/`.
+[README.md](README.md#build) describes how to build and flash the firmware, and [docs/FLASH.md](docs/FLASH.md) what can get in the way. It should build without warnings from `main/`.
 
 ## Tests
 
@@ -49,7 +82,7 @@ GitHub runs this for every pull request:
 
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
 - **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 

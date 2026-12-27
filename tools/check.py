@@ -65,17 +65,21 @@ def previews():
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
+def commands(page):
+    """The blocks of commands of a page, without what is said beside them."""
+    blocks = re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
+    return [[line.split(" #")[0].rstrip() for line in block.splitlines()] for block in blocks]
+
+
 def readme():
-    """The commands of the READMEs that draw the eyes, in a copy of the repository without a component."""
-    blocks = {}
-    for page in ("README.md", "README.zh-CN.md"):
-        found = [block for block in re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
-                 if "eyes_preview" in block]
-        if len(found) != 1:
-            sys.exit(f"{page} has {len(found)} blocks of commands with eyes_preview, and not one.")
-        blocks[page] = [line.split(" #")[0].rstrip() for line in found[0].splitlines()]
-    if blocks["README.md"] != blocks["README.zh-CN.md"]:
-        sys.exit("The two READMEs do not draw the eyes with the same commands.")
+    """The pages give the same commands in both languages, and those of docs/PREVIEW.md draw the eyes in a copy of the
+    repository without a component."""
+    for page, other in (("README.md", "README.zh-CN.md"), ("docs/FLASH.md", "docs/FLASH.zh-CN.md")):
+        if commands(page) != commands(other):
+            sys.exit(f"{page} and {other} do not give the same commands.")
+    found = [block for block in commands("docs/PREVIEW.md") if any("eyes_preview" in line for line in block)]
+    if len(found) != 1:
+        sys.exit(f"docs/PREVIEW.md has {len(found)} blocks of commands with eyes_preview, and not one.")
     copy = OUT / "readme"
     shutil.rmtree(copy, ignore_errors=True)
     files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
@@ -84,11 +88,11 @@ def readme():
         if (ROOT / file).is_file():  # Not one that is deleted, but not yet in a commit.
             (copy / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, copy / file)
-    for line in blocks["README.md"]:
+    for line in found[0]:
         print("+", line, flush=True)
         subprocess.run(line, shell=True, cwd=copy, check=True)
     if not list((copy / "build").glob("*/out/eye-*.png")):
-        sys.exit("The commands of the README draw no eye.")
+        sys.exit("The commands of docs/PREVIEW.md draw no eye.")
 
 
 def folders():
@@ -163,7 +167,7 @@ def build_firmware(name, profile="OFF", soak=0, pack=""):
     if not idf_is_active():
         sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
     environment = dict(os.environ)
-    environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "Build" in README.md.
+    environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "It does not build?" in docs/FLASH.md.
     command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
                f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
                f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DEYES_PACK={pack}", "build"]

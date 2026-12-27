@@ -1,8 +1,25 @@
-<!-- One subject for each pull request. Delete the lines that do not fit. CONTRIBUTING.md has the rest. -->
+<!-- One subject for each pull request. Keep the part that is yours, and delete the other one and the lines that do not fit.
+     If both are yours, please split it: the engine first, then the pack. CONTRIBUTING.md says more about the two kinds. -->
 
 **What it is:**
 
 **A picture or a GIF of it:** <!-- for anything that is seen: the guide of the app has the commands -->
+
+### A pack, or a part for one
+
+- [ ] It touches nothing in `engine/` and nothing in `packs/uchiha/`.
+- [ ] The tests with its name pass: `ctest --test-dir build/eyes_preview -R _<name>`
+- [ ] Its page says what is seen, what is missing, and whether a watch has measured it.
+- What its cost sheet says:
+
+### The engine
+
+- [ ] The films of the default are the same before and after, or I say below what is different.
+- [ ] The objects of the default firmware: the same, different (which ones), or not compared.
+- [ ] The tests find deliberate faults in it: I have added some to `tests/eye_faults.py`.
+- [ ] A measuring run on a watch: done, or open for a maintainer.
+
+### Both
 
 - [ ] `python3 tools/check.py tests drawings` passes, or I say below what does not.
 - [ ] I tried it on a watch: C152, C152-V11, or not at all.

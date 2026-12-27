@@ -135,7 +135,7 @@ FAULTS = {
     "the same effect twice in a row": (EFFECTS, "one(fits(last) ? last : None)", "one(None)"),
     "a turn alone in the last eyes": (EFFECTS, "with[i] == None && fits(i)", "fits(i)"),
     "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
-    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && fits(i)) program.add(i, true);", ""),
+    "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && fits(i)) program.add(i, true);", ";"),
     "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),

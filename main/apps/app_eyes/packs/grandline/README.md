@@ -19,7 +19,7 @@ There is one eye in it: [`mihawk`](../../../../../tools/eyes/patterns/mihawk.py)
 
 ## What is missing
 
-The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: today everything beyond the lids is black, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
+The heavy black line of his lids and the tanned skin around them, and the slit of light across the iris: this style has neither a [line along the lids nor a skin](../../README.md#make-a-style) yet, which a style can have now, and an eye has no highlights. A cut of his black blade across the screen is a wish too.
 
 ## What it names
 
