@@ -35,6 +35,12 @@
 
 namespace eyes {
 
+// Whether one of the effects of a roster moves the lids or the look.
+template <typename Roster>
+inline constexpr bool one_leans = false;
+template <typename... Kinds>
+inline constexpr bool one_leans<std::tuple<Kinds...>> = (Kinds::Leans || ...);
+
 /**
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
  * and its #include above, and its name in the list EYES_EFFECTS of a pack: nothing else changes for it.
@@ -206,6 +212,15 @@ public:
     {
         for (const Effect* effect : all())
             if (!effect->over()) effect->show(pose);
+    }
+    // Whether one of the effects of the build moves the lids or the look: else nobody is asked for it, in no picture.
+    static constexpr bool Leans = one_leans<Roster>;
+    Lean lean() const
+    {
+        Lean lean;
+        for (const Effect* effect : all())
+            if (!effect->over()) effect->lean(lean);
+        return held(lean);
     }
 
 private:
