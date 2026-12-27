@@ -54,7 +54,7 @@
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="naruto 包里的眼睛"></td>
-    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（九尾加仙人模式）</td>
+    <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（六道仙人模式）</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
