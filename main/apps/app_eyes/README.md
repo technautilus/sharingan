@@ -480,6 +480,9 @@ inline constexpr float LowerLineShut = 1.00f;  // So much of the width of the lo
 
 - The line lies outside the opening. It takes nothing from the eye, and it moves with the lids. A width of 0 at one place beside a wider one thins out to nothing there.
 - Shut, the two lines are one, as wide as both together, from point to point. So an eye with a line is still seen when it blinks. With wide lines that is a slab where a drawing has one stroke: `LowerLineShut` lets the lower one give way. It keeps its full width until the upper lid is half way from its rest to shut, so a bored or a half shut eye has all of it, and from there it falls to this part of it. In the glare both lines stay whole.
+
+  ![A blink of one eye, twice: above, both lines keep their width and are a slab when the eye is shut; below, one stroke is left](../../../docs/images/lower-line-shut.png)
+
 - A point goes on in the direction half way between its two lids: straight outwards from an open eye, and along the lid from a shut one.
 - The line ends at the rim of the round screen. For a point that is to be seen whole, leave room between the corner and the rim: `IrisSize` × (the corner's distance from the middle + `TipOut`) below 1.
 - It is lit with the white: it comes with the first blink, goes out after a key, and `WholeEye = false` has none. A glow begins at its outer edge, and blood hangs from it.
