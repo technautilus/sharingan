@@ -120,7 +120,7 @@ sequenceDiagram
 
 1. **Move** (`EyeScreen::move()`). Everything advances by the time of one refresh: the spin, the wheel under the finger, the actor. After this step the pose of the picture is fixed.
 2. **Prepare** (`tint()`, `pose()`, `outline()`). Nothing is drawn yet. Tables are filled: the colour of the iris at each distance from the middle, the row at which each lid ends in each column, the position of the edges of the black shapes. Drawing a pixel is then mostly a look into a table, which is fast enough. The colours take the most work and need nothing from the lids, so the other core starts with them at once.
-3. **Finish** (`finish()`). The two halves of the outlines are put together.
+3. **Finish** (`finish()`). This step does what needs both halves of the outlines: it completes the table of the fast spin, and an eye with too many edges for two copies is drawn once.
 4. **Draw** (`draw()`). The screen is filled from the top to the bottom, in strips.
 
 ## Strips

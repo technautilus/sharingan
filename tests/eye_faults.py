@@ -421,6 +421,11 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("a pixel that is all covered keeps its light", "                    *pixel = black;\n", ""),
     ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
     ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
+    ("the edges of the second half are left out", "for (int list = 0; list < Halves; ++list)", "for (int list = 0; list < 1; ++list)"),
+    ("a band is empty when the first half has nothing in it", "if (!has(0) && !has(1)) return;", "if (!has(0)) return;"),
+    ("nobody sees that a half has no room", "if (!twice && _links[0] <= HalfLinks && _links[1] <= HalfLinks) return;", "if (!twice) return;"),
+    ("one list of all edges, and that of the second half too", "    _first[1].fill(0);\n", ""),
+    ("a half writes its edges where the other one has its own", "_work->outlines.edges.data() + half * HalfLinks;", "_work->outlines.edges.data() + half * 9;"),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
 )})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

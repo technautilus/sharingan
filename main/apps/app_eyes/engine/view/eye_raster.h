@@ -111,7 +111,7 @@ public:
     static constexpr int MaxLinks = int(12000 * feel::Size);
     int links() const
     {
-        return _turning ? 0 : _first[Bands];
+        return _turning ? 0 : _links[0] + _links[1];
     }
 
 private:
@@ -232,7 +232,12 @@ private:
     const Fast<Cells> _cells = make_slow<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
-    std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
+    // Each half of the work puts the edges of its own shapes into its own half of the room, band by band. Only when
+    // one half has no room, or when two copies are too many edges, all of them are one list, that of the first half.
+    static constexpr int HalfLinks = MaxLinks / Halves;
+    static_assert(Halves == 2);
+    std::array<std::array<uint16_t, Bands + 1>, Halves> _first{};  // Of the edges of each band, from the own list on.
+    std::array<int, Halves> _links{};                              // And how many there are, with room or without.
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};
     std::array<Range, Classes> _found{};  // Rings with something in them, in each class.
     std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
@@ -278,7 +283,7 @@ private:
     bool blur(int ring);
     enum class Which : uint8_t { All, Staying, Others };
     void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which);
-    bool sort(int curves, int most);
+    void sort(int half, int each, int curves, int most);
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     static void fillBlocks(uint16_t* pixel, int blocks, Seen::Run& along, const uint16_t* base0, const uint16_t* base1);
@@ -287,7 +292,7 @@ private:
     void boundCore(const Iris& iris);
     void project(EyeFigure::Point* points) const;
     struct Laid;
-    void crossRows(int top, int rows, int half);
+    void crossRows(int top, int rows, int half, int list);
     void layAny(uint16_t* line, int x, int to, int cover, Laid& laid, const Iris& iris) const;
     void layRow(uint16_t* line, int word, uint32_t* touched, int16_t* sums, int shift, Laid& laid,
                 const Iris& iris) const;

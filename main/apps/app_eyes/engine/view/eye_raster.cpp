@@ -492,6 +492,8 @@ void EyeRaster::build(int half, const EyeFigure& figure, const Iris& iris)
         if (!_plain) project(points);
     }
     clock.to(_times[half].outlines);
+    sort(half, Halves, _copies * _count, HalfLinks);
+    clock.to(_times[half].sort);
 }
 
 // The rows and columns in which the part of the shapes that stays red may be seen: around its outer edge on the ball.
@@ -555,13 +557,18 @@ void EyeRaster::end()
         if (_even) flatten();
         return;
     }
+    // Both halves have put their edges into the bands. What is left is what one of them cannot know.
+    const bool twice = _copies > 1 && links() > MostTwice;
+    if (!twice && _links[0] <= HalfLinks && _links[1] <= HalfLinks) return;
     // An eye with so many edges is drawn once, a little behind: twice would take longer than a refresh.
     PartClock clock;
-    if (_copies > 1 && !sort(_copies * _count, MostTwice)) {
+    if (twice) {
         _copies = 1;
         if (_split != 0.0f) _single = _drawn;  // Nor split, from the next frame on: it stays whole and in its place.
     }
-    if (_copies == 1) sort(_count, MaxLinks);
+    sort(0, 1, _copies * _count, MaxLinks);
+    _first[1].fill(0);
+    _links[1] = 0;
     clock.to(_times[0].sort);
 }
 
@@ -580,17 +587,20 @@ void EyeRaster::flatten()
     }
 }
 
-// Puts every edge into the bands it crosses. False, and nothing to draw, if there are more than so many.
-bool EyeRaster::sort(int curves, int most)
+// Puts every edge of the shapes `half`, `half + each` and so on into the bands it crosses, in the list of this half.
+// The list is empty if there are more than so many.
+void EyeRaster::sort(int half, int each, int curves, int most)
 {
+    uint16_t* const edges = _work->outlines.edges.data() + half * HalfLinks;
+    auto& starts          = _first[half];
     constexpr int Height = Sub * HalfRows;
     static_assert(std::has_single_bit(unsigned(Height)));
     constexpr int Shift = std::countr_zero(unsigned(Height));
     std::array<uint16_t, Bands + 1> count{};
-    const auto each = [&](auto use) {
-        const EyeFigure::Point* points = _work->outlines.points.data();
-        for (int c = 0; c < curves; ++c, points += PointsEach) {
-            int before = points[PointsEach - 1].y;
+    const auto all = [&](auto use) {
+        for (int c = half; c < curves; c += each) {
+            const EyeFigure::Point* const points = &_work->outlines.points[c * PointsEach];
+            int before                           = points[PointsEach - 1].y;
             for (int k = 0; k < PointsEach; ++k) {
                 const int y    = points[k].y;
                 const int low  = std::min(y, before);
@@ -603,19 +613,16 @@ bool EyeRaster::sort(int curves, int most)
             }
         }
     };
-    each([&](int band, uint16_t) { ++count[band]; });
+    all([&](int band, uint16_t) { ++count[band]; });
     int sum = 0;
     for (int b = 0; b <= Bands; ++b) {
-        _first[b] = uint16_t(std::min(sum, most));
+        starts[b] = uint16_t(std::min(sum, most));
         sum += count[b];
-        count[b] = _first[b];
+        count[b] = starts[b];
     }
-    if (sum > most) {
-        _first.fill(0);
-        return false;
-    }
-    each([&](int band, uint16_t edge) { _work->outlines.edges[count[band]++] = edge; });
-    return true;
+    _links[half] = sum;
+    if (sum > most) return starts.fill(0);
+    all([&](int band, uint16_t edge) { edges[count[band]++] = edge; });
 }
 
 // Writes the outlines into the rings of this half that are due, as changes from one angle to the next, and blurs
@@ -1048,7 +1055,7 @@ inline uint16_t under_edge(uint16_t pixel, int cover)
 
 // The cover of every edge in a band, row by row. The edges and the pixels have a function each, and what is rare has
 // more of them: so the processor has a register for nearly every number in the loops that go over all of them.
-[[gnu::noinline]] void EyeRaster::crossRows(int top, int rows, int half)
+[[gnu::noinline]] void EyeRaster::crossRows(int top, int rows, int half, int list)
 {
     constexpr int Cells = ScreenSize + 2, Right = ScreenSize * Sub;
     Outlines& work                       = _work->outlines;
@@ -1057,8 +1064,9 @@ inline uint16_t under_edge(uint16_t pixel, int cover)
     uint32_t* const marks                = _touched[half][0].data();
     static_assert(sizeof(work.cover[0][0]) == Cells * sizeof(int16_t) &&
                   sizeof(_touched[0][0]) == Words * sizeof(uint32_t));
-    const uint16_t* edge       = work.edges.data() + _first[top / HalfRows];
-    const uint16_t* const last = work.edges.data() + _first[top / HalfRows + 1];
+    const uint16_t* const edges = work.edges.data() + list * HalfLinks;
+    const uint16_t* edge        = edges + _first[list][top / HalfRows];
+    const uint16_t* const last  = edges + _first[list][top / HalfRows + 1];
     const int above = top * Sub, limit = rows * Sub;
     for (; edge != last; ++edge) {
         const int k               = *edge;
@@ -1246,11 +1254,13 @@ struct EyeRaster::Laid {
 
 void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
 {
-    const int band = top / HalfRows;
     // An eye without shapes, and what lies above and below them.
-    if (_first[band] == _first[band + 1]) return;
+    const int band = top / HalfRows;
+    const auto has = [&](int list) { return _first[list][band] != _first[list][band + 1]; };
+    if (!has(0) && !has(1)) return;
     PartClock clock;
-    crossRows(top, rows, half);
+    for (int list = 0; list < Halves; ++list)
+        if (has(list)) crossRows(top, rows, half, list);
     clock.to(_times[half].edges);
 
     // From a sum to 0..32.
