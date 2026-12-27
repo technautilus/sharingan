@@ -6,9 +6,10 @@
 // Eyes to which no word applies: this test is built with the eyes of the watch as it comes, and with kinds and tags that
 // none of them has (tests/CMakeLists.txt). So every effect and every change that asks for a word asks in vain. An eye
 // whose power has nothing to show still uses it: its lids answer, nothing else is seen, and it goes on as before.
+// Built once more with the words of the watch as it comes, it takes them from a file that has none of them.
 #undef NDEBUG  // The checks stay in, whatever the build is.
-#include "../main/apps/app_eyes/changes/changes.h"
 #include "eye_pictures.h"
+#include "taken.h"
 #include <cmath>
 #include <cstdio>
 
@@ -19,10 +20,17 @@ int main()
     constexpr float Refresh = 1.0f / 59.0f;
     const Effects effects;
     int uses = 0, moved = 0;
-    for (const EyeDesign& eye : designs()) {
+#ifdef STRANGERS_TAKEN
+    constexpr WordLists Lists{"calm wild", "sings"};
+    take_words(Lists);
+    const std::vector<EyeDesign> all = as_in_a_file(designs(), Lists);
+#else
+    const auto all = designs();
+#endif
+    for (const EyeDesign& eye : all) {
         need(eye.kind == NoKind && eye.tags == 0, std::string(eye.name) + " has none of the words of this build");
         for (int i = 0; i < Effects::Count; ++i) need(!effects[i].fits(eye), std::string("no effect is for ") + eye.name);
-        for (const EyeDesign& next : designs())
+        for (const EyeDesign& next : all)
             if (const Change* how = &changes::Roster::pick(eye, next).change; &next != &eye)
                 need(how != &changes::Tomoe::How && how != &changes::Awakening::How,
                      "a change that asks for a word is not taken, and another one is");

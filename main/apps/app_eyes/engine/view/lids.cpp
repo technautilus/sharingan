@@ -71,7 +71,7 @@ constexpr bool beyond_rim(const Style& style)
            out(style.shape.wide_lower.lower(style.lower_follow * down));
 }
 // Asked once, when the code is compiled: a watch whose lids all stay on the screen has nothing of it.
-constexpr bool RimCuts = std::any_of(styles::All.begin(), styles::All.end(), beyond_rim);
+constexpr bool RimCuts = styles::Live || std::any_of(styles::All.begin(), styles::All.end(), beyond_rim);
 
 float smooth(float part)
 {

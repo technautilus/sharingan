@@ -48,7 +48,7 @@ try {
       const stands = [...engine.HEAPF32.subarray(engine._own_stands(place) >> 2).subarray(0, 2)];
       // What was saved is read again as the same eye.
       if (Own.save(Own.read(engine, Own.save(eye))) !== Own.save(eye)) wrong(file, "another eye after saving and opening it");
-      if (!Own.goodFile(engine, file)) wrong(file, "not taken as the name of a file");
+      if (Own.badFile(engine, file)) wrong(file, `not taken as the name of a file: ${Own.badFile(engine, file)}`);
       writeFileSync(join(folder, "patterns", `${file}.py`), Own.pattern(engine, eye, file));
       eyes[file] = { eye, outlines, stands };
     }
