@@ -66,7 +66,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 <img src="images/character-single.gif" width="312" alt="Two eyes side by side: the left one looks to one side and the other and blinks, the right one stays on you">
 
-**What it is.** How often and how the eye blinks, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, what it does when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
+**What it is.** How often and how the eye blinks, like a clock or never, how long it looks straight ahead, how often it glances aside, loses interest, stares or glows by itself, what it does when the watch is shaken, and how fast all of this is. The two eyes above differ only in their character.
 
 **How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 

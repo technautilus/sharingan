@@ -47,7 +47,7 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 | Hunter, animal | Orochimaru, Mihawk | Hardly blinks, waits, then strikes at once. A slit that narrows (*not possible yet*). Shaken: keeps its target | `HoldTo` and `LongOf` up; `TinyJump` near 0; `LockFrom` and `LockTo` up. The effects `Strike`, `HawkStrike` | Restless looks |
 | Empty, without feeling | Ulquiorra | Nothing moves without need, and the lids take no part in the power. Shaken: unmoved | `StillOf` 100; `StareOf` 0; `GlanceOf` low | Trembling, a grin |
 | Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter (*in work*). Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
-| Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. The test asks for twenty blinks in ten minutes | Half-shut lids |
+| Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. [No blink at all](../main/apps/app_eyes/README.md#when-it-blinks) if the source says so | Half-shut lids |
 | Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
 
 **Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. The others are disturbed, unmoved, rocked to sleep, or shut the eye: [the guide](../main/apps/app_eyes/README.md#make-a-character) lists the answers. The spiral and the X are in work.

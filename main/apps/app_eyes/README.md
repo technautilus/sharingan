@@ -591,8 +591,8 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 A character must keep this, and the test says which of it yours does not:
 
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
-- It blinks: twenty times in ten minutes at the least. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
-- It looks at you: for half of its time or more.
+- It blinks: twenty times in ten minutes at the least, unless `BlinkOf` and `BlinkEvery` are both 0. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
+- It looks at you, or where `HomeX` and `HomeY` say: for half of its time or more.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
@@ -692,6 +692,26 @@ inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
+
+#### When it blinks
+
+<img src="../../../docs/images/character-blinks.gif" width="466" alt="Two eyes side by side: the left one blinks every four seconds, the right one never">
+
+*The left eye blinks like a clock, every four seconds. The right one never blinks.*
+
+An eye that says nothing blinks when it has rested on you, and after a stare, a glow or a glare. How long it rests is thrown by the dice, so its blinks are never regular. How fast a single blink is, is said by `QuickOf`, `SlowOf`, `HalfOf` and the numbers beside them. These four say when one comes:
+
+```cpp
+inline constexpr int BlinkOf       = 100;   // Of a hundred rests so many end in a blink,
+inline constexpr int BlinkEnds     = 100;   // and of a hundred stares, glows and glares.
+inline constexpr float BlinkEvery  = 0.0f;  // Above 0 it blinks like a clock instead: once in so many seconds,
+inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at most.
+```
+
+- **Seldom.** Lower `BlinkOf`, or let the rests take longer with `HoldFrom` and `HoldTo`.
+- **Like a clock.** The beat goes on, whatever the eye does. A blink that would come into its power or a fight is left out, and the next one is on the beat again.
+- **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. The first blink stays, because it opens the eye. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
+- When something ends without a blink, the lids go back to their rest by themselves.
 
 #### A lid that hangs
 
