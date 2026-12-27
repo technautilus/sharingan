@@ -6,7 +6,7 @@ from drawing import Eye
 EYE = Eye(
     name="内なる虚",
     about="Bleach",
-    level="Mangekyo",
+    kind="mangekyo",
     colours=[(0, (250, 226, 92)), (0.84, (242, 212, 68)), (0.92, (214, 178, 48)), (0.95, (112, 86, 20)),
              (1, (44, 32, 8))],
     pupil=27,
