@@ -295,7 +295,7 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
-   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes, as in `juzu.py`. The pupil is round, and another one is a shape, as in `tokage.py`, with `pupil` left out.
+   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `tokage.py`, with `pupil` left out.
 
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 

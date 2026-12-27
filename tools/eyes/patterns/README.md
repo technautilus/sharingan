@@ -4,12 +4,12 @@ Each file in this folder is one eye: its black shapes, the colours of its iris, 
 
 ## Choosing the eyes of your watch
 
-The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The four [new designs](#new-designs) are the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), and each of the three [eyes of other worlds](#eyes-of-other-worlds) has a pack of its own.
+The line `EYES_ORDER` of a pack decides. The watch as it comes is the pack [`uchiha`](../../../main/apps/app_eyes/packs/uchiha/README.md): it has the 27 [eyes of the series](#the-eyes-of-the-series), which have a number below. The [eyes of other series](#eyes-of-other-series) have a pack for each series, and each of the three [eyes of other worlds](#eyes-of-other-worlds) has a pack of its own.
 
 For a watch with the eyes that you choose, make a pack. One file with one line is enough, `main/apps/app_eyes/packs/mine/pack.h`:
 
 ```c
-#define EYES_ORDER itachi, mikazuki, kaguya
+#define EYES_ORDER itachi, shisui, kaguya
 ```
 
 - **Which eyes:** every file of this folder can be named, without `.py`.
@@ -50,50 +50,6 @@ The pack [`chainsaw`](../../../main/apps/app_eyes/packs/chainsaw/README.md) is a
 | <img src="../../../docs/images/patterns/makima.gif" width="170" alt="A gold iris with two rings of red around a small dark pupil, between calm lids"> | **Makima**, [`makima.py`](makima.py) | A small dark pupil, two rings of red in a gold iris, and a dark outline. Colours alone, like Rengoku's. The number of rings is not counted from a close still: [the page of the pack](../../../main/apps/app_eyes/packs/chainsaw/README.md#what-is-not-certain) says so. |
 
 Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto.
-
-## New designs
-
-These four belong to nobody in the series. They were designed and drawn for this app. They are not on the watch as it comes: the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md) is a watch of these four, and a pack of your own can name any of them. In the animations a finger turns the eye once and lets go: while it turns, the lids are away, and they come back when it rests.
-
-### Mikazuki, the crescent moons
-
-![Four black crescent moons around a pupil on a red iris, first between the lids, then turning](../../../docs/images/patterns/mikazuki.gif)
-
-Four crescent moons stand back to back around the pupil and hold a small red square between them. The horns all point the same way, so the eye seems to roll even when it rests. In a fast turn the moons run together into a whirl.
-
-- **File:** [`mikazuki.py`](mikazuki.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `mikazuki` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
-
-### Kakera, the splinters
-
-![Five black splinters with straight edges around a pupil on a red iris, first between the lids, then turning](../../../docs/images/patterns/kakera.gif)
-
-Five splinters of flint point outward from the pupil, with straight edges and hard corners and no curve anywhere. No splinter is even on both sides, so you can tell at rest which way round the eye is.
-
-- **File:** [`kakera.py`](kakera.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `kakera` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
-
-### Juzu, the prayer beads
-
-![Four large black beads in the gaps of a wide ring and four small ones on a thin ring, on a red iris, first between the lids, then turning](../../../docs/images/patterns/juzu.gif)
-
-Four large beads sit in the gaps of a wide black ring, each with a red gap around it. Four small ones sit on a thin ring closer to the pupil, between the large ones. In a fast turn the beads melt into their rings, and they come apart again as the eye slows down.
-
-- **File:** [`juzu.py`](juzu.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `juzu` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
-
-### Shibori, the shutter
-
-![Six bowed black blades around a red hexagon with a free pupil, first between the lids, then turning](../../../docs/images/patterns/shibori.gif)
-
-Six bowed blades stand open like the shutter of a camera, and leave a red hexagon in the middle with the pupil free in it. Between the blades run red slits, as thin as a hair at the hexagon and wide at the rim. It is the darkest of the four, with the calmest middle.
-
-- **File:** [`shibori.py`](shibori.py).
-- **Select it:** build with the pack [`originals`](../../../main/apps/app_eyes/packs/originals/README.md), or name `shibori` in the `EYES_ORDER` of a pack of your own.
-- **Made by:** Yunho Ding, with Claude. MIT licence.
 
 ## Eyes of other worlds
 
