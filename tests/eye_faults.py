@@ -251,11 +251,16 @@ FAULTS = {
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
-# as in tools/eyes_preview/CMakeLists.txt.
+# as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
 NEVER_STARES = ["-DEYES_CHARACTER=../../../../tests/eye_never_stares"]
+STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
+STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "feel::EmberOf > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "feel::StareOf > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
+    "the way back pulls at a pattern that the power turns": ((SCREEN, "_life.casting() ? 0 : eye.upright", "eye.upright"), "eye_upright_test", STANDING),
+    "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
+    "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
 
 
@@ -287,7 +292,10 @@ def attempt(name):
         objects = []
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
-            subprocess.run(["c++", *flags, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
+            code = [f"{app}/{source}.cpp"]
+            if elsewhere and elsewhere[2] is STANDING and source == "model/eye_designs":
+                code = [f"-I{app}/model", f"{copy}/{STANDING_TABLE}"]
+            subprocess.run(["c++", *flags, "-c", *code, "-o", objects[-1]], check=True)
         for test in [elsewhere[1]] if elsewhere else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"

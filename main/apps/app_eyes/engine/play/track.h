@@ -197,6 +197,34 @@ constexpr bool fits(const Fits& those, const EyeDesign& eye)
     return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
 }
 
+// The furthest that a description turns the pattern away from where it lay, in radians: the furthest that any key of a
+// track can go, and all tracks together.
+constexpr float turned_by(const List<Track, MostTracks>& tracks)
+{
+    const auto size = [](float value) { return value < 0.0f ? -value : value; };
+    float sum       = 0.0f;
+    for (const Track& track : tracks) {
+        float times = 0.0f, furthest = 0.0f;
+        for (const Out& out : track.outs)
+            if (out.channel == Channel::Turn) times += size(out.times);
+        std::array<float, MostKeys> keys{};
+        for (int at = 0; at < track.keys.count; ++at) {
+            const Amount& to = track.keys[at].to;
+            const float of   = to.like >= 0                        ? keys[to.like]
+                               : size(to.of.from) > size(to.of.to) ? size(to.of.from)
+                                                                   : size(to.of.to);
+            keys[at]         = size(to.times) * of;
+            furthest         = furthest > keys[at] ? furthest : keys[at];
+        }
+        sum += times * furthest;
+    }
+    return sum;
+}
+
+// So far a pattern only trembles, in radians. An effect that turns it further is not for an eye that its power may not
+// turn (EyeDesign::turns): nobody has to say so of an effect.
+inline constexpr float Tremble = 0.1f;
+
 // A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of
 // the panel. The engine knows its way, and which number of the pose it writes. moved.h carries it out.
 enum class Motion : uint8_t {
@@ -225,6 +253,12 @@ struct Effect {
     uint8_t closes_of              = 0;  // One time in so many it closes a use of the power: see Effect::closes().
     Moves moves                    = {};
 };
+
+// Whether this eye can show it.
+constexpr bool fits(const Effect& effect, const EyeDesign& eye)
+{
+    return fits(effect.fits, eye) && (eye.turns || turned_by(effect.tracks) <= Tremble);
+}
 
 // Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
 constexpr bool steps(const Track& track)

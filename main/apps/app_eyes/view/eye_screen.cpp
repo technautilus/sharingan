@@ -100,11 +100,15 @@ void EyeScreen::move(float seconds)
 
     PartClock clock;
     _figure->update(seconds);
-    const float turned = _wheel.advance(seconds);
+    // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
+    // that brings it back itself.
+    const EyeDesign& eye = designs()[_index];
+    const float turned =
+        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, eye.upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
-    _life.be(designs()[_index]);
+    _life.be(eye);
     _life.update(seconds, idle(), _shaken);
     _pose   = _life.pose();
     _lidded = !_life.quiet();
