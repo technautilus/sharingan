@@ -74,6 +74,13 @@ public:
     virtual float left() const = 0;
     // What it changes in this picture.
     virtual void show(Pose& pose) const = 0;
+    // Where it takes the lids and the look in this picture. The lids follow the look by themselves, and a blink goes
+    // on.
+    virtual void lean(Lean&) const
+    {
+    }
+    // A class of an effect that does so says it: static constexpr bool Leans = true. Nobody is asked for it else.
+    static constexpr bool Leans = false;
 
 protected:
     ~Effect() = default;  // Nobody owns an effect through this.

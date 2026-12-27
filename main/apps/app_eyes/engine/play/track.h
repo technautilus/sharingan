@@ -32,7 +32,21 @@ enum class Channel : uint8_t {
     Near  = 2,  // The ball is this part nearer.
     Tight = 3,  // Its pattern is drawn together by this part.
     Turn  = 4,  // The pattern turns by itself by this angle in this picture, in radians, clockwise: with Mix::Step.
+    // The lids and the look, on top of what the life does with them, and in every style the same: see Lean in
+    // engine/model/pose.h. A blink does not add to a lid that is lowered: the one that is further shut counts.
+    Upper = 5,  // The upper lid: 0 is where it stands, 1 shut, -1 wide open.
+    Lower = 6,  // The lower lid, in the same way.
+    LookX = 7,  // The look: from -1, as far to the left as it goes, to 1, to the right.
+    LookY = 8,  // And from -1, up, to 1, down. The lids go with it.
 };
+// All of them.
+inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight, Channel::Turn,
+                                     Channel::Upper, Channel::Lower, Channel::LookX, Channel::LookY};
+// Whether it is the lids or the look, which the life puts into the pose.
+constexpr bool leans(Channel channel)
+{
+    return channel >= Channel::Upper && channel <= Channel::LookY;
+}
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
@@ -179,7 +193,7 @@ struct Beats {
 
 inline constexpr int MostKeys    = 8;
 inline constexpr int MostOuts    = 4;
-inline constexpr int MostTracks  = 2;
+inline constexpr int MostTracks  = 4;  // One that a description does not have costs the watch no memory while it plays.
 inline constexpr int MostPlanned = 8;  // Of the keys of all beats of a track, as the player lays them out for one use.
 
 struct Track {
@@ -272,6 +286,11 @@ constexpr Reach limits(Channel channel)
             return {-0.5f, 0.3f};  // Half as large, and by three tenths larger.
         case Channel::Tight:
             return {-0.2f, 0.2f};  // Up to here the drawing is right to a quarter of a pixel.
+        case Channel::Upper:
+        case Channel::Lower:
+        case Channel::LookX:
+        case Channel::LookY:
+            return {-1.0f, 1.0f};  // All of the way.
         case Channel::Turn:
             break;
     }
@@ -332,6 +351,15 @@ constexpr bool steps(const Track& track)
 constexpr bool settles(const Track& track)
 {
     return track.keys.count > 0 && track.keys[0].curve == Curve::Settle;
+}
+
+// Whether one of its tracks moves the lids or the look.
+constexpr bool leans(const Effect& effect)
+{
+    for (const Track& track : effect.tracks)
+        for (const Out& out : track.outs)
+            if (leans(out.channel)) return true;
+    return false;
 }
 
 // What the stare does to a number of the pose, by its name.
@@ -434,7 +462,7 @@ constexpr bool sound(const Effect& effect)
     // What settles has its own end, and shares it with no other track.
     for (int i = 1; i < effect.tracks.count; ++i)
         if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
-    for (const Channel channel : {Channel::Split, Channel::Glow, Channel::Near, Channel::Tight, Channel::Turn}) {
+    for (const Channel channel : Channels) {
         const Reach far = reach(effect.tracks, channel), most = limits(channel);
         if (far.least < most.least || far.greatest > most.greatest) return false;
     }

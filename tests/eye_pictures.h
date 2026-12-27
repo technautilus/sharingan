@@ -174,6 +174,9 @@ struct PosedEye {
     bool bare = false;
     bool unlined  = false;  // The line along the lids is left out,
     bool skinless = false;  // and so is the skin around the eye.
+    // A pose that is written by hand says nothing of a size: an eye with one of its own gets what the life gives an
+    // eye with this white (engine/model/sized.h). Unless the pose says it itself.
+    bool sized_as_posed = false;
 
     explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
     explicit PosedEye(const EyeDesign& design)
@@ -192,10 +195,11 @@ struct PosedEye {
         return night;
     }
     // The parts get their pose, and nothing is drawn: enough to ask for the strips.
-    void pose(const Life::Pose& pose, bool lidded = true)
+    void pose(Life::Pose pose, bool lidded = true)
     {
+        if (!sized_as_posed) size_with_white(pose);
         EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, tears, inversion);
-        if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f);
+        if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f), skin->over(*halo);
     }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
@@ -216,10 +220,14 @@ struct PosedEye {
                 raster->draw(strip, half, *iris, pixels);
                 if (lidded && !bare) lids->draw(top, rows, left, width, first);
                 if (lidded && !bare && !unlined) lids->drawLine(top, rows, left, width, first);
-                if (lidded && !bare) halo->draw(top, rows, left, width, first);
-                if constexpr (styles::Skinned)
-                    if (lidded && !bare && !skinless)
-                        skin->draw(*lids, halo->in(top, rows), top, rows, left, width, first);
+                if (lidded && !bare && !skinless && skin->in(top, rows)) {
+                    const bool light = halo->in(top, rows);
+                    skin->lay(*lids, light, top, rows, left, width, first);
+                    if (light) skin->glow(*lids, *halo, top, rows, left, width, first);
+                    if (light) skin->soften(*lids, top, rows, left, width, first);
+                } else if (lidded && !bare) {
+                    halo->draw(top, rows, left, width, first);
+                }
                 if (lidded && !bare) tears.draw(top, rows, left, width, first);
                 if (lidded && !bare) inversion.draw(top, rows, left, width, first);
             }

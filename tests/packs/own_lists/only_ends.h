@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// Has nothing but an effect that closes the power of others.
+#include "../../../main/apps/app_eyes/engine/kinds/character.h"
+
+namespace eyes::feel {
+
+inline constexpr Listed Effects[] = {{.effect = "Blood", .closes_of = 1}};
+
+}  // namespace eyes::feel

@@ -216,8 +216,8 @@ public:
         const Effects& effects = life.effects();
         const auto all         = designs();
         if (feel::Alive && _eye_count < 0) choose();
-        // What an eye cannot show has no scene.
-        while (_at.eye < _eye_count && !fight() && !effects[_at.effect].fits(all[_eyes[_at.eye]])) next(effects);
+        // What an eye does not show has no scene.
+        while (_at.eye < _eye_count && !fight() && !effects.shows(_at.effect, all[_eyes[_at.eye]])) next(effects);
         if (_at.eye >= _eye_count) {
             ++_flick;
             _last = now;
@@ -351,7 +351,7 @@ private:
         _before = 0;
     }
 
-    // The power. The scenes of an eye are the effects of the build that it can show, each alone and in their order
+    // The power. The scenes of an eye are the effects of the build that it shows, each alone and in their order
     // there (EYES_EFFECTS), and a fight after them. A watch with few eyes is measured in each of them. The watch as
     // it comes has too many: its pack names those that are measured, in EYES_MEASURED. A pack with many eyes that names
     // none is measured in its first and its last eye. If its eyes have several styles, it is measured in one eye of

@@ -111,6 +111,64 @@ void lids_come()
                 int(designs().size()), red);
 }
 
+// Of every pixel the lids and their shadow leave just the light that its place says: the rows with nothing but the
+// shadow, those with an edge in them, and those that are left as they are. So it is in any piece of a strip.
+void lids_take()
+{
+    std::vector<uint16_t> strip(8 * ScreenSize), lit;
+    uint32_t dice = 1;
+    long shadow = 0, edges = 0;
+    std::vector<const Style*> seen;
+    for (const EyeDesign& design : designs()) {
+        auto lids = std::make_unique<Lids>();
+        lids->wear(design);
+        const Style& style = lids->style();
+        if (std::find(seen.begin(), seen.end(), &style) != seen.end()) continue;
+        seen.push_back(&style);
+        const int tone = int(32.0f * style.shadow_light + 0.5f);
+        for (int pose = 0; pose < 24; ++pose) {
+            lids->set({.upper = (pose % 6) / 5.0f, .lower = (pose % 4) / 3.0f, .glare = pose / 12 * 0.7f,
+                       .down = (pose % 3 - 1) * 0.3f});
+            const int left = pose % 2 * 40, width = ScreenSize - 2 * left;
+            for (int top = 0; top < ScreenSize; top += 8) {
+                const int rows = std::min(8, ScreenSize - top);
+                if (lids->covers(top, rows)) continue;
+                for (int y = 0; y < rows; ++y) {
+                    for (int x = 0; x < width; ++x) {
+                        dice                 = dice * 1664525u + 1013904223u;
+                        const bool light     = x + left >= lids->from(top + y) && x + left < lids->to(top + y);
+                        strip[y * width + x] = light ? uint16_t(dice >> 16) : 0;
+                    }
+                }
+                lit = strip;
+                lids->draw(top, rows, left, width, strip.data());
+                for (int y = 0; y < rows; ++y) {
+                    for (int x = 0; x < width; ++x) {
+                        const int i = y * width + x, middle = (top + y) * Sub + Sub / 2;
+                        if (lit[i] == 0) continue;
+                        const Lids::Edges edge = lids->at(x + left);
+                        const auto across      = lids->across(x + left);
+                        const auto in          = [](int steps) { return std::clamp(steps / Sub + Sub / 2, 0, Sub); };
+                        const int open         = std::min(in((middle - edge.upper) * across.upper),
+                                                          in((edge.lower - middle) * across.lower)),
+                                  dark = in((edge.shade - middle) * across.upper),
+                                  part = open / 2 * (32 * Sub - (32 - tone) * dark) >> 11;
+                        const int before = __builtin_bswap16(lit[i]), after = __builtin_bswap16(strip[i]);
+                        const bool right = after >> 11 == (before >> 11) * part >> 5 &&
+                                           (after >> 5 & 63) == (before >> 5 & 63) * part >> 5 &&
+                                           (after & 31) == (before & 31) * part >> 5;
+                        need(right, "a pixel under a lid has the light that its edges leave: " + std::to_string(part) +
+                                        " of 32 parts (column " + std::to_string(x + left) + ", row " +
+                                        std::to_string(top + y) + ")");
+                        shadow += part == tone, edges += part > 0 && part < tone;
+                    }
+                }
+            }
+        }
+    }
+    need(shadow > 10000 && edges > 1000, "the lids of this style throw a shadow, and have edges");
+}
+
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
 // round screen, and the screen is never all dark once the eye is open.
 void living()
@@ -247,6 +305,7 @@ int main()
     aside();
     round_screen();
     lids_come();
+    lids_take();
     living();
     bleeding();
     streaks_stand();

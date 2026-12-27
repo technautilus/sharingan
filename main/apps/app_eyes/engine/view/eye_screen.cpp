@@ -195,7 +195,7 @@ void EyeScreen::pose()
 {
     PartClock clock;
     place(_pose, _lidded, *_lids, _raster, *_iris, *_halo, *_tears, _inversion);
-    if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f);
+    if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     clock.to(_times[0].pose);
 }
@@ -215,10 +215,19 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
     // aside.
     lids.wear(iris);
     const bool whole = whole_eye(pose, lidded, lids);
-    const Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+    Eyeball::Pose look{pose.look.x, pose.look.y, pose.near, pose.tight, pose.press};
+    // An eye with a size of its own draws to it as its white comes, and is the pattern again when the white has gone:
+    // the life says in the pose how much of its own size it has. Here that becomes a part of the pose of the ball,
+    // and of that of the lids around it, for a whole eye only: the pattern alone has the size of the pack. A build
+    // whose eyes are all of one size has none of this.
+    if constexpr (styles::Sized) {
+        if (whole) enlarge(look, styles::larger(lids.style()) * pose.sized);
+    }
     if (lidded) {
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
-        lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
+        Lids::Pose stand{pose.upper, pose.lower, pose.glare, pose.follow};
+        enlarge(stand, look.larger);
+        lids.set(stand, from, to);
     }
     // What lies beside the iris is lit with the white: so is the line along the lids.
     if constexpr (styles::Lined) lids.light(whole ? pose.white : 0.0f);
@@ -281,11 +290,19 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     if (lit) _lids->draw(top, rows, left, width, first);
     _lids->drawLine(top, rows, left, width, first);
     clock.to(_times[half].lids);
-    _halo->draw(top, rows, left, width, first);
-    clock.to(_times[half].halo);
-    if constexpr (styles::Skinned) {
-        _skin->draw(*_lids, _halo->in(top, rows), top, rows, left, width, first);
+    if (styles::Skinned && _skin->in(top, rows)) {
+        const bool halo = _halo->in(top, rows);
+        _skin->lay(*_lids, halo, top, rows, left, width, first);
         clock.to(_times[half].skin);
+        if (halo) {
+            _skin->glow(*_lids, *_halo, top, rows, left, width, first);
+            clock.to(_times[half].halo);
+            _skin->soften(*_lids, top, rows, left, width, first);
+            clock.to(_times[half].skin);
+        }
+    } else {
+        _halo->draw(top, rows, left, width, first);
+        clock.to(_times[half].halo);
     }
     _tears->draw(top, rows, left, width, first);
     clock.to(_times[half].blood);
