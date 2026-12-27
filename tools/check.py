@@ -6,6 +6,8 @@
 
 What it builds goes to build/check/. It needs CMake, Ninja, zlib and a C++20 compiler. All of it takes about ten minutes
 on a computer with twelve cores, and half of that without the firmware.
+
+It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
 
 import os
@@ -17,12 +19,18 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/check"
-THREADS = str(os.cpu_count() or 4)
 TESTS = OUT / "tests"
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
 PACKS = ROOT / "main/apps/app_eyes/packs"
 WATCH = "uchiha"  # The pack of the watch as it comes.
+
+JOBS = os.environ.get("CHECK_JOBS", "")
+if JOBS:
+    if not re.fullmatch(r"[1-9][0-9]*", JOBS):
+        sys.exit(f"CHECK_JOBS is a number of jobs, 1 or more, and not {JOBS!r}.")
+    # What `cmake --build` reads, and what idf.py reads: it starts Ninja itself. Ninja knows no such variable.
+    os.environ.update(CMAKE_BUILD_PARALLEL_LEVEL=JOBS, IDF_PY_BUILD_JOBS=JOBS)
 
 
 def run(*command, **more):
@@ -40,7 +48,7 @@ def build_tests():
 def tests():
     """The tests: with the default choice, and with every part that waits. They need no component."""
     build_tests()
-    run("ctest", "--test-dir", TESTS, "-j", THREADS, "--output-on-failure")
+    run("ctest", "--test-dir", TESTS, "-j", JOBS or str(os.cpu_count() or 4), "--output-on-failure")
 
 
 def previews():
@@ -53,6 +61,37 @@ def previews():
     film = OUT / "pictures/poses.rgb"
     run(TESTS / "eyes_preview/gaze_preview", "poses", film, "itachi", stdout=subprocess.DEVNULL)
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
+
+
+def readme():
+    """The commands of the READMEs that draw the eyes, in a copy of the repository without a component."""
+    blocks = {}
+    for page in ("README.md", "README.zh-CN.md"):
+        found = [block for block in re.findall(r"```bash\n(.*?)```", (ROOT / page).read_text(encoding="utf-8"), re.S)
+                 if "eyes_preview" in block]
+        if len(found) != 1:
+            sys.exit(f"{page} has {len(found)} blocks of commands with eyes_preview, and not one.")
+        blocks[page] = [line.split(" #")[0].rstrip() for line in found[0].splitlines()]
+    if blocks["README.md"] != blocks["README.zh-CN.md"]:
+        sys.exit("The two READMEs do not draw the eyes with the same commands.")
+    copy = OUT / "readme"
+    shutil.rmtree(copy, ignore_errors=True)
+    files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, check=True,
+                           stdout=subprocess.PIPE).stdout.decode().split("\0")
+    for file in filter(None, files):
+        if (ROOT / file).is_file():  # Not one that is deleted, but not yet in a commit.
+            (copy / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / file, copy / file)
+    for line in blocks["README.md"]:
+        print("+", line, flush=True)
+        subprocess.run(line, shell=True, cwd=copy, check=True)
+    if not list((copy / "build").glob("*/out/eye-*.png")):
+        sys.exit("The commands of the README draw no eye.")
+
+
+def site():
+    """The page that installs a ready firmware: every pack has what it needs for it, and no watch would be erased."""
+    run(sys.executable, "tools/make_site_test.py")
 
 
 def drawings():
@@ -111,7 +150,7 @@ def soak():
         build_firmware(f"STOPWATCH_EYES_SOAK={number}", soak=number)
 
 
-PARTS = {part.__name__: part for part in (tests, previews, drawings, firmware, soak)}
+PARTS = {part.__name__: part for part in (tests, previews, readme, site, drawings, firmware, soak)}
 NEED_IDF = ("firmware", "soak")
 
 

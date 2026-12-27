@@ -10,6 +10,7 @@ The code of this project is under the [MIT licence](LICENSE). These parts come f
 | `main/hal/utils/button/` | [m5stack/M5Unified](https://github.com/m5stack/M5Unified), © 2021 M5Stack | MIT |
 | `main/hal/utils/settings/` | [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) v2.1.0, © 2025 Shenzhen Xinzhi Future Technology Co., Ltd. and project contributors | MIT |
 | `main/hal/utils/wear_levelling/wear_levelling.c` | An example of [ESP-IDF](https://github.com/espressif/esp-idf) | Public domain or CC0 |
+| `web/esptool-js/` | [esptool-js](https://github.com/espressif/esptool-js) 0.8.0 by Espressif, unchanged. [What it carries inside](web/esptool-js/LICENSES-OF-PARTS.txt) | [Apache 2.0](web/esptool-js/LICENSE) |
 | Montserrat, Commissioner and Maple Mono, and the font headers made from them | See [main/assets/README.md](main/assets/README.md) | [SIL Open Font License 1.1](main/assets/fonts), one file beside each font |
 | Shapes of the eyes | Wikimedia Commons, see below | CC BY-SA 3.0 |
 
