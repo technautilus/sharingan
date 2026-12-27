@@ -6,14 +6,17 @@
 #pragma once
 #include "../choice.h"
 #include "awakening.h"
+#include "bloom.h"
 #include "../engine/kinds/change.h"
 #include "dilate.h"
 #include "eternal.h"
 #include "kamui.h"
+#include "kindle.h"
 #include "new_pupil.h"
 #include "rings.h"
 #include "ripples.h"
 #include "snap.h"
+#include "surface.h"
 #include "tomoe.h"
 #include <array>
 
@@ -21,7 +24,7 @@
 // in choice.h. A new change is included above, and is in the watch of a pack that names it, before the first one that
 // would take its eyes.
 //
-// Kamui, Snap and Dilate are not in the watch as it comes. With all three of them the list is:
+// The others are not in the watch as it comes. With three of them the list is:
 // Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
 
 namespace eyes::changes {
@@ -56,6 +59,9 @@ struct List {
     {
         for (int i = 0; i < Count; ++i) _numbers[i] = asked_in(lists, Words[i]);
     }
+
+    // Whether one of them makes the iris dark.
+    static constexpr bool Darkens = ((Kinds::How.dark > 0.0f) || ...);
 
     // The last of the list: what is taken when a change does not find on the screen what it needs.
     static const Change& plain()

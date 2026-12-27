@@ -41,6 +41,8 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
+CHANGE = "engine/kinds/change.h"
+SURFACE, KINDLE = (["-DEYES_CHANGES=" + own + ",Bloom,Rings"] for own in ("Surface", "Kindle"))
 LINE, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
@@ -443,6 +445,12 @@ ELSEWHERE = {
     "two words of a description change places": ((TRACK, "    Rest   = 0,  // Its value goes to rest at once, at the pace `cut_pace`.\n    Finish = 1,", "    Finish = 0,\n    Rest   = 1,"), "effects/vocabulary_test", []),
     "a new motion is not in the list of the numbers": ((TRACK, "    Flow = 2,", "    Wave = 3,\n    Flow = 2,"), "effects/vocabulary_test", []),
     "a ball that is drawn back goes on after a key": ((LIFE, "pose.near *= part,", "pose.near *= pose.near < 0.0f ? 2.0f - part : part,"), CHARACTERS_TEST, DRAWN_BACK),
+    "a shape that is to come out where it stands comes from the middle": ((FIGURE, "shape.hole || change.in_place ? place.radius", "shape.hole ? place.radius"), "changes/surface_test", SURFACE),
+    "a shape that is to sink where it stands goes to the middle": ((FIGURE, "shape.hole || change.in_place ? shape.from.radius", "shape.hole ? shape.from.radius"), "changes/surface_test", SURFACE),
+    "shapes turn into each other in a change in which each stays in its place": ((FIGURE, "change.in_place && far", "false && far"), "changes/surface_test", SURFACE),
+    "the light comes back at one blow after a key in the dark": ((SCREEN, "std::max(dark, _dark - seconds / feel::DarkTime)", "dark"), "changes/kindle_test", KINDLE),
+    "a change that makes the eye dark leaves it light": ((SCREEN, "light *= 1.0f - _dark;", ""), "changes/kindle_test", KINDLE),
+    "the dark of a change does not lie in a mirror on the way back": ((CHANGE, "        back.darkened = darkened.mirrored();\n", ""), "eye_changes_test", KINDLE),
     "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first

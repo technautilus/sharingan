@@ -200,6 +200,7 @@ private:
     float _light  = 0.0f;
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
     float _flare  = 0.0f;  // and by which the iris lights up.
+    float _dark   = 0.0f;  // The part by which a change has darkened it.
     float _breath = 0.0f;  // 0..1, once around for each breath.
     float _shaken = 0.0f;
     Life _life;

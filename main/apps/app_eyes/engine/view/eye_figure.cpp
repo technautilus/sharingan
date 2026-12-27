@@ -23,6 +23,7 @@ constexpr float AngleWeight = 40.0f;  // Pixels for one radian, when looking for
 constexpr float Bias        = 0.2f;   // Makes the same choice all around where two are equally near.
 constexpr float Inside      = 0.92f;  // A second copy hides inside the first, so that edges stay thin.
 constexpr float SamePlace = 0.02f;   // Pixels, and with AngleWeight radians: so near two shapes are in the same place.
+constexpr float Nearby      = 3.0f;  // Pixels, and with AngleWeight radians: one shape stands where another one stood.
 constexpr float SteadyEnd   = 0.002f;  // This near to its end a spin has arrived, also one that does not swing over.
 
 float wrap(float angle)
@@ -265,7 +266,8 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         if (joins && shape.guest != place.guest) return std::numeric_limits<float>::max();
         const float turn = wrap(place.angle - shape.from.angle) * AngleWeight;
         const float way  = place.radius - shape.from.radius;
-        return turn * turn + way * way;
+        const float far  = turn * turn + way * way;
+        return change.in_place && far > Nearby * Nearby ? std::numeric_limits<float>::max() : far;
     };
 
     // First one to one, always the nearest two that are left. With ripples no shape turns into another one: all go with
@@ -349,7 +351,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 }
             }
         } else {
-            shape.to.radius = shape.hole ? shape.from.radius : 0.0f;
+            shape.to.radius = shape.hole || change.in_place ? shape.from.radius : 0.0f;
             shape.to.angle  = shape.from.angle;
             shape.to.points.fill(0);
             shape.bare = true;
@@ -400,7 +402,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 shape.bare = false;
             }
         } else {
-            shape.from.radius = shape.hole ? place.radius : 0.0f;
+            shape.from.radius = shape.hole || change.in_place ? place.radius : 0.0f;
             shape.from.angle  = place.angle;
         }
     }
