@@ -632,7 +632,9 @@ void effects_of_the_power()
         "tags");
     refused(
         "a motion that no engine has", [&](File& f) { of(f, negative).at(8).data[0] = 3; }, Wrong::Range, 8, "motion");
-    refused("a channel that no pose has", [&](File& f) { out(f).at(1).data[0] = 11; }, Wrong::Range, 8, "channel");
+    refused(
+        "a channel that no pose has", [&](File& f) { out(f).at(1).data[0] = uint8_t(play::Channels.size()); },
+        Wrong::Range, 8, "channel");
     refused("a mix that is none", [&](File& f) { out(f).at(2).data[0] = 3; }, Wrong::Range, 8, "mix");
     refused("a curve that is none", [&](File& f) { key(f, 0).at(14).data[0] = 2; }, Wrong::Range, 8, "curve");
     refused(
