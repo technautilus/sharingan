@@ -78,7 +78,9 @@ try {
     if (!near(eye.colours.flatMap(([at, colour]) => [at, ...rgb(colour)]), baked.colours.flat(2), 1e-4)) wrong(file, "other colours");
     if (JSON.stringify([eye.kind, eye.white, ...eye.tags]) !== JSON.stringify(baked.words)) wrong(file, `it is ${baked.words}`);
     if (!near(stands, baked.stands, 0)) wrong(file, `it stands as ${baked.stands}, and not as ${stands}`);
-    if (!near(eye.rings.flat(), baked.rings.flat(), 0.006)) wrong(file, "other rings");
+    // A drawing has them from the inner one to the outer one.
+    const rings = [...eye.rings].sort((one, other) => one[0] - other[0]);
+    if (!near(rings.flat(), baked.rings.flat(), 0.006)) wrong(file, "other rings");
     if (!near([eye.pupil, ...eye.core].map((value) => value * Pixels), baked.round, 0.05)) wrong(file, "another pupil or core");
   }
   console.log(`${Object.keys(eyes).length} eyes written by the editor and read by the drawing tool: no point further than ` +

@@ -42,7 +42,7 @@ const Said& said_of(const StyleField& field)
 // size of the iris has a range of its own in each pack (size_of() in engine/kinds/style.h).
 std::pair<float, float> range(const StyleField& field)
 {
-    const float pack = styles::All[0].iris_size;
+    const float pack = pack_style().iris_size;
     if (field.place == offsetof(Style, iris_size)) return {styles::OwnSizeLeast * pack, pack};
     return {field.least, field.greatest};
 }
@@ -158,7 +158,7 @@ void write(Style& style, int number, const std::array<float, 3>& as_written)
     }
 }
 
-std::string wrong(const Style& style, bool all)
+std::string wrong(const Style& style, bool all, const Style& pack)
 {
     std::string first;
     const auto need = [&](bool kept, const std::string& words) {
@@ -166,7 +166,6 @@ std::string wrong(const Style& style, bool all)
     };
     style_in_ranges(style, need);
     if (!all || !first.empty()) return first;
-    const Style& pack = styles::All[0];
     const auto size   = styles::size_of(pack, style);
     need(size != styles::SizeOf::Larger, "IrisSize is " + said(style.iris_size) + ", and the style of the pack has " +
                                              said(pack.iris_size) + ". A single eye can be smaller than its pack, not larger.");
@@ -179,7 +178,7 @@ std::string wrong(const Style& style, bool all)
 
 Style drawable(Style style)
 {
-    const Style& pack = styles::All[0];
+    const Style& pack = pack_style();
     const auto size   = styles::size_of(pack, style);
     if (size == styles::SizeOf::Small) style.iris_size = styles::OwnSizeLeast * pack.iris_size;
     if (size == styles::SizeOf::Larger || size == styles::SizeOf::NoWhite) style.iris_size = pack.iris_size;

@@ -11,6 +11,7 @@
 // compare: every picture of the scene, of programs that this computer has compiled:
 //   - every pack with styles that can change (scene_<pack>), and without (plain_<pack>);
 //   - the eye with its style given while the program runs, and the pack that names the written file (written_<pack>).
+// And in the module of the page: that eye once more, and the file of a pack that the page has written of it.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ import { lines, scene } from "./scene.mjs";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "../../../main/apps/app_eyes"), require = createRequire(import.meta.url);
 const [what, ...folders] = process.argv.slice(2), [page, folder] = folders.map((one) => resolve(one));
-const Own = require(join(page, "own.js")), Name = "written_eye", Seed = 2463534242;
+const Own = global.Own = require(join(page, "own.js")), PackFile = require(join(page, "packfile.js")), Name = "written_eye", Seed = 2463534242;
 const packs = readdirSync(page).filter((file) => /^pack_\w+\.js$/.test(file)).map((file) => basename(file, ".js").slice(5));
 
 let faults = 0;
@@ -167,6 +168,17 @@ function compare(name, one, other) {
   need(new Set(one).size > one.length / 4, `${name}: the eye hardly moves in these pictures`);
   return one.length;
 }
+// The same in a module of the page.
+function here(engine, calls) {
+  const all = [];
+  for (const [name, ...values] of calls) {
+    engine[`_${name}`](...values);
+    if (name !== "eye_draw") continue;
+    const at = engine._eye_picture();
+    all.push(createHash("sha1").update(engine.HEAPU8.subarray(at, at + Bytes)).digest("hex"));
+  }
+  return all;
+}
 async function look(pack, i) {
   const engine = await engineOf(pack), count = engine._eye_count(), calls = scene(count);
   compare(`${pack} with styles that can change, and without`, await pictures(`scene_${pack}`, calls), await pictures(`plain_${pack}`, calls));
@@ -177,6 +189,10 @@ async function look(pack, i) {
     (...values) => (made.push([name.slice(1), ...values]), its[name](...values)) : its[name] });
   for (let k = 0; k < 2; ++k) Own.give(told, eye), made.push(["own_place"]);
   const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);
+  const { file, bytes } = PackFile.write(engine, [eye], { title: "Written" }, 0, { licence: "", drawings: {} }), alive = here(engine, live);
+  need(!file.fault, `${pack}: the file of the pack is refused: ${JSON.stringify(file.fault)}`);
+  PackFile.read(engine, bytes), engine._file_show();
+  compare(`${pack} with a style that is given, and with the pack file of it`, alive, here(engine, scene(1)));
   return compare(`${pack} with a style that is given, and with the file of it`,
                  await pictures(`scene_${pack}`, live), await pictures(`written_${pack}`, scene(1)));
 }
@@ -190,6 +206,6 @@ if (what === "write") {
   const left = [...packs.entries()], counted = [];
   await Promise.all([0, 1, 2].map(async () => { while (left.length) { const [i, pack] = left.shift(); counted.push(await look(pack, i)); } }));
   if (!faults) console.log(`${packs.length} packs: styles that can change draw what the ordinary build draws, and the files of the editor ` +
-                           `what the page shows, in each of ${counted[0]} pictures`);
+                           `and its pack files what the page shows, in each of ${counted[0]} pictures`);
 }
 process.exit(faults ? 1 : 0);

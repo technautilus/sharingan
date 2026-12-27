@@ -15,7 +15,10 @@ const Editor = (() => {
   function follow(own) {
     if (own !== eye) stop = shape = ring = 0, shelfFor = "";
     eye = own;
-    write(get("edit"), own ? "edit" : "makeOwn");
+    write(get("edit"), own ? "edit" : visitor ? "changeEye" : "makeOwn");
+    // An eye of a file is saved with that file, and has shapes that no other file knows.
+    for (const id of ["save", "load", "request"]) get(id).hidden = !!visitor;
+    write(get("delete"), visitor ? "undoEye" : "delete");
     if (!own) editing = false;
     layout();
   }
@@ -24,18 +27,19 @@ const Editor = (() => {
     get("edit").parentElement.hidden = editing;
     document.body.classList.toggle("editing", editing);
     if (editing) draw(), Cost.ask();
-    else Cost.stop();
+    else Cost.stop(), Visitor.settle();
   }
 
   // Something of the eye is another now.
   function change() {
     changed = true;
     eye.pack = pack;
-    keepSoon();
+    kept();
     Cost.ask();
   }
   let waiting = 0;
-  function keepSoon() {
+  function kept() {
+    if (visitor) return Visitor.touch();
     clearTimeout(waiting);
     waiting = setTimeout(keep, 300);
   }
@@ -116,7 +120,7 @@ const Editor = (() => {
 
   function draw() {
     sliders = [];
-    if (document.activeElement !== get("title")) get("title").value = eye.name;
+    if (document.activeElement !== get("title")) get("title").value = visitor ? nameOf(shown) : eye.name;
     drawColours();
     drawShapes();
     get("pupil").replaceChildren();
@@ -189,7 +193,7 @@ const Editor = (() => {
     forgetSmall(row);
     chips(row, eye.shapes.length, shape, (i) => { shape = i; shelfFor = ""; }, (chip, i) => {
       const { from } = eye.shapes[i];
-      write(chip, () => eyeName(from), "title");
+      write(chip, () => drawingName(from), "title");
       picture(row, chip, eye.shapes[i]);
     });
     const more = plus(row, "anotherShape", Own.room(engine, eye) > 0, () => { shelfFor = shelfFor === "add" ? "" : "add"; draw(); });
@@ -219,17 +223,18 @@ const Editor = (() => {
     drawShelf();
   }
 
-  // Every black piece of every drawing of the repository, each once.
+  // Every black piece of every drawing of the repository, and of the file that is open, each once.
   function drawShelf() {
     const shelf = get("shelf");
     shelf.hidden = !shelfFor;
     if (shelf.hidden) return forgetSmall(shelf), shelf.replaceChildren();
-    if (shelf.children.length) return;
+    if (shelf.children.length && shelf.of === visitor) return;
+    shelf.of = visitor, forgetSmall(shelf), shelf.replaceChildren();
     Own.shelf(engine).forEach((from, drawing) => {
       const drawn = JSON.parse(engine.UTF8ToString(engine._shelf_eye(drawing))).shapes;
       drawn.forEach((one, piece) => {
         if (engine._shelf_known(drawing, piece)) return;
-        const chip = button(shelf, () => eyeName(from), () => take(one));
+        const chip = button(shelf, () => drawingName(from), () => take(one));
         picture(shelf, chip, one);
       });
     });
@@ -249,7 +254,13 @@ const Editor = (() => {
     const row = get("rings"), controls = get("ring");
     ring = Math.max(Math.min(ring, eye.rings.length - 1), 0);
     chips(row, eye.rings.length, ring, (i) => { ring = i; }, (chip, i) => { chip.textContent = i + 1; });
-    plus(row, "anotherRing", eye.rings.length < 12, () => { ring = eye.rings.push([0.6, 0.03, 0.6]) - 1; draw(); change(); });
+    plus(row, "anotherRing", eye.rings.length < 12, () => {
+      // Where no other one is, as near as can be to where the first one comes.
+      const places = Array.from({ length: 20 }, (_, i) => (i + 1) / 20).sort((a, b) => Math.abs(a - 0.6) - Math.abs(b - 0.6));
+      const at = places.find((place) => eye.rings.every(([other]) => Math.abs(other - place) > 0.02));
+      ring = eye.rings.push([at, 0.03, 0.6]) - 1;
+      draw(), change();
+    });
     controls.replaceChildren();
     const now = eye.rings[ring];
     if (!now) return;
@@ -472,14 +483,6 @@ const Editor = (() => {
 
   const complain = (words) => write(get("wrong"), words || (() => ""));
 
-  function download(name, text, type = "text/plain") {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([text], { type }));
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  }
-
   // Adds an eye to the row and shows it in the editor.
   function begin(own) {
     made.push(own);
@@ -487,6 +490,24 @@ const Editor = (() => {
     list();
     editing = true;  // Only now: list() has shown the old eye once more, and that one cannot be edited.
     go(items.at(-1), 1);
+  }
+
+  // An eye of a file is changed in its place there. It looks as before until the first change.
+  function changeInFile() {
+    const { id, name } = shown.inFile;
+    shown.own = { ...Own.from(engine, `file/${id}`, name, shown.place), pack, place: shown.place };
+    visitor.changed.set(shown.place, shown.own);
+    show(shown);
+  }
+  function undo() {
+    visitor.changed.delete(shown.place);
+    delete shown.own;
+    Visitor.touch();
+    engine._eye_go(shown.place, -1);
+    rewrite(shown.button);
+    const item = shown;
+    picturize(get("eyes"), item.button.querySelector("canvas"), () => drawItem(item));
+    show(item);
   }
 
   function drawTexts() {
@@ -512,6 +533,7 @@ const Editor = (() => {
 
   get("edit").addEventListener("click", () => {
     if (!shown) return;
+    if (!eye && visitor) return editing = true, changeInFile();
     if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack });
     editing = true;
     layout();
@@ -520,7 +542,7 @@ const Editor = (() => {
   get("title").addEventListener("input", (event) => {
     eye.name = event.target.value;
     rewrite(get("name")), rewrite(shown.button);
-    keepSoon();
+    kept();
   });
   get("save").addEventListener("click", () => {
     eye.pack = pack;  // As it is seen now.
@@ -552,11 +574,13 @@ const Editor = (() => {
   let sure = 0;
   get("delete").addEventListener("click", (event) => {
     if (Date.now() - sure > 3000) {
-      sure = Date.now(), write(event.target, "deleteSure");
-      setTimeout(() => write(get("delete"), "delete"), 3000);
+      sure = Date.now(), write(event.target, visitor ? "undoSure" : "deleteSure");
+      setTimeout(() => write(get("delete"), visitor ? "undoEye" : "delete"), 3000);
       return;
     }
-    sure = 0, write(event.target, "delete");
+    sure = 0, write(event.target, visitor ? "undoEye" : "delete");
+    changed = false;
+    if (visitor) return undo();
     made.splice(made.indexOf(eye), 1);
     keep();
     const next = items[Math.max(items.indexOf(shown) - 1, 0)];
@@ -567,82 +591,4 @@ const Editor = (() => {
   const retell = () => { if (get("files").open) drawTexts(); };
 
   return { follow, frame, retell };
-})();
-
-// The cost sheet of the eye in the editor, counted beside the page in a worker: half a minute of work, and the first
-// words come after a second or two.
-const Cost = (() => {
-  let worker = null, timer = 0, run = 0, heavy = false;
-
-  // This is the whole worker. It is made of the text of its parts, as a page from the disk may not load one from a file.
-  function work(make, Own) {
-    const count = async (eye) => {
-      const engine = await make();
-      Own.give(engine, eye), engine._own_place();
-      Own.give(engine, eye);
-      const scenes = engine._cost_begin(engine._own_place());
-      const seconds = Array.from({ length: scenes }, (_, i) => engine._cost_seconds(i));
-      const all = seconds.reduce((sum, one) => sum + one, 0);
-      let done = 0;
-      for (let i = 0; i < scenes; ++i) {
-        engine._cost_play(i);
-        done += seconds[i];
-        postMessage({ part: done / all, ...JSON.parse(engine.UTF8ToString(engine._cost_sheet())) });
-      }
-    };
-    onmessage = ({ data }) => count(data).catch((error) => postMessage({ failed: String(error) }));
-  }
-
-  function stop() {
-    clearTimeout(timer);
-    ++run;
-    worker?.terminate();
-    worker = null;
-  }
-  // An eye that is still being changed is not worth a sheet.
-  function ask() {
-    stop();
-    heavy = false;
-    get("cost").classList.add("old");
-    write(get("verdict"), "counting");
-    timer = setTimeout(start, 900, run);
-  }
-  async function start(mine) {
-    const name = `cost_${pack}`, eye = JSON.parse(JSON.stringify(shown.own));
-    try {
-      const make = await script(name);
-      if (mine !== run) return;
-      const text = `"use strict"; var _scriptName = ""; (${work})(${make}, (${makeOwn})());`;
-      const address = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
-      worker = new Worker(address);
-      URL.revokeObjectURL(address);
-      worker.onmessage = ({ data }) => tell(data);
-      worker.onerror = (event) => tell({ failed: event.message });
-      worker.postMessage(eye);
-    } catch { write(get("verdict"), "noSheet"); }
-  }
-
-  function tell({ failed, part, beyond, counts }) {
-    if (failed) return console.error(failed), write(get("verdict"), "notCounted");
-    get("cost").classList.remove("old");
-    if (beyond.length && !heavy) heavy = true, Editor.retell();  // The pack of this eye says so, too.
-    const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
-    write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
-    get("verdict").className = beyond.length ? "heavy" : "";
-    const rows = (list) => list.map(({ name, value, share }) => {
-      const [row, called, much, bar] = ["div", "span", "output", "i"].map((kind) => document.createElement(kind));
-      row.className = "count";
-      write(row, () => `${value.toLocaleString(Language.tag)} ${countName(name)}`, "title");
-      write(called, () => countName(name));
-      bar.style.width = `${Math.min(share, 1.5) / 1.5 * 100}%`;
-      if (share > 1.1) row.classList.add("heavy");
-      write(much, share >= 10 ? "isNew" : ["percent", { n: Math.round(share * 100) }]);
-      row.append(called, much, document.createElement("b"));
-      row.lastChild.append(bar);
-      return row;
-    });
-    get("cost").replaceChildren(...rows([...counts].sort((a, b) => b.share - a.share).slice(0, 3)));
-    get("sheet").replaceChildren(...rows(counts));
-  }
-  return { ask, stop, heavy: () => heavy };
 })();

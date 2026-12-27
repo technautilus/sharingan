@@ -98,6 +98,9 @@ WORDS.ja = {
   isNew: "新規",
   noSheet: "コスト表が見つかりません。",
   notCounted: "この目は計算できませんでした。",
+  eyesCounted: "{verdict}（{all} 個中 {done} 個を計算）",
+  eyesNotCounted: "次の目は計算できませんでした：{eyes}。",
+  between: "、",
 
   request: "プルリクエスト用",
   close: "閉じる",
@@ -149,6 +152,44 @@ WORDS.ja = {
   tooMany: "この目は図形が多すぎて、腕時計では表示できません。",
 
   rate: "毎秒 {rate} コマ\n最長の間隔 {gap} ミリ秒、{limit} ミリ秒超え {late} 回\n描画は最長 {ready} ミリ秒\n直近の {seconds} 秒",
+
+  openPack: "パックのファイルを開く",
+  packRefused: "このファイルは開けません。{reason}",
+  packPlace: "ファイル内の位置：{1}",
+  packTooLarge: "ファイルが {most} MB を超えています。パックのファイルはこれより小さいはずです。",
+  packUnread: "ブラウザーがファイルを読み込めませんでした。",
+  packNoIris: "虹彩が画面の {size} の大きさです。このページには、虹彩がこの大きさのパックがありません。",
+  packStyle: "目の形のひとつが規則に反しています。{reason}",
+  packWent: "このファイルに合うパック「{pack}」に切り替えました。虹彩の大きさが同じです。",
+  packFrom: "ファイルから：目、種類とタグ、目の形、性格。パック「{pack}」から：瞳力と変化。",
+  packNoTitle: "タイトルのないパック",
+  packAuthor: "作者：{author}",
+  packLicence: "ライセンス：{licence}",
+  packEyes: "目：{n} 個",
+  packCredits: "ファイル内の出典",
+  manyEyes: "目が 200 個を超えています。",
+  manyOutlines: "目の輪郭が全部で 1000 種類を超えています。",
+  manyStyles: "目の形が、パックの形を含めて 17 種類を超えています。",
+  savePack: "パックのファイルに保存",
+  packTitle: "パックのタイトル",
+  yourName: "作者",
+  yourLicence: "ライセンス",
+  mayBeEmpty: "この 3 行は空のままでもかまいません。",
+  allMyEyes: "自分の目すべて（{n} 個）",
+  packAsShown: "目は、今パック「{pack}」で表示されているとおりに保存されます。性格もこのパックのものです。",
+  creditsWritten: "目の図形は次の原画から来ています。その出典をファイルに書き込みます。",
+  packNotSaved: "ファイルを保存できません。{reason}",
+  packEyeWrong: "目「{eye}」が規則に反しています。{reason}",
+  changeEye: "この目を変更",
+  undoEye: "変更を元に戻す",
+  undoSure: "もう一度押すと元に戻します",
+  closeSure: "保存せずに閉じますか？",
+  packChanged: "変更した目：{eyes}。開いたファイルは元のままです。変更を残すには、新しいファイルに保存してください。",
+  packNewer: "このファイルには、このページが認識できない部分があります。ここで保存したファイルには含まれません。",
+  packUnsaved: "開いているファイルに、保存していない変更があります。先に保存するか、閉じてください。",
+  packOfFile: "ファイルのすべての目（{n} 個）が保存されます。変更した目は、今の表示のとおりです。性格はファイルのものです。",
+  creditsKept: "次の出典をファイルに書き込みます：ファイルにあったものと、図形を使った原画のもの。",
+  eyesHeavier: "次の目の描画には、実測済みの標準の腕時計より多くの処理が必要です：{eyes}。これらの目を含むパックには、pack.h に EYES_AT_30 の行が必要です。その場合、腕時計は瞳力の発動中と戦闘中に毎秒 30 コマ、それ以外は 59 コマで表示します。",
 
   counts: {
     "strips sent in ten pictures": "10 コマで送る帯の数",
@@ -264,5 +305,75 @@ WORDS.ja = {
       "「虹彩の大きさ」は {a} です。このパックでは {b} より小さくできません。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
       "「目全体」がオフの目には、独自の虹彩の大きさを設定できません。",
+  },
+  reasons: {
+    "the file does not lie at a multiple of 4":
+      "ページがファイルをメモリーの誤った場所に置きました。",
+    "this is no pack":
+      "パックのファイルではありません。",
+    "this engine does not read this version":
+      "別のバージョンの形式で書かれたファイルです。",
+    "it needs more words than this engine has":
+      "このファイルには、より新しいバージョンのページが必要です。",
+    "a length is not what is there":
+      "ファイルが壊れているか、途中で切れています。長さの値が内容と合いません。",
+    "the checksum is another one":
+      "ファイルが壊れています。チェックサムが内容と合いません。",
+    "the numbers must go up":
+      "ファイルの各部分の順序が誤っているか、同じ部分が 2 つあります。",
+    "it must be there":
+      "どのパックにも必要な部分がありません。",
+    "this engine does not know it, and it is marked as needed":
+      "このページで扱えない部分が必要なファイルです。",
+    "it has another type than it should have":
+      "値の型が形式と異なります。",
+    "it is out of its range":
+      "数または長さが範囲の外にあります。",
+    "there are more than the record sizes says":
+      "ファイルの先頭に書かれた数より多く入っているものがあります。",
+    "it is no finite number":
+      "数ではない値があります。",
+    "it is no UTF-8 text":
+      "正しい UTF-8 ではない文字列があります。",
+    "there is no such outline":
+      "ファイルにない輪郭を使う図形があります。",
+    "it has a word that the pack does not list, or has one twice":
+      "パックの一覧にない種類やタグを持つ目があるか、同じタグが 2 つあります。",
+    "the pack does not have so many of them":
+      "ファイルにない目の形や性格を使う目があります。",
+    "it breaks a rule":
+      "形式の規則に反する値があります。",
+    "there must be zeros up to the next multiple of 4":
+      "部分と部分のあいだがゼロで埋められていません。",
+    "there is no room for it":
+      "メモリーが足りません。",
+    "the record sizes says another number of them":
+      "ファイルに書かれた目の形または性格の数が、実際の数と異なります。",
+    "words have small letters, digits and _, one space between them, none is there twice, and there are 255 kinds and 15 tags at most":
+      "種類とタグに使えるのは英小文字、数字、_ です。同じ語は 1 回だけで、種類は 255 個、タグは 15 個までです。",
+    "the eye that is shown first is one of the eyes":
+      "最初に表示する目がファイルにありません。",
+    "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger":
+      "目のファイル名に使えるのは英小文字、数字、_ です。中心部は、小さいほうの距離を先に書きます。",
+    "the stops go from the middle, 0, to the rim, 1, each further out than the last":
+      "目の色は 0 から 1 まで、内側から外側へ順に並べる必要があります。",
+    "a contour lies less than 270 from the middle of the eye":
+      "目の中心から離れすぎた図形があります。",
+    "the rings go outward, each by 1 or more":
+      "目の輪は、内側から外側へ順に並べる必要があります。",
+    "the third number of an arc says how hard it is pulled: 0.05 to 8":
+      "まぶたの弧の曲がりは 0.05 から 8 までです。",
+    "the iris of the first look is 0.27 to 0.76 of the screen":
+      "虹彩の大きさは画面の 27% から 76% までです。",
+    "the first look has the largest iris, and sizes says how large":
+      "最初の目の形の虹彩がいちばん大きく、その大きさがファイルに書かれている必要があります。",
+    "only a look with the whole eye has an iris of another size than the first look":
+      "虹彩の大きさを最初の形と変えられるのは、「目全体」がオンの形だけです。",
+    "an iris is at least 0.6 of that of the first look":
+      "虹彩は、最初の目の形の虹彩の 0.6 倍以上の大きさが必要です。",
+    "no iris is larger than that of the first look":
+      "虹彩は、最初の目の形の虹彩より大きくできません。",
+    "\"every\" and \"none\" stand alone on a list of effects":
+      "瞳力のリストでは、every と none は単独でしか使えません。",
   },
 };

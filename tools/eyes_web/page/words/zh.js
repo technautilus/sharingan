@@ -98,6 +98,9 @@ WORDS.zh = {
   isNew: "新增",
   noSheet: "找不到开销单。",
   notCounted: "无法计算这只眼睛的开销。",
+  eyesCounted: "{verdict}（已计算 {done}/{all} 只）",
+  eyesNotCounted: "无法计算以下眼睛的开销：{eyes}。",
+  between: "、",
 
   request: "用来提 pull request",
   close: "关闭",
@@ -149,6 +152,44 @@ WORDS.zh = {
   tooMany: "这只眼睛的图形太多，手表无法显示。",
 
   rate: "每秒 {rate} 帧\n最长间隔 {gap} 毫秒，{late} 次超过 {limit} 毫秒\n最慢 {ready} 毫秒画好\n最近 {seconds} 秒",
+
+  openPack: "打开包文件",
+  packRefused: "无法打开这个文件。{reason}",
+  packPlace: "在文件中的位置：{1}",
+  packTooLarge: "文件大于 {most} MB，包文件没有这么大。",
+  packUnread: "浏览器无法读取这个文件。",
+  packNoIris: "它的虹膜占屏幕的 {size}，本网页没有虹膜是这个大小的包。",
+  packStyle: "其中一种眼形违反了规则。{reason}",
+  packWent: "网页已切换到适合这个文件的包“{pack}”：两者的虹膜大小相同。",
+  packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：瞳力和变化。",
+  packNoTitle: "没有标题的包",
+  packAuthor: "作者：{author}",
+  packLicence: "许可：{licence}",
+  packEyes: "眼睛：{n} 只",
+  packCredits: "文件中的来源说明",
+  manyEyes: "眼睛超过 200 只。",
+  manyOutlines: "这些眼睛的不同轮廓超过 1000 个。",
+  manyStyles: "连同包的眼形在内，不同的眼形超过 17 种。",
+  savePack: "保存为包文件",
+  packTitle: "包的标题",
+  yourName: "作者",
+  yourLicence: "许可",
+  mayBeEmpty: "这三行可以不填。",
+  allMyEyes: "我的全部眼睛（{n} 只）",
+  packAsShown: "文件中的眼睛与现在在包“{pack}”中显示的相同，性格也用这个包的。",
+  creditsWritten: "这些眼睛的图形来自以下原稿，文件中会写入它们的来源：",
+  packNotSaved: "无法保存文件。{reason}",
+  packEyeWrong: "眼睛“{eye}”违反了规则。{reason}",
+  changeEye: "修改这只眼睛",
+  undoEye: "撤销修改",
+  undoSure: "再点一次撤销",
+  closeSure: "不保存就关闭？",
+  packChanged: "已修改的眼睛：{eyes}。你打开的文件保持不变。要保留修改，请另存为新文件。",
+  packNewer: "这个文件含有本网页不认识的部分。在这里保存的文件不会包含这些部分。",
+  packUnsaved: "当前打开的文件有未保存的修改。请先保存或关闭它。",
+  packOfFile: "文件包含它的全部眼睛（{n} 只），修改过的与现在显示的相同。性格仍用文件中的。",
+  creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
+  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动瞳力和战斗时每秒显示 30 帧，其余时候 59 帧。",
 
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
@@ -264,5 +305,75 @@ WORDS.zh = {
       "“虹膜大小”是 {a}。在这个包里，单只眼睛最小可以是 {b}。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
       "关掉“完整的眼睛”以后，虹膜不能有自己的大小。",
+  },
+  reasons: {
+    "the file does not lie at a multiple of 4":
+      "网页把文件放在了内存中错误的位置。",
+    "this is no pack":
+      "这不是包文件。",
+    "this engine does not read this version":
+      "这个文件用的是另一个版本的格式。",
+    "it needs more words than this engine has":
+      "这个文件需要更新版本的网页。",
+    "a length is not what is there":
+      "文件损坏或不完整：其中一个长度与内容不符。",
+    "the checksum is another one":
+      "文件损坏：校验和与内容不符。",
+    "the numbers must go up":
+      "文件各部分的顺序不对，或者有一部分重复。",
+    "it must be there":
+      "缺少每个包都必须有的部分。",
+    "this engine does not know it, and it is marked as needed":
+      "文件需要一个本网页不认识的部分。",
+    "it has another type than it should have":
+      "有一个值的类型与格式不符。",
+    "it is out of its range":
+      "有一个数或长度超出范围。",
+    "there are more than the record sizes says":
+      "有一项的数量超过文件开头写明的数量。",
+    "it is no finite number":
+      "有一个值不是数字。",
+    "it is no UTF-8 text":
+      "有一段文字不是有效的 UTF-8。",
+    "there is no such outline":
+      "有一个图形使用了文件中没有的轮廓。",
+    "it has a word that the pack does not list, or has one twice":
+      "有一只眼睛的种类或标签不在包的列表里，或者标签重复。",
+    "the pack does not have so many of them":
+      "有一只眼睛使用了文件中没有的眼形或性格。",
+    "it breaks a rule":
+      "有一个值违反了格式的规则。",
+    "there must be zeros up to the next multiple of 4":
+      "两个部分之间的空位没有用零填满。",
+    "there is no room for it":
+      "内存不足。",
+    "the record sizes says another number of them":
+      "文件写明的眼形或性格的数量与实际不符。",
+    "words have small letters, digits and _, one space between them, none is there twice, and there are 255 kinds and 15 tags at most":
+      "种类和标签只能用小写字母、数字和 _，每个只列一次；一个包最多有 255 个种类和 15 个标签。",
+    "the eye that is shown first is one of the eyes":
+      "最先显示的那只眼睛不在文件中。",
+    "the id of an eye has small letters, digits and _, and its core goes from the smaller to the larger":
+      "眼睛的文件名只能用小写字母、数字和 _；中心部分要先写小的距离，再写大的。",
+    "the stops go from the middle, 0, to the rim, 1, each further out than the last":
+      "眼睛的颜色要从 0 排到 1，一个比一个靠外。",
+    "a contour lies less than 270 from the middle of the eye":
+      "有一个图形离眼睛中心太远。",
+    "the rings go outward, each by 1 or more":
+      "眼睛的圆环要由内向外排列，一个比一个靠外。",
+    "the third number of an arc says how hard it is pulled: 0.05 to 8":
+      "眼皮的弯度必须在 0.05 到 8 之间。",
+    "the iris of the first look is 0.27 to 0.76 of the screen":
+      "虹膜必须占屏幕的 27% 到 76%。",
+    "the first look has the largest iris, and sizes says how large":
+      "第一种眼形的虹膜必须最大，文件也要写明它的大小。",
+    "only a look with the whole eye has an iris of another size than the first look":
+      "只有“完整的眼睛”的眼形，虹膜大小才可以与第一种不同。",
+    "an iris is at least 0.6 of that of the first look":
+      "虹膜至少要有第一种眼形的虹膜的 0.6 倍大。",
+    "no iris is larger than that of the first look":
+      "虹膜不能比第一种眼形的虹膜大。",
+    "\"every\" and \"none\" stand alone on a list of effects":
+      "瞳力列表中的 every 或 none 只能单独出现。",
   },
 };
