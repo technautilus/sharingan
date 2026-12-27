@@ -26,7 +26,7 @@ endfunction()
 # eyes_parts(<names> <folder>): the names of the parts that there are in styles, characters, effects or changes: every
 # file there is one, apart from those that the parts of its folder are made with.
 function(eyes_parts names folder)
-    set(styles_have outline mirror)
+    set(styles_have outline mirror style styles slot)
     set(characters_have character)
     set(effects_have effect effects)
     set(changes_have change changes)
