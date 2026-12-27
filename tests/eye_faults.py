@@ -324,6 +324,21 @@ ELSEWHERE = {
     "an eye that may not be turned is turned by its power": ((TRACK, "(eye.turns || turned_by(effect.tracks) <= Tremble)", "true"), "eye_upright_test", STANDING),
     "the lids come back before the eye stands upright": ((TURNTABLE, "(!_down && _speed == 0.0f && !_aslant)", "(!_down && (_swings || _speed == 0.0f))"), "eye_upright_test", STANDING),
 }
+# Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
+# ones are one more #include each.
+ONCE = "#pragma once\n"
+ELSEWHERE.update({name: ((file, ONCE, f"{ONCE}#include {what}\n"), "folders_test", []) for name, file, what in (
+    ("the engine includes an effect by itself", PLAYED, '"../../effects/glow.h"'),
+    ("the engine includes the list of the changes, and not through the door", HALO_H, '"../../changes/changes.h"'),
+    ("the engine names a style at the door", PLAYED, "EYES_FILE(../../styles, uchiha)"),
+    ("the engine includes a pack", NIGHT, '"../../packs/uchiha/pack.h"'),
+    ("the engine includes FreeRTOS", NIGHT, "<freertos/FreeRTOS.h>"),
+    ("the engine includes the display of the watch", HALO_H, "<hal/direct_display.h>"))})
+ELSEWHERE.update({
+    "the engine names an eye": ((IRIS, "design.level == Level::Rinnegan && ", 'std::string_view(design.name) != "宇智波斑" && design.level == Level::Rinnegan && '), "folders_test", []),
+    "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (eye.level == Level::Eternal) return;"), "folders_test", []),
+    "one more eye bleeds by its name": ((BLOOD, '{"宇智波鼬", ', '{"宇智波鼬", "宇智波止水", '), "folders_test", []),
+})
 
 
 def attempt(name):
@@ -348,6 +363,9 @@ def attempt(name):
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
+        if elsewhere and elsewhere[1] == "folders_test":
+            look = subprocess.run([sys.executable, copy / "tests/folders_test.py"], capture_output=True)
+            return "found by folders_test" if look.returncode else "NOT FOUND"
         for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) and not elsewhere else []:
             if found(test, []):
                 return f"found by {test}"

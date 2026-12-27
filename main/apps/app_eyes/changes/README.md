@@ -1,6 +1,6 @@
 # The changes from one eye to another
 
-A **change** is what you see when a key takes the eye to the next one. Each file in this folder is one kind of change. Two eyes that stand next to each other always get the same one, and going back shows it in reverse. [The guide of the app](../README.md#from-one-eye-to-another) says how a change works and [how to add your own](../README.md#add-a-change).
+A **change** is what you see when a key takes the eye to the next one. Each file in this folder is one kind of change, and [`changes.h`](changes.h) lists them. The numbers that a change is made of are a type of the engine: [`change.h`](../engine/kinds/change.h). Two eyes that stand next to each other always get the same one, and going back shows it in reverse. [The guide of the app](../README.md#from-one-eye-to-another) says how a change works and [how to add your own](../README.md#add-a-change).
 
 ## On the watch
 

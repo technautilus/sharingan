@@ -6,24 +6,34 @@ Nothing of the eye is a stored picture or a film. For every refresh of the panel
 
 ## The parts
 
-| Folder | What it holds |
-| --- | --- |
-| `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
-| `effects/` | What shows the power of the eye: one file for each effect. |
-| `changes/` | How one eye becomes another: one file for each kind of change. |
-| `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
-| `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
-| `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. `choice.h` is the door through which the names of the pack come into the code. |
-| `engine/view/` | The drawing. |
-| `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
-| `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
-| `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
+The app has three places, as a game has an engine and its maps:
+
+- **The engine**, `engine/`, draws an eye and makes it live. It names no eye, no look and no character, and it knows nothing of the chip but for its fast memory and its clock.
+- **The content** is what a watch shows: the shelves `styles/`, `characters/`, `effects/` and `changes/`, where each part is a file of its own, and `packs/`, which name the parts of a watch. What you add goes here.
+- **The front end** is the app on the watch: the files that lie beside these folders. It gives the engine the keys, the finger and the shaking, and gives the panel its pictures.
+
+`choice.h` is the one door between the engine and the content: what the pack of a build names comes in there. [`tests/folders_test.py`](../../../tests/folders_test.py) keeps it so. A few places in the engine still know the four kinds of eye of Naruto, and one effect and one change still name eyes: the test lists them, and no new one gets past it.
+
+| Place | Where | What it holds |
+| --- | --- | --- |
+| Engine | `engine/model/` | What the eye is and does, without a pixel and without the hardware. |
+| | `engine/view/` | The drawing. |
+| | `engine/play/` | Plays an effect that is a description and has no code of its own: `track.h` is what a description is made of, `played.h` carries it out, and `moved.h` does so for a motion of the engine. |
+| | `engine/kinds/` | What each kind of part is made of, as types: `effect.h`, `change.h`, `character.h`, and `outline.h` for a style. `mirror.h` makes the right eye of a style. |
+| Content | `effects/` | What shows the power of the eye: one file for each effect. `effects.h` lists them, and picks among them. |
+| | `changes/` | How one eye becomes another: one file for each kind of change. `changes.h` lists them. |
+| | `styles/` | The shape of the eye: its lids, its white, its shadow. One file for each style, and the pack of the build names the one that is built. |
+| | `characters/` | The character of the eye: what it does, how often, and how fast. One file for each character, and the pack of the build names the one that is built. |
+| | `packs/` | What a watch has: for each pack one small file of names. A build names its pack, and without one it is `packs/uchiha`, the watch as it comes. Beside them lies `eye_designs.cpp`, the table of all eyes: [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) writes it from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
+| Front end | `app_eyes.cpp` | The app itself: it reads the keys, the finger and the motion sensor, and sends each picture to the panel in strips. `partner.h` lets the second core do half of the work. |
+| | `profile.h`, `soak.h` | Measurements and long tests on the watch. They are only built when asked for. |
 
 In `engine/model/`:
 
 | File | What it is |
 | --- | --- |
-| `eye_design.h`, `eye_designs.cpp` | An eye: its shapes, colours and rings. All eyes are made by [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) from the drawings in [`tools/eyes/patterns/`](../../../tools/eyes/patterns). |
+| `eye_design.h` | An eye: its shapes, colours and rings. The eyes themselves are content: `packs/eye_designs.cpp`. |
+| `eye_order.h` | The eyes of the pack, in their order, and the first one. |
 | `life.h` | Somebody behind the eye who decides what it does next, and a body that follows: blinks, glances, the fight, the power. |
 | `pose.h` | What the life gives for each picture. It is all that the drawing is told. |
 | `feel.h` | The numbers that can be felt and belong to no style, no character and no change: the wheel under the finger, the spring of the spin between two eyes, the first blink, the glow. |
@@ -70,7 +80,7 @@ The lids work the same way. A lid follows the look, and comes nearer to it for e
 
 ## What you can add
 
-Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's.
+Each kind of thing has its own place, so that you add a file of your own and do not have to change anybody else's. All of them are content: nothing that you add goes into `engine/`.
 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
@@ -582,6 +592,8 @@ The tools and tests without a name behind theirs are the watch as it comes. For 
 | A pack | `gaze_preview_pack_<name>` | `eye_pack_test_<name>`, `eye_change_test_<name>`, `effect_effects_test_<name>` | `eye_cost_pack_<name>` |
 
 The tool that makes the table of the eyes has its own two checks, which need its environment (see [Add an eye](#add-an-eye)): `tools/eyes/bake_eyes.py --check` says whether the table is what the drawings give, and `tools/eyes/drawing_test.py` tests what `path()` reads.
+
+`python3 tools/check.py folders` compiles nothing and takes a second. It looks whether the engine still knows nothing of the content ([The parts](#the-parts)), and whether every link of these pages leads somewhere.
 
 `python3 tests/eye_faults.py` puts one fault after the other into a copy of the code and looks whether a test finds it. It takes a long time; give it the names of single faults to try only those.
 

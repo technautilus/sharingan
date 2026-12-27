@@ -24,7 +24,7 @@ struct Times {
 
 /**
  * @brief One thing that shows the power of the eye: its pattern turns by itself, or is seen twice, or its rings are
- * pushed out. Each is one file in this folder, with its own numbers, and effects.h lists them all.
+ * pushed out. Each is one file in effects/, with its own numbers, and effects.h lists them all.
  *
  * An effect knows nothing of the others, of the lids, or of when the eye uses its power: the life decides that, and
  * effects.h decides which effect it is this time. The life tells an effect that it will be used, lets it begin, and
