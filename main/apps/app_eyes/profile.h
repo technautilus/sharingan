@@ -216,8 +216,8 @@ public:
         const Effects& effects = life.effects();
         const auto all         = designs();
         if (feel::Alive && _eye_count < 0) choose();
-        // What an eye cannot show has no scene.
-        while (_at.eye < _eye_count && !fight() && !effects[_at.effect].fits(all[_eyes[_at.eye]])) next();
+        // What an eye does not show has no scene.
+        while (_at.eye < _eye_count && !fight() && !effects.shows(_at.effect, all[_eyes[_at.eye]])) next(effects);
         if (_at.eye >= _eye_count) {
             ++_flick;
             _last = now;
@@ -233,7 +233,7 @@ public:
             tell(all[_eyes[_at.eye]].name, fight() ? "fight" : effects[_at.effect].name());
             _running = false;
             _last    = now;
-            next();
+            next(effects);
         } else if (ahead != 0) {
             // The short way round, a key at a time.
             if (now - _last < KeyTime) return;
@@ -351,15 +351,15 @@ private:
         _before = 0;
     }
 
-    // The power. The scenes of an eye are the effects of the build that it can show, each alone and in their order
+    // The power. The scenes of an eye are the effects of the build that it shows, each alone and in their order
     // there (EYES_EFFECTS), and a fight after them. A watch with few eyes is measured in each of them. The watch as
-    // it comes has too many: of its eyes the one that is heaviest to draw and one of the last eyes are measured, by
-    // their names in the designs. A pack with many eyes that has neither is measured in its first and its last eye.
-    // If its eyes have several styles, it is measured in one eye of each: see one_of_each().
-    static constexpr const char* Chosen[] = {"佐助 · 永恒", "长门 · 斑"};
-    static constexpr int MostEyes         = 4;
+    // it comes has too many: its pack names those that are measured, in EYES_MEASURED. A pack with many eyes that names
+    // none is measured in its first and its last eye. If its eyes have several styles, it is measured in one eye of
+    // each: see one_of_each().
+    static constexpr int MostEyes = 4;
+    static_assert(names_in(MeasuredEyes) <= MostEyes, "EYES_MEASURED names more than four eyes");
     // A part of a pack (profile_part.h) is chosen from in the same way.
-    // The glow and the fight of the first of these eyes are the heaviest scenes, and no two uses of the power are
+    // What glows and the fight in the first of these eyes are the heaviest scenes, and no two uses of the power are
     // the same: they are played so many times. In a part only if this eye is in it, as in a run of the whole pack.
     static constexpr int Times = 3;
 
@@ -377,16 +377,16 @@ private:
     {
         return _at.effect == Effects::Count;
     }
-    void next()
+    void next(const Effects& effects)
     {
-        constexpr int Glows = place_of<Glow>(static_cast<Effects::Roster*>(nullptr));
-        const bool first    = ProfilePart::Given ? _eyes[_at.eye] == first_of_all() : _at.eye == 0;
-        const bool heavy    = first && (fight() || _at.effect == Glows);
+        const bool first = ProfilePart::Given ? _eyes[_at.eye] == first_of_all() : _at.eye == 0;
+        const bool heavy = first && (fight() || effects[_at.effect].glows());
         if (++_at.time < (heavy ? Times : 1)) return;
         _at = fight() ? At{.eye = _at.eye + 1} : At{.eye = _at.eye, .effect = _at.effect + 1};
     }
-    // One eye of each style that these eyes have, and how many that are: of two styles or more, or 0. An eye of Chosen
-    // comes before the others of its style, and else the one with the most outlines does, as the heaviest to draw.
+    // One eye of each style that these eyes have, and how many that are: of two styles or more, or 0. An eye that the
+    // pack names in EYES_MEASURED comes before the others of its style, and else the one with the most outlines does, as
+    // the heaviest to draw.
     static int one_of_each(int first, int count, Eyes& eyes)
     {
         const auto all = designs();
@@ -395,8 +395,8 @@ private:
         const auto add = [&](int eye) {
             if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes[found++] = eye;
         };
-        for (const char* name : Chosen)
-            if (const int eye = eye_named(name); eye >= first && eye < first + count) add(eye);
+        for (int i = 0; i < names_in(MeasuredEyes); ++i)
+            if (const int eye = place_in(Order, name_in(MeasuredEyes, i)); eye >= first && eye < first + count) add(eye);
         for (int style = 0; style < int(has.size()); ++style) {
             int most = 0, heaviest = -1;
             for (int eye = first; eye < first + count; ++eye) {
@@ -429,10 +429,7 @@ private:
             Eyes eyes{};
             if (int(designs().size()) > MostEyes && one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];
         }
-        if (int(designs().size()) > MostEyes)
-            for (const char* name : Chosen)
-                if (const int eye = eye_named(name); eye >= 0) return eye;
-        return 0;
+        return int(designs().size()) > MostEyes && !MeasuredEyes.empty() ? place_in(Order, name_in(MeasuredEyes, 0)) : 0;
     }
     void choose()
     {
@@ -445,11 +442,9 @@ private:
         if (count <= MostEyes) {
             for (int i = 0; i < count; ++i) _eyes[_eye_count++] = ProfilePart::First + i;
         } else if (_eye_count == 0) {
-            for (const char* name : Chosen) {
-                const int eye = eye_named(name);
-                if (ProfilePart::Given && eye >= 0 && !ProfilePart::has(eye)) continue;
-                if (eye >= 0) _eyes[_eye_count++] = eye;
-                if (eye < 0) std::printf("SCENES this pack has no eye %s\n", name);
+            for (int i = 0; i < names_in(MeasuredEyes); ++i) {
+                const int eye = place_in(Order, name_in(MeasuredEyes, i));
+                if (!ProfilePart::Given || ProfilePart::has(eye)) _eyes[_eye_count++] = eye;
             }
             if (_eye_count == 0) {
                 _eyes      = {ProfilePart::First, ProfilePart::First + count - 1};
@@ -510,14 +505,6 @@ private:
     std::array<Frame, 3> _heaviest{};
     Frame _nearest{};
 
-    // The number of the eye with this name, or -1.
-    static int eye_named(std::string_view name)
-    {
-        const auto all = designs();
-        for (int i = 0; i < int(all.size()); ++i)
-            if (name == all[i].name) return i;
-        return -1;
-    }
     void tell(const char* eye, const char* effect)
     {
         const Band &all = _scenes[0], &lit = _scenes[1];

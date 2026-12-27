@@ -22,6 +22,7 @@
 #include <cstdio>
 #include <fstream>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -128,23 +129,26 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
     if (all.size() <= 4) {
         for (int i = 0; i < int(all.size()); ++i) measured.push_back(i);
     } else {
-        for (const std::string name : {"佐助 · 永恒", "长门 · 斑"})
+        for (const std::string name : {"sasuke_eternal", "nagato"})
             for (int i = 0; i < int(all.size()); ++i)
-                if (name == all[i].name) measured.push_back(i);
+                if (name == eyes::design_file(i)) measured.push_back(i);
+        assert(measured.size() == 2);
     }
     often = measured[0];
 #endif
+    // Of these no two uses are the same: the fight, and what glows.
+    const std::set<std::string> heavy{"fight", "glow", "cero", "hawk_strike", "chakra_surge"};
     std::vector<std::pair<int, std::string>> scenes;
     const Effects effects;
     for (const int eye : measured) {
         const auto play = [&](const std::string& what) {
-            const int times = eye == often && (what == "glow" || what == "fight") ? 3 : 1;
+            const int times = eye == often && heavy.count(what) ? 3 : 1;
             for (int i = 1; i <= times; ++i)
                 scenes.push_back({eye, std::string("POWER ") + all[eye].name + " " + what +
                                            (i > 1 ? " (" + std::to_string(i) + ")" : "")});
         };
         for (int i = 0; i < Effects::Count; ++i)
-            if (effects[i].fits(all[eye])) play(effects[i].name());
+            if (effects.shows(i, all[eye])) play(effects[i].name());
         play("fight");
     }
     return scenes;

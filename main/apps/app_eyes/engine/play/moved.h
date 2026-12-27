@@ -28,13 +28,13 @@ public:
     {
         return _described->name;
     }
-    bool fits(const EyeDesign& eye) const override
-    {
-        return play::fits(*_described, eye);
-    }
     int closes() const override
     {
         return _described->closes_of;
+    }
+    const char* joins() const override
+    {
+        return _described->joins;
     }
     Times plan(const Cue&, Dice& dice) override
     {

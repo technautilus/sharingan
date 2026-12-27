@@ -70,25 +70,44 @@ EYE_API const char* shelf_eye(int drawing);
 
 // So many outlines may an eye have, each counted as often as it goes around.
 EYE_API int own_most();
-EYE_API int own_levels();
-EYE_API const char* own_level(int level);
+// The words of the pack: its kinds from the least to the greatest, and its tags.
+EYE_API int own_kinds();
+EYE_API const char* own_kind(int kind);
+EYE_API int own_tags();
+EYE_API const char* own_tag(int tag);
 
-// Makes an eye: own_begin(), then its parts, then own_place() or own_still().
-EYE_API void own_begin(int level, float pupil, float core_in, float core_out);
+// Makes an eye: own_begin(), then its parts, then own_place() or own_still(). `kind` is a place among the kinds, or -1 for
+// none, `white` is 0 for an eye without one, and `tags` has a bit for each tag.
+EYE_API void own_begin(int kind, int white, int tags, float pupil, float core_in, float core_out);
 EYE_API void own_colour(float at, int red, int green, int blue);
 EYE_API float own_shape(int drawing, int piece, int times, float out, float turn);
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright (0: free), and whether its power may turn it (0 or 1).
 EYE_API void own_stand(int upright, int turns);
+// Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
+// three as it has, as a file of styles/ writes them.
+EYE_API void own_style(int field, float first, float second, float third);
+// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for nothing.
+// Only what is so in every pack (0), or all of it (1).
+EYE_API const char* own_style_wrong(int all);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
 // A small picture of it, as eye_still().
 EYE_API const uint8_t* own_still();
+// The same eye with its lids as they lie on one of their arcs, by the number of that field.
+EYE_API const uint8_t* own_posed(int arc);
 // The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes around,
 // whether it is a hole, and its points.
 EYE_API const float* own_outlines(int eye);
 // The two numbers of own_stand(), as an eye has them.
 EYE_API const float* own_stands(int eye);
+
+// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of the
+// style of the pack itself (-1): texts of an array and of an object of JavaScript, see own_style.h.
+EYE_API const char* style_fields();
+EYE_API const char* style_numbers(int eye);
+// The files of styles/ that there are, with commas between them.
+EYE_API const char* style_files();
 
 // What this pack names, for a pack with one eye: its style, its character, those of its effects that the eye can show,
 // and the change that takes every pair.

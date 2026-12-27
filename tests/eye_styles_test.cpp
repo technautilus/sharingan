@@ -184,7 +184,7 @@ int lit(const std::vector<uint16_t>& pixels)
 // Whether there is a white around the iris of an eye. Without one its rings go on to the corners.
 bool has_white(int eye)
 {
-    return designs()[eye].level != Level::Rinnegan;
+    return designs()[eye].white;
 }
 
 // Each eye, resting as a whole eye: it has the lids of its style, and in the picture its white and its line.

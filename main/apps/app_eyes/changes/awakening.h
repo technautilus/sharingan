@@ -6,6 +6,7 @@
 #pragma once
 #include "../engine/model/feel.h"
 #include "../engine/kinds/change.h"
+#include "../engine/model/words.h"
 
 namespace eyes::changes {
 
@@ -25,11 +26,13 @@ struct Awakening {
         .swell    = 14.0f,
         .swollen  = {0.55f, 0.66f},
         .spread   = {0.68f, 0.97f},  // The middle lights up when the pattern is there.
+        .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    static constexpr AskedWords Words = {.kind = "tomoe"};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
-        return from.level == Level::Tomoe || to.level == Level::Tomoe ? upward(from, to) : Way::None;
+        return is_kind(from, asked.kind) || is_kind(to, asked.kind) ? upward(from, to) : Way::None;
     }
 };
 

@@ -23,6 +23,12 @@ h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
 #packs button:hover { color: var(--text); }
 #packs button[aria-pressed=true] { background: var(--raised); color: var(--text); }
 
+#languages { margin-left: auto; display: flex; white-space: nowrap; font-size: 13px; }
+#languages button { padding: 4px 8px; color: var(--quiet); }
+#languages button + button { border-left: 1px solid var(--line); }
+#languages button:hover, #languages button[aria-pressed=true] { color: var(--text); }
+#languages button[aria-pressed=true] { font-weight: 600; }
+
 main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 16px 8px; }
 
@@ -53,7 +59,7 @@ main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #eyes button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--text); }
 
 footer { padding: 6px 20px 12px; color: var(--quiet); font-size: 13px; text-align: center; }
-footer a { margin-left: 10px; }
+footer a { margin-left: 10px; white-space: nowrap; }
 
 #rate { position: fixed; left: 12px; top: 62px; padding: 8px 12px; border-radius: 8px; background: var(--raised);
   font-size: 13px; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
@@ -94,17 +100,38 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 #shape, #ring { margin-top: 10px; }
 #shelf { max-height: 236px; overflow-y: auto; margin-top: 10px; padding: 8px; background: #0f0f12; border-radius: 12px; }
 
-.slider { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; min-height: 30px; }
-.slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.slider { display: grid; grid-template-columns: 96px 1fr minmax(52px, auto); align-items: center; gap: 8px; min-height: 30px; }
+.slider output { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
+
+#posed-top { position: sticky; top: -4px; z-index: 1; background: var(--ground); padding-bottom: 6px; }
+#poses { gap: 2px; margin-bottom: 8px; }
+#poses button { padding: 4px 10px; border-radius: 99px; font-size: 13px; color: var(--quiet); }
+#poses button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+#posed { position: relative; width: 260px; margin: 0 auto; aspect-ratio: 1; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px var(--line); }
+#posed canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+#posed button { position: absolute; width: 28px; height: 28px; margin: -14px; padding: 0; touch-action: none; cursor: grab; }
+#posed button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #000, 0 0 0 3px #6f9bd8; }
+#posed .above::after { top: 20%; }
+#posed .below::after { top: 80%; }
+#posed button:active { cursor: grabbing; }
+#style-text { margin: 6px 0 0; font-size: 13px; min-height: 2.9em; }
+#style-wrong { color: #ffb454; margin: 6px 0 0; font-size: 13px; }
+#style-wrong:empty { display: none; }
+#style p { margin: 4px 0; font-size: 13px; }
+#style .slider { grid-template-columns: 112px 1fr minmax(48px, auto); }
+#style > div { margin-top: 10px; }
+.tint { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.tint input { width: 48px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+input[type=range]:disabled { opacity: .4; }
 input[type=range] { width: 100%; accent-color: var(--text); }
 
 #verdict { margin: 0 0 8px; }
 .heavy { color: #ffb454; }
 #cost.old { opacity: .4; }
 .count { display: grid; grid-template-columns: 1fr auto; font-size: 13px; color: var(--quiet); margin-top: 6px; }
-.count span { font-variant-numeric: tabular-nums; }
+.count output { font-variant-numeric: tabular-nums; }
 .count b { grid-column: 1 / 3; position: relative; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--raised); }
 .count b::after { content: ""; position: absolute; left: 66.67%; top: -2px; height: 8px; width: 1px; background: var(--quiet); }
 .count i { display: block; height: 100%; border-radius: 2px; background: #6f9bd8; }
@@ -124,9 +151,11 @@ pre { margin: 0; padding: 12px; background: var(--ground); border-radius: 10px; 
 
 /* On a small screen the eye stays in view above the controls. */
 @media (max-width: 860px) {
+  #packs { order: 1; flex-basis: 100%; }
   .editing main { flex-direction: column; align-items: center; justify-content: flex-start; }
   .editing #stage { flex: none; width: 100%; position: sticky; top: 0; background: var(--ground); z-index: 2; }
   .editing #watch { width: 250px; }
   .editing #controls, .editing #hints, .editing #eyes { display: none; }
+  #posed-top { position: static; }
   #editor { width: 100%; max-width: 480px; max-height: none; padding: 4px 18px 16px; }
 }

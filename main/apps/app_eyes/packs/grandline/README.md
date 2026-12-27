@@ -147,6 +147,15 @@ So the eyes themselves ask for less than those of the default. The skin lights t
 
 `eye_cost_pack_grandline` itself stops at these eyes. It shakes the watch at 0.8 and expects a fight, and they are unmoved by that. The numbers come from a copy of the test that shakes at 1.0.
 
+## In the list of the README
+
+| Eye | One Piece | 海贼王 | ONE PIECE |
+| --- | --- | --- | --- |
+| The pack | Grandline | 海贼王 | ONE PIECE |
+| `mihawk` | Mihawk | 鹰眼米霍克 | ジュラキュール・ミホーク |
+| `imu_shadow` | Imu, the shadow | 伊姆的影子 | イムの影 |
+| `imu` | Imu | 伊姆 | イム |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence for the drawings and the numbers, which are own work: no picture was copied. The characters belong to Eiichiro Oda, Shueisha and Toei Animation. This is a work of fans, and has nothing to do with them.

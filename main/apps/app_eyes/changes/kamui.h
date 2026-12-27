@@ -6,12 +6,12 @@
 #pragma once
 #include "../engine/model/feel.h"
 #include "../engine/kinds/change.h"
-#include <string_view>
+#include "../engine/model/words.h"
 
 namespace eyes::changes {
 
-// To and from the eye of Obito and Kakashi. Its power is Kamui, which sucks whatever it looks at into the eye: so the
-// old pattern whirls into the pupil, and the new one whirls out of it.
+// To and from an eye with the tag `kamui`: a power that sucks whatever it looks at into the eye. So the old pattern whirls
+// into the pupil, and the new one whirls out of it.
 //
 // The shapes draw together with the speed of the spin, and are in the pupil where it is fastest. All pieces lie evenly
 // around the middle of the way, so that the way back is as good as the way there.
@@ -29,12 +29,13 @@ struct Kamui {
         .swell    = 10.0f,  // Some of these eyes have no pupil: there it opens for as long as something goes into it.
         .swollen  = {0.38f, 0.62f},
         .spread   = {0.28f, 0.72f},
+        .pupil    = 38.833f,
     };
-    static constexpr Needs Asks           = Needs::Nothing;
-    static constexpr std::string_view Eye = "带土 · 卡卡西";  // By its name, as in effects/blood.h.
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    static constexpr Needs Asks = Needs::Nothing;
+    static constexpr AskedWords Words = {.tags = "kamui"};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
-        return from.name == Eye || to.name == Eye ? upward(from, to) : Way::None;
+        return has_tags(from, asked.tags) || has_tags(to, asked.tags) ? upward(from, to) : Way::None;
     }
 };
 

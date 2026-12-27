@@ -9,7 +9,7 @@
 
 namespace eyes::changes {
 
-// To and between the Rinnegan: ripples. Little spin; the shapes go with the front.
+// To, from and between eyes without a white, whose rings go on to the corners: ripples. Little spin; the shapes go with the front.
 struct Ripples {
     static constexpr Change How = {
         .turn    = 60.0f * feel::Degree,
@@ -24,9 +24,11 @@ struct Ripples {
         .spread  = {0.0f, 1.0f},
     };
     static constexpr Needs Asks = Needs::Whole;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    // It asks for no word of the pack.
+    static constexpr AskedWords Words = {};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
-        return from.level == Level::Rinnegan || to.level == Level::Rinnegan ? upward(from, to) : Way::None;
+        return !from.white || !to.white ? upward(from, to) : Way::None;
     }
 };
 

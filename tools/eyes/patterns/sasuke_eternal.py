@@ -10,7 +10,8 @@ ARM = path("M 150,258.7 C 141,244 131.5,195.8 128.6,162.4 L 150,150 171.4,162.4 
 EYE = Eye(
     name="佐助 · 永恒",
     about="三级 永恒万花筒 · 融合鼬 不再失明",
-    level="Eternal",
+    kind="eternal",
+    tags=["bleeds"],
     # It begins with all the shapes of his own Mangekyo: by that the watch knows that the two belong together.
     shapes=OWN.shapes + [(ARM, 3)],
     colours=RED,

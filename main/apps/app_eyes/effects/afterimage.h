@@ -20,9 +20,9 @@ namespace effects {
  */
 inline constexpr play::Effect afterimage = {
     .name   = "afterimage",
-    // Shapes can be told apart when they are seen twice. Rings can not, and in the last eyes, which are rings from
-    // corner to corner, the shapes are too small a part of the picture.
-    .fits   = {.shapes = true, .greatest = Level::Eternal},
+    // Shapes can be told apart when they are seen twice. Rings can not, and in an eye that is rings
+    // from corner to corner the shapes are too small a part of the picture.
+    .fits   = {.shapes = true, .white = 1},
     .tracks = {{
         .keys = {
             // So many radians between the two images at most, a little more or less, which they reach fast,

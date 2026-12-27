@@ -25,9 +25,9 @@ constexpr float Gone        = std::max(Together.gone, Out.gone);  // and then no
 int main()
 {
     RingPush push;
-    const EyeDesign& eye = eye_of(Level::Rinnegan, false);
-    assert(push.fits(eye) && push.fits(eye_of(Level::Rinnegan)) && !push.fits(eye_of(Level::Tomoe)));
-    assert(!push.fits(eye_of(Level::Mangekyo)) && !push.fits(eye_of(Level::Eternal)));
+    const EyeDesign& eye = eye_of(kinds::Rinnegan, false);
+    assert(push.fits(eye) && push.fits(eye_of(kinds::Rinnegan)) && !push.fits(eye_of(kinds::Tomoe)));
+    assert(!push.fits(eye_of(kinds::Mangekyo)) && !push.fits(eye_of(kinds::Eternal)));
     check(push, eye);
     float least = 1.0f, most = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {

@@ -11,6 +11,7 @@
 // test on the computer can say: a pack is measured there before its README calls it measured.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/model/eye_order.h"
+#include "../main/apps/app_eyes/engine/model/words.h"
 #include "eye_pictures.h"
 #include <array>
 #include <cassert>
@@ -40,21 +41,79 @@ void named()
     std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
 }
 
-// Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
-// And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
-// them get.
+// If the pack has kinds, every eye is of one of them: the price of its power and its place among the others hang on that.
+// Its tags are looked at by tools/eyes/bake_eyes.py --check, which can still read the words.
+void of_a_kind()
+{
+    if (names_in(KindWords) == 0) return;
+    for (int eye = 0; eye < int(designs().size()); ++eye)
+        need(designs()[eye].kind < names_in(KindWords), std::string("the eye ") + design_file(eye) +
+             " is of no kind that EYES_KINDS lists: " + std::string(KindWords) + ".");
+}
+
+// Every word that an effect or a change of the pack asks for is one that the pack lists. A misspelt word would be no fault to
+// the engine: the effect would never be seen, and nobody would say why.
+void its_own_words()
+{
+    const auto listed = [](const std::string& who, bool there, const char* words, const char* list, std::string_view has) {
+        need(there, who + " asks for \"" + words + "\", and " + list + " does not list that: it has \"" + std::string(has) +
+                        "\". Is the word misspelt, or does the pack need it, or not need who asks?");
+    };
+    int asked = 0;
+    [&]<typename... Kinds>(const std::tuple<Kinds...>*) {
+        const auto look = [&]<typename Kind>(const Kind& effect) {
+            if constexpr (requires { Kind::Words; }) {
+                listed(std::string("the effect ") + effect.name(), (Kind::numbers() & NoTag) == 0, Kind::Words, "EYES_TAGS", TagWords);
+                asked += Kind::Words[0] != 0;
+            }
+        };
+        (look(Kinds()), ...);
+    }(static_cast<const Effects::Roster*>(nullptr));
+    for (int i = 0; i < Roster::Count; ++i) {
+        const AskedWords& words = Roster::Words[i];
+        const Numbers& numbers  = Roster::numbers(i);
+        const std::string who   = "the change at place " + std::to_string(i + 1) + " of EYES_CHANGES";
+        listed(who, words.kind[0] == 0 || numbers.kind != NoKind, words.kind, "EYES_KINDS", KindWords);
+        listed(who, (numbers.tags & NoTag) == 0, words.tags, "EYES_TAGS", TagWords);
+        asked += words.kind[0] != 0 || words.tags[0] != 0;
+    }
+    std::printf("%d effects and changes ask for words, and the pack has them\n", asked);
+}
+
+// Every eye has a power. An eye whose character says no list has all effects of the pack that it can show: then it
+// needs two that come first, or it would show the same one every time. A character with a list of its own has chosen:
+// one is enough, or none if it says so. All that it names must be built. And what the lists carry for nothing is told:
+// an effect that no eye of the pack can show, a change that no two of them get.
 void used()
 {
     const auto all    = designs();
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     const Effects& effects = screen->life().effects();
+    for (std::size_t place = 0; place < characters::NotBuilt.size(); ++place)
+        need(characters::NotBuilt[place].empty(),
+             "a character of the pack, " +
+                 (place == 0 ? std::string(EYES_TEXT(EYES_CHARACTER))
+                             : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
+                 ", has " + std::string(characters::NotBuilt[place]) +
+                 " on its list Effects, and EYES_EFFECTS does not name that. Is it misspelt?");
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        // As Effects::pick() counts them: where rings are pushed out, a turn only comes together with that.
-        const int8_t rings = effects.named("ring_push"), turn = effects.named("turn");
-        const bool ringed = rings != Effects::None && effects[rings].fits(all[eye]);
-        int first         = 0;
+        const Shares& given = characters::shares_of(all[eye]);
+        if (!given.every) {
+            int listed = 0, shows = 0;
+            for (int i = 0; i < Effects::Count; ++i) listed += given.share[i] > 0, shows += effects.shows(i, all[eye]);
+            need(listed == 0 || shows > 0,
+                 std::string("the eye ") + design_file(eye) +
+                     " can show none of the effects that its character has on its list: a tap shows nothing.");
+            continue;
+        }
+        // As Effects::pick() counts them: what joins another effect that the eye can show only comes together with that.
+        const auto joins = [&](int8_t effect) {
+            const int8_t other = effects[effect].joins() ? effects.named(effects[effect].joins()) : Effects::None;
+            return other != Effects::None && effects[other].fits(all[eye]);
+        };
+        int first = 0;
         for (int8_t i = 0; i < Effects::Count; ++i)
-            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !(ringed && i == turn);
+            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !joins(i);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
                              " can show first. It needs two: with " +
@@ -62,8 +121,9 @@ void used()
     }
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;
-        for (const EyeDesign& eye : all) fits = fits || effects[i].fits(eye);
-        if (!fits) std::printf("carried for nothing: the effect %s, which no eye of the pack can show\n", effects[i].name());
+        for (const EyeDesign& eye : all) fits = fits || effects.shows(i, eye);
+        if (!fits)
+            std::printf("carried for nothing: the effect %s, which no eye of the pack shows\n", effects[i].name());
     }
     std::array<bool, Roster::Count> taken{};
     for (const EyeDesign& from : all) {
@@ -153,6 +213,8 @@ void living()
 int main()
 {
     named();
+    of_a_kind();
+    its_own_words();
     used();
     keys();
     living();

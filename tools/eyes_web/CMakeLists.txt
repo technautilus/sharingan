@@ -5,8 +5,9 @@
 #
 # The page is a folder of plain files. It needs no server: a browser opens index.html from the disk as well.
 #
-# Without emcmake the same functions of C are built for this computer, each pack behind a small program that plays a
-# scene. test/same_pictures.mjs holds the pictures of the page against those: see README.md.
+# Without emcmake the same functions of C are built for this computer, each pack behind small programs that play a
+# scene: scene_<pack> is built as the page is, and plain_<pack> as the watch and the tests are, without styles that change
+# while it runs. test/same_pictures.mjs and test/styles.mjs hold their pictures against each other: see README.md.
 cmake_minimum_required(VERSION 3.21)
 project(eyes_web LANGUAGES CXX)
 
@@ -26,24 +27,40 @@ elseif("uchiha" IN_LIST packs)
 endif()
 
 # own_eyes.cpp brings the table of the eyes. The shelf of the editor is every drawing of the repository.
-list(FILTER eyes_engine EXCLUDE REGEX "/eye_designs\\.cpp$")
 file(GLOB shelf CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../eyes/patterns/*.py")
 list(TRANSFORM shelf REPLACE "^.*/(.*)\\.py$" "\\1")
 list(REMOVE_ITEM shelf __init__)
 list(JOIN shelf "," shelf)
+eyes_parts(style_files styles)
+list(JOIN style_files "," style_files)
 
+# With EYES_STYLES_LIVE as an option behind its sources an eye can have a style that the pack does not name.
 function(add_eye name pack)
-    add_executable(${name} eye_api.cpp own_eyes.cpp ${eyes_engine} ${ARGN})
+    cmake_parse_arguments(eye "EYES_STYLES_LIVE" "" "" ${ARGN})
+    add_executable(${name} eye_api.cpp own_eyes.cpp own_style.cpp ${eyes_engine} ${eye_UNPARSED_ARGUMENTS})
+    if(eye_EYES_STYLES_LIVE)
+        target_compile_definitions(${name} PRIVATE EYES_STYLES_LIVE)
+    endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
     target_compile_options(${name} PRIVATE -Wall -Wextra ${eyes_engine_options})
     target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${eyes}")
-    target_compile_definitions(${name} PRIVATE EYES_PACK=${pack} EYES_SHELF=${shelf})
+    target_compile_definitions(${name} PRIVATE EYES_PACK=${pack} EYES_SHELF=${shelf}
+                               EYES_STYLE_FILES=${style_files})
 endfunction()
 
 if(NOT EMSCRIPTEN)
     foreach(pack ${packs})
-        add_eye(scene_${pack} ${pack} test/scene.cpp)
+        add_eye(scene_${pack} ${pack} test/scene.cpp EYES_STYLES_LIVE)
+        add_eye(plain_${pack} ${pack} test/scene.cpp)
     endforeach()
+    # The packs that test/styles.mjs has written: each names a style that the editor of the page has written.
+    set(EYES_WEB_WRITTEN "" CACHE PATH "A folder with packs of the test of the styles")
+    if(EYES_WEB_WRITTEN)
+        file(RELATIVE_PATH written "${eyes}/packs" "${EYES_WEB_WRITTEN}")
+        foreach(pack ${packs})
+            add_eye(written_${pack} ${written}/${pack} test/scene.cpp)
+        endforeach()
+    endif()
     return()
 endif()
 
@@ -54,12 +71,12 @@ get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/../../tests" ABSOLUTE)
 set(module -O2 --no-entry -sMODULARIZE=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1
            -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU8,HEAPF32)
 foreach(pack ${packs})
-    add_eye(pack_${pack} ${pack})
+    add_eye(pack_${pack} ${pack} EYES_STYLES_LIVE)
     set_target_properties(pack_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_link_options(pack_${pack} PRIVATE ${module} -sEXPORT_NAME=pack_${pack} -sFILESYSTEM=0)
 
     # The cost sheet of the editor, which the test tests/eye_cost_test.cpp makes. It reads a file.
-    add_eye(cost_${pack} ${pack} cost.cpp)
+    add_eye(cost_${pack} ${pack} cost.cpp EYES_STYLES_LIVE)
     set_target_properties(cost_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
     target_compile_definitions(cost_${pack} PRIVATE COST_MEASURED="/cost_measured.txt")
     target_link_options(cost_${pack} PRIVATE ${module} -sEXPORT_NAME=cost_${pack}
@@ -76,10 +93,20 @@ foreach(module ${modules})
     endif()
 endforeach()
 
-file(GLOB files CONFIGURE_DEPENDS "page/*")
+file(GLOB files CONFIGURE_DEPENDS "page/*.*")
 foreach(file ${files})
     get_filename_component(name "${file}" NAME)
     configure_file("${file}" "${page}/${name}" COPYONLY)
 endforeach()
 list(JOIN packs "\", \"" names)
 file(CONFIGURE OUTPUT "${page}/packs.js" CONTENT "// Written by CMake.\nconst PACKS = [\"${names}\"];\n")
+
+# What the page says, in every language, with the names of the eyes from the pages of the packs.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+file(GLOB words CONFIGURE_DEPENDS "page/words/*.js")
+file(GLOB of_packs CONFIGURE_DEPENDS "${eyes}/packs/*/README.md" "${eyes}/packs/*/pack.h")
+add_custom_command(OUTPUT "${page}/words.js"
+    COMMAND Python3::Interpreter "${CMAKE_CURRENT_LIST_DIR}/words.py" "${page}/words.js" ${packs}
+    DEPENDS words.py ../readme_media/eye_list.py ${words} ${of_packs}
+    VERBATIM)
+add_custom_target(words ALL DEPENDS "${page}/words.js")

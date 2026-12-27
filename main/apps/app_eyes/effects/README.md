@@ -9,17 +9,23 @@ Each effect is one file in this folder, and [`effects.h`](effects.h) lists them.
 | Effect | What you see | Which eyes |
 | --- | --- | --- |
 | `turn` | The pattern turns once around by itself, fast at first and then slower and slower. | All with shapes. In the Rinnegan it comes only together with `ring_push`. |
-| `afterimage` | The pattern is seen twice for a moment, and the two flow together again. | All with shapes, but not the Rinnegan |
-| `ring_push` | The rings draw together slowly, and are pushed out at once. | The Rinnegan |
+| `afterimage` | The pattern is seen twice for a moment, and the two flow together again. | All with shapes and a white: not the Rinnegan |
+| `ring_push` | The rings draw together slowly, and are pushed out at once. | Those without a white: the Rinnegan |
 | `glow` | The iris shines, and a halo of light lies around it. | All |
 | `negative` | The whole picture becomes its negative for a moment, from the pupil outward. Only at the end of another effect, one time in six. | All |
-| `blood` | Blood wells up at the lower lid and runs down in two streaks. Only at the end of another effect, one time in four. | Itachi's, and the two of Sasuke with Amaterasu |
+| `blood` | Blood wells up at the lower lid and runs down in two streaks. Only at the end of another effect, one time in four. | Those with the tag `bleeds`: Itachi's, and the two of Sasuke with Amaterasu |
 
 All of these were made by Yunho Ding.
 
 ## To choose from
 
 These are in this folder, but the watch does not show them until you say so: see [Choose your effects](#choose-your-effects).
+
+### `twinkle`
+
+The iris glows twice. The first glint is faint and short. The second brings the iris a little nearer, spreads its pattern and fades slowly. A touch between them cancels the second.
+
+Any eye can show it. Name `Twinkle` in the list of a pack, as in [`nova`](../packs/nova/README.md). [`twinkle.h`](twinkle.h) gives the light and the movement one track.
 
 ### `heartbeat`
 
@@ -131,6 +137,8 @@ For other effects, make a pack of your own. One line is enough, in `packs/mine/p
 ```
 
 Then build with your pack, in a folder of its own: `idf.py -B build/mine -DIDF_TARGET=esp32s3 -DEYES_PACK=mine build`. Leave at least two that every eye can show by themselves, or an eye shows the same one every time. Every eye can show `glow`, and each effect [to choose from](#to-choose-from) that is for all eyes. The Rinnegan has `ring_push` besides, and the other eyes, when their pattern has a shape, `turn`, `afterimage` and `clench`.
+
+That is what the eyes of the pack can have. Which of them are those of one eye, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). An eye without such a list has them all.
 
 The more effects there are, the less often each of them comes. So often one use of the power begins with each:
 

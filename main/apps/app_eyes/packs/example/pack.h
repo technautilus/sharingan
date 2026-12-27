@@ -27,6 +27,11 @@
 // eyes is theirs, and the last one takes every pair that is left.
 #define EYES_CHANGES Awakening, Rings
 
+// The kinds of its eyes, from the least to the greatest, and what an eye may carry besides: the words that the drawings of
+// its eyes say in `kind` and `tags`.
+#define EYES_KINDS tomoe, mangekyo, eternal
+#define EYES_TAGS bleeds
+
 // The eyes, in the order in which the right key goes through them: files of tools/eyes/patterns/.
 #define EYES_ORDER three_tomoe, example, sasuke_eternal
 

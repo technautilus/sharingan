@@ -15,7 +15,7 @@ Two eyes in Bleach that have black where others have white.
 
 **A key** opens the pupil until only a thin ring of the iris is left, and closes it in the other eye.
 
-**A tap** is what it has been waiting for. It fires a Cero: light gathers in the eye while the iris is drawn in, and then it is let go. Or the iris clenches with rage to a trembling point, or beats like a heart, or glows. Now and then the whole picture is its negative for a moment afterwards: then the ball is white and the iris blue, for he is the negative of Ichigo.
+**A tap** is what it has been waiting for. It fires a Cero: light gathers in the eye while the iris is drawn in, and then it is let go. Or the iris clenches with rage to a trembling point, or beats like a heart, or glows. Now and then the whole picture is its negative for a moment afterwards: then the ball is white and the iris blue, for he is the negative of Ichigo. It never follows a Cero or a glow, whose light would still be in the picture.
 
 ## What it names
 
@@ -46,7 +46,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## What is still missing
 
-- **The green ball of the second release.** In the anime the ball of Ulquiorra's eye is a deep green then, and not black. A pack has one colour for the ball and one shape of the eye, so here both are those of the Hollow. His own lids with the green are drawn already, in [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h). `-DEYES_STYLE=ulquiorra_segunda` behind the line above builds the pack with them; then the Hollow has them as well.
+- **The green ball of the second release.** In the anime the ball of Ulquiorra's eye is a deep green then, and not black. This pack has one style for both eyes, so here the ball and the lids are those of the Hollow; [a style for single eyes](../README.md#a-style-for-single-eyes) could give him his own, with an iris as large as the Hollow's. His own lids with the green are drawn already, in [`styles/ulquiorra_segunda.h`](../../styles/ulquiorra_segunda.h). `-DEYES_STYLE=ulquiorra_segunda` behind the line above builds the pack with them; then the Hollow has them as well.
 - **His tear line,** which is broad and black in this form. Nothing can be drawn on the skin yet.
 
 ## Measured on the watch
@@ -67,6 +67,14 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 One kind of picture the watch as it comes never has: a glow and a negative at once. Nobody has measured what that takes.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+
+## In the list of the README
+
+| Eye | Bleach | 死神 | BLEACH |
+| --- | --- | --- | --- |
+| The pack | Hollow | 虚 | 虚 |
+| `hollow_ichigo` | Ichigo's Hollow | 虚化一护 | 内なる虚（黒崎一護） |
+| `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） | ウルキオラ・シファー（刀剣解放第二階層） |
 
 ## Made by
 

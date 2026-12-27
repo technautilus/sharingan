@@ -127,3 +127,22 @@ function(eyes_choice definitions built)
     set(${definitions} "${given}" PARENT_SCOPE)
     set(${built} "${says}" PARENT_SCOPE)
 endfunction()
+
+# eyes_pack_source(<source> <file>): the build writes the file of a pack, pack.bin, as a source file that gives its bytes
+# to eyes::pack_bytes(). See pack_file.h.
+function(eyes_pack_source source file)
+    set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/pack_source.cmake")
+    add_custom_command(OUTPUT "${source}"
+        COMMAND ${CMAKE_COMMAND} "-DIN=${file}" "-DOUT=${source}" -P "${script}"
+        DEPENDS "${file}" "${script}"
+        COMMENT "The eyes of ${file}"
+        VERBATIM)
+endfunction()
+# eyes_pack_file(<variable> <pack>): the file of a pack of packs/. Without it the build stops here.
+function(eyes_pack_file variable pack)
+    set(file "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/packs/${pack}/pack.bin")
+    if(NOT EXISTS "${file}")
+        message(FATAL_ERROR "The pack ${pack} has no file with its eyes. This writes it: python3 tools/eyes/write_packs.py ${pack}")
+    endif()
+    set(${variable} "${file}" PARENT_SCOPE)
+endfunction()

@@ -8,7 +8,7 @@ from patterns.mihawk import stroke
 EYE = Eye(
     name="イム",
     about="One Piece · Imu",
-    level="Eternal",
+    kind="eternal",
     shapes=[(stroke(76, 9, 17, 200), 1)],
     colours=[(0, (232, 64, 48)), (0.49, (216, 44, 36)), (0.52, (255, 176, 16)), (1, (255, 192, 8))],
     pupil=27,

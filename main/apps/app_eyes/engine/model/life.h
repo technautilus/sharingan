@@ -149,11 +149,14 @@ public:
         }
         // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
         // slowly.
-        const float shut = std::max(_blink, _dip);
-        const float open = std::max(_upper.value, 0.0f);
-        Pose pose{.look   = {_look.x + _tiny.x, _look.y + _tiny.y},
-                  .upper  = open + (1.0f - open) * shut,
-                  .lower  = std::max(_lower.value, 0.0f),
+        const float blink = std::max(_blink, _dip);
+        const float upper = std::max(_upper.value, 0.0f), lower = std::max(_lower.value, 0.0f);
+        // How far the upper lid is shut: only then does it press the ball.
+        const float shut = Effects::Leans ? std::max(blink, _lean.upper) : blink;
+        Pose pose{.look   = look(),
+                  .upper  = Effects::Leans ? lid(upper, _style->upper_wide, _lean.upper, blink)
+                                           : upper + (1.0f - upper) * blink,
+                  .lower  = Effects::Leans ? lid(lower, _style->lower_wide, _lean.lower, 0.0f) : lower,
                   .glare  = std::max(_glare.value, 0.0f),
                   .follow = _follow.value,
                   .white  = _white,
@@ -163,6 +166,22 @@ public:
                   .glow   = _glow.value};
         _effects.show(pose);
         return pose;
+    }
+    // Where it looks: at its point, with the tiny jumps around it, and as far from there as an effect takes the look.
+    // That is never further than this eye looks.
+    Look look() const
+    {
+        Look look = _look;
+        if constexpr (Effects::Leans) {
+            const auto taken = [](float from, float lean, float before, float after) {
+                if (lean == 0.0f) return from;
+                const float to = from + lean * (lean < 0.0f ? before : after);
+                return std::clamp(to, std::min(from, -before), std::max(from, after));
+            };
+            look = {taken(look.x, _lean.look_x, _style->look_wide, _style->look_wide),
+                    taken(look.y, _lean.look_y, _style->look_up, _style->look_down)};
+        }
+        return {look.x + _tiny.x, look.y + _tiny.y};
     }
     // Only the pattern can be seen: lids wide open, the look in the middle and night around the iris.
     bool quiet() const
@@ -258,6 +277,7 @@ private:
     // The power.
     const EyeDesign* _eye = &designs().front();
     Effects _effects;
+    Lean _lean{};                       // Where they take the lids and the look in this picture.
     bool _asked      = false;          // For it, and it has not begun.
     int8_t _wish     = Effects::None;  // The effect that is asked for, if it is one.
     int8_t _shown    = Effects::None;  // The effect that showed it first the last time.
@@ -388,7 +408,7 @@ private:
         case Lid::Strain: {
             // Open as far as this eye needs it for its power, from where the lids rest now. While it works the lower
             // lid is tense: it comes back up.
-            const Power& power = _habits->powers[int(_eye->level)];
+            const Power& power = _habits->power(_eye->kind);
             const float left         = 1.0f - power.open * _open;
             const float upper = alert ? _style->upper_alert : _style->upper_rest, lower = alert ? _style->lower_alert : _style->lower_rest;
             _upper_to = _style->upper_wide + (upper - _style->upper_wide) * left;
@@ -412,6 +432,7 @@ private:
         if (_glow_to == 0.0f && _glow.value < feel::GlowGone) _glow.set(0.0f);
         // What shows the power goes its own way. The power is not used up before the last of it is gone.
         _effects.update(seconds);
+        if constexpr (Effects::Leans) _lean = _effects.lean();
         if (_effects.busy()) _since_cast = 0.0f;
         // The white comes up as soon as the lids are not shut any more. An eye that fights has no time for a blink:
         // it is lit at once.
@@ -446,7 +467,7 @@ private:
         const float dx = _tiny_to.x - _tiny.x, dy = _tiny_to.y - _tiny.y;
         const float far = std::hypot(dx, dy), step = seconds * (_habits->tiny_jump / _habits->jump_least);
         _tiny = far <= step ? _tiny_to : Look{_tiny.x + dx / far * step, _tiny.y + dy / far * step};
-        _follow.go(_look.y + _tiny.y, _habits->follow_pace, seconds);
+        _follow.go(look().y, _habits->follow_pace, seconds);
     }
 
     uint32_t next()
@@ -559,7 +580,7 @@ private:
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
-            const bool tired    = _habits->powers[int(_eye->level)].tires && dice % 3 != 0;
+            const bool tired    = _habits->power(_eye->kind).tires && dice % 3 != 0;
             lids(tired ? Lid::Bored : Lid::Calm, _habits->settle_pace);
             add(Act::See, 0.0f);
             // The look stays locked for as long as something of the power is left in the picture.
@@ -662,7 +683,7 @@ private:
     // The power: the stare, and then what shows it. Asked for, it begins at once.
     void power(bool at_once)
     {
-        const Power& power = _habits->powers[int(_eye->level)];
+        const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
         _casting     = true;
         _since_stare = 0.0f;

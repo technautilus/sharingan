@@ -9,7 +9,7 @@ BAR = to_rim(path("M 115,250 L 115,290 L 150,295 L 185,290 L 185,250 L 115,250 z
 EYE = Eye(
     name="斑 · 永恒",
     about="三级 永恒万花筒 · 融合泉奈 不再失明",
-    level="Eternal",
+    kind="eternal",
     # It begins with all the shapes of his own Mangekyo: by that the watch knows that the two belong together.
     shapes=OWN.shapes + [(BAR, 3)],
     colours=RED,

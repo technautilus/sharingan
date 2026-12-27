@@ -10,14 +10,13 @@ const LeastMs = 13;
 const SmallMs = 6;         // So much of the time of a picture is for the small pictures.
 const LongestStep = 0.05;  // Seconds: after a pause the eye goes on where it was.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
-const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns.
+const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns. From
+const FightMs = 900;       // then on it is shaken for this long, and not again: the eye finds you and glares.
 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
 let image = null;
 const modules = {};  // Those that are loaded, by their names.
-
-const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
 
 function script(name) {
   return modules[name] ??= new Promise((done, failed) => {
@@ -34,7 +33,7 @@ const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => m
 function button(parent, title, use) {
   const made = document.createElement("button");
   made.type = "button";
-  if (title) made.title = title;
+  if (title) write(made, title, "title");  // Words, as language.js has them.
   made.addEventListener("click", use);
   parent.append(made);
   return made;
@@ -50,17 +49,21 @@ const placed = new Map();  // Which eye that was made is at a place.
 
 const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
 let made = [];
+let unread = [];  // What no eye can be made of here, as it was: another pack or another version may read it.
 
 function keep() {
-  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+  try { localStorage.setItem(Kept, `[${[...made.map(Own.save), ...unread].join(",")}]`); } catch { /* Then they live as long as the page. */ }
 }
 function remember() {
-  try {
-    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
-  } catch { /* What another version has kept is no eye here. */ }
+  let kept = [];
+  try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
+  for (const eye of kept) {
+    const text = JSON.stringify(eye);
+    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+  }
 }
 
-const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);
+const nameOf = (item) => item.own ? item.own.name || word("noName") : eyeName(item.file);
 const isOwn = (item, eye) => item.own === eye;
 
 function place(item) {
@@ -88,7 +91,7 @@ async function open(name, wanted) {
   const own = shown?.own;
   shown = null;
   list();
-  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
@@ -104,7 +107,7 @@ function list() {
   row.hidden = get("before").hidden = get("after").hidden = get("keys").hidden = alone;
   forgetSmall(row);
   for (const item of items) {
-    const it = button(row, nameOf(item), () => go(item));
+    const it = button(row, () => nameOf(item), () => go(item));
     const picture = document.createElement("canvas");
     picture.width = picture.height = 104;
     it.append(picture);
@@ -134,7 +137,7 @@ function step(eyes) {
 
 function show(item) {
   shown = item;
-  get("name").textContent = nameOf(item);
+  write(get("name"), () => nameOf(item));
   history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -196,9 +199,9 @@ function touch(now) {
   else engine._eye_touch(finger ? 1 : 0, finger?.x ?? 0, finger?.y ?? 0, Math.round(now));
 }
 
-const shake = { from: 0, held: false, on: false };
+const shake = { from: 0, held: false, on: false, fight: 0 };  // from: the click, fight: the first of the fight after it.
 function hold(held) {
-  if (held && !shake.held) shake.from = performance.now();
+  if (held && !shake.held) shake.from = performance.now(), shake.fight = 0;
   shake.held = held;
 }
 get("shake").addEventListener("pointerdown", () => hold(true));
@@ -208,7 +211,9 @@ get("shake").addEventListener("click", (event) => {
 });
 function shaking(now) {
   const time = now - shake.from;
-  const on = shake.held || (shake.from > 0 && (time < ShakeMs || (time < ShakeMostMs && !engine._eye_fights())));
+  if (engine._eye_fights()) shake.fight ||= now;
+  const more = shake.fight ? now - shake.fight < FightMs : time < ShakeMostMs;
+  const on = shake.held || (shake.from > 0 && (time < ShakeMs || more));
   if (on === shake.on) return;
   shake.on = on;
   get("watch").classList.toggle("shaken", on);
@@ -265,16 +270,20 @@ const rate = new URLSearchParams(location.search).has("rate") ? (() => {
     if (now - told < 500 || pictures.length < 2) return;
     told = now;
     const time = now - pictures[0].now, gaps = pictures.slice(1).map((one, i) => one.now - pictures[i].now);
-    text.textContent = `${(gaps.length / time * 1000).toFixed(1)} pictures a second\n` +
-        `longest gap ${Math.max(...gaps).toFixed(0)} ms, ${gaps.filter((gap) => gap > Late).length} over ${Late} ms\n` +
-        `ready after ${Math.max(...pictures.map((one) => one.work)).toFixed(1)} ms at most\n` +
-        `in the last ${Math.round(time / 1000)} seconds`;
+    text.textContent = word("rate", {
+      rate: (gaps.length / time * 1000).toFixed(1), gap: Math.max(...gaps).toFixed(0), late: gaps.filter((gap) => gap > Late).length,
+      limit: Late, ready: Math.max(...pictures.map((one) => one.work)).toFixed(1), seconds: Math.round(time / 1000),
+    });
   };
 })() : null;
 
 function start() {
-  for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
-  [...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; });
+  Language.start();
+  for (const name of PACKS) {
+    const tab = button(get("packs"), () => seriesName(name), () => open(name));
+    write(tab, () => packName(name));
+    tab.dataset.pack = name;
+  }
   const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
   open(PACKS.includes(asked) ? asked : PACKS[0], eye);
   requestAnimationFrame(frame);

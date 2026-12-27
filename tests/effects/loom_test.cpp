@@ -16,7 +16,7 @@ namespace {
 void looms()
 {
     Loom loom;
-    const EyeDesign& eye = eye_of(Level::Eternal);
+    const EyeDesign& eye = eye_of(kinds::Eternal);
     float soonest = 100.0f, latest = 0.0f, least = 1.0f, most = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
         const Shown shown = show(loom, eye, seed, 3.8f);
@@ -49,7 +49,7 @@ void looms()
 int main()
 {
     Loom loom;
-    for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Eternal, Level::Rinnegan})
+    for (const Level level : {kinds::Tomoe, kinds::Mangekyo, kinds::Eternal, kinds::Rinnegan})
         check(loom, eye_of(level));
     looms();
 }

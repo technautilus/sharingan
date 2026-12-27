@@ -52,7 +52,7 @@ bool alike(const Effect& real, const Effect& played)
 // the dice stand then, what is left, whether it is over, and the pose. Bit for bit.
 int beside(Effect& real, Effect& played, uint32_t seed, float pace, float step, int stop_at)
 {
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     Dice dice(seed), dice_played(seed);
     const Times times = real.plan({eye, pace}, dice), times_played = played.plan({eye, pace}, dice_played);
     assert(same(times.held, times_played.held) && same(times.over, times_played.over));
@@ -126,7 +126,7 @@ void two_tracks()
     by_hand::Heartbeat heartbeat;
     play::PlayedAs<BothDescribed> both;
     uses("two tracks", [&](uint32_t seed, float pace, float step, int stop_at) {
-        const EyeDesign& eye = eye_of(Level::Tomoe);
+        const EyeDesign& eye = eye_of(kinds::Tomoe);
         Dice dice(seed), dice_both(seed);
         const Times first = afterimage.plan({eye, pace}, dice), second = heartbeat.plan({eye, pace}, dice);
         const Times times = both.plan({eye, pace}, dice_both);
@@ -204,7 +204,7 @@ void counts_down()
     play::PlayedAs<NearNamed> near;
     for (const int stop_at : {-1, 3, 12, 30}) {
         Dice dice(1);
-        const Times times = near.plan({eye_of(Level::Tomoe), 5.6f}, dice);
+        const Times times = near.plan({eye_of(kinds::Tomoe), 5.6f}, dice);
         near.begin();
         float before = times.over;
         assert(near.left() == before);
@@ -253,7 +253,7 @@ void held_at_rest()
     // Alone, and cut short while it is held: then it goes on at the pace of the cut at once.
     for (const int stop_at : {-1, 92}) {
         Dice dice(1);
-        held.plan({eye_of(Level::Tomoe), 5.6f}, dice), held.begin();
+        held.plan({eye_of(kinds::Tomoe), 5.6f}, dice), held.begin();
         Soft by_hand;
         float time = 0.0f, least = 0.0f;
         for (int picture = 0;; ++picture) {
@@ -276,29 +276,41 @@ void held_at_rest()
     }
 }
 
-// Which eyes an effect is for: every eye when nothing is said, those with shapes, those of some kinds, or both.
+// Which eyes an effect is for: every eye when nothing is said, those with shapes, those with a white or without one, those
+// that carry some tags, or several of these.
 constexpr play::Effect for_eyes(play::Fits fits)
 {
     return {.name = "for some eyes", .fits = fits, .tracks = effects::afterimage.tracks};
 }
 constexpr play::Effect ForAll    = for_eyes({});
 constexpr play::Effect ForShapes = for_eyes({.shapes = true});
-constexpr play::Effect ForMiddle = for_eyes({.least = Level::Mangekyo, .greatest = Level::Eternal});
-constexpr play::Effect ForBoth   = for_eyes({.shapes = true, .least = Level::Rinnegan});
+constexpr play::Effect ForWhite  = for_eyes({.white = 1});
+constexpr play::Effect ForBoth   = for_eyes({.shapes = true, .white = 0});
+constexpr play::Effect ForTag    = for_eyes({.tags = "bleeds"});
+constexpr play::Effect ForTags   = for_eyes({.tags = "bleeds, kamui"});
+constexpr play::Effect ForAlien  = for_eyes({.tags = "unheard_of"});  // The pack does not list this word.
 void which_eyes()
 {
     const play::PlayedAs<ForAll> all;
     const play::PlayedAs<ForShapes> shapes;
-    const play::PlayedAs<ForMiddle> middle;
+    const play::PlayedAs<ForWhite> white;
     const play::PlayedAs<ForBoth> both;
-    int seen[4] = {};
+    const play::PlayedAs<ForTag> tag;
+    const play::PlayedAs<ForTags> tags;
+    const play::PlayedAs<ForAlien> alien;
+    int seen[4] = {}, tagged = 0;
     for (const EyeDesign& eye : designs()) {
-        const bool drawn = !eye.contours.empty(), last = eye.level == Level::Rinnegan;
+        const bool drawn = !eye.contours.empty(), last = !eye.white;
         assert(all.fits(eye) && shapes.fits(eye) == drawn && both.fits(eye) == (drawn && last));
-        assert(middle.fits(eye) == (eye.level == Level::Mangekyo || eye.level == Level::Eternal));
+        assert(white.fits(eye) == eye.white);
+        assert(tag.fits(eye) == ((eye.tags & tags_of("bleeds")) != 0) && !alien.fits(eye));
+        EyeDesign more = eye;
+        more.tags      = tags_of("bleeds, kamui, unheard_of");
+        assert(!tags.fits(eye) && tags.fits(more) && tag.fits(more) && !alien.fits(more));
+        tagged += tag.fits(eye);
         ++seen[2 * last + drawn];
     }
-    assert(seen[1] > 0 && seen[2] > 0 && seen[3] > 0);  // The eyes of the watch ask all of it.
+    assert(seen[1] > 0 && seen[2] > 0 && seen[3] > 0 && tagged > 0 && tagged < int(designs().size()));  // The eyes of the watch ask all of it.
 }
 
 // A track with something changed in it.
@@ -326,7 +338,7 @@ void other_way()
     constexpr float HeldFrom  = Held.times * Held.varies.from;
     int count = 0, turned = 0;
     uses("two sides", [&](uint32_t use, float pace, float step, int stop_at) {
-        const EyeDesign& eye = eye_of(Level::Tomoe);
+        const EyeDesign& eye = eye_of(kinds::Tomoe);
         const uint32_t seed  = use * 2654435761u;  // The first throws of small seeds are alike.
         // What the dice give the target is the first throw, whether it is turned round the second: so the two effects
         // have the same target, and their times are not the same.
@@ -376,7 +388,7 @@ void step_by_step()
     play::PlayedAs<Place> place;
     play::PlayedAs<Stepped> stepped;
     uses("steps", [&](uint32_t seed, float pace, float step, int stop_at) {
-        const EyeDesign& eye = eye_of(Level::Tomoe);
+        const EyeDesign& eye = eye_of(kinds::Tomoe);
         Dice dice(seed), dice_stepped(seed);
         const Times times = place.plan({eye, pace}, dice), times_stepped = stepped.plan({eye, pace}, dice_stepped);
         assert(same(times.held, times_stepped.held) && same(times.over, times_stepped.over));
@@ -423,7 +435,7 @@ void settles()
         const uint32_t seed = use * 2654435761u;
         Dice dice(seed), thrown(seed);
         const float to    = thrown.next() % 2 == 0 ? -1.0f : 1.0f;
-        const Times times = settling.plan({eye_of(Level::Tomoe), pace}, dice);
+        const Times times = settling.plan({eye_of(kinds::Tomoe), pace}, dice);
         assert(same(times.over, play::SettleEnd / pace) && dice.state() == thrown.state());
         settling.begin();
         ++count, turned += to < 0.0f;
@@ -454,7 +466,7 @@ void settles()
     constexpr int Most   = 64;
     constexpr float Step = 0.999999f * play::SettleEnd / Most;
     Dice dice(1);
-    settling.plan({eye_of(Level::Tomoe), 1.0f}, dice);
+    settling.plan({eye_of(kinds::Tomoe), 1.0f}, dice);
     settling.begin();
     int pictures = 0;
     for (settling.update(Step); !settling.over(); settling.update(Step)) {
@@ -476,8 +488,8 @@ static_assert(!play::sound(play::Effect{.tracks = {Good}}));
 static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
 // Its first track follows, and there is none before it.
 static_assert(!play::sound(play::Effect{.name = "follows", .tracks = {effects::ring_push.tracks[1]}}));
-// It is for no eye.
-static_assert(!play::sound(for_eyes({.least = Level::Eternal, .greatest = Level::Mangekyo})));
+// It asks for a white in a way that there is not. A tag that the pack does not list is sound: the effect may be for others.
+static_assert(!play::sound(for_eyes({.white = 2})) && !play::sound(for_eyes({.white = -2})) && play::sound(ForAlien));
 // It has no key, or nothing to write.
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {}; })));
 static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {}; })));
@@ -556,6 +568,11 @@ static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.per =
 constexpr play::Track After = with(Good, [](play::Track& track) { track.follows = true; });
 constexpr play::Track Later = with(Once, [](play::Track& track) { track.follows = true; });
 static_assert(play::sound(play::Effect{.name = "two", .tracks = {Once, Good}}));
+// It may join another effect: not itself, not nothing, and not if it closes the power.
+static_assert(play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "two"}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "one"}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = ""}));
+static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .closes_of = 3, .joins = "two"}));
 static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Once, After}}));
 static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Good, Later}}));
 // The lids let go after another effect may follow.

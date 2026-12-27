@@ -48,6 +48,7 @@ struct Made {
     std::vector<Ring> rings;
     std::vector<Stop> stops;
     EyeDesign design{};
+    Style style = styles::All[0];
 };
 
 const EyeDesign& last_of_pack()
@@ -124,14 +125,31 @@ Contour gather(const std::vector<std::array<float, 2>>& points, Points& to)
     return contour;
 }
 
-Rgb mixed(const Stop& a, const Stop& b, float at)
+// As colour_at() in tools/eyes/drawing.py: with the distances as a file writes them, and half a step to the even number.
+Rgb mixed(const Stop& a, const Stop& b, double at)
 {
-    const float part = (at - a.at) / std::max(b.at - a.at, 1e-4f);
-    const auto way   = [&](int from, int to) { return uint8_t(std::lround(from + (to - from) * part)); };
+    const auto exact  = [](float place) { return std::round(place * 1e4) / 1e4; };
+    const double from = exact(a.at), to = exact(b.at);
+    if (to <= from) return a.colour;
+    const auto way = [&](int one, int other) { return uint8_t(std::nearbyint(one + (other - one) * (at - from) / (to - from))); };
     return {way(a.colour.r, b.colour.r), way(a.colour.g, b.colour.g), way(a.colour.b, b.colour.b)};
 }
 
 }  // namespace
+
+#ifdef EYES_STYLES_LIVE
+}  // namespace eyes::own
+// What the engine asks for the style of an eye that is not one of the pack. Each room has its own, so an eye that has
+// changed its style wears another one than before.
+const eyes::Style& eyes::styles::given(const EyeDesign& eye)
+{
+    using namespace own;
+    const auto& all = table();
+    const auto at   = (std::uintptr_t(&eye) - std::uintptr_t(all.data())) / sizeof(EyeDesign) - pack_size();
+    return at < rooms.size() ? rooms[at].style : All[0];
+}
+namespace eyes::own {
+#endif
 
 int pack_size()
 {
@@ -175,11 +193,11 @@ std::span<const Contour> piece(int eye, int number)
     return from < all.size() ? all.subspan(from, to - from) : all.first(0);
 }
 
-void begin(Level level, float pupil, float core_in, float core_out)
+void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out)
 {
     making = {};
     making.points.reserve(MostOutlines);  // The contours point into it.
-    making.design.level   = level;
+    making.design.kind = kind, making.design.white = white, making.design.tags = tags;
     making.design.pupil   = pupil * Radius;
     making.design.core_in = core_in * Radius, making.design.core_out = core_out * Radius;
 }
@@ -194,6 +212,10 @@ void ring(float radius, float width, float strength)
 void stand(int upright, bool turns)
 {
     making.design.upright = uint8_t(upright), making.design.turns = turns;
+}
+Style& style()
+{
+    return making.style;
 }
 float shape(int eye, int number, int times, float out, float turn)
 {
@@ -242,14 +264,15 @@ void finish()
     auto& stops = making.stops;
     std::stable_sort(stops.begin(), stops.end(), [](const Stop& a, const Stop& b) { return a.at < b.at; });
     if (stops.empty()) stops.push_back({0.0f, {}});
-    const auto at = [&](float place) {
+    const auto at = [&](double place) {
+        if (place <= stops.front().at) return stops.front().colour;
         for (std::size_t i = 1; i < stops.size(); ++i)
-            if (place <= stops[i].at) return mixed(stops[i - 1], stops[i], std::max(place, stops[i - 1].at));
+            if (float(place) <= stops[i].at) return mixed(stops[i - 1], stops[i], place);
         return stops.back().colour;
     };
-    constexpr float Middle = 0.55f;  // MIDDLE_AT in tools/eyes/drawing.py.
-    making.design.inner = at(0.0f), making.design.middle = at(Middle), making.design.outer = at(1.0f);
-    if (stops.size() == 3 && stops[0].at == 0.0f && stops[1].at == Middle && stops[2].at == 1.0f) stops.clear();
+    constexpr double Middle = 0.55;  // MIDDLE_AT in tools/eyes/drawing.py.
+    making.design.inner = at(0.0), making.design.middle = at(Middle), making.design.outer = at(1.0);
+    if (stops.size() == 3 && stops[0].at == 0.0f && stops[1].at == float(Middle) && stops[2].at == 1.0f) stops.clear();
 }
 }  // namespace
 

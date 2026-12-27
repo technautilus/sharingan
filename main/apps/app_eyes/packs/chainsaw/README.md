@@ -37,6 +37,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_chainsaw film build/out.r
 
 The name and the design belong to *Chainsaw Man* by Tatsuki Fujimoto. This is a fan project. It is not affiliated with, or endorsed by, the rights holders. The eye was drawn for this app, and no picture of the series is in the repository.
 
+## In the list of the README
+
+| Eye | Chainsaw Man | 电锯人 | チェンソーマン |
+| --- | --- | --- | --- |
+| The pack | Chainsaw | 电锯人 | チェンソーマン |
+| `makima` | Makima | 玛奇玛 | マキマ |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence.

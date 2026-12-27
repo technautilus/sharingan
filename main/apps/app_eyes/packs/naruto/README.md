@@ -23,9 +23,9 @@ The hero of the story that the eyes of the watch come from has no Sharingan, but
 
 ## What is missing
 
-The engine cannot draw these yet, so the four eyes are without them:
+The four eyes are without these. The engine cannot draw the last two yet:
 
-- **The orange around the eye in Sage Mode.** The skin around every eye is black.
+- **The orange around the eye in Sage Mode.** A style can have [a skin](../../README.md#make-a-style) now, but this one has none yet: it is still slow on the watch.
 - **The marks on his cheeks**, the three lines at either side, which grow broader when the Nine-Tails breaks out in him.
 - **The light.** In the anime a white light lies over the iris and the end of the pupil. Here a light can only lie inside a black pupil, so only the blue eye has one.
 
@@ -75,6 +75,16 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 | Fast memory for the tables | 132,364 bytes | 131,328 bytes | 1,036 more |
 
 So its heaviest pictures ask for less drawing than those of the default, and its calm ones have light in more rows, because the eye is taller and more open. The halo of a glow is the one thing that is larger than all that has been measured: a tap on the cross is the picture to look at. [Measured, or not](../README.md#measured-or-not) says how one is asked.
+
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 | NARUTO -ナルト- |
+| --- | --- | --- | --- |
+| The pack | Naruto | 鸣人 | ナルト |
+| `naruto` | Naruto | 鸣人 | うずまきナルト |
+| `kyuubi` | Naruto (Nine-Tails) | 鸣人（九尾） | うずまきナルト（九尾） |
+| `sennin` | Naruto (Sage Mode) | 鸣人（仙人模式） | うずまきナルト（仙人モード） |
+| `bijuu_sennin` | Naruto (Nine-Tails and Sage Mode) | 鸣人（九尾加仙人模式） | うずまきナルト（九尾と仙人モード） |
 
 ## Made by
 
