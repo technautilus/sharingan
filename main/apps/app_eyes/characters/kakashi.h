@@ -57,7 +57,15 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.05f;
 inline constexpr float StillHold    = 1.0f;
-inline constexpr float LidPace      = 12.0f;
+// Nothing comes before it, and a blink ends it every time.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 3;
+inline constexpr int FollowOf        = 0;
+// His upper lid hangs half down. It goes up for the power, and sinks again right after it.
+inline constexpr float Droop     = 0.4f;
+inline constexpr float AlertTime = 0.0f;
+inline constexpr float LidPace   = 12.0f;
 
 // The blows pass through him, the hard ones too.
 inline constexpr Shake OnShake    = Shake::Unmoved;

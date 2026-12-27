@@ -383,7 +383,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The look goes up and aside, with narrower lids, and is back | `Notice`, as a gesture | Naruto in Six Paths Sage Mode | An eye that never leaves you |
 | Two glints | `Twinkle` | Light, playful, magic: `nova` | |
 | A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
-| Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
+| Ripples push the old eye out | the change `Ripples`, and `Waves` for an eye that does not turn | The Rinnegan | |
 | The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
 | The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn: it never gets this change, also if its pack names it |
 | The blades fold over and snap shut | the change `Snap` | Two Mangekyo of three simple blades, such as Shin and Naori | An eye that does not turn |

@@ -41,7 +41,7 @@
 // How one eye turns into another: classes of changes/, in the order in which they are asked. The first that takes two
 // eyes is theirs, and the last one takes every pair that is left.
 #ifndef EYES_CHANGES
-#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
+#define EYES_CHANGES Ripples, Waves, Tomoe, Awakening, Eternal, Rings
 #endif
 
 // The kinds of its eyes, from the least to the greatest: `kind` in tools/eyes/patterns/ is one of these words. A greater

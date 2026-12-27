@@ -41,11 +41,15 @@ inline constexpr Power Powers[] = {
     {0.80f, 0.45f, 5.5f, true}, {0.80f, 0.45f, 5.5f, true}, {0.80f, 0.45f, 5.5f, true}, {0.80f, 0.45f, 5.5f, true}};
 inline constexpr float CastHoldFrom = 0.5f;
 inline constexpr float CastHoldTo   = 0.9f;
-inline constexpr int OpenOf         = 100;
-inline constexpr int StillOf        = 0;
-inline constexpr float OpenLeast    = 0.7f;
+// The lids go up first: no blink and no look aside before it.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+inline constexpr int OpenOf      = 100;
+inline constexpr int StillOf     = 0;
+inline constexpr float OpenLeast = 0.7f;
 
 // She fights with all she has and finds you again after nearly every jump. No glare.
+inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr After AfterShake  = After::Blink;
 inline constexpr float LockFrom    = 0.06f;
 inline constexpr float LockTo      = 0.18f;

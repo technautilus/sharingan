@@ -47,6 +47,10 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// No blink and no look aside comes before it, and the lids are where they were when it is over.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
 
 // Weak shaking does not move him. In a hard one his eye follows, as every Sharingan does, with few, exact jumps. No
 // glare comes after it, but one slow blink.

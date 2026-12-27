@@ -100,7 +100,7 @@ int number(const Change& change)
 }
 
 // Any two eyes have a change, and the way back between them is the same change, the other way round.
-std::array<int, Roster::Count> pairs()
+void pairs()
 {
     std::array<int, Roster::Count> used{};
     const auto all = designs();
@@ -131,7 +131,6 @@ std::array<int, Roster::Count> pairs()
         std::printf("%s gets no two eyes in this list: others are asked before it\n", name(i).c_str());
     }
     std::printf("each pair of the %zu eyes has one change, the same there and back\n", all.size());
-    return used;
 }
 
 // Between eyes that do not turn: nothing turns, nothing spins into rings and nothing swings, there and back alike.
@@ -165,7 +164,7 @@ void unturned()
 
 // A pair of eyes for each change: it is played there and back, and once more with a key in the middle of it. Every
 // time it ends, with the right eye, and nothing of it is drawn outside the round screen.
-void played(const std::array<int, Roster::Count>& used)
+void played()
 {
     const auto all  = designs();
     const int count = int(all.size());
@@ -184,7 +183,6 @@ void played(const std::array<int, Roster::Count>& used)
         assert(screen.current() == eye && screen.figure().resting());
     };
     for (int kind = 0; kind < Roster::Count; ++kind) {
-        if (used[kind] == 0) continue;
         int from = -1, to = -1;
         // The pair is asked for as the screen does it: an eye may name its own change, or not turn. Two that turn are
         // taken first.
@@ -231,6 +229,7 @@ int main()
 {
     numbers();
     unturned();
-    played(pairs());
+    pairs();
+    played();
     std::puts("ok");
 }
