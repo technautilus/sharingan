@@ -315,7 +315,8 @@ Measured measure(int eye)
     posed.draw(rest, picture);
     const uint16_t* const row = &picture[int(Middle) * ScreenSize];
     int x = int(Middle + radius + 12.0f);
-    need(colour(row[x]).b > 150, std::string("beside the iris of ") + design_file(eye) + " lies its white");
+    need(colour(row[x]).b > style.white.b * 3 / 5,
+         std::string("beside the iris of ") + design_file(eye) + " lies its white");
     while (x > int(Middle) && colour(row[x]).b > 40) --x;  // The white, and the pixel that its edge runs through.
     for (; x > int(Middle) && colour(row[x]).r < 64; --x) ++is.rim;
     return is;
@@ -482,17 +483,22 @@ void the_drawing_reads_the_size_of_the_pose()
         const Style& style = *one.style;
         PosedEye posed(one.eye);
         posed.sized_as_posed = true;
-        const float pattern  = (style.shape.outer_x - style.shape.inner_x) * Radius * feel::Size;
+        // From corner to corner, as far as the corners are on the screen: at the size of the pattern those of an eye
+        // whose iris is small on a ball like that of the others lie beyond it.
+        const auto expected = [&](float part) {
+            const float radius = Radius * feel::Size * (1.0f + styles::larger(style) * part);
+            return std::min(style.shape.outer_x * radius, Radius) - std::max(style.shape.inner_x * radius, -Radius);
+        };
         const std::string of = std::string("the eye of ") + design_file(one.eye);
         for (const float white : {0.02f, 0.5f, 1.0f}) {
             for (const float part : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
                 Pose pose{.upper = style.upper_rest, .lower = style.lower_rest, .white = white};
                 say_size(pose, part);
                 posed.pose(pose);
-                need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
-                     of + " has as much of its own size as its pose says, whatever its white: with " + std::to_string(part) +
-                         " of the size and " + std::to_string(white) + " of the white it is " + std::to_string(wide(posed)) +
-                         " pixels from corner to corner");
+                need(std::fabs(wide(posed) - expected(part)) < 2.5f,
+                     of + " has as much of its own size as its pose says, whatever its white: with " +
+                         std::to_string(part) + " of the size and " + std::to_string(white) + " of the white it is " +
+                         std::to_string(wide(posed)) + " pixels from corner to corner");
             }
         }
         // A pose that is written by hand has the size that the life gives an eye with its white.
@@ -500,7 +506,7 @@ void the_drawing_reads_the_size_of_the_pose()
         for (const float white : {0.01f, 0.5f * feel::SizeIn, feel::SizeIn, 1.0f}) {
             posed.pose({.upper = style.upper_rest, .lower = style.lower_rest, .white = white});
             const float part = std::min(white / feel::SizeIn, 1.0f);
-            need(std::fabs(wide(posed) - pattern * (1.0f + styles::larger(style) * part)) < 2.5f,
+            need(std::fabs(wide(posed) - expected(part)) < 2.5f,
                  of + " has drawn to its size when feel::SizeIn of its white is there, and evenly until then");
         }
     }

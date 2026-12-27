@@ -69,7 +69,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are what `characters/plain.h` has: leave the number out. List each of these as open in the pull request.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`, which is `uchiha` today.
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`.
 
 **Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. If one of two eyes does not turn, the change between them does not turn either: [Changes for an eye that does not turn](main/apps/app_eyes/changes/README.md#changes-for-an-eye-that-does-not-turn).
 

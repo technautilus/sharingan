@@ -14,9 +14,13 @@ A character is how the eye behaves: how often it blinks and how, where it looks 
 
 The numbers are means of eighty minutes in which nobody touches the eye. Chance decides, so no two minutes are the same. `gaze_preview count` counts them: see [Make a character](../README.md#make-a-character).
 
-Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises, and `hollow_ichigo`, who cannot wait. They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
+Four are the habits of characters of Bleach: `ulquiorra`, whom nothing moves, comes with the pack [`espada`](../packs/espada/README.md), and `hollow_ichigo`, who has no rest, with the pack [`hollow`](../packs/hollow/README.md). Two are for single eyes and say only what they change: `ulquiorra_segunda`, whose look stays on you while his lids sink and come back, and `grimmjow`, who lies still and then jumps.
 
-One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
+![One plain yellow eye four times, side by side, each with one of the four characters](../../../../docs/images/characters-bleach.gif)
+
+*From the left: `ulquiorra`, `ulquiorra_segunda`, `hollow_ichigo` and `grimmjow`, all in one and the same plain eye. All four are tapped when the clock in the corner says 24 seconds.*
+
+Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hinata`, `neji`, `toneri` and `boruto`](#hinata-neji-toneri-and-boruto). An older one, `hyuga`, was for all eyes of that pack: calm, with a long gaze and a sudden stare, and it hardly ever looks aside. No pack names it now.
 
 `naruto`, who never rests, comes with [the pack of its name](../packs/naruto/README.md). Its other three eyes have characters of their own: `kyuubi`, `sennin` and `rikudo_sennin`. See [The four of Naruto](#the-four-of-naruto).
 
@@ -24,7 +28,7 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
 
-`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
+`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
 Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
 
@@ -146,6 +150,25 @@ The pack [`naruto`](../packs/naruto/README.md) has one person in four states, an
 | `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
 
 The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`.
+
+## hinata, neji, toneri and boruto
+
+Four people, each with a character and a style of their own. The [page of their pack](../packs/byakugan/README.md#profiles) says who they are, with the sources. The means of eighty minutes, in a minute:
+
+| | `hinata` | `neji` | `toneri` | `boruto` |
+| --- | --- | --- | --- | --- |
+| Shuts | 12 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Looks away | 10 times, always down | never | never | 4 to 5 times, to one side, for two seconds |
+| Comes nearer by itself | never | 2 times | 4 times, with lids that open slowly | never |
+| Lights up by itself | never | never | 4 times | 2 times |
+| Is on you without a blink, at most | 3.5 s | 14 s | 8 s | 9 s |
+| After a tap | slips away, then holds your look for 7 s or more | hardly moves | opens slowly | narrows, and is bright at once |
+| Its effects | `SoftBeats` | `Farsight` | `Tide`, one time in four `Glow` | `Omen`, one time in three `Glow` |
+| Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
+| Shaken hard | the same | short, exact jumps | falls to the slit, without a light | the same |
+| Under a finger | is pushed a little aside | nothing | is pushed away, and comes back slowly | looks at it exactly |
+
+They are made for the styles of that pack. How far a lid sinks and a look goes is said there.
 
 ---
 

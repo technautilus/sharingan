@@ -53,24 +53,28 @@ Made by Yunho Ding, with Claude. MIT licence. The name and the design belong to 
 
 ### Bleach
 
-![Ulquiorra and Grimmjow, at rest, half covered, looking at a finger, and in a Cero](../../../main/apps/app_eyes/packs/espada/states.png)
+![Ulquiorra, and Ulquiorra in his second release, at rest, half covered, under a finger, and two moments of the power of each](../../../main/apps/app_eyes/packs/espada/states.png)
 
-![The Hollow in Ichigo, and Ulquiorra in his second release, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
+![The Hollow in Ichigo, and Grimmjow, in the same states](../../../main/apps/app_eyes/packs/hollow/states.png)
 
 - **[`ulquiorra.py`](ulquiorra.py):** one flat emerald with a slit.
 - **[`grimmjow.py`](grimmjow.py):** light blue, a darker shade of it around a small pupil, in a heavy black ring.
 - **[`hollow_ichigo.py`](hollow_ichigo.py):** flat yellow with a small round pupil.
 - **[`ulquiorra_segunda.py`](ulquiorra_segunda.py):** yellow with the slit of `ulquiorra.py` and a heavy line around it.
 
-The first two are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the others the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
+`ulquiorra.py` and `ulquiorra_segunda.py` are the pack [`espada`](../../../main/apps/app_eyes/packs/espada/README.md), and the other two the pack [`hollow`](../../../main/apps/app_eyes/packs/hollow/README.md). Made by Yunho Ding, with Claude, after what the anime shows. The characters belong to Bleach by Tite Kubo.
 
 ### One Piece
 
-![The hawk eye of Mihawk four times: at rest, half covered by the lid, looking at a finger, and at the height of a strike](../../../main/apps/app_eyes/packs/grandline/eyes.png)
+![Mihawk, the shadow of Imu, and Imu, one in each row: at rest, half covered by the lid, under a finger, and in a cast](../../../main/apps/app_eyes/packs/grandline/eyes.png)
 
-**[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it, so the eye is seen to turn.
+**[`mihawk.py`](mihawk.py):** the hawk eyes of Dracule Mihawk, a small dark pupil in a golden iris and two bold black rings around it: one half way out, and one that is the rim. The inner one is thicker on one side, as if a brush had drawn it.
 
-It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime. The character belongs to One Piece by Eiichiro Oda.
+**[`imu_shadow.py`](imu_shadow.py):** Imu as a shadow on the throne, a flat red with a thin pale ring and a small upright mark.
+
+**[`imu.py`](imu.py):** Imu as on the cover of volume 116, a black pupil in red, and amber around it with one bold line between them. The yellow of this eye is no part of the drawing. It is the ball of the eye, in [`styles/imu.h`](../../../main/apps/app_eyes/styles/imu.h), so it reaches from corner to corner.
+
+They are the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.md). Made by Yunho Ding, with Claude, after the anime and the cover. The characters belong to One Piece by Eiichiro Oda.
 
 ## The Byakugan and its family
 
@@ -78,7 +82,7 @@ It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.
 
 Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
 
-- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
+- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character for each of them.
 - **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
 - **Made by:** Yunho Ding, with Claude, after pictures of the anime. [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) says to whom the designs belong.
 
