@@ -299,7 +299,7 @@ CHARACTER_FAULTS = {
     "the player takes the pace back from the pack": (PLAYED, "return _habits->settle_pace;", "return characters::All[0].settle_pace;"),
     "two fields of a character have one number": (HABITS, "number(18, uint32_t, away_of", "number(17, uint32_t, away_of"),
     "the table of a character looks for a power at another place": (HABITS, "(kind - 1) * sizeof(Power)", "(kind / 2) * sizeof(Power)"),
-    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.2f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
+    "a character of the pack is out of its range": (HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.08f"),
 }
 # Faults that only a build of its own can show: what is changed, the test that asks for it, and what that build is told,
 # as in tools/eyes_preview/CMakeLists.txt. The eyes of a pack of the tests are in the table beside it.
@@ -340,6 +340,7 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
+    "a stare may draw the pattern together as far as it can be drawn": ((HABITS, "StareTight, 0.045f, Part, 0.0f, 0.1f", "StareTight, 0.045f, Part, 0.0f, 0.2f"), "eye_characters_test", []),
 }
 
 

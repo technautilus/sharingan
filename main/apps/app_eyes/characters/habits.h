@@ -121,7 +121,7 @@
            "A stare lasts so long at most")                                                                            \
     number(66, float, stare_near, StareNear, 0.025f, Part, 0.0f, 0.1f,                                                 \
            "In the stare the ball comes this part nearer")                                                             \
-    number(67, float, stare_tight, StareTight, 0.045f, Part, 0.0f, 0.2f,                                               \
+    number(67, float, stare_tight, StareTight, 0.045f, Part, 0.0f, 0.1f,                                               \
            "In the stare the pattern draws together by this part")                                                     \
     number(68, float, stare_every, StareEvery, 18.0f, Seconds, 0.0f, 3600.0f,                                          \
            "It does not stare by itself more often than this")                                                         \
