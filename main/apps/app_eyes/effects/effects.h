@@ -6,6 +6,7 @@
 #pragma once
 #include "../choice.h"
 #include "afterimage.h"
+#include "appraise.h"
 #include "beam.h"
 #include "blood.h"
 #include "cero.h"
@@ -31,7 +32,10 @@
 #include "sand_coffin.h"
 #include "sense.h"
 #include "single_blow.h"
+#include "smirk.h"
+#include "snicker.h"
 #include "soft_beats.h"
+#include "sorrow.h"
 #include "strike.h"
 #include "tide.h"
 #include "turn.h"

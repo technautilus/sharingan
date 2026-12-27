@@ -76,6 +76,10 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
 | Shakes with laughter, then is there | `Laugh` | The Hollow in Ichigo | Cold and gentle characters |
 | Crouches under low lids, then leaps | `Pounce` | A big cat: Grimmjow | Kind characters |
+| Looks you over in three jumps, then the iris draws together | `Appraise`, as a gesture | Somebody who measures: Ulquiorra | Warm characters |
+| The upper lid sinks and slants with the inner corner up | `Sorrow`, as a gesture | Sadness: the second release of Ulquiorra | Proud characters |
+| Looks aside, grins and shakes a few times | `Snicker`, as a gesture | Mockery: the Hollow in Ichigo | Cold and gentle characters |
+| Grins under a low lid, for long | `Smirk`, as a gesture | Sure of himself: Grimmjow | Kind characters |
 | The iris draws far back and returns slowly | `Recede` | Despair: the second release of Ulquiorra. Only eyes with a white can show it | An eye whose power is an attack |
 | Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |
 | The lower lid comes up, then the eye is wide open | `Grin` | Naruto himself | Cold and calm characters |
