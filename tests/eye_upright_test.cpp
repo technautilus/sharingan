@@ -141,8 +141,9 @@ void power()
         assert(design.turns ? furthest > 3.0f : furthest <= play::Tremble);
         assert(std::fabs(watch.aslant()) < 1e-3f);
         if (!design.turns) continue;
+        // The turn is over after 60 to 100 pictures: enough of these moments have to lie in it, whatever the dice say.
         int aslant = 0;
-        for (int pictures = 40; pictures <= 160; pictures += 20) {
+        for (int pictures = 40; pictures <= 160; pictures += 10) {
             watch.wait(2.0f);
             while (!watch.screen->cast(turn)) watch.next();
             for (int i = 0; i < pictures; ++i) watch.next();

@@ -3,8 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The strike of the hawk: what every effect must keep, and that it aims in the dark, strikes in a moment and with its
-// light, and is never twice the same.
+// The cut of Mihawk: what every effect must keep, and that it is one thrust, there in a moment, without a light, and
+// never twice the same.
+#undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../../main/apps/app_eyes/effects/hawk_strike.h"
 #include "effect_check.h"
 
@@ -19,23 +20,24 @@ void hawk()
     float least = 1.0f, most = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
         const Shown shown = show(strike, eye, seed, 4.6f);
-        float furthest = 0.0f, before = 0.0f, jump = 0.0f;
-        for (Pose pose : shown.poses) {
-            assert(pose.near >= 0.0f && std::fabs(pose.tight - 0.9f * pose.near) < 1e-5f && pose.tight < 0.2f);
-            // While it aims there is no light, and the ball hardly moves.
-            if (furthest < 0.05f && pose.near < 0.05f) assert(pose.glow == 0.0f);
-            jump      = std::max(jump, pose.near - before);
-            before    = pose.near;
-            furthest  = std::max(furthest, pose.near);
-            pose.near = pose.tight = pose.glow = 0.0f;
-            assert(pose == Pose{});  // It changes nothing else.
+        std::size_t top   = 0;
+        for (std::size_t i = 0; i < shown.poses.size(); ++i) {
+            Pose pose = shown.poses[i];
+            assert(pose.near >= 0.0f && std::fabs(pose.tight - 0.4f * pose.near) < 1e-5f);
+            if (pose.near > shown.poses[top].near) top = i;
+            pose.near = pose.tight = 0.0f;
+            assert(pose == Pose{});  // It changes nothing else: no light, no turn.
         }
-        assert(furthest > 0.10f && jump > 0.03f);  // Most of the way in two or three pictures.
+        // Nine tenths of the way in seven pictures, and once it goes back it does not come again.
+        const float furthest = shown.poses[top].near;
+        assert(furthest > 0.15f && shown.poses[6].near > 0.9f * furthest);
+        for (std::size_t i = top + 1; i < shown.poses.size(); ++i)
+            assert(shown.poses[i].near <= shown.poses[i - 1].near);
         least = std::min(least, furthest), most = std::max(most, furthest);
     }
     std::printf("hawk_strike: the eye comes nearer by %.3f..%.3f\n", least, most);
     assert(most - least > 0.015f);
-    assert(show(strike, eye, 5, 4.6f, 0.60f).took() < 0.60f + 0.45f);  // Cut short in the thrust, it is soon over.
+    assert(show(strike, eye, 5, 4.6f, 0.10f).took() < 0.10f + 0.45f);  // Cut short in the thrust, it is soon over.
 }
 
 }  // namespace

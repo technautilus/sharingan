@@ -17,7 +17,8 @@
 // eye that is colours alone, which can show neither a turn nor an afterimage.
 #define EYES_EFFECTS Afterimage, Glow, Heartbeat, Negative
 
-// The four are of one rank, so the change that takes every pair is the only one that they get.
-#define EYES_CHANGES Rings
+// None of them turns. Between the first three the pupil opens and closes on the next one. Kindle is Muzan's: only his
+// character names it, and by itself it is for eyes without a white.
+#define EYES_CHANGES Kindle, Dilate
 
 #define EYES_ORDER tanjiro, nezuko, rengoku, muzan

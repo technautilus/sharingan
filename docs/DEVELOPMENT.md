@@ -46,7 +46,7 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 | Childlike, sleepy | Nezuko | Lids that sink, short curious looks. A nod (*in work*). Shaken: rocked to sleep, or dizzy | `HalfOf`, `SlowOf` and `LidOpen` up; `SideLockTo` down | Menace, a hard glare |
 | Hunter, animal | Orochimaru, Mihawk | Hardly blinks, waits, then strikes at once. A slit that narrows (*not possible yet*). Shaken: keeps its target | `HoldTo` and `LongOf` up; `TinyJump` near 0; `LockFrom` and `LockTo` up. The effects `Strike`, `HawkStrike` | Restless looks |
 | Empty, without feeling | Ulquiorra | Nothing moves without need, and the lids take no part in the power. Shaken: unmoved | `StillOf` 100; `StareOf` 0; `GlanceOf` low | Trembling, a grin |
-| Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter (*in work*). Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
+| Mad, out of control | Hollow Ichigo | Uneven blinks, sudden jumps. An iris that shakes with laughter. Shaken: likes it | `BlinkVaries`, `GlanceOf` and `TinyJump` up; `TwiceOf` and `HoldFrom` down | A regular rhythm, rest |
 | Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. The test asks for twenty blinks in ten minutes | Half-shut lids |
 | Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
 
@@ -67,19 +67,26 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | Comes nearer in two pulls | `Farsight` | Sees far: the Byakugan | |
 | Draws back behind closing lids, then is there with wide ones | `Strike` | A snake: Orochimaru | Kind characters |
 | The lids close in slowly until a narrow gap looks at you | `KillingIntent` | Somebody who fixes you, and you cannot move: Orochimaru | Lively eyes |
-| Takes aim, then one thrust and a flash | `HawkStrike` | A hawk: Mihawk | Kind characters |
+| Takes aim, then one thrust | `HawkStrike` | A hawk: Mihawk | Kind characters |
 | Three waves run out inside the iris | `RingWave` | An eye with rings and a white, made for Mihawk | The Rinnegan, which has `RingPush` |
 | The iris thumps | `Heartbeat` | Fear, love, life, or a beast that wakes | Cold and empty characters |
 | A look aside and back, the lids turn firm, one hard thump | `SingleBlow` | A decision and a fist: Sakura | Calm eyes |
 | The iris closes in slowly under calm lids, then one hard press of iris and lids | `SandCoffin` | Sand that closes around somebody: Gaara | Eyes without a white |
 | The iris shrinks and trembles | `Clench` | Rage held back | Calm eyes |
 | Light gathers and is shot | `Cero` | The Hollows of Bleach | Other series |
+| Shakes with laughter, then is there | `Laugh` | The Hollow in Ichigo | Cold and gentle characters |
+| Crouches under low lids, then leaps | `Pounce` | A big cat: Grimmjow | Kind characters |
+| The iris draws far back and returns slowly | `Recede` | Despair: the second release of Ulquiorra. Only eyes with a white can show it | An eye whose power is an attack |
 | Light gathers in three waves | `ChakraSurge` | Chakra that wells up: Naruto | |
+| The lower lid comes up, then the eye is wide open | `Grin` | Naruto himself | Cold and calm characters |
+| The iris shrinks and trembles, breaks open and stands still | `Outbreak` | Rage that breaks out and is stopped: Naruto with the Nine-Tails | Calm eyes |
+| The pattern draws together, then the lids open once, slowly | `Gather` | Strength out of stillness: Naruto in Sage Mode | Restless eyes |
+| The look is up and aside at once, then back on you | `Sense` | Notices what nobody sees: Naruto in Six Paths Sage Mode | An eye that never leaves you |
 | Two glints | `Twinkle` | Light, playful, magic: `nova` | |
 | A new tomoe, the first Mangekyo, the Eternal one | the changes `Tomoe`, `Awakening`, `Eternal` | The Sharingan | |
 | Ripples push the old eye out | the change `Ripples` | The Rinnegan | |
 | The pattern is sucked into the pupil | the change `Kamui` | Obito and Kakashi. It is bound to their eye | Everybody else |
-| The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn. `NewPupil` has no turn, and `Dilate` a small one of 60 degrees |
+| The pattern spins into rings | the change `Rings` | One Mangekyo to another | An eye that does not turn: it never gets this change, also if its pack names it |
 | A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `GlareLight` and `EmberOf` in the character | The Uchiha | Eyes whose power is no light: leave them out |
 
 A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
@@ -189,6 +196,8 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
 ```
 
+For `fight` take an eye that fights at once when the watch is shaken, such as `indra`. One whose character is not moved by that (`OnShake`) only shows its pattern.
+
 Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
 
 ### 5. A run on the watch
@@ -196,6 +205,8 @@ Use it to compare two builds, and to find the instructions that cost. It leaves 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
+- A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
+- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes wear the styles and the characters of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Not measured on a watch yet.
 - **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
@@ -256,6 +267,10 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 **Two throws of the dice in one expression** (`672fddd`, `a6080bf`). The side and the distance of a glance were two throws in one list of arguments. C++ does not say which comes first: Clang threw the side first, GCC on Linux the distance, and the eye behaved differently there. *One throw for each statement.*
 
 **An empty base class** (`6aeb9c2`, `fb82055`). The parts that wear a style inherited from a class that was empty in a build with one style. This was expected to cost nothing. But the compiler of the watch then chose other registers and other places on the stack in three functions. The pictures were the same, the measured code was not. *Now one line puts the members into the class itself, and the objects are byte for byte the old ones. Compare the objects instead of assuming.*
+
+**A number that only some builds have** (`a7fcbb6`, `6ca8d14`). The height of a tall iris is a number of the pose, and a build without such an iris must not hold it. A member that holds nothing was not the way: it changed the code of the watch as it comes, as the empty base class had. A line of the preprocessor was not the way either: a build with one style can be tall, and the preprocessor cannot ask the style. *The number stands beside `press`, in a pair that is read and written as the float that it replaces (`engine/model/sized.h`). A build without a tall iris has the plain float, and its objects are the old ones. A test asks every reader and writer of `press` for the number that it was.*
+
+**A number that passes a test and is seen** (`6ca8d14`). The height of an iris first came with its white, by the same part. Every test passed. The film showed the open eye stretching its iris for a sixth of a second after the first blink. *Look at the film at the pace of the watch before a hand-in. Now the height comes behind the lids of the first blink, as the size of an eye does.*
 
 **A call for every two pixels** (`c86ce68`). The white of the eye was filled with `std::memcpy`, two pixels at a time. On a computer that is one instruction. The SDK of the chip builds with `-fno-builtin-memcpy`, so there it was a call each time: about 30 cycles for a pixel, more than a pixel of the whole iris. No count and no test on a computer could show it. The skin had the same calls again later (`c10ccdc`). *Use `__builtin_memcpy` in the drawing. The check of the firmware looks for such calls now (`63d5223`).*
 

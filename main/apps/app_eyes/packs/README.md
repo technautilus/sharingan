@@ -7,13 +7,13 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
 | [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | Not yet |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
-| [`espada`](espada/README.md) | Bleach: Ulquiorra and Grimmjow, two of the Espada. | 2 | No |
-| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
+| [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | No |
+| [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | No |
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
-| [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
+| [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and that of Six Paths Sage Mode. | 4 | No |
 | [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
 | [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
-| [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
+| [`grandline`](grandline/README.md) | Two rulers of One Piece: the hawk eyes of Mihawk, gold with two bold rings, and Imu, first as a shadow and then in yellow, amber and red. | 3 | No |
 | [`nova`](nova/README.md) | A compass rose in a violet iris. A tap brings two glints of light. | 1 | Yes, in time |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
 
@@ -49,7 +49,7 @@ build/eyes_preview/eye_sheet_pack_kimetsu                                       
 build/eyes_preview/eye_cost_pack_kimetsu                                         # what it asks of the watch
 ```
 
-The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking, one effect alone, the way from one eye to others.
+The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking (as strong in every picture, or as uneven as a hand: `1.5g`), one effect alone, the way from one eye to others.
 
 The three options of the watch work here too. With one of them the whole build is that choice, and it leaves out the tests that are written for the watch as it comes:
 
@@ -84,7 +84,7 @@ An eye is a character. Before a pack gets its numbers, its page says for each ey
 - The heading has the name of the file of the eye in backquotes.
 - A number in brackets behind an answer names its source. A conclusion of your own says so.
 - An eye of your own invention has you as its source: "**Sources.** An invention of its maker."
-- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `uchiha` is there.
+- `python3 tests/profiles_test.py <pack>` says which lines are missing. `tools/check.py folders` runs it for the packs of its list `PROFILED`. A pack whose eyes all have a profile goes into that list; `byakugan`, `espada`, `gaara`, `grandline`, `hollow`, `orochimaru` and `uchiha` are there.
 
 An example, with sources that were opened on 27 December 2026. It says how Makima should behave. Her pack [`chainsaw`](chainsaw/README.md) does not do so yet.
 
@@ -104,6 +104,8 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
 
 **Sources.** [1] [Makima](https://en.wikipedia.org/wiki/Makima), Wikipedia. [2] Episode 9 of the anime, as told by [Slashfilm](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/).
 
+**On the living page.** Three sentences for a visitor can stand on the page of the pack too: the signature, what the eye never does, and how it takes being shaken, in English, Chinese and Japanese. They say what the eye does today, and not what the profile wishes. [`example`](example/README.md#on-the-living-page) has the form.
+
 [From a source to a number](../../../../docs/DEVELOPMENT.md#from-a-source-to-a-number) goes on from here to the file of her character.
 
 ## Make a pack
@@ -119,7 +121,7 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    | `EYES_CHARACTER` | How the eye behaves: one file of [`characters/`](../characters/README.md). | `plain`: it blinks and rests on you, and has no trait and no effect |
    | `EYES_CHARACTERS` | Characters for single eyes, beside that of the pack: `(character, eye, eye), (character, eye)`. See [A character for single eyes](#a-character-for-single-eyes). | Every eye has the character of the pack |
    | `EYES_EFFECTS` | What the power of its eyes can show: classes of [`effects/`](../effects/README.md), in the order in which the dice pick them. Which of them an eye has, and how often each comes, is said by its character: [The effects of a character](../README.md#the-effects-of-a-character). | None: a tap only makes the eye look at you |
-   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. | `Dilate`, which suits every eye |
+   | `EYES_CHANGES` | How one eye turns into another: classes of [`changes/`](../changes/README.md), in the order in which they are asked. Two eyes get the first that is theirs, and the last one takes every pair that is left. An eye may [name its own](../README.md#its-own-change-into-the-next-eye). | `Dilate`, which suits every eye |
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `low, middle, high, highest` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | None |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The build stops: a pack has to name its eyes |
@@ -218,6 +220,27 @@ What a pack must know of it:
 
 `eye_sizes_test_<name>` is built for the pack and measures each of this on its eyes.
 
+### A tall iris
+
+A file for single eyes may say that its iris is higher than wide, and so may the style of the pack. [`tests/eye_tall.h`](../../../../tests/eye_tall.h) is such a file, with this one line in it:
+
+```c++
+inline constexpr float IrisTall = 1.25f;
+```
+
+<img src="../../../../docs/images/tall-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are round. After the first blink the iris of the first eye is round, that of the second a quarter higher than wide, and that of the third four tenths higher. The lids cut the two tall ones above and below">
+
+The three are eyes of [`tests/packs/tall`](../../../../tests/packs/tall/pack.h): round, 1.25 and 1.4. The style of the tests has a line and a skin that are made to be seen, and lids that are made for a round iris.
+
+The iris of such an eye is a quarter higher than wide, with its pattern, and as wide as the others of the pack. [Make a style](../README.md#make-a-style) says what is stretched, what the lids do, and what it costs. What a pack must know of it:
+
+- The height is between 1 and 1.4. A style that leaves the line out has the height of the style of the pack, as with every number; a round eye in a pack of tall ones says `IrisTall = 1.0f`.
+- The pattern alone is round, as it has the size of the pack. An eye draws to its height behind the lids of its first blink, with the first quarter of its white, as a smaller eye draws to its size. It is round again when its white has gone.
+- A tall style brings its own lids. The lids of the pack that hold a round iris cut a tall one above and below.
+- A pack with a tall iris has other code than a pack without one where a pose is made and read: the pose of the life and that of the ball hold one number more. A pack with one style that is not tall is byte for byte what it was. A pack with styles for single eyes holds the new number for each of its styles, 4 bytes, also when none of them is tall, and finds a style in its table with 8 bytes more of code, once for a picture.
+
+`eye_tall_test_<name>` is built for the pack: it measures the height of each tall eye in the picture, and whether the edges of its outlines have room when the eye is as near as it comes.
+
 What a pack cannot do yet:
 
 - A file is named once. The left and the right eye of a pair, such as `cold` and `cold_right`, cannot both be in one pack.
@@ -227,7 +250,7 @@ A line that breaks one of these, names an eye that the pack does not have, gives
 
 `eye_styles_test_<name>` is built for the pack: it looks at each eye for the lids, the white and the line of its style, and presses the key in the middle of a fight, a glare, a blink and a stare. A build that names one style in place of the pack's, `-DEYES_STYLE=<name>`, leaves the eyes of `EYES_STYLES` as they are.
 
-**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 256 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
+**What it costs.** A pack with one style has its numbers written into the code, as the watch as it comes has: nothing is paid. A pack with styles for single eyes reads them from memory: 260 bytes of the firmware for each style, 8 bytes in each of the parts that wear one, and other code in the lids, the ball and the life than the watch as it comes was measured with. So its README says *measured* only after a watch has measured this pack: [Measured, or not](#measured-or-not).
 
 ## A character for single eyes
 
@@ -280,13 +303,14 @@ A file is named once, with all the eyes that have it, and there is room for 16 c
 - It names no eye, or one eye twice.
 - An eye whose character has no list of effects can show fewer than two of `EYES_EFFECTS`. With one it shows that one at every tap, and with none nothing. An effect that only closes the power, such as `Negative` or `Blood`, does not count, as it never comes first.
 - A character has an effect on its list that `EYES_EFFECTS` does not name, or an eye can show nothing of the list of its character. A list with one effect is right: the character has chosen it.
+- A character has a change on its list `Changes` that `EYES_CHANGES` does not name.
 - An effect or a change asks for a kind or a tag that the pack does not list.
 - A key does not lead to the next eye, or a change does not come to rest.
 - An eye that lives, is shaken and is tapped lights a pixel outside the round screen, is dark while it is open, or gives a picture that the panel would not show as it was drawn.
 
 Four more tests are built for it. `eye_change_test_<name>` compares every fast change between two of its eyes with the exact outlines: it finds a shape that goes too far beyond the rim. `effect_effects_test_<name>` looks at what the dice pick from its effects. `eye_styles_test_<name>` looks at the styles of its eyes, and `eye_characters_test_<name>` at their characters: see [A style for single eyes](#a-style-for-single-eyes) and [A character for single eyes](#a-character-for-single-eyes).
 
-The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists.
+The first test also tells what a pack carries for nothing, and does not fail for it: an effect that none of its eyes shows, and changes that no two of them get. Take those out of the lists. And it says if `EYES_CHANGES` names no change that two of its eyes may have, because one of them [does not turn](../changes/README.md#changes-for-an-eye-that-does-not-turn). That line begins with `NOTICE`, and `tools/check.py tests` shows it at its end.
 
 Two mistakes are found before the test runs. `EYES_FIRST` names an eye that `EYES_ORDER` does not have: the compiler says so. `EYES_ORDER` names an eye that is not drawn: the compiler stops in `packs/eye_designs.cpp`, at the line of the list, and `tools/eyes/bake_eyes.py --check` names the pack and the eye.
 
@@ -298,13 +322,13 @@ After the sheets it says what it has found, one line each:
 
 | The line begins with | It means |
 | --- | --- |
-| `refused:` | The pack is not finished. It names no character or no style, a character does not name its `OnShake`, a character names an effect that the pack does not build, or two characters are the same in every number and have the same effects. |
+| `refused:` | The pack is not finished. It names no character or no style, nobody has said `OnShake` for an eye, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. A character for a single eye that says a part of what shaking does is told here what it has from the character of its pack, and a fight that is hardly seen is named too. |
-| `shared:` | Several eyes have one character. If one of them is somebody else, it needs its own. |
+| `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first name on the list `Effects`. If one of them is somebody else, it needs its own. |
 
 The tests ask every pack for `OnShake`: `eye_sheet_pack_<name> shaken` says which character does not name it. Without that line an eye does not fight, whatever else its file says of a fight.
 
-`python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is no part of the check of a pull request yet, because `chainsaw` and `kimetsu` have no character of their own.
+`python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is a part of the check of every pull request.
 
 ## Heavy scenes at 30
 
@@ -351,7 +375,7 @@ Measured means one run of the measuring firmware on one watch. It lets the eyes 
 
 ### A pack that is too large for one run
 
-A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge`, `hawk_strike` and `twinkle`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
+A run on the watch may take 300 seconds. About 30 of them go to the free runs and the keys (2.5 more for each eye beyond the fourth), and each scene takes about 11: an effect that an eye can show, or a fight. The fight of the first eye and each of its effects that glow count three times: `glow`, `cero`, `chakra_surge` and `twinkle`. So a pack whose four eyes show four effects each, 24 scenes, needs all of it: the run of `byakugan` was cut before its end. Measure such a pack in two runs, each with a build of its own:
 
 ```bash
 idf.py -B build/byakugan_measure_1_2 -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan -DSTOPWATCH_EYES_PROFILE=ON -DSTOPWATCH_EYES_PROFILE_TO=2 build

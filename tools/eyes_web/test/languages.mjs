@@ -3,7 +3,7 @@
 //   node tools/eyes_web/test/languages.mjs <folder of the page>
 //
 // A visitor who is always the same one plays with the page in every language: looks at an eye, taps it, makes one of
-// their own, changes it and asks for its files. Every picture has to be the same in all of them. Another visitor changes the
+// their own, changes it, asks for its files and saves it as a pack. Every picture has to be the same in all of them. Another visitor changes the
 // language in between: from there on their page is the one of the visitor who had it from the beginning, word for word, with
 // every slider where it was.
 import { createHash } from "node:crypto";
@@ -36,8 +36,29 @@ for (const language of languages) {
 // which is told here and is no fault.
 for (const pack of PACKS) for (const [language, names] of Object.entries(NAMES[pack].missing))
   if (names.length) console.log(`packs/${pack}/README.md has no name in ${language} for ${names.join(", ")}. The page shows the English name, or for an eye without a line the name of its file.`);
+// Who the eyes are stands there too. An eye of a pack has it under its name, in every language; one that was made here has not.
+for (const pack of PACKS) {
+  const { told, eyes } = NAMES[pack], [file] = Object.keys(told);
+  for (const eye in told) {
+    need(eye in eyes, `words.js says who ${eye} is, and ${pack} has no such eye`);
+    for (const line of ["signature", "never", "shaken"]) for (const language of languages)
+      need(told[eye][line]?.[language] && languages.every((other) => other === language || told[eye][line][other] !== told[eye][line][language]),
+           `packs/${pack}/README.md does not say in ${language} what is ${line} of ${eye}`);
+  }
+  for (const language of languages) {
+    const { get, ask, settle, pictures } = openPage(page, { search: `?lang=${language}`, hash: `#${pack}/${file ?? ""}` });
+    await settle(() => ask("shown"));
+    need(get("who").hidden === !file, `${language}, ${pack}: the page ${file ? "does not say" : "says"} who the eye is`);
+    const does = WORDS[language][["dragDoes", "dragLooks", "dragPushes", "dragNothing"][ask("engine")._eye_on_finger()]];
+    need(does && get("drag-does").textContent === does, `${language}, ${pack}: of a finger the page says "${get("drag-does").textContent}", and not "${does}"`);
+    if (!file) continue;
+    for (const line in told[file]) need(get(`who-${line}`).textContent === told[file][line][language], `${language}, ${pack}: ${line} of ${file} is "${get(`who-${line}`).textContent}"`);
+    pictures(70), get("edit").click(), pictures(5);
+    need(get("who").hidden, `${language}, ${pack}: an eye that was made here is said to be ${file}`);
+  }
+}
 // The names of keys in the code: such a word with a capital in the middle is nothing else there.
-for (const file of ["own.js", "editor.js", "page.js"])
+for (const file of ["own.js", "packfile.js", "cost.js", "editor.js", "page.js", "visitor.js"])
   for (const [, key] of readFileSync(join(page, file), "utf8").matchAll(/"([a-z]+[A-Z]\w*)"/g))
     need(key === "textContent" || key in WORDS.en, `${file} asks for "${key}", and no language has it`);
 
@@ -116,7 +137,12 @@ async function visit(language, turn) {
   await settle(() => browser.workers.length);
   const all = counts.map((one, i) => ({ ...one, value: 1234567, share: i ? 0.5 : 10 }));
   browser.workers.at(-1).onmessage({ data: { part: 0.4, beyond: [], counts: all } }), say("a part of the cost sheet");
-  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } }), say("the cost sheet");
+  // The pack of a heavy eye asks for 30 pictures a second, also when its files are already on the screen as that is found.
+  const at30 = () => get("texts").textContent.includes("#define EYES_AT_30 Heavy");
+  get("request").click(), need(!at30(), `${language}: a pack asks for 30 pictures a second, and its eye is not heavy`);
+  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } });
+  need(at30(), `${language}: the pack of a heavy eye does not ask for 30 pictures a second`);
+  get("files-done").click(), say("the cost sheet");
 
   get("file").files = [{ size: 10, text: async () => "{}" }];
   get("file").send("change");
@@ -125,9 +151,35 @@ async function visit(language, turn) {
   need(get("texts").children.length === 6, `${language}: there are not three files for a pull request`);
   get("file-name").value = "Class", get("file-name").send("input"), say("a wrong name");
   get("files-done").click();
+
+  // A file of a pack: their eye is saved as one and opened again, and one that is none is refused.
+  let saved = null;
+  ask("(use) => { download = use; }")((_, bytes) => { saved = bytes; });
+  const openPack = async (bytes) => {
+    get("visitor").hidden = true;
+    get("pack-file").files = [{ size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }];
+    get("pack-file").send("change");
+    await settle(() => !get("visitor").hidden);
+  };
+  get("save-pack").click();
+  for (const id of ["save-title", "save-author", "save-licence"]) get(id).value = "A1";
+  say("a pack to be saved"), get("save-file").click();
+  need(saved, `${language}: no pack is saved: "${get("save-wrong").textContent}"`);
+  get("saving-done").click(), await openPack(saved), await settle(() => ask("visitor && shown?.inFile"));
+  browser.pictures(40), say("their pack is opened");
+  await settle(() => browser.workers.at(-1).job?.places);
+  const sheet = (more) => browser.workers.at(-1).onmessage({ data: { place: 0, beyond: [], counts: all, ...more } });
+  sheet({ part: 0.4 }), say("a part of the sheet of their pack"), sheet({ part: 0.9, beyond: ["more"] }), say("their pack is heavy");
+  sheet({ part: 1 }), say("the sheet of their pack"), sheet({ failed: "it broke off" }), say("their pack cannot be counted");
+  saved[60] ^= 1, await openPack(saved), say("a pack that is broken");
+  need(get("visitor-wrong").textContent, `${language}: a broken pack is not refused`);
+  get("visitor-close").click(), get("visitor-close").click(), await settle(() => ask("!visitor && shown && !shown.inFile"));
+  ask("go(items.at(-1))"), browser.pictures(70), get("edit").click(), browser.pictures(70);
   if (turn) turn(browser);  // Back: now all controls are drawn in the first language, and stand there as the other one comes.
   get("shapes").children[0].click(), get("bar").children[1].click();
   if (turn) turn(browser);
+  field("shadow_light", 0.7);
+  get("request").click(), need(!at30(), `${language}: an eye that has changed is heavy before it is counted`), get("files-done").click();
   say("all of it"), get("delete").click(), say("before it is deleted");
   get("done").click(), browser.pictures(40), say("the end");
   return { pictures, hash: hash.digest("hex"), seen, browser };
@@ -137,9 +189,12 @@ const visits = {};
 for (const language of languages) visits[language] = await visit(language);
 const { pictures, hash } = visits.en;
 need(pictures > 300, "the page has hardly drawn");
-// What stays as it is in every language: the name of the project and of its form of pull requests, the switch, and what is typed.
-const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb"];
-const latin = (text) => text.match(/[A-Za-z]{2,}\d?/g) ?? [];
+// What stays as it is in every language: the name of the project and of its form of pull requests, the switch, what is typed,
+// and the name of the licence of the shapes.
+const Same = ["Irisling", "pull", "request", "English", "true", "false", "A1", "rrggbb", "AND", "CC", "BY", "SA"];
+// And a name from the code, as the whole that it is.
+const Code = /\bpack\.h\b|\bEYES_AT_30\b/g;
+const latin = (text) => text.replace(Code, "").match(/[A-Za-z]{2,}\d?/g) ?? [];
 // A name may have Latin letters in any language, as BLEACH has in Japanese. And where the pages of the packs have no name in
 // a language, the page shows the English one.
 const named = (language) => Object.values(NAMES).flatMap(({ called, series, eyes }) =>
@@ -185,6 +240,8 @@ const heard = new Set();
       says([[name, now[name].map((value, k) => k === i ? value + by : value)]]);
   }
   says([["skin_full", 3], ["skin_end", 1]]);
+  says([["iris_tall", 1.4], ["fight_down", 1.2]]);
+  says([["iris_size", now.iris_size * 1.05]]), says([["iris_size", now.iris_size * 0.8], ["whole_eye", false]]);
   for (const language of languages) if (language !== "en")
     for (const text of heard) need(visits[language].browser.ask(`sentence(${JSON.stringify(text)})`) !== text, `${language}.js cannot say "${text}"`);
 }

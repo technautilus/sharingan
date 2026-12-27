@@ -33,7 +33,7 @@ bool sound(const Pose& pose)
 {
     // A fight may go further than the look of a calm eye.
     const float more = std::max(1.0f, f::FightReach), reach = more * f::LookWide + f::TinyJump + 1e-4f;
-    for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, pose.press,
+    for (float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white, float(pose.press),
                          pose.near, pose.tight, pose.split, pose.turn, pose.glow})
         if (!std::isfinite(number)) return false;
     return part(pose.upper) && part(pose.lower) && part(pose.glare) && part(pose.white) && part(pose.glow) &&

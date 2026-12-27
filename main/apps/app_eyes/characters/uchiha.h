@@ -186,4 +186,7 @@ inline constexpr float UprightPace = 6.0f;
 // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
 inline constexpr Listed Effects[] = {{"every"}};
 
+// Its change into the next eye: none of its own. The pack says it by the kinds of the two eyes.
+inline constexpr Named Changes[] = {{"none"}};
+
 }  // namespace eyes::feel

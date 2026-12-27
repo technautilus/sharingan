@@ -90,11 +90,27 @@ The light of the iris goes out, and the next eye lights up in the dark. The eye 
 
 ## Changes for an eye that does not turn
 
-The turning of the pattern is a trait of the Sharingan. These four do not turn the eye: `NewPupil`, `Surface`, `Bloom` and `Kindle`. All others do. For a pack in which no eye turns, name only these. The last one must fit every pair of eyes that is left, and `Bloom` does:
+The turning of the pattern is a trait of the Sharingan. Whether an eye turns is said by its character: `Turns` ([The finger, and who turns](../README.md#the-finger-and-who-turns)). If one of two eyes does not turn, nothing turns between them, whatever the pack names. What still spins from a finger or from the change before stops when the key is pressed.
+
+<img src="../../../../docs/images/changes/without-a-turn.gif" width="380" alt="The same keys in the pack kimetsu, on two screens: on the left each eye spins into rings and the next one comes out of them, on the right the pupil opens as wide as the iris and closes on the next eye, and nothing turns">
+
+*The same keys with the eyes of the pack `kimetsu`, and `Rings` as the only change of the list. On the left the eyes turn. On the right they do not, as their characters say.*
+
+| Change | Between two eyes of which one does not turn |
+| --- | --- |
+| `NewPupil`, `Surface`, `Bloom`, `Kindle` | As always: they have no turn |
+| `Dilate`, `Tomoe`, `Kamui`, `Snap` | The same without the turn |
+| `Rings`, `Awakening`, `Ripples`, `Eternal` | Never. They live by their turn: they spin into rings, or their shapes swing on their way. The next name in the list is asked |
+
+If the last name of the list is one of those that live by their turn, such eyes get `Dilate` without its turn in its place. The test of the pack and its sheet then say that the pack names no change for them. For a pack in which no eye turns, name only changes that need no turn. The last one must fit every pair of eyes that is left. `Bloom` and `Dilate` do:
 
 ```cpp
 #define EYES_CHANGES Kindle, Surface, Bloom
 ```
+
+## An eye that names its own change
+
+A character may name the change for its eye: `inline constexpr Named Changes[] = {{"Kindle"}};`. It goes before the list of the pack, and it does not matter then for which eyes the change is meant. [The guide](../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first.
 
 ## How to select a change
 
