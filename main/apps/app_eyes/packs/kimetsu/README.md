@@ -1,10 +1,10 @@
 # kimetsu: four eyes of Demon Slayer
 
 <p>
-<img src="../../../../../docs/images/patterns/tanjiro.gif" width="170" alt="Tanjiro's eye: a crimson iris, nearly black in its upper part with a jagged lower edge, and a white pupil, looking about and blinking">
-<img src="../../../../../docs/images/patterns/nezuko.gif" width="170" alt="Nezuko's eye: a pink iris, dark plum above a jagged edge and nearly white below, with a white diamond for a pupil">
-<img src="../../../../../docs/images/patterns/rengoku.gif" width="170" alt="Rengoku's eye: a white dot in a red disc in a gold iris with a dark outline">
-<img src="../../../../../docs/images/patterns/muzan.gif" width="170" alt="Muzan's eye: an upright slit in an iris that glows from salmon in the middle to red at the rim, with fine dark strokes">
+<img src="../../../../../docs/images/patterns/tanjiro.gif" width="170" alt="Tanjiro's eye: a crimson iris, nearly black in its upper part with a jagged lower edge, and a white pupil, under a heavy dark line in light skin, looking about and blinking">
+<img src="../../../../../docs/images/patterns/nezuko.gif" width="170" alt="Nezuko's eye: a pink iris, dark plum above a jagged edge and nearly white below, with a white diamond for a pupil, under a blue black line that ends in a climbing lash">
+<img src="../../../../../docs/images/patterns/rengoku.gif" width="170" alt="Rengoku's eye: a white dot in a red disc in a gold iris that stands free in its white, in an eye torn open">
+<img src="../../../../../docs/images/patterns/muzan.gif" width="170" alt="Muzan's eye: an upright slit in an iris that glows from salmon in the middle to red at the rim, half hidden by a black, heavy lid">
 </p>
 
 Four eyes of *Demon Slayer: Kimetsu no Yaiba*, each drawn after stills of the anime, so that somebody who has seen the series knows whose eye it is.
@@ -18,7 +18,24 @@ The keys go through the four, and the last is followed by the first. Each has ha
 
 ![The four eyes and Makima's, shaken weakly above and hard below](../../../../../docs/images/character-kimetsu-chainsaw-shaken.gif)
 
-*From the left Tanjiro, Nezuko, Rengoku and Muzan; the last eye is [Makima's](../chainsaw/README.md). Above they are shaken weakly and below hard, for as long as the bar is white. Tanjiro fights, and shaken hard he is gone for half a second. Nezuko is rocked to sleep, and shaken hard she fights and then sleeps. Rengoku fights both times. Muzan is not moved, and shaken hard he shuts the eye until it is over.*
+*From the left Tanjiro, Nezuko, Rengoku and Muzan; the last eye is [Makima's](../chainsaw/README.md). Above they are shaken weakly and below hard, for as long as the bar is white. Tanjiro fights with angry lids, and shaken hard he is gone for half a second. Nezuko is rocked to sleep, and shaken hard she fights and then sleeps. Rengoku fights both times, and beams when it is over. Muzan is not moved, and shaken hard he shuts the eye until it is over.*
+
+## The skin and the line
+
+![The four eyes and Makima's: at rest, with a third of a smile, laughing with shut lids, shut, half worried and wholly worried](../../../../../docs/images/faces-kimetsu-chainsaw.png)
+
+*From above Tanjiro, Nezuko, Rengoku, Muzan and [Makima](../chainsaw/README.md). From the left at rest, a third of a smile, the laugh with shut lids, shut as in a blink, half worried, worried. The sheet shows what the lids can do. Which of these faces an eye has is said by its character: Muzan, for one, never smiles.*
+
+Each eye has a skin and a line of its own. The widths were measured in stills, in radii of the iris, and the stills were opened on 28 December 2026. None of them is in the repository.
+
+| | Measured in the still | Here |
+| --- | --- | --- |
+| **Tanjiro** | His face from the front, on [the official page of the Mugen Train arc](https://kimetsu.com/anime/mugenresshahen_tv/character/). The upper line is 0.27 to 0.38 wide, a dark red brown, and stops in two hanging ends: the steep sides of the eye have no line. The lower one is 0.04 to 0.07, and only under the iris. The skin is that of a still by day, [episode 25](https://demonslayer-anime.com/risshihen/story/25.html). | 0.32 above and 0.06 below. |
+| **Nezuko** | The same page. The line is blue black, 0.24 to 0.32 over the iris and 0.41 towards the outer corner, where one lash climbs far out of the eye. The skin is paler than her brother's. | 0.32, and a lash that climbs. It is a third as long as in the still, because the round screen ends there. |
+| **Rengoku** | The same page, in the light of his fire. The line is 0.42 to 0.55 and climbs at the outer corner, a dark red brown. It goes on around the lower lid. The iris is small, and the eye reaches 2.3 radii to the outer corner. | 0.42 above, 0.09 below. The iris takes 44 % of the screen and not 54 %, so it stands free in its white. The eye reaches 1.9 radii: further out its corner would leave the screen while the eye gets its size. The tone of the skin is mine, near that of a small picture of him by day. |
+| **Muzan** | His calm face from the front in the Hashira training arc, a still in [an article of Oricon](https://www.oricon.co.jp/news/2333634/), and his face under the hat, [episode 8](https://demonslayer-anime.com/risshihen/story/08.html). The band above is 0.37 to 0.56 wide and nearly black, and runs out beyond both corners. Below there is a line of 0.11 from corner to corner. The lid hides nearly half of the iris. | 0.48 above and 0.12 below. The lid hides a quarter of the iris, so that the slit is seen. The skin is a tone between his face in the light and in the shade: in the stills it always lies in the shade. |
+
+Shut, each eye is one stroke, as the series draws a sleeping or laughing face (Nezuko in [episode 21](https://demonslayer-anime.com/risshihen/story/21.html)), but for Muzan and Rengoku, whose stroke is a little heavier.
 
 ## Profiles
 
@@ -36,11 +53,11 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Habits | Rests on you for four to eight seconds. His glances aside are short, and he comes back; he never loses interest. Ordinary, whole blinks. Mine, from his kindness and his attention to others. |
 | A tap | He is with you at once: the lids open, a breath, and then his power. |
 | A finger | His look follows the finger for as long as it stays. Mine. |
-| Shaking | A touch leaves him unmoved. From there on he fights, and holds one point for longer than others do: in the house of the drums "the rooms rotate each time the tsuzumi drum is played", and he fights on. [3] At the hardest he loses for a moment, with the white eye and the tiny pupil that his own series draws for him in its comic moments [4], and is back at once. |
+| Shaking | A touch leaves him unmoved. From there on he fights, and holds one point for longer than others do: in the house of the drums "the rooms rotate each time the tsuzumi drum is played", and he fights on. [3] At the hardest he loses for a moment, with the white eye and the tiny pupil that his own series draws for him in its comic moments [4], and is back at once. While he fights his lids are angry, by 0.6 and not by the whole, because he is kind. That number is a choice. |
 | Effects | The thread. The breath alone, without the stroke. |
 | Never | `Glow`, `Afterimage`, `Negative`, `Heartbeat`: no source has his eyes shine or double. A lid that hangs, a stare that presses on you, a long look away, an X, a spiral. |
 | Not known | How he blinks and where he looks. Whether he finds the thread by smell. A scene in which he is dizzy. |
-| Not possible yet | The thread as a line in the eye. A lid that slants with worry, or in anger while he fights. |
+| Not possible yet | The thread as a line in the eye. A lid that slants with worry. |
 
 **Sources.** [1] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 竈門炭治郎. [2] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episodes 1, 3 and 22. [3] The official story of [episode 12](https://demonslayer-anime.com/risshihen/story/12.html). [4] Official cards of episodes 7, 10 and 17, found by the developer of the shaking: [7](https://www.suruga-ya.jp/product/detail/892028750), [10](https://kimetunoyaiba.blog.jp/archives/5723549.html), [17](https://www.suruga-ya.jp/kaitori/kaitori_detail/892033738).
 
@@ -72,11 +89,11 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | Habits | He looks straight at you for five to eight seconds, then far aside and back at once. Few blinks, quick and whole. Now and then the eye glows a little by itself: "His burning eyes mirror the flames that he wields". [5] The look and the blinks are mine. |
 | A tap | Answered at once, with the lids wide. |
 | A finger | The iris is pushed and springs back at once: he stands. Mine. |
-| Shaking | He fights at the lightest shaking of the four, fast and far, with light in the look afterwards. On the train the demon says of him 「これが柱の力」, this is the power of a Hashira. [3] Never dizzy. |
+| Shaking | He fights at the lightest shaking of the four, fast and far. Then he beams at you, with light in the look: he is 明るく快活, bright and cheerful [2]. That the lower lid shows it, and by 0.7, is a choice. On the train the demon says of him 「これが柱の力」, this is the power of a Hashira. [3] Never dizzy. |
 | Effects | The ninth form. The first form, one rush: he "charges towards his opponent at high speed". [4] |
-| Never | `Afterimage`, `Negative`, `Heartbeat`. A lid that hangs, a slow blink, tiredness. |
+| Never | `Afterimage`, `Negative`, `Heartbeat`. A lid that hangs, a slow blink, tiredness. Angry lids in a fight. |
 | Not known | Where he looks when he speaks. To whom he says 「心を燃やせ」, set your heart ablaze, which is the title of an episode. [3] |
-| Not possible yet | Flames around the iris. A grin of the lower lid. A fight that does not end in narrowed lids. A smaller iris in a wider eye, as the stills have it. |
+| Not possible yet | Flames around the iris. |
 
 **Sources.** [1] [List of characters](https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters), Wikipedia. [2] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 煉獄杏寿郎. [3] [Abema Times](https://times.abema.tv/articles/-/8668006). [4] [Otakumode](https://otakumode.com/otapedia/anime/kimetsu_no_yaiba_demon_slayer/kyojuro_rengoku). [5] [Epicstream](https://epicstream.com/article/best-demon-slayer-character-eyes).
 
@@ -114,15 +131,15 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | The signatures | Not built. A tap shows one of the four effects of the pack, in every eye. | An effect for each, and a list of effects for single eyes. |
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
 | A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | `OnFinger` in the characters of Nezuko, Rengoku and Muzan. |
-| After the shaking | Rengoku's lids narrow, as after any fight. | A grin of the lower lid after a fight. |
 
 ## What it names
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. |
+| The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h), which is Tanjiro's: the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
+| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
-| What its power shows | `Afterimage, Glow, Heartbeat, Negative`. Not the turn: these eyes have an above and a below, and would stand on their heads. |
+| What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |
 | How one eye turns into another | `Dilate`: the pupil opens as wide as the iris and closes on the next eye. To Muzan and away from him `Kindle`: the light goes out, and the other eye lights up. His character names it. |
 | The eyes | [`tanjiro`](../../../../../tools/eyes/patterns/tanjiro.py), [`nezuko`](../../../../../tools/eyes/patterns/nezuko.py), [`rengoku`](../../../../../tools/eyes/patterns/rengoku.py) and [`muzan`](../../../../../tools/eyes/patterns/muzan.py), which [the page of the eyes](../../../../../tools/eyes/patterns/README.md#eyes-of-other-series) describes. |
 
@@ -131,8 +148,10 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 A still of the series shows more than this pack does. What is missing is missing because a pack is data, and the engine has no word for it today:
 
 - **The tall iris.** Tanjiro's and Nezuko's iris is an upright oval, about 1.25 times as high as wide. Here it is a circle.
-- **A lid for each eye.** Rengoku's eye is wide open, with white all around the iris, and Muzan's is narrow under a heavy lid. The engine can do that now, with [a style for single eyes](../README.md#a-style-for-single-eyes), but these two styles are not made yet: all four have that of the two children.
-- **The lashes**, and the highlights that lie over the iris. A [line along the lids](../../README.md#make-a-style) can be drawn now, and this style has none yet.
+- **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)), and a dark violet shade lies around both lids ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). The skin is one tone, and nothing can be drawn on it.
+- **Single lashes.** Nezuko has two or three small ones at each end of the lower lid, and a second one under the long lash. A line can say one point for each corner.
+- **The fold above the lid,** a thin line that all of them have, also over a shut eye, and the shade beside the nose.
+- **The highlights** that lie over the iris.
 
 ## Build it
 
@@ -145,7 +164,7 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 
 ## Measured on the watch
 
-**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The iris is larger than that of the watch as it comes, so at rest a picture lights 62,290 pixels, 63 % more than a picture of the watch as it comes that is alike. Its lids dim 17,991 pixels in one picture, 83 % more than the heaviest measured picture of the watch as it comes, and its halo has 40 % more pixels. Its tables take 5,598 bytes more of the fast memory, of which the watch has 19,875 left. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
+**Not measured on a watch yet.** The firmware compiles with it without a warning, and its tests pass on the computer. Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what to look at there. The skin lights the whole screen, 170,580 pixels, 90 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 21 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,270 bytes more of the fast memory, of which the watch has 19,875 left, and the code of the line and the skin takes about 6.5 KB more: the log of the watch has to say whether all of it finds room. [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
 ## Where the designs come from
 
@@ -160,6 +179,25 @@ The names and designs belong to *Demon Slayer: Kimetsu no Yaiba* by Koyoharu Got
 | `nezuko` | Nezuko | 祢豆子 | 竈門禰豆子 |
 | `rengoku` | Rengoku | 炼狱 | 煉獄杏寿郎 |
 | `muzan` | Muzan | 无惨 | 鬼舞辻無惨 |
+
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `tanjiro` | Signature | It rests on you for four to eight seconds. When it looks aside, it soon comes back to you. | 它注视你四到八秒。看向别处时，很快又回到你身上。 | 四秒から八秒あなたを見つめます。よそを見ても、すぐあなたに戻ります。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | It fights: its look jumps from point to point. When it is hard, the eye is white with a small dot for a moment first. At the end it narrows its lids. | 它会战斗：视线从一点跳到另一点。用力摇晃时，眼睛会先有一瞬变成全白，只剩一个小点。最后它眯起眼睛。 | 戦い始め、視線が点から点へ跳びます。強く揺さぶると、その前に一瞬、目が真っ白になり小さな点だけが残ります。最後に目を細めます。 |
+| `nezuko` | Signature | Its look drifts off, and it blinks slowly, often only half way. A tap opens its lids all the way. | 视线会飘走，眨眼很慢，常常只眨到一半。点一下，眼睛就完全睁开。 | 視線がふらりと離れ、まばたきはゆっくりで、途中までしか閉じないこともよくあります。タップすると目を大きく見開きます。 |
+| | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
+| | Shaken | Light shaking rocks it: the lids sink further and further. When it is hard, it fights. After both it sleeps for some seconds. | 轻轻摇晃会把它哄困：眼睑越沉越低。用力摇晃时它会战斗。两种情况之后，它都会睡几秒。 | 軽く揺さぶると、あやされるようにまぶたが下がっていきます。強く揺さぶると戦います。どちらのあとも、数秒眠ります。 |
+| `rengoku` | Signature | It looks straight at you, jumps far aside and is back at once. Now and then it glows by itself. | 它直视你，视线远远跳开，又立刻回来。偶尔会自己发光。 | まっすぐあなたを見て、遠くへ視線を跳ばし、すぐに戻ります。ときどきひとりでに光ります。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | The lightest shaking is enough to make it fight. Then it narrows its lids and shines. | 最轻的摇晃就足以让它战斗。停下后，它眯起眼睛并发光。 | ごく軽く揺さぶるだけで戦い始めます。収まると目を細めて光ります。 |
+| `muzan` | Signature | It looks past you and comes back to you, always after the same time, like a clock. | 它看向你身旁，再回到你身上，每次间隔都一样，像钟表。 | あなたの横へ目をやっては戻ります。間隔はいつも同じで、時計のようです。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, it shuts until that is over. Then it looks at you for a long time. | 轻轻摇晃时它不动。用力摇晃时，它闭上眼睛，直到停下。之后它会久久地看着你。 | 軽く揺さぶっても動きません。強く揺さぶると、収まるまで目を閉じます。そのあと、長くあなたを見つめます。 |
 
 ## Made by
 

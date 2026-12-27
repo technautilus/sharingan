@@ -159,6 +159,22 @@ So the eyes themselves ask for less than those of the default. The skin lights t
 | `imu_shadow` | The shadow of Imu | 伊姆的影子 | イムの影 |
 | `imu` | Imu | 伊姆 | イム |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `mihawk` | Signature | It rests on you for a long time without a blink. Its power is one thrust: the iris is before you at once, stands still, and draws back. | 它长时间注视你，不眨眼。它的力量是一击：虹膜一下子到你面前，停住，再退回。 | まばたきせずに長くあなたを見つめます。力は一突きです。虹彩が一瞬で目の前に来て止まり、また退きます。 |
+| | Never | Shines, by itself or with its power. | 发光，无论是自己发光，还是发动力量时。 | 光ること。ひとりでに光ることも、力を使って光ることもありません。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `imu_shadow` | Signature | Its look sweeps slowly to the side and back. With its power it comes nearer for about three seconds, so slowly that you see it late. | 视线慢慢扫向一侧，再回来。发动力量时，它在大约三秒里不断靠近，慢得让你很晚才发现。 | 視線がゆっくり横へ流れて戻ります。力を使うと三秒ほどかけて近づきます。ゆっくりなので、気づくのが遅れます。 |
+| | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `imu` | Signature | It has the habits of the shadow: slow blinks, and a look that sweeps to the side and back. Its power is the same slow coming nearer. | 它的习惯和影子一样：慢慢眨眼，视线扫向一侧再回来。它的力量也一样，是慢慢靠近。 | 影のときと同じ癖です。ゆっくりまばたきし、視線が横へ流れて戻ります。力も同じで、ゆっくり近づいてきます。 |
+| | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+
 ## Made by
 
 Yunho Ding, with Claude. MIT licence for the drawings and the numbers, which are own work: no picture was copied. The characters belong to Eiichiro Oda, Shueisha and Toei Animation. This is a work of fans, and has nothing to do with them.

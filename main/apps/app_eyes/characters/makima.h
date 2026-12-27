@@ -76,6 +76,13 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 inline constexpr float PaceVaries   = 0.0f;
 inline constexpr float CastAgain    = 0.60f;
+inline constexpr int FollowOf       = 4;  // One time in so many a second effect follows the first.
+
+// What is around a use of its power: of four of them so many begin with a blink, and so many with a look aside. Of
+// three so many end in a blink.
+inline constexpr int BlinkBefore     = 1;
+inline constexpr int AsideBefore     = 1;
+inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. However hard it is, it does not move her: shot in episode 8, she "denies getting shot at all". One slow blink
 // comes when it is over.

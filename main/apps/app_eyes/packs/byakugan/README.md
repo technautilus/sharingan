@@ -34,13 +34,15 @@ No eye shows an effect of another one: the list of each is in its character. Ton
 
 **Under a finger** nothing turns either. It pushes the look of Hinata away a little, and she comes back softly. Neji does nothing: he has seen it coming. The iris of Toneri is pushed away and comes back slowly. The look of Boruto goes with the finger, exactly.
 
-**When you shake the watch:** weak shaking does not move Neji and Toneri. The look of Hinata flits, and her lids sink. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+**When you shake the watch:** weak shaking does not move Neji and Toneri. Hinata gets dizzy: her look swims, and then a spiral turns in her eye until she blinks it away. Boruto is wide awake at once, and his light comes on. Hard shaking makes Neji follow each blow with a short jump, and when it is over he glares at you, without a light. The lids of Toneri fall to the slit and stay there for two seconds, without a light.
+
+![Four eyes shaken hard for three seconds: a spiral turns in the pale eye of Hinata, Neji follows each blow and then glares, the lids of Orochimaru spring open once, and a spiral turns in the green eye of Sakura](../../../../../docs/images/shaken-calm-and-dizzy.gif)
+
+*From the left Hinata and Neji of the pack [`byakugan`](../byakugan/README.md), Orochimaru and Sakura of [`orochimaru`](../orochimaru/README.md), shaken as hard as can be.*
 
 **What is missing**, because the engine cannot draw it yet:
 
 - **The veins of the activated Byakugan.** They swell in the skin beside the eye, and a fan looks for them first. The skin has a colour now, but only one: the watch cannot draw a mark on it.
-- **Dizziness.** When Hinata is shaken hard she should get dizzy. Until the engine has that, her look flits and her lids sink.
-- **Another end for weak than for hard shaking.** Neji should glare at you only when it was hard. So he ends both with one quick blink.
 - **The colour of the lines of the Tenseigan.** In the anime the petals are drawn in white light on blue, with soft rays between them. Here every shape is black, so the petals have black lines, and the rays are left out: in black they would be ticks.
 
 ## Profiles
@@ -59,11 +61,11 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Habits | Looks at you for two or three seconds, then down and a little aside, for a second or two. The upper lid comes down with each slip: the iris fills the eye, so a look that only goes aside is hardly seen, and she never has one by herself. Soft, whole blinks, 12 in a minute: her unrest is in the look and not in the lids. That she looks down, and how she blinks, are conclusions from her shyness. |
 | A tap | A small start: the look slips away. Then it is on you, the lids a little wider and quite still, and holds yours for seven seconds or more: twice as long as she ever does otherwise. The two halves of the scene in [2]; a conclusion. |
 | A finger | The look gives way a little, then comes back to see who it is. A conclusion, without a source. |
-| Shaking | Weakly: the look flits back and forth, as before Neji. [2] Hard: she cannot keep up and the lids sink. Then she looks at you again and holds it: Neji strikes her down, and she stands up each time. [3] |
+| Shaking | Weakly: the look swims to and fro, as it flits before Neji. [2] Hard: she cannot keep up and is dizzy, with a spiral and never with an X, which would make fun of her. The spiral is a choice. Then she looks at you again and holds it: Neji strikes her down, and she stands up each time. [3] |
 | Effects | `SoftBeats`, two soft beats, and only while she holds your look: her fear in [2], and her love for Naruto, for whom she steps before Pain although she knows that she cannot win. [4] |
 | Never | A glare, a cold long stare, a light in the eye, the negative, a second picture. Not the far sight: that belongs to the Byakugan in use. No X when shaken: it would make fun of her. |
 | Not known | How she blinks. Whether she looks down or only aside. |
-| Not possible yet | Dizziness when shaken hard. |
+| Not possible yet | Lids that sink while she is dizzy. A long look at you after it: she blinks once and rests on you as at any other time. |
 
 **Sources.** [1] [Hinata Hyūga](https://naruto.fandom.com/wiki/Hinata_Hy%C5%ABga), "Personality", Narutopedia. [2] Naruto, episode 46 (chapters 78 and 79), as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html); in short on [the official site](https://naruto-official.com/en/anime/naruto1/list/01_270). [3] Naruto, [episode 47](https://naruto.fandom.com/wiki/A_Failure_Stands_Tall!) and [chapter 80](https://naruto.fandom.com/wiki/Crossing_the_Limit%E2%80%A6). [4] Naruto, [chapter 437](https://naruto.fandom.com/wiki/Confession); Shippūden, episode 166.
 
@@ -81,7 +83,7 @@ They are four people, so each eye has a character of its own. Hinata and Neji ha
 | Effects | `Farsight`: a Byakugan can look at anything within its range and pick out one place. His reaches 50 metres at first and later at least 800. [4] |
 | Never | A look aside out of boredom, trembling, dizziness, a heartbeat, a glow, a second picture. Nor the negative, although the anime draws what a Byakugan sees "in an inverted black and white colour scheme" [4]: that is the world that he sees, and not how his eye looks. |
 | Not known | How he blinks. Whether his eye was drawn just so in the Chūnin Exams too: no still of episode 46 was at hand to compare. |
-| Not possible yet | The veins that swell beside the eye when it is used. A glare after hard shaking alone. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
+| Not possible yet | The veins that swell beside the eye when it is used. Lids that grow heavy after much use: who uses the Byakugan too long has to rest. [6] |
 
 **Sources.** [1] [Neji Hyūga](https://naruto.fandom.com/wiki/Neji_Hy%C5%ABga), "Personality", Narutopedia. [2] Shippūden, episode 376: [the still](https://naruto.fandom.com/wiki/File:Byakugan.png). [3] Naruto, episode 46, as told by [Recap Avalanche](http://recapavalanche.blogspot.com/2009/01/episode-46-byakugan-battle-hinata-grows.html). [4] [Byakugan](https://naruto.fandom.com/wiki/Byakugan), "Abilities" and "Trivia", Narutopedia, after chapters 195, 196 and 263. [5] Naruto, [episode 61](https://naruto.fandom.com/wiki/Ultimate_Defence:_Zero_Blind_Spot!) (chapters 100 to 102). [6] Naruto, chapter 540, page 4, as named in [4].
 
@@ -204,6 +206,25 @@ Without the line and the skin most of what is more comes from the large iris: th
 | `byakugan_active` | Activated Byakugan (Neji) | 白眼·开（日向宁次） | 白眼・発動（日向ネジ） |
 | `tenseigan` | Tenseigan (Toneri) | 转生眼（大筒木舍人） | 転生眼（大筒木トネリ） |
 | `jogan` | Jōgan (Boruto) | 净眼（漩涡博人） | 浄眼（うずまきボルト） |
+
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `byakugan` | Signature | It cannot hold your look: its own slips down and aside, and comes back. After a tap it stays on you, and the iris swells twice, softly. | 它不敢一直与你对视：视线向斜下方滑开，又回来。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 目を合わせ続けられず、視線が斜め下へそれては戻ります。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
+| | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
+| | Shaken | Its look jumps from point to point, and the lids sink. Then it looks at you again and holds that. | 视线从一点跳到另一点，眼睑下沉。停下后，它重新看向你，并保持不动。 | 視線が点から点へ跳び、まぶたが下がります。収まると再びあなたを見て、そのまま見つめます。 |
+| `byakugan_active` | Signature | It hardly ever looks aside. Its power is the far sight: the iris comes nearer in two short pulls and goes back softly. | 它几乎不看别处。它的力量是远视：虹膜分两次短促地靠近，再轻轻退回。 | ほとんど目をそらしません。力は遠くを見ることです。虹彩が二度短く近づき、静かに戻ります。 |
+| | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look follows with short jumps, and one quick blink ends that. | 轻轻摇晃时它不动。用力摇晃时，视线以短促的跳动跟随，停下后快速眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると視線が短く跳んで追い、最後に一度素早くまばたきします。 |
+| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Its power is three swells of light, each larger than the last. | 平时几乎闭着，偶尔慢慢睁开。它的力量是三次涌起的光，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。力は三度の光のうねりで、だんだん大きくなります。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, it fights, and then its lids hang down to a slit for about two seconds, without a light. | 轻轻摇晃时它不动。用力摇晃时它会战斗，之后眼睑垂成一条缝，约两秒，没有光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと二秒ほど、光のないまま細い隙間までまぶたが下がります。 |
+| `jogan` | Signature | It lights up by itself. With its power it shines, and mostly it also looks at a place beside you where you see nothing. | 它会自己亮起来。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ひとりでに光ります。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所も見ます。 |
+| | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
+| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it narrows its lids and shines. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると目を細めて光ります。 |
 
 ## Made by
 

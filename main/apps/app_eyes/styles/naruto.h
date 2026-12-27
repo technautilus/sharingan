@@ -26,7 +26,7 @@ inline constexpr Outline Shape  = {-1.62f,
                                    {0.70f, 1.50f, 1.60f},
                                    {0.50f, -1.25f, 0.80f},
                                    {0.75f, 1.28f, 1.60f},
-                                   {0.70f, 1.22f, 1.10f}};
+                                   {0.15f, 0.85f, 1.10f}};
 inline constexpr float IrisSize = 0.44f;  // The iris takes this part of the screen: so all of the eye fits on it.
 
 // Where the lids stand. Each has a number from 0, wide open, to 1, shut; the lower one has a short way. At the number

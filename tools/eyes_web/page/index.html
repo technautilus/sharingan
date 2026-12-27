@@ -52,7 +52,7 @@
     </dl>
     <ul id="hints">
       <li><b data-word="tap"></b> <span data-word="tapDoes"></span></li>
-      <li><b data-word="drag"></b> <span data-word="dragDoes"></span></li>
+      <li><b data-word="drag"></b> <span id="drag-does"></span></li>
       <li id="keys"><b>&larr; &rarr;</b> <span data-word="keysDo"></span></li>
       <li><button id="shake" class="shaker"><i></i><span data-word="shake"></span></button> <span data-word="shakeDoes"></span></li>
       <li><button id="sensor" class="shaker"><i></i><span data-word="sensorOn"></span></button> <span id="sensor-says" role="status"></span></li>
@@ -86,8 +86,9 @@
     </section>
     <section>
       <h2 data-word="stands"></h2>
+      <p id="stands-still" class="quiet" data-word="standsStill"></p>
       <div id="upright"></div>
-      <label class="tick"><input type="checkbox" id="turns"> <span data-word="mayTurn"></span></label>
+      <label class="tick" id="may-turn"><input type="checkbox" id="turns"> <span data-word="mayTurn"></span></label>
     </section>
     <section id="around">
       <h2 data-word="around"></h2>

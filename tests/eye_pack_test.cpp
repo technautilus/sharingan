@@ -96,7 +96,22 @@ void used()
                  (place == 0 ? std::string(EYES_TEXT(EYES_CHARACTER))
                              : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
                  ", has " + std::string(characters::NotBuilt[place]) +
-                 " on its list Effects, and EYES_EFFECTS does not name that. Is it misspelt?");
+                 " on its list Effects or Gestures, and EYES_EFFECTS does not name that. Is it misspelt?");
+    // What makes a gesture: a list, how often one comes, and one that the eye can show.
+    for (int eye = 0; eye < int(all.size()); ++eye) {
+        const Shares& given    = characters::moves_of(all[eye]);
+        const Habits& his      = characters::of(all[eye]);
+        const bool often       = his.gesture_of > 0;
+        const bool after       = his.after_shake == After::Gesture || his.after_shake_hard == After::Gesture;
+        const std::string whom = std::string("the character of the eye ") + design_file(eye);
+        int listed = 0, shows = 0;
+        for (int i = 0; i < Effects::Count; ++i)
+            listed += given.share[i] > 0, shows += given.share[i] > 0 && effects.fits(i, all[eye]);
+        need(listed > 0 || !often, whom + " says GestureOf and has no list Gestures.");
+        need(listed > 0 || !after, whom + " ends a shaking with a gesture and has no list Gestures.");
+        need(listed == 0 || often || after, whom + " has a list Gestures, and GestureOf is 0: none of them comes.");
+        need(listed == 0 || shows > 0, whom + " has only gestures that this eye cannot show.");
+    }
     for (std::size_t place = 0; place < characters::WaysNotBuilt.size(); ++place)
         need(characters::WaysNotBuilt[place].empty(),
              "a character of the pack, " +
@@ -129,7 +144,8 @@ void used()
     }
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;
-        for (const EyeDesign& eye : all) fits = fits || effects.shows(i, eye);
+        for (const EyeDesign& eye : all)
+            fits = fits || effects.shows(i, eye) || (characters::moves_of(eye).share[i] > 0 && effects.fits(i, eye));
         if (!fits)
             std::printf("carried for nothing: the effect %s, which no eye of the pack shows\n", effects[i].name());
     }

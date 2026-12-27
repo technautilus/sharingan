@@ -41,6 +41,10 @@ namespace eyes {
  * eye stays alive under it: it looks at the finger, or its iris is pushed along, or it goes on with what it does
  * (OnFinger). When the finger has gone the look comes back, and the eye may blink or use its power.
  *
+ * Now and then it makes a gesture of its own, if its character has some (Gestures): a nod, a twitch, a grin. That is an
+ * effect, and no use of the power: nothing comes before it or after it, its lids and its look stay where they are but
+ * for what the gesture does with them, and whatever ends the calm ends it.
+ *
  * Nothing of it is a film. One side decides what comes next: where to look, which pose the lids should take, when
  * to blink. The other side is the body: a jump takes the longer the further it goes, a far one may shut the lid for a
  * moment, the lids follow the ball a little late, fly open fast and come back slowly, and a look that holds a point
@@ -127,10 +131,17 @@ public:
         answer(_answering, seconds);
         mind(_finger, seconds);
         if (_count == 0 || (_asked && !changing(_answering))) plan();
-        _alert = std::max(_alert - seconds, 0.0f);
+        const bool alert = _alert > 0.0f;
+        _alert           = std::max(_alert - seconds, 0.0f);
+        lean(_slant, seconds);
+        // It is not awake any more: the lid that hangs sinks again, if nothing else has moved it.
+        if (_habits->droop > 0.0f && alert && _alert == 0.0f && !_casting && _glare_to == 0.0f &&
+            _upper_to == _style->upper_alert)
+            aim(Lid::Calm, feel::DroopPace);
         _since_stare += seconds;
         _since_ember += seconds;
         _since_cast += seconds;
+        wait(_gesture, seconds);
         for (float left = seconds; left > 0.0f;) {
             const Step& step = _steps[_at];
             const float used = std::min(left, step.time - _done);
@@ -162,11 +173,13 @@ public:
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.bright *= held, pose.follow *= held;
+            if constexpr (Effects::Leans) pose.smile *= held;
+            if constexpr (Effects::Leans || characters::Slants) pose.slant *= held;
             return pose;
         }
         // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
         // slowly.
-        const float blink = std::max(_blink, _dip);
+        const float blink = beaten(_beat, std::max(_blink, _dip));
         const float upper = std::max(_upper.value, 0.0f), lower = std::max(_lower.value, 0.0f);
         // How far the upper lid is shut: only then does it press the ball.
         const float shut = Effects::Leans ? std::max(blink, _lean.upper) : blink;
@@ -182,6 +195,19 @@ public:
                   .tight  = _tight.value,
                   .glow   = _glow.value};
         pose.bright = _habits->glare_light * pose.glare;
+        if constexpr (Effects::Leans) {
+            // An effect says a part of a face, and the character how far this eye goes with it.
+            // Some smile a little and laugh with shut eyes: so there the way goes over to that of a laugh as the lid
+            // shuts.
+            const float rest = _style->upper_rest, shut = std::clamp((pose.upper - rest) / (1.0f - rest), 0.0f, 1.0f);
+            const float laughs = shut * shut * (3.0f - 2.0f * shut);
+            pose.smile = _lean.smile * (_habits->smile_most + (_habits->laugh_most - _habits->smile_most) * laughs);
+        }
+        if constexpr (Effects::Leans || characters::Slants) {
+            // The lids slant by themselves, and an effect takes them the rest of the way to where it says.
+            const float slant = _lean.slant + slants(_slant) * (1.0f - std::fabs(_lean.slant));
+            pose.slant        = slant * (slant < 0.0f ? _habits->worry_most : _habits->anger_most);
+        }
         tighten(_finger, pose);
         size_with_white(pose);
         _effects.show(pose);
@@ -232,14 +258,19 @@ public:
     // It uses its power: from the first of it until nothing of any effect is left in the picture.
     bool casting() const
     {
-        return _casting || _effects.busy();
+        return _casting || (_effects.busy() && !gesturing());
+    }
+    // It makes a gesture by itself, from the first of it until nothing of it is left in the picture.
+    bool gesturing() const
+    {
+        return moves(_gesture);
     }
     // It does what is the most work to draw: it uses its power, it fights, or it glows by itself. All of that is one
     // scene, without a gap: from the picture in which it begins until its last light is gone. So the way from a fight
     // to its glare belongs to it, and what comes before and after a light in the same plan.
     bool heavy() const
     {
-        if (casting() || _asked || _fight || _won || _glow.value > 0.0f) return true;
+        if (casting() || _asked || _fight || _won || _glow.value > 0.0f || lit(_gesture)) return true;
         return std::any_of(_steps.begin(), _steps.begin() + _count,
                            [](const Step& step) { return step.act == Act::Glow; });
     }
@@ -345,6 +376,8 @@ private:
         bool begun = false;
         bool nods  = false;  // The lids have sunk with a nod, and come up a little.
         bool over  = false;  // The shaking is over, and the end of the answer has not been shown.
+        bool sprung = false;  // The lids have sprung open in this shaking.
+        float drawn = 0.0f;   // The blows have drawn the pattern in by this part, and it has stayed so.
         Shake now  = Shake::Disturbed;
         float worn = 0.0f;  // How much of the shaking has got to it: feel::WornIn.
         // Of an eye that gets dizzy, or is knocked out.
@@ -358,7 +391,8 @@ private:
     };
     [[no_unique_address]] std::conditional_t<characters::Answers, Answering, Fights> _answering;
 
-    // The finger on an eye whose pattern does not turn. In a build in which every pattern turns there is nothing of it.
+    // The finger on an eye whose pattern does not turn, or that lets you wait after a tap. In a build in which every
+    // pattern turns and nobody waits there is nothing of it.
     struct Turning {};
     struct Touched {
         Touch now;
@@ -370,7 +404,36 @@ private:
         Look looked{0.0f, 0.0f};  // and the look when it began to go with it.
         Soft tight;               // The pattern draws together a little under it.
     };
-    [[no_unique_address]] std::conditional_t<characters::AllTurn, Turning, Touched> _finger;
+    [[no_unique_address]] std::conditional_t<characters::Feels, Touched, Turning> _finger;
+
+    // The gestures. In a build in which no eye has one there is nothing of them.
+    struct Calm {};
+    struct Gesturing {
+        bool on     = false;    // One is in the picture,
+        bool glows  = false;    // and it makes the eye glow.
+        float since = LongAgo;  // Seconds since the last one was chosen.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Gesture, Gesturing, Calm> _gesture;
+
+    // The lids that slant while the watch is shaken, or always. In a build without such an eye there is nothing of them.
+    struct Level {};
+    struct Slanting {
+        Soft now;
+        float held = 0.0f;   // What shaking has made of it,
+        bool on    = false;  // until the eye has answered to the end,
+        bool ends  = false;  // which has begun.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Slants, Slanting, Level> _slant;
+
+    // The blinks of an eye that blinks like a clock. In a build without one there is nothing of them.
+    struct Even {};
+    struct Beating {
+        float since = 0.0f;   // Seconds since the beat of the last one,
+        float off   = 0.0f;   // so much later than its beat comes the next,
+        float time  = -1.0f;  // seconds of the one that is seen, below zero without one,
+        float shut  = 0.0f;   // and how far it has shut the lid.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Beats, Beating, Even> _beat;
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -396,6 +459,69 @@ private:
         fresh.wear(*this);
         fresh.behave_as(*this);
         *this = fresh;
+    }
+
+    static float slants(const Level&)
+    {
+        return 0.0f;
+    }
+    static float slants(const Slanting& my)
+    {
+        return my.now.value;
+    }
+    static bool dazed(const Fights&)
+    {
+        return false;
+    }
+    // The shaking makes it dizzy, or disturbs it.
+    static bool dazed(const Answering& my)
+    {
+        return my.on && (my.now == Shake::Dizzy || my.now == Shake::Disturbed);
+    }
+    // It does something else for the shaking, or no answer of it is left.
+    bool level(const Fights&) const
+    {
+        return true;
+    }
+    bool level(const Answering& my) const
+    {
+        if (my.on) return my.now != Shake::Fight;
+        return !waits(my);
+    }
+    static void lean(Level&, float)
+    {
+    }
+    void lean(Slanting& my, float seconds)
+    {
+        if (_fight || dazed(_answering)) {
+            my.on = true, my.ends = false;
+            my.held = _fight ? _habits->fight_slant : _habits->shaken_slant;
+        } else if (!my.ends && !_won && level(_answering)) {
+            my.on = false;  // It was over before the eye began to answer.
+        }
+        // Until the first blink it is only a pattern. A fight does not wait for that.
+        const float to = !_awake && !_fight ? 0.0f : my.on ? my.held : _habits->rest_slant;
+        my.now.go(to, my.on ? _habits->snap_pace : _habits->settle_pace, seconds);
+        if (std::fabs(my.now.value - to) < 0.0001f) my.now.set(to);
+    }
+    // It has begun to end its answer: behind the blink of that, or with what comes next, the lids are level again.
+    static void ending(Level&, bool)
+    {
+    }
+    static void ending(Slanting& my, bool ends)
+    {
+        if (ends)
+            my.ends = my.on;
+        else if (my.ends)
+            my.on = my.ends = false;
+    }
+    void hide(Level&)
+    {
+    }
+    void hide(Slanting& my)
+    {
+        ending(my, false);
+        if (!my.on) my.now.set(_habits->rest_slant);
     }
 
     // The watch is shaken so hard: _shaken.
@@ -428,6 +554,7 @@ private:
                          (characters::Signs && was && my.begun && my.now == Shake::Dizzy && my.worn > feel::DazeOut);
         if (my.on) {
             my.hard = (was && my.hard) || my.worn >= _habits->hard_from;
+            if (!was) my.sprung = false, my.drawn = 0.0f;
             const Shake hard = _habits->on_shake_hard;
             const Shake now  = my.hard && hard != Shake::AsWeak && hard != Shake::KnockedOut ? hard : _habits->on_shake;
             if (!was || now != my.now) {
@@ -590,17 +717,19 @@ private:
                 if (my.now != Shake::Dizzy && _shaken < _habits->fight_until) my.on = false, my.over = true;
             }
             if (my.over && my.sign != Sign::None) {
+                ending(_slant, true);
                 // The blink that ends it is the one behind which the pattern comes back.
                 my.due = my.begun = false;
                 add(Act::Away, 0.25f, {0.0f, 0.0f});
                 behind(Sign::None);
                 add(Act::Wait, 0.4f);
-                if (_habits->after_shake == After::Blink) my.over = false, _last = 0;
+                if (after(my) == After::Blink) my.over = false, _last = 0;
                 return true;
             }
         }
         if (my.over) {
             my.over = my.due = false;
+            if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);
             if (my.now == Shake::Shut) {
                 // It opens again when it has been quiet for a while, and is on you.
                 _look = _from = {0.0f, 0.0f};
@@ -627,6 +756,15 @@ private:
         }
         const bool first = !my.begun;
         my.due = false, my.begun = true;
+        if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Shake::Shut &&
+            my.now != Shake::Dizzy) {
+            my.sprung = _seen = true;
+            spring(_habits->spring_open);
+            add(Act::See, 0.0f);
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+            add(Act::Lock, _habits->spring_held);
+            return true;
+        }
         switch (my.now) {
             case Shake::Shut:
                 if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
@@ -635,6 +773,11 @@ private:
                 break;
             case Shake::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                if (_habits->blow_tight != 0.0f && my.hard) {
+                    if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+                    draw(my);
+                    break;
+                }
                 add(Act::See, 0.0f);
                 if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
                 add(Act::Lock, 0.1f);
@@ -686,6 +829,84 @@ private:
         _seen = true;
         return true;
     }
+    static bool moves(const Calm&)
+    {
+        return false;
+    }
+    static bool moves(const Gesturing& my)
+    {
+        return my.on;
+    }
+    static bool lit(const Calm&)
+    {
+        return false;
+    }
+    static bool lit(const Gesturing& my)
+    {
+        return my.on && my.glows;
+    }
+    static void wait(Calm&, float)
+    {
+    }
+    static void wait(Gesturing& my, float seconds)
+    {
+        my.since += seconds;
+    }
+    // Whether it may be a gesture now: the last one is long ago, and nothing of it is left.
+    bool may(const Calm&) const
+    {
+        return false;
+    }
+    bool may(const Gesturing& my) const
+    {
+        return _habits->gesture_of > 0 && !my.on && my.since >= _habits->gesture_every;
+    }
+    // One of them, while the look and the lids go on as they are. False: this eye can show none.
+    bool gesture(Calm&)
+    {
+        return false;
+    }
+    bool gesture(Gesturing& my)
+    {
+        const int8_t which = _effects.gesture(*_eye, _dice);
+        if (which == Effects::None) return false;
+        const float varies = between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies);
+        const Times times  = _effects[which].plan({*_eye, _habits->power(_eye->kind).pace * varies, *_habits}, _dice);
+        my.since           = 0.0f;
+        add(Act::Show, 0.0f, {}, Lid::Calm, 0.0f, which);
+        add(Act::Wait, times.over);
+        return true;
+    }
+    // An effect begins, for the power or as a gesture.
+    static void show(Calm&, int8_t)
+    {
+    }
+    void show(Gesturing& my, int8_t effect)
+    {
+        my.on    = !_casting;
+        my.glows = _effects[effect].glows();
+    }
+    // Nothing of an effect is in the picture any more.
+    static void rest(Calm&)
+    {
+    }
+    static void rest(Gesturing& my)
+    {
+        my.on = false;
+    }
+    // The power comes in the middle of a gesture: that one goes, and no effect begins before it is over. So long the
+    // stare is held at least.
+    static float held(Calm&, float hold)
+    {
+        return hold;
+    }
+    float held(Gesturing& my, float hold)
+    {
+        if (!my.on) return hold;
+        _effects.stop();
+        my.on = false;
+        return std::max(hold, _effects.left());
+    }
     // A blink behind which a sign comes into the place of the pattern, or leaves it.
     void behind(Sign sign, Lid lid = Lid::Calm)
     {
@@ -702,21 +923,33 @@ private:
         if (finger.on && !my.now.on) my.from = finger.at;
         my.now = finger;
     }
+    // The power begins: it takes the look back to you, and the blink for a finger that has gone is not for a tap.
+    static void forget(Turning&)
+    {
+    }
+    static void forget(Touched& my)
+    {
+        my.back = false;
+    }
     // A finger comes, or goes. An answer to shaking has its end first, and so has the power, unless it is a hand.
     void mind(Turning&, float)
     {
     }
     void mind(Touched& my, float seconds)
     {
-        const bool takes  = !_habits->turns && !_fight && !_won && !waits(_answering);
+        const bool free   = !_fight && !_won && !waits(_answering);
+        const bool takes  = free && !_habits->turns;
         const bool counts = takes && my.now.on && (my.now.hand || !casting());
         const bool moves  = _habits->on_finger != Finger::Nothing;
         const bool left   = my.was && !my.now.on;
         my.was            = my.now.on;
         my.hand           = my.now.on ? my.hand || my.now.hand : my.hand && left;
-        // What says at once that the eye has felt it.
-        my.tight.go(counts ? _habits->finger_tight : 0.0f, counts ? _habits->snap_pace : _habits->finger_back, seconds);
-        if (!counts && my.tight.value < 0.0001f) my.tight.set(0.0f);
+        // What says at once that the eye has felt it. A pattern that turns says it by that, or by the power that comes
+        // at once: only if it lets you wait for that, it has this sign too.
+        const bool waited = free && _habits->tap_wait_to > 0.0f && my.now.on && !casting();
+        const bool shows  = counts || waited;
+        my.tight.go(shows ? _habits->finger_tight : 0.0f, shows ? _habits->snap_pace : _habits->finger_back, seconds);
+        if (!shows && my.tight.value < 0.0001f) my.tight.set(0.0f);
         if (counts && moves && !my.goes) {
             my.goes   = true;
             my.looked = _look;
@@ -800,15 +1033,58 @@ private:
     // The upper lid sinks this part of the way from its rest to shut.
     void sink(float part, float pace)
     {
-        _upper_to = _style->upper_rest + (1.0f - _style->upper_rest) * part;
+        // Never less than it hangs by itself.
+        const float down = _habits->droop > 0.0f ? std::max(part, _habits->droop) : part;
+        _upper_to        = _style->upper_rest + (1.0f - _style->upper_rest) * down;
         _lower_to = _style->lower_rest;
         _glare_to = 0.0f;
         _lid_pace = pace;
     }
-    // What a character does when the shaking is over: AfterShake. The look is on you.
+    // The lids spring open, this part of the way from their rest to wide open.
+    void spring(float part)
+    {
+        _upper_to = _style->upper_rest + (_style->upper_wide - _style->upper_rest) * part;
+        _lower_to = _style->lower_rest + (_style->lower_wide - _style->lower_rest) * part;
+        _glare_to = 0.0f;
+        _lid_pace = _habits->snap_pace;
+    }
+    // How long the look stays on a point in a fight, and how soon a blow follows the one before.
+    float beat()
+    {
+        return (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f);
+    }
+    // A blow that moves nothing but the pattern. Some of it may stay.
+    void draw(Answering& my)
+    {
+        const float time = std::max(beat(), feel::BlowLeast), blow = _habits->blow_tight;
+        const float room = TightBounds.greatest - std::fabs(blow);  // The next blow is seen too.
+        add(Act::See, 0.0f, {0.0f, my.drawn + blow}, Lid::Calm, _habits->snap_pace);
+        my.drawn = std::clamp(my.drawn + blow * _habits->blow_gathers, -room, room);
+        add(Act::Lock, feel::BlowIn);
+        add(Act::See, 0.0f, {0.0f, my.drawn}, Lid::Calm, feel::BlowBack);
+        add(Act::Lock, time - feel::BlowIn);
+    }
+    // What a character does when the shaking is over: AfterShake, or AfterShakeHard. The look is on you.
+    After after(const Fights&) const
+    {
+        return _habits->after_shake;
+    }
+    After after(const Answering& my) const
+    {
+        const After hard = _habits->after_shake_hard;
+        return my.hard && hard != After::AsWeak ? hard : _habits->after_shake;
+    }
     void ends()
     {
-        switch (_habits->after_shake) {
+        ending(_slant, true);
+        switch (after(_answering)) {
+            case After::Gesture: {
+                if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                const float quiet = between(0.2f, 0.4f);
+                add(Act::Lock, std::max(quiet, _effects.left()));
+                if (!gesture(_gesture)) blink();
+                break;
+            }
             case After::Glare:
                 glare();
                 break;
@@ -853,7 +1129,60 @@ private:
         add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
         add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
         _alert = _habits->alert_time + 4.0f;
-        blink();
+        if (blinks(_habits->blink_ends)) blink();
+    }
+
+    // How far the lid of a blink is down: it gets faster on its way, and comes up fast at first and softly at the end.
+    static float shutting(float part)
+    {
+        return part * std::sqrt(part);
+    }
+    static float opening(float part)
+    {
+        const float left = 1.0f - part;
+        return left * left * left;
+    }
+    static void beat(Even&, float)
+    {
+    }
+    // The beat goes on whatever the eye does. A blink that would come into its power, a fight or another blink is left
+    // out, and the next one comes on its beat again.
+    void beat(Beating& my, float seconds)
+    {
+        if (_habits->blink_every == 0.0f || !_awake) {
+            my = {};
+            return;
+        }
+        my.since += seconds;
+        if (my.since >= _habits->blink_every + my.off) {
+            my.since -= _habits->blink_every;
+            my.off = between(-_habits->blink_spread, _habits->blink_spread);
+            if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;
+        }
+        if (my.time < 0.0f) return;
+        my.time += seconds;
+        const float held = _habits->lid_shut + _habits->lid_held, over = held + _habits->lid_open;
+        my.shut = my.time < _habits->lid_shut ? shutting(my.time / _habits->lid_shut)
+                  : my.time < held            ? 1.0f
+                  : my.time < over            ? opening((my.time - held) / _habits->lid_open)
+                                              : 0.0f;
+        if (my.time >= over) my.time = -1.0f;
+    }
+    static float beaten(const Even&, float blink)
+    {
+        return blink;
+    }
+    static float beaten(const Beating& my, float blink)
+    {
+        return std::max(blink, my.shut);
+    }
+    // Whether what it does now ends in a blink, of a hundred times so often. If not, the lids go to where they rest by
+    // themselves. One that blinks like a clock has no other blinks here.
+    bool blinks(uint32_t of)
+    {
+        if (_habits->blink_every == 0.0f && (of >= 100 || next() % 100 < of)) return true;
+        lids(Lid::Calm, _habits->settle_pace);
+        return false;
     }
 
     // So many times as far as its style says does the look of a fight go. The iris stays on the screen.
@@ -888,14 +1217,13 @@ private:
             break;
         // A blink goes as far as its step says: all the way, or only a part of it.
         case Act::Shut:
-            _blink = step.to.x * part * std::sqrt(part);  // It gets faster on its way down.
+            _blink = step.to.x * shutting(part);
             break;
         case Act::Held:
             _blink = step.to.x;
             break;
         case Act::Open: {
-            const float left = 1.0f - part;
-            _blink           = step.to.x * left * left * left;  // Fast at first, soft at the end.
+            _blink = step.to.x * opening(part);
             break;
         }
         case Act::Jump: {
@@ -930,6 +1258,7 @@ private:
             _awake = true;
             swap(_answering, step.effect);
             aim(step.lid, _habits->lid_pace);
+            hide(_slant);
             _upper.set(_upper_to), _lower.set(_lower_to), _glare.set(_glare_to);
             break;
         case Act::See:
@@ -938,7 +1267,9 @@ private:
             _see_pace = step.pace > 0.0f ? step.pace : _habits->settle_pace;
             break;
         case Act::Show:
+            ending(_slant, false);  // A face of its own is not mixed with that of the shaking.
             _effects.begin(step.effect);
+            show(_gesture, step.effect);
             break;
         case Act::Glow:
             _glow_to   = step.to.x;
@@ -946,12 +1277,19 @@ private:
             break;
         }
     }
+    // Where the upper lid stands at rest: where the style says, or lower, if it hangs.
+    float hangs(bool alert) const
+    {
+        if (alert) return _style->upper_alert;
+        const float rest = _style->upper_rest;
+        return _habits->droop > 0.0f ? rest + (1.0f - rest) * _habits->droop : rest;
+    }
     void aim(Lid lid, float pace)
     {
         const bool alert = _alert > 0.0f;
         switch (lid) {
         case Lid::Calm:
-            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
+            _upper_to = hangs(alert), _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = 0.0f;
             break;
         case Lid::Wide:
@@ -962,12 +1300,13 @@ private:
             break;
         case Lid::Bored:
             _upper_to = _style->upper_bored, _lower_to = _style->lower_bored, _glare_to = 0.0f;
+            if (_habits->droop > 0.0f && !alert) _upper_to = std::max(_upper_to, hangs(false));
             break;
         case Lid::Glare:
             _upper_to = _style->upper_rest, _lower_to = _style->lower_rest, _glare_to = 1.0f;
             break;
         case Lid::Narrow:
-            _upper_to = alert ? _style->upper_alert : _style->upper_rest, _lower_to = alert ? _style->lower_alert : _style->lower_rest;
+            _upper_to = hangs(alert), _lower_to = alert ? _style->lower_alert : _style->lower_rest;
             _glare_to = _narrow;
             break;
         case Lid::Stare:
@@ -999,7 +1338,10 @@ private:
         // What shows the power goes its own way. The power is not used up before the last of it is gone.
         _effects.update(seconds);
         if constexpr (Effects::Leans) _lean = _effects.lean();
-        if (_effects.busy()) _since_cast = 0.0f;
+        if (!_effects.busy())
+            rest(_gesture);
+        else if (!gesturing())
+            _since_cast = 0.0f;
         // The white comes up as soon as the lids are not shut any more. An eye that fights has no time for a blink:
         // it is lit at once.
         if (_awake && _blink < 1.0f) _white = std::min(_white + seconds / feel::WhiteIn, 1.0f);
@@ -1019,6 +1361,7 @@ private:
             _dip_time = -1.0f;
             _dip      = std::max(_dip - seconds / feel::QuickEnd, 0.0f);
         }
+        beat(_beat, seconds);
         // Tiny jumps around the point that the look holds. Locked, it goes to the point itself.
         if (_still || !_awake) {
             _tiny_in = 0.0f;
@@ -1100,6 +1443,7 @@ private:
         _count = _at = 0;
         _done        = 0.0f;
         _from        = _look;
+        ending(_slant, false);
         // The power is used, or something has cut it short. What is left of its effects ends by itself.
         const bool spent = _casting;
         if (_casting) _casting = false, _since_cast = 0.0f;
@@ -1129,7 +1473,7 @@ private:
                 lids(Lid::Wide, _habits->snap_pace);
                 add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);
             }
-            add(Act::Lock, (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f));
+            add(Act::Lock, beat());
             _seen = true;
             return;
         }
@@ -1153,6 +1497,8 @@ private:
         }
         if (answers(_answering) || felt(_finger)) return;
         if (spent) {
+            // The use of its power has woken an eye whose lid hangs.
+            if (_habits->droop > 0.0f) _alert = std::max(_alert, _habits->alert_time);
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
             const uint32_t dice = next();
@@ -1162,8 +1508,11 @@ private:
             // The look stays locked for as long as something of the power is left in the picture.
             if (const float left = _effects.left(); left > 0.0f) add(Act::Lock, left);
             add(Act::Wait, between(0.4f, 0.9f) * (tired ? 1.5f : 1.0f));
-            if (tired || (dice >> 8) % 3 != 0) blink();
-            if (tired && (dice >> 16) % 3 == 0) {
+            const uint32_t last = _habits->blink_after_power;
+            if (last > 0 && (tired || (dice >> 8) % 3 >= 3 - last)) blink();
+            // Without a blink the tired lids come up by themselves.
+            if (last == 0 && tired) lids(Lid::Calm, _habits->settle_pace);
+            if (last > 0 && tired && (dice >> 16) % 3 == 0) {
                 add(Act::Lock, 0.07f);
                 blink();
             }
@@ -1192,6 +1541,8 @@ private:
         // What cannot be now leaves its share to the next. A share of none gets nothing from that: it never happens.
         else if (_habits->stare_of > 0 && dice < stares && _since_stare >= _habits->stare_every) what = 3;  // The stare.
         else if (_habits->ember_of > 0 && dice < glows && _since_ember >= _habits->ember_every) what = 4;   // It glows.
+        else if (may(_gesture) && dice < glows + _habits->gesture_of)
+            what = 5;  // One of its gestures.
         if (what == _last) what = 0;
         _last = what;
         switch (what) {
@@ -1206,7 +1557,7 @@ private:
             add(Act::Away, between(_habits->away_from, _habits->away_to), to);
             add(Act::Wait, between(_habits->away_held_from, _habits->away_held_to));
             lids(Lid::Calm, _habits->lid_pace);
-            jump(to, {0.0f, 0.0f});
+            jump(to, elsewhere() ? home() : Look{0.0f, 0.0f});
             add(Act::Wait, between(0.5f, 1.2f));
             break;
         }
@@ -1222,7 +1573,7 @@ private:
             lids(Lid::Calm, _habits->settle_pace);
             add(Act::See, 0.0f);
             add(Act::Wait, between(0.6f, 1.0f));
-            blink();
+            if (blinks(_habits->blink_ends)) blink();
             break;
         case 4:
             // It glows for a while, by itself. It is on you, its lids narrow a little or not at all, and the light
@@ -1237,16 +1588,22 @@ private:
             add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
             lids(Lid::Calm, _habits->settle_pace);
             add(Act::Wait, between(_habits->ember_out_from, _habits->ember_out_to));
-            blink();
+            if (blinks(_habits->blink_ends)) blink();
             break;
+        case 5:
+            if (gesture(_gesture)) break;
+            _last = 0;
+            [[fallthrough]];
         default: {
             // It rests on you, mostly for a few seconds: now and then only for a moment, or for a long time.
+            if (elsewhere() && !(_look == home())) jump(_look, home());
             const uint32_t dice = next() % 100;
             const bool brief = dice < _habits->brief_of, lasting = !brief && dice < _habits->brief_of + _habits->long_of;
             const float hold = brief     ? between(_habits->brief_from, _habits->hold_from)
                                : lasting ? between(_habits->hold_to, _habits->long_to)
                                          : between(_habits->hold_from, _habits->hold_to);
             add(Act::Wait, hold * (awake ? 0.6f : 1.0f));
+            if (!blinks(_habits->blink_of)) break;
             blink(Lid::Calm, Blink::Any);
             if (next() % (lasting ? _habits->long_twice_of : _habits->twice_of) == 0) {
                 add(Act::Lock, 0.07f);
@@ -1261,6 +1618,7 @@ private:
     {
         const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
+        forget(_finger);
         _casting     = true;
         _since_stare = 0.0f;
         // How it looks at you for it: mostly its lids hardly move, or they narrow, the more, the more the power costs
@@ -1274,27 +1632,42 @@ private:
                                         (_habits->narrow_weak - _habits->narrow_strong) * power.open);
         // An eye that was only a pattern is lit at once, as in a fight: its lids come into sight from wide open.
         _awake = _seen = true;
+        // Somebody may let you wait after a tap. What says at once that the eye has felt it is the matter of the finger
+        // (finger_tight). An eye that was only a pattern has its lids in the meantime.
+        if (at_once && _habits->tap_wait_to > 0.0f) {
+            if (!whole) lids(Lid::Calm, _habits->lid_pace);
+            add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));
+        }
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
         // first. A blink would give away an eye that was only a pattern.
-        uint32_t before = whole ? next() % 4 : 0;
-        // A sign in the place of the pattern goes behind that blink.
-        if (characters::Signs && sign() != Sign::None) before = 2;
-        Look from = _look;
-        if (before == 3) {
+        const uint32_t before = whole ? next() % 4 : 0;
+        // A sign in the place of the pattern goes behind that blink, whatever the character says.
+        const bool signs       = characters::Signs && sign() != Sign::None;
+        const bool looks_aside = !signs && before >= 4 - _habits->aside_before;
+        const bool begins      = signs || (!looks_aside && before >= 4 - _habits->aside_before - _habits->blink_before);
+        Look from              = _look;
+        if (looks_aside) {
             // One throw after the other: C++ leaves open which of two arguments is worked out first.
             const int side = next() & 1 ? 1 : -1;
             from           = jump(from, aside(side, between(0.3f, 0.55f)), false);
             add(Act::Lock, between(0.12f, 0.25f));
         }
-        if (from.x != 0.0f || from.y != 0.0f) jump(from, {0.0f, 0.0f}, false);
-        if (before == 2) {
+        if (from.x != 0.0f || from.y != 0.0f) {
+            if (_habits->tap_comes > 0.0f)
+                add(Act::Away, _habits->tap_comes, {0.0f, 0.0f});
+            else
+                jump(from, {0.0f, 0.0f}, false);
+        }
+        if (begins) {
             blink(Lid::Stare, Blink::Plain);
         } else {
-            if (!at_once || before == 3) add(Act::Lock, before == 3 ? 0.06f : 0.10f);
+            if (!at_once || looks_aside) add(Act::Lock, looks_aside ? 0.06f : 0.10f);
             lids(Lid::Stare, _habits->snap_pace);
         }
         add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
-        add(Act::Lock, between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f));
+        const float hold =
+            between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f);
+        add(Act::Lock, held(_gesture, hold));
         // What shows the power this time: Effects picks it. Each effect throws its own dice now, and begins when
         // those before it are over, or together with the one before it. The lids strain from the first one on, and
         // let go while the last of it runs out.
@@ -1320,8 +1693,25 @@ private:
         _last = 3;
     }
     // A calm glance: to one side, or to one and then to the other, and back.
+    // Its look does not rest on you, but past you.
+    bool elsewhere() const
+    {
+        return _habits->home_x != 0.0f || _habits->home_y != 0.0f;
+    }
+    Look home() const
+    {
+        const float y = _habits->home_y;
+        return {_habits->home_x * _style->look_wide, y * (y > 0.0f ? _style->look_down : _style->look_up)};
+    }
     void glance(bool both)
     {
+        if (elsewhere()) {
+            // From there it comes to you, holds you for a while, and leaves you again.
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f});
+            add(Act::Wait, between(_habits->side_lock_from, _habits->side_lock_to));
+            jump({0.0f, 0.0f}, home());
+            return;
+        }
         const int side = next() & 1 ? 1 : -1;
         Look from      = _look;
         from           = jump(from, aside(side, between(_habits->side_from, _habits->side_to)));
