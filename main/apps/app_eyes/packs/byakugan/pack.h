@@ -9,11 +9,14 @@
 // Every eye has the shape of the first one. The others have their own line along the lids and their own skin.
 #define EYES_STYLE      byakugan
 #define EYES_STYLES     (byakugan_active, byakugan_active), (tenseigan, tenseigan), (jogan, jogan)
-#define EYES_CHARACTER  hyuga
 
-// The eye sees far away, or beats with the chakra that runs into it, or shines. Now and then the picture is its
-// negative at the end: so the world looks through these eyes. Turn is not among them, as the first eye has no pattern.
-#define EYES_EFFECTS Farsight, Heartbeat, Glow, Negative
+// Four people, and each has a character of its own.
+#define EYES_CHARACTER  hinata
+#define EYES_CHARACTERS (neji, byakugan_active), (toneri, tenseigan), (boruto, jogan)
+
+// One for each of them: the two soft beats are Hinata's, the far sight is Neji's, the pulse with light is Toneri's, and
+// the glow Boruto's. The engine cannot give an effect to a single eye yet, so today every eye shows all four in turn.
+#define EYES_EFFECTS SoftBeats, Farsight, Tide, Glow
 
 // The Jogan is pushed out from the pupil. When the Byakugan wakes up, its pupil and the wreath around it grow out of
 // the pale eye in one calm turn. The flower of the Tenseigan comes out of rings.

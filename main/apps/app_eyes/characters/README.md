@@ -15,7 +15,7 @@ The numbers are means of eighty minutes in which nobody touches the eye. Chance 
 
 Two are the habits of characters of Bleach: `ulquiorra`, whom nothing surprises, and `hollow_ichigo`, who cannot wait. They come with the packs [`espada`](../packs/espada/README.md) and [`hollow`](../packs/hollow/README.md).
 
-One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
+Four are the people of the pack [`byakugan`](../packs/byakugan/README.md): [`hinata`, `neji`, `toneri` and `boruto`](#hinata-neji-toneri-and-boruto). An older one, `hyuga`, was for all eyes of that pack: calm, with a long gaze and a sudden stare, and it hardly ever looks aside. No pack names it now.
 
 `naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.
 
@@ -61,6 +61,22 @@ It looks at you and hardly moves, often for ten seconds at a time, and its blink
 <img src="../../../../docs/images/character-curious.gif" width="220" alt="The eye glances to one side and the other, near and far, and blinks now fast, now only half way">
 
 It peeks to the left and to the right, near or as far as the corner, for an instant or for longer, and it is not still while it looks at you either. Its blinks are fast, slow, half or double. A tap surprises it: nearly every second time its lids fly up, the widest in the eyes with tomoe.
+
+## hinata, neji, toneri and boruto
+
+Four people, each with a character and a style of their own. The [page of their pack](../packs/byakugan/README.md#profiles) says who they are, with the sources. The means of eighty minutes, in a minute:
+
+| | `hinata` | `neji` | `toneri` | `boruto` |
+| --- | --- | --- | --- | --- |
+| Shuts | 18 times, softly | 9 times, fast and always alike | 9 times, slowly | 9 times, heavily |
+| Looks away | 13 times, mostly down | never | never | 4 times, far to a side, for two seconds |
+| Comes nearer by itself | never | 2 times | once, with lids that open slowly | never |
+| Lights up by itself | never | never | 4 times | 2 times |
+| Is on you without a blink, at most | 3.5 s | 15 s | 9 s | 9 s |
+| After a tap | holds your look for 8 s | hardly moves | opens slowly | narrows, and is bright at once |
+| Shaken weakly | flits to and fro | nothing | nothing | is wide awake |
+
+They are made for the styles of that pack. How far a lid sinks and a look goes is said there.
 
 ---
 

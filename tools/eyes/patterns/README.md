@@ -78,7 +78,7 @@ It is the pack [`grandline`](../../../main/apps/app_eyes/packs/grandline/README.
 
 Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a drawing can do besides black shapes: `byakugan` has none at all, only colours, and the hairs of `byakugan_active` stand apart but are few outlines, because seven of them hang on one thread that nobody can see.
 
-- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character of their own.
+- **Files:** the patterns [`byakugan.py`](byakugan.py), [`byakugan_active.py`](byakugan_active.py), [`tenseigan.py`](tenseigan.py) and [`jogan.py`](jogan.py), with a style and a character for each of them.
 - **Select it:** build with the pack [`byakugan`](../../../main/apps/app_eyes/packs/byakugan/README.md): `idf.py -B build/byakugan -DIDF_TARGET=esp32s3 -DEYES_PACK=byakugan build`.
 - **Made by:** Yunho Ding, with Claude, after pictures of the anime. [CREDITS.md](../../../main/apps/app_eyes/CREDITS.md) says to whom the designs belong.
 

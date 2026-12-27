@@ -1,0 +1,129 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Yunho Ding
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+// The character of Toneri Otsutsuki, of the Moon: an eye that rests nearly shut and opens slowly. At rest a slit is
+// left, with a band of the iris in it, and the light in it comes and goes slowly, by itself. Now and then, and at a
+// tap, the lids open to their full height, for a long look without haste. He never looks aside: he has learned to sense
+// and not to look. Weak shaking does not reach him; hard shaking puts his light out. His profile, with its sources, is
+// on the page of the pack byakugan. That his rest is a slit is said by the shape of his eye: styles/tenseigan.h.
+#include "../engine/kinds/character.h"
+
+namespace eyes::feel {
+
+// What it does next. Of a hundred times, so often it glances aside, loses interest, stares, or glows by itself; the
+// other times it rests on you, and blinks.
+inline constexpr int GlanceOf = 0;   // Never.
+inline constexpr int AwayOf   = 0;   // Never.
+inline constexpr int StareOf  = 20;  // So often the lids open, for a long look.
+inline constexpr int EmberOf  = 68;  // The light in the slit beats: this is what he mostly does.
+
+// A blink, in seconds: the lids shut, stay shut, and open. Then how long it rests on you before the next one.
+inline constexpr float LidShut = 0.34f;  // Slow, whole blinks,
+inline constexpr float LidHeld = 0.42f;  // quite shut for half a second,
+inline constexpr float LidOpen =
+    1.0f;  // and a second to open again. Never longer shut than 1.5 s: the watch would seem dead.
+inline constexpr float HoldFrom    = 2.0f;
+inline constexpr float HoldTo      = 3.5f;
+inline constexpr int TwiceOf       = 1000;
+inline constexpr float BlinkVaries = 0.1f;
+inline constexpr int QuickOf       = 0;
+inline constexpr float QuickFrom   = 1.0f;
+inline constexpr float QuickTo     = 1.0f;
+inline constexpr int SlowOf        = 30;
+inline constexpr float SlowFrom    = 1.1f;
+inline constexpr float SlowTo      = 1.3f;
+inline constexpr int HalfOf        = 0;
+inline constexpr float HalfFrom    = 0.45f;
+inline constexpr float HalfTo      = 0.7f;
+inline constexpr int BriefOf       = 0;
+inline constexpr float BriefFrom   = 3.0f;
+inline constexpr int LongOf        = 10;
+inline constexpr float LongTo      = 5.0f;
+inline constexpr int LongTwiceOf   = 1000;
+
+// How fast the lids move.
+inline constexpr float FollowPace = 8.0f;
+inline constexpr float SnapPace =
+    6.0f;  // Even now the lids open slowly. A fifth of a second after a tap a third of the way is done.
+inline constexpr float LidPace    = 6.0f;
+inline constexpr float SettlePace = 2.0f;  // And they sink more slowly.
+
+// The look: its jumps, a glance to the side, and the tiny jumps while it holds a point.
+inline constexpr float JumpLeast    = 0.12f;
+inline constexpr float JumpEach     = 0.3f;
+inline constexpr float BlinkJump    = 100.0f;
+inline constexpr float BlinkDip     = 0.0f;
+inline constexpr float DipTime      = 0.2f;
+inline constexpr float PauseFrom    = 0.6f;
+inline constexpr float PauseTo      = 1.2f;
+inline constexpr float SideFrom     = 0.0f;
+inline constexpr float SideTo       = 0.0f;
+inline constexpr float SideLockFrom = 0.4f;
+inline constexpr float SideLockTo   = 0.6f;
+inline constexpr float TinyJump     = 0.006f;  // No small nervous jumps.
+inline constexpr float TinyFrom     = 2.5f;
+inline constexpr float TinyTo       = 5.0f;
+
+// The look goes away slowly, the lids sink with it, and one jump brings it back.
+inline constexpr float AwayFrom     = 2.0f;
+inline constexpr float AwayTo       = 3.0f;
+inline constexpr float AwayHeldFrom = 1.0f;
+inline constexpr float AwayHeldTo   = 1.0f;
+
+// The stare.
+inline constexpr float StareFrom  = 4.0f;  // The long look.
+inline constexpr float StareTo    = 6.5f;
+inline constexpr float StareNear  = 0.02f;
+inline constexpr float StareTight = 0.0f;
+inline constexpr float StareEvery = 24.0f;
+
+// The power. The four lines are the same: this is one person, whatever kind the eye is of.
+inline constexpr Power Powers[] = {
+    // The lids open to their full height.
+    {1.0f, 0.0f, 2.6f, false},
+    {1.0f, 0.0f, 2.6f, false},
+    {1.0f, 0.0f, 2.6f, false},
+    {1.0f, 0.0f, 2.6f, false},
+};
+inline constexpr float CastHoldFrom = 0.7f;
+inline constexpr float CastHoldTo   = 1.1f;
+inline constexpr int OpenOf         = 100;  // Always.
+inline constexpr int StillOf        = 0;
+inline constexpr float OpenLeast    = 0.9f;
+inline constexpr float StillMost    = 0.0f;
+inline constexpr float StillHold    = 1.0f;
+inline constexpr float NarrowWeak   = 0.0f;
+inline constexpr float NarrowStrong = 0.0f;
+inline constexpr float NarrowLeast  = 0.0f;
+inline constexpr float PaceVaries   = 0.06f;
+inline constexpr float CastEvery    = 75.0f;
+inline constexpr int CastOf         = 2;
+inline constexpr float CastAgain    = 0.4f;
+
+// The watch is shaken: how hard is a number from 0 to 1.
+inline constexpr float FightFrom  = 0.45f;  // Below this he is unmoved.
+inline constexpr float FightUntil = 0.2f;
+inline constexpr float LockFrom   = 0.3f;
+inline constexpr float LockTo     = 0.6f;
+inline constexpr float FightNear  = 0.6f;
+inline constexpr float GlarePace  = 2.0f;  // Late: in the glare the engine makes every iris lighter.
+inline constexpr float GlareFrom  = 1.4f;  // With 0.6 seconds more the lids are down at the slit for two, and dark.
+inline constexpr float GlareTo    = 1.4f;
+inline constexpr float AlertTime  = 0.0f;
+
+// Its light.
+inline constexpr float GlareGlow     = 0.0f;  // One blow has put the light out.
+inline constexpr float EmberEvery    = 4.0f;  // Not sooner than so many seconds after the last time,
+inline constexpr float EmberFrom     = 0.3f;
+inline constexpr float EmberTo       = 0.5f;
+inline constexpr float EmberHeldFrom = 2.5f;
+inline constexpr float EmberHeldTo   = 3.4f;
+inline constexpr float EmberOutFrom  = 1.8f;
+inline constexpr float EmberOutTo    = 2.4f;
+inline constexpr float EmberNarrow   = 0.0f;  // and the lids do not move for it.
+inline constexpr float UprightPace   = 3.0f;
+
+}  // namespace eyes::feel

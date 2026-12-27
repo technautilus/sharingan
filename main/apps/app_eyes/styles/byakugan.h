@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The shape of the eye: the wide, calm eye of the Hyuga, who see everything without looking for it. Its iris is large,
-// and both lids cut it, as in the anime. It is not built unless a pack or the build names it. styles/uchiha.h is the
+// The shape of the eye: the wide eye of the Hyuga, as Hinata has it. Its iris is large, and both lids cut it, as in the
+// anime. It is the style of the pack byakugan, whose other eyes say what they change. It is not built unless a pack or the build names it. styles/uchiha.h is the
 // style of the watch, and says what every style must keep.
 #include "../engine/model/eye_design.h"
 #include "../engine/kinds/outline.h"
@@ -14,7 +14,8 @@ namespace eyes::feel {
 
 // The upper lid is one taut bow, highest a little before the middle, and the lower one a flatter bow that touches the
 // bottom of the iris. Wide open the shadow of the upper lid stands just clear of the whole circle, and no more: this
-// eye stares, but it is never torn open. In the glare what is left is a band across the pupil, and shut they meet low.
+// eye stares, but it is never torn open. It has no glare: there
+// the lids stand as at rest, for Hinata never glares. Shut they meet low.
 inline constexpr Outline Shape  = {-1.62f,
                                    0.34f,
                                    1.64f,
@@ -23,8 +24,8 @@ inline constexpr Outline Shape  = {-1.62f,
                                    {0.10f, 2.16f, 1.00f},
                                    {-0.35f, -1.77f, 0.80f},
                                    {0.25f, 1.84f, 0.90f},
-                                   {-0.45f, -0.81f, 0.80f},
-                                   {0.30f, 1.25f, 0.90f},
+                                   {-0.35f, -1.77f, 0.80f},
+                                   {0.25f, 1.84f, 0.90f},
                                    {0.25f, 1.29f, 0.80f}};
 inline constexpr float IrisSize = 0.58f;  // The iris takes this part of the screen: it is large.
 
@@ -34,11 +35,11 @@ inline constexpr float UpperRest   = 0.24f;  // At rest: see above. Less is wide
 inline constexpr float LowerRest   = 0.40f;
 inline constexpr float UpperWide   = 0.00f;  // The stare: both stand clear of the iris, with white all around it.
 inline constexpr float LowerWide   = 0.00f;
-inline constexpr float UpperAlert  = 0.13f;  // In a fight, and for a while after it: more open, but not torn open.
-inline constexpr float LowerAlert  = 0.28f;
-inline constexpr float UpperBored  = 0.42f;  // When it has lost interest.
-inline constexpr float LowerBored  = 0.48f;
-inline constexpr float LidFollow   = 0.55f;  // The upper lid goes this part of the way up and down with the look,
+inline constexpr float UpperAlert  = 0.52f;  // Shaken: she cannot keep up, and the lids sink.
+inline constexpr float LowerAlert  = 0.46f;
+inline constexpr float UpperBored  = 0.50f;  // When the look slips down: the lid comes with it.
+inline constexpr float LowerBored  = 0.42f;
+inline constexpr float LidFollow   = 0.80f;  // The upper lid goes this part of the way up and down with the look,
 inline constexpr float LowerFollow = 0.30f;  // and the lower one this part.
 
 // The shadow of the upper lid, as a cel has it: one flat tone with a clean edge.
@@ -49,9 +50,11 @@ inline constexpr float ShadowOut =
 inline constexpr float ShadowLight = 0.72f;  // It leaves this much of the light.
 
 // How far the look goes.
-inline constexpr float LookWide = 0.60f;  // As far to a side as it goes: some white is left even there.
-inline constexpr float LookUp   = 0.22f;
-inline constexpr float LookDown = 0.26f;
+// Further down than to a side. The iris is so large that a look aside is hardly seen; what is seen is the look that
+// goes down, and the lid that goes with it.
+inline constexpr float LookWide = 0.40f;
+inline constexpr float LookUp   = 0.10f;
+inline constexpr float LookDown = 0.55f;
 // In a fight the look goes much further up and down than a calm eye ever looks: half of the iris goes behind a lid,
 // and the white is seen at the other side of it. So up, down, left and right are four clear directions.
 inline constexpr float FightUp   = 0.40f;
