@@ -258,8 +258,9 @@ endif()
 # gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
 # gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_three_sizes those of the pack
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
-foreach(library eyes eyes_all_effects eyes_standing eyes_three_sizes eyes_small eyes_smallest ${style_libraries}
-        ${character_libraries} ${change_libraries} ${pack_libraries})
+# gaze_preview_tall shows those of the pack of the tests whose irises have three heights.
+foreach(library eyes eyes_all_effects eyes_standing eyes_three_sizes eyes_small eyes_smallest eyes_tall
+        ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
     target_link_libraries(${name} PRIVATE ${library})

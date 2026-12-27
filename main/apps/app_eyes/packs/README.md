@@ -171,6 +171,10 @@ A file for single eyes may say that its iris is higher than wide, and so may the
 inline constexpr float IrisTall = 1.25f;
 ```
 
+<img src="../../../../docs/images/tall-single.gif" width="465" alt="Three eyes of one pack side by side. Their patterns are round. After the first blink the iris of the first eye is round, that of the second a quarter higher than wide, and that of the third four tenths higher. The lids cut the two tall ones above and below">
+
+The three are eyes of [`tests/packs/tall`](../../../../tests/packs/tall/pack.h): round, 1.25 and 1.4. The style of the tests has a line and a skin that are made to be seen, and lids that are made for a round iris.
+
 The iris of such an eye is a quarter higher than wide, with its pattern, and as wide as the others of the pack. [Make a style](../README.md#make-a-style) says what is stretched, what the lids do, and what it costs. What a pack must know of it:
 
 - The height is between 1 and 1.4. A style that leaves the line out has the height of the style of the pack, as with every number; a round eye in a pack of tall ones says `IrisTall = 1.0f`.
