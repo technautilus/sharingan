@@ -6,14 +6,17 @@
 #pragma once
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "lid_line.h"
 #include <array>
 #include <cstdint>
+#include <type_traits>
 
 namespace eyes {
 
 /**
  * @brief The lids. They are black in the black night and are never drawn: they only take light away where they stand
- * before it. So their edge is seen as a cut in the light of the eye, and nowhere else: a clean one, a pixel wide.
+ * before it. So their edge is seen as a cut in the light of the eye, and nowhere else: a clean one, a pixel wide. A
+ * style can give them a line that lies along this edge, outside of it: LidLine.
  *
  * Under the upper lid lies its shadow, painted like a cel: one flat darker tone on the white and on the iris alike,
  * with a clean edge. That edge is an arc between the same two corners as the lid, a little lower: so the shadow is a
@@ -46,7 +49,15 @@ public:
     template <typename Whose>
     void wear(const Whose& whose)
     {
-        if (Styled::wear(whose)) _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stood was of the other one.
+        if (!Styled::wear(whose)) return;
+        _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stood was of the other one.
+        if constexpr (styles::Lined) _line.forget();
+    }
+    // For one picture: how much of the white is there, 0..1. The line along the lids is lit with it, and it needs lids
+    // over the whole screen.
+    void light(float white)
+    {
+        _line.light(*_style, white);
     }
     // For one picture. Light is seen in these columns only.
     void set(const Pose& pose, int from = 0, int to = ScreenSize);
@@ -63,6 +74,36 @@ public:
     Across across(int column) const
     {
         return {_columns[column].up, _columns[column].down};
+    }
+    // The same for the outer edges of the line along the lids. Without a line they are those of the lids. What lies in
+    // the night beyond the eye begins there.
+    Edges outer(int column) const
+    {
+        if constexpr (styles::Lined) {
+            const LidLine::Edges its = _line.at(column);
+            if (its.lower > its.upper) return {its.upper, its.lower, at(column).shade};
+        }
+        return at(column);
+    }
+    // These edges alone, and how much of a step along a column is a step across each.
+    LidLine::Edges rim(int column) const
+    {
+        if constexpr (styles::Lined) {
+            const LidLine::Edges its = _line.at(column);
+            if (its.lower > its.upper) return its;
+        }
+        const Column& lid = _columns[column];
+        return {lid.upper, lid.lower, lid.up, lid.down};
+    }
+    // Whether the line lies in any of these rows. It lies beyond those with light, too.
+    bool lineIn(int top, int rows) const
+    {
+        return styles::Lined && _line.in(top, rows);
+    }
+    // Puts the line around the opening, when draw() has taken the light away there: as draw() does.
+    void drawLine(int top, int rows, int left, int width, uint16_t* pixels) const
+    {
+        if constexpr (styles::Lined) _line.draw(*this, top, rows, left, width, pixels);
     }
     // Another number each time the lids have changed: what is made from them need not be made anew while it stays.
     // A new pose that leaves every edge where it stands, to the step of a pixel, does not change them.
@@ -112,7 +153,7 @@ public:
     void draw(int top, int rows, int left, int width, uint16_t* pixels) const;
 
 private:
-    static constexpr int Piece    = 4;  // Columns from one place where the arcs are asked to the next.
+    static constexpr int Piece    = LidLine::Piece;  // Columns from one place where the arcs are asked to the next.
     static constexpr int BandRows = 8;  // The rows of one call of draw().
     struct Column {
         int16_t upper, lower;  // In the middle of the column.
@@ -143,10 +184,7 @@ private:
         int16_t left_from, left_to, right_from, right_to;
     };
     // What the arcs said where they were asked, in steps from the top of the screen: all else is made from this.
-    struct Asked {
-        int16_t upper, lower, shade;
-        bool operator==(const Asked&) const = default;
-    };
+    using Asked = LidPlace;
     std::array<Asked, (ScreenSize + Piece - 1) / Piece + 1> _asked{};
     std::array<Column, ScreenSize> _columns;
     std::array<int16_t, ScreenSize> _row_from, _row_to;
@@ -157,6 +195,7 @@ private:
     int _to    = 0;
     int _first = 0;  // Only the rows between these may have light.
     int _last  = 0;
+    [[no_unique_address]] std::conditional_t<styles::Lined, LidLine, NoLidLine> _line;
 };
 
 }  // namespace eyes

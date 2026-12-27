@@ -50,6 +50,8 @@ void shape()
     // The white needs no pattern of thresholds: it is a colour of the panel.
     need(feel::White.r % 8 == 0 && feel::White.g % 4 == 0 && feel::White.b % 8 == 0,
          "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
+    need(feel::LidLine.r % 8 == 0 && feel::LidLine.g % 4 == 0 && feel::LidLine.b % 8 == 0,
+         "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.");
     // The iris stays on the screen wherever the eye looks. A row whose rim crosses the edge of the screen is drawn
     // flat, and beside the others that is a band across the picture.
     const float most = feel::LookWide + feel::TinyJump, near = feel::StareNear;
@@ -262,7 +264,12 @@ void bleeding()
             // The edge of a lid is soft for half a pixel across it, and that is more rows along a column where the lid
             // is steep. Below those rows only blood is lit.
             const int steep = posed.lids->across(x).lower, soft = steep > 0 ? (Sub / 2 + steep - 1) / steep : Sub / 2;
-            for (int y = std::max(posed.lids->at(x).lower / Sub + soft + 1, 0); y < ScreenSize; ++y) {
+            int edge = posed.lids->at(x).lower;
+            // A line along the lids lies below that. In the next column it is as much lower as its edge is soft here.
+            if (styles::has_line(posed.lids->style()))
+                for (const int beside : {-1, 0, 1})
+                    edge = std::max(edge, posed.lids->outer(std::clamp(x + beside, 0, ScreenSize - 1)).lower);
+            for (int y = std::max(edge / Sub + soft + 1, 0); y < ScreenSize; ++y) {
                 night += std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius;
                 const int c = __builtin_bswap16(picture[y * ScreenSize + x]);
                 if (c == 0) continue;

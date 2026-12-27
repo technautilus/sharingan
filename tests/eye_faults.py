@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/eye_faults"
 SOURCES = ["model/eye_designs", "view/eye_figure", "view/eye_raster", "view/eye_screen", "view/halo", "view/inversion", "view/iris",
-           "view/lids", "view/tears"]
+           "view/lids", "view/lid_line", "view/tears"]
 MODEL_TESTS = ["turntable_test", "eye_rhythm_test", "eye_shaking_test", "eye_input_test"]  # They need no other sources.
 PICTURE_TESTS = ["eye_iris_test", "effects/negative_test", "effects/blood_test", "eye_life_test", "eye_style_test", "effects/turn_test",
                  "effects/afterimage_test", "effects/ring_push_test", "effects/glow_test", "effects/played_test", "effects/effects_test",
@@ -34,9 +34,12 @@ RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-# A fault that the style of the watch cannot show names another one, by its path from styles/: then eye_style_test looks
-# for it with that.
-STEEP = "../../../../tests/eye_steep"
+LINE, LIDS_H = "view/lid_line.cpp", "view/lids.h"
+# A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
+# are from styles/ and from packs/.
+STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
+LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
+TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
 FAULTS = {
     "no bounce at the end": (FEEL, "Bounce  = 0.046f", "Bounce  = 0.00011f"),
@@ -119,11 +122,11 @@ FAULTS = {
     "the last eyes are seen twice": (AFTERIMAGE, " && eye.level != Level::Rinnegan", ""),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved;", " || !_kept;"),
-    "the lids cut the resting iris": (LIDS, "way(pose.upper, feel::UpperRest);", "way(pose.upper + 0.2f, feel::UpperRest);"),
+    "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
     "the table of the fast spin ends inside the pattern": (RASTER_H, "int(Centre * feel::Size) + 3", "int(Centre * feel::Size) - 3"),
-    "a strip with the halo in it counts as night": (SCREEN, "if (!lids.covers(top, rows) || halo.in(top, rows)) return Ground::None;", "if (!lids.covers(top, rows)) return Ground::None;"),
+    "a strip with the halo in it counts as night": (SCREEN, " || halo.in(top, rows)) return Ground::None;", ") return Ground::None;"),
     "a strip with the rim of the pattern counts as night": (RASTER_H, "top + rows <= IrisFrom || top >= IrisTo", "top + rows <= IrisFrom + 9 || top >= IrisTo"),
     "the lids of the last picture say what is night": (SCREEN, "    if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;\n", ""),
     "a strip that was lit is taken for night on the panel": (NIGHT, "_shown[strip]    = ground;", "_shown[strip]    = Ground::Night;"),
@@ -208,13 +211,27 @@ FAULTS = {
     "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
     "a column that the end of a streak has left first is forgotten": (TEARS, "            made.whole_from =\n", "            if (bottom > top && top < (Middle + reach(x)) * Sub) made.whole_from =\n", STEEP),
     "light between the lids goes on beyond the rim of the round screen": (LIDS, "if constexpr (RimCuts) {", "if constexpr (false) {", STEEP),
+    "the line lies over the edge of the eye": (LINE, "                    line -= std::min(part(middle - eye.upper", "                    line -= 0 * std::min(part(middle - eye.upper", LINED),
+    "the line goes on beyond the rim of the round screen": (LINE, "std::max({first - up, top, ScreenSize / 2 - high});", "std::max({first - up, top, 0});", LINED),
+    "the line gets thinner where a lid is steep": (LINE, "return std::min(quick_root(1.0f + slope * slope), MostSteep);", "return std::min(1.0f + 0.0f * slope, MostSteep);", LINED),
+    "the line has one width from corner to corner": (LINE, "return middle + ((side < 0.0f ? in : out) - middle) * side * side;", "return middle + 0.0f * (in + out) * side;", LINED),
+    "lids that have met still have two lines": (LINE, "const bool met    = here.upper > here.lower;", "const bool met    = false;", LINED),
+    "the outer point of the line lies where the lids lead": (LINE, " + drop * Unit;", " + 0.0f * drop;", LINED),
+    "the line ends a piece of the columns too early": (LINE, "run.to = int16_t(std::min(x + Piece, ScreenSize));", "run.to = int16_t(x);", LINED),
+    "the line is all there before the white is": (SCREEN, "lids.light(whole ? pose.white : 0.0f);", "lids.light(whole ? 1.0f : 0.0f);", LINED),
+    "a strip with the line in it is taken for night": (SCREEN, " || lids.lineIn(top, rows)", "", LINED),
+    "the halo begins at the lid, under the line": (HALO, "lids.outer(", "lids.at(", LINED),
+    "the blood hangs from the lid, over the line": (TEARS, "lids.outer(x).lower", "lids.at(x).lower", LINED),
+    "lids that stand keep the line of the eye before": (LIDS_H, "        if constexpr (styles::Lined) _line.forget();\n", "", TWO_LINES),
+    "the edges of the line cross before its point": (LINE, "if (top_bend - bottom_bend > most) {", "if (false && most > 0.0f) {", LINED),
+    "an eye without a line ends where the line of the eye before did": (LINE, "        _places = {};", "", TWO_LINES),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 
 
 def attempt(name):
-    file, old, new, *style = FAULTS[name]
+    file, old, new, *build = FAULTS[name]
     copy = OUT / "".join(c if c.isalnum() else "_" for c in name)
     app = copy / "main/apps/app_eyes"
     shutil.rmtree(copy, ignore_errors=True)
@@ -226,7 +243,7 @@ def attempt(name):
     (app / file).write_text(text.replace(old, new))
 
     flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", f"-I{copy}/main", f"-I{ROOT}/main",
-             *(f"-DEYES_STYLE={name}" for name in style)]
+             *(f"-D{given}" for given, _ in build)]
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
@@ -241,7 +258,7 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             subprocess.run(["c++", *flags, "-c", f"{app}/{source}.cpp", "-o", objects[-1]], check=True)
-        for test in ["eye_style_test"] if style else PICTURE_TESTS:
+        for test in build[0][1] if build else PICTURE_TESTS:
             if found(test, objects):
                 return f"found by {test}"
         return "NOT FOUND"

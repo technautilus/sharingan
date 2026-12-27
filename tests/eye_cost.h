@@ -7,9 +7,9 @@
 // The clock of the computer says nothing about the watch, but these numbers are the same on both.
 //
 // Nothing here knows a style, an effect or an eye by its name. The numbers come from the parts of the screen after
-// they have made the picture: from what they say of themselves, and by letting the lids, the halo, the blood and the
-// negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new number here: until it
-// has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
+// they have made the picture: from what they say of themselves, and by letting the lids, their line, the halo, the
+// blood and the negative draw once more, each alone, into an empty picture. A new kind of drawing gets a new number
+// here: until it has one, its light in the night is found as light that nobody has asked for (Cost::unknown).
 #pragma once
 #include "../main/apps/app_eyes/model/night.h"
 #include "../main/apps/app_eyes/view/eye_screen.h"
@@ -37,6 +37,7 @@ enum class Asked : int {
     Crossed,     // Pixels that the outlines run through.
     Red,         // Pixels near the middle where a shape is not black, but has a colour of its own.
     Dimmed,      // Pixels from which the lids and their shadow take light.
+    Lined,       // Pixels of the line along the lids.
     Beyond,      // Pixels of the halo in the night beyond the lids.
     Blood,       // Pixels of blood.
     Turned,      // Pixels of the negative.
@@ -58,6 +59,7 @@ inline constexpr std::array<const char*, AskedCount> AskedNames = {
     "pixels that the outlines run through",
     "pixels in the red middle",
     "pixels dimmed by the lids",
+    "pixels of the line along the lids",
     "pixels of the halo in the night",
     "pixels of blood",
     "pixels of the negative",
@@ -153,6 +155,11 @@ public:
             _over.assign(_over.size(), 0);
             strips([&](int top, int rows, uint16_t* pixels) { _tears->draw(top, rows, 0, ScreenSize, pixels); }, _over);
             cost[Asked::Blood] = lit(_over);
+            for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
+            _over.assign(_over.size(), 0);
+            strips([&](int top, int rows, uint16_t* pixels) { lids.drawLine(top, rows, 0, ScreenSize, pixels); },
+                   _over);
+            cost[Asked::Lined] = lit(_over);
             for (std::size_t i = 0; i < _night.size(); ++i) _night[i] |= _over[i];
         }
         _over.assign(_over.size(), 0);

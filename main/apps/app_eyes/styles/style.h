@@ -77,7 +77,27 @@
     number(35, float, press_most, PressMost, 0.030f, EYES_AS_WRITTEN, Part, 0.0f, 0.2f,                                \
            "A shut lid presses the ball flat by this part")                                                            \
     number(36, float, press_drop, PressDrop, 1.2f, EYES_AS_WRITTEN, Times, 0.0f, 4.0f,                                 \
-           "A pressed ball is pushed down by so many times what it is pressed flat")
+           "A pressed ball is pushed down by so many times what it is pressed flat")                                   \
+    number(40, Rgb, lid_line, LidLine, (::eyes::Rgb{0, 0, 0}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,                  \
+           "The line along the lids: one colour of the panel, red and blue in steps of 8, green in steps of 4")        \
+    number(41, float, upper_line_in, UpperLineIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                             \
+           "How wide the line of the upper lid is at the inner corner")                                                \
+    number(42, float, upper_line, UpperLine, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                                  \
+           "How wide the line of the upper lid is half way between the corners")                                       \
+    number(43, float, upper_line_out, UpperLineOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                           \
+           "How wide the line of the upper lid is at the outer corner")                                                \
+    number(44, float, lower_line_in, LowerLineIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                             \
+           "How wide the line of the lower lid is at the inner corner")                                                \
+    number(45, float, lower_line, LowerLine, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                                  \
+           "How wide the line of the lower lid is half way between the corners")                                       \
+    number(46, float, lower_line_out, LowerLineOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 1.0f,                           \
+           "How wide the line of the lower lid is at the outer corner")                                                \
+    number(47, float, tip_in, TipIn, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                          \
+           "The line runs out to a point so far beyond the inner corner")                                              \
+    number(48, float, tip_out, TipOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 2.0f,                                        \
+           "The line runs out to a point so far beyond the outer corner")                                              \
+    number(49, float, tip_out_drop, TipOutDrop, 0.0f, EYES_AS_WRITTEN, Iris, -1.0f, 1.0f,                              \
+           "That point lies so much lower than half way between the two lids: higher, if below zero")
 
 namespace eyes {
 

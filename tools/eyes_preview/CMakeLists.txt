@@ -85,11 +85,11 @@ list(TRANSFORM characters PREPEND eyes_character_ OUTPUT_VARIABLE character_libr
 list(TRANSFORM waiting_changes PREPEND eyes_change_ OUTPUT_VARIABLE change_libraries)
 list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 foreach(library eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_six_effects
-        eyes_without_white eyes_steep eyes_same_styles eyes_three_styles eyes_bright_ball
+        eyes_without_white eyes_steep eyes_lined eyes_two_lines eyes_same_styles eyes_three_styles eyes_bright_ball
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
-                "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
+                "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lid_line.cpp" "${eyes}/view/lids.cpp"
                 "${eyes}/view/tears.cpp")
     target_compile_features(${library} PUBLIC cxx_std_20)
     target_compile_options(${library} PUBLIC -Wall -Wextra)
@@ -127,6 +127,10 @@ target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,
 target_compile_definitions(eyes_without_white PUBLIC EYES_STYLE=../../../../tests/eye_without_white)
 # Nor has one lids as steep as these: see tests/eye_steep.h.
 target_compile_definitions(eyes_steep PUBLIC EYES_STYLE=../../../../tests/eye_steep)
+# Nor a line along its lids, as this one has: see tests/eye_lined.h. In the pack two_lines one eye has this line, another
+# one another line, and all others none. The path is from packs/.
+target_compile_definitions(eyes_lined PUBLIC EYES_STYLE=../../../../tests/eye_lined)
+target_compile_definitions(eyes_two_lines PUBLIC EYES_PACK=../../../../tests/packs/two_lines)
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
 endforeach()
@@ -223,6 +227,11 @@ foreach(style ${styles})
 endforeach()
 add_eye_test(eye_style_test_without_white eyes_without_white eye_style_test)
 add_eye_test(eye_style_test_steep eyes_steep eye_style_test)
+add_eye_test(eye_style_test_lined eyes_lined eye_style_test)
+# The line along the lids: for the eye as it is, which has none, and for the style and the pack that have it.
+add_eye_test(eye_lid_line_test eyes eye_lid_line_test)
+add_eye_test(eye_lid_line_test_lined eyes_lined eye_lid_line_test)
+add_eye_test(eye_lid_line_test_two_lines eyes_two_lines eye_lid_line_test)
 # The styles of single eyes: for the eye as it is, for every pack, and for the two packs of the tests.
 add_eye_test(eye_styles_test eyes eye_styles_test)
 foreach(pack ${packs})

@@ -43,6 +43,7 @@ In `view/`:
 | `eye_raster` | Fills the shapes, pixel by pixel. |
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
+| `lid_line` | The line along the lids, for a style that has one: it lies around the opening, and shut it is one line. |
 | `halo` | The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
 | `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
@@ -372,6 +373,30 @@ A style must keep these things, because the drawing relies on them, or because t
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
 A lid may meet its corner as steeply as you like, so an eye can be round: a ball, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
+
+**A line along the lids.** The lids are black before the black night, so an eye is only as sharply drawn as its white. A style can give the lids a line of one colour. Copy this into your style and change the numbers; what you leave out is 0, and with all widths at 0 there is no line:
+
+```cpp
+inline constexpr Rgb LidLine        = {200, 88, 104};  // One colour of the panel: red and blue in steps of 8, green in steps of 4.
+inline constexpr float UpperLineIn  = 0.00f;  // How wide it is along the upper lid, in radii of the iris: at the inner corner,
+inline constexpr float UpperLine    = 0.08f;  // half way between the corners,
+inline constexpr float UpperLineOut = 0.11f;  // and at the outer corner. Between them the width goes in one curve.
+inline constexpr float LowerLineIn  = 0.00f;  // The same for the lower lid.
+inline constexpr float LowerLine    = 0.02f;
+inline constexpr float LowerLineOut = 0.03f;
+inline constexpr float TipIn        = 0.00f;  // It runs out to a point so far beyond the inner corner,
+inline constexpr float TipOut       = 0.20f;  // and so far beyond the outer one. 0: as far as it is wide there.
+inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lower: higher, with a number below zero.
+```
+
+- The line lies outside the opening. It takes nothing from the eye, and it moves with the lids. A width of 0 at one place beside a wider one thins out to nothing there.
+- Shut, the two lines are one, as wide as both together, from point to point. So an eye with a line is still seen when it blinks.
+- A point goes on in the direction half way between its two lids: straight outwards from an open eye, and along the lid from a shut one.
+- The line ends at the rim of the round screen. For a point that is to be seen whole, leave room between the corner and the rim: `IrisSize` × (the corner's distance from the middle + `TipOut`) below 1.
+- It is lit with the white: it comes with the first blink, goes out after a key, and `WholeEye = false` has none. A glow begins at its outer edge, and blood hangs from it.
+- A black line is no line here: the night is black already.
+- "In" is always the corner at the left of the screen, also in an outline that `mirrored()` has turned into a right eye: exchange the numbers of the two corners there by hand.
+- What it costs is the strips of the screen that it opens, and hardly its pixels. The picture is sent in strips of 16 rows, those that are all night are not sent, and one more costs about 0.4 ms. 16 rows are 16 / (233 × `IrisSize`) radii: 0.16 with the iris of the watch. A line that stays inside the strips which the eye uses anyway costs almost nothing; one that is a little too wide costs a strip above and one below. The sheet says it: "strips sent in ten pictures" in [What a part costs](#what-a-part-costs), with the line and without it. A build with a line takes about 1.3 KB more of the fast memory, in the table `lids`. Have a pack with a line measured on a watch before you say that it is in time.
 
 `WholeEye = false` is for an eye that has nothing beside its iris, and asks for less in every picture. Such an eye has no halo when it glows, and it does not bleed.
 

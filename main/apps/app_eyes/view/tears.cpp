@@ -57,7 +57,7 @@ void Tears::set(const Lids& lids, Flow blood)
     // The blood along the lid is this thick now, and so much of it has run off, from the lid downwards.
     const float band_from = thin * welled(blood.from), band_to = thin * welled(blood.to);
     // The row below which a column is dark, and a line of the night under it.
-    const auto lid = [&](int x) { return float(lids.at(x).lower) + LidLine * Sub; };
+    const auto lid = [&](int x) { return float(lids.outer(x).lower) + LidLine * Sub; };
 
     _first = ScreenSize, _last = 0, _hung = 0;
     // A column gets its blood, as far as the round screen goes.

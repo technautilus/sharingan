@@ -174,6 +174,8 @@ void EyeScreen::place(const Life::Pose& pose, bool lidded, Lids& lids, EyeRaster
         const auto [from, to] = whole ? std::pair{0, ScreenSize} : columns(look, lids);
         lids.set({pose.upper, pose.lower, pose.glare, pose.follow}, from, to);
     }
+    // What lies beside the iris is lit with the white: so is the line along the lids.
+    if constexpr (styles::Lined) lids.light(whole ? pose.white : 0.0f);
     raster.look(look, lidded ? &lids : nullptr, whole);
     // The halo has the colour of the iris: on the eye, and in the night beyond the lids, where it is gone with the
     // eye.
@@ -201,7 +203,7 @@ Ground EyeScreen::ground(int strip, bool lidded, const Lids& lids, const EyeRast
     const int top  = strip * EyeRaster::StripRows;
     const int rows = std::min(EyeRaster::StripRows, ScreenSize - top);
     if (!lidded) return raster.dark(top, rows) ? Ground::Night : Ground::None;
-    if (!lids.covers(top, rows) || halo.in(top, rows)) return Ground::None;
+    if (!lids.covers(top, rows) || lids.lineIn(top, rows) || halo.in(top, rows)) return Ground::None;
     const bool plain = inversion.misses(top, rows);
     if (tears.in(top, rows)) {
         // Blood that only runs through a strip of the night stands in it. Where it hangs from the lid, or where a
@@ -231,6 +233,7 @@ void EyeScreen::draw(int strip, int half, uint16_t* pixels)
     else std::memset(first, 0, sizeof(uint16_t) * rows * width);
     PartClock clock;
     if (lit) _lids->draw(top, rows, left, width, first);
+    _lids->drawLine(top, rows, left, width, first);
     clock.to(_times[half].lids);
     _halo->draw(top, rows, left, width, first);
     clock.to(_times[half].halo);

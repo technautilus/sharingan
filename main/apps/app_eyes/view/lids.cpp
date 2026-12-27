@@ -143,6 +143,7 @@ void Lids::set(const Pose& pose, int from, int to)
         stand             = stand && asked == _asked[place];
         _asked[place]     = asked;
     }
+    if constexpr (styles::Lined) stand = stand && !_line.stale();
     if (stand) return;
     ++_made;
     // How much of a pixel is lit changes across the edge, and so more slowly along a column where the edge is steep.
@@ -241,6 +242,14 @@ void Lids::set(const Pose& pose, int from, int to)
     for (int y = lit_from; y < lit_to; ++y) _row_to[y] = int16_t(_to);
     _first = std::min(first, last);
     _last  = last;
+    if constexpr (styles::Lined) {
+        // Without the white the lids stand over a part of the screen only, and there is no line.
+        if (_from > 0 || _to < ScreenSize)
+            _line.forget();
+        else
+            _line.make(*_style, _asked.data(),
+                       {upper_line.before, upper_line.after, lower_line.before, lower_line.after});
+    }
 }
 
 FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixels) const

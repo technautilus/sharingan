@@ -99,7 +99,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
     for (int i = 0; i < asked; ++i) {
         // Beyond the last column the lids go on as they stand in it. Where they have met, both are that point.
         const int x             = from + i * Piece;
-        const Lids::Edges edges = lids.at(std::min(x, to - 1));
+        const Lids::Edges edges = lids.outer(std::min(x, to - 1));
         const bool met          = edges.lower <= edges.upper;
         const int point         = (edges.upper + edges.lower) / 2;
         far[i] = {distance(x, met ? point : edges.upper), distance(x, met ? point : edges.lower)};
@@ -192,7 +192,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
             first = std::min(first, begin), last = std::max(last, end);
             return Pieces{unsigned(begin / BandRows), unsigned((end - 1) / BandRows + 1)};
         };
-        const Lids::Edges edges = lids.at(x);
+        const Lids::Edges edges = lids.outer(x);
         if (edges.lower > edges.upper) {
             const Lids::Across across = lids.across(x);
             flanks(&Band::above, above, side(column.above, edges.upper, across.upper, false), x);

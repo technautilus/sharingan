@@ -166,6 +166,7 @@ struct PosedEye {
     Inversion inversion;
     // The lids only leave their opening to the ball, and draw nothing: for a look at the colours next to them.
     bool bare = false;
+    bool unlined = false;  // The line along the lids is left out.
 
     explicit PosedEye(int eye) : PosedEye(designs()[eye]) {}
     explicit PosedEye(const EyeDesign& design)
@@ -202,6 +203,7 @@ struct PosedEye {
                 uint16_t* const first = pixels + half * EyeRaster::HalfRows * width;
                 raster->draw(strip, half, *iris, pixels);
                 if (lidded && !bare) lids->draw(top, rows, left, width, first);
+                if (lidded && !bare && !unlined) lids->drawLine(top, rows, left, width, first);
                 if (lidded && !bare) halo->draw(top, rows, left, width, first);
                 if (lidded && !bare) tears.draw(top, rows, left, width, first);
                 if (lidded && !bare) inversion.draw(top, rows, left, width, first);
