@@ -9,18 +9,17 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
+#include <limits>
 #include <memory>
 #include <string>
+#include <string_view>
+#include <vector>
 
 using namespace eyes;
 using changes::Roster;
 
 namespace {
-
-bool piece(Span span)
-{
-    return span.from >= 0.0f && span.from <= span.to && span.to <= 1.0f;
-}
 
 bool mirrored(Span back, Span there)
 {
@@ -65,31 +64,116 @@ void numbers()
     for (int i = 0; i < Roster::Count; ++i) {
         const Change& c = *Roster::All[i];
         const auto has  = [&](bool kept, const char* what) { need(kept, "the change " + name(i) + ": " + what); };
-        has(std::isfinite(c.turn) && c.pace > 0.0f, "its pace must be above 0");
-        has(c.bounce >= 0.0f && c.bounce < 0.5f, "its bounce must be a part of the way from 0 to less than a half");
-        has(c.pull >= 0.0f && c.pull < 1.0f, "its pull must be a part from 0 to less than 1");
-        has(c.shutter > 0.0f && c.shutter <= 1.0f,
-            "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one");
-        has(c.flare >= 0.0f && c.smear >= 0.0f && c.dissolve >= 0.0f && c.swell >= 0.0f && std::isfinite(c.swing),
-            "flare, smear, dissolve and swell are never below 0");
-        has(piece(c.morph) && piece(c.rings) && piece(c.swollen) && piece(c.guests) && piece(c.spread) &&
-                piece(c.darkened) && piece(c.sink),
-            "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1");
-        has(c.dark >= 0.0f && c.dark <= 1.0f, "dark must be a part from 0 to 1");
-        // It begins with the old eye and ends with the new one: nothing changes after the end of the way.
-        has(c.begun() >= 0.0f && c.formed() <= 1.0f,
-            "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or "
-            "less, and in the dark darkened.to + dissolve");
+        const char* const wrong = limits::wrong(c);
+        has(wrong == nullptr, wrong ? wrong : "");
+        has(!limits::too_long(c), "it takes longer than 4 seconds until the eye is at rest");
         // The way back is the way there, seen in a mirror: its pieces lie as far from the end as these from the
         // beginning.
         const Change back = c.reversed();
         assert(mirrored(back.morph, c.morph) && mirrored(back.rings, c.rings) && mirrored(back.swollen, c.swollen));
-        assert(mirrored(back.guests, c.guests) && mirrored(back.spread, c.spread) && piece(back.morph) && piece(back.spread));
+        assert(mirrored(back.guests, c.guests) && mirrored(back.spread, c.spread) && limits::wrong(back) == nullptr);
     }
     Change uneven{};  // The dark of those that there are lies in the middle of their way.
     uneven.darkened = uneven.sink = {0.1f, 0.3f};
     assert(mirrored(uneven.reversed().darkened, uneven.darkened) && mirrored(uneven.reversed().sink, uneven.sink));
     std::printf("%d changes have numbers that can be drawn\n", Roster::Count);
+}
+
+// Each limit: the last number that is allowed, and the first one that is not. With a word of what is wrong then.
+void limited()
+{
+    constexpr Change Plain{.turn = 1.0f, .pace = 9.0f, .bounce = 0.0f, .morph = 1.0f, .shutter = 1.0f, .spread = 1.0f};
+    static_assert(limits::wrong(Plain) == nullptr);
+    constexpr float None = std::numeric_limits<float>::quiet_NaN(), Turn = limits::FullTurn;
+    int tried          = 0;
+    const auto refused = [&](const char* word, auto... set) {
+        Change change = Plain;
+        (set(change), ...);
+        const char* const wrong = limits::wrong(change);
+        need(wrong != nullptr && std::string_view(wrong).find(word) != std::string_view::npos,
+             std::string("a change is refused for its ") + word + ", not for: " + (wrong ? wrong : "nothing"));
+        ++tried;
+    };
+    const auto number = [&](const char* word, float Change::* its, std::initializer_list<float> good,
+                            std::initializer_list<float> bad) {
+        for (const float value : good) {
+            Change change           = Plain;
+            change.*its             = value;
+            const char* const wrong = limits::wrong(change);
+            need(wrong == nullptr,
+                 std::string(word) + " " + std::to_string(value) + " is allowed, but: " + (wrong ? wrong : ""));
+            ++tried;
+        }
+        for (const float value : bad) refused(word, [&](Change& change) { change.*its = value; });
+        refused(word, [&](Change& change) { change.*its = None; });
+    };
+    number("turn", &Change::turn, {0.0f, 2.0f * Turn}, {-0.01f, 2.01f * Turn});
+    number("pace", &Change::pace, {1.0f, 25.0f}, {0.0f, 0.99f, 25.1f, 250.0f});
+    number("bounce", &Change::bounce, {0.0f, 0.49f}, {-0.01f, 0.5f});
+    number("pull", &Change::pull, {0.0f, 0.99f}, {-0.01f, 1.0f});
+    number("flare", &Change::flare, {0.0f, 1.0f}, {-0.01f, 1.01f});
+    number("shutter", &Change::shutter, {0.01f, 1.0f}, {0.0f, 1.01f});
+    number("smear", &Change::smear, {0.0f, Turn}, {-0.01f, 1.01f * Turn});
+    number("dissolve", &Change::dissolve, {0.0f, 1.0f}, {-0.01f, 1.01f});
+    number("swing", &Change::swing, {-Turn, Turn}, {-1.01f * Turn, 1.01f * Turn});
+    number("swell", &Change::swell, {0.0f, feel::Reach}, {-0.01f, feel::Reach + 1.0f});
+    number("pupil", &Change::pupil, {0.0f, feel::Reach}, {-0.01f, feel::Reach + 1.0f});
+    number("dark", &Change::dark, {0.0f, 1.0f}, {-0.01f, 1.01f});
+    // Each piece of the way.
+    for (Span Change::* piece : {&Change::morph, &Change::rings, &Change::swollen, &Change::guests, &Change::spread,
+                                 &Change::darkened, &Change::sink})
+        for (const Span wrong :
+             {Span{-0.1f, 0.5f}, Span{0.6f, 0.5f}, Span{0.5f, 1.1f}, Span{None, 0.5f}, Span{0.5f, None}})
+            refused("piece of the way", [&](Change& change) { change.*piece = wrong; });
+    // What still changes after the end of the way: rings and the dark take `dissolve` to be gone.
+    refused("end of the way", [](Change& c) { c.smear = 1.0f, c.rings = {0.2f, 0.8f}, c.dissolve = 0.3f; });
+    refused("end of the way", [](Change& c) { c.dark = 1.0f, c.darkened = {0.2f, 0.8f}, c.dissolve = 0.3f; });
+    // A shape can do one thing.
+    const auto ripples = [](Change& c) { c.colours = Colours::Ripples; };
+    const auto guests  = [](Change& c) { c.guests = {0.0f, 0.5f}; };
+    const auto stays   = [](Change& c) { c.in_place = true; };
+    const auto sinks   = [](Change& c) { c.sink = {0.0f, 0.5f}; };
+    refused("only one of these", ripples, guests), refused("only one of these", ripples, stays);
+    refused("only one of these", ripples, sinks), refused("only one of these", guests, stays);
+    refused("only one of these", guests, sinks), refused("only one of these", stays, sinks);
+    std::printf("%d numbers beside the limits of a change are allowed or refused, as they should be\n", tried);
+}
+
+// How long a change keeps the eye busy, as limits::seconds() says it, and as the drawing takes it.
+void lasts()
+{
+    const EyeDesign &from = designs().front(), &to = designs().back();
+    const auto drawn = [&](const Change& change) {
+        EyeFigure figure;
+        figure.put(from, 0.0f);
+        figure.show(to, 1, change);
+        float time = 0.0f;
+        // In the steps of the spring: a picture of the panel ends between two of them.
+        for (; figure.changing() && time < 10.0f; time += limits::StepTime) figure.update(limits::StepTime);
+        return time;
+    };
+    std::vector<Change> all;
+    for (const Change* change : Roster::All) all.push_back(*change);
+    for (const float pace : {1.0f, 2.0f, 5.0f, 9.6f, 25.0f})
+        for (const float bounce : {0.0f, 0.046f, 0.3f, 0.49f})
+            for (const float turn : {0.0f, 1.0f, limits::MostTurn})
+                all.push_back(
+                    {.turn = turn, .pace = pace, .bounce = bounce, .morph = 1.0f, .shutter = 1.0f, .spread = 1.0f});
+    int refused = 0;
+    for (const Change& change : all) {
+        const float real = drawn(change), said = limits::seconds(change, 10.0f);
+        need(std::isinf(said) ? real >= 10.0f - 0.01f : std::fabs(said - real) < 0.01f,
+             "a change of the pace " + std::to_string(change.pace) + " takes " + std::to_string(real) +
+                 " seconds, not " + std::to_string(said));
+        need(limits::too_long(change) == !(said <= limits::LongestChange), "it is too long from 4 seconds on");
+        refused += limits::too_long(change);
+    }
+    need(refused > 0 && refused < int(all.size()) - Roster::Count, "some of them take too long, and some do not");
+    // What wrong() refuses: the spring shakes for ever.
+    constexpr Change Stiff{
+        .turn = 1.0f, .pace = 260.0f, .bounce = 0.0f, .morph = 1.0f, .shutter = 1.0f, .spread = 1.0f};
+    need(limits::too_long(Stiff), "a change that never rests is too long");
+    std::printf("%zu changes take as long as it was said, and %d of them too long\n", all.size(), refused);
 }
 
 int number(const Change& change)
@@ -228,6 +312,8 @@ void played()
 int main()
 {
     numbers();
+    limited();
+    lasts();
     unturned();
     pairs();
     played();

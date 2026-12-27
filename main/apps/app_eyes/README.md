@@ -362,7 +362,9 @@ Five things that the numbers do not say at once:
 
 What every change must keep:
 
-- Its numbers are ones that the drawing can use: every piece of the way lies within the way, and nothing changes after its end.
+- Its numbers are ones that the drawing can use. [`engine/kinds/change_limits.h`](engine/kinds/change_limits.h) has all limits, and the build stops at a change that is beyond one: a turn of up to twice around, a pace from 1 to 25, and light up to twice as much. Every piece of the way lies within the way, and nothing changes after its end.
+- Its shapes do only one of these things: go with the ripples, come in as `guests`, stay `in_place`, or `sink`.
+- The eye is at rest after 4 seconds at the latest. The changes of this folder take 0.3 to 2.0. A slow pace with a large bounce takes much longer: the test says so.
 - Two eyes have the same change there and back, forward one way and backward the other.
 - It ends, with the right eye, also when a key comes in the middle of it.
 - At least two eyes get it.
