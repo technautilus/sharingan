@@ -14,8 +14,9 @@ const PackFile = (() => {
     return bytes.length;
   }
 
-  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, style, first,
-  // eyes: [{ id, name, look, character }, ...] }. `style` is what the tests of a build would say against one of its looks
+  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, effects, at_30, style,
+  // first, eyes: [{ id, name, look, character }, ...] }. `effects` is how many it has, and `at_30` its word for the heavy
+  // scenes; both are null in a file from before there were any. `style` is what the tests of a build would say against one of its looks
   // beside the pack of this engine, or "". A file that is not sound gives { fault: { reason, record, one, field, at } }.
   const read = (engine, bytes) => JSON.parse(engine.UTF8ToString(engine._file_open(put(engine, bytes))));
 
@@ -26,8 +27,8 @@ const PackFile = (() => {
   const where = ({ record, one, field, at }) =>
     record && [record + (one < 0 ? "" : `[${one}]`), field && ` ${field}`, `, byte ${at}`].join("");
 
-  // The pack that shows a file. The powers and the changes are those of that pack, and with the same words they know what the
-  // eyes are. Among such packs one with an iris of the same size comes first, as that may be where the file is from, and
+  // The pack that shows a file. The changes are those of that pack, and so are the powers if the file has none. With the same
+  // words they know what the eyes are. Among such packs one with an iris of the same size comes first, as that may be where the file is from, and
   // then the one that is open. Without any the open pack shows it. `packs` has { iris, kinds, tags } of each by its name.
   function home(packs, now, file) {
     const alike = Object.keys(packs).filter((name) => packs[name].kinds === file.kinds && packs[name].tags === file.tags);

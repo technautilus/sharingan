@@ -27,9 +27,10 @@ struct Visitor {
     std::vector<pack::Eye> room;
     pack::Table table;
     std::vector<std::string> ids;
-    // The effects of each character, its gestures and its own changes, by their places in this build: visit() looks
-    // them up.
+    // The effects of each character, its gestures and its own changes, by their places in this build and in the file:
+    // visit() looks them up. And every effect there is, for a file without a character.
     std::vector<Shares> shares, moves;
+    Shares every;
     std::vector<Places> ways;
 };
 // From here on its eyes are the first of designs(), and with nothing those of the build are. No eye may be on a screen
