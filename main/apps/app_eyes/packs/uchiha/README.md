@@ -513,14 +513,13 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Who | One of the Otsutsuki, and unlike them "jovial and upbeat": he "cuts loose at every opportunity" and has fun with his task. [1] He is laid-back and cheerful, and cruel when he is bored. [2] |
 | Signature | He plays with you. The eye looks away, as if you bored it, with the lids half down. Then it is suddenly back and close in front of you, holds still for a moment, and goes back with a wink-like half blink. With this red eye he opens ways through space, Yomotsu Hirasaka [3], so he may come from another side than the one to which he went. |
 | Turning | By itself: no. With its power: now and then a quick turn, and back again: for fun. At a key: yes, a little, with the waves. |
-| Habits | The most movement of all eyes with a Rinnegan. Many short, curious looks, to all sides and back to you, uneven blinks, some of them only half. When nobody touches him for long he is bored: the lids sink, until something new comes. A conclusion from [1] and [2]. |
+| Habits | The most movement of all eyes with a Rinnegan. Many short, curious looks, to all sides and back to you, uneven blinks, some of them only half. When nobody touches him for long he is bored: the lids sink, until something new comes. A conclusion from [1] and [2]. In two minutes it grows from one time in ten to one in three: these numbers are a choice. |
 | A tap | He likes it: the lids go up, a short look aside as if to tease you, and then he is close in front of you. |
 | A finger | Turns the pattern very easily, and it goes a little further than you pushed it. A choice. |
 | Shaking | Weakly: he is curious, and the lids go up. Hard: he makes a game of it, with light, wide jumps, and at the end he looks at you wide awake. No glare: he had fun. |
 | Effects | Going away and coming close: most of the time. `RingPush`: a push for fun, seldom. `Glow`: seldom. |
 | Never | Dignity, a long and solemn look, weariness. No `Negative`, no `Blood`. |
 | Not known | How he blinks. |
-| Not possible yet | Boredom that grows while nobody touches the watch. |
 
 The going back in time that is told of him belongs to his other eye, `urashiki_blue`: "the blue Rinnegan allowed Urashiki to manipulate time". [3]
 

@@ -115,7 +115,7 @@ The pack [`uchiha`](../packs/uchiha/README.md) gives them to their eyes, and so 
 | `sasuke_rinnegan` | `sasuke_rinnegan` | Changes places: a look aside is there with the next picture, without a way. After a tap nothing happens for half a second, and then he stands somewhere else. Shaken hard, he stands somewhere else at each blow. | 6 times, fast | Once | `RingPush` |
 | `momoshiki` | `momoshiki` | Takes: at a tap the rings draw in and stay so, and the light comes after that. Under a finger they draw in too. Hard blows draw them in further and further, and then he glows. | 3 times | Hardly ever | `Glow` |
 | `momoshiki_gold` | `momoshiki_gold` | Gives back: a tap is answered at once, a finger when it has gone, and each hard blow with a push of the rings. | 3 times, slowly | Hardly ever | `RingPush`; seldom `Glow` |
-| `urashiki` | `urashiki` | Plays: looks everywhere, is bored, looks aside at a tap and is then suddenly close in front of you. Shaking is a game. | 10 times, and 5 times half way | 14 times | `RingPush`, `Glow` |
+| `urashiki` | `urashiki` | Plays: looks everywhere, gets bored when nobody comes, looks aside at a tap and is then suddenly close in front of you. Shaking is a game. | 9 times, and 5 times half way | 16 times | `RingPush`, `Glow` |
 | `urashiki_blue` | `urashiki_blue` | Waits: he lets a tap happen and answers more than a second later. Under a finger his look is there at once. | 9 times, and twice half way | 2 times | `RingPush`; seldom `Glow` |
 
 ![Ten rows of nine pictures, one row for each eye in the order of the table, from the tap to the end of the power](../../../../docs/images/characters-uchiha.png)

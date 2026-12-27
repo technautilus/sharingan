@@ -966,6 +966,21 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 - **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. The first blink stays, because it opens the eye. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
 - When something ends without a blink, the lids go back to their rest by themselves.
 
+#### An eye that gets bored
+
+`AwayOf` says how often an eye loses interest: of a hundred times that it decides what comes next, its look goes aside and down so often, and its lids sink if its style says `UpperBored`. With two more numbers that grows while nobody comes:
+
+```cpp
+inline constexpr int AwayOf       = 10;      // At first it loses interest so often,
+inline constexpr int AwayMost     = 32;      // and so often
+inline constexpr float BoredAfter = 120.0f;  // when nobody has come for so many seconds.
+```
+
+- It grows evenly up to there, and stays. `AwayMost` 0 is the default: the eye is never more bored than `AwayOf` says.
+- A tap, a key, a finger and shaking from `FightFrom` on begin it anew.
+- `GlanceOf`, `AwayMost`, `StareOf`, `EmberOf` and `GestureOf` together are 90 at most. More boredom leaves less rest on you and fewer blinks, and nothing else gets rarer.
+- `urashiki` has these numbers.
+
 #### A lid that hangs
 
 <img src="../../../docs/images/character-droop.gif" width="466" alt="The same eye twice. The upper lid of the right one hangs over the pupil. At a tap both light up and the right lid goes up. Some seconds later it sinks again">

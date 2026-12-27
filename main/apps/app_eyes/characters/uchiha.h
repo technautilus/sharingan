@@ -21,6 +21,8 @@ namespace eyes::feel {
 // other times it rests on you, and blinks. It never does the same twice, apart from resting on you.
 inline constexpr int GlanceOf = 30;
 inline constexpr int AwayOf   = 15;  // Not while it is still awake after a fight.
+inline constexpr int AwayMost     = 0;   // It does not get more bored when nobody comes,
+inline constexpr float BoredAfter = 120.0f;  // which would take so many seconds.
 inline constexpr int StareOf  = 15;  // Not sooner than StareEvery after the last one.
 inline constexpr int EmberOf  = 8;   // Not sooner than EmberEvery.
 
