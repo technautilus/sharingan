@@ -10,10 +10,10 @@
 #include "clench.h"
 #include "effect.h"
 #include "glow.h"
+#include "hawk_strike.h"
 #include "heartbeat.h"
 #include "negative.h"
 #include "ring_push.h"
-#include "strike.h"
 #include "turn.h"
 #include <array>
 #include <cstdint>

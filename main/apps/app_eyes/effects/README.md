@@ -43,13 +43,13 @@ The eye clenches with rage. Its iris shrinks until it stands small in the white,
 - **Its file:** [`clench.h`](clench.h), with all its numbers
 - **Made by:** Yunho Ding, with Claude
 
-### `strike`
+### `hawk_strike`
 
-The eye takes aim: its rings draw together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
+The eye takes aim: its pattern draws together, slowly and without light. Then it is there, with one thrust and a flash, stands still for a moment, and draws back.
 
 - **Which eyes:** all
-- **To have it:** name `Strike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
-- **Its file:** [`strike.h`](strike.h), a description with two tracks
+- **To have it:** name `HawkStrike` in the list of a pack. The pack [`grandline`](../packs/grandline/README.md) has it, and its page shows it.
+- **Its file:** [`hawk_strike.h`](hawk_strike.h), a description with two tracks
 - **Made by:** Yunho Ding, with Claude
 
 ## Choose your effects

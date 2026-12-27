@@ -5,7 +5,7 @@
  */
 // The strike of the hawk: what every effect must keep, and that it aims in the dark, strikes in a moment and with its
 // light, and is never twice the same.
-#include "../../main/apps/app_eyes/effects/strike.h"
+#include "../../main/apps/app_eyes/effects/hawk_strike.h"
 #include "effect_check.h"
 
 using namespace eyes;
@@ -14,7 +14,7 @@ namespace {
 
 void hawk()
 {
-    Strike strike;
+    HawkStrike strike;
     const EyeDesign& eye = eye_of(Level::Mangekyo);
     float least = 1.0f, most = 0.0f;
     for (uint32_t seed = 1; seed <= 200; ++seed) {
@@ -33,7 +33,7 @@ void hawk()
         assert(furthest > 0.10f && jump > 0.03f);  // Most of the way in two or three pictures.
         least = std::min(least, furthest), most = std::max(most, furthest);
     }
-    std::printf("strike: the eye comes nearer by %.3f..%.3f\n", least, most);
+    std::printf("hawk_strike: the eye comes nearer by %.3f..%.3f\n", least, most);
     assert(most - least > 0.015f);
     assert(show(strike, eye, 5, 4.6f, 0.60f).took() < 0.60f + 0.45f);  // Cut short in the thrust, it is soon over.
 }
@@ -42,7 +42,7 @@ void hawk()
 
 int main()
 {
-    Strike strike;
+    HawkStrike strike;
     for (const Level level : {Level::Tomoe, Level::Mangekyo, Level::Rinnegan}) check(strike, eye_of(level));
     hawk();
 }

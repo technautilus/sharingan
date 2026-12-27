@@ -16,8 +16,8 @@ namespace effects {
 // The first track is the ball, the second its light. The light comes with the thrust, not before: both begin at the
 // same part of the time.
 // clang-format off
-inline constexpr play::Effect strike = {
-    .name   = "strike",
+inline constexpr play::Effect hawk_strike = {
+    .name   = "hawk_strike",
     .tracks = {{
         .keys = {
             {.to = {.of = {0.030f, 0.045f}}, .pace = 5.0f},  // It aims,
@@ -45,6 +45,6 @@ inline constexpr play::Effect strike = {
 
 }  // namespace effects
 
-using Strike = play::PlayedAs<effects::strike>;
+using HawkStrike = play::PlayedAs<effects::hawk_strike>;
 
 }  // namespace eyes
