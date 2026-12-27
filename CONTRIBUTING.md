@@ -12,6 +12,8 @@ By opening a pull request you agree that your work is published under the [MIT l
 
 Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
 
+**The quickest way to an eye** is the editor of the [living page](https://yunho7687.github.io/irisling/). Press *Make it yours*, change the colours, the shapes and the pupil, and *For a pull request* gives you the drawing and a pack with this eye alone. [Its README](tools/eyes_web/README.md#make-an-eye) says what it can change. You still run the tool that adds the eye to the table: [Add an eye](main/apps/app_eyes/README.md#add-an-eye).
+
 **The three places.** The app of the eye, [`main/apps/app_eyes/`](main/apps/app_eyes/README.md#the-parts), has an engine and content, as a game has an engine and its maps. `engine/` draws an eye and makes it live, and names none. The content is `packs/`, and the shelves `styles/`, `characters/`, `effects/` and `changes/` with one file for each part. The files beside these folders are the front end of the watch. What you add is content, so your files never go into `engine/`, and the check says so if the engine includes or names something of the content.
 
 - An eye is a famous one, drawn after stills of its series, and so is the shape of the eye that goes with it. [Drawing an eye that people know](main/apps/app_eyes/ART.md) says how that is done, and how an eye becomes deformed when it is made up.
@@ -28,7 +30,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 
 ## Tests
 
-They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes about four minutes on four cores, and a minute or two on twelve.
+They run on the computer and need no watch, no ESP-IDF, only CMake, Ninja, zlib and a C++20 compiler. Building them takes about seven minutes on the four cores that GitHub gives them.
 
 ```bash
 cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
@@ -37,9 +39,9 @@ ctest --test-dir build/tests -j 8 --output-on-failure    # as many at a time as 
 
 The previews that write PNG files also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
 
-The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R pack` runs only those with `pack` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
+The slowest ones compare thousands of pictures. All of them together take another seven minutes there. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R pack` runs only those with `pack` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
-To look at the eye instead of testing it, use the previews of `tools/eyes_preview`. The commands are at the top of its `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
+To look at the eye instead of testing it, use the previews of `tools/eyes_preview`. The commands are at the top of its `CMakeLists.txt`. The [living page](https://yunho7687.github.io/irisling/) shows the eyes of `main` in a browser, and [`tools/eyes_web`](tools/eyes_web/README.md) builds it with yours.
 
 ## The check of a pull request
 
@@ -48,10 +50,10 @@ GitHub runs this for every pull request:
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
 - **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
-- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried.
+- **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
-One command runs the same on your computer, in about ten minutes on twelve cores. It leaves out the firmware if ESP-IDF is not active in your shell, and the page if Emscripten is not there, and says so. The first run fetches the components of the firmware, which takes some minutes more:
+One command runs the same on your computer. The tests take most of its time. It leaves out the firmware if ESP-IDF is not active in your shell, and the page if Emscripten is not there, and says so. The first run fetches the components of the firmware, which takes some minutes more:
 
 ```bash
 python3 tools/check.py
