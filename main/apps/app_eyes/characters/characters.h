@@ -65,10 +65,11 @@ constexpr bool same_places(const Written& one, const Written& other)
     }
     return true;
 }
-// The two lists of a character as its file has them, with the names: for the tools that write a pack.
+// The lists of a character that the file of a pack has too, with the names: for the tools that write one.
 struct Lists {
     std::span<const Listed> effects;
     std::span<const std::string_view> never;
+    std::span<const Listed> gestures;
 };
 }  // namespace eyes::characters
 
@@ -90,7 +91,7 @@ EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt     = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Both                = {Effects, Never};
+inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures)};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
@@ -107,7 +108,7 @@ inline constexpr ::eyes::Places SlotWays = pack::Ways;
 template <int place>
 inline constexpr std::string_view SlotWaysNotBuilt = pack::WaysNotBuilt;
 template <int place>
-inline constexpr Lists SlotLists = pack::Both;
+inline constexpr Lists SlotLists = pack::Said;
 }  // namespace eyes::characters
 
 #define EYES_SLOT 1
@@ -154,7 +155,8 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
 // another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
-const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power.
+const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
+const Shares& given_moves(const EyeDesign& eye);   // and what it does by itself.
 // Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
 // asked of All when the code is compiled begins with "Live ||", as with the styles.
 inline constexpr bool Live = true;
@@ -266,8 +268,7 @@ constexpr bool one_feels()
 }
 inline constexpr bool Feels = Live || one_feels();
 
-// Whether some eye of the build makes a gesture, by itself or after shaking. If not, the build has nothing of it. "Live" is not asked: a
-// character of a file has no gestures (moves_of below).
+// Whether some eye of the build makes a gesture, by itself or after shaking. If not, the build has nothing of it.
 constexpr bool one_moves()
 {
     for (std::size_t place = 0; place < All.size(); ++place)
@@ -277,7 +278,7 @@ constexpr bool one_moves()
                 return true;
     return false;
 }
-inline constexpr bool Gesture = one_moves();
+inline constexpr bool Gesture = Live || one_moves();
 
 // Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
 constexpr bool one_slants()
@@ -322,6 +323,10 @@ inline const Shares& built_shares(const EyeDesign& eye)
 {
     return Share[Beside > 0 ? place_of(eye) : 0];
 }
+inline const Shares& built_moves(const EyeDesign& eye)
+{
+    return Moves[Beside > 0 ? place_of(eye) : 0];
+}
 // What the character of an eye shows of its power.
 inline const Shares& shares_of(const EyeDesign& eye)
 {
@@ -362,13 +367,9 @@ inline bool both_turn(const EyeDesign& one, const EyeDesign& other)
 inline const Shares& moves_of(const EyeDesign& eye)
 {
 #ifdef EYES_CHARACTERS_LIVE
-    // One of a file makes no gesture, as a file does not name any: in the same way as above.
-    static constexpr Shares Nothing{};
-    for (std::size_t i = 0; i < All.size(); ++i)
-        if (&given(eye) == &All[i]) return Moves[i];
-    return Nothing;
+    return given_moves(eye);
 #else
-    return Moves[Beside > 0 ? place_of(eye) : 0];
+    return built_moves(eye);
 #endif
 }
 
