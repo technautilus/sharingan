@@ -403,7 +403,7 @@ The log of a part begins with a `PART` line, which says which eyes of how many a
 
 - `POWER`, and the lines below it (`PARTS`, `ROOM`, `MOST`, `NEAR`, `ODD`), belong to one scene of one eye. Put the logs one after the other: together they have each scene of a whole run, as often as there. A pack with more than four eyes is chosen from anew in each part, so there they can have more scenes than a whole run.
 - `PRESS`: the keys go from the first eye of the part to the one behind its last, and back. So together the parts have each change of the pack once in each direction. The numbers begin anew in each log. The sixteen quick keys after that and the two free runs (`RUN`) are in every log, from the first eye of its part.
-- `ALL` sums up the keys and not the scenes. Add `frames`, `torn` and `late`, and take the larger `max`. For an average, weigh each log by its `frames`. The quick keys count once for each part.
+- `ALL` sums up the keys and not the scenes. Add `frames`, `torn`, `late` and `slow`, and take the larger `max`. For an average, weigh each log by its `frames`. The quick keys count once for each part.
 - `STACK`: take the smallest number. The line of the fast memory is written before the first picture, and its tables are the same for every eye: it is no sum, and must say the same in every log.
 
 A scene is measured in a part as in a whole run. Before each one the eye rests, and it begins its life anew when a key or a finger has brought it. This is also so for the first scene of a run: the free run and the quick keys come before it in every log, and its first picture counts. What differs are the dice, as between any two runs: the look goes elsewhere, and an effect takes a little more or less time.
