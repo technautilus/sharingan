@@ -259,10 +259,14 @@ public:
             _room.begin();
         }
     }
-    void done(uint32_t now, uint32_t stack)
+    // own() says how much of its own stack the caller has left. It is asked once, at the end: it takes a while.
+    void done(uint32_t now, uint32_t stack, const auto& own)
     {
         if (_flick != 5 || _ended || now - _last < 100) return;
         std::printf("STACK of the other core: %lu bytes left" EYES_ONLY_PART "\n", stack);
+        // Here an eye begins anew, and its life is copied for that.
+        std::printf("STACK of the main task: %lu bytes left" EYES_ONLY_PART "\n",
+                    (unsigned long)own());
         total();
         _ended = true;
     }

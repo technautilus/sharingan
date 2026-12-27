@@ -63,6 +63,13 @@ public:
         _nx     = away ? pose.x / far : 1.0f;
         _ny     = away ? pose.y / far : 0.0f;
         _sine   = away ? std::min(far * (1.0f / _style->ball_deep), _style->ball_most) : 0.0f;
+        // A pack file may give an eye any ball, and any effect. Far away and turned far aside the iris would be
+        // narrower than the whole numbers of the drawing can say (EyeRaster::Seen): there it turns only as far as they
+        // can.
+        if constexpr (styles::Live) {
+            const float narrow = Narrowest / ((1.0f + pose.near) * (1.0f + pose.larger));
+            _sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));
+        }
         _cosine = quick_root(1.0f - _sine * _sine);
         if (!away) _cosine = 1.0f;
         _uncosine = 1.0f / _cosine;
@@ -148,6 +155,9 @@ public:
     }
 
 private:
+    // The least part of its drawn width that the iris is seen with, on a ball that is turned and far away.
+    static constexpr float Narrowest = 0.28f;
+
     Pose _pose;
     float _nx = 1.0f, _ny = 0.0f;        // The direction of the look on the screen.
     float _sine = 0.0f, _cosine = 1.0f;  // Of the angle that the ball has turned.

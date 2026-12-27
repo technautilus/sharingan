@@ -16,7 +16,8 @@ namespace {
 
 static_assert(characters::Gesture, "some eyes of this pack make gestures");
 
-const Effects Built;
+// In a build that is given its file, the effects are those of the file: they are there with its eyes.
+const Effects Built = (designs(), Effects());
 const int8_t Nod = Built.named("nod_off"), Shines = Built.named("glow"), Turns = Built.named("turn");
 
 const EyeDesign& eye_of(const char* file)

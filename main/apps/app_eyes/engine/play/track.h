@@ -396,6 +396,26 @@ constexpr bool dims(const Effect& effect)
     return false;
 }
 
+// Whether it makes the eye glow: one of its tracks takes the glow anywhere above rest.
+constexpr bool glows(const Effect& effect)
+{
+    return reach(effect.tracks, Channel::Glow).greatest > 0.0f;
+}
+// Whether it turns the pattern further than a tremble.
+constexpr bool turns(const Effect& effect)
+{
+    return turned_by(effect.tracks) > Tremble;
+}
+
+// An effect that comes in the file of a pack, as the reader puts it into the table: own.h plays it. The tags that it
+// asks for are those of the pack, and are numbers here already: the letters in the description stay empty.
+struct OwnEffect {
+    Effect effect;
+    uint16_t tags = 0;
+    // What is asked of every effect when one is picked: glows() and turns(), worked out once.
+    bool glows = false, turns = false;
+};
+
 // What the stare does to a number of the pose, by its name.
 constexpr Character stare_on(Channel channel)
 {

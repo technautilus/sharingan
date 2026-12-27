@@ -154,7 +154,7 @@ FAULTS = {
     "a turn alone in the last eyes": (EFFECTS, "with[i] == None && has(i)", "has(i)"),
     "a turn joins nothing": (TURN, '    .joins = "ring_push",\n', ""),
     "what joins an effect is left out when that one comes": (EFFECTS, "if (with[i] == effect && has(i)) program.add(i, true);", ";"),
-    "a glow that is not the whole of it is none": (PLAYED, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
+    "a glow that is not the whole of it is none": (TRACK, "Channel::Glow).greatest > 0.0f", "Channel::Glow).greatest > 1.0f"),
     "the glow never goes out": (GLOW, ".at = {.times = 1.0f, .varies = {1.0f, 1.9f}}", ".at = {.times = 1000.0f, .varies = {1.0f, 1.9f}}"),
     "a track that is gone is not over": (PLAYED, "            _on = _last = _on && !_last && steps(track) && _before != 0.0f;\n", ""),
     "a cut leaves a track as it is": (PLAYED, "if (_to != 0.0f || _until != Never) _to = 0.0f, _pace = pace(track.cut_pace), _until = Never;", ""),
@@ -386,7 +386,7 @@ FAULTS = {
     "the fold lies on the line of the lid": (PAINT, "at.middle()) - s.fold_away * unit;", "at.middle());", PAINTED),
     "the fold goes from corner to corner": (PAINT, "(s.shape.inner_x + s.fold_in) * radius", "s.shape.inner_x * radius", PAINTED),
     "the fold ends as wide as it is in its middle": (PAINT, "(1.0f - square * square) : 0.0f", "1.0f : 0.0f", PAINTED),
-    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * feel::Size, unit = radius * Sub;\n    const float inner", PAINTED),
+    "the paint of a smaller eye is as large as that of the pack": (PAINT, "const float radius = Radius * pattern_size() * (1.0f + lids.larger()), unit = radius * Sub;\n    const float inner", "const float radius = Radius * pattern_size(), unit = radius * Sub;\n    const float inner", PAINTED),
     "the paint stays where the lids stood": (PAINT, "_lids == &lids && _made == lids.made()", "_lids == &lids", PAINTED),
     "there is paint without a skin": (PAINT, "_shown             = skin.step() > 0 && (", "_shown             = skin.step() >= 0 && (", PAINTED),
     "a pixel that the shade has a part of is painted as a whole": (PAINT, "256 - ((256 - part) * has >> 6)", "part + 0 * has", PAINTED),
@@ -899,6 +899,31 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
 )})
 
+# The compiler watches the memory.
+ELSEWHERE["somebody works with an effect of a file before it is refused"] = (
+    (PACK_FIELDS, "if (!play::broken(own.effect)) own.glows", "own.glows"), "pack_broken_test",
+    [*BROKEN_PACK, "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"])
+
+# And in a build that is given its file while it runs.
+OWN, OWN_FILE = "engine/play/own.h", ["-DEYES_STYLES_LIVE", "-DEYES_CHARACTERS_LIVE", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"]
+ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for name, file, old, new in (
+    ("the build has a name before the file does", OWN, "return place >= 0 ? First + place : place_in(Built, name);", "return place_in(Built, name) >= 0 ? place_in(Built, name) : place >= 0 ? First + place : -1;"),
+    ("a name that only the build has is that of nobody", OWN, "First + place : place_in(Built, name)", "First + place : -1"),
+    ("every effect of a file is every effect of the build", OWN, "(list, First, int(own.effects.size()),", "(list, 0, First,"),
+    ("the signature of an eye is that of the build", LISTED, "all.first = signature_by(list, place);", "all.first = signature_in(list, EYES_TEXT(EYES_EFFECTS));"),
+    ("an effect of a file takes the player of one that was just planned", OWN, "over : one.asked < other.asked", "over : one.asked > other.asked"),
+    ("an effect of a file takes the player of one that runs", OWN, "return over != other.effect().over() ? over : one", "return one"),
+    ("a row of a small ball that has no room for its numbers has no shapes", RASTER, "return std::min({part_of(Start, flat, grow(at)),", "return 1.0f + 0.0f * std::min({part_of(Start, flat, grow(at)),"),
+    ("the end of a row is not asked whether its numbers have room", RASTER, "part_of(End, 0.0f, bend(end))", "1.0f"),
+    ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
+    ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
+    ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
+    ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
+    ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
+    ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
+    ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
+)})
+
 # In a build that is given its styles while it runs, and with them the size of the pattern.
 # The compiler watches the memory: the tables are only as long as the size asks for.
 LIVE = ["-DEYES_STYLES_LIVE", "-fsanitize=address"]
@@ -912,6 +937,8 @@ ELSEWHERE.update({name: ((file, old, new), "eye_given_size_test", LIVE) for name
     ("the places of the fast spin end too soon", RASTER_H, "(reach_at(size) + 1) * (reach_at(size) + 2) / 2", "(reach_at(size) + 1) * reach_at(size) / 2"),
     ("the figure of a pack that is given lies where that of the build does", SCREEN_H, "tables_at(pattern_size())[FigureTable] > 0", "FigureInFast"),
     ("the shades of the fast spin end too soon", RASTER_H, "distances_at(size) * sizeof(Shades::value_type)", "rings_at(size) * sizeof(Shades::value_type)"),
+    ("a table asks no ring that the table before it has passed", IRIS, "        passed = 0;\n", ""),
+    ("a ring is passed before its end", IRIS, "design.rings[at].width / 2 + Reach) ++at;", "0.0f) ++at;"),
 )})
 
 

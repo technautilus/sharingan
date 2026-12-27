@@ -331,6 +331,37 @@ void EyeRaster::stand()
     _curved     = false;
 }
 
+// What a row shows more than at the rim is part (1 - part) (a + b part + c part part). Two of its numbers can be too
+// large for the places in a run: what they grow by, and what that grows by. This is the part of all that is not the
+// flat disc which still has room, at the first pixel of the row and at its last. The flat disc always has
+// (Eyeball::Narrowest).
+struct EyeRaster::Seen::Bulge {
+    float a, b, c;
+};
+template <typename Any>
+float EyeRaster::Seen::part_with_room(const Any& row, float disc, float length, float before, int pixels)
+{
+    constexpr float Grown = float(1 << GrowBits), Bent = float(1 << BendBits);
+    constexpr float Start = 1.999e9f, End = 2.147e9f;  // What a row may begin with (curve()), and what 32 bits hold.
+    const auto [a, b, c] = row;
+    const float h = Block * quick_inverse(length), at = before * h * (1.0f / Block),
+                end = at + pixels * h * (1.0f / Block);
+    const float h2 = h * h, h3 = h2 * h;
+    const float flat = -2.0f * h2 * disc * Grown;
+    const auto grow  = [&](float at) {
+        return h2 * Grown *
+               (2.0f * (b - a + disc) + 6.0f * (c - b) * (at + h) - c * ((12.0f * at + 24.0f * h) * at + 14.0f * h2));
+    };
+    const auto bend = [&](float at) { return h3 * Bent * (6.0f * (c - b) - c * (24.0f * at + 36.0f * h)); };
+    // Which part of a number has room beside what is there already.
+    const auto part_of = [](float room, float there, float number) {
+        if (std::fabs(there + number) <= room) return 1.0f;
+        return (number > 0.0f ? room - there : room + there) / std::fabs(number);
+    };
+    return std::min({part_of(Start, flat, grow(at)), part_of(End, flat, grow(end)), part_of(Start, 0.0f, bend(at)),
+                     part_of(End, 0.0f, bend(end))});
+}
+
 // The curve of each row inside the rim: the upper or the lower half of the rows.
 void EyeRaster::curve(int half)
 {
@@ -363,7 +394,15 @@ void EyeRaster::curve(int half)
         const float w1 = more(0.25f) * (16.0f / 3.0f), w2 = more(0.5f) * 4.0f, w3 = more(0.75f) * (16.0f / 3.0f);
         // What is more than at the rim is part (1 - part) (a + b part + c part part).
         const float c = 8.0f * (w1 - 2.0f * w2 + w3), b = 2.0f * (w3 - w1) - c, a = w2 - 0.5f * b - 0.25f * c;
-        const float c1 = a, c2 = b - a, c3 = c - b, c4 = -c;
+        // Two of the numbers below can be too large for their places, where an effect makes a small ball and draws its
+        // pattern tight as well. The row then bends as much less from the flat disc as it takes, at its first pixel and
+        // at its last: it is a little less tight there, and not without its shapes.
+        float c1 = a, c2 = b - a, c3 = c - b, c4 = -c;
+        if constexpr (Seen::Eased) {
+            const float disc = -seen.xx * length * length;
+            const float part = Seen::part_with_room(Seen::Bulge{a, b, c}, disc, length, from + 0.5f - first, to - from);
+            if (part < 1.0f) c1 = disc + (a - disc) * part, c2 = b * part - c1, c3 *= part, c4 *= part;
+        }
         // From the first pixel on, and what a step of one block adds: to the distance, to that, and so on.
         const float h = Seen::Block * quick_inverse(length), at = (from + 0.5f - first) * h * (1.0f / Seen::Block);
         const float h2 = h * h, h3 = h2 * h;
@@ -950,8 +989,13 @@ FAST_CODE void EyeRaster::fillBlocks(uint16_t* pixel, int blocks, Seen::Run& alo
             for (int k = 0; k < Seen::Block; ++k) {
                 int32_t distance = (first + k * each) >> Seen::Bits;
                 distance &= ~(distance >> 31);  // Never below zero.
-                pixel[k] = (k & 1 ? base1 : base0)[distance < Near ? distance >> Iris::NearShift
-                                                                    : (distance >> Iris::FarShift) + Iris::FarOffset];
+                // Two reads to choose from, and not one read of the table that is chosen: with -fsanitize=undefined
+                // GCC 13 works out the index of such a read for one of the tables only. The watch has the same code
+                // for both.
+                pixel[k] = k & 1 ? base1[distance < Near ? distance >> Iris::NearShift
+                                                         : (distance >> Iris::FarShift) + Iris::FarOffset]
+                                 : base0[distance < Near ? distance >> Iris::NearShift
+                                                         : (distance >> Iris::FarShift) + Iris::FarOffset];
             }
         }
     }
@@ -1026,6 +1070,8 @@ FAST_CODE void EyeRaster::fillSeen(int top, int rows, int left, int width, const
             };
             if (start < x) {
                 some(x, std::min(end, start + Block));
+                // The numbers of a row have room to its last block, and not beyond it (curve()).
+                if (Seen::Eased && start + Block >= end) return;
                 run.on();
                 start += Block;
             }
@@ -1154,7 +1200,9 @@ struct EyeRaster::Laid {
         const int dy = y - Middle, height = dy * dy + dy;
         for (int at = red_from; at < red_to; ++at) {
             const int side = at < Middle ? Middle - 1 - at : at - Middle;
-            red(at, (side & 1 ? core1 : core0)[(side * side + side + height) >> Iris::CoreShift]);
+            // Two reads to choose from: see fillBlocks().
+            red(at, side & 1 ? core1[(side * side + side + height) >> Iris::CoreShift]
+                             : core0[(side * side + side + height) >> Iris::CoreShift]);
         }
     } else {
         // Where each pixel is in the round pattern, as for the iris itself.

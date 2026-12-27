@@ -60,6 +60,15 @@ public:
     {
         return _pack.characters.characters;
     }
+    // Its own effects, and its word for the heavy scenes: At30, or NoWordAt30 if the file has no record of effects.
+    std::span<const OwnEffect> effects() const
+    {
+        return _pack.effects.effects;
+    }
+    uint8_t at_30() const
+    {
+        return _pack.effects.at_30;
+    }
     // That of one of its eyes, always at the same place: who wears it knows it by that. Nothing for an eye that is not of
     // this table, and nothing if the file has none.
     const Style* look(const EyeDesign& eye) const

@@ -360,8 +360,9 @@ private:
             if (name.empty()) continue;
             const Pose pose = _screen->life().pose();
             // At rest its lids stand as its style says, and it looks at you.
-            const bool rests        = std::fabs(pose.upper - feel::UpperRest) < 0.02f &&
-                                      std::fabs(pose.lower - feel::LowerRest) < 0.02f && pose.glare < 0.02f &&
+            const Style& style      = styles::of(designs()[_screen->current()]);
+            const bool rests        = std::fabs(pose.upper - style.upper_rest) < 0.02f &&
+                                      std::fabs(pose.lower - style.lower_rest) < 0.02f && pose.glare < 0.02f &&
                                       std::hypot(pose.look.x, pose.look.y) < 0.1f;
             const State state       = _screen->figure().changing() ? State::Change : rests ? State::Rest : State::Alive;
             const std::string where = design_file(_screen->current()) + (", " + name);

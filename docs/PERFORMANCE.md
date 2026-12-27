@@ -209,6 +209,7 @@ Each of these has already cost us time.
 | **A few hundredths in `prep=`** | Two people looked for the cause of 0.04 to 0.07 ms, and a firmware was built only to explain it. No added work was found | Below 0.1 ms, stop |
 | **`cost=` rises although the work fell.** The main loop sleeps longer | A round of questions about 0.1 ms | Read `loop=`. Go by `bears` |
 | **A constant becomes a value read through a pointer** | Up to 0.1 ms. No picture changes | Read it once before the loop. Compare the objects of the default |
+| **What the compiler worked out is worked out while the watch runs,** in a build that is given its pack (`EYES_FROM_SIZE`) | One picture of 22 ms, the first in which an eye without a white opens: 4,376 divisions, one for each step of a table | Count the first picture of a power with `tools/watch_count/count.py`, in a build with the file and in one without |
 | **A library call for each pair of pixels** (`c86ce68`) | About 30 cycles for a pixel of plain white. The skin had the same fault again (`c10ccdc`) | `__builtin_memcpy`. `python3 tools/check.py firmware` looks for such calls around the eye |
 | **A division in a loop** (`f22ecc3`) | One picture of 18 ms, which the measurement did not even count at first | Divide before the loop |
 | **A table or a stack in the wrong memory** (`e6164ea`) | 42 to 49 late pictures in a run, and one core up to 1.7 times as slow | The line `fast memory left` after each change |

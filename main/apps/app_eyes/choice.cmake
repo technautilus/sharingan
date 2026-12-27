@@ -158,9 +158,9 @@ function(eyes_pack_file variable pack)
         set(file "${CMAKE_CURRENT_BINARY_DIR}/packs/${name}.bin")
         file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/packs")
         find_program(EYES_PYTHON NAMES python3 python REQUIRED)
-        # All that a file may hold: the pack, the eyes, the styles and the characters, and what writes them.
+        # All that a file may hold: the pack, the eyes, the styles, the characters and the effects, and what writes them.
         file(GLOB_RECURSE parts CONFIGURE_DEPENDS "${here}/packs/${pack}/*.h" "${here}/packs/${pack}/*.cpp" "${here}/styles/*.h"
-             "${here}/characters/*.h" "${here}/engine/*.h" "${here}/../../../tools/eyes_pack/*")
+             "${here}/characters/*.h" "${here}/effects/*.h" "${here}/engine/*.h" "${here}/../../../tools/eyes_pack/*")
         set(tool "${here}/../../../tools/eyes/write_packs.py")
         add_custom_command(OUTPUT "${file}"
             COMMAND "${EYES_PYTHON}" "${tool}" "${pack}" --to "${file}"

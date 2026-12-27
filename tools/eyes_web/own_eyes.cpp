@@ -181,12 +181,9 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 }
 const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 {
-    // An empty list would be no effect at all.
-    static constexpr Listed Any[] = {{.effect = EveryEffect}};
-    static constexpr Shares Every = shares_in<Shares>(Any, EYES_TEXT(EYES_EFFECTS));
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->shares[its];
-    return own::visitor ? Every : built_shares(eye);
+    return own::visitor ? own::visitor->every : built_shares(eye);
 }
 const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
 {
@@ -208,16 +205,24 @@ namespace eyes::own {
 void visit(std::unique_ptr<Visitor> next_one)
 {
     std::swap(visitor, next_one);
-    // The effects and the changes of the build look their words up in those of the file.
+    // The effects and the changes of the build look their words up in those of the file, which brings effects of its own.
     if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
+        const uint8_t at_30 = visitor->table.at_30();
+        take_effects(visitor->table.effects(), at_30 != pack::NoWordAt30, At30(at_30));
+#ifdef EYES_CHARACTERS_LIVE
+        // An empty list would be no effect at all.
+        static constexpr Listed Any[] = {{.effect = EveryEffect}};
+        visitor->every                = play::shares_given(Any);
         for (const pack::Character& one : visitor->table.characters()) {
-            visitor->shares.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
-            visitor->moves.push_back(shares_in<Shares>(one.gestures, EYES_TEXT(EYES_EFFECTS)));
+            visitor->shares.push_back(play::shares_given(one.effects));
+            visitor->moves.push_back(play::shares_given(one.gestures));
             visitor->ways.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
         }
+#endif
     } else {
         take_words(BuildWords);
+        take_effects({}, false, At30::EYES_AT_30);
     }
     table() = new_table();
     for (Made& made : rooms) made = {};

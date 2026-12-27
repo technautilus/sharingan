@@ -60,7 +60,7 @@ const Visitor = (() => {
     tell({
       title: title(file),
       lines: [...went ? [() => word("packWent", { pack: packName(home) })] : [],
-              () => word("packFrom", { pack: packName(home) }),
+              () => word(file.effects === null ? "packFromOld" : "packFrom", { pack: packName(home) }),
               ...author ? [["packAuthor", { author }]] : [], ...licence ? [["packLicence", { licence }]] : [],
               ["packEyes", { n: eyes.length }]],
       credits,
@@ -140,7 +140,8 @@ const Visitor = (() => {
     const good = all.filter(([, { counts }]) => counts), heavy = good.filter(([, { beyond }]) => beyond.length);
     const failed = all.filter(([, sheet]) => sheet.failed);
     const names = (some) => some.map(([place]) => nameAt(file, place)).join(word("between"));
-    const verdict = () => heavy.length ? word("eyesHeavier", { eyes: names(heavy) }) :
+    const at30 = file.at_30 || file.at_30 === 0 && file.changed.size;  // Saved with another eye it says so: file_save().
+    const verdict = () => heavy.length ? word(at30 ? "eyesAt30" : "eyesHeavier", { eyes: names(heavy) }) :
       word(done < eyes.length ? "notHeavierYet" : "notHeavier");
     get("visitor-verdict").className = heavy.length ? "heavy" : "";
     write(get("visitor-verdict"), !good.length ? done < eyes.length ? "counting" : () => "" :

@@ -301,7 +301,7 @@ An effect on its list:
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 1 | effect | text | Its name. `every` is every effect that the engine has, and `none` is no effect at all: each of them stands alone on its list. |
+| 1 | effect | text | Its name. `every` is every effect of the file, or every one that the engine has if the file has no record `effects`. `none` is no effect at all: each of them stands alone on its list. |
 | 2 | share | u16 | It comes so many times as often as an effect with 1, the default. At most 100. |
 | 3 | closes_of | u16 | Of an effect that closes the power: one time in so many it comes. 0, the default: as the effect says itself. At most 255. |
 
@@ -326,8 +326,9 @@ A change on its list:
 
 [The guide](../../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first, and which change it can have.
 
-An effect or a change stands there with its name and not with a number, because both are compiled and each build has its
-own. A name that the build does not have is skipped, as a word that nobody has is. If an effect is there twice, the last one
+An effect or a change stands there with its name and not with a number, because each build has its own. An effect is first
+looked for in the file, and then in the build: so one of the file wins over one of the same name in the build. A change is
+looked for in the build. A name that neither has is skipped, as a word that nobody has is. If an effect is there twice, the last one
 counts, and of a change the first.
 
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
@@ -419,6 +420,10 @@ It is not refused for what it costs the watch: a reader cannot know that. That i
 
 A pack without this record has the effects of the engine that shows it.
 
+An engine that takes the effects of a file plays five of them at once, each with its own player. More than the power, its
+ending, a gesture and what still fades of the last ones do not come together. It also takes the word `at_30` of the file. The
+order of the effects is that in which their values are added to a pose.
+
 ## Two places on the watch
 
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
@@ -433,7 +438,7 @@ A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
   `characters`: else its eyes would wear those of the pack in the firmware.
-- Its effects and changes are those of the firmware. See below.
+- Its effects come from the file too, and its changes from the firmware. See below.
 - The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
 
 Who writes a new file never leaves the watch without a sound one:
@@ -451,12 +456,13 @@ was built with.
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
   file, and makes its tables for the size of the iris that the file says. One run on a
-  watch, with the default pack and three of its eyes (28 December 2026, 428ed5fb), had no picture torn or late. Another
+  watch, with the default pack and three of its eyes (28 December 2026, 19962ec3), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
-- **Effects are read, and not yet played.** Every engine checks the effects of a file, and shows those that it was built with.
-  The same holds for `at_30`: the word of the build counts.
-- **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
-  a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
+- **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
+  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
+  built with. The run named above played the effects of the file, too.
+- **Changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so a file may
+  list any words. But a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
   eyes by it: `effects/blood.h` and `changes/kamui.h`.
 - **The seed of the life** is not in the file: it belongs to the device.
