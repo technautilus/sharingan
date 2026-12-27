@@ -88,8 +88,8 @@ list(TRANSFORM packs PREPEND eyes_pack_ OUTPUT_VARIABLE pack_libraries)
 set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
-    eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_live
-    eyes_beyond
+    eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back
+    eyes_given_styles eyes_given_characters eyes_beyond
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -178,8 +178,11 @@ target_compile_definitions(eyes_short_temper PUBLIC EYES_CHARACTER=../../../../t
 target_compile_definitions(eyes_drawn_back PUBLIC EYES_PACK=../../../../tests/packs/three_characters
                            EYES_CHARACTERS_OF_THE_TEST EYES_BALL_DRAWN_BACK EYES_EFFECTS=Turn,Clench,Strike,Negative)
 target_compile_options(eyes_drawn_back PUBLIC ${new_effects})
-# The watch as it comes, which is given its characters while it runs: those of the file of the pack three_characters.
-target_compile_definitions(eyes_live PUBLIC EYES_CHARACTERS_LIVE)
+# The watch as it comes, which is given its styles and its characters while it runs: those of the file of another pack,
+# three_styles or three_characters.
+foreach(library eyes_given_styles eyes_given_characters)
+    target_compile_definitions(${library} PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+endforeach()
 # What the build has chosen is the eye as it is.
 foreach(library eyes eyes_still)
     target_compile_definitions(${library} PUBLIC ${eyes_chosen})
@@ -213,7 +216,8 @@ set(eyes_of_eyes_drawn_back test_three_characters)
 set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
 target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
 target_include_directories(pack_write_standing PRIVATE "${eyes}/packs")
-set(eyes_of_eyes_live test_three_characters)
+set(eyes_of_eyes_given_styles test_three_styles)
+set(eyes_of_eyes_given_characters test_three_characters)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -416,7 +420,7 @@ add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_char
 add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three
 # characters lives as in a pack whose only character is its own. The films are those of eye_styles_test.
-foreach(library same_characters three_characters short_temper live)
+foreach(library same_characters three_characters short_temper given_styles given_characters)
     add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
 foreach(character curious veteran)
@@ -426,8 +430,9 @@ add_same_films(eye_characters_same eye_styles_test eye_styles_test_same_characte
 add_same_films(eye_characters_alike_curious eye_styles_test_curious eye_styles_test_three_characters 0 3)
 add_same_films(eye_characters_alike_veteran eye_styles_test_veteran eye_styles_test_three_characters 1 3)
 add_same_films(eye_characters_alike_short_temper eye_styles_test_short_temper eye_styles_test_three_characters 2 3)
-# And characters that come from a file while the program runs are as good as those of the compiler.
-add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_test_live)
+# And what comes from a file while the program runs is as good as what the compiler had.
+add_same_films(eye_styles_given eye_styles_test_three_styles eye_styles_test_given_styles)
+add_same_films(eye_characters_given eye_styles_test_three_characters eye_styles_test_given_characters)
 add_eye_test(eye_character_test_short_temper eyes_short_temper eye_character_test)
 # What every character of the eye must keep: for the one of the watch, and for every other one that there is.
 add_eye_test(eye_character_test eyes eye_character_test)
