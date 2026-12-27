@@ -50,7 +50,7 @@ The names in code are numbers of a character, a file in `characters/`. [`charact
 | Does not sleep, on guard | Gaara | No blink for a long time, a fixed look, closes in slowly | `HoldFrom`, `HoldTo` and `LongTo` up; `HalfOf` 0. [No blink at all](../main/apps/app_eyes/README.md#when-it-blinks) if the source says so | Half-shut lids |
 | Not human, divine | Kaguya | Long, slow waves, no human blinks. A look past you (*not possible yet*) | `JumpLeast`, `JumpEach`, `LidShut` and `LidOpen` up; `TinyJump` 0 | Small, nervous movements |
 
-**Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. A character names its answer to weak shaking, to hard shaking, and what it does when that is over: `OnShake`, `OnShakeHard` and `AfterShake`. [What it does when the watch is shaken](../main/apps/app_eyes/README.md#make-a-character) lists them. An eye that names none is a little disturbed, and that is nobody's trait. An X in the eye suits only somebody whom it does not make ridiculous.
+**Shaking.** A fight is a trait, and only a character that says `OnShake = Shake::Fight` has it. A character names its answer to weak shaking, to hard shaking, and what it does when that is over: `OnShake`, `OnShakeHard` and `AfterShake`. [What it does when the watch is shaken](../main/apps/app_eyes/README.md#make-a-character) lists them. How far the lids slant in anger or worry while it is shaken is a trait too: `FightSlant`, `ShakenSlant` and `RestSlant`. An eye that names none is a little disturbed, and that is nobody's trait. An X in the eye suits only somebody whom it does not make ridiculous.
 
 ### Whose trait it is
 

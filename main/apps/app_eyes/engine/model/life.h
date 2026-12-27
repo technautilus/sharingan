@@ -133,6 +133,7 @@ public:
         if (_count == 0 || (_asked && !changing(_answering))) plan();
         const bool alert = _alert > 0.0f;
         _alert           = std::max(_alert - seconds, 0.0f);
+        lean(_slant, seconds);
         // It is not awake any more: the lid that hangs sinks again, if nothing else has moved it.
         if (_habits->droop > 0.0f && alert && _alert == 0.0f && !_casting && _glare_to == 0.0f &&
             _upper_to == _style->upper_alert)
@@ -172,7 +173,8 @@ public:
             // The lids let go slowly at first: the white goes out where it stands, and is gone when they are open.
             const float held = part * (2.0f - part);
             pose.upper *= held, pose.lower *= held, pose.glare *= held, pose.bright *= held, pose.follow *= held;
-            if constexpr (Effects::Leans) pose.smile *= held, pose.slant *= held;
+            if constexpr (Effects::Leans) pose.smile *= held;
+            if constexpr (Effects::Leans || characters::Slants) pose.slant *= held;
             return pose;
         }
         // Never beyond wide open, not by the hair's breadth that a lid may swing over when it is told to go on more
@@ -200,7 +202,11 @@ public:
             const float rest = _style->upper_rest, shut = std::clamp((pose.upper - rest) / (1.0f - rest), 0.0f, 1.0f);
             const float laughs = shut * shut * (3.0f - 2.0f * shut);
             pose.smile = _lean.smile * (_habits->smile_most + (_habits->laugh_most - _habits->smile_most) * laughs);
-            pose.slant = _lean.slant * (_lean.slant < 0.0f ? _habits->worry_most : _habits->anger_most);
+        }
+        if constexpr (Effects::Leans || characters::Slants) {
+            // The lids slant by themselves, and an effect takes them the rest of the way to where it says.
+            const float slant = _lean.slant + slants(_slant) * (1.0f - std::fabs(_lean.slant));
+            pose.slant        = slant * (slant < 0.0f ? _habits->worry_most : _habits->anger_most);
         }
         tighten(_finger, pose);
         size_with_white(pose);
@@ -409,6 +415,16 @@ private:
     };
     [[no_unique_address]] std::conditional_t<characters::Gesture, Gesturing, Calm> _gesture;
 
+    // The lids that slant while the watch is shaken, or always. In a build without such an eye there is nothing of them.
+    struct Level {};
+    struct Slanting {
+        Soft now;
+        float held = 0.0f;   // What shaking has made of it,
+        bool on    = false;  // until the eye has answered to the end,
+        bool ends  = false;  // which has begun.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Slants, Slanting, Level> _slant;
+
     // The blinks of an eye that blinks like a clock. In a build without one there is nothing of them.
     struct Even {};
     struct Beating {
@@ -443,6 +459,69 @@ private:
         fresh.wear(*this);
         fresh.behave_as(*this);
         *this = fresh;
+    }
+
+    static float slants(const Level&)
+    {
+        return 0.0f;
+    }
+    static float slants(const Slanting& my)
+    {
+        return my.now.value;
+    }
+    static bool dazed(const Fights&)
+    {
+        return false;
+    }
+    // The shaking makes it dizzy, or disturbs it.
+    static bool dazed(const Answering& my)
+    {
+        return my.on && (my.now == Shake::Dizzy || my.now == Shake::Disturbed);
+    }
+    // It does something else for the shaking, or no answer of it is left.
+    bool level(const Fights&) const
+    {
+        return true;
+    }
+    bool level(const Answering& my) const
+    {
+        if (my.on) return my.now != Shake::Fight;
+        return !waits(my);
+    }
+    static void lean(Level&, float)
+    {
+    }
+    void lean(Slanting& my, float seconds)
+    {
+        if (_fight || dazed(_answering)) {
+            my.on = true, my.ends = false;
+            my.held = _fight ? _habits->fight_slant : _habits->shaken_slant;
+        } else if (!my.ends && !_won && level(_answering)) {
+            my.on = false;  // It was over before the eye began to answer.
+        }
+        // Until the first blink it is only a pattern. A fight does not wait for that.
+        const float to = !_awake && !_fight ? 0.0f : my.on ? my.held : _habits->rest_slant;
+        my.now.go(to, my.on ? _habits->snap_pace : _habits->settle_pace, seconds);
+        if (std::fabs(my.now.value - to) < 0.0001f) my.now.set(to);
+    }
+    // It has begun to end its answer: behind the blink of that, or with what comes next, the lids are level again.
+    static void ending(Level&, bool)
+    {
+    }
+    static void ending(Slanting& my, bool ends)
+    {
+        if (ends)
+            my.ends = my.on;
+        else if (my.ends)
+            my.on = my.ends = false;
+    }
+    void hide(Level&)
+    {
+    }
+    void hide(Slanting& my)
+    {
+        ending(my, false);
+        if (!my.on) my.now.set(_habits->rest_slant);
     }
 
     // The watch is shaken so hard: _shaken.
@@ -638,6 +717,7 @@ private:
                 if (my.now != Shake::Dizzy && _shaken < _habits->fight_until) my.on = false, my.over = true;
             }
             if (my.over && my.sign != Sign::None) {
+                ending(_slant, true);
                 // The blink that ends it is the one behind which the pattern comes back.
                 my.due = my.begun = false;
                 add(Act::Away, 0.25f, {0.0f, 0.0f});
@@ -996,7 +1076,15 @@ private:
     }
     void ends()
     {
+        ending(_slant, true);
         switch (after(_answering)) {
+            case After::Gesture: {
+                if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                const float quiet = between(0.2f, 0.4f);
+                add(Act::Lock, std::max(quiet, _effects.left()));
+                if (!gesture(_gesture)) blink();
+                break;
+            }
             case After::Glare:
                 glare();
                 break;
@@ -1170,6 +1258,7 @@ private:
             _awake = true;
             swap(_answering, step.effect);
             aim(step.lid, _habits->lid_pace);
+            hide(_slant);
             _upper.set(_upper_to), _lower.set(_lower_to), _glare.set(_glare_to);
             break;
         case Act::See:
@@ -1178,6 +1267,7 @@ private:
             _see_pace = step.pace > 0.0f ? step.pace : _habits->settle_pace;
             break;
         case Act::Show:
+            ending(_slant, false);  // A face of its own is not mixed with that of the shaking.
             _effects.begin(step.effect);
             show(_gesture, step.effect);
             break;
@@ -1353,6 +1443,7 @@ private:
         _count = _at = 0;
         _done        = 0.0f;
         _from        = _look;
+        ending(_slant, false);
         // The power is used, or something has cut it short. What is left of its effects ends by itself.
         const bool spent = _casting;
         if (_casting) _casting = false, _since_cast = 0.0f;

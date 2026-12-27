@@ -266,16 +266,27 @@ constexpr bool one_feels()
 }
 inline constexpr bool Feels = Live || one_feels();
 
-// Whether some eye of the build makes a gesture by itself. If not, the build has nothing of it. "Live" is not asked: a
+// Whether some eye of the build makes a gesture, by itself or after shaking. If not, the build has nothing of it. "Live" is not asked: a
 // character of a file has no gestures (moves_of below).
 constexpr bool one_moves()
 {
     for (std::size_t place = 0; place < All.size(); ++place)
         for (const uint8_t share : Moves[place].share)
-            if (share > 0 && All[place].gesture_of > 0) return true;
+            if (share > 0 && (All[place].gesture_of > 0 || All[place].after_shake == After::Gesture ||
+                              All[place].after_shake_hard == After::Gesture))
+                return true;
     return false;
 }
 inline constexpr bool Gesture = one_moves();
+
+// Whether the lids of some eye of the build slant without an effect. If not, the build has nothing of it.
+constexpr bool one_slants()
+{
+    for (const Habits& habits : All)
+        if (habits.fight_slant != 0.0f || habits.shaken_slant != 0.0f || habits.rest_slant != 0.0f) return true;
+    return false;
+}
+inline constexpr bool Slants = Live || one_slants();
 
 // Whether some eye of the build blinks like a clock. If not, the build has nothing of it.
 constexpr bool one_beats()

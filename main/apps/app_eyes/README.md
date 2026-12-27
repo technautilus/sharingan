@@ -664,7 +664,7 @@ A character must keep this, and the test says which of it yours does not:
 | --- | --- |
 | `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
+| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example |
 | `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
@@ -704,6 +704,18 @@ Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much
 ![Three eyes that are shaken hard: the lids of the first spring open once, the rings of the second are drawn in further with each blow, the pattern of the third is drawn in and let go with each blow](../../../docs/images/spring-and-blows.gif)
 
 The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`; the second has 0.09 and 0.25 for the blows, the third 0.12 and 0. They are an example, and not the characters that these eyes have. A blow is as long as a stop in a fight, `LockFrom` to `LockTo`, and never shorter than 0.26 seconds: the engine sets this beat. The single strokes of the hand cannot be told apart when the shaking is as hard as can be.
+
+**The lids can slant** while the watch is shaken: down to the inner corner in anger, up in worry. All three numbers are 0 by default, and the lids stay level.
+
+| Number | What it does |
+| --- | --- |
+| `FightSlant` | How far they slant in a fight. 1 is as angry as `AngerMost` of this character says, -1 as worried as `WorryMost` says. It comes with the first jump and stays through the glare, until the eye has answered |
+| `ShakenSlant` | The same for an eye that is `Dizzy` or `Disturbed` |
+| `RestSlant` | The same when nothing happens, for an eye that is always a little angry or worried |
+
+![Three eyes that are shaken for the same time: the lids of the first are a little angry at rest and wholly in the fight, those of the second are worried while it is dizzy, and the third fights with angry lids and then grins](../../../docs/images/slant-and-grin.gif)
+
+The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and `AfterShake = After::Gesture`. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
 
 **A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
 
@@ -796,7 +808,7 @@ inline constexpr float WorryMost = 0.5f;   // It worries by a half,
 inline constexpr float AngerMost = 0.0f;   // and never gets angry.
 ```
 
-Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. The same marks hold when the lids slant [while the watch is shaken](#make-a-character), by `FightSlant`, `ShakenSlant` and `RestSlant`. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
 
 #### The effects of a character
 
@@ -866,7 +878,7 @@ inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many sec
 inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
 ```
 
-- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture: so does an eye that says nothing. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
 - The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
 - The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
 - A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.

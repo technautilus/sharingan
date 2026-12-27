@@ -171,6 +171,10 @@ inline constexpr float SmileMost = 0.0f;
 inline constexpr float WorryMost = 0.0f;
 inline constexpr float AngerMost = 0.0f;
 inline constexpr float LaughMost = 0.0f;  // A smile with shut lids.
+// And so much of that worry, below 0, or of that anger it has without an effect:
+inline constexpr float FightSlant  = 0.0f;  // while it fights, until it has answered to the end,
+inline constexpr float ShakenSlant = 0.0f;  // while shaking makes it dizzy or disturbs it, as long,
+inline constexpr float RestSlant   = 0.0f;  // and at any other time.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
 inline constexpr Shake OnShake     = Shake::Fight;

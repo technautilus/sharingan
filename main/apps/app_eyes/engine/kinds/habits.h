@@ -211,7 +211,7 @@
            "What it does while the watch is shaken: answers.h")                                                        \
     number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 7,                                        \
            "What it does from the moment the shaking has been hard for a while, until it is over")                     \
-    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 4,                                            \
+    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 6,                                            \
            "What it does when the shaking is over")                                                                    \
     number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
            "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
@@ -235,7 +235,7 @@
            "Knocked out: it stands there for so long")                                                                 \
     number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
            "Dizzy: it turns so many times in a second at most")                                                        \
-    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 5,                                  \
+    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 6,                                  \
            "What it does when the shaking is over and has been hard")                                                  \
     number(125, float, spring_open, SpringOpen, 0.0f, Part, 0.0f, 1.0f,                                                \
            "When the shaking becomes hard the lids spring open once, so far on the way to wide open")                  \
@@ -245,6 +245,12 @@
            "Unmoved, but shaken hard: each blow draws the pattern in by this part, or pushes it out if below 0")       \
     number(128, float, blow_gathers, BlowGathers, 0.0f, Part, 0.0f, 1.0f,                                              \
            "This part of it stays, blow after blow, until the shaking is over")                                        \
+    number(129, float, fight_slant, FightSlant, 0.0f, Part, -1.0f, 1.0f,                                               \
+           "In a fight, and until that has ended, the lids are angry by this part of AngerMost, or below 0 worried")   \
+    number(130, float, shaken_slant, ShakenSlant, 0.0f, Part, -1.0f, 1.0f,                                             \
+           "The same while shaking makes it dizzy or disturbs it, and until that has ended")                           \
+    number(131, float, rest_slant, RestSlant, 0.0f, Part, -1.0f, 1.0f,                                                 \
+           "The same at any other time")                                                                               \
     number(140, float, tap_wait_from, TapWaitFrom, 0.0f, Seconds, 0.0f, 3.0f,                                          \
            "After a tap it does nothing yet for so long or longer: it only shows that it has felt you")                \
     number(141, float, tap_wait_to, TapWaitTo, 0.0f, Seconds, 0.0f, 3.0f,                                              \
