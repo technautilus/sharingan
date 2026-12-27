@@ -59,6 +59,7 @@ SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
+EVEN_30 = ("EYES_PACK=../../../../tests/packs/even_30", ["eye_even_30_test"])
 PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -193,14 +194,14 @@ FAULTS = {
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
     "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
     "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
-    "the iris of an eye that glows is no lighter": (IRIS, "const float shining   = _light * _shine;", "const float shining   = _light;"),
+    "the iris of an eye that glows is no lighter": (IRIS, "Effects::Dims ? _light * _shine * _shade : _light * _shine;", "Effects::Dims ? _light * _shade : _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
     "a white has no halo": (IRIS, "const int halo     = _ringed ? 0 : _halo;", "const int halo     = 0;"),
     "the halo on a white ends with a step": (IRIS, "const int lit = halo * left * left / (HaloSteps * HaloSteps);", "const int lit = left > 0 ? halo : 0;"),
     "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
-    "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = 1.0f + (_shine - 1.0f) * way * way;", "const float shine = _shine;"),
-    "rings in the halo are no lighter": (IRIS, "const float shine = 1.0f + (_shine - 1.0f) * way * way;", "const float shine = 1.0f;"),
+    "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
+    "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
@@ -399,6 +400,11 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
+    "an eye with an even 30 has it only in its heavy scenes": (SCREEN_H, "if (even(_index) || (_from_even && _figure->changing())) return true;", "", EVEN_30),
+    "the pace goes up when a change from an eye with an even 30 begins": (SCREEN_H, "even(_index) || (_from_even && _figure->changing())", "even(_index)", EVEN_30),
+    "the pace stays at 30 when a change from an eye with an even 30 is over": (SCREEN_H, "(_from_even && _figure->changing())", "_from_even", EVEN_30),
+    "the pace goes down only when a change to an eye with an even 30 is over": (SCREEN_H, "if (even(_index) ||", "if ((even(_index) && !_figure->changing()) ||", EVEN_30),
+    "a second key in a change lets the pace go up": (SCREEN, "_from_even = even(_index) || (_from_even && _figure->changing());", "_from_even = even(_index);", EVEN_30),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -529,6 +535,9 @@ STANDING = ["-DEYES_PACK=../../../../tests/packs/standing"]
 # Effects of the tests that move the lids and the look, as the library eyes_leaning has them.
 GESTURES = ["-DEYES_PACK=../../../../tests/packs/gestures", "-include", "../tests/eye_leaning.h"]
 LEANING = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,NodOff,Measure", "-include", "../tests/eye_leaning.h"]
+# Two that take light from the iris, as the library eyes_dims has them.
+DIMS = ["-UEYES_EFFECTS", "-DEYES_EFFECTS=Glow,Dusk,Nightfall", "-include", "../tests/eye_dims.h"]
+IRIS_H = "engine/view/iris.h"
 # And one that moves the faces of the lids, with characters that have them, as the library eyes_faces has it.
 FACES = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/faces", "-DEYES_EFFECTS=Glow,Moods", "-include", "../tests/eye_faces.h"]
 SLANTS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/slants", "-include", "../tests/eye_faces.h"]
@@ -724,6 +733,13 @@ ELSEWHERE = {
     "the slant of the lids stays under a finger": ((LIFE, " pose.slant *= held;", " pose.slant *= 1.0f;"), "eye_slant_test", SLANTS),
     "a gesture after a fight is shown with the anger of the fight": ((LIFE, "ending(_slant, false);  // A face", "ending(_slant, true);  // A face"), "eye_slant_test", SLANTS),
     "a blink ends the fight in place of the gesture": ((LIFE, "if (!gesture(_gesture)) blink();", "blink();"), "eye_slant_test", SLANTS),
+    "an effect takes no light from the iris": ((IRIS, "? _light * _shine * _shade : _light * _shine;", "? _light * _shine : _light * _shine;"), "eye_dims_test", DIMS),
+    "rings that go on beyond the iris keep their light": ((IRIS, " * (Effects::Dims ? _shade : 1.0f)", ""), "eye_dims_test", DIMS),
+    "the dark leaves the red inside a black shape": ((IRIS, "Effects::Dims && s < night ? darkened(s, this->core(s)) : this->core(s)", "this->core(s)"), "eye_dims_test", DIMS),
+    "the dark stays in the tables of the iris": ((IRIS_H, "if (night != _night) _made = {};", ""), "eye_dims_test", DIMS),
+    "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
+    "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
+    "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
     "a smile of an effect does not reach the lids": ((LIFE, "pose.smile = _lean.smile *", "pose.near += 0.0f *"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -884,6 +900,7 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
     ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
     ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
+    ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),

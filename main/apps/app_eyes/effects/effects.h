@@ -16,6 +16,7 @@
 #include "concern.h"
 #include "deep_breath.h"
 #include "discern.h"
+#include "eclipse.h"
 #include "../engine/kinds/effect.h"
 #include "farsight.h"
 #include "from_above.h"
@@ -72,6 +73,11 @@ template <typename Roster>
 inline constexpr bool one_leans = false;
 template <typename... Kinds>
 inline constexpr bool one_leans<std::tuple<Kinds...>> = (Kinds::Leans || ...);
+// And whether one takes light from the iris.
+template <typename Roster>
+inline constexpr bool one_dims = false;
+template <typename... Kinds>
+inline constexpr bool one_dims<std::tuple<Kinds...>> = (Kinds::Dims || ...);
 
 /**
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
@@ -379,6 +385,8 @@ public:
     // Whether one of the effects of the build moves the lids or the look: else nobody is asked for it, in no picture.
     // An effect of a file may always do so.
     static constexpr bool Leans = characters::Live || one_leans<Roster>;
+    // Whether one of them takes light from the iris: else the iris is not asked for it. One of a file may do that too.
+    static constexpr bool Dims = characters::Live || one_dims<Roster>;
     Lean lean() const
     {
         Lean lean;

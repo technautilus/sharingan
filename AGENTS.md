@@ -199,9 +199,10 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
 | Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye) | Names | `eye_pack_test_<pack>` |
 | Heavy scenes at an even 30 pictures a second, for a pack that is late in them | `packs/<name>/pack.h` | `EYES_AT_30` | [Heavy scenes at 30](main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) | A name | `eye_at_30_test_heavy` |
+| An even 30 for one eye in all that it does, if it is late when it is calm | `styles/<name>.h`: `Even30 = true` | `EYES_STYLES` | [An eye at an even 30](main/apps/app_eyes/packs/README.md#an-eye-at-an-even-30) | A number | `eye_even_30_test_heavy` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`). A single eye can have a smaller iris than its pack, not a larger one. Black shapes only, no highlights (both in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`, and `Even30` for an eye that is late when it is calm). A single eye can have a smaller iris than its pack, not a larger one. Black shapes only, no highlights (both in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 

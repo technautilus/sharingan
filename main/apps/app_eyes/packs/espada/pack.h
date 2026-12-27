@@ -10,6 +10,6 @@
 #define EYES_CHARACTERS (ulquiorra_segunda, ulquiorra_segunda)
 // From the lesser one to the greater one: his first form, and the second release.
 #define EYES_KINDS   middle, high
-#define EYES_EFFECTS Cero, Recede, Afterimage, Appraise, Sorrow
+#define EYES_EFFECTS Cero, Eclipse, Afterimage, Appraise, Sorrow
 #define EYES_CHANGES NewPupil
 #define EYES_ORDER   ulquiorra, ulquiorra_segunda

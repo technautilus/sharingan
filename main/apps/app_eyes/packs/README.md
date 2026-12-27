@@ -5,12 +5,12 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30 |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30, and Muzan at 30 always |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
 | [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | Yes, in time |
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | Yes, in time |
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | In time, with heavy scenes at 30 |
-| [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and that of Six Paths Sage Mode. | 4 | In time at 59, with no room in two powers; heavy scenes at 30 since, not measured |
+| [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and that of Six Paths Sage Mode. | 4 | In time, with heavy scenes at 30 |
 | [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
 | [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
 | [`grandline`](grandline/README.md) | Two rulers of One Piece: the hawk eyes of Mihawk, gold with two bold rings, and Imu, first as a shadow and then in yellow, amber and red. | 3 | No |
@@ -347,12 +347,25 @@ The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack as
 | `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
 
 - The movement is as fast as before: each picture goes on by two refreshes.
-- On the computer such scenes are even and whole up to 31 ms for a picture. Watches have shown pictures of up to 23 ms at this pace. More is not measured.
+- On the computer such scenes are even and whole up to 31 ms for a picture. A watch has shown pictures of up to 23.7 ms at this pace in time. More is not measured.
 - The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
 - The word is for all eyes of a pack. The previews, the films and the living page always show 59.
 - A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
 
 First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
+
+### An eye at an even 30
+
+Some eyes are late also when they are calm, and the others of their pack are not. Such an eye says it in its own style:
+
+```c++
+inline constexpr bool Even30 = true;  // In styles/<name>.h: 30 pictures a second in all that this eye does.
+```
+
+- It has this pace from its first picture to its last, whatever `EYES_AT_30` is, and never changes it. Its look, its blink and its answer to a finger are at 30 too. The other eyes keep their pace.
+- Between it and an eye at 59 the pace changes once: at the beginning of a change to it, and at the end of a change from it.
+- `muzan` has it, for the wide shade on his skin. In calm pictures that had 59 a second, a watch showed 58 one refresh late in five scenes. They took 17.2 to 18.4 ms, and a refresh takes 16.8. At the even 30 none was late, and each could have borne 4 ms more work or more.
+- The cost sheet names an eye that may need it: one with more painted pixels in a calm picture than any that a watch has drawn in time. Say it only when a watch has shown late pictures in calm scenes, or the eye is as heavy as `muzan`.
 
 ## Measured, or not
 
