@@ -195,7 +195,7 @@ struct PosedEye {
     void pose(const Life::Pose& pose, bool lidded = true)
     {
         EyeScreen::put(pose, lidded, *lids, *raster, *iris, *halo, tears, inversion);
-        if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f);
+        if constexpr (styles::Skinned) skin->set(*lids, lidded ? pose.white : 0.0f), skin->over(*halo);
     }
     // With the lids before it, or the ball alone.
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
@@ -216,10 +216,14 @@ struct PosedEye {
                 raster->draw(strip, half, *iris, pixels);
                 if (lidded && !bare) lids->draw(top, rows, left, width, first);
                 if (lidded && !bare && !unlined) lids->drawLine(top, rows, left, width, first);
-                if (lidded && !bare) halo->draw(top, rows, left, width, first);
-                if constexpr (styles::Skinned)
-                    if (lidded && !bare && !skinless)
-                        skin->draw(*lids, halo->in(top, rows), top, rows, left, width, first);
+                if (lidded && !bare && !skinless && skin->in(top, rows)) {
+                    const bool light = halo->in(top, rows);
+                    skin->lay(*lids, light, top, rows, left, width, first);
+                    if (light) skin->glow(*lids, *halo, top, rows, left, width, first);
+                    if (light) skin->soften(*lids, top, rows, left, width, first);
+                } else if (lidded && !bare) {
+                    halo->draw(top, rows, left, width, first);
+                }
                 if (lidded && !bare) tears.draw(top, rows, left, width, first);
                 if (lidded && !bare) inversion.draw(top, rows, left, width, first);
             }

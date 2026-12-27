@@ -46,6 +46,7 @@ STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
+ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
@@ -307,9 +308,17 @@ FAULTS = {
     "the first picture of an eye has the night for its skin": (SKIN, "another && _step > 0 ? 0 :", "another ? 0 :", TWO_SKINS),
     "the skin of the next eye comes in the picture after the last one went": (SKIN, "another && _step > 0 ? 0 : _changed ? _step", "another && _step > 0 ? 0 : _changed && !another ? _step", TWO_SKINS),
     "the skin has the shape of the one before": (SKIN, "if (another || !_shaped) shape();", "if (!_shaped) shape();", TWO_SKINS),
-    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone", "tone", SKINNED),
-    "the halo is lost in the skin": (SKIN, "            if (halo) {", "            if (false) {", SKINNED),
-    "the skin does not fade": (SKIN, "return square <= _from ? 0", "return square <= 1 << 30 ? 0", SKINNED),
+    "the skin lies over the edge of the eye": (SKIN, "taken > 0 ? dimmed(full, uint32_t(Sub - taken) >> 1) : full", "full", SKINNED),
+    "the halo is lost in the skin": (SKIN, "_even ? _over[place][at] : sum(*pixel, halo._tones[place][at])", "_even ? _over[place][at] : *pixel", SKINNED),
+    "the halo beside the lids is lost in a skin that fades": (SKIN, "*pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);", "std::swap(tone, next);", SKINNED),
+    "the halo beside the lids has the tones of the other rows": (SKIN, "tones[2 * (y & 1) + (x & 1)][Halo::Before]", "tones[2 * (~y & 1) + (x & 1)][Halo::Before]", ALL_SKIN),
+    "the halo takes the skin away": (SKIN, "sum(halo._tones[place][i], _tones[place][0])", "halo._tones[place][i]", ALL_SKIN),
+    "the halo lies on a skin that was lighter": (SCREEN, ", _skin->over(*_halo);", ";", ALL_SKIN),
+    "the halo is laid on the edge of the eye as on its skin": (SKIN, "if (y < here.from || y >= here.to) {", "if (y <= here.from || y >= here.to) {", ALL_SKIN),
+    "the skin is laid over the edge of a lid that comes nearer": (SKIN, "(std::min(one.upper, other.upper) >> 6) - up", "(std::min(one.upper, other.upper) >> 6) + up", SKINNED),
+    "the skin stays where the lids stood": (SKIN, "_lids == &lids && _made == lids.made() && !another", "_lids == &lids && !another", SKINNED),
+    "a lid that is steep takes no more of the skin than a flat one": (SKIN, "steps[across] = uint16_t((Sub / 2 * Sub + across - 1) / across)", "steps[across] = uint16_t(Sub / 2)", SKINNED),
+    "the skin does not fade": (SKIN, "square <= from ? 0", "square <= 1 << 30 ? 0", SKINNED),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),

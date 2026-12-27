@@ -44,6 +44,9 @@ void Skin::set(const Lids& lids, float white)
     _changed       = next != _step;
     _step          = next;
     if (_changed && _step > 0) mix();
+    if (_step == 0 || (_lids == &lids && _made == lids.made() && !another)) return;
+    _lids = &lids, _made = lids.made();
+    look(lids);
 }
 
 void Skin::shape()
@@ -51,6 +54,7 @@ void Skin::shape()
     _shaped         = true;
     const float rim = Radius, end = std::min(_style->skin_end * IrisRadius, rim);
     const float full = std::min(_style->skin_full * IrisRadius, end);
+    _even            = full >= rim;
     const auto fill  = [](std::array<uint8_t, ScreenSize / 2>& columns, float radius) {
         for (int row = 0; row < Half; ++row) {
             const float down = row + 0.5f, room = radius * radius - down * down;
@@ -83,96 +87,231 @@ void Skin::mix()
     }
 }
 
-FAST_CODE void Skin::draw(const Lids& lids, bool halo, int top, int rows, int left, int width, uint16_t* pixels) const
+void Skin::look(const Lids& lids)
 {
-    if (!in(top, rows)) return;
+    for (int piece = 0; piece < int(_near.size()); ++piece) {
+        // The edges go straight through a piece: what holds at both of its ends holds between them.
+        const int x = piece * Piece;
+        const LidLine::Edges one = lids.rim(x), other = lids.rim(std::min(x + Piece, ScreenSize) - 1);
+        Near& near = _near[piece] = {ScreenSize, ScreenSize, 0, ScreenSize};
+        if (one.lower <= one.upper && other.lower <= other.upper) continue;
+        const int up = SoftRows[std::min(one.up, other.up)], down = SoftRows[std::min(one.down, other.down)];
+        near.from = int16_t((std::min(one.upper, other.upper) >> 6) - up);
+        near.to   = int16_t((std::max(one.lower, other.lower) >> 6) + down + 1);
+        if (one.lower <= one.upper || other.lower <= other.upper) continue;
+        near.eye_from = int16_t((std::max(one.upper, other.upper) >> 6) + up + 1);
+        near.eye_to   = int16_t((std::min(one.lower, other.lower) >> 6) - down);
+    }
+}
+
+void Skin::over(const Halo& halo)
+{
+    if (!_even || _step == 0 || halo._first >= halo._last) return;
+    for (int place = 0; place < 4; ++place)
+        for (int i = 0; i < int(_over[place].size()); ++i) _over[place][i] = sum(halo._tones[place][i], _tones[place][0]);
+}
+
+// The rows of a column in which an edge of the eye or of its line runs, and those in which all is the eye or its line:
+// it is all skin before `from` and from `to` on, and there is none from `eye_from` on and before `eye_to`.
+struct Skin::Rows {
+    int from, eye_from, eye_to, to;
+    LidLine::Edges rim;
+    Lids::Edges eye;
+    Lids::Across across;  // Of the edges of the eye.
+};
+FAST_CODE Skin::Rows Skin::rows(const Lids& lids, int x)
+{
+    // An edge is soft for half a pixel across it: so many steps along the column.
+    static constexpr std::array<uint16_t, Sub + 1> Soft = [] {
+        std::array<uint16_t, Sub + 1> steps{};
+        for (int across = 1; across <= Sub; ++across) steps[across] = uint16_t((Sub / 2 * Sub + across - 1) / across);
+        steps[0] = steps[1];
+        return steps;
+    }();
+    // The first row whose middle lies so many steps from the top or further down.
+    const auto row = [](int steps) { return (steps + Sub / 2 - 1) >> 6; };
+    static_assert(Sub == 1 << 6);
+    Rows rows{ScreenSize, ScreenSize, ScreenSize, ScreenSize, lids.rim(x), lids.at(x), lids.across(x)};
+    const LidLine::Edges& rim = rows.rim;
+    if (rim.lower > rim.upper) {
+        const int up = Soft[rim.up], down = Soft[rim.down];
+        rows.from = row(rim.upper - up + 1), rows.eye_from = row(rim.upper + up);
+        rows.eye_to = row(rim.lower - down + 1), rows.to = row(rim.lower + down);
+    }
+    if (styles::Lined && rows.eye.lower > rows.eye.upper) {
+        // Where two lids nearly meet, the eye may reach as far as its line.
+        const int from = row(rows.eye.upper - Soft[rows.across.upper] + 1), to = row(rows.eye.lower + Soft[rows.across.lower]);
+        rows.to   = rim.lower > rim.upper ? std::max(rows.to, to) : to;
+        rows.from = std::min(rows.from, from);
+    }
+    if (rows.eye_from >= rows.eye_to) rows.eye_from = rows.eye_to = rows.to;
+    return rows;
+}
+
+// What a pixel at an edge gets of the skin.
+FAST_INLINE void Skin::soft(const Rows& here, int x, int y, uint16_t* pixel) const
+{
+    const auto part = [](int off, int across) __attribute__((always_inline)) {
+        return std::clamp(off * across / Sub + Sub / 2, 0, Sub);
+    };
+    // What the eye and its line have of the pixel, the skin has not.
+    const int middle = y * Sub + Sub / 2;
+    int taken        = 0;
+    if (here.rim.lower > here.rim.upper)
+        taken = part(middle - here.rim.upper, here.rim.up) + part(here.rim.lower - middle, here.rim.down) - Sub;
+    if (here.eye.lower > here.eye.upper)
+        taken = std::max(taken, std::min(part(middle - here.eye.upper, here.across.upper),
+                                         part(here.eye.lower - middle, here.across.lower)));
+    if (taken >= Sub) return;
+    const uint16_t full = tone(x, y);
+    *pixel              = sum(*pixel, taken > 0 ? dimmed(full, uint32_t(Sub - taken) >> 1) : full);
+}
+// The tone of a pixel of the patch.
+FAST_INLINE uint16_t Skin::tone(int x, int y) const
+{
+    const auto& tones = _tones[2 * (y & 1) + (x & 1)];
+    if (_even) return tones[0];
+    const int square = doubled(x) * doubled(x) + doubled(y) * doubled(y);
+    return tones[square <= _from ? 0 : std::min(int(uint32_t(square - _from) * _scale >> 20), Fades)];
+}
+
+// The pixels at the edges, in these rows of a column.
+FAST_CODE void Skin::soften(const Rows& here, int x, int first, int last, uint16_t* column, int width) const
+{
+    for (int y = std::max(here.from, first), until = std::min(here.to, last); y < until; ++y) {
+        if (y >= here.eye_from && y < here.eye_to) y = here.eye_to;
+        if (y < until) soft(here, x, y, column + y * width);
+    }
+}
+
+// Skin and nothing else in these columns of a row.
+FAST_CODE void Skin::plain(uint16_t* line, int y, int from, int to) const
+{
+    const int row   = from_middle(y);
+    const int first = std::max(from, Half - _end[row]), last = std::min(to, Half + _end[row]);
+    if (first >= last) return;
+    const int even_from = std::clamp(Half - _full[row], first, last), even_to = std::clamp(Half + _full[row], even_from, last);
+    const uint16_t* const tones[2] = {_tones[2 * (y & 1)].data(), _tones[2 * (y & 1) + 1].data()};
+    const auto fade = [&](int x, int to) __attribute__((always_inline)) {
+        const int from       = _from;
+        const uint32_t scale = _scale;
+        int across = doubled(x), square = across * across + doubled(y) * doubled(y);
+        for (; x < to; ++x) {
+            line[x] = tones[x & 1][square <= from ? 0 : std::min(int(uint32_t(square - from) * scale >> 20), Fades)];
+            square += 4 * across + 4, across += 2;
+        }
+    };
+    if (first < even_from) fade(first, even_from);
+    int x = even_from;
+    if (x < even_to && (reinterpret_cast<uintptr_t>(line + x) & 2)) line[x] = tones[x & 1][0], ++x;
+    // Two pixels at a time, with the compiler's own copy: std::memcpy is a call of a function on the watch.
+    const uint32_t both = tones[x & 1][0] | uint32_t(tones[~x & 1][0]) << 16;
+    for (; x + 2 <= even_to; x += 2) __builtin_memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
+    if (x < even_to) line[x] = tones[x & 1][0];
+    if (even_to < last) fade(even_to, last);
+}
+
+FAST_CODE void Skin::lay(const Lids& lids, bool halo, int top, int rows, int left, int width, uint16_t* pixels) const
+{
     const int end = top + rows;
-    // The tone of a pixel in the part that fades, or nearer.
-    const auto index = [&](int square) {
-        return square <= _from ? 0 : std::min(int(uint32_t(square - _from) * _scale >> 20), Fades);
-    };
-    // All of these columns, in every row, as far as the patch goes.
-    const auto fill = [&](int from, int to) {
-        for (int y = top; y < end; ++y) {
-            const int row   = from_middle(y);
-            const int first = std::max(from, Half - _end[row]), last = std::min(to, Half + _end[row]);
-            if (first >= last) continue;
-            const int even_from            = std::clamp(Half - _full[row], first, last),
-                      even_to              = std::clamp(Half + _full[row], even_from, last);
-            const uint16_t* const tones[2] = {_tones[2 * (y & 1)].data(), _tones[2 * (y & 1) + 1].data()};
-            uint16_t* const line           = pixels + (y - top) * width - left;
-            const auto fade                = [&](int x, int to) {
-                int across = doubled(x), square = across * across + doubled(y) * doubled(y);
-                for (; x < to; ++x) {
-                    const uint16_t tone = tones[x & 1][index(square)];
-                    line[x]             = halo ? sum(line[x], tone) : tone;
-                    square += 4 * across + 4, across += 2;
-                }
-            };
-            fade(first, even_from);
-            int x = even_from;
-            if (halo) {
-                for (; x < even_to; ++x) line[x] = sum(line[x], tones[x & 1][0]);
-            } else {
-                if (x < even_to && (reinterpret_cast<uintptr_t>(line + x) & 2)) line[x] = tones[x & 1][0], ++x;
-                // Two pixels at a time, with the compiler's own copy: std::memcpy is a call of a function on the watch.
-                const uint32_t both = tones[x & 1][0] | uint32_t(tones[~x & 1][0]) << 16;
-                for (; x + 2 <= even_to; x += 2)
-                    __builtin_memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
-                if (x < even_to) line[x] = tones[x & 1][0], ++x;
-            }
-            fade(even_to, last);
-        }
-    };
-    // The columns of a piece in which an edge of the lids or of their line is near: pixel by pixel.
-    const auto mixed = [&](int from, int to) {
-        for (int x = from; x < to; ++x) {
-            const LidLine::Edges rim  = lids.rim(x);
-            const Lids::Edges eye     = lids.at(x);
-            const Lids::Across across = lids.across(x);
-            const auto part = [](int off, int across) { return std::clamp(off * across / Sub + Sub / 2, 0, Sub); };
-            for (int y = top; y < end; ++y) {
-                const int row = from_middle(y);
-                if (x < Half - _end[row] || x >= Half + _end[row]) continue;
-                // What the eye and its line have of the pixel, the skin has not.
-                const int middle = y * Sub + Sub / 2;
-                int taken        = 0;
-                if (rim.lower > rim.upper)
-                    taken = part(middle - rim.upper, rim.up) + part(rim.lower - middle, rim.down) - Sub;
-                if (eye.lower > eye.upper)
-                    taken = std::max(taken, std::min(part(middle - eye.upper, across.upper),
-                                                     part(eye.lower - middle, across.lower)));
-                if (taken >= Sub) continue;
-                uint16_t* const pixel = pixels + (y - top) * width + (x - left);
-                const uint16_t tone =
-                    _tones[2 * (y & 1) + (x & 1)][index(doubled(x) * doubled(x) + doubled(y) * doubled(y))];
-                *pixel = sum(*pixel, taken > 0 ? dimmed(tone, uint32_t(Sub - taken) >> 1) : tone);
-            }
-        }
-    };
-    int wide = 0;
+    int wide      = 0;
     for (int y = top; y < end; ++y) wide = std::max<int>(wide, _end[from_middle(y)]);
     const int from = std::max(left, Half - wide), to = std::min(left + width, Half + wide);
-    int begun = -1;  // The first column of a run in which there is nothing but skin.
+    // The columns from the first one of a run in which there is nothing but skin.
+    const auto run = [&](int begun, int x) __attribute__((always_inline)) {
+        uint16_t* line = pixels - left;
+        for (int y = top; y < end; ++y, line += width) plain(line, y, begun, x);
+    };
+    int begun = -1;
     for (int x = from; x < to;) {
-        const int next = std::min((x / Piece + 1) * Piece, to);
-        // The edges go straight through a piece: what holds at both of its ends holds between them.
-        const LidLine::Edges one = lids.rim(x), other = lids.rim(next - 1);
-        const bool shut = one.lower <= one.upper && other.lower <= other.upper;
-        const int up = SoftRows[std::min(one.up, other.up)], down = SoftRows[std::min(one.down, other.down)];
-        const bool open = one.lower > one.upper && other.lower > other.upper;
-        if (shut || end <= (std::min(one.upper, other.upper) >> 6) - up ||
-            top > (std::max(one.lower, other.lower) >> 6) + down) {
+        const int next  = std::min((x / Piece + 1) * Piece, to);
+        const Near near = _near[x / Piece];
+        if (end <= near.from || top >= near.to) {
             if (begun < 0) begun = x;
-        } else {
-            if (begun >= 0) fill(begun, x), begun = -1;
-            const bool inside = open && top > (std::max(one.upper, other.upper) >> 6) + up &&
-                                end <= (std::min(one.lower, other.lower) >> 6) - down;
-            if (!inside) mixed(x, next);
+            x = next;
+            continue;
         }
-        x = next;
+        if (begun >= 0) run(begun, x), begun = -1;
+        if (top >= near.eye_from && end <= near.eye_to) {
+            x = next;
+            continue;
+        }
+        // An edge is near: column by column, and only the few rows that it runs through pixel by pixel.
+        for (; x < next; ++x) {
+            const Rows here = Skin::rows(lids, x);
+            const int high = _end[from_middle(x)], first = std::max(top, Half - high), last = std::min(end, Half + high);
+            uint16_t* const column = pixels + (x - left) - top * width;
+            for (int y = first; y < last; ++y) {
+                if (y >= here.from && y < here.to) y = here.to;
+                if (y < last) column[y * width] = tone(x, y);
+            }
+            if (!halo && here.from < last && here.to > first) soften(here, x, first, last, column, width);
+        }
     }
-    if (begun >= 0) fill(begun, to);
+    if (begun >= 0) run(begun, to);
+}
+
+FAST_CODE void Skin::glow(const Lids& lids, const Halo& halo, int top, int rows, int left, int width,
+                          uint16_t* pixels) const
+{
+    const Halo::Band& band = halo._bands[top / Halo::BandRows];
+    const int end          = top + rows;
+    for (int below = 0; below < 2; ++below) {
+        for (const Halo::Band::Run& run : below ? band.below : band.above) {
+            const int from = std::max<int>(run.from, left), to = std::min<int>(run.to, left + width);
+            for (int x = from; x < to; ++x) {
+                const Halo::Side& side = below ? halo._columns[x].below : halo._columns[x].above;
+                int y                  = std::max<int>(side.from, top);
+                const int until        = std::min<int>(side.from + side.rows, end);
+                if (y >= until) continue;
+                const int step  = side.step;
+                int light       = side.tone + (y - side.from) * step;
+                uint16_t* pixel = pixels + (y - top) * width + (x - left);
+                if (const Near& near = _near[x / Piece]; until <= near.from || y >= near.to) {
+                    // On the skin alone, as most of it is.
+                    const auto& tones = _even ? _over : halo._tones;
+                    const uint16_t *tone = &tones[2 * (y & 1) + (x & 1)][Halo::Before],
+                                   *next = &tones[2 * (~y & 1) + (x & 1)][Halo::Before];
+                    if (_even) {
+                        for (; y < until; ++y, pixel += width, light += step) *pixel = tone[light >> 8], std::swap(tone, next);
+                    } else {
+                        for (; y < until; ++y, pixel += width, light += step)
+                            *pixel = sum(*pixel, tone[light >> 8]), std::swap(tone, next);
+                    }
+                    continue;
+                }
+                const Rows here     = Skin::rows(lids, x);
+                const int soft_from = below ? side.from : side.from + side.rows - side.soft;
+                for (; y < until; ++y, pixel += width, light += step) {
+                    const int place = 2 * (y & 1) + (x & 1), at = Halo::Before + (light >> 8);
+                    if (y < here.from || y >= here.to) {
+                        *pixel = _even ? _over[place][at] : sum(*pixel, halo._tones[place][at]);
+                    } else if (y >= soft_from && y < soft_from + side.soft) {
+                        *pixel = lighter(*pixel, halo._tones[place][at]);
+                    } else {
+                        *pixel = halo._tones[place][at];
+                    }
+                }
+            }
+        }
+    }
+}
+
+FAST_CODE void Skin::soften(const Lids& lids, int top, int rows, int left, int width, uint16_t* pixels) const
+{
+    const int end = top + rows;
+    for (int x = left; x < left + width;) {
+        const int next  = std::min((x / Piece + 1) * Piece, left + width);
+        const Near near = _near[x / Piece];
+        if (end <= near.from || top >= near.to || (top >= near.eye_from && end <= near.eye_to)) {
+            x = next;
+            continue;
+        }
+        for (; x < next; ++x) {
+            const int high = _end[from_middle(x)], first = std::max(top, Half - high), last = std::min(end, Half + high);
+            soften(Skin::rows(lids, x), x, first, last, pixels + (x - left) - top * width, width);
+        }
+    }
 }
 
 }  // namespace eyes
