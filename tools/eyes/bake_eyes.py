@@ -95,8 +95,6 @@ def load(file, folder=PATTERNS):
     if type(eye.upright) is not int or not 0 <= eye.upright <= 12:
         raise Wrong("upright is in how many positions it stands as it should: a whole number up to 12, and 0 for an eye "
                     "that stays as the finger leaves it")
-    if not 1 <= eye.upright_pace <= 20:
-        raise Wrong("upright_pace is how fast it swings back, from 1 to 20")
     if type(eye.turns) is not bool:
         raise Wrong("turns is True or False: whether its power may turn it")
     return eye
@@ -251,10 +249,10 @@ def bake(files, folder=PATTERNS):
             lines.append(f"constexpr Stop {file}_Stops[] = {{{values}}};")
         rgb = ", ".join(braces(colour) for colour in three(eye.colours))
         # What an eye leaves out is not said, so its line is as long as it was before there was more to say.
-        stands = (eye.upright, eye.turns, eye.upright_pace) != (0, True, 6)
+        stands = (eye.upright, eye.turns) != (0, True)
         more = f", {file}_Stops" if line else ", {}" if stands else ""
         if stands:
-            more += f", {eye.upright}, {str(eye.turns).lower()}, {eye.upright_pace:.2f}f"
+            more += f", {eye.upright}, {str(eye.turns).lower()}"
         entries.append(f'[[maybe_unused]] constexpr EyeDesign {file} = {{"{eye.name}", Level::{eye.level}, '
                        f'{f"{file}_Shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_Rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '

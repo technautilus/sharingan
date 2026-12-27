@@ -31,6 +31,7 @@ constexpr play::Track Little = {
     .gone     = 0.001f};
 static_assert(play::turned_by({Little}) > 0.0599f && play::turned_by({Little}) < 0.0601f);
 static_assert(play::turned_by({Little, Little}) > play::Tremble);
+static_assert(play::Tremble == 0.1f, "The packs that there are count on this number: it never changes");
 
 struct Watch {
     std::unique_ptr<EyeScreen> screen;
@@ -110,6 +111,22 @@ void key()
     std::puts("a key in the middle of it ends upright");
 }
 
+// How fast it swings back is a matter of its character: that of the third eye is twice as fast.
+void pace()
+{
+    const auto pictures = [](int eye) {
+        Watch watch(eye);
+        watch.turn(1.3f, 0.0f);
+        int count = 0;
+        while (std::fabs(watch.aslant()) > 0.02f) watch.next(), ++count;
+        return count;
+    };
+    const int slow = pictures(0), fast = pictures(2);
+    std::printf("by 1.3 radians aslant, it is back in %.2f s, and with a quick character in %.2f s\n", slow * Refresh,
+                fast * Refresh);
+    need(fast < 0.7f * slow && fast > 0.4f * slow, "an eye swings back at the pace of its own character");
+}
+
 // The power of an eye that may not be turned only makes it tremble, and that of the others may turn it. Cut short in
 // the middle of a turn, the pattern lies aslant, and comes back.
 void power()
@@ -155,6 +172,7 @@ int main()
     assert(designs().size() == 3);
     let_go();
     key();
+    pace();
     power();
     std::puts("ok");
 }

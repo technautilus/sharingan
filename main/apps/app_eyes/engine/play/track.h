@@ -222,7 +222,9 @@ constexpr float turned_by(const List<Track, MostTracks>& tracks)
 }
 
 // So far a pattern only trembles, in radians. An effect that turns it further is not for an eye that its power may not
-// turn (EyeDesign::turns): nobody has to say so of an effect.
+// turn (EyeDesign::turns): nobody has to say so of an effect. This number, and the way in which turned_by() counts,
+// decide which effects an eye shows: a pack is made with them in mind, so they are a part of what a description means,
+// and neither ever changes.
 inline constexpr float Tremble = 0.1f;
 
 // A motion of the engine, for what no keys can say: its time belongs to how its layer is drawn and to the refresh of

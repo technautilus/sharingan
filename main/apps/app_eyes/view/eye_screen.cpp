@@ -101,11 +101,11 @@ void EyeScreen::move(float seconds)
 
     PartClock clock;
     _figure->update(seconds);
-    // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
-    // that brings it back itself.
     const EyeDesign& eye = designs()[_index];
+    // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
+    // that brings it back itself. How fast is a matter of its character.
     const float turned =
-        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, eye.upright_pace, _figure->turnedByHand()});
+        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, _life.habits().upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
