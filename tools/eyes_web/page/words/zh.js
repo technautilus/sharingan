@@ -85,6 +85,7 @@ WORDS.zh = {
   groupWhite: "眼白",
   groupShadow: "影子",
   groupSkin: "肤色",
+  groupPaint: "眼影和眼褶",
   groupLids: "眼线",
   groupMore: "更多",
   skinToRim: "皮肤铺到屏幕边",
@@ -212,6 +213,7 @@ WORDS.zh = {
     "pixels dimmed by the lids": "被眼皮压暗的像素",
     "pixels of the line along the lids": "眼线的像素",
     "pixels of the skin around the eye": "眼睛周围皮肤的像素",
+    "pixels painted on the skin": "画在皮肤上的像素",
     "changes of its tone in ten pictures": "十帧里肤色变化的次数",
     "pixels of the halo in the night": "黑夜里光晕的像素",
     "pixels of blood": "血的像素",
@@ -271,6 +273,19 @@ WORDS.zh = {
     skin_full: ["皮肤到哪里", "从屏幕中心往外，到哪里为止还是完整的肤色"],
     skin_end: ["皮肤的尽头", "皮肤从那里开始变暗，到这里就全是黑夜：0 就是没有皮肤"],
     iris_tall: ["虹膜高度", "完整的眼睛里，虹膜的高是宽的多少倍：大于 1 就是竖长的椭圆"],
+    lid_shade: ["眼影颜色", "画在皮肤上、围着眼线的一圈颜色：只能用屏幕有的颜色，而且不能比皮肤亮"],
+    upper_shade_in: ["上眼影，内", "眼影在内眼角比上眼线高出多少"],
+    upper_shade: ["上眼影，中", "眼影在两个眼角正中间比上眼线高出多少"],
+    upper_shade_out: ["上眼影，外", "眼影在外眼角比上眼线高出多少"],
+    lower_shade_in: ["下眼影，内", "眼影在内眼角比下眼线低多少"],
+    lower_shade: ["下眼影，中", "眼影在两个眼角正中间比下眼线低多少"],
+    lower_shade_out: ["下眼影，外", "眼影在外眼角比下眼线低多少"],
+    shade_in: ["眼影内端", "眼影从内眼角再伸出去多远，末端是圆的"],
+    shade_out: ["眼影外端", "眼影从外眼角再伸出去多远，末端是圆的"],
+    fold: ["眼褶宽度", "上眼皮上方那条细线有多宽，颜色和眼线一样：0 就是没有"],
+    fold_away: ["眼褶距离", "眼褶在上眼线上方多远，跟着上眼皮一起动"],
+    fold_in: ["眼褶内端", "眼褶在离内眼角多远的地方结束"],
+    fold_out: ["眼褶外端", "眼褶在离外眼角多远的地方结束"],
   },
   refusals: {
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
@@ -285,6 +300,12 @@ WORDS.zh = {
       "眼线要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
     "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
       "肤色要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
+    "LidShade is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "眼影要用屏幕有的颜色：红和蓝是 8 的倍数，绿是 4 的倍数。",
+    "LidShade has no more of red, green or blue than the Skin has.":
+      "眼影是画在皮肤上的：红、绿、蓝都不能比肤色多。",
+    "the fold has the colour LidLine, which has no more of red, green or blue than the Skin has.":
+      "眼褶和眼线颜色一样：红、绿、蓝都不能比肤色多。",
     "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.":
       "“皮肤的尽头”不能比“皮肤到哪里”更靠里。",
     "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":

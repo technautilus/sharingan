@@ -1,5 +1,5 @@
 # The largest of everything that the drawing is asked for in one picture, for the watch as it comes, and the tables that
-# lie in its fast memory. A watch has measured this default: no picture is late, and the heaviest costs 17.1 ms. That is
+# lie in its fast memory. A watch has measured this default: no picture is late, and the heaviest costs 18.05 ms. That is
 # more than a refresh of 16.8 ms, and not late for it: "On the watch" in main/apps/app_eyes/README.md says why.
 #
 # eye_cost_test holds a build against these numbers: see "What a part costs" in main/apps/app_eyes/README.md. Do not
@@ -30,6 +30,7 @@ count pixels dimmed by the lids
 count pixels of the line along the lids
 count pixels of the skin around the eye
 count changes of its tone in ten pictures
+count pixels painted on the skin
 count pixels of the halo in the night
 count pixels of blood
 count pixels of the negative
@@ -37,23 +38,23 @@ count points in the table of the fast spin
 count pixels from the table of the fast spin
 
 # The largest of each count in pictures that are alike, in the order of the lines above, and what they are like.
-most 132 134 38070 40876 39448 10375 15 1306 5024 1672 9778 0 0 0 0 0 0 0 0 0 at rest
-most 140 181 49871 40748 39398 10556 12 928 2367 618 9769 0 0 0 13664 0 0 0 0 1 at rest, with a glow
-most 134 132 35613 40090 22917 4652 30 2613 9303 1672 9770 0 0 0 0 0 0 0 0 2 at rest, with outlines drawn twice
-most 115 169 40255 38181 36097 5624 18 1338 3774 332 9763 0 0 0 11761 0 0 0 0 3 at rest, with a glow and outlines drawn twice
-most 123 130 33140 39389 22752 4456 9 707 1962 732 9759 0 0 0 0 0 170580 0 0 4 at rest, with a negative
-most 123 124 32115 38737 22470 864 6 644 3023 0 9736 0 0 0 0 0 170580 0 0 6 at rest, with outlines drawn twice and a negative
-most 144 260 39389 36585 21345 4452 15 1302 4629 732 9750 0 0 0 0 10410 0 0 0 8 at rest, with blood
-most 95 130 25376 36344 21231 972 30 2603 9262 732 9727 0 0 0 0 1641 0 0 0 10 at rest, with outlines drawn twice and blood
-most 205 296 89072 92290 90755 10354 15 1302 5852 1756 9831 0 0 0 0 0 0 0 0 0 alive
-most 205 299 87771 90508 89154 10332 12 1060 4474 618 9763 0 0 0 13238 0 0 0 0 1 alive, with a glow
-most 200 292 85583 90664 37992 4656 24 2152 7617 1756 9756 0 0 0 0 0 0 0 0 2 alive, with outlines drawn twice
-most 187 276 77783 81924 77810 5604 24 1900 6603 0 9558 0 0 0 9768 0 0 0 0 3 alive, with a glow and outlines drawn twice
-most 171 220 57825 69789 33140 4452 9 707 2621 0 9566 0 0 0 0 0 170580 0 0 4 alive, with a negative
-most 123 118 26082 32716 19366 2264 18 1416 3586 0 9565 0 0 0 0 0 170580 0 0 6 alive, with outlines drawn twice and a negative
-most 145 259 32447 36082 20576 4456 12 1068 3906 0 9735 0 0 0 0 10986 0 0 0 8 alive, with blood
-most 135 203 62621 64405 64405 10234 15 1294 5844 1664 9748 0 0 0 0 0 0 1200 30100 0 in a change
-most 135 203 60226 64479 63711 8499 30 2584 11695 1666 9726 0 0 0 0 0 0 0 0 2 in a change, with outlines drawn twice
+most 132 134 38070 40876 39448 10375 15 1306 5024 1672 9778 0 0 0 0 0 0 0 0 0 0 at rest
+most 140 181 49871 40748 39398 10556 12 928 2367 618 9769 0 0 0 0 13664 0 0 0 0 1 at rest, with a glow
+most 134 132 35613 40090 22917 4652 30 2613 9303 1672 9770 0 0 0 0 0 0 0 0 0 2 at rest, with outlines drawn twice
+most 115 169 40255 38181 36097 5624 18 1338 3774 332 9763 0 0 0 0 11761 0 0 0 0 3 at rest, with a glow and outlines drawn twice
+most 123 130 33140 39389 22752 4456 9 707 1962 732 9759 0 0 0 0 0 0 170580 0 0 4 at rest, with a negative
+most 123 124 32115 38737 22470 864 6 644 3023 0 9736 0 0 0 0 0 0 170580 0 0 6 at rest, with outlines drawn twice and a negative
+most 144 260 39389 36585 21345 4452 15 1302 4629 732 9750 0 0 0 0 0 10410 0 0 0 8 at rest, with blood
+most 95 130 25376 36344 21231 972 30 2603 9262 732 9727 0 0 0 0 0 1641 0 0 0 10 at rest, with outlines drawn twice and blood
+most 205 296 89072 92290 90755 10354 15 1302 5852 1756 9831 0 0 0 0 0 0 0 0 0 0 alive
+most 205 299 87771 90508 89154 10332 12 1060 4474 618 9763 0 0 0 0 13238 0 0 0 0 1 alive, with a glow
+most 200 292 85583 90664 37992 4656 24 2152 7617 1756 9756 0 0 0 0 0 0 0 0 0 2 alive, with outlines drawn twice
+most 187 276 77783 81924 77810 5604 24 1900 6603 0 9558 0 0 0 0 9768 0 0 0 0 3 alive, with a glow and outlines drawn twice
+most 171 220 57825 69789 33140 4452 9 707 2621 0 9566 0 0 0 0 0 0 170580 0 0 4 alive, with a negative
+most 123 118 26082 32716 19366 2264 18 1416 3586 0 9565 0 0 0 0 0 0 170580 0 0 6 alive, with outlines drawn twice and a negative
+most 145 259 32447 36082 20576 4456 12 1068 3906 0 9735 0 0 0 0 0 10986 0 0 0 8 alive, with blood
+most 135 203 62621 64405 64405 10234 15 1294 5844 1664 9748 0 0 0 0 0 0 0 1200 30100 0 in a change
+most 135 203 60226 64479 63711 8499 30 2584 11695 1666 9726 0 0 0 0 0 0 0 0 0 2 in a change, with outlines drawn twice
 
 # Bytes of the fast memory, as the computer counts them: a pointer is larger there than on the watch.
 table 40816 iris

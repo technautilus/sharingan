@@ -263,7 +263,7 @@ def drawing_calls(objects):
     functions, each behind its file. A copy of two pixels must be the compiler's own (__builtin_memcpy): std::memcpy is a
     call on the watch, for however few bytes, and none on this computer, so no test here would show it."""
     found = set()
-    for name in ("halo", "inversion", "lid_line", "lids", "skin", "tears"):
+    for name in ("halo", "inversion", "lid_line", "lids", "paint", "skin", "tears"):
         files = [*objects.rglob(f"app_eyes/engine/view/{name}.cpp.obj")]
         if len(files) != 1:
             sys.exit(f"{objects} has {len(files)} objects engine/view/{name}.cpp.obj, and not one.")

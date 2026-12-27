@@ -35,6 +35,19 @@ Each eye has a skin and a line of its own. The widths were measured in stills, i
 | **Rengoku** | The same page, in the light of his fire. The line is 0.42 to 0.55 and climbs at the outer corner, a dark red brown. It goes on around the lower lid. The iris is small, and the eye reaches 2.3 radii to the outer corner. | 0.42 above, 0.09 below. The iris takes 44 % of the screen and not 54 %, so it stands free in its white. The eye reaches 1.9 radii: further out its corner would leave the screen while the eye gets its size. The tone of the skin is mine, near that of a small picture of him by day. |
 | **Muzan** | His calm face from the front in the Hashira training arc, a still in [an article of Oricon](https://www.oricon.co.jp/news/2333634/), and his face under the hat, [episode 8](https://demonslayer-anime.com/risshihen/story/08.html). The band above is 0.37 to 0.56 wide and nearly black, and runs out beyond both corners. Below there is a line of 0.11 from corner to corner. The lid hides nearly half of the iris. | 0.48 above and 0.12 below. The lid hides a quarter of the iris, so that the slit is seen. The skin is a tone between his face in the light and in the shade: in the stills it always lies in the shade. |
 
+**The fold.** All four have a thin line above the upper lid. In the stills above it is 0.02 to 0.03 wide, and here 0.03 (Nezuko 0.026): 2 to 4 pixels. Where it lies was measured from the upper edge of the line:
+
+| | Above the line | It goes |
+| --- | --- | --- |
+| **Tanjiro** | 0.38 | From above the outer rim of the iris to the inner corner |
+| **Nezuko** | 0.28 | From near the outer corner to over the inner part of the iris |
+| **Rengoku** | 0.30 | Over most of the eye. Where it ends is hidden by his hair in the still, so the ends are mine |
+| **Muzan** | 0.56 | Over the whole eye |
+
+Over a shut eye it lies at the same distance. That is a conclusion: in the one still of Nezuko asleep that was opened ([episode 21](https://demonslayer-anime.com/risshihen/story/21.html)) no fold is seen.
+
+**Muzan's shade.** In the still in which he stands in the fire a dark violet band lies around both of his lids, wider below than above ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). Here it is 0.26 wide above and 0.36 below. In his calm face there is a shadow above the eye and no such band: he has it here all the time, because a style says how an eye looks and not when.
+
 Shut, each eye is one stroke, as the series draws a sleeping or laughing face (Nezuko in [episode 21](https://demonslayer-anime.com/risshihen/story/21.html)), but for Muzan and Rengoku, whose stroke is a little heavier.
 
 ## Profiles
@@ -148,9 +161,9 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 A still of the series shows more than this pack does. What is missing is missing because a pack is data, and the engine has no word for it today:
 
 - **The tall iris.** Tanjiro's and Nezuko's iris is an upright oval, about 1.25 times as high as wide. Here it is a circle.
-- **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)), and a dark violet shade lies around both lids ([Game Watch](https://game.watch.impress.co.jp/docs/news/1604398.html)). The skin is one tone, and nothing can be drawn on it.
+- **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)). Nothing that stands still can be drawn on the skin.
 - **Single lashes.** Nezuko has two or three small ones at each end of the lower lid, and a second one under the long lash. A line can say one point for each corner.
-- **The fold above the lid,** a thin line that all of them have, also over a shut eye, and the shade beside the nose.
+- **The shade beside the nose.**
 - **The highlights** that lie over the iris.
 
 ## Build it

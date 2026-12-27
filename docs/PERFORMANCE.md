@@ -135,12 +135,13 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 | The default | 28,463 |
 | `example` | 27,847 |
 | `byakugan`, with the figure in the slow memory | 27,839 |
+| `nova` | 22,599 |
 | `gaara` | 22,211 |
 | `hollow` | 18,947 |
 | `grandline` | 16,835 |
 | `naruto` | 15,675 |
 | `chainsaw`, `espada`, `orochimaru` | 15,043 |
-| `kimetsu`, `nova` | 10,435 |
+| `kimetsu` | 10,427 |
 
 **In the engine,** in this order:
 
@@ -176,7 +177,7 @@ The sheet sets your pack beside the default. Look for the sentence *than the hea
 | edges of the outlines, pixels that the outlines run through | `edges`, `lay` |
 | pixels filled with colour | `fill` |
 | pixels dimmed by the lids, of the line | `lids` |
-| pixels of the skin | `skin` |
+| pixels of the skin, pixels painted on it | `skin` |
 | pixels of the halo | `halo` |
 | bytes of the fast memory | `fast memory left`. For the number itself build the firmware: `tools/fast_memory.py` |
 

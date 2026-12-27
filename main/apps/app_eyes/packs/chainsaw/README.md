@@ -59,7 +59,7 @@ Who this eye is, and how it should behave, in the form of [the page of the packs
 ## What the watch cannot draw yet
 
 - **Her lower lashes:** five or six short ones, each as thin as a hair, that stand free of the lid.
-- **The fold above the lid,** a thin line, **and the shade of the fringe** over the eye.
+- **The shade of the fringe** over the eye.
 
 ## What is not certain
 
