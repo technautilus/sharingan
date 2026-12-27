@@ -21,7 +21,6 @@
 #endif
 #include "eye_cost.h"
 #include "eye_pictures.h"
-#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>

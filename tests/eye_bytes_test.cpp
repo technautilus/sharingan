@@ -59,15 +59,10 @@ bool same(uint32_t a, uint32_t b)
 {
     return a == b;
 }
-bool same(Shake a, Shake b)
-{
-    return a == b;
-}
-bool same(After a, After b)
-{
-    return a == b;
-}
-bool same(Finger a, Finger b)
+// A name of engine/kinds/answers.h.
+template <typename Name>
+    requires std::is_enum_v<Name>
+bool same(Name a, Name b)
 {
     return a == b;
 }
