@@ -124,10 +124,10 @@ The [living page](https://yunho7687.github.io/irisling/) says under an eye who i
 | --- | --- | --- | --- | --- |
 | `orochimaru` | Signature | It waits and does not move, and now and then its lids narrow. Its power is mostly a strike: the iris draws back slowly, and is before you at once. | 它等着，一动不动，偶尔眯起眼睛。它的力量多半是突袭：虹膜慢慢后退，然后一下子到你面前。 | 動かずに待ち、ときどき目を細めます。力はたいてい襲撃です。虹彩がゆっくり退き、一瞬で目の前に来ます。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| | Shaken | It looks at you and does not move. When it gets hard, its lids spring open once, for about half a second. When it is over, it blinks once, slowly. | 它看着你，不动。摇晃变得用力时，眼睑会猛地睁开一次，约半秒。停下后，慢慢眨一次眼。 | あなたを見たまま動きません。揺れが強くなると、一度だけ、半秒ほど目を見開きます。収まると、一度ゆっくりまばたきします。 |
 | `sakura` | Signature | It blinks lightly, about 17 times a minute, and often looks aside. With its power it mostly looks aside, worried, comes back, and the iris thumps once, hard. | 它轻轻眨眼，一分钟大约 17 次，常看别处。发动力量时，它多半先担心地看向一侧，再回来，然后虹膜重重跳动一次。 | 一分間に約 17 回、軽くまばたきし、よく目をそらします。力を使うと、たいてい心配そうに横を見てから戻り、虹彩が一度強く脈打ちます。 |
 | | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
-| | Shaken | The least of it is enough: the lids go up, and its look jumps to all sides. Then it looks at you and blinks. | 稍微一摇就够了：眼睑抬起，视线向四处跳动。停下后，它看着你，眨一次眼。 | ほんの少し揺さぶるだけで目を見開き、視線があちこちへ跳びます。収まると、あなたを見てまばたきします。 |
+| | Shaken | The least of it is enough: the lids go up, and its look jumps to all sides. When it is hard, it gets dizzy, and after a while a spiral turns in the iris. Then it looks at you and blinks. | 稍微一摇就够了：眼睑抬起，视线向四处跳动。用力摇晃时它会头晕，过一会儿虹膜里出现旋转的螺旋。停下后，它看着你，眨一次眼。 | ほんの少し揺さぶるだけで目を見開き、視線があちこちへ跳びます。強く揺さぶると目を回し、しばらくすると虹彩の中で渦が回ります。収まると、あなたを見てまばたきします。 |
 
 ## Made by
 

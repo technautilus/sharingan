@@ -90,7 +90,8 @@ struct Sizes {
     uint16_t looks    = 0;  // Of the pack.
     uint16_t characters = 0;
     float iris        = 0.0f;  // The largest of the looks. The tables of the drawing are made for it.
-    uint16_t listed = 0, never = 0;  // Of one character, at most: the effects on its list, and what it never does.
+    uint16_t listed     = 0,
+             never      = 0;  // Of one character, at most: the effects on one of its lists, and what it never does.
 };
 
 /**
@@ -196,8 +197,8 @@ inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room fo
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
-inline constexpr int MostLooks = 17, MostCharacters = 33;   // That of the pack, and 16 or 32 for single eyes.
-// On the two lists of a character. It may name more effects than an engine builds: those that this one has not are
+inline constexpr int MostLooks = 17, MostCharacters = 33;  // That of the pack, and 16 or 32 for single eyes.
+// On each list of a character. It may name more effects than an engine builds: those that this one has not are
 // skipped.
 inline constexpr int MostListed = 32, MostNever = 32;
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
@@ -464,8 +465,8 @@ inline constexpr Values ALook = [] {
 }();
 
 /**
- * @brief A character as a file has it: its numbers, and the two lists that are beside them (engine/kinds/listed.h,
- * habits.h). An empty list of effects is no effect.
+ * @brief A character as a file has it: its numbers, and the lists that are beside them (engine/kinds/listed.h,
+ * habits.h). An empty list of effects is no effect, and one of gestures no gesture.
  */
 struct Character {
     Habits habits{};
@@ -474,6 +475,7 @@ struct Character {
         std::string_view word;
     };
     std::span<const Word> never;  // Words for people and for a check. The engine does not read them.
+    std::span<const Listed> gestures;
 };
 
 inline constexpr auto ListedFields = std::to_array<Field>({
@@ -485,6 +487,12 @@ inline constexpr auto ListedFields = std::to_array<Field>({
      offsetof(Listed, closes_of),
      "Of an effect that closes the power: one time in so many it comes, 0 as it says itself"},
 });
+// A gesture closes nothing: it has the first two of these fields.
+inline constexpr auto GestureFields = [] {
+    std::array<Field, 2> all{ListedFields[0], ListedFields[1]};
+    all[0].text = "The name of an effect, or alone on its list \"none\"";
+    return all;
+}();
 inline constexpr auto NeverFields  = std::to_array<Field>({
     {1, "word", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(Character::Word, word),
      "What the eye never does: a word of the guide, or the name of an effect or of a change"},
@@ -501,13 +509,25 @@ inline constexpr Values AListed    = [] {
     listed.rule = "\"every\" and \"none\" stand alone on a list of effects";
     return listed;
 }();
+inline constexpr Values AGesture = [] {
+    Values gesture  = values<Listed>("gesture", GestureFields);
+    gesture.follows = [](const void* before, const void* next) {
+        const auto is = [](const void* one, std::string_view name) {
+            return one && static_cast<const Listed*>(one)->effect == name;
+        };
+        if (is(next, EveryEffect)) return false;
+        return !before || !next || (!is(before, NoEffect) && !is(next, NoEffect));
+    };
+    gesture.rule = "\"none\" stands alone on a list of gestures, and \"every\" on no such list";
+    return gesture;
+}();
 inline constexpr Values ANever = values<Character::Word>("never", NeverFields);
 
-// Its numbers are those of the engine, and the two lists are among them: a file has its fields in the order of their
+// Its numbers are those of the engine, and the lists are among them: a file has its fields in the order of their
 // numbers.
 inline constexpr auto CharacterFields = [] {
     constexpr auto numbers = fields_of(HabitFields);
-    std::array<Field, numbers.size() + 2> all{};
+    std::array<Field, numbers.size() + 3> all{};
     std::copy(numbers.begin(), numbers.end(), all.begin());
     static_assert(offsetof(Character, habits) == 0);
     all[numbers.size()]     = {150,
@@ -538,6 +558,20 @@ inline constexpr auto CharacterFields = [] {
                                &ANever,
                                1,
                                &Sizes::never};
+    all[numbers.size() + 2] = {152,
+                               "gestures",
+                               Type::List,
+                               0,
+                               Held::List,
+                               Unit::None,
+                               0.0f,
+                               0.0f,
+                               float(MostListed),
+                               offsetof(Character, gestures),
+                               "What it does by itself, and how often each: without one it does nothing",
+                               &AGesture,
+                               1,
+                               &Sizes::listed};
     std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
     return all;
 }();
@@ -604,7 +638,7 @@ inline constexpr auto SizesFields = std::to_array<Field>({
     {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
      "The iris_size of its first look, which is the largest, 0 without a look"},
     {10, "listed", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Sizes, listed),
-     "The most effects on the list of one character"},
+     "The most effects on one list of a character"},
     {11, "never", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Sizes, never),
      "The most words of one character for what it never does"},
 });
