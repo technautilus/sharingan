@@ -94,7 +94,7 @@ Four eyes from Naruto and Boruto that are no Sharingan. Two of them show what a 
 
 ## Orochimaru and Sakura
 
-![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides, opens wide, and beats like a heart](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
+![A slanted golden eye with an upright slit on chalk-white skin shuts slowly, glides aside, narrows, draws back and strikes; at a key a large green eye under a bold black bow comes, looks to both sides and opens wide; its pupil draws together, and the iris thumps once](../../../main/apps/app_eyes/packs/orochimaru/preview.gif)
 
 These two are of the series too, and have no power of the eye. The pack [`orochimaru`](../../../main/apps/app_eyes/packs/orochimaru/README.md) has both, each with lids, a skin and habits of its own.
 
@@ -105,7 +105,7 @@ These two are of the series too, and have no power of the eye. The pack [`orochi
 
 ## Gaara of the sand
 
-![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other, stands still, clenches, and springs open](../../../main/apps/app_eyes/packs/gaara/preview.gif)
+![A wide white in a broad ring of charcoal on pale skin, with a small pale iris without a pupil: it looks to one side and to the other and stands still; then the iris closes in slowly, is pressed small at once, and opens again slowly](../../../main/apps/app_eyes/packs/gaara/preview.gif)
 
 Gaara has no power of the eye either, and does not sleep. One flat, pale blue-green tone without a pupil, with a thin line around it: the smallest iris of them all, alone in a large white. What makes it his eye is the broad black ring around it, and that is in his style.
 

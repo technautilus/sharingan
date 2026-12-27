@@ -81,7 +81,7 @@ inline constexpr float AwayHeldTo   = 1.8f;
 inline constexpr float StareFrom  = 1.2f;  // It lasts so long,
 inline constexpr float StareTo    = 2.0f;
 inline constexpr float StareNear  = 0.035f;  // comes this part nearer,
-inline constexpr float StareTight = 0.045f;  // and its pattern draws together by this part.
+inline constexpr float StareTight = 0.0f;    // and its pattern draws together by this part: not here, but in his power.
 inline constexpr float StareEvery = 60.0f;   // Not more often than this.
 
 // The power. His lids narrow for it every time, and he waits longer than you expect before he strikes. It costs him
@@ -133,5 +133,8 @@ inline constexpr float EmberHeldTo   = 5.0f;
 inline constexpr float EmberOutFrom  = 1.0f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.0f;
 inline constexpr float EmberNarrow   = 0.75f;  // Its lids narrow so far on the way to the glare, at most.
+
+// What his power shows: the strike of the snake, and less often he only fixes you. His heart does not beat for anybody.
+inline constexpr Listed Effects[] = {{"Strike", 3}, {"KillingIntent"}};
 
 }  // namespace eyes::feel

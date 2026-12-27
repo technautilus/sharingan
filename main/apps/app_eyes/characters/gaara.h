@@ -80,7 +80,7 @@ inline constexpr float AwayHeldTo   = 1.8f;
 // The stare is the beginning of his power (CastOf), and his lids do not move for it.
 inline constexpr float StareFrom  = 2.0f;  // It lasts so long,
 inline constexpr float StareTo    = 4.0f;
-inline constexpr float StareNear  = 0.0f;    // never comes nearer,
+inline constexpr float StareNear  = 0.0f;   // never comes nearer,
 inline constexpr float StareTight = 0.02f;  // and its pattern draws together by this part.
 inline constexpr float StareEvery = 60.0f;  // Not more often than this.
 
@@ -134,5 +134,8 @@ inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.0f;  // Its lids narrow so far on the way to the glare, at most.
+
+// What his power shows: the sand, and seldom the beast in him, held back.
+inline constexpr Listed Effects[] = {{"SandCoffin", 5}, {"Clench"}};
 
 }  // namespace eyes::feel

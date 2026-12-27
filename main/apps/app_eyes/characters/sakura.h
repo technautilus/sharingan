@@ -133,4 +133,7 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.0f;  // Its lids narrow so far on the way to the glare, at most.
 
+// What her power shows: a decision and one blow. Less often her heart beats: she fears for somebody.
+inline constexpr Listed Effects[] = {{"SingleBlow", 3}, {"Heartbeat"}};
+
 }  // namespace eyes::feel
