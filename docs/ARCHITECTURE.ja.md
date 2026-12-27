@@ -181,7 +181,7 @@ flowchart TD
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
     def["packs/left_out.h<br/>省かれた行を補う。だれのものでもない値"] --> choice
-    choice --> lids["styles/kimetsu.h"]
+    choice --> lids["styles/tanjiro.h"]
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>エフェクトのリスト"]
     choice --> ways["changes/changes.h<br/>切り替わりのリスト"]

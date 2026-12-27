@@ -136,7 +136,7 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 
 | | |
 | --- | --- |
-| The shape of the eye | [`styles/kimetsu.h`](../../styles/kimetsu.h), which is Tanjiro's: the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
+| The shape of the eye | [`styles/tanjiro.h`](../../styles/tanjiro.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
 | Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |

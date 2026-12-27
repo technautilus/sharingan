@@ -5,7 +5,7 @@
  */
 #pragma once
 // For single eyes of a pack: the eye of Muzan Kibutsuji in Demon Slayer: Kimetsu no Yaiba, after stills of the anime.
-// It says what it changes, and all else is the style of its pack, which is kimetsu.
+// It says what it changes, and all else is the style of its pack, which is tanjiro.
 #include "../engine/model/eye_design.h"
 #include "../engine/kinds/outline.h"
 

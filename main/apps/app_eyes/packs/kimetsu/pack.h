@@ -8,7 +8,7 @@
 
 // Four people, so four faces: the style of the pack is Tanjiro's. Each of the others says what is different around its
 // own eye: the lids, the line along them, the white and the skin.
-#define EYES_STYLE  kimetsu
+#define EYES_STYLE  tanjiro
 #define EYES_STYLES (nezuko, nezuko), (rengoku, rengoku), (muzan, muzan)
 
 // Four people, so four characters. That of the pack is Tanjiro's, as its style is; each of the others has a file of
