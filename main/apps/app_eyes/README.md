@@ -193,6 +193,8 @@ Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patter
 
 [`tools/eyes/order.py`](../../../tools/eyes/order.py) names the eyes of the watch in their order, one line each. Eyes that belong together are neighbours there. A file of `patterns/` that it does not name is not on the watch: `example.py`, the smallest eye, is one.
 
+[The README of `patterns/`](../../../tools/eyes/patterns/README.md) shows every eye there is, says who made it, and how to build a watch with other eyes or in another order.
+
 The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing or the order has changed: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
 The app takes a new eye as it comes, by what it is and not by its number:
