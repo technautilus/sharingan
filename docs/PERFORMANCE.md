@@ -61,6 +61,8 @@ All parts from `figure` on are sums of both cores. **1 ms less in one of them ma
 | Twice the outlines in one scene | Leave `Afterimage` out of `EYES_EFFECTS`: it draws the pattern twice | One heavy scene less |
 | `halo` | A shorter glow: `EmberOf = 0` in the character stops the glow by itself, `GlareGlow = 0` the one after a fight | Fewer heavy scenes. A glow that stays costs the same |
 
+What [the profile of the eye](DEVELOPMENT.md#the-character-of-an-eye) asks for stays. If that is what is dear, go to step 5.
+
 Change one thing, and look at [the cost sheet](#without-a-watch) before you ask for a run.
 
 **5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. Today the engine does this by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`; the log counts those pictures as `slow=`). A word with which a pack asks for it is in work.
@@ -144,6 +146,8 @@ The sheet sets your pack beside the default. Look for the sentence *than the hea
 | bytes of the fast memory | `fast memory left` |
 
 **What you can know:** which scene and which part to worry about, and whether a change made it less. **What you cannot know:** milliseconds, and whether a picture is late. A division or a call in a loop costs the watch a lot, and no count shows it.
+
+**If you change the code of the drawing,** `tools/watch_count/count.py` counts the cycles of each part in a measuring firmware, on your computer: [The cost sheet](DEVELOPMENT.md#4-the-cost-sheet) says how. It is a count too. For the outlines a watch took up to a fifth more.
 
 **What to write in the pull request:** "Not measured on a watch", the sentences of the sheet, and a request for a run with the commit and the pack. That is a complete answer. Do not guess times.
 
