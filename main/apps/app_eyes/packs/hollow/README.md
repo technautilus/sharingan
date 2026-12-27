@@ -68,6 +68,13 @@ One kind of picture the watch as it comes never has: a glow and a negative at on
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
+## In the list of the README
+
+| Eye | Bleach | 死神 |
+| --- | --- | --- |
+| `hollow_ichigo` | Ichigo's Hollow | 虚化一护 |
+| `ulquiorra_segunda` | Ulquiorra (second release) | 乌尔奇奥拉（第二阶段） |
+
 ## Made by
 
 Yunho Ding, with Claude. The shapes were drawn for this pack after what the anime shows, and no picture was copied. MIT licence for the code and the drawings. The characters belong to Bleach by Tite Kubo: this is a fan project, neither affiliated with nor endorsed by the rights holders.

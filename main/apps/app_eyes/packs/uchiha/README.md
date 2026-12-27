@@ -65,6 +65,38 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 **Yes.** In the measuring run of the firmware no picture of this pack is late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
+## In the list of the README
+
+| Eye | Naruto | 火影忍者 |
+| --- | --- | --- |
+| `one_tomoe` | One tomoe | 一勾玉 |
+| `two_tomoe` | Two tomoe | 二勾玉 |
+| `three_tomoe` | Three tomoe | 三勾玉 |
+| `itachi` | Itachi | 鼬 |
+| `sasuke` | Sasuke | 佐助 |
+| `sasuke_eternal` | Sasuke (Eternal) | 佐助（永恒） |
+| `sarada` | Sarada | 佐良娜 |
+| `fugaku` | Fugaku | 富岳 |
+| `shisui` | Shisui | 止水 |
+| `obito_kakashi` | Obito and Kakashi | 带土和卡卡西 |
+| `shin` | Shin | 信 |
+| `naori` | Naori | 治里 |
+| `naka` | Naka | 南贺 |
+| `rai` | Rai | 雷 |
+| `baru` | Baru | 巴鲁 |
+| `nanashi` | Nanashi | 无名 |
+| `indra` | Indra | 因陀罗 |
+| `izuna` | Izuna | 泉奈 |
+| `madara` | Madara | 斑 |
+| `madara_eternal` | Madara (Eternal) | 斑（永恒） |
+| `nagato` | Nagato and Madara | 长门和斑 |
+| `sasuke_rinnegan` | Sasuke (Rinnegan) | 佐助（轮回眼） |
+| `momoshiki` | Momoshiki | 桃式 |
+| `momoshiki_gold` | Momoshiki (gold) | 桃式（金色） |
+| `urashiki` | Urashiki | 浦式 |
+| `urashiki_blue` | Urashiki (blue) | 浦式（蓝色） |
+| `kaguya` | Kaguya | 辉夜 |
+
 ## Made by
 
 Yunho Ding. MIT licence. The shapes of some eyes come from drawings on Wikimedia Commons under CC BY-SA 3.0: [CREDITS.md](../../CREDITS.md) names them and their authors.
