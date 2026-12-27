@@ -15,7 +15,7 @@ namespace eyes::feel {
 // Both corners are points, and the outer one lies high.
 // clang-format off
 inline constexpr Outline Shape = {-2.46f, 0.92f, 2.56f, -1.02f,
-                                  {-0.10f, -3.70f, 1.20f}, {0.40f, 3.10f, 1.10f},
+                                  {-1.40f, -1.63f, 1.40f}, {1.40f, 1.67f, 1.35f},
                                   {-0.40f, -0.95f, 1.20f}, {0.80f, 1.55f, 1.10f},
                                   {-0.30f, -0.45f, 1.20f}, {0.80f, 0.95f, 1.10f},
                                   {0.80f, 1.15f, 1.10f}};

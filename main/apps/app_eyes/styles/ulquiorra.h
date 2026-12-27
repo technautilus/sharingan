@@ -16,7 +16,7 @@ namespace eyes::feel {
 // The shoulder of the upper lid is made by an arc that is pulled hard, and close to the inner corner.
 // clang-format off
 inline constexpr Outline Shape = {-1.72f, 0.40f, 1.86f, -0.30f,
-                                  {-0.40f, -2.75f, 1.60f}, {0.00f, 2.75f, 1.10f},
+                                  {-0.50f, -2.14f, 1.20f}, {0.20f, 2.33f, 1.10f},
                                   {-0.80f, -0.40f, 1.80f}, {0.12f, 2.05f, 1.50f},
                                   {-0.70f, -0.08f, 1.70f}, {0.16f, 1.60f, 1.50f},
                                   {0.16f, 1.78f, 1.50f}};

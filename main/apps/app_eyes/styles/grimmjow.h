@@ -15,7 +15,7 @@ namespace eyes::feel {
 // The arch is highest above the inner half of the iris, and runs out into the point at the outer corner.
 // clang-format off
 inline constexpr Outline Shape = {-2.10f, 0.55f, 3.00f, -0.20f,
-                                  {0.10f, -3.60f, 1.10f}, {0.40f, 2.75f, 1.10f},
+                                  {-0.60f, -2.56f, 1.05f}, {0.50f, 1.99f, 1.10f},
                                   {0.00f, -2.15f, 1.20f}, {0.40f, 1.75f, 1.10f},
                                   {0.00f, -1.40f, 1.20f}, {0.40f, 1.30f, 1.10f},
                                   {0.40f, 1.45f, 1.10f}};
