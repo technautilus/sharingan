@@ -46,6 +46,7 @@ inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.7f;
 
 // She fights with all she has and finds you again after nearly every jump. No glare.
+inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr After AfterShake  = After::Blink;
 inline constexpr float LockFrom    = 0.06f;
 inline constexpr float LockTo      = 0.18f;
