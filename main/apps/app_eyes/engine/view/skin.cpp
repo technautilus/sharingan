@@ -8,7 +8,6 @@
 #include "fast_memory.h"
 #include "panel.h"
 #include <cmath>
-#include <cstring>
 
 namespace eyes {
 
@@ -38,8 +37,9 @@ void Skin::set(const Lids& lids, float white)
     const bool goes  = white < _white;
     const int wanted = !styles::has_skin(*_style) || goes ? 0 : int(Steps * std::clamp(white, 0.0f, 1.0f) + 0.5f);
     _white           = white;
-    // The tones of two styles have the same numbers: between them there is the night, for a picture at least.
-    const int next = another ? 0 : _changed ? _step : wanted;
+    // The tones of two styles have the same numbers: between them there is the night, for a picture at least. Where the
+    // last picture had no skin, that was it.
+    const int next = another && _step > 0 ? 0 : _changed ? _step : wanted;
     _changed       = next != _step;
     _step          = next;
     if (_changed && _step > 0) mix();
@@ -116,11 +116,10 @@ FAST_CODE void Skin::draw(const Lids& lids, bool halo, int top, int rows, int le
                 for (; x < even_to; ++x) line[x] = sum(line[x], tones[x & 1][0]);
             } else {
                 if (x < even_to && (reinterpret_cast<uintptr_t>(line + x) & 2)) line[x] = tones[x & 1][0], ++x;
-                const uint16_t pair[2] = {tones[x & 1][0], tones[~x & 1][0]};
-                uint32_t both;
-                std::memcpy(&both, pair, sizeof(both));
+                // Two pixels at a time, with the compiler's own copy: std::memcpy is a call of a function on the watch.
+                const uint32_t both = tones[x & 1][0] | uint32_t(tones[~x & 1][0]) << 16;
                 for (; x + 2 <= even_to; x += 2)
-                    std::memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
+                    __builtin_memcpy(__builtin_assume_aligned(line + x, 4), &both, sizeof(both));
                 if (x < even_to) line[x] = tones[x & 1][0], ++x;
             }
             fade(even_to, last);
