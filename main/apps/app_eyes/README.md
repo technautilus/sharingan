@@ -481,12 +481,13 @@ inline constexpr float TipOutDrop   = 0.00f;  // The outer point lies so much lo
 
 ```cpp
 inline constexpr Rgb Skin       = {232, 188, 160};  // One colour of the panel, as LidLine. It need not be the colour of a skin.
-inline constexpr float SkinFull = 1.40f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
-inline constexpr float SkinEnd  = 2.00f;  // and from here on there is the night. 0: no skin.
+inline constexpr float SkinFull = 8.00f;  // So far from the middle of the screen it has its full tone, in radii of the iris,
+inline constexpr float SkinEnd  = 8.00f;  // and from here on there is the night. 0: no skin. With 8 it goes to the rim.
 ```
 
-- The patch stands still, and the lids move over it. So its size does not follow the opening: it can end before the corners of a long eye, which then lies half in the night. Shut, the eye is all skin, with the line of the lids if there is one.
-- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, it fills the round screen in one tone.
+- The patch stands still, and the lids move over it. So its size does not follow the opening. Shut, the eye is all skin, with the line of the lids if there is one.
+- With `SkinFull` and `SkinEnd` at 1 / `IrisSize` or more, as here, it fills the round screen in one tone.
+- **Never make it smaller than the eye.** A patch that ends before the corners looks like a hole in the dark, with the eye half in it. For a skin that fades into the night before the rim, let `SkinFull` reach beyond the farthest point of the eye with its line: mostly a corner, which lies √(x² + y²) from the middle, and `TipIn` or `TipOut` further with a line that runs out to a point. If that leaves no room for the fade, let the skin go to the rim.
 - It comes with the white in 8 steps, and after a key it is gone at once, two pictures before the white is.
 - The halo of a glow is light on it, blood runs over it, and in a negative it is turned like the rest.
 - What it costs: its pixels are light, which the night is not, so it needs more current the larger it is. When it comes, every strip that it touches is sent with each step: never in two pictures that follow each other, but a patch is cheaper there than the whole screen. While it stands, a strip with nothing but skin is not sent again. The sheet of [What a part costs](#what-a-part-costs) counts its pixels and its steps. A build with a skin takes about another 3 KB of the fast memory: 1.5 KB as a piece of its own, `skin`, and the rest for its code. Have a pack with a skin measured on a watch before you say that it is in time: the measuring firmware tells its time as `skin=`.
