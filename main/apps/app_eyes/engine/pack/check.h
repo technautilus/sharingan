@@ -162,7 +162,7 @@ constexpr std::size_t largest_of(const Values& values)
 {
     std::size_t size = values.size;
     for (const Field& field : values.fields)
-        if (field.of) size = std::max(size, largest_of(*field.of));
+        if (field.held == Held::List) size = std::max(size, largest_of(*field.of));
     return size;
 }
 
