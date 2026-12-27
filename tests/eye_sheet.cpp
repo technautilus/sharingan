@@ -126,6 +126,8 @@ std::string written(After end)
             return "After::Sleep";
         case After::AsWeak:
             return "After::AsWeak";
+        case After::Gesture:
+            return "After::Gesture";
     }
     return "?";
 }
@@ -743,7 +745,9 @@ constexpr Idle Idles[] = {
      "NarrowWeak, NarrowStrong, NarrowLeast"},
     // What shaking brings: engine/kinds/answers.h.
     {[](const Habits& h) { return !answers_with(h, Shake::Fight); }, never_fights,
-     "FightNear, FightReach, FightLids, FightBall, FightHome"},
+     "FightNear, FightReach, FightLids, FightBall, FightHome, FightSlant"},
+    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy) && !answers_with(h, Shake::Disturbed); }, never_fights,
+     "ShakenSlant", [](Habits& h) { h.on_shake = Shake::Disturbed, h.worry_most = h.anger_most = 1.0f; }},
     {[](const Habits& h) { return !answers_with(h, Shake::Fight) && h.blow_tight == 0.0f; },
      [](Habits& h) { never_fights(h), h.blow_tight = 0.0f; }, "LockFrom, LockTo"},
     {[](const Habits& h) { return !ends_with(h, After::Glare); },
