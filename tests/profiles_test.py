@@ -9,7 +9,8 @@ under a heading that names the eye by its file in backquotes, has every line of 
 link, a chapter, an episode or a page, or that it is an invention of its maker. Whether the source says so is for a person
 to read.
 
-It is no part of tools/check.py yet: the packs that were there before the form have no profiles.
+tools/check.py runs it for the packs of its list PROFILED: those that were there before the form get their profiles one
+by one.
 """
 
 from pathlib import Path
