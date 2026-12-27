@@ -87,6 +87,11 @@ Everybody who is here by now, pack by pack. When a new eye arrives, it joins the
     <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="The eyes of the pack grandline"></td>
     <td>Mihawk</td>
   </tr>
+  <tr>
+    <td><b>Original designs</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
+    <td width="400"><img src="docs/images/eyes/nova.png" width="58" alt="The eyes of the pack nova"></td>
+    <td>Nova</td>
+  </tr>
 </table>
 <!-- The end of the list. -->
 
