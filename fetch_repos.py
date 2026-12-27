@@ -1,5 +1,11 @@
+"""Fetches the components of the firmware into components/, or only those that are named:
+
+    python3 fetch_repos.py [mooncake-ui ...]
+"""
+
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -16,8 +22,13 @@ def git(path, *args, check=True, quiet=False):
     )
 
 
-def fetch_dependencies():
+def fetch_dependencies(names=()):
     repos = json.loads((PROJECT_DIR / "repos.json").read_text(encoding="utf-8"))
+    if names:
+        known = {Path(repo["path"]).name: repo for repo in repos}
+        if unknown := [name for name in names if name not in known]:
+            sys.exit(f"Not in repos.json: {', '.join(unknown)}. It has {', '.join(known)}.")
+        repos = [known[name] for name in names]
     for repo in repos:
         path = PROJECT_DIR / repo["path"]
         if not path.exists():
@@ -42,4 +53,4 @@ def fetch_dependencies():
 
 
 if __name__ == "__main__":
-    fetch_dependencies()
+    fetch_dependencies(sys.argv[1:])

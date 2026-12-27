@@ -1,4 +1,5 @@
-# Builds every test that runs on the computer. Fetch the components first with `python3 fetch_repos.py`.
+# Builds every test that runs on the computer. Three tests of Talk need a component, which
+# `python3 fetch_repos.py mooncake-ui` fetches; without it they are left out.
 #
 #   cmake -S tests -B build/tests -G Ninja && cmake --build build/tests && ctest --test-dir build/tests -j 4
 cmake_minimum_required(VERSION 3.21)
@@ -9,7 +10,8 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 enable_testing()
 
-# The tests that compare pictures of the eyes are built together with the preview, and bring mooncake-ui with them.
+# The tests that compare pictures of the eyes are built together with the preview, and bring mooncake-ui with
+# them if it is there.
 set(repo "${CMAKE_CURRENT_SOURCE_DIR}/..")
 add_subdirectory("${repo}/tools/eyes_preview" eyes_preview)
 
@@ -39,12 +41,15 @@ set(talk_model "${talk}/model/talk_input.cpp" "${talk}/model/talk_slide.cpp" "${
 file(GLOB talk_stage "${talk}/view/stage/*.cpp")
 file(GLOB talk_visual "${talk}/view/visual/*.cpp")
 add_small_test(talk_control_test ${talk_model})
-add_small_test(talk_dots_test ${talk_stage} ${talk_visual})
 add_small_test(talk_gate_test "${talk}/model/talk_gate.cpp")
-add_small_test(talk_press_test)
 add_small_test(talk_slide_test ${talk_model})
-add_small_test(talk_stage_test ${talk_stage})
-target_include_directories(talk_dots_test PRIVATE "${talk}")
-foreach(test talk_dots_test talk_press_test talk_stage_test)
-    target_link_libraries(${test} PRIVATE mcui::core)
-endforeach()
+if(TARGET mcui::core)
+    add_small_test(talk_dots_test ${talk_stage} ${talk_visual})
+    add_small_test(talk_press_test)
+    add_small_test(talk_stage_test ${talk_stage})
+    target_include_directories(talk_dots_test PRIVATE "${talk}")
+    foreach(test talk_dots_test talk_press_test talk_stage_test)
+        target_link_libraries(${test} PRIVATE mcui::core)
+        set_tests_properties(${test} PROPERTIES LABELS mooncake-ui)
+    endforeach()
+endif()
