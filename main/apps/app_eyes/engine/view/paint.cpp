@@ -108,7 +108,7 @@ void Paint::shade(const Lids& lids)
     _shade = {};
     if (!styles::has_shade(*_style)) return;
     const Style& s     = *_style;
-    const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;
+    const float radius = Radius * pattern_size() * (1.0f + lids.larger()), unit = radius * Sub;
     const float inner = Radius + s.shape.inner_x * radius, outer = Radius + s.shape.outer_x * radius;
     const float length = 1.0f / (outer - inner);
     const auto put     = [&](int place, float top, float bottom) { _shade[place] = {steps(top), steps(bottom), 0, 0}; };
@@ -153,7 +153,7 @@ void Paint::fold(const Lids& lids)
     _fold = {};
     if (!styles::has_fold(*_style)) return;
     const Style& s     = *_style;
-    const float radius = Radius * feel::Size * (1.0f + lids.larger()), unit = radius * Sub;
+    const float radius = Radius * pattern_size() * (1.0f + lids.larger()), unit = radius * Sub;
     const float from = Radius + (s.shape.inner_x + s.fold_in) * radius,
                 to   = Radius + (s.shape.outer_x - s.fold_out) * radius;
     if (from >= to) return;
