@@ -115,6 +115,9 @@ public:
     void delay(std::uint32_t ms);
     std::uint32_t millis();
     void feedTheDog();
+    // For an app that draws to the rhythm of the panel, when its next picture is due before a tick is over: the main
+    // loop then comes back to it without its sleep, this once. Called from the task of the main loop.
+    void skipLoopRest();
     std::array<uint8_t, 6> getFactoryMac();
     std::string getFactoryMacString(std::string divider = "");
     void reboot();
@@ -280,6 +283,8 @@ private:
     AudioSpectrumFrame _audio_spectrum;
     int _bl_brightness = 80;
     int _spk_volume    = 80;
+    bool _skip_rest    = false;  // The main loop was asked to go on without its sleep,
+    int _rests_skipped = 0;      // and has done so this many times in a row.
 
     void i2c_init();
     void i2c_detect();

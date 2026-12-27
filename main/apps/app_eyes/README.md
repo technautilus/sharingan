@@ -30,6 +30,7 @@ In `model/`:
 | `turntable.h`, `finger_speed.h`, `circle_finder.h` | The finger: a tap, or a hand on a heavy turntable. |
 | `eye_input.h`, `shaking.h` | The two keys, and what counts as shaking the watch. |
 | `rhythm.h`, `opening.h` | In which refresh a picture is sent, and how the app gets its memory. |
+| `room.h` | How near the pictures of a scene came to being late, and how much more work they could bear. The measuring firmware fills it in. |
 | `night.h` | Which strips of the panel show nothing but the night already, and are not sent again. |
 | `soft.h`, `dice.h` | A number that follows its target softly, and the dice. |
 
@@ -50,6 +51,8 @@ In `view/`:
 | `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
 
 A picture is made in four steps. `EyeScreen::update()` moves everything on by the time of one refresh and asks the life for its pose. `prepare()` runs once on each core and makes the colours and the outlines. `finish()` ends that. Then `draw()` fills the 30 strips of 16 rows from the top, each strip half on one core and half on the other, and the app sends every strip just behind the line that the panel is reading.
+
+The watch takes the first two steps in smaller pieces, so that no core waits for the other. After `move()` the colours know what they will be, and the other core begins with their tables at once: `tint()` for each of four jobs. Meanwhile this core works out the lids, the ball and the halo in `pose()`, and then takes the jobs that are left. `outline()` runs once on each core after that. The pictures are the same either way, and `eye_screen_test` holds the two against each other.
 
 Above and below the eye the screen is black, in more than half of the strips. The panel keeps what it was sent, so a strip that is black in this picture and was black in the last one is neither drawn nor sent: `EyeScreen::ground()` says which strips are, and `Night` remembers what the panel shows. This matters more than it looks. A black strip is drawn much faster than the bus can carry it, and the app would wait for the bus: about 4 ms in every picture, a quarter of a refresh.
 
@@ -474,7 +477,7 @@ The tool that makes the table of the eyes has its own two checks, which need its
 
 ## What a part costs
 
-A picture has 16.8 ms. The heaviest one of the watch as it comes is ready less than a millisecond before that, and most of the fast memory is taken. So a part that asks for more can be too much, and only a watch can say for certain. What can be known without one is what the drawing is asked for: so many pixels, so many edges, so many strips. `eye_cost_test` counts that, and sets it beside the largest counts of the default, which a watch has measured with no picture late:
+A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it comes cost about that much. Most of the fast memory is taken too. So a part that asks for more can be too much, and only a watch can say for certain. What can be known without one is what the drawing is asked for: so many pixels, so many edges, so many strips. `eye_cost_test` counts that, and sets it beside the largest counts of the default, which a watch has measured with no picture late:
 
 ```bash
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
@@ -524,7 +527,17 @@ A function or a constant that only got another name is told as "renamed only", a
 
 ## On the watch
 
-`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. At the end it asks two eyes for each effect of their power, one at a time, and shakes them into a fight: the lines that begin with `POWER` say what those pictures cost, the `PARTS` lines after each of them say where the time of a picture went, and how many of its strips were sent, and the `MOST` line is the one picture of the scene that took the most work, with the same parts. A picture is `late` when it goes out more refreshes after the one before it than the rhythm gives it, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+`idf.py -DSTOPWATCH_EYES_PROFILE=ON build` makes a firmware in which the app presses its own keys and prints how long every picture took. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds one of the long tests in `soak.h`. Both print over the serial port.
+
+At the end the measuring firmware plays the scenes of the power. An eye is asked for each effect of the build that it can show, one at a time, and is then shaken into a fight. A watch with at most four eyes is measured in each of them. The watch as it comes has too many, and is measured in two: 佐助 · 永恒, the heaviest to draw, and 长门 · 斑, one of the last eyes. A `SCENES` line names the eyes. The glow and the fight of the first eye are played three times, because no two uses of the power are the same. The first picture of a scene counts as well: it is the one in which the eye is asked, and in which its lids may come for the first time.
+
+For each scene the `POWER` line says how many pictures were late or torn and how much work they were, the `PARTS` lines say where the time of a picture went and how many of its strips were sent, and the `ROOM` line says how near the scene came to a late picture. The three `MOST` lines are the pictures of the scene that cost the most, and `NEAR` is the one that came nearest to being late, each with its parts.
+
+**When a picture is late.** A picture is late when its first strip is not ready in time for its refresh: 0.6 ms before that refresh ends, or sooner by what the strips of the picture before it fell behind the line that the panel is reading. It is then shown one refresh later. `late` counts those pictures, and `gap` is the time from the refresh of one picture to that of the next: 16.8 ms, or 33.6 ms where the panel showed a picture twice. `spare` is how much later the first strip of a picture could have been ready.
+
+**What a picture costs.** A picture may cost more than a refresh and not be late. Its work begins so early that its first strip is ready when its refresh begins, so after a picture that took too long the next one only begins later by what was over, and its first strip has that much less to spare. It takes a row of such pictures to use up a refresh, and the `ROOM` line names the worst row of the scene: how many pictures, and how much they were over together. `cost` is what a picture takes of its refresh, `total - line + bus + between`: `total` runs from the beginning of its work to its last strip, `line` is what it waited for the reading line in that time, `bus` is the part of that wait in which the bus still sent the strip before, and `between` is what lay between two pictures, the keys and the finger. The end of a picture alone, `total`, says nothing about its room: a light picture ends late in its refresh because it waits for the line.
+
+**The room.** `bears` in the `ROOM` line is how much more work every picture of the scene could take without a late one, in steps of 0.25 ms up to 4 ms. It is calculated from the pictures of the scene, in `model/room.h`, and it is careful: it holds wherever in a picture the work is added. This is the room of the watch: what is added to the watch as it comes must leave 0.5 ms of it in every scene. `lag` says how many refreshes after the reading line of its own refresh had passed them the first and the last strip of a picture were written: both between 0 and 1 in a picture that is whole.
 
 The SDK builds for this chip with `-fno-builtin-memcpy` and `-fno-builtin-memset`. There a `std::memcpy` or a `std::memset` is a call of a function, however few bytes it moves, and the compiler does not see through it. Where the drawing copies two pixels at a time it therefore uses the compiler's own `__builtin_memcpy`: as a call, the white of the eye alone took more time than the whole iris.
 

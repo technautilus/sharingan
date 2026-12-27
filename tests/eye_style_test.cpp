@@ -116,8 +116,8 @@ void shape()
 // Wherever the eye looks, all of its iris is seen that the lids and the shadow leave free: nothing else cuts it off.
 void aside()
 {
-    PosedEye eye(eye_of(Level::Mangekyo)), alone(eye_of(Level::Mangekyo));  // The second is drawn without lids.
-    const auto lids = std::make_unique<Lids>();                             // The same lids, over the whole screen.
+    PosedEye eye(eye_of(Level::Mangekyo));
+    const auto lids = std::make_unique<Lids>();  // The same lids, over the whole screen.
     Eyeball seen;
     Picture picture, ball;
     for (const float near : {0.0f, feel::StareNear}) {
@@ -129,7 +129,7 @@ void aside()
                                 .follow = y,
                                 .white  = 1.0f,
                                 .near   = near};
-                alone.draw(pose, ball, false);
+                eye.draw(pose, ball, false);
                 eye.draw(pose, picture);
                 lids->set({pose.upper, pose.lower, 0.0f, pose.follow});
                 seen.set({pose.look.x, pose.look.y, pose.near});
@@ -152,6 +152,32 @@ void aside()
         }
     }
     std::puts("nothing but the lids cuts the iris off, wherever the eye looks");
+}
+
+// The lids come before an eye that rests and looks straight ahead, and go again: each time it is drawn as an eye is
+// that was never drawn another way. Its ball does not move then, and still the drawing changes: between the lids
+// the part of its shapes that stays red is looked for where it is seen on the ball.
+void lids_come()
+{
+    const Pose pose{.upper = feel::UpperAlert, .lower = feel::LowerAlert, .white = 1.0f};
+    int red = 0;
+    for (const EyeDesign& design : designs()) {
+        PosedEye eye(design);
+        Picture picture, first;
+        for (const bool lidded : {false, true, false, true}) {
+            eye.draw(pose, picture, lidded);
+            PosedEye(design).draw(pose, first, lidded);
+            int other = 0;
+            for (size_t i = 0; i < picture.size(); ++i) other += picture[i] != first[i];
+            need(other == 0, std::string(design.name) + (lidded ? " with its lids" : " without its lids") + " is not " +
+                                 "drawn as in a first picture when only the lids have come or gone: " +
+                                 std::to_string(other) + " pixels are others. EyeRaster::begin() keeps the " +
+                                 "outlines of a resting eye, and must not keep them over such a change.");
+        }
+        red += design.core_out > 0.0f;
+    }
+    std::printf("the lids come and go before %d resting eyes, %d with a part that stays red: as in a first picture\n",
+                int(designs().size()), red);
 }
 
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
@@ -232,6 +258,7 @@ int main()
 {
     shape();
     aside();
+    lids_come();
     living();
     bleeding();
     std::puts("ok");

@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <utility>
+#include <vector>
 
 using namespace eyes;
 
@@ -178,6 +179,135 @@ void night()
     }
 }
 
+// What a scene could bear (model/room.h) is what it bears. Scenes of light and heavy pictures are played, and what
+// the meter of the app would be told of them goes into the room. Then each scene is played again with more work in
+// every picture, before the first strip or in the strips: with as much as the room says no picture is late or torn,
+// and with a little more one is.
+struct Played {
+    int late = 0, torn = 0;
+    int skipped = 0;  // Sleeps of the main loop.
+    Room room;
+};
+
+Played play(const std::vector<Work>& scene, int before = 0, int in_strips = 0, Watch::Loop loop = Watch::Loop::None)
+{
+    Watch watch;
+    watch.loop = loop;
+    watch.run(30, scene.front());
+    watch.reset();
+    Played played;
+    for (Work work : scene) {
+        const int strips = std::max(std::min(work.to, work.eye_to) - std::max(work.from, work.eye_from), 1);
+        work.before += before;
+        work.strip += in_strips / strips;
+        watch.picture(work);
+        played.room.add(watch.told);
+    }
+    played.late = watch.late, played.torn = watch.torn, played.skipped = watch.skipped;
+    return played;
+}
+
+// The lighter pictures of the scenes below: such a picture is over when the next one should begin, and has its time
+// to spare before the reading line. And a picture that also waits for its time to begin.
+constexpr Work Open{.before = 3700, .strip = 800, .from = 10, .to = 21};
+constexpr Work Light{.before = 2000, .strip = 300, .from = 10, .to = 21};
+
+std::vector<std::vector<Work>> scenes()
+{
+    std::vector<std::vector<Work>> scenes;
+    // A row of heavy pictures between light ones: so many, and each so much work.
+    for (const int row : {1, 4, 12, 40, 120}) {
+        for (const int strip : {600, 720, 790, 830, 880, 960}) {
+            std::vector<Work> scene(40, Open);
+            scene.insert(scene.end(), row, Work{.before = 5500, .strip = strip, .from = 8, .to = 22});
+            scene.insert(scene.end(), 40, Open);
+            scenes.push_back(scene);
+        }
+    }
+    scenes.push_back(std::vector<Work>(200, Open));
+    scenes.push_back(std::vector<Work>(200, Light));
+    // All of the screen and little work, as a negative over the night: the bus sets its pace.
+    scenes.push_back(std::vector<Work>(200, Work{.before = 2300, .strip = 250, .from = 0, .to = Strips}));
+    // Heavy and light in turns, and a heavy eye with a negative over it.
+    std::vector<Work> turns;
+    const Work heavy{.before = 6000, .strip = 850, .from = 8, .to = 22};
+    for (int i = 0; i < 200; ++i) turns.push_back(i % 3 == 0 ? Open : heavy);
+    scenes.push_back(turns);
+    const Work negative{.before = 5200, .strip = 420, .from = 0, .to = Strips, .eye_from = 8, .eye_to = 22};
+    scenes.push_back(std::vector<Work>(120, negative));
+    return scenes;
+}
+
+void room()
+{
+    int with_room = 0, without = 0, late_as_it_is = 0;
+    for (const auto& scene : scenes()) {
+        const Played as_it_is = play(scene);
+        assert(as_it_is.torn == 0);
+        if (as_it_is.late > 0) {
+            ++late_as_it_is;
+            continue;
+        }
+        const int bears = as_it_is.room.bears();
+        ++(bears >= Room::Limit ? with_room : without);
+        // The least work with which a picture is late, in the place where it is worse.
+        int too_much = 3 * Room::Limit;
+        for (const bool in_strips : {false, true}) {
+            const auto fine = [&](int more) {
+                const Played with = in_strips ? play(scene, 0, more) : play(scene, more, 0);
+                return with.late == 0 && with.torn == 0;
+            };
+            assert(fine(bears));
+            int more = bears + Room::Step;
+            while (more < too_much && fine(more)) more += Room::Step;
+            too_much = std::min(too_much, more);
+        }
+        // The room is careful, since it does not know where the work would be, but not by much.
+        if (bears < Room::Limit) assert(too_much - bears <= 3 * Room::Step);
+    }
+    std::printf(
+        "the room: %d scenes are late as they are; of the others %d bear %.1f ms more work in every picture or more "
+        "and %d less, and none is late with what it is said to bear\n",
+        late_as_it_is, with_room, Room::Limit / 1000.0, without);
+    assert(late_as_it_is > 2 && with_room > 0 && without > 5);
+}
+
+// The main loop of the firmware sleeps until its next tick between two pictures. A picture with time to spare would
+// have waited anyway. A picture without time begins late by that sleep, and in a row of them each one adds to it:
+// so the app asks the loop to go on at once when its next picture is due, and then a scene bears what it would bear
+// without the sleep, but for the one time in so many that the loop sleeps all the same.
+void loop()
+{
+    using Loop = Watch::Loop;
+    // With time to spare the loop is never asked, and the pictures are those of a watch without the sleep.
+    const std::vector<Work> light(200, Light);
+    const Played rested = play(light, 0, 0, Loop::Asked), alone = play(light);
+    assert(rested.skipped == 0 && rested.late == 0 && rested.torn == 0);
+    assert(rested.room.nearest() == alone.room.nearest() && rested.room.bears() == alone.room.bears());
+
+    int more_room = 0, saved = 0, all = 0;
+    for (const auto& scene : scenes()) {
+        const Played none = play(scene), sleeps = play(scene, 0, 0, Loop::Sleeps);
+        const Played asked = play(scene, 0, 0, Loop::Asked);
+        assert(asked.torn == 0 && asked.late <= sleeps.late);
+        if (none.late > 0) continue;
+        ++all;
+        // Asked, the loop costs no picture its refresh, and little of the room: a sleep in every row of Granted.
+        assert(asked.late == 0);
+        assert(asked.room.bears() >= none.room.bears() - 2 * Room::Step);
+        if (sleeps.late > 0) {
+            ++saved;
+            continue;
+        }
+        assert(asked.room.bears() >= sleeps.room.bears());
+        more_room += asked.room.bears() > sleeps.room.bears();
+    }
+    std::printf("the sleep of the main loop: of %d scenes that are in time without it, %d are late with it and %d "
+                "bear less; asked to go on, none is late and none bears less than with the sleep\n",
+                all, saved, more_room);
+    assert(saved + more_room > 5);
+}
+
 }  // namespace
 
 int main()
@@ -188,5 +318,7 @@ int main()
     stalls();
     behind();
     night();
+    room();
+    loop();
     std::puts("ok");
 }

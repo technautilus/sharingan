@@ -29,7 +29,7 @@ LIFE, SHAKING, LIDS, BALL = "model/life.h", "model/shaking.h", "view/lids.cpp", 
 FIGURE, RASTER, SCREEN, IRIS = (f"view/{name}.cpp" for name in ("eye_figure", "eye_raster", "eye_screen", "iris"))
 TURN, AFTERIMAGE, EFFECTS = "effects/turn.h", "effects/afterimage.h", "effects/effects.h"
 GLOW, HALO, HALO_H, SCREEN_H = "effects/glow.h", "view/halo.cpp", "view/halo.h", "view/eye_screen.h"
-PLAYED = "engine/play/played.h"
+PLAYED, ROOM = "engine/play/played.h", "model/room.h"
 RASTER_H, NIGHT = "view/eye_raster.h", "model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.cpp", "view/inversion.h", "model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
@@ -198,6 +198,13 @@ FAULTS = {
     "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
     "a change that fits does not say what it needs": (CHANGES, "change = &how, way = its, needs = asks;", "change = &how, way = its;"),
     "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
+    "the job of the outer iris begins where the last job ended": (IRIS, "    if (second) far.at = std::max(FarBegin, end(NearSteps - 1, FarShift, FarCount));\n", ""),
+    "in a hurry the second job of a half writes a part as well": (IRIS, "if (_hurry && second) {", "if (false) {"),
+    "the room lets a wait take up the work that is added": (ROOM, "std::max(later - int32_t(picture.line), int32_t(0)) + more", "std::max(later + more - int32_t(picture.line), int32_t(0))"),
+    "the room forgets how far the last picture fell behind": (ROOM, "picture.left - int32_t(Rhythm::LastChance) - _behind", "picture.left - int32_t(Rhythm::LastChance)"),
+    "the outlines of a resting eye are kept when its lids come": (RASTER, " || moved || plain != _plain;", " || moved;"),
+    "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
+    "no picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return false;"),
 }
 
 
@@ -221,7 +228,7 @@ def attempt(name):
         return subprocess.run([program], capture_output=True).returncode != 0
 
     def search():
-        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT) else []:
+        for test in MODEL_TESTS if file in (TURNTABLE, RHYTHM, SHAKING, INPUT, ROOM) else []:
             if found(test, []):
                 return f"found by {test}"
         objects = []
