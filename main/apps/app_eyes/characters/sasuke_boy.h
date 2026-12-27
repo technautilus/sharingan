@@ -49,6 +49,9 @@ inline constexpr float SnapPace  = 110.0f;
 inline constexpr int OpenOf      = 85;
 inline constexpr int StillOf     = 5;
 inline constexpr float OpenLeast = 0.7f;
+// No blink and no look aside before it: he starts at once.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
 
 // He starts at the weakest shaking, looks for what it was, and does not glare. When it is hard he gets dizzy: his look
 // goes round and round until he blinks it away. No spiral: his tomoe stays to be seen. He stays awake for long.

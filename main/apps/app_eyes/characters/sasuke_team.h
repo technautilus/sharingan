@@ -43,8 +43,10 @@ inline constexpr float SideLockTo   = 0.6f;
 // A tap: a short look at you, and then the answer.
 inline constexpr float CastHoldFrom = 0.2f;
 inline constexpr float CastHoldTo   = 0.45f;
-inline constexpr int OpenOf         = 35;
-inline constexpr int StillOf        = 30;
+// He does not blink while he watches.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int OpenOf      = 35;
+inline constexpr int StillOf     = 30;
 
 // He fights with quick jumps, one for each blow. Then he blinks once and watches you again.
 inline constexpr Shake OnShake    = Shake::Fight;

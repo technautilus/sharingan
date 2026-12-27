@@ -27,23 +27,30 @@ inline constexpr float SideLockTo   = 0.4f;
 // Many quick blinks, none that is soft or half.
 inline constexpr float HoldFrom = 1.7f;
 inline constexpr float HoldTo   = 4.0f;
-inline constexpr int TwiceOf    = 40;
-inline constexpr int QuickOf    = 45;
-inline constexpr int SlowOf     = 6;
-inline constexpr int HalfOf     = 0;
-inline constexpr int BriefOf    = 10;
-inline constexpr int LongOf     = 6;
+// His lids are a little lower than those of his brother, and are so again right after his power.
+inline constexpr float Droop     = 0.06f;
+inline constexpr float AlertTime = 0.0f;
+inline constexpr int TwiceOf     = 40;
+inline constexpr int QuickOf     = 45;
+inline constexpr int SlowOf      = 6;
+inline constexpr int HalfOf      = 0;
+inline constexpr int BriefOf     = 10;
+inline constexpr int LongOf      = 6;
 
 // He takes a tap as an attack: the lids narrow at once, and he holds you with them before anything else comes.
 inline constexpr Power Powers[] = {
     {0.30f, 0.00f, 5.2f, false}, {0.30f, 0.00f, 5.2f, false}, {0.30f, 0.00f, 5.2f, false}, {0.30f, 0.00f, 5.2f, false}};
 inline constexpr float CastHoldFrom = 0.8f;
 inline constexpr float CastHoldTo   = 1.2f;
-inline constexpr int OpenOf         = 0;
-inline constexpr int StillOf        = 0;
-inline constexpr float NarrowWeak   = 0.9f;
-inline constexpr float NarrowStrong = 0.9f;
-inline constexpr float NarrowLeast  = 0.85f;
+// Without a pause: no blink and no look aside before it. After it he shuts the eye, every time.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 3;
+inline constexpr int OpenOf          = 0;
+inline constexpr int StillOf         = 0;
+inline constexpr float NarrowWeak    = 0.9f;
+inline constexpr float NarrowStrong  = 0.9f;
+inline constexpr float NarrowLeast   = 0.85f;
 
 // Weak shaking does not take his look from you. In a hard one he fights with short, hard jumps, and glares for long
 // after it, with little light.

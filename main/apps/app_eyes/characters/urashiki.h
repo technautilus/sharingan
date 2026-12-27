@@ -49,8 +49,12 @@ inline constexpr float CastHoldTo   = 0.7f;
 inline constexpr int OpenOf         = 100;
 inline constexpr int StillOf        = 0;
 inline constexpr float OpenLeast    = 0.7f;
+// First a short look aside, to tease you.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 4;
 
 // Shaking is a game: light, wide jumps, from the weakest on. No glare, he had fun.
+inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr After AfterShake  = After::Blink;
 inline constexpr float FightFrom   = 0.1f;
 inline constexpr float LockFrom    = 0.12f;

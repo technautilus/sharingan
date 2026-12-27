@@ -307,7 +307,7 @@ FAULTS = {
     "one streak on the panel is taken for the other": (NIGHT, "Ground(unsigned(Ground::Bled) + streaks - 1)", "Ground::Bled"),
     "the way back to the own pattern goes through the rings": (ETERNAL, "contains(from, to) ? Way::Backward : Way::None", "Way::None"),
     "ripples are taken without a whole eye to push out": (SCREEN, "kind.needs == Needs::Whole ? _figure->formed()", "kind.needs == Needs::Whole ? true"),
-    "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Tomoe, Awakening, Eternal"),
+    "the change for any two eyes is asked first": (WATCH, "EYES_CHANGES Ripples, Waves, Tomoe, Awakening, Eternal, Rings", "EYES_CHANGES Rings, Ripples, Waves, Tomoe, Awakening, Eternal"),
     "a change that fits does not say what it needs": (CHANGES, "change = turns ? &how : &Unturned[place], way = its, needs = asks;", "change = turns ? &how : &Unturned[place], way = its;"),
     "on the way back the shapes go with a front that runs out": (FIGURE, "_inward            = backward;", "_inward            = false;"),
     "the job of the outer iris begins where the last job ended": (IRIS, "    if (second) far.at = std::max(FarBegin, end(NearSteps - 1, FarShift, FarCount));\n", ""),

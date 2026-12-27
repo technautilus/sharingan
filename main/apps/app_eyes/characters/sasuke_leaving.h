@@ -24,12 +24,15 @@ inline constexpr int EmberOf  = 10;
 // Quick, whole blinks.
 inline constexpr float HoldFrom = 2.6f;
 inline constexpr float HoldTo   = 6.0f;
-inline constexpr int TwiceOf    = 40;
-inline constexpr int QuickOf    = 55;
-inline constexpr int SlowOf     = 0;
-inline constexpr int HalfOf     = 0;
-inline constexpr int BriefOf    = 6;
-inline constexpr int LongOf     = 22;
+// His upper lid is a little low, and is so again right after his power.
+inline constexpr float Droop     = 0.08f;
+inline constexpr float AlertTime = 0.0f;
+inline constexpr int TwiceOf     = 40;
+inline constexpr int QuickOf     = 55;
+inline constexpr int SlowOf      = 0;
+inline constexpr int HalfOf      = 0;
+inline constexpr int BriefOf     = 6;
+inline constexpr int LongOf      = 22;
 
 // A look aside goes far, fast and exactly.
 inline constexpr float JumpEach     = 0.026f;
@@ -44,6 +47,9 @@ inline constexpr Power Powers[] = {
     {0.35f, 0.00f, 7.0f, false}, {0.35f, 0.00f, 7.0f, false}, {0.35f, 0.00f, 7.0f, false}, {0.35f, 0.00f, 7.0f, false}};
 inline constexpr float CastHoldFrom = 0.05f;
 inline constexpr float CastHoldTo   = 0.25f;
+// It begins at once: no blink and no look aside before it.
+inline constexpr int BlinkBefore    = 0;
+inline constexpr int AsideBefore    = 0;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 15;
 inline constexpr float NarrowWeak   = 0.95f;
@@ -53,14 +59,14 @@ inline constexpr float NarrowLeast  = 0.75f;
 // He strikes back with far, hard jumps, and then glares: fast, bright and short.
 inline constexpr Shake OnShake    = Shake::Fight;
 inline constexpr After AfterShake = After::Glare;
-inline constexpr float FightFrom = 0.12f;
-inline constexpr float LockFrom  = 0.05f;
-inline constexpr float LockTo    = 0.18f;
-inline constexpr float FightNear = 0.9f;
-inline constexpr float GlarePace = 16.0f;
-inline constexpr float GlareFrom = 1.0f;
-inline constexpr float GlareTo   = 1.6f;
-inline constexpr float GlareGlow = 0.8f;
+inline constexpr float FightFrom  = 0.12f;
+inline constexpr float LockFrom   = 0.05f;
+inline constexpr float LockTo     = 0.18f;
+inline constexpr float FightNear  = 0.9f;
+inline constexpr float GlarePace  = 16.0f;
+inline constexpr float GlareFrom  = 1.0f;
+inline constexpr float GlareTo    = 1.6f;
+inline constexpr float GlareGlow  = 0.8f;
 
 // When he glows by himself, his lids narrow.
 inline constexpr float EmberNarrow = 0.8f;

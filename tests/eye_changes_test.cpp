@@ -100,7 +100,7 @@ int number(const Change& change)
 }
 
 // Any two eyes have a change, and the way back between them is the same change, the other way round.
-std::array<int, Roster::Count> pairs()
+void pairs()
 {
     std::array<int, Roster::Count> used{};
     const auto all = designs();
@@ -131,7 +131,6 @@ std::array<int, Roster::Count> pairs()
         std::printf("%s gets no two eyes in this list: others are asked before it\n", name(i).c_str());
     }
     std::printf("each pair of the %zu eyes has one change, the same there and back\n", all.size());
-    return used;
 }
 
 // Between eyes that do not turn: nothing turns, nothing spins into rings and nothing swings, there and back alike.
@@ -165,7 +164,7 @@ void unturned()
 
 // A pair of eyes for each change: it is played there and back, and once more with a key in the middle of it. Every
 // time it ends, with the right eye, and nothing of it is drawn outside the round screen.
-void played(const std::array<int, Roster::Count>& used)
+void played()
 {
     const auto all  = designs();
     const int count = int(all.size());
@@ -183,12 +182,11 @@ void played(const std::array<int, Roster::Count>& used)
         assert(screen.current() == eye && screen.figure().resting());
     };
     for (int kind = 0; kind < Roster::Count; ++kind) {
-        if (used[kind] == 0) continue;
         int from = -1, to = -1;
         for (int a = 0; a < count && from < 0; ++a)
             for (int b = 0; b < count && from < 0; ++b)
-                if (a != b && number(Roster::pick(all[a], all[b]).change) == kind) from = a, to = b;
-        assert(from >= 0);
+                if (a != b && Roster::place(changes::between(all[a], all[b]).change) == kind) from = a, to = b;
+        if (from < 0) continue;  // No two eyes get it: pairs() has looked whether that may be.
         const auto screen = std::make_unique<EyeScreen>(from);
         rests(*screen, from);
         screen->step(to - from);
@@ -201,8 +199,9 @@ void played(const std::array<int, Roster::Count>& used)
         for (int i = 0; i < 6; ++i) draw(*screen, picture);
         const bool whole = screen->figure().formed();
         screen->step(from - to);
-        const changes::Pick back = Roster::pick(all[to], all[from]);
-        const Change& taken      = back.needs == Needs::Whole && !whole ? Roster::plain() : back.change;
+        const changes::Pick back = changes::between(all[to], all[from]);
+        const bool turns         = characters::both_turn(all[to], all[from]);
+        const Change& taken      = back.needs == Needs::Whole && !whole ? Roster::plain(turns) : back.change;
         const Change& runs       = screen->figure().change();
         assert(back.needs == Needs::Own || (runs.turn == taken.turn && runs.smear == taken.smear && runs.colours == taken.colours));
         halfway += back.needs == Needs::Whole && !whole;
@@ -211,7 +210,7 @@ void played(const std::array<int, Roster::Count>& used)
     // A list without such a change has nothing to fall back from.
     bool asks = false;
     for (const EyeDesign& from : all)
-        for (const EyeDesign& to : all) asks = asks || (&from != &to && Roster::pick(from, to).needs == Needs::Whole);
+        for (const EyeDesign& to : all) asks = asks || (&from != &to && changes::between(from, to).needs == Needs::Whole);
     assert(halfway > 0 || !asks);
     std::puts("every change ends with its eye, there, back, and when a key comes in the middle of it");
 }
@@ -222,6 +221,7 @@ int main()
 {
     numbers();
     unturned();
-    played(pairs());
+    pairs();
+    played();
     std::puts("ok");
 }

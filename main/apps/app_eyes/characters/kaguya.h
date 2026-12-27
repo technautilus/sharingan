@@ -13,16 +13,15 @@ namespace eyes::feel {
 // Her pattern turns under a finger. It has tomoe on its rings, so one sees it.
 inline constexpr bool Turns = true;
 
-// She looks away, slowly and for a long time. It never stares: a stare tears the lids open. So its power comes at a
-// tap, and by itself it only glows.
-inline constexpr int GlanceOf       = 0;
-inline constexpr int AwayOf         = 35;
+// Her look rests over you, up in the sky. Now and then it glides down to you, stays for long, and glides back. It never
+// stares: a stare tears the lids open. So its power comes at a tap, and by itself it only glows.
+inline constexpr float HomeY        = -0.8f;
+inline constexpr int GlanceOf       = 30;
+inline constexpr int AwayOf         = 0;
 inline constexpr int StareOf        = 0;
 inline constexpr int EmberOf        = 12;
-inline constexpr float AwayFrom     = 3.0f;
-inline constexpr float AwayTo       = 4.5f;
-inline constexpr float AwayHeldFrom = 4.0f;
-inline constexpr float AwayHeldTo   = 8.0f;
+inline constexpr float SideLockFrom = 4.0f;
+inline constexpr float SideLockTo   = 8.0f;
 
 // No human blink: the lids go down and come up slowly, both in the same time.
 inline constexpr float LidShut     = 0.8f;
@@ -49,12 +48,19 @@ inline constexpr float TinyJump  = 0.0f;
 // A tap: for a while nothing happens. The lids take no part, and the light comes and goes slowly.
 inline constexpr Power Powers[] = {
     {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}, {0.00f, 0.00f, 1.8f, false}};
-inline constexpr float CastHoldFrom = 1.2f;
-inline constexpr float CastHoldTo   = 2.0f;
+inline constexpr float CastHoldFrom = 0.1f;
+inline constexpr float CastHoldTo   = 0.3f;
 inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
+// Her look comes down slowly, and the lids take no part, not after it either.
+inline constexpr float TapWaitFrom   = 0.8f;
+inline constexpr float TapWaitTo     = 1.4f;
+inline constexpr float TapComes      = 0.9f;
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
 
 // She does not notice it. When it is over she looks at you for long, and then away again.
 inline constexpr Shake OnShake    = Shake::Unmoved;

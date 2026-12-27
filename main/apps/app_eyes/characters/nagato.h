@@ -63,7 +63,11 @@ inline constexpr int OpenOf         = 0;
 inline constexpr int StillOf        = 100;
 inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
-inline constexpr float CastAgain    = 2.5f;
+// No blink and no look aside before it, and no second effect after it.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+inline constexpr int FollowOf    = 0;
+inline constexpr float CastAgain = 2.5f;
 
 // He lets it happen, and does not move.
 inline constexpr Shake OnShake    = Shake::Unmoved;
