@@ -18,20 +18,11 @@ using namespace eyes;
 
 namespace {
 
-// What nobody has to say of an effect: how far it turns the pattern.
+// What nobody has to say of an effect: how far it turns the pattern. How that is counted: tests/effects/reach_test.cpp.
 static_assert(play::turned_by(effects::turn.tracks) > 6.28f && play::turned_by(effects::turn.tracks) < 6.29f);
 static_assert(play::turned_by(effects::clench.tracks) > 0.0f &&
               play::turned_by(effects::clench.tracks) <= play::Tremble);
 static_assert(play::turned_by(effects::glow.tracks) == 0.0f);
-// Two tracks that turn it do so together. A key that goes where an earlier one went, but further, counts as such.
-constexpr play::Track Little = {
-    .keys     = {{.to = {.of = {-0.04f, 0.02f}}}, {.to = {.times = -1.5f, .like = 0}}, {.to = {.times = 0.0f}}},
-    .outs     = {{play::Channel::Turn, play::Mix::Step, -1.0f}},
-    .cut_pace = 1.0f,
-    .gone     = 0.001f};
-static_assert(play::turned_by({Little}) > 0.0599f && play::turned_by({Little}) < 0.0601f);
-static_assert(play::turned_by({Little, Little}) > play::Tremble);
-static_assert(play::Tremble == 0.1f, "The packs that there are count on this number: it never changes");
 
 struct Watch {
     std::unique_ptr<EyeScreen> screen;

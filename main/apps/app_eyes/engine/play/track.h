@@ -203,28 +203,63 @@ constexpr bool fits(const Fits& those, const EyeDesign& eye)
     return eye.level >= those.least && eye.level <= those.greatest && (!those.shapes || !eye.contours.empty());
 }
 
-// The furthest that a description turns the pattern away from where it lay, in radians: the furthest that any key of a
-// track can go, and all tracks together.
-constexpr float turned_by(const List<Track, MostTracks>& tracks)
+// How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a
+// track can go, and all tracks together. Where a description names what the stare has done, that is a part of it.
+struct Reach {
+    float least = 0.0f, greatest = 0.0f;
+};
+constexpr Reach reach(const List<Track, MostTracks>& tracks, Channel channel)
 {
-    const auto size = [](float value) { return value < 0.0f ? -value : value; };
-    float sum       = 0.0f;
+    const auto scaled = [](Reach of, float times) {
+        return times < 0.0f ? Reach{times * of.greatest, times * of.least} : Reach{times * of.least, times * of.greatest};
+    };
+    Reach all;
     for (const Track& track : tracks) {
-        float times = 0.0f, furthest = 0.0f;
+        float times = 0.0f;
         for (const Out& out : track.outs)
-            if (out.channel == Channel::Turn) times += size(out.times);
-        std::array<float, MostKeys> keys{};
+            if (out.channel == channel) times += out.times;
+        Reach value;
+        std::array<Reach, MostKeys> keys{};
         for (int at = 0; at < track.keys.count; ++at) {
             const Amount& to = track.keys[at].to;
-            const float of   = to.like >= 0                        ? keys[to.like]
-                               : size(to.of.from) > size(to.of.to) ? size(to.of.from)
-                                                                   : size(to.of.to);
-            keys[at]         = size(to.times) * of;
-            furthest         = furthest > keys[at] ? furthest : keys[at];
+            Reach& key       = keys[at];
+            key              = scaled(to.like >= 0 ? keys[to.like] : Reach{to.of.from, to.of.to}, to.times);
+            if (to.other_way > 0) {
+                const float far = -key.least > key.greatest ? -key.least : key.greatest;
+                key             = {-far, far};
+            }
+            value = {key.least < value.least ? key.least : value.least,
+                     key.greatest > value.greatest ? key.greatest : value.greatest};
         }
-        sum += times * furthest;
+        value = scaled(value, times);
+        all   = {all.least + value.least, all.greatest + value.greatest};
     }
-    return sum;
+    return all;
+}
+// The furthest that a description turns the pattern away from where it lay, in radians.
+constexpr float turned_by(const List<Track, MostTracks>& tracks)
+{
+    const Reach turn = reach(tracks, Channel::Turn);
+    return -turn.least > turn.greatest ? -turn.least : turn.greatest;
+}
+
+// Between these a description may take a number of the pose, with what it names of the stare: further than that the
+// drawing is not made for. As with every number of a pack, a limit may become wider one day, and never narrower.
+constexpr Reach limits(Channel channel)
+{
+    switch (channel) {
+        case Channel::Split:
+            return {0.0f, 1.0f};  // Radians.
+        case Channel::Glow:
+            return {0.0f, 1.0f};
+        case Channel::Near:
+            return {-0.5f, 0.3f};  // Half as large, and by three tenths larger.
+        case Channel::Tight:
+            return {-0.2f, 0.2f};  // Up to here the drawing is right to a fifth of a pixel.
+        case Channel::Turn:
+            break;
+    }
+    return {-12.6f, 12.6f};  // Radians: twice around.
 }
 
 // So far a pattern only trembles, in radians. An effect that turns it further is not for an eye that its power may not
@@ -378,6 +413,10 @@ constexpr bool sound(const Effect& effect)
     // What settles has its own end, and shares it with no other track.
     for (int i = 1; i < effect.tracks.count; ++i)
         if (effect.tracks[i].follows && (settles(effect.tracks[i]) || settles(effect.tracks[i - 1]))) return false;
+    for (const Channel channel : {Channel::Split, Channel::Glow, Channel::Near, Channel::Tight, Channel::Turn}) {
+        const Reach far = reach(effect.tracks, channel), most = limits(channel);
+        if (far.least < most.least || far.greatest > most.greatest) return false;
+    }
     return true;
 }
 
