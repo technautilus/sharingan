@@ -59,7 +59,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 
 ## Build
 
-[README.md](README.md#build) describes how to build and flash the firmware. It should build without warnings from `main/`.
+[README.md](README.md#build) describes how to build and flash the firmware, and [docs/FLASH.md](docs/FLASH.md) what can get in the way. It should build without warnings from `main/`.
 
 ## Tests
 
@@ -82,7 +82,7 @@ GitHub runs this for every pull request:
 
 - **Folders:** the engine of the eye includes and names nothing of the content, and every link between the pages leads somewhere.
 - **Tests:** all of the above, on Linux: with the parts that are on the watch, with those that wait, and for every pack.
-- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of the README that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
+- **Drawings:** the table of the eyes is what the drawings in `tools/eyes/patterns/` give, and the drawing tools work. The commands of [docs/PREVIEW.md](docs/PREVIEW.md) that draw the eyes work in a fresh copy, and every pack has a heading, a sentence and a picture for the page that will offer it as ready firmware.
 - **Page:** the [living eye in a browser](tools/eyes_web/README.md) shows the pictures that the tests look at, and its editor writes the eyes that it shows. The page is kept with the run, to be tried. That of `main` is published.
 - **Firmware:** it builds without a warning with ESP-IDF v5.5.5, as the watch comes and with every pack, and so do its measurements and its long tests.
 
