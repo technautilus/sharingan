@@ -16,7 +16,7 @@ namespace eyes::feel {
 // one lies on its bottom: white is seen only at the sides. The outer corner lies a little higher than the inner one,
 // but lower than the top of the bow, so the eye looks gentle and gives nothing away.
 inline constexpr Outline Shape = {-1.95f, 0.30f, 1.95f, 0.12f,
-                                  {-0.27f, -3.42f, 0.60f}, {0.30f, 2.82f, 0.50f},
+                                  {-0.27f, -3.75f, 0.60f}, {0.30f, 2.82f, 0.50f},
                                   {-0.27f, -2.00f, 0.60f}, {0.30f, 2.37f, 0.50f},
                                   {-0.40f, -1.15f, 0.60f}, {0.30f, 1.98f, 0.50f},
                                   {0.30f, 2.13f, 0.50f}};
