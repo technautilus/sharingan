@@ -57,8 +57,19 @@ const Style& styles::given(const EyeDesign& eye)
 #ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)
 {
-    const Habits* const its = here().character(eye);
-    return its ? *its : built(eye);
+    const auto* const its = here().character(eye);
+    return its ? its->habits : built(eye);
+}
+// The file has names, and an effect is asked for by its place in this build: so they are looked up once.
+const Shares& characters::given_shares(const EyeDesign& eye)
+{
+    static const std::vector<Shares> all = [] {
+        std::vector<Shares> made;
+        for (const auto& one : here().characters()) made.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
+        return made;
+    }();
+    const auto* const its = here().character(eye);
+    return its ? all[std::size_t(its - here().characters().data())] : built_shares(eye);
 }
 #endif
 

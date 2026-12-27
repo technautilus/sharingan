@@ -8,9 +8,17 @@
 #define EYES_STYLE     hawk
 #define EYES_CHARACTER hawk
 
-#define EYES_EFFECTS HawkStrike, RingWave, Clench, Glow, Negative
+// Imu has other lids and other ways than Mihawk, and the shadow of Imu has lids of its own.
+#define EYES_STYLES     (imu, imu), (imu_shadow, imu_shadow)
+#define EYES_CHARACTERS (imu, imu, imu_shadow)
 
-// A watch with one eye needs one change, for a key that shows the same eye again.
-#define EYES_CHANGES Rings
+// The cut is Mihawk's, and Loom is Imu's: their characters say so.
+#define EYES_EFFECTS HawkStrike, Loom
 
-#define EYES_ORDER mihawk
+// Nothing turns. Between Mihawk and Imu, whose kinds differ, one is taken over from the pupil outwards. The last one is
+// for the two eyes of Imu: the light of the shadow goes out, and in the dark the face lights up.
+#define EYES_CHANGES Bloom, Kindle
+
+// The kinds are those of the engine. Mihawk is of the middle one, and Imu, who rules, of a high one: so Bloom runs from
+// him to Imu, and back the other way round.
+#define EYES_ORDER mihawk, imu_shadow, imu

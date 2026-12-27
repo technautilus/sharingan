@@ -26,6 +26,7 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 }  // namespace eyes
 
 #include "own_eyes.h"
+#include "own_style.h"
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -39,31 +40,22 @@ constexpr float Degree = std::numbers::pi_v<float> / 180.0f;
 constexpr float Rim    = Radius * 152.0f / 150.0f;  // As FAST in tools/eyes/bake_eyes.py: no fast turn draws more.
 constexpr int Rooms    = 64;                        // For the eyes that are made, one after the other.
 
-using Points = std::array<int16_t, 2 * PointsEach>;
-
-// All that an eye points to.
-struct Made {
-    std::vector<Points> points;
-    std::vector<Contour> contours;
-    std::vector<Ring> rings;
-    std::vector<Stop> stops;
-    EyeDesign design{};
-    Style style = styles::All[0];
-};
-
-const EyeDesign& last_of_pack()
+std::unique_ptr<Visitor> visitor;
+std::span<const EyeDesign> pack_eyes()
 {
-    return baked_designs().back();
+    return visitor ? visitor->table.eyes() : baked_designs();
 }
 
 // The table: the pack, the rooms, and the place for small pictures.
+std::vector<EyeDesign> new_table()
+{
+    std::vector<EyeDesign> eyes(pack_eyes().begin(), pack_eyes().end());
+    eyes.resize(eyes.size() + Rooms + 1, pack_eyes().back());
+    return eyes;
+}
 std::vector<EyeDesign>& table()
 {
-    static std::vector<EyeDesign> all = [] {
-        std::vector<EyeDesign> eyes(baked_designs().begin(), baked_designs().end());
-        eyes.resize(eyes.size() + Rooms + 1, last_of_pack());
-        return eyes;
-    }();
+    static std::vector<EyeDesign> all = new_table();
     return all;
 }
 std::array<Made, Rooms + 1> rooms;
@@ -73,15 +65,9 @@ bool pack_only = false;
 
 int put(int room)
 {
-    Made& made    = rooms[room];
-    made          = std::move(making);
-    making        = {};
-    EyeDesign& to = table()[pack_size() + room];
-    to            = made.design;
-    to.name       = "own";
-    to.contours   = made.contours;
-    to.rings      = made.rings;
-    to.stops      = made.stops;
+    rooms[room]                 = finished();
+    rooms[room].style           = drawable(rooms[room].style);
+    table()[pack_size() + room] = rooms[room].design;
     return pack_size() + room;
 }
 
@@ -105,7 +91,7 @@ std::vector<std::array<float, 2>> spread(const Contour& contour)
 }
 
 // A contour through these points, as contours_of() in tools/eyes/bake_eyes.py makes it.
-Contour gather(const std::vector<std::array<float, 2>>& points, Points& to)
+Contour gather(const std::vector<std::array<float, 2>>& points, Made::Points& to)
 {
     double area = 0.0, x = 0.0, y = 0.0;
     for (int k = 0; k < PointsEach; ++k) {
@@ -138,31 +124,100 @@ Rgb mixed(const Stop& a, const Stop& b, double at)
 }  // namespace
 
 #ifdef EYES_STYLES_LIVE
+namespace {
+// Below zero for an eye that lies before the table, as one of the shelf may.
+int place_of(const EyeDesign& eye)
+{
+    return int((std::intptr_t(&eye) - std::intptr_t(table().data())) / std::intptr_t(sizeof(EyeDesign)));
+}
+}  // namespace
 }  // namespace eyes::own
-// What the engine asks for the style of every eye. One of the pack has what the pack says. An eye that is made here has that
-// of its room: so one that has changed its style wears another one than before.
+// What the engine asks for the style and the character of an eye. One of a file has those that the file gives it, or, if
+// it has none, those of the engine. An eye that is made has the style of its room: so one that has changed its style wears
+// another one than before.
 const eyes::Style& eyes::styles::given(const EyeDesign& eye)
 {
     using namespace own;
-    const auto& all = table();
-    const auto at   = (std::uintptr_t(&eye) - std::uintptr_t(all.data())) / sizeof(EyeDesign) - pack_size();
-    return at < rooms.size() ? rooms[at].style : built(eye);
+    const int at = place_of(eye), made = at - pack_size();
+    if (made >= 0) return made < int(rooms.size()) ? rooms[made].style : pack_style();
+    if (!visitor || at < 0) return built(eye);
+    const Style* const its = visitor->table.look(visitor->table.eyes()[at]);
+    return its ? *its : pack_style();
+}
+namespace eyes::own {
+namespace {
+// The place of the character of an eye among those of the file: below zero if the file has none, or shows none.
+int character_in_file(const EyeDesign& eye)
+{
+    if (!visitor || visitor->table.characters().empty()) return -1;
+    int at         = place_of(eye);
+    const int made = at - pack_size();
+    if (made >= 0) at = made < int(rooms.size()) ? rooms[made].behaves_as : -1;
+    if (at < 0) return 0;
+    return int(visitor->table.character(visitor->table.eyes()[at]) - visitor->table.characters().data());
+}
+}  // namespace
+}  // namespace eyes::own
+const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
+{
+    static constexpr Habits Engine{};
+    const int its = own::character_in_file(eye);
+    if (its >= 0) return own::visitor->table.characters()[its].habits;
+    return own::visitor ? Engine : built(eye);
+}
+const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
+{
+    static constexpr Shares Every = shares_in<Shares>({}, EYES_TEXT(EYES_EFFECTS));
+    const int its = own::character_in_file(eye);
+    if (its >= 0) return own::visitor->shares[its];
+    return own::visitor ? Every : built_shares(eye);
 }
 namespace eyes::own {
 #endif
 
+void visit(std::unique_ptr<Visitor> next_one)
+{
+    std::swap(visitor, next_one);
+    // The effects and the changes of the build look their words up in those of the file.
+    if (visitor) {
+        take_words({visitor->table.words().kinds, visitor->table.words().tags});
+        for (const pack::Character& one : visitor->table.characters())
+            visitor->shares.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
+    } else {
+        take_words(BuildWords);
+    }
+    table() = new_table();
+    for (Made& made : rooms) made = {};
+    making = {};
+    next   = 0;
+}
 int pack_size()
 {
-    return int(baked_designs().size());
+    return int(pack_eyes().size());
+}
+int pack_first()
+{
+    return visitor ? visitor->table.first() : FirstEye;
+}
+const Style& pack_style()
+{
+    static constexpr Style Engine{};
+    if (!visitor) return styles::All[0];
+    return visitor->table.looks().empty() ? Engine : visitor->table.looks()[0];
 }
 void only_pack(bool only)
 {
     pack_only = only;
 }
 
-std::span<const EyeDesign> shelf()
+int shelf_size()
 {
-    return drawn::Shelf;
+    return int(std::size(drawn::Shelf)) + (visitor ? pack_size() : 0);
+}
+const EyeDesign& shelf(int eye)
+{
+    const int own = int(std::size(drawn::Shelf));
+    return eye < own ? drawn::Shelf[eye] : pack_eyes()[eye - own];
 }
 const char* shelf_file(int eye)
 {
@@ -174,17 +229,19 @@ const char* shelf_file(int eye)
         }
         return names;
     }();
-    return Names[eye].data();
+    if (eye < int(Names.size())) return Names[eye].data();
+    static std::string name;
+    return (name = "file/" + visitor->ids[eye - Names.size()]).c_str();
 }
 int pieces(int eye)
 {
     int count = 0;
-    for (const Contour& contour : shelf()[eye].contours) count += !contour.hole;
+    for (const Contour& contour : shelf(eye).contours) count += !contour.hole;
     return count;
 }
 std::span<const Contour> piece(int eye, int number)
 {
-    const auto all = shelf()[eye].contours;
+    const auto all = shelf(eye).contours;
     std::size_t from = 0;
     for (; from < all.size(); ++from)
         if (!all[from].hole && number-- == 0) break;
@@ -196,6 +253,7 @@ std::span<const Contour> piece(int eye, int number)
 void begin(uint8_t kind, bool white, uint16_t tags, float pupil, float core_in, float core_out)
 {
     making = {};
+    making.style = pack_style();
     making.points.reserve(MostOutlines);  // The contours point into it.
     making.design.kind = kind, making.design.white = white, making.design.tags = tags;
     making.design.pupil   = pupil * Radius;
@@ -216,6 +274,10 @@ void stand(int upright, bool turns)
 Style& style()
 {
     return making.style;
+}
+void behave_as(int eye)
+{
+    making.behaves_as = eye < pack_size() ? eye : -1;
 }
 float shape(int eye, int number, int times, float out, float turn)
 {
@@ -276,18 +338,28 @@ void finish()
 }
 }  // namespace
 
-int place()
+Made finished()
 {
     finish();
+    Made made     = std::move(making);
+    making        = {};
+    EyeDesign& to = made.design;
+    to.name       = "own";
+    to.contours   = made.contours;
+    to.rings      = made.rings;
+    to.stops      = made.stops;
+    return made;
+}
+int place()
+{
     const int room = next;
     next           = (next + 1) % Rooms;
     // What was shown long ago is no eye of this table any more.
-    table()[pack_size() + (room + Rooms - 2) % Rooms] = last_of_pack();
+    table()[pack_size() + (room + Rooms - 2) % Rooms] = pack_eyes().back();
     return put(room);
 }
 int place_still()
 {
-    finish();
     return put(Rooms);
 }
 
@@ -301,7 +373,8 @@ std::span<const EyeDesign> designs()
 }
 const char* design_file(int index)
 {
-    return index < own::pack_size() ? baked_design_file(index) : "own";
+    if (index >= own::pack_size()) return "own";
+    return own::visitor ? own::visitor->ids[index].c_str() : baked_design_file(index);
 }
 
 }  // namespace eyes

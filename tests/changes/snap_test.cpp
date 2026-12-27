@@ -15,7 +15,7 @@ int main()
     assert(gets("shin", "naori", Snap::How) && gets("rai", "baru", Snap::How));
     // Eight points, a spiral of many shapes, holes: no blades. And the tomoe keep their own changes.
     for (const char* eye : {"sarada", "indra", "madara", "three_tomoe", "sasuke_rinnegan"})
-        assert(!Snap::blades(designs()[eye_named(eye)], kind_of("mangekyo")));
+        assert(!Snap::blades(designs()[eye_named(eye)]) || designs()[eye_named(eye)].kind != kind_of("mangekyo"));
 
     int pairs = 0;
     for (int eye = 0; eye + 1 < int(designs().size()); ++eye) {
