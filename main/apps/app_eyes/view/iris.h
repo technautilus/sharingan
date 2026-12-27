@@ -35,7 +35,9 @@ namespace eyes {
  * behind it, and presses the old colours against the rim. The new rings stay where the front has passed. Backward
  * the front runs in, and the new colours come in from the rim behind it.
  */
-class Iris : public Styled {
+class Iris {
+    EYES_WEARS_A_STYLE
+
 public:
     // The squared distance is the index: finer near the middle, where rings are small.
     static constexpr int NearRadius = 64;

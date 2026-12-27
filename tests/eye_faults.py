@@ -35,7 +35,7 @@ NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "view/inversion.c
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "view/tears.cpp", "view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
 WATCH = "packs/uchiha/pack.h"  # The watch as it comes: its lists.
-STYLES, LIDS_H = "styles/styles.h", "view/lids.h"
+STYLES = "styles/styles.h"
 # The styles of single eyes are looked for in the pack of the tests that has three of them, as in
 # tools/eyes_preview/CMakeLists.txt: by eye_styles_test, and then by what it says of the films of the eyes with the
 # bright ball, beside a build whose only style is theirs.
@@ -51,7 +51,7 @@ STYLE_FAULTS = {
     "the drawing never puts on the style of the next eye": (SCREEN, "    if (!_lidded) _iris->wear(_life);\n", ""),
     "the drawing puts on the next style under lids that are seen": (SCREEN, "if (!_lidded) _iris->wear(_life);", "_iris->wear(_life);"),
     "the lids do not take the style of the iris": (SCREEN, "    lids.wear(iris);\n", ""),
-    "lids that put on another style stand as they stood": (LIDS_H, "if (Styled::wear(whose)) _pose = {-1.0f, 0.0f, 0.0f, 0.0f};", "Styled::wear(whose);"),
+    "lids that put on another style stand as they stood": (LIDS, "    if (renewed()) _pose = {-1.0f, 0.0f, 0.0f, 0.0f};  // Whatever stands is of another style.\n", ""),
     "the iris keeps the black line of the last style": (IRIS, "    if (renewed())\n        for (int s = RimStep; s < Steps; ++s) _line[s - RimStep] = lined(distance(s), _style->rim_line);\n", ""),
     "every eye has the white of the pack": (IRIS, "_outside   = _ringed ? design.middle : white();", "_outside   = _ringed ? design.middle : styles::All[0].white;"),
     "the ball behind the lids is that of the pack": (RASTER, "if (_opening) seen.ball.wear(*_opening);", ""),

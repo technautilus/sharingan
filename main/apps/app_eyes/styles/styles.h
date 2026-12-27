@@ -14,7 +14,7 @@
 // An eye that the second line does not name has the style of the pack. A file says what it changes: what it leaves
 // out is as in the style of the pack, and what that leaves out is the engine's own number (style.h). Each file is read
 // once, and from then on the build holds complete values and nothing else: styles::All, and for each eye its place
-// there. The parts that draw the eye and the life each wear one of them (Styled, below).
+// there. The parts that draw the eye and the life each wear one of them (EYES_WEARS_A_STYLE, below).
 #include "../choice.h"
 #include "../model/eye_design.h"
 #include "../model/eye_order.h"
@@ -212,95 +212,99 @@ inline const Style& of(const EyeDesign& eye)
 
 }  // namespace styles
 
+}  // namespace eyes
+
 /**
- * @brief A part of the eye that has a style: the lids, the ball, the iris, the life. It reads the numbers of its style
- * as _style->upper_rest, and never from a file of styles/.
+ * @brief A part of the eye that has a style: the lids, the ball, the iris, the life. Its class begins with the line
+ * EYES_WEARS_A_STYLE. From then on it reads the numbers of its style as _style->upper_rest, and never from a file of
+ * styles/; it puts on the style of an eye or of another part with wear(), and tells with style() which one it has.
  *
- * A build with one style has them as constants: the part holds nothing, and every number is folded into its code as
- * if it were written there. A build whose eyes have styles of their own holds a pointer, and the part reads the
- * numbers as variables. This is the only place that knows which of the two a build is. It will be one way for all
+ * A build with one style has the numbers as constants: the part holds nothing, and every number is folded into its
+ * code as if it were written there. A build whose eyes have styles of their own holds a pointer, and the part reads
+ * the numbers as variables. This is the only place that knows which of the two a build is. It will be one way for all
  * when the watch as it comes has been measured with variables.
+ *
+ * It is a line in the class and not a class to inherit from, because of the first kind of build: the compiler of the
+ * watch lays out a value that has a base, even an empty one, in another order than a value without, and the code of
+ * the watch as it comes would no longer be byte for byte what was measured.
+ *
+ * What the line gives a part:
+ *   wear(eye), wear(part)   puts on the style of an eye, or that of another part. Says whether it is another one.
+ *   style(), wears(eye)     the style that it has on, and whether that is the style of this eye.
+ *   _style                  the pointer to it, for the part itself.
+ *   white()                 the white as a colour that lies somewhere, for a part that takes either it or another.
+ *   renewed()               whether another style has been put on since this was asked: then what the part has made
+ *                           from the numbers of the old one is to be made again.
  */
-template <bool one>
-class StyledAs;
-template <>
-class StyledAs<true> {
-public:
-    // Puts on the style of an eye, or that of another part. Says whether it is another one than before.
-    constexpr bool wear(const EyeDesign&)
-    {
-        return false;
+#if EYES_SLOTS == 0
+#define EYES_WEARS_A_STYLE                                                                                             \
+public:                                                                                                                \
+    template <typename Whose>                                                                                          \
+    static constexpr bool wear(const Whose&)                                                                           \
+    {                                                                                                                  \
+        return false;                                                                                                  \
+    }                                                                                                                  \
+    static constexpr const ::eyes::Style& style()                                                                      \
+    {                                                                                                                  \
+        return *_style;                                                                                                \
+    }                                                                                                                  \
+    static constexpr bool wears(const ::eyes::EyeDesign&)                                                              \
+    {                                                                                                                  \
+        return true;                                                                                                   \
+    }                                                                                                                  \
+                                                                                                                       \
+private:                                                                                                               \
+    static constexpr const ::eyes::Style* _style = &::eyes::styles::All[0];                                            \
+    static constexpr const ::eyes::Rgb& white()                                                                        \
+    {                                                                                                                  \
+        return ::eyes::styles::pack::White;                                                                            \
+    }                                                                                                                  \
+    static constexpr bool renewed()                                                                                    \
+    {                                                                                                                  \
+        return false;                                                                                                  \
     }
-    constexpr bool wear(const StyledAs&)
-    {
-        return false;
+#else
+#define EYES_WEARS_A_STYLE                                                                                             \
+public:                                                                                                                \
+    bool wear(const ::eyes::EyeDesign& eye)                                                                            \
+    {                                                                                                                  \
+        return put(&::eyes::styles::of(eye));                                                                          \
+    }                                                                                                                  \
+    template <typename Whose>                                                                                          \
+    bool wear(const Whose& other)                                                                                      \
+    {                                                                                                                  \
+        return put(&other.style());                                                                                    \
+    }                                                                                                                  \
+    const ::eyes::Style& style() const                                                                                 \
+    {                                                                                                                  \
+        return *_style;                                                                                                \
+    }                                                                                                                  \
+    bool wears(const ::eyes::EyeDesign& eye) const                                                                     \
+    {                                                                                                                  \
+        return _style == &::eyes::styles::of(eye);                                                                     \
+    }                                                                                                                  \
+                                                                                                                       \
+private:                                                                                                               \
+    const ::eyes::Style* _style = &::eyes::styles::All[0];                                                             \
+    bool _renewed               = false;                                                                               \
+    const ::eyes::Rgb& white() const                                                                                   \
+    {                                                                                                                  \
+        return _style->white;                                                                                          \
+    }                                                                                                                  \
+    bool renewed()                                                                                                     \
+    {                                                                                                                  \
+        return std::exchange(_renewed, false);                                                                         \
+    }                                                                                                                  \
+    bool put(const ::eyes::Style* style)                                                                               \
+    {                                                                                                                  \
+        const bool another = style != _style;                                                                          \
+        _style             = style;                                                                                    \
+        _renewed           = _renewed || another;                                                                      \
+        return another;                                                                                                \
     }
-    static constexpr const Style& style()
-    {
-        return *_style;
-    }
-    // Whether it has the style of this eye on.
-    static constexpr bool wears(const EyeDesign&)
-    {
-        return true;
-    }
+#endif
 
-protected:
-    static constexpr const Style* _style = &styles::All[0];
-    // The white as a colour that lies somewhere, for a part that takes either it or another one that does.
-    static constexpr const Rgb& white()
-    {
-        return styles::pack::White;
-    }
-    // Whether another style has been put on since this was asked: then what the part has made from the numbers of
-    // the old one is to be made again.
-    constexpr bool renewed()
-    {
-        return false;
-    }
-};
-template <>
-class StyledAs<false> {
-public:
-    bool wear(const EyeDesign& eye)
-    {
-        return put(&styles::of(eye));
-    }
-    bool wear(const StyledAs& other)
-    {
-        return put(other._style);
-    }
-    const Style& style() const
-    {
-        return *_style;
-    }
-    bool wears(const EyeDesign& eye) const
-    {
-        return _style == &styles::of(eye);
-    }
-
-protected:
-    const Style* _style = &styles::All[0];
-    const Rgb& white() const
-    {
-        return _style->white;
-    }
-    bool renewed()
-    {
-        return std::exchange(_renewed, false);
-    }
-
-private:
-    bool _renewed = false;
-    bool put(const Style* style)
-    {
-        const bool another = style != _style;
-        _style             = style;
-        _renewed           = _renewed || another;
-        return another;
-    }
-};
-using Styled = StyledAs<styles::Beside == 0>;
+namespace eyes {
 
 // The numbers of the style of the pack by their names, as the tests and the previews ask for them: feel::UpperRest.
 namespace feel {

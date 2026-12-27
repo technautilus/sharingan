@@ -87,6 +87,11 @@ struct Shown {
 };
 constexpr int Tap = 4;  // Pictures with a finger that are a tap: it asks the eye for its power.
 
+// A part as the engine has four of them, with nothing of its own.
+struct Part {
+    EYES_WEARS_A_STYLE
+};
+
 void table_holds()
 {
     std::array<int, sizeof(Style)> fields{};
@@ -105,7 +110,7 @@ void table_holds()
                                     " is " + std::to_string(fields[byte]));
     need(outside(Style{}).empty(), "the engine's own style is in the ranges of its table: " + outside(Style{}));
     // A build with one style has its numbers as constants: no part holds anything for them.
-    if (styles::Beside == 0) need(std::is_empty_v<Styled>, "with one style in the build a part holds nothing for it");
+    if (styles::Beside == 0) need(std::is_empty_v<Part>, "with one style in the build a part holds nothing for it");
 }
 
 void styles_are_complete()
