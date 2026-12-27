@@ -585,13 +585,13 @@ private:
         return true;
     }
     // An effect begins, for the power or as a gesture.
-    static void show(Calm&, bool, bool)
+    static void show(Calm&, int8_t)
     {
     }
-    static void show(Gesturing& my, bool casting, bool glows)
+    void show(Gesturing& my, int8_t effect)
     {
-        my.on    = !casting;
-        my.glows = glows;
+        my.on    = !_casting;
+        my.glows = _effects[effect].glows();
     }
     // Nothing of an effect is in the picture any more.
     static void rest(Calm&)
@@ -603,16 +603,16 @@ private:
     }
     // The power comes in the middle of a gesture: that one goes, and no effect begins before it is over. So long the
     // stare is held at least.
-    static float cut(Calm&)
+    static float held(Calm&, float hold)
     {
-        return 0.0f;
+        return hold;
     }
-    float cut(Gesturing& my)
+    float held(Gesturing& my, float hold)
     {
-        if (!my.on) return 0.0f;
+        if (!my.on) return hold;
         _effects.stop();
         my.on = false;
-        return _effects.left();
+        return std::max(hold, _effects.left());
     }
     static void take(Turning&, const Touch&)
     {
@@ -835,7 +835,7 @@ private:
             break;
         case Act::Show:
             _effects.begin(step.effect);
-            show(_gesture, _casting, _effects[step.effect].glows());
+            show(_gesture, step.effect);
             break;
         case Act::Glow:
             _glow_to   = step.to.x;
@@ -1186,7 +1186,7 @@ private:
         add(Act::See, 0.0f, {_habits->stare_near, _habits->stare_tight}, Lid::Stare, _habits->snap_pace);
         const float hold =
             between(_habits->cast_hold_from, _habits->cast_hold_to) * (still ? _habits->still_hold : 1.0f);
-        add(Act::Lock, std::max(hold, cut(_gesture)));
+        add(Act::Lock, held(_gesture, hold));
         // What shows the power this time: Effects picks it. Each effect throws its own dice now, and begins when
         // those before it are over, or together with the one before it. The lids strain from the first one on, and
         // let go while the last of it runs out.
