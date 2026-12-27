@@ -167,7 +167,7 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 }
 const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 {
-    static constexpr Shares Every = shares_in({}, EYES_TEXT(EYES_EFFECTS));
+    static constexpr Shares Every = shares_in<Shares>({}, EYES_TEXT(EYES_EFFECTS));
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->shares[its];
     return own::visitor ? Every : built_shares(eye);
@@ -182,7 +182,7 @@ void visit(std::unique_ptr<Visitor> next_one)
     if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
         for (const pack::Character& one : visitor->table.characters())
-            visitor->shares.push_back(shares_in(one.effects, EYES_TEXT(EYES_EFFECTS)));
+            visitor->shares.push_back(shares_in<Shares>(one.effects, EYES_TEXT(EYES_EFFECTS)));
     } else {
         take_words(BuildWords);
     }
