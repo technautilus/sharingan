@@ -100,7 +100,7 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Five of the 27 are written, the others follow.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does not do so yet:** today all 27 eyes share one character and one list of effects. Ten of the 27 are written, the others follow.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
@@ -113,6 +113,11 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Sasuke (Eternal) | Long | Seldom, whole, even | Seldom, and exactly | A steady stare, two patterns become one | Fights exactly, then rests |
 | Shisui | Ordinary | Ordinary, soft | Now and then, very fast | Nothing seems to happen: the pattern turns almost unseen | Follows every blow, faster than the others |
 | Obito and Kakashi | Long, lids half down | Slow, some only half | Slowly | The lids stay half down, the pattern winds into the pupil | The blows pass through |
+| Madara | Ordinary, on watch | Ordinary, a slow one now and then | To one side, and back to you | He faces you, and the lids narrow a little | Fights blow for blow, then one long blink |
+| Madara (Eternal) | Long, from above | Few and slow | Slowly, at his ease | Lets you wait, then the lid rises and one heavy push comes | Enjoys it: wide open, no blink, a glow at the end |
+| Izuna | Does not let go of you | Quick, whole, far apart | Hardly, and back at once | The lids narrow and stay narrow | Fights closely, then watches you |
+| Indra | Seldom and short: he looks past you | Few, all of one kind | Most of the time, into the distance | One straight look, and the spiral turns evenly | Weakly: does not look. Hard: no movement too many |
+| Fugaku | Long and level | Ordinary, the lids quite shut | Seldom and slowly | Holds it back, then shows what will happen | Does not strike back |
 
 ### Itachi, `itachi`
 
@@ -161,9 +166,9 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | A tap | The lids hardly move. The stare is steady and shorter than that of the first Mangekyo, because the power costs him nothing now. [2] |
 | A finger | Turns the pattern, heavier than the first one. A choice. |
 | Shaking | Weakly: unmoved. Hard: he fights with few, exact jumps. When it is over he looks at you and rests, with a short glare or none. |
-| Effects | `Afterimage`, until the two patterns can turn against each other: the pattern is seen twice and closes into one. `Turn`, seldom. |
+| Effects | `Afterimage`, until the two patterns can turn against each other: the pattern is seen twice and closes into one. `Blood`: Amaterasu, which he still uses with this eye, seldom. A choice of the maker of the pack. `Turn`, seldom. |
 | Never | A tired lid, a heavy blink, trembling. No `Negative`, no `Heartbeat`. |
-| Not known | Whether this eye still bleeds. The transplanted eye has no risk and loses no sight [2], which speaks against `Blood`; a fan page says that it bleeds all the same, without harm. [3] The watch lets it bleed today. |
+| Not known | Whether this eye really still bleeds. A fan page says that it does, without harm. [3] The transplanted eye carries no risk and loses no sight [2], which does not say that it never bleeds. |
 | Not possible yet | One part of a pattern that turns against the other within an effect. The change `Eternal` draws it already, between two eyes only. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site; the sentence is from chapter 574, the questions and the decision from chapters 590 to 627. [2] [NARUTO -ナルト-](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-), Japanese Wikipedia, on the Eternal Mangekyo. [3] [Why Do Itachi's Eyes Bleed](https://myotakuworld.com/naruto/why-do-itachis-eyes-bleed-when-he-uses-amaterasu), MyOtakuWorld.
@@ -203,6 +208,96 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Not possible yet | Kamui as an effect: an effect draws the pattern together by a fifth at most, and the change `Kamui` runs between two eyes only. A pattern that answers a blow. The test asks for two effects, and this eye has one. |
 
 **Sources.** [1] [Birthday column on Obito](https://naruto-official.com/en/news/01_1706), the official site: the gift in chapter 243, his words in chapter 629. [2] [Kakashi Hatake](https://en.wikipedia.org/wiki/Kakashi_Hatake), Wikipedia, on what the author kept of his first design. [3] [Kamui, Explained](https://gamerant.com/naruto-kamui-explained/), Game Rant. [4] [はたけカカシ](https://ja.wikipedia.org/wiki/%E3%81%AF%E3%81%9F%E3%81%91%E3%82%AB%E3%82%AB%E3%82%B7), Japanese Wikipedia. [5] Naruto: Shippuden, episode 139, as told in the [list of season 6](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_6).
+
+### Madara, `madara`
+
+| | |
+| --- | --- |
+| Who | Madara before he has his brother's eyes: the young head of the clan in the Era of Warring States, "when ninja repay blood with blood". [1] He once wanted to end that era together with Hashirama, and now fights him. [1] Izuna is his last living brother, and he leaves a battle to bring him to safety. [2] |
+| Signature | Not known. This eye is seen only briefly, and its scenes stay "shrouded in mystery". [2] What is told of it is that he goes blind from using it too much. [2] So the profile has no power of its own, only what the use costs: the pattern turns, and after it the lids close slowly, stay shut for a moment and open again a little lower than before. |
+| Turning | By itself: no. With its power: once around. At a key: yes. |
+| Habits | He keeps watch. The look goes to one side, always to the same one, stays there for a moment and comes back to you: his brother stands there. Ordinary blinks, now and then a slow one. The side look is a choice, made from [2]. |
+| A tap | He faces you: a look that was aside is back on you at once, the lids narrow a little, and then the pattern turns. |
+| A finger | Turns the pattern, a little against its weight. A choice. |
+| Shaking | Weakly: the look goes once to his side and back. Hard: he fights, blow for blow, and is tired after it: one long blink. No pleasure in it yet. A choice. |
+| Effects | `Turn`: most of the time. `Glow`, alone and seldom: the Mangekyo at its full strength. A choice. |
+| Never | The pleasure and the contempt of the later Madara. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What this Mangekyo can do. How he blinks. A video scene made for a game lets the pattern turn against the clock and time go back by some seconds [3]; the main story does not have it. |
+| Not possible yet | A side to which an eye looks more often than to the other. A long blink that belongs to the power. Lids that stay lower after it. |
+
+**Sources.** [1] [Birthday column on Madara](https://naruto-official.com/en/news/01_1663), the official site of the series; the dream of the two is beside chapters 622 and 623. [2] [Every Madara Uchiha Form In Naruto, Ranked By Strength](https://www.cbr.com/naruto-every-madara-uchiha-form-ranked-by-strength/), CBR. [3] [What Was Madara Uchiha's Mangekyo Sharingan Ability?](https://gamerant.com/naruto-madara-uchiha-mangekyo-sharingan-ability/), Game Rant, which calls it a "game-only moment".
+
+### Madara (Eternal), `madara_eternal`
+
+| | |
+| --- | --- |
+| Who | The legend. He faces the five Kage alone, is "unimpressed" by their blows, finds that five on one is a good match, and makes 25 copies of himself so that each of them has five opponents. [1] He "loved to fight more than anything else" [2], and grins when he attacks. [3] |
+| Signature | He enjoys it. The upper lid rises slowly, not from fright but from pleasure, the eye rests on you wide open for a moment, and then comes one single heavy push: the whole eye moves towards you and back. One blow has to be enough: his favourite words mean to defeat somebody with a single hit. [2] |
+| Turning | By itself: no. With its power: seldom, slowly and heavily. At a key: yes. From his first Mangekyo by the change `Eternal`, in which his brother's three bars come in. |
+| Habits | Looks down on you: the upper lid is half lowered while nothing happens. Long, slow looks. When he looks away he takes his time, because nothing here is a danger to him. Few, slow blinks. A conclusion from [1]. |
+| A tap | First nothing: he measures you with lowered lids. Then the lid rises, and the push follows. |
+| A finger | Turns the pattern, heavily: it takes more to move it than any other, and it comes to rest soon. A choice. |
+| Shaking | Weakly: unimpressed, the lid stays where it is. Hard: now it is worth his while. The lids open slowly, he does not blink while it lasts, he answers each blow with a heavier one, and at the end he glows. Hashirama, and later Guy, are the two who excite him so. [4] |
+| Effects | A single push: most of the time. `Glow`: his Susanoo, the "main use" of these eyes [5], seldom. `Turn`: very seldom. |
+| Never | Haste, trembling, fright, dizziness, a blink while he is shaken. No `Negative`, no `Blood`: this eye takes no harm from its use. [5] No `Heartbeat`: his heart does not beat faster for you. |
+| Not known | How he blinks. |
+| Not possible yet | The push as an effect of an eye with shapes: `RingPush` is for rings. It can be written as a description. A lid that rises slowly before the power. A glow in the blue of his Susanoo [5]: the glow is red with a red iris. |
+
+**Sources.** [1] Naruto: Shippuden, episodes 332 and 333, as told in the [list of season 15](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_15). [2] [Things You Didn't Know About Madara](https://screenrant.com/naruto-madara-uchiha-facts-trivia/), Screen Rant. The official site says the same of him: "[the rival he delights in fighting](https://naruto-official.com/en/news/01_1663)". [3] Episode 391, in the [list of season 18](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_18). [4] Episode 420, in the [list of season 20](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_20). [5] [What Was Madara Uchiha's Mangekyo Sharingan Ability?](https://gamerant.com/naruto-madara-uchiha-mangekyo-sharingan-ability/), Game Rant.
+
+### Izuna, `izuna`
+
+| | |
+| --- | --- |
+| Who | Madara's younger brother, the only one who lived that long. [1] He never understood a friendship with the Senju [1], is remembered for his "loathing hatred" of Tobirama [2], and dies of a wound from him. [3] He leaves his eyes to Madara to protect the clan. [3] |
+| Signature | He does not trust you. The eye does not strike: the lids draw together from both sides to a narrow slit, and the look stays on you, unmoving, longer than is pleasant. Then the pattern turns quickly and stops hard. A conclusion from the warning that he leaves to Madara, never to trust the Senju. [4] |
+| Turning | By itself: no. With its power: quickly, with a hard stop. At a key: yes. |
+| Habits | He keeps you in sight. Hardly a look aside, and when there is one, it is short and ends exactly on you. Quick, whole blinks with long pauses between them, as if he did not want to miss anything. Lids a little narrow all the time. |
+| A tap | The lids narrow at once and stay narrow for a long time after the power: he does not forget it. |
+| A finger | Turns the pattern. It does not run on: it stops soon after the finger has gone. A choice. |
+| Shaking | Weakly: the lids narrow. Hard: he fights quickly and closely, with small jumps, and afterwards his look stays on you, narrow, until he is sure. |
+| Effects | `Turn`: most of the time. `Afterimage`, seldom: what is left when he has given his eyes away. The second one is a choice. |
+| Never | Pleasure, a look from above, a relaxed lid. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What his Mangekyo can do. How he blinks. His temper: one source says that he first had "a deep desire for peace" and became bitter in the endless war [4], another that he never looked for peace. [2] Both agree on how it ends, and the profile shows that. |
+| Not possible yet | Lids that stay narrow long after the power. A turn that stops hard: `Turn` runs out slowly. |
+
+**Sources.** [1] [10 Best Members Of The Uchiha Clan, Ranked By Power](https://screenrant.com/naruto-uchiha-clan-ranked-power/), Screen Rant. [2] [Best Uchiha Characters in Naruto](https://gamerant.com/naruto-best-uchiha-characters/), Game Rant. [3] Naruto: Shippuden, episode 368, as told in the [list of season 17](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_17). [4] [Naruto Officially Revives 1 of the Uchiha Clan's Most Forgotten Legends](https://www.cbr.com/izuna-uchiha-naruto-mobile-video/), CBR.
+
+### Indra, `indra`
+
+| | |
+| --- | --- |
+| Who | The elder son of the Sage, from whom the Uchiha come. A genius who invents seals and jutsu, and who grows "harsher, more isolated". [1] He does everything alone, holds his power for something that others do not have, and thinks that peace needs power. [2] He judges: who has done wrong must be punished. [3] |
+| Signature | His will becomes yours. He used his Sharingan to control the minds of a whole village. [4] The spiral turns once, evenly and without a pause, from the pupil out to the rim, so that it seems to draw you in, and the look does not let go of you while it lasts. When it is done, he looks away: the matter is settled. |
+| Turning | By itself: no. With its power: once around, evenly. At a key: yes. In a spiral each turn looks like a movement inwards or outwards. |
+| Habits | Alone. He looks past you more often than at you, up and into the distance, for a long time. When he does look at you, it is straight and short: he has seen enough. Few blinks, and all of the same kind: he is about "efficiency". [4] The maker's rule still holds, so the pauses between them differ. A conclusion from [1], [2] and [4]. |
+| A tap | You have disturbed him. The look comes to you in one straight movement, without hurry, stops exactly, and the spiral begins. |
+| A finger | Turns the pattern, evenly and lightly, and it runs for a long time. A choice. |
+| Shaking | Weakly: he does not look. Hard: he looks at you, fights with few straight movements, no more of them than are needed, and then looks away again. |
+| Effects | `Turn`: most of the time. `Glow`: his Susanoo, seldom. |
+| Never | A look that searches for somebody, warmth, pleasure in a fight, a half-shut lid. No `Afterimage`, because there is nobody beside him. No `Negative`, no `Blood`, no `Heartbeat`. |
+| Not known | What his Mangekyo itself can do: the village fell to his first Sharingan. How he blinks. |
+| Not possible yet | An eye that mostly looks past you. A turn at an even pace: `Turn` begins fast and runs out. A look aside that belongs to the end of the power. |
+
+**Sources.** [1] Naruto: Shippuden, episode 465, as told in the [list of season 21](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_21); the [official page](https://naruto-official.com/en/anime/naruto2/list/01_909) calls him a genius of ninshu. [2] [NARUTO -ナルト-の登場人物](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9), Japanese Wikipedia, on Ōtsutsuki Indra. [3] Episode 466, in the same list as [1]. [4] [One of Naruto's Most Underrated Characters Has a Tragic Backstory](https://www.cbr.com/naruto-indra-tragic-backstory/), CBR.
+
+### Fugaku, `fugaku`
+
+| | |
+| --- | --- |
+| Who | The father of Itachi and Sasuke, head of the clan and of the police of the village. A strict father, who shows "a cold front" to everyone but his wife. [1] In war he was "Wicked Eye Fugaku", and people trembled at his name. [2] At the end he waits for Itachi without a fight and says that he is proud of him. [1] [3] |
+| Signature | He shows you what will happen. He let Itachi see in an illusion how a revolt would end. [3] The pattern is there twice for a moment: as it is, and as it will be, a little further on. Then the first one follows, and the eye has arrived where the second one was. |
+| Turning | By itself: no. With its power: a short way, to where the second image already is. At a key: yes. |
+| Habits | Stern and level. Rests on you without moving, looks aside seldom and slowly, like somebody who has to keep an eye on many. Blinks ordinarily, and closes the lids fully. The upper lid is level and a little low, and does not sink, unlike that of Itachi. A conclusion from [1]. |
+| A tap | He holds it back: he has kept this eye a secret, so that the clan does not go to war because of it. [3] For a moment only the look becomes firmer. Then the image of what will happen comes, and it is short. |
+| A finger | Turns the pattern, heavily. A choice. |
+| Shaking | Weakly: unmoved. Hard: he does not strike back. He closes the lids once, slowly, opens them and looks at you. A conclusion from his end. [3] |
+| Effects | `Afterimage`: what will happen, most of the time. `Glow`: the Wicked Eye, very seldom and never for long. |
+| Never | Haste, a stare full of hate, a show of power. No `Negative`: that is Itachi's. No `Blood`, no `Heartbeat`. |
+| Not known | How he blinks. Whether the manga gives him a Mangekyo at all: the anime shows it [3], and a novel tells of it. [2] [4] |
+| Not possible yet | An `Afterimage` in which one image follows the other: today the two part to both sides and meet in the middle. An eye that does not fight when it is shaken hard. |
+
+**Sources.** [1] [10 Best Members Of The Uchiha Clan, Ranked By Likability](https://www.cbr.com/naruto-best-uchiha-clan-members-likability/), CBR. [2] [Why Fugaku Uchiha Deserves More Attention](https://gamerant.com/naruto-fugaku-uchiha-forgotten-character/) and [Fugaku Uchiha Had An Overpowered Mangekyo Sharingan](https://gamerant.com/naruto-fugaku-uchiha-mangekyo-sharingan-abilities/), Game Rant. [3] Naruto: Shippuden, episode 455, as told in the [list of season 20](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_20). [4] [NARUTO -ナルト-の登場人物](https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9), Japanese Wikipedia, on Uchiha Fugaku: the novel Itachi Shinden.
 
 ## Made by
 
