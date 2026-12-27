@@ -193,7 +193,7 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
 # eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
 # they have, and nothing else. And bare says which eyes it has, and nothing else: all that it leaves out is nobody's. In
-# shaken four eyes answer to shaking with something else than a fight.
+# shaken some eyes answer to shaking with something else than a fight.
 foreach(pack same_characters three_characters own_lists bare shaken)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
