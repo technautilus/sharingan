@@ -80,7 +80,7 @@ Log run(const char* file)
         screen->step(key);
         if (key != 0 && int(log.changes.size()) < 2 * ProfilePart::Count) log.changes.push_back({from, screen->current()});
         const long before = std::ftell(stdout);
-        profile->done(now, 1234);
+        profile->done(now, 1234, [] { return 5678; });
         if (after > 0) ++after;
         if (std::ftell(stdout) != before) {
             assert(after == 0);
@@ -232,8 +232,9 @@ int main(int count, char** arguments)
     };
     const std::string only =
         ", only the eyes " + std::to_string(ProfilePart::First + 1) + " to " + std::to_string(ProfilePart::Last + 1);
-    for (const char* line : {"STACK ", "ALL "}) assert(sums(line).ends_with(only) == ProfilePart::Given);
-    assert(lines_with("only the eyes") == (ProfilePart::Given ? 3 : 0));
+    for (const char* line : {"STACK of the other core: 1234 ", "STACK of the main task: 5678 ", "ALL "})
+        assert(sums(line).ends_with(only) == ProfilePart::Given);
+    assert(lines_with("only the eyes") == (ProfilePart::Given ? 4 : 0));
     if (ProfilePart::Given) {
         assert(log.lines[0].starts_with("PART only the eyes " + std::to_string(ProfilePart::First + 1) + " to " +
                                         std::to_string(ProfilePart::Last + 1) + " of " + std::to_string(eyes) + " of the pack "));

@@ -181,7 +181,7 @@ void AppEyes::onRunning()
 #if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     _last_active = now;
     _screen->step(profile.step(now));
-    profile.done(now, _partner->stackLeft());
+    profile.done(now, _partner->stackLeft(), [] { return uxTaskGetStackHighWaterMark(nullptr); });
 #endif
 #if defined(STOPWATCH_EYES_PROFILE) && !defined(STOPWATCH_EYES_SOAK)
     int x = 0, y = 0;
