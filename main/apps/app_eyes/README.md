@@ -322,11 +322,13 @@ A change draws nothing, like an effect: `engine/view/eye_figure` and `engine/vie
 4. Run `ctest --test-dir build/eyes_preview -R '_<name>|all_changes' --output-on-failure`. `eye_changes_test_<name>` tests in a second what a change must keep, and says which of its numbers is wrong. The others compare thousands of pictures of all eyes with all changes, and take some minutes. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
 5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
 
-Three things that the numbers do not say at once:
+Five things that the numbers do not say at once:
 
 - The way back is the way there in a mirror. So let its pieces lie evenly around the middle of the way, or see that it looks right both ways.
 - `pull` draws the shapes together only while the eye spins fast, and never before `morph` has begun. Shapes that are to wait in the pupil need the piece `rings` or `guests` for that.
 - `swell` opens the pupil from the radius `pupil` on, in pixels: that of the eyes that the change is for. It darkens the iris. The red middle that some eyes have over their shapes, Itachi's for example, is no part of it, and is seen a few pictures longer.
+- With `turn = 0` the eye does not turn. `pull` and `flare` then do nothing, as both follow the speed of the spin. With `in_place` each shape grows out of nothing where it stands, and sinks back there. `changes/surface.h` has both. With `sink` only the shapes of the lesser eye do so, in that piece of the way, and those of the greater one come out of the pupil in `morph`: `changes/bloom.h`.
+- `dark` takes the light from the iris in the piece `darkened`. In the full dark one eye can become another without being seen: `changes/kindle.h`. The white and the lids are gone after the first three pictures of any change.
 
 What every change must keep:
 
