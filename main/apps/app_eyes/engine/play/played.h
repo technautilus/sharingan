@@ -396,7 +396,7 @@ using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Play
 template <const play::Effect& Described>
 class PlayedAs final : public PlayerOf<Described> {
     static_assert(sound(Described),
-                  "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
+                  "This description cannot be played: broken() in engine/play/track.h lists what it must keep.");
 
 public:
     PlayedAs() : PlayerOf<Described>(Described)

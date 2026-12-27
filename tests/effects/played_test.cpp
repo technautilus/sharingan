@@ -17,6 +17,18 @@ using play::Channel, play::Character, play::Cut, play::Mix, play::Per;
 
 namespace {
 
+// Whether a description breaks this rule, and is refused for it and for nothing else before.
+constexpr bool breaks(const play::Track& track, std::string_view rule)
+{
+    const char* const is = play::broken(track);
+    return is != nullptr && is == rule;
+}
+constexpr bool breaks(const play::Effect& effect, std::string_view rule, int track = -1)
+{
+    const play::Broken is = play::broken(effect);
+    return is && is.rule == rule && is.track == track;
+}
+
 // Both of them at once, as two tracks of one effect.
 constexpr play::Effect BothDescribed = {
     .name   = "both",
@@ -483,100 +495,161 @@ static_assert(play::sound(effects::afterimage) && play::sound(effects::heartbeat
               play::sound(effects::ring_push));
 // A track that can be played: each line below spoils one thing in it.
 constexpr const play::Track& Good = effects::afterimage.tracks[0];
-static_assert(!play::sound(play::Effect{.name = "nothing"}));
-static_assert(!play::sound(play::Effect{.tracks = {Good}}));
-static_assert(!play::sound(play::Effect{.name = "", .tracks = {Good}}));
+static_assert(breaks(play::Effect{.name = "nothing"}, "an effect has a track or a motion"));
+static_assert(breaks(play::Effect{.tracks = {Good}}, "an effect has a name"));
+static_assert(breaks(play::Effect{.name = "", .tracks = {Good}}, "an effect has a name"));
 // Its first track follows, and there is none before it.
-static_assert(!play::sound(play::Effect{.name = "follows", .tracks = {effects::ring_push.tracks[1]}}));
+static_assert(breaks(play::Effect{.name = "follows", .tracks = {effects::ring_push.tracks[1]}},
+                     "the first track follows none", 0));
 // It asks for a white in a way that there is not. A tag that the pack does not list is sound: the effect may be for others.
-static_assert(!play::sound(for_eyes({.white = 2})) && !play::sound(for_eyes({.white = -2})) && play::sound(ForAlien));
+static_assert(breaks(for_eyes({.white = 2}), "an effect is for eyes with a white, without, or both") &&
+              breaks(for_eyes({.white = -2}), "an effect is for eyes with a white, without, or both") &&
+              play::sound(ForAlien));
 // It has no key, or nothing to write.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {}; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys = {}; }), "a track has a key"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {}; }), "a track has an out"));
 // It never comes to rest: its last key sends it somewhere, and does not let it go back.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys = {track.keys[0]}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys = {track.keys[0]}; }),
+                     "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish"));
 // Cut short after its first key it would stay where that sends it: no other key comes that lets it go.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut = play::Cut::Finish; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.cut = play::Cut::Finish; }),
+                     "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish"));
 // At rest it is never over.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.gone = 0.0f; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.gone = 0.0f; }),
+                     "a track has a size above 0 at which it counts as gone"));
 // Cut short, it has no pace to go to rest at.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = 0.0f; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.cut_pace = 0.0f; }),
+                     "a track that a cut sends to rest has a pace for it"));
 // More beats than the player has room for, and beats that all begin at once.
-static_assert(!play::sound(with(Good,
-                                [](play::Track& track) { track.beats = {1, 5}, track.every = {.times = 1.0f}; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.beats = {1, 2}; })));
-static_assert(!play::sound(with(Good,
-                                [](play::Track& track) { track.beats = {3, 2}, track.every = {.times = 1.0f}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.beats = {1, 5}, track.every = {.times = 1.0f}; }),
+                     "all beats of a track have 8 keys together at most"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.beats = {1, 2}; }), "there is time between two beats"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.beats = {3, 2}, track.every = {.times = 1.0f}; }),
+                     "beats go from 1 or more up"));
 // A key that goes at no pace, that follows a key which comes after it, or that is held and has no way back.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].pace = 0.0f; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.like = 0; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].held = 0.1f; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].pace = 0.0f; }),
+                     "a key has a pace above 0, and not in that of a key"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].to.like = 0; }),
+                     "a key is like an earlier one of its track"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].held = 0.1f; }),
+                     "a key that is held has a pace for its way back"));
 // A name of the character in the wrong place: a pace that is none, a target or a part that is a pace, a rest that is
 // none, and a target that may lie on the side of rest where the stare has done nothing.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; })));
-static_assert(!play::sound(with(Good,
-                                [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs.items[0].less = Character::SettlePace; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.cut_pace = Character::StareNear; }),
+                     "a track that a cut sends to rest has a pace for it"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].to.less = Character::SettlePace; }),
+                     "a key takes the stare off only in a track with one out that adds the value as it is"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs.items[0].less = Character::SettlePace; }),
+                     "an out takes off what the stare does to its own number, and only if it adds"));
 constexpr const play::Track& Near = NearNamed.tracks[0];
 static_assert(play::sound(Near) && play::sound(TightNamed) && play::sound(OutsNamed));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.keys.items[0].to.other_way = 2; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) {
-    track.keys = {track.keys[0], {.at = {1.0f}, .to = {.of = {0.0f, 0.0f}, .less = Character::StareNear}}};
-})));
+static_assert(breaks(with(Near, [](play::Track& track) { track.keys.items[0].to.other_way = 2; }),
+                     "a key that takes the stare off goes to one side only"));
+static_assert(breaks(with(Near,
+                          [](play::Track& track) {
+                              track.keys = {track.keys[0],
+                                            {.at = {1.0f}, .to = {.of = {0.0f, 0.0f}, .less = Character::StareNear}}};
+                          }),
+                     "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish"));
 // What the stare has done is taken off a target that is not what the pose gets: a part of it, the larger of two, one
 // that two numbers get, one that the out takes it off again, or another number than the stare has moved by this name.
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].times = 0.5f; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Near}, {Channel::Glow}}; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs.items[0].less = Character::StareNear; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Tight}}; })));
-static_assert(!play::sound(with(Near, [](play::Track& track) { track.outs = {{Channel::Glow}}; })));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs.items[0].times = 0.5f; }),
+                     "a key takes the stare off only in a track with one out that adds the value as it is"));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; }),
+                     "a key takes the stare off only in a track with one out that adds the value as it is"));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs = {{Channel::Near}, {Channel::Glow}}; }),
+                     "a key takes the stare off only in a track with one out that adds the value as it is"));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs.items[0].less = Character::StareNear; }),
+                     "a key takes the stare off only in a track with one out that adds the value as it is"));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs = {{Channel::Tight}}; }),
+                     "a key takes off what the stare does to its own number"));
+static_assert(breaks(with(Near, [](play::Track& track) { track.outs = {{Channel::Glow}}; }),
+                     "a key takes off what the stare does to its own number"));
 // The same for an out that takes it off: one that does not add, and another number of the pose.
 constexpr const play::Track& Outs = OutsNamed.tracks[0];
-static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; })));
-static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[0].less = Character::StareTight; })));
-static_assert(!play::sound(with(Outs, [](play::Track& track) { track.outs.items[1].channel = Channel::Split; })));
+static_assert(breaks(with(Outs, [](play::Track& track) { track.outs.items[0].mix = Mix::Most; }),
+                     "an out takes off what the stare does to its own number, and only if it adds"));
+static_assert(breaks(with(Outs, [](play::Track& track) { track.outs.items[0].less = Character::StareTight; }),
+                     "an out takes off what the stare does to its own number, and only if it adds"));
+static_assert(breaks(with(Outs, [](play::Track& track) { track.outs.items[1].channel = Channel::Split; }),
+                     "an out takes off what the stare does to its own number, and only if it adds"));
 // A time in paces of a key, before any key has a pace; dice that pick from the larger to the smaller.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[1].at.per = Per::Key; }),
+                     "a key comes at 0 or later, and not in the pace of a key"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].to.of = {1.0f, 0.8f}; }),
+                     "what the dice give goes from the smaller to the larger"));
 // A turn that is the value itself, and not its steps: it would turn on and on.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Add, 1.0f}}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Add, 1.0f}}; }),
+                     "a turn goes by steps, and nothing else does"));
 static_assert(play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Turn, Mix::Step, 1.0f}}; })));
 // The steps of a place: it would flicker.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Split, Mix::Step, 1.0f}}; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Near, Mix::Step, 0.1f}}; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Tight, Mix::Step, 0.1f}}; })));
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Step, 0.1f}}; })));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {{Channel::Split, Mix::Step, 1.0f}}; }),
+                     "a turn goes by steps, and nothing else does"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {{Channel::Near, Mix::Step, 0.1f}}; }),
+                     "a turn goes by steps, and nothing else does"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {{Channel::Tight, Mix::Step, 0.1f}}; }),
+                     "a turn goes by steps, and nothing else does"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Step, 0.1f}}; }),
+                     "a turn goes by steps, and nothing else does"));
 // What settles is one key from the beginning on: not a second one, no later moment, no way back. It has its own end,
 // which nothing cuts short. And it is seen by its steps, because where it ends is no rest.
 constexpr const play::Track& Once = Settling.tracks[0];
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys = {track.keys[0], track.keys[0]}; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys = {Good.keys[1], track.keys[0]}; })));
-static_assert(!play::sound(with(Once,
-                                [](play::Track& track) { track.beats = {2, 2}, track.every = {.times = 1.0f}; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.keys.items[0].at.times = 0.1f; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) {
-    track.keys.items[0].held = 0.1f, track.keys.items[0].back = 1.0f;
-})));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.cut = Cut::Rest, track.cut_pace = 20.0f; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.gone = 0.1f; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Most, 1.0f}}; })));
+static_assert(breaks(with(Once, [](play::Track& track) { track.keys = {track.keys[0], track.keys[0]}; }),
+                     "what settles is one key, at once, and not held"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.keys = {Good.keys[1], track.keys[0]}; }),
+                     "a track comes to rest: its last key is held or goes to 0, and each key if a cut lets it finish"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.beats = {2, 2}, track.every = {.times = 1.0f}; }),
+                     "what settles is one key, at once, and not held"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.keys.items[0].at.times = 0.1f; }),
+                     "what settles is one key, at once, and not held"));
+static_assert(breaks(with(Once,
+                          [](play::Track& track) { track.keys.items[0].held = 0.1f, track.keys.items[0].back = 1.0f; }),
+                     "what settles is one key, at once, and not held"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.cut = Cut::Rest, track.cut_pace = 20.0f; }),
+                     "what settles has its own end, and no cut"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.gone = 0.1f; }),
+                     "what settles has its own end, and no cut"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.outs = {{Channel::Glow, Mix::Most, 1.0f}}; }),
+                     "what settles is seen by its steps"));
 // Its end is that of the curve: a description cannot say that nothing is left sooner, or count that in seconds.
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.left = 6.0f; })));
-static_assert(!play::sound(with(Once, [](play::Track& track) { track.after.per = Per::Second; })));
+static_assert(breaks(with(Once, [](play::Track& track) { track.after.left = 6.0f; }),
+                     "of what settles nothing is left after 8, in the pace of its key"));
+static_assert(breaks(with(Once, [](play::Track& track) { track.after.per = Per::Second; }),
+                     "of what settles nothing is left after 8, in the pace of its key"));
 // It goes with no other track: neither follows the other.
 constexpr play::Track After = with(Good, [](play::Track& track) { track.follows = true; });
 constexpr play::Track Later = with(Once, [](play::Track& track) { track.follows = true; });
 static_assert(play::sound(play::Effect{.name = "two", .tracks = {Once, Good}}));
 // It may join another effect: not itself, not nothing, and not if it closes the power.
 static_assert(play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "two"}));
-static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = "one"}));
-static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .joins = ""}));
-static_assert(!play::sound(play::Effect{.name = "one", .tracks = {Good}, .closes_of = 3, .joins = "two"}));
-static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Once, After}}));
-static_assert(!play::sound(play::Effect{.name = "two", .tracks = {Good, Later}}));
-// The lids let go after another effect may follow.
-static_assert(!play::sound(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; })));
+static_assert(breaks(play::Effect{.name = "one", .tracks = {Good}, .joins = "one"},
+                     "an effect does not go with itself"));
+static_assert(breaks(play::Effect{.name = "one", .tracks = {Good}, .joins = ""},
+                     "what an effect goes with has a name"));
+static_assert(breaks(play::Effect{.name = "one", .tracks = {Good}, .closes_of = 3, .joins = "two"},
+                     "what closes the power goes with no other effect"));
+static_assert(breaks(play::Effect{.name = "two", .tracks = {Once, After}},
+                     "what settles follows no track, and none follows it", 1));
+static_assert(breaks(play::Effect{.name = "two", .tracks = {Good, Later}},
+                     "what settles follows no track, and none follows it", 1));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[1].curve = play::Curve::Settle; }),
+                     "only the first key of a track can settle"));
+// The lids let go after another effect may follow. What comes after the last key is counted in the pace of the eye.
+static_assert(breaks(with(Good, [](play::Track& track) { track.after.held = track.after.over + 1.0f; }),
+                     "after its last key a track is held for 0 or more, and is over then or later"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.after.per = Per::Pace; }),
+                     "what comes after the last key is in seconds or in the pace of that key"));
+// Beats that go back in time, a key that is held for less than nothing, and a tag that is asked for twice.
+static_assert(breaks(with(Good, [](play::Track& track) { track.every.times = -1.0f; }),
+                     "the time between two beats is 0 or more, and not in the pace of a key"));
+static_assert(breaks(with(Good, [](play::Track& track) { track.keys.items[0].held = -0.1f; }),
+                     "a key is held for 0 seconds or more"));
+static_assert(breaks(for_eyes({.tags = "sings, sings"}),
+                     "the tags that an effect asks for are words, each there once"));
+// The second track is the one that breaks it.
+static_assert(breaks(play::Effect{.name   = "two",
+                                  .tracks = {Good, with(Good, [](play::Track& track) { track.keys = {}; })}},
+                     "a track has a key", 1));
 
 // How often it closes a use of the power is a number of the description. Without it, it is none of those that do.
 constexpr play::Effect ClosingDescribed = {.name = "closing", .tracks = {Good}, .closes_of = 5};
