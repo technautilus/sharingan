@@ -45,6 +45,18 @@ struct List {
     static constexpr int Count                            = sizeof...(Kinds);
     static constexpr std::array<const Change*, Count> All = {&Kinds::How...};
 
+    // What each of them asks for, in the letters of its file and in the numbers of the pack that is shown.
+    static constexpr std::array<Asked, Count> Words = {Kinds::Words...};
+    static const Numbers& numbers(int which)
+    {
+        return _numbers[which];
+    }
+    // Looks the words up: once for a pack, see take_words.h.
+    static void take_words(const WordLists& lists)
+    {
+        for (int i = 0; i < Count; ++i) _numbers[i] = asked_in(lists, Words[i]);
+    }
+
     // The last of the list: what is taken when a change does not find on the screen what it needs.
     static const Change& plain()
     {
@@ -61,9 +73,13 @@ struct List {
             change = &how, way = its, needs = asks;
             return true;
         };
-        if (!(is(Kinds::How, Kinds::between(from, to), Kinds::Asks) || ...)) way = upward(from, to);
+        int at = 0;  // In the order of the list, one after the other.
+        if (!(is(Kinds::How, Kinds::between(from, to, _numbers[at++]), Kinds::Asks) || ...)) way = upward(from, to);
         return {*change, way == Way::Backward, needs};
     }
+
+private:
+    static inline constinit std::array<Numbers, Count> _numbers = {asked_in(BuildWords, Kinds::Words)...};
 };
 
 using Roster = List<EYES_CHANGES>;

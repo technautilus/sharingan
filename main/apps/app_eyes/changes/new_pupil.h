@@ -24,13 +24,15 @@ struct NewPupil {
         .spread  = {0.00f, 0.66f},
     };
     static constexpr Needs Asks = Needs::Nothing;
+    // It asks for no word of the pack.
+    static constexpr Asked Words = {};
     // One black shape that stands once and is not repeated around the middle, and maybe the light in it.
     static bool one_pupil(const EyeDesign& eye)
     {
         return !eye.contours.empty() && eye.contours.size() <= 2 &&
                std::all_of(eye.contours.begin(), eye.contours.end(), [](const Contour& c) { return c.repeat == 1; });
     }
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return one_pupil(from) && one_pupil(to) ? upward(from, to) : Way::None;
     }

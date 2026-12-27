@@ -196,14 +196,16 @@ struct Track {
 struct Fits {
     bool shapes   = false;  // Only those with shapes in their pattern: rings alone cannot show it.
     int8_t white  = -1;     // 1: only those with a white. 0: only those without one, whose rings go on to the corners.
-    uint16_t tags = 0;      // Only those that carry all of these: tag_of("..."). If the pack does not list one, that is no eye.
+    // Only those that carry all of these: "glows", or "glows, sings" for both. These are the letters: whoever carries the
+    // effect out has their numbers. If the pack that is shown does not have one of the words, that is no eye.
+    const char* tags = "";
 };
 
-// Whether this eye is one of those.
-constexpr bool fits(const Fits& those, const EyeDesign& eye)
+// Whether this eye is one of those. `tags` are the numbers of those.tags in the pack of the eye: asked_in().
+constexpr bool fits(const Fits& those, const EyeDesign& eye, uint16_t tags)
 {
     return (!those.shapes || !eye.contours.empty()) && (those.white < 0 || eye.white == (those.white > 0)) &&
-           has_tags(eye, those.tags);
+           has_tags(eye, tags);
 }
 
 // How far the tracks of a description take a number of the pose from rest, to both sides: the furthest that any key of a
@@ -308,10 +310,10 @@ struct Effect {
     const char* joins              = nullptr;  // The name of an effect that it never comes without: see Effect::joins().
 };
 
-// Whether this eye can show it.
-constexpr bool fits(const Effect& effect, const EyeDesign& eye)
+// Whether this eye can show it, with the numbers of its tags.
+constexpr bool fits(const Effect& effect, const EyeDesign& eye, uint16_t tags)
 {
-    return fits(effect.fits, eye) && (eye.turns || turned_by(effect.tracks) <= Tremble);
+    return fits(effect.fits, eye, tags) && (eye.turns || turned_by(effect.tracks) <= Tremble);
 }
 
 // Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
@@ -418,6 +420,7 @@ constexpr bool sound(const Effect& effect)
     if (effect.joins != nullptr && (effect.joins[0] == 0 || effect.closes_of > 0 ||
                                     std::string_view(effect.joins) == effect.name)) return false;
     if (effect.fits.white < -1 || effect.fits.white > 1) return false;
+    if (effect.fits.tags == nullptr || !sound_words(effect.fits.tags, MostTags)) return false;
     // It has tracks or a motion, and not both: one player carries it out.
     if (effect.moves.motion != Motion::None) return effect.tracks.count == 0 && sound(effect.moves);
     if (effect.tracks.count == 0) return false;

@@ -30,15 +30,16 @@ struct Snap {
         .spread  = {0.05f, 0.95f},
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static bool blades(const EyeDesign& eye)
+    static constexpr Asked Words = {.kind = "mangekyo"};
+    static bool blades(const EyeDesign& eye, uint8_t kind)
     {
-        return is_kind(eye, kind_of("mangekyo")) && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
+        return is_kind(eye, kind) && !eye.contours.empty() && int(eye.contours.size()) <= MostShapes &&
                std::all_of(eye.contours.begin(), eye.contours.end(),
                            [](const Contour& shape) { return shape.repeat == 3 && !shape.hole; });
     }
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
-        return blades(from) && blades(to) ? upward(from, to) : Way::None;
+        return blades(from, asked.kind) && blades(to, asked.kind) ? upward(from, to) : Way::None;
     }
 };
 

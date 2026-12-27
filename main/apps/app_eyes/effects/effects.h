@@ -69,6 +69,12 @@ public:
         }
     };
 
+    // Looks the words up that the effects ask for: once for a pack, see take_words.h.
+    static void take_words(const WordLists& lists)
+    {
+        [&]<typename... Kinds>(const std::tuple<Kinds...>*) { (take<Kinds>(lists), ...); }(static_cast<const Roster*>(nullptr));
+    }
+
     Effect& operator[](int which)
     {
         return *all()[which];
@@ -171,6 +177,12 @@ public:
     }
 
 private:
+    // An effect that is a class of its own, and no description, asks for no word.
+    template <typename Kind>
+    static void take(const WordLists& lists)
+    {
+        if constexpr (requires { Kind::Words; }) Kind::take_words(lists);
+    }
     std::array<Effect*, Count> all()
     {
         return std::apply([](auto&... effect) { return std::array<Effect*, Count>{&effect...}; }, _roster);

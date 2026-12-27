@@ -26,7 +26,9 @@ struct Eternal {
         .spread  = {0.66f, 0.97f},  // The middle changes when both patterns are there.
     };
     static constexpr Needs Asks = Needs::Own;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    // It asks for no word of the pack.
+    static constexpr Asked Words = {};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return contains(to, from) ? Way::Forward : contains(from, to) ? Way::Backward : Way::None;
     }

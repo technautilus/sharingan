@@ -25,7 +25,9 @@ struct Rings {
         .spread   = {0.15f, 0.75f},
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    // It asks for no word of the pack.
+    static constexpr Asked Words = {};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return &to < &from ? Way::Backward : Way::Forward;
     }

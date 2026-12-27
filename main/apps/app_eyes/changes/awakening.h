@@ -29,10 +29,10 @@ struct Awakening {
         .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    static constexpr Asked Words = {.kind = "tomoe"};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers& asked)
     {
-        constexpr uint8_t Kind = kind_of("tomoe");
-        return is_kind(from, Kind) || is_kind(to, Kind) ? upward(from, to) : Way::None;
+        return is_kind(from, asked.kind) || is_kind(to, asked.kind) ? upward(from, to) : Way::None;
     }
 };
 

@@ -31,7 +31,9 @@ struct Dilate {
         .pupil    = 38.833f,
     };
     static constexpr Needs Asks = Needs::Nothing;
-    static Way between(const EyeDesign& from, const EyeDesign& to)
+    // It asks for no word of the pack.
+    static constexpr Asked Words = {};
+    static Way between(const EyeDesign& from, const EyeDesign& to, const Numbers&)
     {
         return (from.pupil > 0.0f) != (to.pupil > 0.0f) ? upward(from, to) : Way::None;
     }
