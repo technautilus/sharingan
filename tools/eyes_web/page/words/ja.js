@@ -258,7 +258,11 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
-    "The editor cannot change IrisSize yet: here the iris has the size that the style of the pack gives it.":
-      "虹彩の大きさは、まだ目ごとには変えられません。パックの大きさのままになります。",
+    "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
+      "「虹彩の大きさ」は {a}、このパックは {b} です。目ごとの虹彩は、パックより小さくできますが、大きくはできません。",
+    "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
+      "「虹彩の大きさ」は {a} です。このパックでは {b} より小さくできません。",
+    "without WholeEye an eye cannot have an IrisSize of its own.":
+      "「目全体」がオフの目には、独自の虹彩の大きさを設定できません。",
   },
 };

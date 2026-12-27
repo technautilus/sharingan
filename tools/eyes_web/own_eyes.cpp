@@ -26,6 +26,7 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 }  // namespace eyes
 
 #include "own_eyes.h"
+#include "own_style.h"
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -76,6 +77,7 @@ int put(int room)
     Made& made    = rooms[room];
     made          = std::move(making);
     making        = {};
+    made.style    = drawable(made.style);
     EyeDesign& to = table()[pack_size() + room];
     to            = made.design;
     to.name       = "own";
