@@ -51,17 +51,19 @@ inline constexpr float FightDown = 0.44f;
 inline constexpr Rgb White     = {224, 228, 240};
 inline constexpr float RimLine = 4.5f;  // Pixels of the black line around the iris.
 
-// The line along the lids, as the anime draws it: heavy and black all around the slit.
-inline constexpr Rgb LidLine        = {0, 0, 0};
-inline constexpr float UpperLineIn  = 0.05f;
-inline constexpr float UpperLine    = 0.09f;
-inline constexpr float UpperLineOut = 0.10f;
-inline constexpr float LowerLineIn  = 0.04f;
-inline constexpr float LowerLine    = 0.06f;
-inline constexpr float LowerLineOut = 0.07f;
-inline constexpr float TipIn        = 0.08f;
-inline constexpr float TipOut       = 0.08f;
-inline constexpr float TipOutDrop   = 0.00f;
+// The line along the lids, as the anime draws it: black, a heavy bar above, a fifth of the radius of the iris in the
+// still, and thin below.
+inline constexpr Rgb LidLine         = {0, 0, 0};
+inline constexpr float UpperLineIn   = 0.15f;
+inline constexpr float UpperLine     = 0.19f;
+inline constexpr float UpperLineOut  = 0.17f;
+inline constexpr float LowerLineIn   = 0.04f;
+inline constexpr float LowerLine     = 0.06f;
+inline constexpr float LowerLineOut  = 0.07f;
+inline constexpr float LowerLineShut = 0.40f;  // Shut, it is one stroke and no slab.
+inline constexpr float TipIn         = 0.20f;  // Its points run on to the rim of the screen.
+inline constexpr float TipOut        = 0.20f;
+inline constexpr float TipOutDrop    = 0.00f;
 
 // The skin of his face in the shadow of his hat: one tone to the rim of the screen, which the eye nearly reaches.
 inline constexpr Rgb Skin       = {128, 76, 80};

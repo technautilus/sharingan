@@ -137,7 +137,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
 
 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) has the steps for each row, and lists what is not possible yet. Every change can be previewed on a computer.
 
-The [living page](https://yunho7687.github.io/irisling/) has an editor for pattern, colours and pupil. Choose an eye, press *Make it yours* and change the values. *For a pull request* shows the files to submit.
+The [living page](https://yunho7687.github.io/irisling/) has an editor for pattern, colours and pupil. Choose an eye, press *Copy and edit* and change the values. *For a pull request* shows the files to submit.
 
 One pattern in four styles:
 
@@ -179,7 +179,7 @@ This builds the default pack. To build another pack, add its name and a build fo
 idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 ```
 
-The default pack has been measured on the watch: no picture was late. Most other packs have not been measured. [The table of the packs](main/apps/app_eyes/packs/README.md) gives the state of each.
+The default pack has been measured on the watch: no picture was late. Five other packs were in time too, two of them with their heavy scenes at 30 pictures a second. The rest have not been measured. [The table of the packs](main/apps/app_eyes/packs/README.md) gives the state of each.
 
 ### Flash
 

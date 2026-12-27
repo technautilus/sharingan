@@ -17,7 +17,7 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
   <tr>
     <td align="center"><img src="../../../../../docs/images/rest.gif" width="240" alt="Three tomoe at rest: the first blink lights the white of the eye, then it looks around"><br>Left alone</td>
     <td align="center"><img src="../../../../../docs/images/fight.gif" width="240" alt="Madara's Eternal Mangekyo jumps from point to point while the watch is shaken, and glares and glows at the end"><br>Shaken</td>
-    <td align="center"><img src="../../../../../docs/images/rinnegan.gif" width="240" alt="The rings of Sasuke's Rinnegan draw together and are pushed out, while its tomoe turn"><br>A tap: the power of the Rinnegan</td>
+    <td align="center"><img src="../../../../../docs/images/rinnegan.gif" width="240" alt="Sasuke's Rinnegan looks aside and is back without a way between; at a tap its rings draw together and are pushed out"><br>A tap: the power of the Rinnegan</td>
   </tr>
   <tr>
     <td align="center"><img src="../../../../../docs/images/glow.gif" width="240" alt="Madara's eye opens wide and glows, with a soft red light around its iris"><br>A tap: the eye glows</td>
@@ -28,15 +28,15 @@ The eyes of the Uchiha and the Rinnegan: 27 eyes of the series, from the first t
 
 **The keys.** The right one takes you to the next eye, the left one back, and after the last eye comes the first. How one eye turns into another depends on the two. A new tomoe splits off from an old one. The three tomoe draw together and are flung out into the first Mangekyo. A brother's pattern turns in from the rim and joins the own one to make the Eternal Mangekyo. The Rinnegan pushes the old colours out with ripples. The way back is the same in reverse.
 
-**A finger.** Slide round the middle, and the eye turns like a heavy turntable. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
+**A finger.** Slide round the middle, and the eye turns like a heavy turntable. Four eyes that are nothing but rings do not turn: Nagato and the blue eye of Urashiki look at the finger, the red one of Momoshiki draws its rings in, and the golden one answers when the finger has gone. Let go while the finger moves, and it runs on and slows down by itself. Touch it to stop it.
 
-**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next. How often each of it comes depends on whose eye it is: [ten eyes have a character of their own](#ten-eyes-with-a-character-of-their-own).
+**Left alone,** the pattern rests for 2 to 5 seconds and then blinks. From then on it is a whole eye with lids. It blinks, sometimes fast, sometimes slowly, sometimes only half. It glances aside, loses interest, stares at you, and now and then begins to glow by itself. Nothing repeats in a loop: chance decides what comes next. How often each of it comes depends on whose eye it is: [22 eyes have a character of their own](#22-eyes-with-a-character-of-their-own).
 
 **Its power.** When you tap, and now and then by itself, the eye looks straight at you. Its lids stay about as they were, or narrow, or, seldom, open wide. Then something shows its power: the pattern turns once around, or is seen twice for a moment, or the eye glows. In the Rinnegan the rings draw together and are pushed out. Sometimes a second one of these follows. An eye with a character of its own shows only what is on its list.
 
-When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward: of the ten, only Itachi's, and there every second time. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
+When that is over, the whole picture sometimes becomes its negative for a moment, from the pupil outward: of the 22 with a character of their own, only Itachi's, there every second time, and seldom Nanashi's. And three eyes sometimes bleed, Itachi's and Sasuke's two Mangekyo: they have Amaterasu, which costs an eye its blood.
 
-**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. Not everybody does: Itachi, Sasuke with the eternal eye and Madara with his fight only when the shaking is hard, and Obito and Kakashi, Nagato and Kaguya are not moved at all.
+**A shake.** The eye fights: its look jumps from point to point, faster the harder you shake. When you stop, it finds you, glares, and glows. Not everybody does. Itachi, Sasuke from his first Mangekyo on, Madara with the eternal eye, Izuna, Indra and the blue eye of Urashiki fight only when the shaking is hard. So does Nanashi, who is disturbed by a weak one. Obito and Kakashi, Fugaku, Nagato, Kaguya and Momoshiki are not moved at all. What each does after it is its own too: many only blink.
 
 The screen dims after a minute, and turns off after two on battery. The first press then only wakes it.
 
@@ -46,14 +46,14 @@ The screen dims after a minute, and turns off after two on battery. The first pr
 | --- | --- |
 | The shape of the eye | [`uchiha`](../../styles/README.md): measured from a picture of Itachi's eye. |
 | Its character | [`uchiha`](../../characters/README.md): it rests on you, and now and then does something sudden. |
-| Characters of single eyes | Ten: [see below](#ten-eyes-with-a-character-of-their-own). |
+| Characters of single eyes | 22: [see below](#22-eyes-with-a-character-of-their-own). |
 | What its power shows | `Turn, Afterimage, RingPush, Glow, Negative, Blood`: [the effects](../../effects/README.md). |
 | How one eye turns into another | `Ripples, Tomoe, Awakening, Eternal, Rings`: [the changes](../../changes/README.md). |
 | The eyes | [The 27 eyes of the series](../../../../../tools/eyes/patterns/README.md#the-eyes-of-the-series), and the watch begins with the first tomoe. |
 
 This is the watch of everybody: please open an issue before you change a line of [`pack.h`](pack.h). No other pack takes anything from it.
 
-## Ten eyes with a character of their own
+## 22 eyes with a character of their own
 
 | Eye | Its character |
 | --- | --- |
@@ -65,8 +65,11 @@ This is the watch of everybody: please open an issue before you change a line of
 | `madara_eternal` | `madara` |
 | `nagato` | `nagato` |
 | `kaguya` | `kaguya` |
+| `sasuke`, `sasuke_rinnegan` | of the same name: Sasuke with his first Mangekyo, and with the Rinnegan |
+| `izuna`, `indra`, `fugaku`, `sarada`, `shin`, `nanashi` | of the same name |
+| `momoshiki`, `momoshiki_gold`, `urashiki`, `urashiki_blue` | of the same name |
 
-[The characters](../../characters/README.md#for-the-eyes-of-the-pack-uchiha) says what each of them is like, which effects are its own, and what it cannot do yet. The other 17 eyes have the character `uchiha`, and every effect of the pack that they can show. A build with `-DEYES_CHARACTER=<name>` has that one character in all 27.
+[The characters](../../characters/README.md#for-the-eyes-of-the-pack-uchiha) says what each of them is like, which effects are its own, and what it cannot do yet. The other five, `madara`, `naori`, `naka`, `rai` and `baru`, have the character `uchiha`, and every effect of the pack that they can show. A build with `-DEYES_CHARACTER=<name>` has that one character in all 27.
 
 ## Build it
 
@@ -79,9 +82,9 @@ In a build folder that was given another pack, `-DEYES_PACK=uchiha` goes back to
 
 ## Measured on the watch
 
-**Not since ten of its eyes have characters of their own.** The last measuring run was before that. The cost sheet asks for at most 2 % more now than in that run.
+**Measured** on 27 December 2026, at commit 6b5ffe76, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played 15 scenes in four of its eyes: Sasuke's eternal eye, Indra, and both of Urashiki. No picture was late or torn. The heaviest took 18.05 ms, in Urashiki's push of the rings. The least room was left in his glow: every picture could have borne 2.75 ms more work. 28,463 bytes of the fast memory were left, the largest piece 16,384 bytes.
 
-In that run no picture of this pack was late. Its heaviest pictures cost about as much as a refresh of 16.8 ms, and one may cost a little more without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
+A picture may cost more than a refresh of 16.8 ms without being late: [On the watch](../../README.md#on-the-watch) says why, and how such a run tells the room that is left. [`tests/cost_measured.txt`](../../../../../tests/cost_measured.txt) holds what the drawing was asked for in that run, and `eye_cost_test` fails when this pack comes to ask for more: [What a part costs](../../README.md#what-a-part-costs).
 
 ## In the list of the README
 
@@ -118,48 +121,88 @@ In that run no picture of this pack was late. Its heaviest pictures cost about a
 
 ## On the living page
 
-The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are. The other 17 eyes share one character and have no sentences.
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are. `naori`, `naka`, `rai`, `baru` and `madara` have no character of their own, and no sentences.
 
 | Eye | | English | Chinese | Japanese |
 | --- | --- | --- | --- | --- |
-| `itachi` | Signature | It rests on you for long and blinks about six times a minute. Its power turns the pattern once, and every second time the picture becomes its negative after that. | 它长久地注视你，一分钟大约眨眼六次。发动瞳力时花纹转一圈，之后每两次有一次画面变成负片。 | 長くあなたを見つめ、まばたきは一分間に六回ほどです。瞳力を使うと模様が一回転し、そのあと二回に一回は画面がネガに反転します。 |
-| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
-| | Shaken | Light shaking does not move it. When it is hard, it fights, and then it blinks once, slowly. | 轻轻摇晃时它不动。用力摇晃时它会战斗，然后慢慢眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと一度ゆっくりまばたきします。 |
 | `one_tomoe` | Signature | It is frightened: it blinks fast, often twice, and looks everywhere. When you tap it, its lids open wide. | 它很害怕：快速眨眼，常常连眨两次，四处张望。点它一下，眼睛就睁得很大。 | おびえています。素早く、よく二度続けてまばたきし、あちこちを見ます。タップすると目を大きく見開きます。 |
 | | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
-| | Shaken | The lightest shaking is enough: its look jumps to all sides. Then it blinks once. | 最轻的摇晃就够了：视线向四处跳动。停下后眨一次眼。 | ごく軽く揺さぶるだけで、視線があちこちへ跳びます。収まると一度まばたきします。 |
+| | Shaken | Light shaking is enough: its look jumps to all sides. When it is hard, it gets dizzy: its look swims. | 轻轻摇晃就够了：视线向四处跳动。用力摇晃时它会头晕，视线打转。 | 軽く揺さぶるだけで、視線があちこちへ跳びます。強く揺さぶると目を回し、視線が泳ぎます。 |
 | `two_tomoe` | Signature | It is alert: quick blinks, and short looks aside, always back to you. Its power turns the pattern once, or the eye glows. | 它很警觉：快速眨眼，短暂看向别处，总会回到你身上。发动瞳力时，花纹转一圈，或者眼睛发光。 | 油断なく見ています。素早くまばたきし、短く目をそらしては必ずあなたに戻ります。瞳力を使うと、模様が一回転するか、目が光ります。 |
 | | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
-| | Shaken | It fights: its look jumps from point to point. Then it blinks once. | 它会战斗：视线从一点跳到另一点。停下后眨一次眼。 | 戦い始め、視線が点から点へ跳びます。収まると一度まばたきします。 |
+| | Shaken | Its look jumps from point to point. Then it blinks once. | 视线从一点跳到另一点。停下后眨一次眼。 | 視線が点から点へ跳びます。収まると一度まばたきします。 |
 | `three_tomoe` | Signature | It is angry and sure of itself, and seldom looks aside. When you tap it, its lids narrow and its power is there at once. | 它愤怒而自信，很少看别处。点它一下，眼睛眯起，瞳力立刻发动。 | 怒りと自信に満ち、めったに目をそらしません。タップすると目を細め、すぐに瞳力を使います。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
-| | Shaken | It fights: its look jumps from point to point. Then it narrows its lids and glows. | 它会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 戦い始め、視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| | Shaken | Its look jumps from point to point. Then it narrows its lids and glows. | 视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| `itachi` | Signature | It rests on you for long and blinks about six times a minute. Its power turns the pattern once, and every second time the colours then turn into their negative. | 它长久地注视你，一分钟大约眨眼六次。发动瞳力时花纹转一圈，之后每两次有一次画面变成负片。 | 長くあなたを見つめ、まばたきは一分間に六回ほどです。瞳力を使うと模様が一回転し、そのあと二回に一回は画面の色が反転します。 |
+| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point, and then it blinks once, slowly. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点，然后慢慢眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳び、そのあと一度ゆっくりまばたきします。 |
+| `sasuke` | Signature | It looks aside often, always briefly. A tap narrows its lids and turns the pattern, and every second time blood runs from the eye. | 它常看别处，但每次都很短。点它一下，眼睛眯起，花纹转动，每两次有一次眼睛流血。 | よく目をそらしますが、いつも短い間です。タップすると目を細めて模様が回り、二回に一回は目から血が流れます。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point. After both it looks at you with narrow lids. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会眯着眼睛看你。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、目を細めてあなたを見ます。 |
 | `sasuke_eternal` | Signature | It is quiet and exact. When you tap it, it looks at you steadily, and mostly its pattern is seen twice for a moment. | 它安静而精准。点它一下，它会稳稳地看着你，多半会有一瞬能看到两重花纹。 | 静かで正確です。タップするとあなたをじっと見据え、たいてい一瞬、模様が二重に見えます。 |
 | | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
-| | Shaken | Light shaking does not move it. When it is hard, it fights with few, exact jumps, and then blinks once. | 轻轻摇晃时它不动。用力摇晃时，它以少而精准的跳动战斗，然后眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると、少ない正確な動きで戦い、そのあと一度まばたきします。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look makes few, exact jumps, and then it blinks once. | 轻轻摇晃时它不动。用力摇晃时，视线跳动少而精准，然后它眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が少ない回数で正確に跳び、そのあと一度まばたきします。 |
+| `sarada` | Signature | It blinks about 16 times a minute. When you tap it, its lids go up, the pattern draws together, and then it mostly turns. | 它一分钟大约眨眼 16 次。点它一下，眼睑抬起，花纹收拢，然后多半会转动。 | まばたきは一分間に 16 回ほどです。タップすると目を見開き、模様が縮まり、たいていそのあと回ります。 |
+| | Never | Blinks slowly. | 慢慢眨眼。 | ゆっくりまばたきすること。 |
+| | Shaken | Its look jumps from point to point, and keeps coming back to you. Then it blinks once. | 视线从一点跳到另一点，不断回到你身上。停下后眨一次眼。 | 視線が点から点へ跳び、何度もあなたに戻ります。収まると一度まばたきします。 |
+| `fugaku` | Signature | It is stern: its looks aside are slow and few. With its power its pattern is mostly seen twice for a moment. | 它很严厉：很少看别处，看过去时也很慢。发动瞳力时，多半有一瞬能看到两重花纹。 | 厳しい目です。めったに目をそらさず、そらすときもゆっくりです。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
+| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
 | `shisui` | Signature | It is open and steady, and a look aside is over almost at once. Its power turns the pattern, very slowly. | 它坦然而稳定，看向别处几乎一瞬就结束。它的瞳力让花纹非常慢地转动。 | おだやかで落ち着いていて、よそ見はほとんど一瞬です。瞳力を使うと、模様がとてもゆっくり回ります。 |
 | | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
-| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it blinks once. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后眨一次眼。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると一度まばたきします。 |
+| | Shaken | Its look jumps from point to point. Then it blinks once. | 视线从一点跳到另一点。停下后眨一次眼。 | 視線が点から点へ跳びます。収まると一度まばたきします。 |
 | `obito_kakashi` | Signature | It is distant: its look drifts away slowly, and many of its blinks stop half way. With its power its pattern is mostly seen twice for a moment. | 它很疏离：视线慢慢飘走，很多次眨眼只眨到一半。发动瞳力时，多半有一瞬能看到两重花纹。 | どこかよそよそしく、視線がゆっくり離れ、まばたきの多くは途中で止まります。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| | Shaken | Its look does not move. Hard shaking draws its pattern in a little, again and again. | 它的视线不动。用力摇晃时，花纹一次次微微收拢。 | 視線は動きません。強く揺さぶると、模様が繰り返し少し縮まります。 |
+| `shin` | Signature | It looks at place after place, always with short stops. With its power its pattern is mostly seen twice for a moment. | 它看过一处又一处，每处都只停一下。发动瞳力时，多半有一瞬能看到两重花纹。 | 次から次へとあちこちを見て、どこでも短くしか止まりません。瞳力を使うと、たいてい一瞬、模様が二重に見えます。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | Its look jumps from point to point. Then it narrows its lids and glows. | 视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 視線が点から点へ跳びます。収まると目を細めて光ります。 |
+| `nanashi` | Signature | It is guarded: its lids often sink a little, and after a while it looks away. Its power turns the pattern slowly. | 它有所戒备：眼睑常常微微下沉，过一会儿就移开视线。它的瞳力让花纹慢慢转动。 | 警戒しています。まぶたがよく少し下がり、しばらくすると目をそらします。瞳力を使うと、模様がゆっくり回ります。 |
+| | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
+| | Shaken | Light shaking makes its look slip a little. When it is hard, its look jumps from point to point. After both it blinks slowly. | 轻轻摇晃时，视线微微滑动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会慢慢眨一次眼。 | 軽く揺さぶると、視線が少しずれます。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、ゆっくりまばたきします。 |
+| `indra` | Signature | It often looks past you, for three to six seconds. Its power turns the pattern slowly. | 它常常看向你身旁，一看就是三到六秒。它的瞳力让花纹慢慢转动。 | よくあなたの横へ目をやり、三秒から六秒そのままです。瞳力を使うと、模様がゆっくり回ります。 |
+| | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point. After both it looks at you for a long time. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会久久地看着你。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、長くあなたを見つめます。 |
+| `izuna` | Signature | It keeps you in sight and seldom looks aside. Before its power its lids draw together to a slit for two seconds. | 它一直盯着你，很少看别处。发动瞳力之前，眼睛先眯成一条缝，约两秒。 | あなたから目を離さず、めったによそを見ません。瞳力を使う前に、二秒ほど目を細い隙間まで細めます。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point. After both it looks at you with narrow lids. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点。两种情况之后，它都会眯着眼睛看你。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳びます。どちらのあとも、目を細めてあなたを見ます。 |
 | `madara_eternal` | Signature | It takes its time. When you tap it, its lids rise slowly, the eye comes nearer, and mostly it glows. | 它从容不迫。点它一下，眼睑慢慢抬起，眼睛靠近，多半会发光。 | 急ぎません。タップするとまぶたがゆっくり上がり、目が近づき、たいてい光ります。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Light shaking does not move it. When it is hard, it fights, and then narrows its lids and glows. | 轻轻摇晃时它不动。用力摇晃时它会战斗，然后眯起眼睛并发光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと目を細めて光ります。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point, and then it narrows its lids and glows. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点，然后它眯起眼睛并发光。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳び、そのあと目を細めて光ります。 |
 | `nagato` | Signature | It is weary: it hardly moves, and blinks about four times a minute. Its power mostly draws the rings together slowly and pushes them out at once. | 它很疲惫：几乎不动，一分钟大约眨眼四次。它的瞳力多半是把圆环慢慢收拢，再一下子推开。 | 疲れていて、ほとんど動かず、まばたきは一分間に四回ほどです。瞳力を使うと、たいてい輪がゆっくり縮まり、一気に押し広げられます。 |
 | | Never | Opens its lids wider for its power. | 为发动瞳力而把眼睛睁大。 | 瞳力を使うために目を見開くこと。 |
 | | Shaken | Nothing moves it, however hard you shake. When it is over, it blinks once, slowly. | 无论摇得多用力，它都不动。摇晃停下后，慢慢眨一次眼。 | どれだけ強く揺さぶっても動きません。収まると、一度ゆっくりまばたきします。 |
+| `sasuke_rinnegan` | Signature | When it looks aside, its look is there at once, with no movement between. Its power pushes the rings out. | 它看向别处时，视线直接出现在那里，中间没有移动。它的瞳力把圆环向外推开。 | よそを見るとき、視線は途中の動きなしに、いきなりそこへ移ります。瞳力を使うと、輪が外へ押し広げられます。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look is suddenly somewhere else, again and again. | 轻轻摇晃时它不动。用力摇晃时，视线一次次突然出现在别处。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が何度も、いきなり別の場所へ移ります。 |
+| `momoshiki` | Signature | It rests on you for 12 to 22 seconds. When you tap it, the rings draw in, and then it glows. | 它注视你 12 到 22 秒。点它一下，圆环收拢，然后发光。 | 12 秒から 22 秒あなたを見つめます。タップすると輪が縮まり、それから光ります。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, the rings draw in further and further, and then it glows. | 轻轻摇晃时它不动。用力摇晃时，圆环越收越紧，然后它会发光。 | 軽く揺さぶっても動きません。強く揺さぶると輪がどんどん縮まり、そのあと光ります。 |
+| `momoshiki_gold` | Signature | It rests on you for 13 to 24 seconds. When you tap it, or hold a finger on it and let go, it mostly pushes its rings out. | 它注视你 13 到 24 秒。点它一下，或者按住再松开，它多半会把圆环向外推开。 | 13 秒から 24 秒あなたを見つめます。タップするか、指を置いてから離すと、たいてい輪を外へ押し広げます。 |
+| | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
+| | Shaken | Its look does not move. When you shake hard, it pushes its rings out a little, again and again. | 它的视线不动。用力摇晃时，它一次次把圆环稍稍向外推。 | 視線は動きません。強く揺さぶると、輪を何度も少し外へ押し広げます。 |
+| `urashiki` | Signature | It is playful: it looks everywhere, and is suddenly close to you. Its power mostly pushes the rings out. | 它很爱玩：到处看，又会突然靠近你。它的瞳力多半是把圆环向外推开。 | 遊び好きです。あちこちを見て、急に近づいてきます。瞳力を使うと、たいてい輪が外へ押し広げられます。 |
+| | Never | Stays still for five seconds. | 连续五秒不动。 | 五秒間、動かずにいること。 |
+| | Shaken | Its look jumps from point to point. Then it blinks once. | 视线从一点跳到另一点。停下后眨一次眼。 | 視線が点から点へ跳びます。収まると一度まばたきします。 |
+| `urashiki_blue` | Signature | It waits: when you tap it, it answers more than a second later, and mostly pushes the rings out. When you drag, it looks at your finger at once. | 它会等：点它一下，过一秒多它才回应，多半把圆环向外推开。拖动时，它立刻看向手指。 | 待ちます。タップすると一秒以上たってから応え、たいてい輪を外へ押し広げます。ドラッグすると、すぐに指を見ます。 |
+| | Never | Uses its power without a tap. | 没有被点到就发动力量。 | タップされていないのに力を使うこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look jumps from point to point, and then it blinks once. | 轻轻摇晃时它不动。用力摇晃时，视线从一点跳到另一点，然后眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると、視線が点から点へ跳び、そのあと一度まばたきします。 |
 | `kaguya` | Signature | Its lids go down and come up very slowly, about three times a minute, and its look glides. Its power is a glow. | 眼睑非常慢地落下又抬起，一分钟大约三次，视线缓缓滑动。它的瞳力是发光。 | まぶたはとてもゆっくり閉じて開き、一分間に三回ほどです。視線は滑るように動きます。瞳力は光です。 |
 | | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
-| | Shaken | Nothing moves it, however hard you shake. When it is over, it looks at you for a long time, blinks slowly and looks away. | 无论摇得多用力，它都不动。停下后，它久久地看着你，慢慢眨眼，再看向别处。 | どれだけ強く揺さぶっても動きません。収まると長くあなたを見つめ、ゆっくりまばたきして目をそらします。 |
+| | Shaken | Nothing moves it, however hard you shake. When it is over, it looks at you for a long time. | 无论摇得多用力，它都不动。停下后，它久久地看着你。 | どれだけ強く揺さぶっても動きません。収まると、長くあなたを見つめます。 |
 
 ## Profiles
 
-Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for ten of them**, as far as numbers can say it: [ten eyes with a character of their own](#ten-eyes-with-a-character-of-their-own). The other 17 eyes still share one character and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short.
+Who each eye is, in the form of [The profile of an eye](../README.md#the-profile-of-an-eye). The profiles say how the eyes should behave. **The watch does so for 22 of them**, as far as numbers can say it: [22 eyes with a character of their own](#22-eyes-with-a-character-of-their-own). The other five share the character of the pack and one list of effects. Of Naori, Naka, Rai and Baru hardly anything is told, and their profiles are short. What the first Mangekyo of Madara can do is not known.
 
 All sources were opened on 27 December 2026. A sentence without a number is a conclusion or a choice, and says so where it matters. No source that could be opened describes how one of these people blinks.
 
 Set for all eyes of this pack by its maker, and the same in every profile: the eye is calm and sure of itself, no two blinks are alike, and now and then it glows by itself. One eye is an exception: the boy with one tomoe is frightened.
+
+![Five eyes shaken hard for three seconds: the look of the boy goes round, the pattern of Obito and Kakashi draws in with each blow, the rings of the red Momoshiki draw in further and further and he glows, those of the golden one are pushed out with each blow, and Madara fights and glows](../../../../../docs/images/shaken-uchiha.gif)
+
+*Shaken as hard as can be, from the left: Sasuke as a boy, Obito and Kakashi, Momoshiki red and golden, and Madara with the Eternal Mangekyo.*
 
 | | Rests on you | Blinks | Looks aside | A tap | Shaken |
 | --- | --- | --- | --- | --- | --- |
@@ -277,7 +320,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | Kamui, his only one. |
 | Never | Wide lids, eagerness, a glare. No `Glow` with Kamui, no `Negative`, no `Blood`, no `Heartbeat`. |
 | Not known | How Obito looks when nothing happens: he wears a mask for most of the story. |
-| Not possible yet | Kamui as an effect: an effect draws the pattern together by a fifth at most, and the change `Kamui` runs between two eyes only. A pattern that answers a blow. The test asks for two effects, and this eye has one. |
+| Not possible yet | Kamui as an effect: an effect draws the pattern together by a fifth at most, and the change `Kamui` runs between two eyes only. The test asks for two effects, and this eye has one. |
 
 **Sources.** [1] [Birthday column on Obito](https://naruto-official.com/en/news/01_1706), the official site: the gift in chapter 243, his words in chapter 629. [2] [Kakashi Hatake](https://en.wikipedia.org/wiki/Kakashi_Hatake), Wikipedia, on what the author kept of his first design. [3] [Kamui, Explained](https://gamerant.com/naruto-kamui-explained/), Game Rant. [4] [はたけカカシ](https://ja.wikipedia.org/wiki/%E3%81%AF%E3%81%9F%E3%81%91%E3%82%AB%E3%82%AB%E3%82%B7), Japanese Wikipedia. [5] Naruto: Shippuden, episode 139, as told in the [list of season 6](https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_6).
 
@@ -416,7 +459,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Turning | By itself: no. With its power: no. At a key: no, the rings change by waves (`Ripples`). Nobody could see a turn: the rings are the same all around. |
 | Habits | Weary, and hardly any movement. The longest rests of all eyes of this pack, slow blinks far apart, lids that are heavy but do not sink. Now and then the look goes to a place where nothing is and stays there: he sees something through other eyes. A conclusion from [1]. |
 | A tap | No fright and no hurry. The lids stay, and the rings begin to draw in. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. His look goes to the finger, late and slowly, and not all the way. A choice of the maker of the pack. |
 | Shaking | Weakly: unmoved. Hard: he does not jump. He lets it happen for a while, and then he pushes it all away with a single push of the rings. |
 | Effects | `RingPush`: Almighty Push, nearly always. `Glow`: Planetary Devastation, his greatest [3], very seldom and slowly. |
 | Never | Hurry, quick looks, jumps, a glare. No `Negative`, no `Blood`. |
@@ -439,7 +482,7 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Effects | The change of places: most of the time. `RingPush`, seldom: he has the powers of an ordinary Rinnegan too. [1] After a strong use the six tomoe fade for a while and come back: the eye has to recover. [1] [5] |
 | Never | A glare, haste, searching looks. No `Blood`, though he still has Amaterasu [5]: this eye is that of the Sage's gift. No `Negative`. |
 | Not known | How he blinks. How long the tomoe are gone. |
-| Not possible yet | A look that changes its place without a way: the fastest look today is still a movement. Tomoe that fade and come back. |
+| Not possible yet | A change of places as an answer to a tap: his looks aside do it already, there with the next picture. Tomoe that fade and come back. |
 
 **Sources.** [1] [The Different Kinds Of Rinnegan, Explained](https://gamerant.com/naruto-different-kind-rinnegan-explained/), Game Rant. [2] [Birthday column on Sasuke, part 2](https://naruto-official.com/en/news/01_1858), the official site. [3] [Sasuke Uchiha](https://en.wikipedia.org/wiki/Sasuke_Uchiha), Wikipedia, on how he was received. [4] [7 Best Rinnegan Abilities, Ranked](https://gamerant.com/naruto-best-rinnegan-abilities/), Game Rant. [5] [うちはサスケ](https://ja.wikipedia.org/wiki/%E3%81%86%E3%81%A1%E3%81%AF%E3%82%B5%E3%82%B9%E3%82%B1), Japanese Wikipedia: after too much use the eye hurts and the tomoe vanish.
 
@@ -452,12 +495,12 @@ Set for all eyes of this pack by its maker, and the same in every profile: the e
 | Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | A hand that is held out to you. The eye looks straight ahead and hardly ever aside, and measures you for a long time. Blinks as seldom as an eye may: a palm does not tire. A conclusion from [2] and [3]. |
 | A tap | What touches him, he takes: the rings begin to draw in at the place and in the moment of the tap, without a stare before it. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. They draw in while the finger is there: what touches him, he takes. A choice. |
 | Shaking | Weakly: takes no notice. Hard: he takes that too. With each blow the rings draw in a little further, the look does not move, and at the end the eye glows with all that he has gathered. |
 | Effects | The rings that only draw in: most of the time. `Glow`: what he has taken, seldom, and best after hard shaking. |
 | Never | Fright, tiredness, lids that sink, a look that searches. No `RingPush`: that is Nagato's, and this hand does not push. No `Negative`, no `Blood`. |
 | Not known | How an eye in a palm closes. No source that could be opened says it. |
-| Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. An answer to shaking that gathers something. |
+| Not possible yet | An eye that becomes darker: the light can only grow. Rings that draw in without being pushed out after it. |
 
 **Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia, on Momoshiki. [2] [Every Major Villain Ranked By Likability](https://www.cbr.com/boruto-villains-ranked-best-worst-likable/), CBR. [3] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [4] [Every Otsutsuki And Their Ultimate Jutsu, Explained](https://gamerant.com/naruto-otsutsuki-ultimate-jutsu-explained/), Game Rant.
 
@@ -519,7 +562,7 @@ Many Uchiha have the eyes with one, two and three tomoe. Here they are one perso
 | Effects | `Turn` with the stop: most of the time. `Clench`, short: the fright. The glow that all eyes have now and then is weak here. |
 | Never | A long stare, a glare, menace, contempt, lids half down. No `Negative`, no `Blood`. |
 | Not known | How he blinks. |
-| Not possible yet | Dizziness. A turn that stops on the way. `Clench` is not in the list of this pack. |
+| Not possible yet | A tomoe that sways while he is dizzy: his look goes round, and the pattern keeps still in it. A turn that stops on the way. `Clench` is not in the list of this pack. |
 
 **Sources.** [1] [Birthday column on Sasuke, part 1](https://naruto-official.com/en/news/01_1856), the official site, beside chapters 220 to 225. [2] [All Eyes Of Sasuke Uchiha, Ranked](https://www.cbr.com/naruto-sasuke-uchiha-eyes-sharingan-rinnegan-ranked/), CBR.
 
@@ -662,12 +705,12 @@ Three Uchiha from the story that Itachi tells of Izanagi. One source could be op
 | Turning | By itself: no. With its power: no. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | As those of the red eye, but he looks down on you now: the lids are a little lower, and the look rests longer. A conclusion from [2]. |
 | A tap | The answer comes at once and is greater than the tap. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. Nothing happens while the finger is there. When it has gone he uses his power: he gives back. A choice. |
 | Shaking | Weakly: takes no notice. Hard: gives each blow back, with a push of the rings for each. |
 | Effects | `RingPush`: most of the time. `Glow`: seldom, and stronger than that of the red eye. |
 | Never | Fright, tiredness, a look that searches. No `Negative`, no `Blood`. |
 | Not known | How he blinks. Which of his eyes the drawing is, the one on the forehead or those in the palms: both are yellow. |
-| Not possible yet | A push of the rings without the drawing in before it. An answer to each blow. |
+| Not possible yet | A push of the rings without the drawing in before it. |
 
 **Sources.** [1] [List of Naruto characters](https://en.wikipedia.org/wiki/List_of_Naruto_characters), Wikipedia. [2] [The 10 Best Villains From The Naruto Movies, Ranked](https://www.cbr.com/naruto-best-movie-villains-ranked/), CBR. [3] [The Overpowered Blue Rinnegan, Explained](https://gamerant.com/naruto-overpowered-blue-rinnegan-explained/), Game Rant: the yellow Rinnegan "far surpassed even" the red one.
 
@@ -680,7 +723,7 @@ Three Uchiha from the story that Itachi tells of Izanagi. One source could be op
 | Turning | By itself: no. With its power: no whole turn. At a key: no, by waves. Nobody could see a turn: the rings are the same all around. |
 | Habits | As those of his red eye, but with fewer looks, and he waits: he already knows what you will do. [3] The lids are not bored any more. |
 | A tap | He lets it happen, and then he undoes it: the lids and the look go the way back. |
-| A finger | Nothing to be seen: the rings are the same all around. |
+| A finger | The rings do not turn: they are the same all around. His look is at the finger at once and goes with it, and he blinks when it has gone. A choice, made from [3]. |
 | Shaking | Weakly: he waits. Hard: he fights, and afterwards the last jump runs back once. |
 | Effects | The way back: most of the time. `RingPush`: seldom. `Glow`: seldom. |
 | Never | Fright, weariness. No `Negative`, no `Blood`. |

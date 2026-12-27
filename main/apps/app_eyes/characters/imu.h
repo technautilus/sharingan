@@ -22,10 +22,15 @@ namespace eyes::feel {
 inline constexpr Listed Effects[] = {{"Loom"}};
 
 // What it does next: it rests on you, then its look sweeps aside, and so in turn. A glance never comes twice in a row.
-inline constexpr int GlanceOf = 70;
+inline constexpr int GlanceOf = 62;
 inline constexpr int AwayOf   = 0;
 inline constexpr int StareOf  = 20;  // Its stare is that it comes a little nearer: see StareNear.
 inline constexpr int EmberOf  = 0;
+
+// What it does by itself: it looks down at those who kneel before the throne.
+inline constexpr int GestureOf      = 8;
+inline constexpr float GestureEvery = 40.0f;
+inline constexpr Listed Gestures[]  = {{"FromAbove"}};
 
 // A blink: slow, whole, and alone. The rest before it is short enough that nothing stands still for long.
 inline constexpr float LidShut     = 0.22f;
@@ -81,6 +86,15 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 inline constexpr float CastEvery    = 60.0f;
 inline constexpr int CastOf         = 3;
+// A tap makes nothing hurry: for a moment nothing happens, and a look that was aside comes to you slowly.
+inline constexpr float TapWaitFrom = 0.3f;
+inline constexpr float TapWaitTo   = 0.6f;
+inline constexpr float TapComes    = 0.8f;
+// No blink and no look aside before it. Afterwards the eye is back where it was, without a blink.
+inline constexpr int BlinkBefore     = 0;
+inline constexpr int AsideBefore     = 0;
+inline constexpr int BlinkAfterPower = 0;
+inline constexpr int FollowOf        = 0;
 
 // Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. When that is over it waits a moment and
 // blinks once, slowly.
@@ -89,7 +103,11 @@ inline constexpr After AfterShake = After::SlowBlink;
 
 // Nothing turns its pattern: no finger, no power and no change. It takes no notice of a finger, and goes on with what
 // it does.
-inline constexpr bool Turns      = false;
-inline constexpr Finger OnFinger = Finger::Nothing;
+inline constexpr bool Turns        = false;
+inline constexpr Finger OnFinger   = Finger::Nothing;
+inline constexpr bool FingerBlinks = true;  // When it has gone, one blink says that it was felt.
+
+// What its profile says that it never does.
+inline constexpr std::string_view Never[] = {"light", "turns", "tires", "looks away", "HawkStrike", "Quarry"};
 
 }  // namespace eyes::feel

@@ -23,7 +23,7 @@ std::vector<Lean> leans(Effect& effect, const EyeDesign& eye, uint32_t seed, flo
     return all;
 }
 
-// It shakes four to six times, never evenly, and the lower lid is up. Then only that is left for a moment, and then the
+// It shakes four to six times, never evenly, and it grins. Then only that is left for a moment, and then the
 // lids fly open and it is much nearer than any jerk brought it.
 int main()
 {
@@ -59,7 +59,8 @@ int main()
         assert(shown.poses[there + 20].near > 0.14f);
         const std::vector<Lean> lids = leans(laugh, eye, seed, 5.0f);
         assert(int(lids.size()) == count);
-        for (int i = jerks[1]; i < there - 3; ++i) assert(lids[i].lower > 0.4f && lids[i].upper > 0.1f);
+        for (int i = jerks[1]; i < there - 3; ++i)
+            assert(lids[i].smile > 0.55f && lids[i].lower > 0.08f && lids[i].upper > 0.1f);
         assert(lids[there + 6].lower < -0.7f && lids[there + 6].upper < -0.7f);
     }
     std::printf("laugh: %d to %d jerks\n", fewest, most);

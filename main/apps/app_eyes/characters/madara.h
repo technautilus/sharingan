@@ -59,9 +59,12 @@ inline constexpr int OpenOf         = 88;
 inline constexpr int StillOf        = 12;
 inline constexpr float OpenLeast    = 0.8f;
 
-// Weak shaking leaves him cold. In a hard one he strikes heavily, and glows with pleasure for a long time after it.
+// Weak shaking leaves him cold: he blinks once when it is over. In a hard one he strikes heavily, and glows with
+// pleasure for a long time after it.
 inline constexpr Shake OnShake     = Shake::Unmoved;
 inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::Glare;
 inline constexpr float LockFrom    = 0.24f;
 inline constexpr float LockTo      = 0.5f;
 inline constexpr float FightNear   = 0.85f;

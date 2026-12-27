@@ -12,7 +12,7 @@
 
 namespace eyes::feel {
 
-inline constexpr int GlanceOf = 85;  // He has sensed something.
+inline constexpr int GlanceOf = 0;  // His look aside is his gesture, below.
 inline constexpr int AwayOf   = 0;
 inline constexpr int StareOf  = 0;
 inline constexpr int EmberOf  = 0;
@@ -32,13 +32,14 @@ inline constexpr int HalfOf        = 0;
 inline constexpr int BriefOf       = 0;
 inline constexpr int LongOf        = 0;
 
-// One fast jump to a far point, and he holds it. That it lies above the level is said by his style: LookUp, LookDown.
+// No plain glance, and none after the first blink either: that one goes to both sides. How far his gesture looks is
+// said there, and that it lies above the level by his style: LookUp, LookDown.
 inline constexpr float JumpEach     = 0.028f;
 inline constexpr float BlinkJump    = 100.0f;  // No blink on the way.
-inline constexpr float SideFrom     = 0.88f;
-inline constexpr float SideTo       = 0.98f;
-inline constexpr float SideLockFrom = 0.80f;
-inline constexpr float SideLockTo   = 1.20f;
+inline constexpr float SideFrom     = 0.0f;
+inline constexpr float SideTo       = 0.0f;
+inline constexpr float SideLockFrom = 0.0f;
+inline constexpr float SideLockTo   = 0.0f;
 inline constexpr float TinyJump     = 0.006f;
 
 // A tap does not startle him: the effect moves the lids, and begins almost at once. It costs him nothing. How long he
@@ -60,19 +61,24 @@ inline constexpr float CastHoldFrom = 0.10f;
 inline constexpr float CastHoldTo   = 0.30f;
 inline constexpr float PaceVaries   = 0.15f;
 
-// Shaking does not move him, weak or hard. When it is over he looks at you for a moment, blinks, and looks away to
-// something that he has sensed.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::Gaze;
-inline constexpr float AfterFrom   = 0.4f;
-inline constexpr float AfterTo     = 0.7f;
-inline constexpr float FightFrom   = 0.15f;
-inline constexpr float FightUntil  = 0.08f;
-inline constexpr float GlareGlow   = 0.0f;
+// Shaking does not move him, weak or hard. When it is over he blinks, and after hard shaking he looks aside once,
+// to something that he has sensed.
+inline constexpr Shake OnShake        = Shake::Unmoved;
+inline constexpr Shake OnShakeHard    = Shake::AsWeak;
+inline constexpr After AfterShake     = After::Blink;
+inline constexpr After AfterShakeHard = After::Gesture;
+inline constexpr float FightFrom      = 0.15f;
+inline constexpr float FightUntil     = 0.08f;
+inline constexpr float GlareGlow      = 0.0f;
 
 // He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
 inline constexpr Listed Effects[] = {{"Sense"}};
-inline constexpr Listed Gestures[] = {{"none"}};  // The grin after the shaking is that of Naruto himself.
+// He has sensed a tap before it comes. No blink before it, and no look aside: that is how his power begins.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+// When his look leaves you by itself it is this: up and aside, to one side, with lids that narrow a little.
+inline constexpr int GestureOf      = 85;
+inline constexpr float GestureEvery = 0.0f;
+inline constexpr Listed Gestures[]  = {{"Notice"}};
 
 }  // namespace eyes::feel

@@ -3,16 +3,19 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// Every eye of the pack turns its pattern: a finger that goes around the middle takes it along. It is for a pack whose
-// eyes are all of that kind, as those of the watch as it comes. Their characters say it (Turns), and a character of a
-// single eye that says no would take it from that eye alone, which no other test would find.
+// Whose pattern goes with a finger, in the watch as it comes: a finger goes around the middle of each eye. All that
+// have a shape that one can see turn do so. Four Rinnegan are rings that are the same all around, and do not. Their
+// characters say it (Turns), and one that says it wrongly would be found by no other test.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <string>
 
 using namespace eyes;
+
+constexpr const char* Rings[] = {"nagato", "momoshiki", "momoshiki_gold", "urashiki_blue"};
 
 int main()
 {
@@ -21,7 +24,9 @@ int main()
     int number             = 0;
     for (const EyeDesign& eye : designs()) {
         const std::string who = eye.name;
-        need(characters::of(eye).turns, who + ": its character says that it turns");
+        const bool turns =
+            std::none_of(std::begin(Rings), std::end(Rings), [&](auto name) { return eye_named(name) == number; });
+        need(bool(characters::of(eye).turns) == turns, who + ": its character says whether it turns");
         const auto screen = std::make_unique<EyeScreen>(number++);
         uint32_t now      = 1000;
         const auto step   = [&](bool down, float angle) {
@@ -35,6 +40,10 @@ int main()
         const float before = screen->figure().turnedByHand();
         for (int i = 0; i < Pictures; ++i) step(true, Around * float(i) / Pictures);
         const float turned = std::fabs(std::remainder(screen->figure().turnedByHand() - before, 6.2831853f));
+        if (!turns) {
+            need(turned == 0.0f, who + ": the finger does not turn its rings, " + std::to_string(turned));
+            continue;
+        }
         need(turned > 0.5f * Around, who + ": the finger takes its pattern along, " + std::to_string(turned));
     }
 }

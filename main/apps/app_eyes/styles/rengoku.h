@@ -5,7 +5,7 @@
  */
 #pragma once
 // For single eyes of a pack: the eye of Kyojuro Rengoku in Demon Slayer: Kimetsu no Yaiba, after stills of the anime.
-// It says what it changes, and all else is the style of its pack, which is kimetsu.
+// It says what it changes, and all else is the style of its pack, which is tanjiro.
 #include "../engine/model/eye_design.h"
 #include "../engine/kinds/outline.h"
 
@@ -53,5 +53,11 @@ inline constexpr float TipOutDrop   = -0.26f;
 
 // Mine: near the tone of a small picture of him by day. In the still the light of his fire lies on it.
 inline constexpr Rgb Skin = {248, 220, 184};
+
+// The fold: a fine line close above the broad one, from corner to corner but for their last part.
+inline constexpr float Fold     = 0.030f;
+inline constexpr float FoldAway = 0.30f;
+inline constexpr float FoldIn   = 0.40f;
+inline constexpr float FoldOut  = 0.30f;
 
 }  // namespace eyes::feel

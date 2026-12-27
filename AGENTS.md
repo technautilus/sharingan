@@ -52,24 +52,11 @@ First decide which one yours is. One that mixes both should be split: the engine
 | Which effects mean something in its story? | For each effect of the pack: what it stands for |
 | What does it never do? | Effects, movements and moods that would be wrong |
 
-**What suits whom, in short.** A place to begin, not a choice to take over. The material decides. [The full table](docs/DEVELOPMENT.md#what-suits-whom) has the numbers for each kind, [another](docs/DEVELOPMENT.md#whose-trait-it-is) says whose trait each effect and each change is, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
-
-| Kind of character | Begin with | Rather not |
-| --- | --- | --- |
-| Calm, in control (Itachi, Makima) | Few slow blinks, a long look, unmoved when shaken | Wide lids, trembling, heartbeat |
-| Proud (Madara, Grimmjow) | Lids half lowered, slow looks, one strong push | Dizziness |
-| Hot-headed, warm (Naruto, Rengoku) | Fast blinks, wide open, looks about | A long, cold stare |
-| Gentle (Tanjiro, Sakura) | Soft blinks, focused at a tap | Negative, blood |
-| Childlike, sleepy (Nezuko) | Lids that sink, short curious looks | Menace |
-| Hunter, animal (Orochimaru, Mihawk) | Waits without a blink, then strikes | Restless looks |
-| Empty (Ulquiorra) | Nothing moves without need | Trembling |
-| Mad (Hollow Ichigo) | Uneven blinks, sudden jumps | A regular rhythm |
-| Does not sleep (Gaara) | A fixed look, hardly a blink | Half-shut lids |
-| Not human (Kaguya) | Long, slow movements | Nervous ones |
+**From the profile to the lines.** [What suits whom](docs/DEVELOPMENT.md#what-suits-whom) has fifteen kinds of people: what is seen, the line that says it, and an eye that does it. Read it with the profile beside you, and take only what the profile supports. [Whose trait it is](docs/DEVELOPMENT.md#whose-trait-it-is) says the same of each effect and each change, and [an example](docs/DEVELOPMENT.md#from-a-source-to-a-number) goes from three sources to a file.
 
 **When nobody answers.** Research as far as it goes. For what stays unknown, take the quiet value, the one with which less happens: no turn, no glow by itself, no effect without a meaning. [The quiet values](main/apps/app_eyes/characters/README.md#quiet-values) are what `characters/plain.h` has: leave the number out. List each of these as open in the pull request.
 
-**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`.
+**Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. For a character without a pack it goes into its part of `characters/README.md`, until a pack names it. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`.
 
 **Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. If one of two eyes does not turn, the change between them does not turn either: [Changes for an eye that does not turn](main/apps/app_eyes/changes/README.md#changes-for-an-eye-that-does-not-turn).
 
@@ -121,7 +108,7 @@ All from the top of the repository. The path of the repository must not contain 
 
 | Command | What it proves | Needs | Time |
 | --- | --- | --- | --- |
-| `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page | Python, git | A second |
+| `python3 tools/check.py folders` | The boundary of the engine, every link of the pages, every path on this page, what the guide suggests for a character | Python, git | A second |
 | `python3 tools/check.py drawings` | The table of the eyes is what the drawings give | Python 3.12 | Under a minute, more the first time |
 | `python3 tools/check.py tests` | All tests of the computer: the default, every part and every pack. GitHub deals them out to four machines by itself (`tools/test_shares.py`): a new test needs nothing for it | CMake, Ninja, zlib, a C++20 compiler | On 4 cores half an hour to build, and 10 minutes to run |
 | `python3 tools/check.py sheets` | Every pack has a character and a style, no two characters are the same, and no eye does what it says it never does. Names each number that nobody has chosen | The same | A minute |
@@ -165,6 +152,7 @@ idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build          
 idf.py -B build/measure -DIDF_TARGET=esp32s3 -DSTOPWATCH_EYES_PROFILE=ON build   # the measuring firmware
 python3 tools/compare_objects.py build/objects-before build/esp-idf/main         # what a change did to the machine code
 python3 tools/watch_count/count.py build/measure sasuke_eternal Glow             # cycles for each part of a picture: counted, not measured
+python3 tools/fast_memory.py build/kimetsu build                                 # what a pack takes of the fast memory, beside the default
 ```
 
 If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
@@ -184,7 +172,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
-10. **Fast memory is nearly used up:** about 20 KB were left with the default when it was measured, the largest piece 13 KB. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
+10. **Fast memory is nearly used up:** 28 KB are left with the default while it is measured, the largest piece 16 KB, and 10 KB with some packs. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
 11. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 12. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 13. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.
@@ -201,7 +189,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | --- | --- | --- | --- | --- | --- |
 | Pattern and colours of an eye | `tools/eyes/patterns/<name>.py` | `EYES_ORDER` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), or the editor of the [living page](https://yunho7687.github.io/irisling/) | Numbers | `eye_pack_test_<pack>`, `eye_change_test_<pack>` |
 | Which way the pattern stands | `upright` in the same file | | [An eye that stands upright](main/apps/app_eyes/README.md#an-eye-that-stands-upright), or the editor | Numbers | `eye_pack_test_<pack>` |
-| Shape of the eye: lids and their faces (a smile, worry, anger), white, shadow, line around the iris, size of the iris, line along the lids, skin | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
+| Shape of the eye: lids and their faces (a smile, worry, anger), white, shadow, line around the iris, size of the iris, line along the lids, skin, the shade and the fold on it | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
 | How the eye behaves, whether its pattern turns, what it does under a finger | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
@@ -228,7 +216,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 | **An effect** | For one eye: [its profile](#understand-the-character-first) first. Then [Add an effect](main/apps/app_eyes/README.md#add-an-effect), [what is dear and what is cheap](docs/PERFORMANCE.md#for-a-maker-what-is-dear-and-what-is-cheap), `effects/glow.h`, `engine/play/track.h` | `effects/<name>.h`, one `#include` in `effects/effects.h`, `tests/effects/<name>_test.cpp`, its entry in `effects/README.md` | `effect_<name>_test`, `effect_effects_test_all_effects`, `eye_cost_all_effects` |
 | **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |
 | **A style** (shape of the eye) | [Make a style](main/apps/app_eyes/README.md#make-a-style), `styles/uchiha.h`, `styles/dark.h` for a short one | `styles/<name>.h`, its entry in `styles/README.md` | `eye_style_test_<name>`, `eye_cost_style_<name>` |
-| **A character** | [The profile](#understand-the-character-first) first. Then [Make a character](main/apps/app_eyes/README.md#make-a-character), `characters/uchiha.h`, `characters/still.h` for a short one | `characters/<name>.h`, its entry in `characters/README.md` | `eye_character_test_<name>`, `eye_cost_character_<name>` |
+| **A character** | [The profile](#understand-the-character-first) first. Then [What suits whom](docs/DEVELOPMENT.md#what-suits-whom), [Make a character](main/apps/app_eyes/README.md#make-a-character), `characters/plain.h` to begin with, `characters/still.h` for a short one | `characters/<name>.h`, its entry in `characters/README.md` | `eye_character_test_<name>`, `eye_cost_character_<name>` |
 | **A number of a style or a character** (engine) | `engine/kinds/style.h` or `engine/kinds/habits.h`, and who reads it: `engine/view/lids.cpp`, `engine/view/eyeball.h`, `engine/model/life.h` | One new line at the end of the list, the code that reads it, the guide; for a style its name in the other languages in `tools/eyes_web/page/words/` | `eye_styles_test`, `eye_characters_test`, all tests, the proof below |
 | **A field of an eye** (engine) | `engine/model/eye_design.h`, `tools/eyes/drawing.py`, `tools/eyes/bake_eyes.py` | These three, the code that reads the field, `tools/eyes/drawing_test.py`, and the editor in `tools/eyes_web/` if it is to say it | `check.py drawings page tests` |
 | **A part of the drawing** (engine) | [How one picture is made](docs/ARCHITECTURE.md#how-one-picture-is-made), [the traps](docs/PERFORMANCE.md#traps), `engine/view/eye_screen.cpp`, and `engine/view/skin.h` or `engine/view/lid_line.h` as the latest examples | A pair of files in `engine/view/`, `engine/view/eye_screen.cpp`, the list `SOURCES` in `tests/eye_faults.py` (the builds find the file by themselves), a count in `tests/eye_cost.h` and its word in the other languages in `tools/eyes_web/page/words/`, a test of its own | All tests, the proof below, a run on a watch by a maintainer |

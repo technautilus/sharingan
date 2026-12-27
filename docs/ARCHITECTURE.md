@@ -155,7 +155,7 @@ flowchart TD
 2. **Lids.** The lids are not painted. They remove the light where they stand and leave the colour of the night, black. Under the upper lid lies a shadow with a clean edge.
 3. **Lid line.** Some styles have a line along the lids. The default watch has none.
 4. **Halo.** If the eye glows, the light of the iris lies around it. It also reaches beyond the lids, much weaker.
-5. **Skin.** Some styles have a colour around the eye, to the rim of the screen or fading into the night. It lies outside the opening of the lids and their line. Without a skin this area is black.
+5. **Skin.** Some styles have a colour around the eye, to the rim of the screen or fading into the night. It lies outside the opening of the lids and their line. Without a skin this area is black. A style can paint two things on it that move with the lids: a shade around the line, and a fold above the upper lid.
 6. **Blood.** It hangs from the lower lid and runs over everything below.
 7. **Negative.** It comes last, because it inverts the finished pixels, whatever they are.
 
@@ -185,7 +185,7 @@ flowchart TD
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
     def["packs/left_out.h<br/>nobody's, for each line that is left out"] --> choice
-    choice --> lids["styles/kimetsu.h"]
+    choice --> lids["styles/tanjiro.h"]
     choice --> habits["characters/plain.h"]
     choice --> powers["effects/effects.h<br/>the list of the effects"]
     choice --> ways["changes/changes.h<br/>the list of the changes"]
@@ -209,6 +209,7 @@ The engine does not open or read most of a pack at run time. The names in the pa
 | ... the size of the iris, how round the ball is | The same file | *Prepare:* `Eyeball` and `EyeRaster`: where each point lies. Sheet 1 |
 | ... the line along the lids | The same file | *Prepare:* `Lids` with `LidLine`. Sheet 3 |
 | ... the skin | The same file | *Prepare:* `Skin`. Sheet 5 |
+| ... the shade and the fold on the skin | The same file | *Prepare:* `Paint`. The end of sheet 5 |
 | **A style for single eyes** | `EYES_STYLES` | The same stages. It is put on in a picture that shows no lids |
 | **How it behaves** (a character), also for single eyes | `characters/<name>.h`. `EYES_CHARACTER`, `EYES_CHARACTERS` | *Move:* only `Life`. The drawing never sees it |
 | **Its powers** (effects) | `effects/<name>.h`. `EYES_EFFECTS` | *Move:* `Life` asks the list for one that this eye can show. The player moves the pose with it. Then it is seen in the sheets that read that number: `Glow` in 1 and 4, `Split` and `Turn` in 1, the blood in 6, the negative in 7 |
@@ -283,7 +284,9 @@ A change (`changes/`) is a set of numbers, `Change` in `engine/kinds/change.h`: 
 
 The **lid line** (`LidLine`) lies along the outside of the opening. The **skin** (`Skin`) is a round patch of one colour around the middle of the screen. It must be larger than the eye: a smaller one looks like a hole in the dark. It does not move when the lids move, so a strip that contains only skin is the same in the next picture and is not sent again. When the eye wakes, the skin appears in eight steps and not gradually in every picture, because each step sends the whole patch.
 
-Both cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
+On the skin lies what a style paints there (`Paint`): a **shade** around the lid line and a **fold** above the upper lid. Both are made from the outer edges of the line, so they follow it. Paint only takes light away: a pixel keeps a part of each of its colours, so the light of a halo stays visible on it. Its tables and its code are not in the fast memory.
+
+All of these cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
 
 ## Fast memory
 
@@ -291,11 +294,11 @@ Three memories are available. The names in the code decide which one is used:
 
 | Memory | Size | Who gets it |
 | --- | --- | --- |
-| **Fast memory**, inside the chip | 512 KB for everything, about 20 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
+| **Fast memory**, inside the chip | 512 KB for everything, 28 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
 | PSRAM, a chip of its own | 8 MB | `make_slow()`: everything else, including the screen object itself |
 | Memory of the clock (RTC) | 8 KB | Not to be used. The SDK allocates it as "internal", and it is several times slower |
 
-A table in the wrong memory still works, but slowly. So the app writes one line into the log when it opens: `fast memory left: …, largest piece …, parts outside: none`. It must end with `none`. A lid line adds 1.3 KB to the table of the lids, a skin takes 1.5 KB of its own, and the code of both 2.5 KB more.
+A table in the wrong memory still works, but slowly. So the app writes one line into the log when it opens: `fast memory left: …, largest piece …, parts outside: none`. It must end with `none`. A lid line adds 2 KB to the table of the lids, a skin takes 3 KB of its own, and the code of both 6.7 KB more. The build counts all of it, and warns if less than 8 KB stay free: [Too little fast memory](PERFORMANCE.md#too-little-fast-memory).
 
 ## How speed is measured
 

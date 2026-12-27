@@ -50,8 +50,11 @@ inline constexpr int OpenOf      = 85;
 inline constexpr int StillOf     = 5;
 inline constexpr float OpenLeast = 0.7f;
 
-// He starts at the weakest shaking, looks for what it was, and does not glare. He stays awake for long.
+// He starts at the weakest shaking, looks for what it was, and does not glare. When it is hard he gets dizzy: his look
+// goes round and round until he blinks it away. No spiral: his tomoe stays to be seen. He stays awake for long.
 inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr Shake OnShakeHard = Shake::Dizzy;
+inline constexpr Sign Daze         = Sign::None;
 inline constexpr After AfterShake = After::Blink;
 inline constexpr float FightFrom  = 0.08f;
 inline constexpr float FightUntil = 0.05f;
