@@ -142,14 +142,14 @@ It peeks to the left and to the right, near or as far as the corner, for an inst
 
 The pack [`naruto`](../packs/naruto/README.md) has one person in four states, and each state behaves in its own way. [Their profiles](../packs/naruto/README.md#profiles) say why, with the sources.
 
-| Name | What it is like | Shuts, in a minute | Looks aside, in a minute |
-| --- | --- | --- | --- |
-| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy, and grins when it is over. | 26 times, fast | 10 times |
-| `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. | 8 times, fast | never |
-| `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. | 7 times, slowly | 8 times, a little way, gliding |
-| `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 9 times, evenly | 9 times |
+| Name | What it is like | Shuts, in a minute | Looks aside, in a minute | Its gesture, in a minute |
+| --- | --- | --- | --- | --- |
+| `naruto` | He never rests, and is glad of a tap: his lids fly open. Shaken, he gets dizzy, and laughs when it is over. | 25 times, fast | 12 times | `Cheer`, 2 times |
+| `kyuubi` | Rage held back. His look never leaves you, his iris trembles all the time, and now and then it draws tight. A finger does not move him. | 8 times, fast | never | `Sneer`, 1 to 2 times |
+| `sennin` | Nothing about him is fast. His look glides a little way and back. Weak shaking does not reach him, hard shaking breaks his stillness. A finger does not move him. | 6 times, slowly | 6 to 7 times, a little way, gliding | `DeepBreath`, 1 to 2 times |
+| `rikudo_sennin` | Calm and certain. His look jumps far aside, holds the point, and jumps back. No shaking moves him. | 10 times, evenly | 9 times, always as his gesture | `Notice`, 9 times |
 
-The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`.
+The iris of `kyuubi` trembles with the tiny jumps that every look has: `TinyJump` is smaller than that of others, and `TinyFrom` and `TinyTo` bring six or seven of them in a second. He has 0 for `SideFrom` and `SideTo`, so not even the look around after the first blink is seen. `sennin` glides because `JumpLeast` is 0.8 s: every way of his look takes so long, however short it is. That `rikudo_sennin` looks up and aside, and never down, is said by his [style](../styles/rikudo_sennin.h), with 0 for `LookDown`, and by his gesture. The four [gestures](../README.md#gestures) were made for them: [what they look like](../packs/naruto/README.md).
 
 ## hinata, neji, toneri and boruto
 

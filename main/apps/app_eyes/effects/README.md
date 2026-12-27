@@ -197,6 +197,50 @@ The eye has noticed what nobody else sees. Its look is up and aside at once and 
 - **Its file:** [`sense.h`](sense.h), a description
 - **Made by:** Yunho Ding, with Claude
 
+### `cheer`
+
+<img src="../../../../docs/images/cheer.gif" width="233" alt="A blue eye blinks, shuts in a bow as eyes do that laugh, and opens in a grin with the lower lid pushed up">
+
+The eye is glad to see you. It blinks once, fast, then it laughs: the lids shut and bend up, and stay so for half a second. It opens in a grin, which is gone after another second. It is small, and made for the list `Gestures` of a character: Naruto Uzumaki, who wants to be noticed, does it by himself, and when he has been dizzy. How far the grin goes and the shut lids bend is said by the character, with [`SmileMost` and `LaughMost`](../README.md#how-far-a-face-goes). An eye without them only blinks twice.
+
+- **Which eyes:** all
+- **To have it:** name `Cheer` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`cheer.h`](cheer.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `sneer`
+
+<img src="../../../../docs/images/sneer.gif" width="233" alt="A red eye with a slit and an angry upper lid: the lower lid creeps up to the pupil, stays for a second, and lets go">
+
+The lower lid creeps up, stays for a good second, and lets go. The upper one comes a little way to meet it. Under an angry upper lid that is a sneer; an eye with level lids would seem to smile. It is made for the list `Gestures`: Naruto with the Nine-Tails does it by himself. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes): 0.5 for him.
+
+- **Which eyes:** all
+- **To have it:** name `Sneer` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`sneer.h`](sneer.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `deep_breath`
+
+<img src="../../../../docs/images/deep_breath.gif" width="233" alt="A golden eye with a lying bar: the upper lid sinks slowly half way while the bar draws together a little, then the lid rises a little higher than before and comes to rest">
+
+One deep breath. The upper lid sinks half way in two seconds, and the pattern draws together a little. Then the lid rises, a little higher than it was, and all of it comes to rest. Nothing about it is fast, and the eye never shuts. It is made for the list `Gestures`: Naruto in Sage Mode, who has to be still, does it by himself, and when hard shaking has broken his stillness. `gather` has other marks: there no lid moves while the pattern draws together.
+
+- **Which eyes:** all
+- **To have it:** name `DeepBreath` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`deep_breath.h`](deep_breath.h), a description
+- **Made by:** Yunho Ding, with Claude
+
+### `notice`
+
+<img src="../../../../docs/images/notice.gif" width="233" alt="A yellow eye with a cross as its pupil looks up and aside at once, holds the look with lids a little narrower, and looks back at you">
+
+The look jumps up and aside, to a place where there is nothing. It stays for about a second, with lids that are a fifth narrower, and jumps back to you. The dice say to which side. It is made for the list `Gestures`: Naruto in Six Paths Sage Mode does it instead of glancing about. It is the beginning of `sense`, his power, without the wider eye and the light after it.
+
+- **Which eyes:** all
+- **To have it:** name `Notice` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **Its file:** [`notice.h`](notice.h), a description
+- **Made by:** Yunho Ding, with Claude
+
 ### `strike`
 
 <img src="../../../../docs/images/strike.gif" width="260" alt="Orochimaru's eye: the iris draws back slowly while the lids close in, is large before you at once with wide open lids, and sinks back">
