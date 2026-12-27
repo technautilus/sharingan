@@ -39,6 +39,35 @@ void free(void*)
 }
 }
 
+// A firmware with STOPWATCH_EYES_FROM_FILE asks for what the eyes wear while it runs. Here it gets what its pack says, from
+// the slow memory, where the compiler does not know it: so it does the work that it does with the numbers of a file.
+template <typename One, std::size_t count>
+const One& from_memory(const std::array<One, count>& all, const One& one)
+{
+    static One* place = nullptr;
+    if (!place) {
+        place = static_cast<One*>(malloc(sizeof all));
+        for (std::size_t i = 0; i < count; ++i) place[i] = all[i];
+    }
+    return place[&one - all.data()];
+}
+#ifdef EYES_STYLES_LIVE
+const Style& styles::given(const EyeDesign& eye)
+{
+    return from_memory(All, built(eye));
+}
+#endif
+#ifdef EYES_CHARACTERS_LIVE
+const Habits& characters::given(const EyeDesign& eye)
+{
+    return from_memory(All, built(eye));
+}
+const Shares& characters::given_shares(const EyeDesign& eye)
+{
+    return built_shares(eye);
+}
+#endif
+
 int main()
 {
     const int eye = sim_given(0), power = sim_given(1), pictures = sim_given(2), from = sim_given(3);
