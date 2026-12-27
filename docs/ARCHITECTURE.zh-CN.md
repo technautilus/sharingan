@@ -180,7 +180,7 @@ flowchart TD
     opt["EYES_PACK=kimetsu<br/>（不指定时为 uchiha）"] --> cmake["choice.cmake<br/>检查包是否存在"]
     cmake --> choice["choice.h"]
     packh["packs/kimetsu/pack.h<br/>EYES_STYLE, EYES_ORDER, ..."] --> choice
-    def["packs/uchiha/pack.h<br/>补充省略的行"] --> choice
+    def["packs/left_out.h<br/>补充省略的行，不属于任何人"] --> choice
     choice --> lids["styles/kimetsu.h"]
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>效果的清单"]
