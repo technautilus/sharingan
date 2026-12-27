@@ -190,9 +190,6 @@ inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
 inline constexpr int MostLooks = 17, MostCharacters = 17;  // That of the pack, and 16 for single eyes.
-// The iris of the look of the pack, for which the engine makes its tables: a larger one leaves no room for the light around
-// it, and a smaller one too little for the edges of an eye. The two numbers move to engine/kinds/style.h, beside its table.
-inline constexpr float LeastIris  = 0.27f, MostIris = 0.76f;
 inline constexpr float Farthest   = 270.0f;  // Nothing of an eye lies further from its middle, as in bake_eyes.py.
 
 /**
@@ -366,11 +363,19 @@ constexpr Unit unit_of(HabitField::Unit unit)
 constexpr Field field_of(const StyleField& one)
 {
     const bool bytes = one.type == StyleField::Type::Flag || one.type == StyleField::Type::Colour;
-    const bool iris  = one.place == offsetof(Style, iris_size);
-    return {.number = one.number, .name = one.name, .type = bytes ? Type::U8 : Type::F32, .count = uint8_t(one.numbers()),
-            .held = Held::Same, .unit = unit_of(one.unit), .own = 0.0f, .least = one.least,
-            .greatest = iris ? std::min(one.greatest, MostIris) : one.greatest, .place = one.place, .text = nullptr,
-            .begins = true, .within = iris ? &Sizes::iris : nullptr};
+    return {.number   = one.number,
+            .name     = one.name,
+            .type     = bytes ? Type::U8 : Type::F32,
+            .count    = uint8_t(one.numbers()),
+            .held     = Held::Same,
+            .unit     = unit_of(one.unit),
+            .own      = 0.0f,
+            .least    = one.least,
+            .greatest = one.greatest,
+            .place    = one.place,
+            .text     = nullptr,
+            .begins   = true,
+            .within   = one.place == offsetof(Style, iris_size) ? &Sizes::iris : nullptr};
 }
 constexpr Field field_of(const HabitField& one)
 {
@@ -401,15 +406,27 @@ inline constexpr Values ALook = [] {
         return true;
     };
     look.rule = "the third number of an arc says how hard it is pulled: 0.05 to 8";
-    // The pattern has the size of the first look, and a single eye may be smaller than it: as styles/styles.h asks of
-    // the styles of a build.
+    // The pattern has the size of the first look, and a single eye may be smaller than it. The rules are those of a
+    // build (engine/kinds/style.h), asked with a look of the size that the record `sizes` says.
     look.against = [](const void* value, uint32_t place, const Sizes& sizes) -> const char* {
         const Style& one = *static_cast<const Style*>(value);
-        if (place == 0 && one.iris_size < LeastIris) return "the iris of the first look is 0.27 to 0.76 of the screen";
-        if (one.iris_size == sizes.iris) return nullptr;
-        if (place == 0) return "the first look has the largest iris, and sizes says how large";
-        if (!one.whole_eye) return "only a look with the whole eye has an iris of another size than the first look";
-        return one.iris_size < 0.5f * sizes.iris ? "an iris is at least half as large as that of the first look" : nullptr;
+        if (place == 0) {
+            if (!styles::pack_size_fits(one)) return "the iris of the first look is 0.27 to 0.76 of the screen";
+            return one.iris_size == sizes.iris ? nullptr
+                                               : "the first look has the largest iris, and sizes says how large";
+        }
+        Style first     = one;
+        first.iris_size = sizes.iris;
+        switch (styles::size_of(first, one)) {
+            case styles::SizeOf::NoWhite:
+                return "only a look with the whole eye has an iris of another size than the first look";
+            case styles::SizeOf::Larger:
+                return "no iris is larger than that of the first look";
+            case styles::SizeOf::Small:
+                return "an iris is at least 0.6 of that of the first look";
+            default:
+                return nullptr;
+        }
     };
     return look;
 }();
@@ -456,7 +473,8 @@ inline constexpr auto WordsFields = std::to_array<Field>({
 });
 
 inline constexpr auto SizesFields = std::to_array<Field>({
-    {1, "eyes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes), offsetof(Sizes, eyes), "How many eyes"},
+    {1, "eyes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostEyes), offsetof(Sizes, eyes),
+     "How many eyes"},
     {2, "outlines", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOutlines), offsetof(Sizes, outlines),
      "How many outlines"},
     {3, "contours", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, contours),
@@ -467,10 +485,11 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "The most stops of one eye"},
     {6, "shapes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, shapes),
      "The most shapes of one eye: its contours, each as often as it is repeated"},
-    {7, "looks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostLooks), offsetof(Sizes, looks), "How many looks"},
-    {8, "characters", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters), offsetof(Sizes, characters),
-     "How many characters"},
-    {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, MostIris, offsetof(Sizes, iris),
+    {7, "looks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostLooks), offsetof(Sizes, looks),
+     "How many looks"},
+    {8, "characters", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters),
+     offsetof(Sizes, characters), "How many characters"},
+    {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
      "The iris_size of its first look, which is the largest, 0 without a look"},
 });
 

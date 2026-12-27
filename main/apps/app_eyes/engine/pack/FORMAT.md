@@ -263,7 +263,7 @@ the value of the engine has: `rim_line` is in parts of the radius of the screen,
 
 The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
 room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
-same one, or a smaller one down to half of it, if it has the whole eye (`whole_eye` is 1).
+same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_eye` is 1).
 
 ### characters (7)
 

@@ -378,10 +378,10 @@ void looks_and_characters()
         return !Tried(f.bytes()).fault;
     };
     need(sound_with(0.27f, 0.27f), "the iris of the pack may be 0.27 of the screen");
-    need(sound_with(0.6f, 0.3f), "that of a single eye may be half as large");
+    need(sound_with(0.6f, 0.36f), "that of a single eye may be 0.6 of it");
     need(sound_with(0.42f, 0.42f, false), "and without the whole eye as large as that of the pack");
     refused("a pack with too small an iris", irises(0.26f, 0.26f), Wrong::Rule, 6);
-    refused("an eye with less than half of the iris", irises(0.6f, 0.29f), Wrong::Rule, 6);
+    refused("an eye with less than 0.6 of the iris", irises(0.6f, 0.359f), Wrong::Rule, 6);
     refused("a smaller iris without the whole eye", irises(0.6f, 0.5f, false), Wrong::Rule, 6);
     refused("an eye with a larger iris than that of the pack", irises(0.4f, 0.5f), Wrong::Sizes, 6, "iris_size");
     refused("such an eye, and sizes knows it", [&](File& f) { irises(0.4f, 0.5f)(f), f.at(2).at(9).f32(0.5f); }, Wrong::Rule, 6);
