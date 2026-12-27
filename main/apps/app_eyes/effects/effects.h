@@ -18,6 +18,7 @@
 #include "hawk_strike.h"
 #include "heartbeat.h"
 #include "killing_intent.h"
+#include "loom.h"
 #include "negative.h"
 #include "outbreak.h"
 #include "ring_push.h"

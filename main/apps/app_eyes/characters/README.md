@@ -24,7 +24,7 @@ One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) 
 
 `gaara`, who does not sleep, comes with [his pack](../packs/gaara/README.md): he shuts 3 times in a minute, so fast that it is hardly seen, and his lids never sink.
 
-`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md).
+`hawk`, who sits on you without a blink for a long time and blinks very fast, comes with the pack [`grandline`](../packs/grandline/README.md). So does `imu`, for single eyes: slow, whole blinks, a look that sweeps to the side and back every ten to fifteen seconds, and now and then it comes a little nearer.
 
 Four come with the pack [`kimetsu`](../packs/kimetsu/README.md), one for each of its eyes: `tanjiro`, who rests on you and comes back to you after every glance; `nezuko`, who drifts off, blinks slowly and often only half, is torn awake by a tap, and is rocked to sleep when the watch is shaken weakly; `rengoku`, who looks straight ahead, jumps far aside and back, and fights at the lightest shaking; and `muzan`, who looks past you and comes back to you like a clock, is not moved by shaking, and shuts the eye when it is hard.
 

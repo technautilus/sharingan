@@ -415,7 +415,10 @@ foreach(part "1 2" "3 4" "4 4")
 endforeach()
 add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan)
 # An effect of its own that glows is played as often as the glow.
-add_profile_test(eye_profile_test_grandline eyes_pack_grandline)
+add_profile_test(eye_profile_test_espada eyes_pack_espada)
+# Few eyes in several styles: all are measured, and the log names the style of each.
+add_profile_test(eye_profile_test_grandline eyes_pack_grandline
+                 "PICKED=\"mihawk*:hawk imu_shadow:imu_shadow imu:imu\"")
 add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/tests/eye_profile_numbers_test.cmake")
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.

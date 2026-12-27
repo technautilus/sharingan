@@ -88,8 +88,8 @@
   </tr>
   <tr>
     <td><b>ONE PIECE</b><br><a href="main/apps/app_eyes/packs/grandline/README.md">grandline</a></td>
-    <td width="400"><img src="docs/images/eyes/grandline.png" width="58" alt="パック grandline の目"></td>
-    <td>ジュラキュール・ミホーク</td>
+    <td width="400"><img src="docs/images/eyes/grandline.png" width="186" alt="パック grandline の目"></td>
+    <td>ジュラキュール・ミホーク、イムの影、イム</td>
   </tr>
   <tr>
     <td><b>オリジナル</b><br><a href="main/apps/app_eyes/packs/nova/README.md">nova</a></td>
