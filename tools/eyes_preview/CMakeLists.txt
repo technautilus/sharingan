@@ -90,7 +90,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
+    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
     eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
     eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
@@ -273,6 +273,7 @@ set(eyes_of_eyes_given_lists test_own_lists)
 set(eyes_of_eyes_given_tags test_other_tags)
 set(eyes_of_eyes_given_shaken test_shaken)
 set(eyes_of_eyes_given_tall test_tall)
+set(eyes_of_eyes_given_changes test_own_changes)
 foreach(pack uchiha ${packs})
     eyes_pack_file(file_of_${pack} ${pack})
 endforeach()
@@ -615,6 +616,10 @@ add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
 # The change that an eye names for itself, with the changes that the watch does not have.
 target_compile_options(eyes_own_changes PUBLIC ${new_changes})
+# The same pack, given its characters while it runs, from its file.
+target_compile_definitions(eyes_given_changes PUBLIC EYES_PACK=../../../../tests/packs/own_changes EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+target_compile_options(eyes_given_changes PUBLIC ${new_changes})
+add_eye_test(eye_given_change_test eyes_given_changes eye_given_change_test)
 add_eye_test(eye_own_change_test eyes_own_changes eye_own_change_test)
 add_eye_test(eye_pack_test_own_changes eyes_own_changes eye_pack_test)
 # Every eye of the watch as it comes turns its pattern, also those that have a character of their own.

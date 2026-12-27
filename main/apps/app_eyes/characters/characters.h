@@ -279,7 +279,15 @@ inline const Shares& shares_of(const EyeDesign& eye)
 // The changes that the character of an eye names for itself.
 inline const Places& ways_of(const EyeDesign& eye)
 {
+#ifdef EYES_CHARACTERS_LIVE
+    // One of a file is none of those of the build, and names no change: a file does not say any.
+    static constexpr Places Nothing{};
+    for (std::size_t i = 0; i < All.size(); ++i)
+        if (&given(eye) == &All[i]) return Ways[i];
+    return Nothing;
+#else
     return Ways[Beside > 0 ? place_of(eye) : 0];
+#endif
 }
 // The character of an eye.
 inline const Habits& of(const EyeDesign& eye)
