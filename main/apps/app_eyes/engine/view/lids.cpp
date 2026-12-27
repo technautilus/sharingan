@@ -47,6 +47,12 @@ struct Curve {
         }
         return Middle + int(std::clamp(y * (IrisRadius * Lids::Sub), -float(Middle) - Lids::Sub, float(Middle) + Lids::Sub));
     }
+    // The same arc around an eye that is so many times as large: every place of it is that much further from the
+    // middle of the screen.
+    void grow(float times)
+    {
+        x0 *= times, y0 *= times, x1 *= times, y1 *= times, x2 *= times, y2 *= times;
+    }
 };
 
 // Whether a lid of this style goes beyond the rim of the round screen somewhere, when it is wide open and the eye looks
@@ -129,7 +135,10 @@ void Lids::set(const Pose& pose, int from, int to)
     // than the lid, so that the shadow is about as deep on both sides of the iris.
     Arc shadow = upper.lower(_style->shadow_deep);
     shadow.x += _style->shadow_out * (o.outer_x - shadow.x);
-    const Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
+    Curve upper_line(o, upper), lower_line(o, lower), shade_line(o, shadow);
+    // The outline counts in radii of the iris: an eye with a size of its own has all of it that many times as large.
+    if constexpr (styles::Sized)
+        for (Curve* const line : {&upper_line, &lower_line, &shade_line}) line->grow(1.0f + pose.larger);
     const int over = int(Over * up.closed * low.closed);
 
     // The arcs are asked at every fourth column, and go straight between: nobody sees corners that flat.
@@ -248,12 +257,13 @@ void Lids::set(const Pose& pose, int from, int to)
     _last  = last;
     if constexpr (styles::Lined) {
         // Without the white the lids stand over a part of the screen only, and there is no line.
-        if (_from > 0 || _to < ScreenSize)
+        if (_from > 0 || _to < ScreenSize) {
             _line.forget();
-        else
-            _line.make(*_style, _asked.data(),
-                       {upper_line.before, upper_line.after, lower_line.before, lower_line.after},
-                       LidLine::share(*_style, up.closed));
+        } else {
+            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after};
+            enlarge(slopes, pose.larger);
+            _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+        }
     }
 }
 
@@ -272,28 +282,35 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
             const Zones zones  = zonesOf(edge);
             const int upper = edge.upper, lower = edge.lower, shade = edge.shade;
             const int shade_to = std::min(zones.shade_to, zones.clear_to);  // Up to here only the shadow lies on it.
-            uint16_t* pixel = pixels + (x - left);
-            int y = std::max<int>(edge.top, top);
-            pixel += (y - top) * width;
-            for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
+            const int until    = std::min<int>(edge.bottom, end);
+            int y              = std::max<int>(edge.top, top);
+            uint16_t* pixel    = pixels + (y - top) * width + (x - left);
+            while (y < until) {
                 if (y >= zones.shade_from && y < shade_to) {
-                    *pixel = dim(*pixel, tone);
+                    // Most of the pixels: each is the same few steps, with nothing to ask.
+                    for (int many = std::min(shade_to, until) - y; many > 0; --many, ++y, pixel += width)
+                        *pixel = dim(*pixel, tone);
                     continue;
                 }
                 if (y >= zones.clear_from && y < zones.clear_to) {
                     // All of it is lit from here to the lower lid.
-                    const int skip = std::min(zones.clear_to, until) - 1 - y;
+                    const int skip = std::min(zones.clear_to, until) - y;
                     y += skip, pixel += skip * width;
                     continue;
                 }
                 // Half of a pixel is lit whose middle is at the edge of a lid, and half of one at the edge of the
-                // shadow is in it.
-                const int middle = y * Sub + Sub / 2;
-                const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
-                const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
-                const int shaded = std::clamp((shade - middle) * edge.up / Sub + Sub / 2, 0, Sub);
-                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2 * (32 * Sub - (32 - tone) * shaded) >> 11;
-                if (part < 32) *pixel = dim(*pixel, uint32_t(part));
+                // shadow is in it. That goes on evenly from row to row, up to where the next of these pieces may begin.
+                const int to = y < zones.shade_from   ? std::min(zones.shade_from, until)
+                               : y < zones.clear_from ? std::min(zones.clear_from, until)
+                                                      : until;
+                const int middle = y * Sub + Sub / 2, up = edge.up, down = edge.down;
+                int above = (middle - upper) * up, below = (lower - middle) * down, shaded = (shade - middle) * up;
+                for (; y < to; ++y, pixel += width, above += Sub * up, below -= Sub * down, shaded -= Sub * up) {
+                    const int lit  = std::clamp(std::min(above, below) / Sub + Sub / 2, 0, Sub);
+                    const int dark = std::clamp(shaded / Sub + Sub / 2, 0, Sub);
+                    const int part = lit / 2 * (32 * Sub - (32 - tone) * dark) >> 11;
+                    if (part < 32) *pixel = dim(*pixel, uint32_t(part));
+                }
             }
         }
     }

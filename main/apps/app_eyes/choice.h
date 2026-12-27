@@ -36,3 +36,8 @@
 #endif
 // What a pack leaves out is as in the watch as it comes.
 #include "packs/uchiha/pack.h"
+// Which scenes have a picture in every second refresh of the panel, 30 in a second: Never, Heavy or Always. See At30 in
+// engine/model/rhythm.h.
+#ifndef EYES_AT_30
+#define EYES_AT_30 Never
+#endif
