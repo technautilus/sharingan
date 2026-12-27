@@ -207,7 +207,7 @@ namespace drawn {
 [[maybe_unused]] constexpr EyeDesign kyuubi = {"九尾", Level::Mangekyo, kyuubi_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, kyuubi_Stops, 2, false, 6.00f};
 [[maybe_unused]] constexpr EyeDesign makima = {"玛奇玛", Level::Mangekyo, {}, {84, 14, 10}, {255, 214, 81}, {132, 28, 14}, {}, 0.000f, 0.000f, 0.000f, makima_Stops};
 [[maybe_unused]] constexpr EyeDesign mihawk = {"鷹の目", Level::Mangekyo, mihawk_Shapes, {255, 232, 72}, {252, 180, 18}, {8, 4, 0}, {}, 43.493f, 0.000f, 0.000f, mihawk_Stops};
-[[maybe_unused]] constexpr EyeDesign muzan = {"鬼舞辻无惨", Level::Mangekyo, muzan_Shapes, {255, 156, 130}, {238, 87, 78}, {64, 4, 16}, {}, 0.000f, 0.000f, 0.000f, muzan_Stops, 1, true, 6.00f};
+[[maybe_unused]] constexpr EyeDesign muzan = {"鬼舞辻无惨", Level::Mangekyo, muzan_Shapes, {255, 156, 130}, {238, 87, 78}, {64, 4, 16}, {}, 0.000f, 0.000f, 0.000f, muzan_Stops, 2, true, 6.00f};
 [[maybe_unused]] constexpr EyeDesign naruto = {"うずまきナルト", Level::Tomoe, naruto_Shapes, {255, 255, 255}, {62, 132, 226}, {4, 8, 20}, {}, 0.000f, 0.000f, 0.000f, naruto_Stops, 1, true, 6.00f};
 [[maybe_unused]] constexpr EyeDesign nezuko = {"灶门祢豆子", Level::Mangekyo, nezuko_Shapes, {255, 255, 255}, {231, 109, 179}, {104, 22, 78}, {}, 0.000f, 0.000f, 0.000f, nezuko_Stops, 1, true, 6.00f};
 [[maybe_unused]] constexpr EyeDesign orochimaru = {"大蛇丸", Level::Eternal, orochimaru_Shapes, {122, 100, 46}, {197, 168, 86}, {0, 0, 0}, {}, 0.000f, 0.000f, 0.000f, orochimaru_Stops, 1, false, 6.00f};
