@@ -21,6 +21,7 @@
 #endif
 #include "eye_cost.h"
 #include "eye_pictures.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -295,7 +296,8 @@ public:
             }
             case Scene::Kind::Fight:
                 run("", 1.5f);
-                _screen->shake(0.8f);
+                // Hard, and as hard as a character wants that nothing less moves.
+                _screen->shake(std::max(0.8f, characters::of(designs()[scene.eye]).fight_from));
                 run("a fight", 4.0f);
                 must(_screen->life().fighting(), "it did not fight");
                 _screen->shake(0.0f);
@@ -529,9 +531,11 @@ int main(int argc, char** argv)
     std::vector<Scene> plays;
     for (int eye = 0; eye < eyes; ++eye) {
         plays.push_back({Scene::Kind::Alive, eye, 0, {}, {}});
-        plays.push_back({Scene::Kind::Power, eye, 0, {}, {}});
+        // The list of a character that is made for one eye may have nothing that another eye can show.
+        const std::size_t power = plays.size();
         for (int effect = 0; effect < Effects::Count; ++effect)
             if (effects.shows(effect, designs()[eye])) plays.push_back({Scene::Kind::Effect, eye, effect, {}, {}});
+        if (plays.size() > power) plays.insert(plays.begin() + power, {Scene::Kind::Power, eye, 0, {}, {}});
         plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
         if (eyes > 1)
             plays.push_back({Scene::Kind::Change, eye, 1, {}, {}}),

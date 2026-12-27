@@ -89,7 +89,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_six_effects eyes_without_white eyes_never_stares eyes_standing eyes_steep eyes_lined eyes_two_lines
     eyes_skinned eyes_all_skin eyes_two_skins eyes_six_eyes eyes_same_styles eyes_three_styles eyes_bright_ball
     eyes_same_characters eyes_three_characters eyes_short_temper eyes_drawn_back eyes_beyond
-    eyes_scrambled eyes_other_tags eyes_own_lists
+    eyes_scrambled eyes_other_tags eyes_own_lists eyes_own_people
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     set(eyes_from "${repo}/tools/eyes_pack/here.cpp")
@@ -174,8 +174,8 @@ target_compile_definitions(eyes_bright_ball PUBLIC EYES_STYLE=../../../../tests/
 # own with the numbers of the first. In three_characters the eyes have three characters in turn: curious, which is that
 # of the pack, veteran, and tests/eye_short_temper.h, which says a few things and has all else of the pack. What such an
 # eye is, eyes_short_temper has as the one character of all its eyes. In own_lists seven characters say which effects
-# they have, and nothing else.
-foreach(pack same_characters three_characters own_lists)
+# they have, and nothing else. In own_people ten eyes have the characters that are made for them.
+foreach(pack same_characters three_characters own_lists own_people)
     target_compile_definitions(eyes_${pack} PUBLIC EYES_PACK=../../../../tests/packs/${pack})
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
@@ -200,7 +200,8 @@ endforeach()
 
 # Where the eyes of a library come from: from the file of its pack, as on the watch (tools/eyes_pack/here.cpp). The packs
 # of the tests have no file in the repository. The program that writes those of packs/ writes theirs here.
-set(test_packs same_styles three_styles two_lines two_skins six_eyes same_characters three_characters own_lists standing)
+set(test_packs same_styles three_styles two_lines two_skins six_eyes same_characters three_characters own_lists own_people
+    standing)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -253,9 +254,10 @@ endif()
 # Pictures and films of the gaze: see gaze_preview.cpp. gaze_preview is the eye as it is, and the others have the name
 # of their library: gaze_preview_style_<name>, gaze_preview_character_<name>, gaze_preview_change_<name>,
 # gaze_preview_pack_<name>, and gaze_preview_all_effects for one effect alone, before a pack names it.
-# gaze_preview_standing shows the eyes of the tests that stand upright.
-foreach(library eyes eyes_all_effects eyes_standing ${style_libraries} ${character_libraries} ${change_libraries}
-        ${pack_libraries})
+# gaze_preview_standing shows the eyes of the tests that stand upright, and gaze_preview_own_people the ten eyes that have
+# a character of their own on the shelf.
+foreach(library eyes eyes_all_effects eyes_standing eyes_own_people ${style_libraries} ${character_libraries}
+        ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
     target_link_libraries(${name} PRIVATE ${library})
@@ -318,10 +320,11 @@ add_test(NAME eye_profile_numbers_test COMMAND ${CMAKE_COMMAND} -P "${repo}/test
 # What a choice asks of the drawing and of the fast memory, beside the watch as it comes: see eye_cost_test.cpp. Only the
 # watch as it comes can fail, so only the sheet of the eye as it is is a test, and with a choice it tells and passes.
 # The others are there to be read: eye_cost_style_<name>, eye_cost_character_<name>, eye_cost_change_<name>,
-# eye_cost_pack_<name>, eye_cost_all_changes and eye_cost_all_effects.
+# eye_cost_pack_<name>, eye_cost_all_changes, eye_cost_all_effects, and eye_cost_own_people for the ten eyes of the
+# watch that have a character of their own on the shelf.
 get_filename_component(cost_measured "${repo}/tests/cost_measured.txt" ABSOLUTE)
-foreach(library eyes eyes_all_changes eyes_all_effects ${style_libraries} ${character_libraries} ${change_libraries}
-        ${pack_libraries})
+foreach(library eyes eyes_all_changes eyes_all_effects eyes_own_people ${style_libraries} ${character_libraries}
+        ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "eye_cost" name "${library}")
     if(library STREQUAL "eyes")
         set(name eye_cost_test)
@@ -429,6 +432,8 @@ endforeach()
 add_eye_test(eye_characters_test_same_characters eyes_same_characters eye_characters_test)
 add_eye_test(eye_characters_test_three_characters eyes_three_characters eye_characters_test)
 add_eye_test(eye_characters_test_own_lists eyes_own_lists eye_characters_test)
+add_eye_test(eye_characters_test_own_people eyes_own_people eye_characters_test)
+add_eye_test(eye_pack_test_own_people eyes_own_people eye_pack_test)
 add_eye_test(eye_lists_test eyes_own_lists eye_lists_test)
 add_eye_test(effect_effects_test_own_lists eyes_own_lists effects/effects_test)
 add_eye_test(eye_characters_test_drawn_back eyes_drawn_back eye_characters_test)
