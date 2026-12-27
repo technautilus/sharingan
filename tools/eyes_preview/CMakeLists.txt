@@ -125,7 +125,7 @@ foreach(name ${waiting_changes})
     target_compile_definitions(eyes_change_${name} PUBLIC EYES_CHANGES=${class_of_${name}},${watch_changes})
     target_compile_options(eyes_change_${name} PUBLIC ${new_changes})
 endforeach()
-# Ten eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
+# Most eyes of the watch have a character of their own. The tests of the engine ask for an eye of a kind and not for
 # somebody: for them all eyes have the one that the pack names for all. So do two packs whose test presses keys in a fight.
 foreach(library eyes_one_character eyes_still eyes_all_changes eyes_still_all_changes eyes_all_effects eyes_few_effects
         eyes_six_effects eyes_beyond eyes_beyond_sizes eyes_skinned eyes_three_sizes eyes_small eyes_smallest eyes_leaning
@@ -554,7 +554,7 @@ add_eye_test(eye_shaken_test eyes_shaken eye_shaken_test)
 # And what one does under a finger, if its pattern does not turn.
 add_eye_test(eye_characters_test_fingers eyes_fingers eye_characters_test)
 add_eye_test(eye_finger_test eyes_fingers eye_finger_test)
-# Every eye of the watch as it comes turns its pattern, also those that have a character of their own.
+# Which eyes of the watch as it comes turn their pattern under a finger.
 add_eye_test(eye_turns_test eyes eye_turns_test)
 add_eye_test(eye_shaken_test_given_shaken eyes_given_shaken eye_shaken_test)  # From the file of that pack.
 # As with the styles: numbers that are variables give the same eye as constants do, and an eye of the pack with three

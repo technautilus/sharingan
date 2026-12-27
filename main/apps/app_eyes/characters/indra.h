@@ -13,16 +13,16 @@ namespace eyes::feel {
 // It is a Sharingan: the pattern turns under a finger and at a key, and with the power where an effect says so.
 inline constexpr bool Turns = true;
 
-// Most of the time he looks past you. It never stares: a stare tears the lids open. So its
-// power comes at a tap, and by itself it only glows.
-inline constexpr int GlanceOf       = 65;
+// He looks past you again and again, and for long. No eye may do that for more than half of its time. It never stares:
+// a stare tears the lids open. So its power comes at a tap, and by itself it only glows.
+inline constexpr int GlanceOf       = 50;
 inline constexpr int AwayOf         = 0;
 inline constexpr int StareOf        = 0;
 inline constexpr int EmberOf        = 3;
 inline constexpr float SideFrom     = 0.6f;
 inline constexpr float SideTo       = 1.0f;
 inline constexpr float SideLockFrom = 3.0f;
-inline constexpr float SideLockTo   = 7.0f;
+inline constexpr float SideLockTo   = 5.5f;
 
 // His look goes in one straight movement, without hurry, and stops exactly.
 inline constexpr float JumpLeast = 0.05f;
@@ -60,8 +60,8 @@ inline constexpr float LockFrom    = 0.5f;
 inline constexpr float LockTo      = 0.9f;
 inline constexpr float FightNear   = 1.0f;
 inline constexpr After AfterShake  = After::Gaze;
-inline constexpr float AfterFrom   = 0.6f;
-inline constexpr float AfterTo     = 1.0f;
+inline constexpr float AfterFrom   = 1.2f;
+inline constexpr float AfterTo     = 2.0f;
 inline constexpr float EmberNarrow = 0.0f;
 
 inline constexpr Listed Effects[] = {{"Turn", 8}, {"Glow"}};
