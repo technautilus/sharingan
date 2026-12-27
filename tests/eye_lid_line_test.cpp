@@ -64,6 +64,8 @@ std::vector<Named> poses(const Style& style)
             {"with a smile", {.upper = upper, .lower = lower, .white = 1.0f, .smile = 1.0f}},
             {"laughing, nearly shut", {.upper = 0.97f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
             {"laughing", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 1.0f}},
+            {"shut, with a little of a smile", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 0.15f}},
+            {"shut, with a half of a smile", {.upper = 1.0f, .lower = lower, .white = 1.0f, .smile = 0.5f}},
             {"shut", {.upper = 1.0f, .lower = lower, .white = 1.0f}}};
 }
 
@@ -230,6 +232,7 @@ void faces(int which)
             need(std::fabs(middle(x - 1) - middle(x + 1)) < 5.0f,
                  "a point of the line begins where the line ends: it is " + said(middle(x + 1) - middle(x - 1)) +
                      " rows off" + where + at(x, 0));
+        if (pose.upper == 1.0f && pose.smile < 1.0f) continue;  // A shut lid may still hang then: it has no top.
         const auto row = [&](int x) { return eye.lids->outer(x).upper / float(Sub); };
         int top        = from + 1;
         for (int x = from + 1; x < to; ++x) top = row(x) < row(top) ? x : top;

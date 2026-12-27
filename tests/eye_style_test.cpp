@@ -377,6 +377,42 @@ void faces()
     for (int x = 0; x < ScreenSize; ++x)
         need(lids->at(x).lower <= lids->at(x).upper, "a laugh with shut lids leaves no light.");
     need(bend() > 1.0f, "the arc of a laugh bends up in the middle: by " + said(bend()) + " pixels.");
+    // So it is with every part of a smile: shut, both lids are one arc from corner to corner. They come to it without a
+    // jump, and so does a smile that comes while they are shut.
+    std::vector<Lids::Edges> before(ScreenSize);
+    const auto keep = [&] {
+        for (int x = 0; x < ScreenSize; ++x) before[x] = lids->at(x);
+    };
+    const int from = std::max(beside(-1.0f), 0), to = std::min(beside(1.0f), ScreenSize - 1);
+    const auto stays = [&](float most, const std::string& what) {
+        for (int x = from; x <= to; ++x) {
+            const float moved = std::max(std::fabs(float(lids->at(x).upper - before[x].upper)),
+                                         std::fabs(float(lids->at(x).lower - before[x].lower))) /
+                                Lids::Sub;
+            need(moved < most,
+                 what + ": a lid jumps by " + said(moved) + " pixels in column " + std::to_string(x) + ".");
+        }
+    };
+    for (int step = 0; step <= 20; ++step) {
+        const float smile = step * 0.05f;
+        with(0.9999f, smile, 0.0f), keep();
+        with(1.0f, smile, 0.0f);
+        stays(1.0f, "the lids shut evenly in " + said(smile) + " of a smile");
+        const int over = lids->at(middle).upper - lids->at(middle).lower;
+        for (int x = from; x <= to; ++x)
+            need(std::abs(lids->at(x).upper - lids->at(x).lower - over) <= 2,
+                 "shut, both lids are one arc in " + said(smile) + " of a smile, also in column " + std::to_string(x) +
+                     ".");
+    }
+    for (const float upper : {rest.upper, 0.6f, 0.9f, 0.97f, 1.0f}) {
+        with(upper, 0.0f, 0.0f), keep();
+        with(upper, 0.0001f, 0.0f);
+        stays(1.0f, "a smile begins evenly with lids at " + said(upper));
+        for (int step = 1; step <= 200; ++step, keep()) {
+            with(upper, step * 0.005f, 0.0f);
+            stays(3.0f, "a smile comes evenly to lids at " + said(upper) + ", also at " + said(step * 0.005f));
+        }
+    }
 
     // Angry, the upper lid goes down towards the inner corner, and leaves the pupil free. Worried, it is the other way.
     // A style that is made with mirrored() has its inner corner at the right.
