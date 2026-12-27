@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install Ninja and zlib
         run: sudo apt-get update -q && sudo apt-get install -qy ninja-build zlib1g-dev
+      - run: python3 tools/check.py folders
       # First without any component, as a contributor may have it.
       - run: python3 tools/check.py tests
       - run: python3 tools/check.py previews

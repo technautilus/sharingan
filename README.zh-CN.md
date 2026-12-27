@@ -140,7 +140,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Irisling。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Irisling。`engine/` 是引擎，负责画眼睛、让它活起来，不涉及任何一只具体的眼睛。`packs/`、`styles/`、`characters/`、`effects/` 和 `changes/` 是内容，也就是手表显示什么。旁边的文件是手表上的前端。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |

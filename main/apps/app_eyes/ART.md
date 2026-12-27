@@ -2,7 +2,7 @@
 
 An eye of this app is a famous eye: one that a professional designed for a series, and that somebody who has seen the series knows at a glance. You do not invent it. You measure it from a still and write down what you measured. This page says how, and what goes wrong when it is done another way.
 
-[Add an eye](README.md#add-an-eye) and [Make a style](README.md#make-a-style) say how the files are written. This page is about what to write in them.
+[Add an eye](README.md#add-an-eye) and [Make a style](README.md#make-a-style) say how the files are written. This page is about what to write in them. Both are content, a drawing in [`tools/eyes/patterns/`](../../../tools/eyes/patterns) and a file of numbers in [`styles/`](styles): the engine, `engine/`, stays as it is.
 
 ![Five eyes at rest, each with the size of the wrist in a corner: Itachi's of the watch as it comes, Tanjiro's, Rengoku's, Muzan's and Makima's](../../../docs/images/art/good.png)
 
