@@ -91,7 +91,8 @@ constexpr float row_at_iris(const Outline& o, const Arc& arc)
 // An outline with all its faces: those that it does not have are made from its lids at rest, by how far they stand
 // apart there. Each arc and each pair of corners is asked for itself, so a style can give a single one.
 //
-// A smile: the corners come nearer to one height, and the lower lid bends up between them. Shut, both lids do, higher.
+// A smile: the corners come nearer to one height, and the lower lid bends up between them. In a low eye they sink, too.
+// Shut, both lids bend up, higher.
 // The upper lid turns near one corner and goes straight to the other one, and comes down a little: near the outer
 // corner it is angry, but it stays above the pupil. Near the inner one it is worried; then that corner rises, too, and
 // the outer one sinks.
@@ -111,13 +112,20 @@ constexpr Outline faced(Outline o)
     const auto clear  = [&](float corner_y, const Arc& arc) { return more((corner_y - arc.y) / Steepest, Room); };
     const auto given  = [](const Outline::Corners& corners) { return corners.inner != 0.0f || corners.outer != 0.0f; };
     const float level = 0.30f * (o.inner_y - o.outer_y), between = 0.5f * (o.inner_y + o.outer_y);
-    if (!given(o.smile_corners)) o.smile_corners = {-level, level};
+    // The lower lid of a smile bends up by Bow at least. A low eye has no room for that between its corners and the
+    // upper lid: there the lid comes nearer to the upper one, and by what is still missing both corners sink.
+    constexpr float Bow = 0.24f, Sinks = 0.40f;
+    float smiles_at = more(between - 0.32f, upper + 0.36f * open);
+    if (between - smiles_at < Bow) smiles_at = more(between - Bow, upper + 0.28f * open);
+    if (!given(o.smile_corners)) {
+        const float missing = more(Bow - (between - smiles_at), 0.0f), sinks = missing < Sinks ? missing : Sinks;
+        o.smile_corners = {sinks - level, sinks + level};
+    }
     // Not further than this in a tall eye: its corners may lie near the rim of the round screen.
     const float moves = open < 2.0f ? open : 2.0f;
     if (!given(o.worried_corners)) o.worried_corners = {-0.17f * moves, 0.15f * moves};
     const Outline smiles = o.moved(o.smile_corners, 1.0f), worries = o.moved(o.worried_corners, 1.0f);
-    if (o.smile_lower.pull <= 0.0f)
-        o.smile_lower = through(smiles, 0.0f, more(between - 0.32f, upper + 0.36f * open), harder(o.rest_lower.pull));
+    if (o.smile_lower.pull <= 0.0f) o.smile_lower = through(smiles, 0.0f, smiles_at, harder(o.rest_lower.pull));
     if (o.smile_shut.pull <= 0.0f)
         o.smile_shut = through(smiles, 0.0f, more(between - 0.70f, upper + 0.14f * open), harder(o.shut.pull));
     if (o.worried_upper.pull <= 0.0f) {

@@ -155,9 +155,9 @@ The eye gathers its strength in stillness and lets it go once. For two to three 
 
 ### `grin`
 
-<img src="../../../../docs/images/grin.gif" width="233" alt="A clear blue eye: the lower lid comes up for a second, then both lids are wide open and the iris is nearer">
+<img src="../../../../docs/images/grin.gif" width="233" alt="A clear blue eye: the lower lid is pushed up over half of the pupil for a second, then both lids fly open and the iris is nearer">
 
-The eye grins, and then it means it. The lower lid comes up for a second and covers the foot of the iris. Then both lids are wide open at once, the iris comes nearer, and it looks straight at you without a blink. The lids do nearly all of it. It is the signature of Naruto, who is cheerful and never goes back on his word.
+The eye grins, and then it means it. The lower lid is pushed up for a second, as cheeks do that. Then both lids fly open at once, the upper one a little angry, the iris comes nearer, and it looks straight at you without a blink. The lids do nearly all of it. How far they smile and how angry they get is said by the character, with [`SmileMost` and `AngerMost`](../README.md#how-far-a-face-goes): an eye without them only opens and comes nearer. It is the signature of Naruto, who is cheerful and never goes back on his word.
 
 - **Which eyes:** all
 - **To have it:** name `Grin` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.
@@ -168,7 +168,7 @@ The eye grins, and then it means it. The lower lid comes up for a second and cov
 
 <img src="../../../../docs/images/outbreak.gif" width="233" alt="A red eye with an upright slit: the iris shrinks and trembles, breaks open with the lids torn apart, stands still, and sinks back">
 
-Rage that is held back until it breaks out, and is stopped. The iris shrinks and trembles in its size, seven times in a second and harder each time. Then it breaks open at once, larger than it was, with the lids torn wide in a twentieth of a second. At the height everything stops for 0.7 s, and then it lets go. `clench` is its quieter relative: there the pattern trembles in its angle, and the iris quivers at the end. It is the signature of Naruto when the Nine-Tails breaks out in him.
+Rage that is held back until it breaks out, and is stopped. The iris shrinks and trembles in its size, seven times in a second and harder each time, and the upper lid gets angrier. Then it breaks open at once, larger than it was, with the lids torn wide in a twentieth of a second. How angry the lids get is said by the character, with [`AngerMost`](../README.md#how-far-a-face-goes). At the height everything stops for 0.7 s, and then it lets go. `clench` is its quieter relative: there the pattern trembles in its angle, and the iris quivers at the end. It is the signature of Naruto when the Nine-Tails breaks out in him.
 
 - **Which eyes:** all
 - **To have it:** name `Outbreak` in the list of a pack, as below. The pack [`naruto`](../packs/naruto/README.md) has it.

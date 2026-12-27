@@ -146,7 +146,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and its halo lies around it. |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
-| `look`, `upper`, `lower`, `glare` | Where the eye looks and how its lids stand. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
+| `look`, `upper`, `lower`, `glare`, `smile`, `slant` | Where the eye looks, how its lids stand and which face they make. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
@@ -187,15 +187,15 @@ using Glow = play::PlayedAs<effects::glow>;
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 4 tracks. While it plays, it takes the memory of the tracks that it has. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, and for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`. Steps are for `Turn` alone, and it takes nothing else. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, and for the faces of the lids `Smile` and `Slant`. Steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, and the lids and the look from -1 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, and `Smile` from 0 to 1, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 <a name="the-lids-and-the-look"></a>
 
-**The lids and the look.** What tells two eyes apart is less how the iris swells than what the lids and the look do meanwhile. Four numbers move them. They count in the style of the eye, so one description fits a wide eye and a narrow one:
+**The lids and the look.** What tells two eyes apart is less how the iris swells than what the lids and the look do meanwhile. Six numbers move them. They count in the style of the eye, so one description fits a wide eye and a narrow one:
 
 <img src="../../../docs/images/lids-in-a-track.gif" width="360" alt="On the left an eye nods off: its upper lid sinks in two steps, its look sinks with it, and it starts up with wide lids. On the right a slit eye looks aside while its lids narrow from both sides, and looks back at you">
 
@@ -207,6 +207,8 @@ using Glow = play::PlayedAs<effects::glow>;
 | `Lower`, the lower lid | Where it stands | Shut: it has a much shorter way | As wide open as this eye can be |
 | `LookX`, the look to the side | Where the eye looks | As far to the right as it looks | As far to the left |
 | `LookY`, the look up and down | Where the eye looks | As far down as it looks | As far up |
+| `Smile`, the lower lid in a smile | No smile | As far as this character smiles | There is none |
+| `Slant`, the upper lid turned | Neither | As angry as this character gets | As worried as it gets |
 
 ```cpp
 // The upper lid sinks in two steps, hangs, and starts up.
@@ -220,6 +222,8 @@ using Glow = play::PlayedAs<effects::glow>;
 - A lid stands where the character has put it for the power. If your effect does all of it, let the character do nothing: `StillOf = 100` and `StillMost = 0` leave the lids at rest.
 - The lids go up and down with the look by themselves, as always. `LookY` needs no `Upper` for that.
 - A blink and a lowered lid do not add up. The one that shuts the lid further counts.
+- **A face is a part of what the character allows.** Who says nothing has no face, so the same effect makes one eye smile and leaves the next one as it is: [How far a face goes](#how-far-a-face-goes). An effect that has only a face is no power for an eye without one: leave it off the list of that character.
+- `Smile` with `Upper` at 1 is a laugh with shut eyes. Only the line along the lids shows it.
 - The look comes to you before the power begins, so an effect that begins with a look aside takes it there itself.
 - They cost the watch what a blink and a glance cost.
 
@@ -569,9 +573,9 @@ A pose has two numbers for them (`engine/model/pose.h`):
 | `smile` with shut lids | Shut, the lids meet in an arc that bends up: the eye laughs. Only the line along the lids shows it. **A style without a line shows nothing then:** the eye is black, as in a blink. |
 
 - **Look at them** on the sheet of the poses, step 3 above: the last five are a smile, a third of one, the laugh, worry and anger.
-- **Nothing uses them yet.** The life of the eye leaves both numbers at 0, and neither a character nor an effect can say them. That is the next step.
-- **How far an eye goes** belongs to its character, and the engine sets no limit. Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
-- In a low, narrow eye the smile makes the lower lid nearly flat, and a laugh is nearly straight.
+- **An effect moves them**, with `Smile` and `Slant` in a track: see [The lids and the look](#the-lids-and-the-look). The life of the eye leaves both numbers at 0 by itself.
+- **How far an eye goes** belongs to its character: `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`, see [How far a face goes](#how-far-a-face-goes). Some examples: Tanjiro and Nezuko smile by a third at most, or laugh with shut eyes, because the red and the pink of their irises lie at the bottom. Tanjiro worries wholly, and Nezuko by a half. Sakura worries and is angry wholly, and smiles by a half. Naruto smiles wholly and laughs, and is angry or worried by a half. Kyuubi is angry wholly, never laughs and never worries. The Uchiha have none of these faces.
+- In a low, narrow eye there is little room for a bow. There the lower lid comes nearer to the upper one, and both corners sink a little: the eye is a narrow crescent in a whole smile. A style that gives the corners of its smile itself keeps them.
 
 If a face does not fit your eye, give it an arc of its own. The arcs and the corners of the faces stand in `Shape` behind the arc for shut, in this order. What you leave out, or write as `{}`, the engine makes:
 
@@ -776,6 +780,23 @@ inline constexpr float HomeY = -0.4f;        // and so far down, or below 0 up. 
 - A tap is what `TapWaitFrom` and `TapWaitTo` are for. When the eye uses its power by itself, it does not wait. The other numbers are for both.
 - An eye with a home does not glance about. A glance of such an eye is that it comes to you, holds you for `SideLockFrom` to `SideLockTo`, and leaves you again; `GlanceOf` says how often. It comes to you for its power, a stare, a glow and at the end of a fight too.
 - `BlinkAfterPower` 0 lets no use of the power end in a blink, also not for a kind of eye that is tired by it.
+
+#### How far a face goes
+
+<img src="../../../docs/images/faces-in-a-track.gif" width="466" alt="The same effect in two eyes: the left one smiles wholly, laughs with shut lids, worries and gets angry; the right one smiles by a third, laughs as much, worries a little and never gets angry">
+
+*One effect of the tests, from [`tests/eye_faces.h`](../../../tests/eye_faces.h), in two characters. The left one goes all of the way with each face. The right one has the numbers below. It is a trial, and not how these two characters behave.*
+
+An effect can let the lids smile, worry or be angry. How far this eye goes with each of them is a trait, so the character says it:
+
+```cpp
+inline constexpr float SmileMost = 0.35f;  // It smiles by a third at most,
+inline constexpr float LaughMost = 1.0f;   // and laughs with shut eyes.
+inline constexpr float WorryMost = 0.5f;   // It worries by a half,
+inline constexpr float AngerMost = 0.0f;   // and never gets angry.
+```
+
+Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face, whatever an effect asks for. An effect that takes `Smile` to 1 brings this eye to 0.35. As its lids shut, the smile goes over to `LaughMost`: with 1 the shut lids bend up, with 0 they lie as in a blink. That holds for a blink in a smile, too. [The faces of the lids](#make-a-style) shows them, and has examples for some characters.
 
 #### The effects of a character
 

@@ -36,6 +36,12 @@ int main()
         assert(pulls.size() == 8);
         const float often = 7.0f / (pulls.back() - pulls.front());
         fewest = std::min(fewest, often), most = std::max(most, often);
+        // The upper lid gets angrier all the while, and is wholly angry when it breaks. It stays angry, but less: so it
+        // is seen that it is torn open.
+        for (int i = 1; i < breaks; ++i) assert(shown[i].lean.slant >= shown[i - 1].lean.slant);
+        assert(shown[breaks - 1].lean.slant > 0.95f);
+        for (int i = breaks + 3; shown[i].at < shown[breaks].at + 0.6f; ++i)
+            assert(shown[i].lean.slant > 0.55f && shown[i].lean.slant < 0.65f);
         // The lids are torn open in a twentieth of a second or little more.
         assert(shown[breaks + 3].lean.upper < -0.9f && shown[breaks + 3].lean.lower < -0.9f);
         // At the height all stops: nothing moves that anybody could see.
@@ -48,7 +54,8 @@ int main()
         }
         shortest = std::min(shortest, longest);
         for (const Moment& now : shown)
-            assert(now.pose.glow == 0.0f && now.pose.turn == 0.0f && now.lean.look_x == 0.0f);
+            assert(now.pose.glow == 0.0f && now.pose.turn == 0.0f && now.lean.look_x == 0.0f &&
+                   now.lean.smile == 0.0f && now.lean.slant >= 0.0f);
     }
     std::printf("outbreak: it trembles %.1f to %.1f times in a second, and stands still for %.2f s or longer\n", fewest,
                 most, shortest);

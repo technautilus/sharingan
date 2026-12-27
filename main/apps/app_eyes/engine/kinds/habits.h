@@ -280,7 +280,15 @@
     number(166, uint32_t, finger_blinks, FingerBlinks, 0, None, 0, 1,                                                  \
            "It blinks when the finger has gone")                                                                       \
     number(167, uint32_t, finger_casts, FingerCasts, 0, None, 0, 1,                                                    \
-           "It uses its power when a finger has gone that was more than a tap")
+           "It uses its power when a finger has gone that was more than a tap")                                        \
+    number(170, float, smile_most, SmileMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "An effect that smiles with the lids takes this eye so far at most: 0 is an eye that never smiles")         \
+    number(171, float, worry_most, WorryMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "One that lets the lids worry takes it so far")                                                             \
+    number(172, float, anger_most, AngerMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "And one that makes them angry so far")                                                                     \
+    number(173, float, laugh_most, LaughMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
+           "While it smiles and its lids are shut, they bend up so far: 0 is an eye that never laughs")
 
 namespace eyes {
 

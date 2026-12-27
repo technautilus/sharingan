@@ -95,6 +95,12 @@ inline constexpr Power Powers[] = {
     {0.95f, 0.30f, 5.4f, false},
     {0.95f, 0.30f, 5.4f, false},
 };
+// How far his lids go with a face that an effect gives them. He smiles with all of his eye, laughs with shut lids, and is
+// angry or worried by a half.
+inline constexpr float SmileMost = 1.0f;
+inline constexpr float LaughMost = 1.0f;
+inline constexpr float WorryMost = 0.5f;
+inline constexpr float AngerMost = 0.5f;
 // He grins, and then he means it. Less often the great strength of his own body wells up.
 inline constexpr Listed Effects[]   = {{"Grin", 3}, {"ChakraSurge"}};
 inline constexpr float CastHoldFrom = 0.25f;  // The stare before the power, in seconds.

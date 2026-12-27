@@ -16,6 +16,7 @@ namespace effects {
  * six tenths of a second nothing moves at all. Then it lets go.
  *
  * It is the signature of Naruto Uzumaki when the Nine-Tails breaks out in him: in two fights he halts the blow himself.
+ * How angry the lids get is said by the character: AngerMost.
  *
  * All of its moments are in 1 / the pace of the eye. At a pace of 3 the tremble comes seven times in a second, and the
  * eye stands still for 0.7 s.
@@ -64,6 +65,19 @@ inline constexpr play::Effect outbreak = {
             .cut_pace = 20.0f,
             .gone     = 0.004f,
             .after    = {.over = 0.5f, .left = 0.9f},
+        },
+        {
+            // The anger: the upper lid slants more and more while the iris shrinks. At the outbreak a part of it stays, through the
+            // stop: all of it would hide that the lid is torn open.
+            .keys = {
+                {.to = {.times = 1.0f}, .pace = 1.1f, .pace_per = play::Per::Pace},
+                {.at = {.times = 6.2f, .per = play::Per::Pace}, .to = {.times = 0.6f}, .pace = 95.0f},
+                {.at = {.times = 8.8f, .per = play::Per::Pace}, .to = {.times = 0.0f}, .pace = 5.0f},
+            },
+            .outs     = {{play::Channel::Slant}},
+            .cut_pace = 20.0f,
+            .gone     = 0.004f,
+            .after    = {.over = 0.9f, .left = 1.4f},
         },
     },
 };
