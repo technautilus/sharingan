@@ -7,7 +7,6 @@
 #include "../choice.h"
 #include "afterimage.h"
 #include "blood.h"
-#include "boing.h"
 #include "clench.h"
 #include "effect.h"
 #include "glow.h"
