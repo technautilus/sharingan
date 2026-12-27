@@ -6,11 +6,25 @@
 #pragma once
 #include "awakening.h"
 #include "change.h"
+#include "dilate.h"
 #include "eternal.h"
+#include "kamui.h"
 #include "rings.h"
 #include "ripples.h"
+#include "snap.h"
 #include "tomoe.h"
 #include <array>
+
+// The changes that are built, in the order in which they are asked. To add one, include its file above and put it into
+// this list, before the first one that would take its eyes.
+//
+// A build may give another list to the compiler, as it may give other effects: -DEYES_CHANGES=Tomoe,Rings.
+//
+// Kamui, Snap and Dilate are not on the watch. With all three of them the list is:
+// Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Dilate, Rings
+#ifndef EYES_CHANGES
+#define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
+#endif
 
 namespace eyes::changes {
 
@@ -25,7 +39,8 @@ struct Pick {
  * @brief The changes from one eye to another: the one place that knows them all.
  *
  * The first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands
- * before one for many, and the last one is that between any two eyes, and needs nothing on the screen.
+ * before one for many, and the last one needs nothing on the screen: it is also the change between any two eyes that
+ * nobody else takes.
  */
 template <typename... Kinds>
 struct List {
@@ -48,12 +63,11 @@ struct List {
             change = &how, way = its, needs = asks;
             return true;
         };
-        (is(Kinds::How, Kinds::between(from, to), Kinds::Asks) || ...);
+        if (!(is(Kinds::How, Kinds::between(from, to), Kinds::Asks) || ...)) way = upward(from, to);
         return {*change, way == Way::Backward, needs};
     }
 };
 
-// To add a change, include its file above and put it into this list, before the first one that would take its eyes.
-using Roster = List<Ripples, Tomoe, Awakening, Eternal, Rings>;
+using Roster = List<EYES_CHANGES>;
 
 }  // namespace eyes::changes

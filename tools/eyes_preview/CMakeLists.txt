@@ -17,9 +17,9 @@ option(SANITIZE "Check memory accesses, slowly" OFF)
 option(SANITIZE_THREADS "Check what the two halves of a frame share, slowly" OFF)
 # The eye as it is; eyes_still with feel::Alive off: then the iris fills the screen; eyes_round with the example of
 # another shape of the eye, app_eyes/styles/round.h; eyes_restless with the example of another character,
-# app_eyes/characters/restless.h; and eyes_six_effects with the six effects that the test of the life is written for,
-# whatever the watch has by now.
-foreach(library eyes eyes_still eyes_round eyes_restless eyes_six_effects)
+# app_eyes/characters/restless.h; eyes_all_changes with the changes that are not on the watch too; and eyes_six_effects
+# with the six effects that the test of the life is written for, whatever the watch has by now.
+foreach(library eyes eyes_still eyes_round eyes_restless eyes_all_changes eyes_six_effects)
     add_library(${library} STATIC "${eyes}/model/eye_designs.cpp" "${eyes}/view/eye_figure.cpp"
                 "${eyes}/view/eye_raster.cpp" "${eyes}/view/eye_screen.cpp" "${eyes}/view/halo.cpp"
                 "${eyes}/view/inversion.cpp" "${eyes}/view/iris.cpp" "${eyes}/view/lids.cpp"
@@ -38,12 +38,16 @@ endforeach()
 target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
+target_compile_definitions(eyes_all_changes PUBLIC
+                           EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Dilate,Rings)
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 
-add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
-target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
-                           "${repo}/main/apps/app_talk")
-target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
+foreach(changes "" _all_changes)
+    add_executable(eyes_preview${changes} main.cpp ../talk_preview/sheet.cpp)
+    target_include_directories(eyes_preview${changes} PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
+                               "${repo}/main/apps/app_talk")
+    target_link_libraries(eyes_preview${changes} PRIVATE eyes${changes} mcui::core ZLIB::ZLIB)
+endforeach()
 
 # Pictures and films of the gaze: see gaze_preview.cpp.
 add_executable(gaze_preview gaze_preview.cpp)
@@ -75,10 +79,20 @@ foreach(character eyes eyes_restless)
     target_link_libraries(eye_character_test_${character} PRIVATE ${character})
     add_test(NAME eye_character_test_${character} COMMAND eye_character_test_${character})
 endforeach()
-# What every change from one eye to another must keep, and their list.
-add_executable(eye_changes_test "${repo}/tests/eye_changes_test.cpp")
-target_link_libraries(eye_changes_test PRIVATE eyes)
-add_test(NAME eye_changes_test COMMAND eye_changes_test)
+# What every change from one eye to another must keep, and their list: that of the watch, and the one with all changes.
+foreach(changes "" _all_changes)
+    add_executable(eye_changes_test${changes} "${repo}/tests/eye_changes_test.cpp")
+    target_link_libraries(eye_changes_test${changes} PRIVATE eyes${changes})
+    add_test(NAME eye_changes_test${changes} COMMAND eye_changes_test${changes})
+endforeach()
+# One for each change that has something of its own to test: a new file there is found by itself.
+file(GLOB change_tests CONFIGURE_DEPENDS "${repo}/tests/changes/*_test.cpp")
+foreach(source ${change_tests})
+    get_filename_component(name "${source}" NAME_WE)
+    add_executable(change_${name} "${source}")
+    target_link_libraries(change_${name} PRIVATE eyes_all_changes)
+    add_test(NAME change_${name} COMMAND change_${name})
+endforeach()
 # The life, with the effects that its test counts: a new effect changes what the dice pick, and so every count there.
 # The new effect has its own test, below.
 add_executable(eye_life_test "${repo}/tests/eye_life_test.cpp")

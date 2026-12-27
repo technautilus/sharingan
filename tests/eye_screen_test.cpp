@@ -273,7 +273,8 @@ void stops()
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-// The turn runs past its end once, by about 4.6 per cent, comes back and stops.
+// The turn runs past its end once, by about 4.6 per cent, comes back and stops. A change that asks for another bounce
+// than the one of the watch gets that.
 void bounce()
 {
     float least = 1.0f, most = 0.0f, back = 0.0f;
@@ -283,6 +284,7 @@ void bounce()
             rest(screen);
             screen.step(direction);
             const float turn = -screen.figure().turned() * direction;
+            const float asked = screen.figure().change().bounce;
             assert(turn > 0.5f);
             float over = 0.0f, under = 0.0f, last = -turn;
             for (int i = 0; i < 200; ++i) {
@@ -294,6 +296,10 @@ void bounce()
                 last = way;
             }
             assert(screen.speed() == 0.0f && last == 0.0f);
+            if (asked != feel::Bounce) {
+                assert(std::fabs(over / turn - asked) < 0.17f * asked && -under / turn < asked * asked + 0.004f);
+                continue;
+            }
             least = std::min(least, over / turn), most = std::max(most, over / turn);
             back = std::max(back, -under / turn);
         }
@@ -540,6 +546,11 @@ void kinds()
         const bool tomoe   = a == Level::Tomoe || b == Level::Tomoe;
         assert((change.colours == Colours::Ripples) == ripples);
         assert(screen.figure().joining() == (own_eye(next) == eye));
+        // Changes that are not on the watch may be in the list of a build, and are as they like.
+        const Change* const kind = &changes::Roster::pick(designs()[eye], designs()[next]).change;
+        if (kind != &changes::Ripples::How && kind != &changes::Tomoe::How && kind != &changes::Awakening::How &&
+            kind != &changes::Eternal::How && kind != &changes::Rings::How)
+            continue;
         if (!ripples && !tomoe && !screen.figure().joining()) assert(change.smear == feel::AllRings);
         if (!ripples && tomoe) assert((change.smear > 0.0f) == (a != b) && change.smear < feel::AllRings);
     }
@@ -649,7 +660,10 @@ void rows(Rows& test)
     next();
     look(0.25f);  // An edge of a shape may lie along a row.
     screen.step(test.direction);
-    for (int i = 0; i < 45; ++i) next();
+    // A change that is faster than those of the watch is over sooner. With pictures of the eye at rest in the mean, the
+    // edges that lie along a row there would count for it.
+    const bool faster = screen.figure().change().pace > feel::Pace;
+    for (int i = 0; i < 45 && !(faster && screen.figure().formed()); ++i) next();
     look(0.10f);
 }
 

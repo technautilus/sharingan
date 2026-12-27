@@ -68,7 +68,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects are built, and the eye picks among them. |
-| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
+| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes of the list `EYES_CHANGES` are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | One line in [`tools/eyes/order.py`](../../../tools/eyes/order.py). A tool writes `model/eye_designs.cpp` from them. All eyes of the list are built, in its order. |
@@ -154,6 +154,8 @@ Neither of them follows a glow: a tenth of that light is still there when the ne
 
 A key takes the eye to the next one, and what is seen then is a **change**: the pattern spins, and on its way the old shapes become the new ones. There are five kinds. Between the eyes with tomoe it is a calm turn; from three tomoe to a Mangekyo the tomoe are flung into the pattern; from one Mangekyo to another the old pattern dissolves into rings and the new one comes out of them; a Mangekyo keeps its own pattern while the brother's joins it, and is the Eternal one; and the Rinnegan push the old eye out with ripples. Each kind is one file in `changes/`.
 
+Three more lie there that are not on the watch as it comes: [`changes/README.md`](changes/README.md) shows them, and says how to select them.
+
 A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 
 | Member | What it says |
@@ -162,14 +164,14 @@ A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 | `between(from, to)` | Whether it is the change between these two eyes, and which way it runs then. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
-`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two.
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
 
 A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
 ### Add a change
 
 1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
-2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into `Roster`, before the first one that would take its eyes.
+2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into the list `EYES_CHANGES`, before the first one that would take its eyes. The list can also be given to the compiler, and `changes.h` stays as it is: `-DEYES_CHANGES=<Name>` alone makes yours the change between any two eyes.
 3. Look at it, frame by frame, there and back:
 
    ```bash
@@ -177,7 +179,10 @@ A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do wha
    build/eyes_preview/eyes_preview build/out sasuke    # build/out/kind-04-05.png, kind-05-06.png and their ways back: it is the fifth eye
    ```
 
-4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep.
+4. Run `build/eyes_preview/eye_changes_test`. It tests what a change must keep. If yours has something special, test that in `tests/changes/<name>_test.cpp`: the build finds it by itself.
+5. Give it an entry in [`changes/README.md`](changes/README.md), with a small GIF in `docs/images/changes/`.
+
+A change that is not to be on the watch for everybody has its `#include` in `changes.h`, but not its name in `EYES_CHANGES`. Put the name into the list of `eyes_all_changes` in `tools/eyes_preview/CMakeLists.txt` instead: `eyes_preview_all_changes`, `eye_changes_test_all_changes` and the tests in `tests/changes/` are built with that list.
 
 What every change must keep:
 
@@ -338,7 +343,7 @@ If you work on one effect, these files are yours:
 - `tests/effects/<name>_test.cpp`
 - your two lines in `effects/effects.h`
 
-If you add a change, `changes/<name>.h` and your two lines in `changes/changes.h` are yours.
+If you add a change, `changes/<name>.h`, `tests/changes/<name>_test.cpp` and your two lines in `changes/changes.h` are yours.
 
 If you make a style, `styles/<name>.h` is yours, and if you make a character, `characters/<name>.h`. The lines in `choice.h` say what the watch looks like and how it behaves for everybody: a pull request that adds a style or a character should leave them as they are.
 
@@ -353,7 +358,7 @@ These are the foundation. Many things depend on them, and the look of the eye is
 
 ## Tests and previews
 
-All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp` and `tests/effects/`.
+All tests run on the computer. [CONTRIBUTING.md](../../../CONTRIBUTING.md) has the command that builds and runs them all. Those of this app are `tests/eye_*_test.cpp`, `tests/turntable_test.cpp`, `tests/effects/` and `tests/changes/`.
 
 [`tools/eyes_preview`](../../../tools/eyes_preview/CMakeLists.txt) draws with the code of the watch. `eyes_preview` writes every eye and every change between two eyes as PNG files. `gaze_preview` (see the top of [`gaze_preview.cpp`](../../../tools/eyes_preview/gaze_preview.cpp)) films the living eye: `film` plays some seconds with taps, a key or shaking, `effect` one use of the power with one effect, and `poses` the lids and looks one by one. Both take an eye by the name of its file in `tools/eyes/patterns/`: `itachi`, `sasuke_eternal`. The name that the file gives the eye works as well.
 

@@ -122,7 +122,11 @@ void played()
         halfway += back.needs == Needs::Whole && !whole;
         rests(*screen, from);
     }
-    assert(halfway > 0);
+    // A list without such a change has nothing to fall back from.
+    bool asks = false;
+    for (const EyeDesign& from : all)
+        for (const EyeDesign& to : all) asks = asks || (&from != &to && Roster::pick(from, to).needs == Needs::Whole);
+    assert(halfway > 0 || !asks);
     std::puts("every change ends with its eye, there, back, and when a key comes in the middle of it");
 }
 
