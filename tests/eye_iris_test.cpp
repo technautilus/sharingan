@@ -142,10 +142,43 @@ Rest rest(const EyeDesign& design, float whole, bool breathing)
     return rest;
 }
 
+// An eye with stops has their colours: one with a clean edge half way out is inside it the eye that has the one colour
+// everywhere, and outside it the eye that has the other.
+void stopped()
+{
+    constexpr Rgb Blue = {30, 90, 220}, Gold = {240, 180, 40};
+    constexpr float Edge = 0.50f, Beyond = 0.52f;
+    constexpr Stop Stops[] = {{0.0f, Blue}, {Edge, Blue}, {Beyond, Gold}, {1.0f, Gold}};
+    const EyeDesign two    = {"two", Level::Mangekyo, {}, Blue, Gold, Gold, {}, 0.0f, 0.0f, 0.0f, Stops};
+    const EyeDesign blue   = {"blue", Level::Mangekyo, {}, Blue, Blue, Blue, {}, 0.0f, 0.0f, 0.0f};
+    const EyeDesign gold   = {"gold", Level::Mangekyo, {}, Gold, Gold, Gold, {}, 0.0f, 0.0f, 0.0f};
+    const auto table       = [](const EyeDesign& design) {
+        auto iris = std::make_unique<Iris>();
+        iris->show(design);
+        iris->set(1.0f, 1.0f, 0.0f);
+        for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
+        return iris;
+    };
+    const auto both = table(two), in = table(blue), out = table(gold);
+    int inside = 0, outside = 0;
+    constexpr float Rim = 233.0f * feel::Size;  // In pixels, as the tables have the distance.
+    for (int radius = 2; radius < int(Rim); ++radius) {
+        const int square = radius * radius;
+        const int place  = square < Iris::NearRadius * Iris::NearRadius ? square >> Iris::NearShift
+                                                                        : Iris::FarOffset + (square >> Iris::FarShift);
+        const float at   = radius / Rim;
+        if (at < Edge - 0.02f) assert(both->base(0, 0)[place] == in->base(0, 0)[place]), ++inside;
+        if (at > Beyond + 0.02f) assert(both->base(0, 0)[place] == out->base(0, 0)[place]), ++outside;
+    }
+    assert(inside > 40 && outside > 40 && in->base(0, 0)[0] != out->base(0, 0)[0]);
+    std::puts("an eye with stops has the colours of its stops");
+}
+
 }  // namespace
 
 int main()
 {
+    stopped();
     long left = 0, all = 0;
     for (uint32_t seed = 1; seed <= 48; ++seed) twins(seed, 700, left, all);
     // The test must have had both: pieces that were left alone, and pieces that had to be written.

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""What path() of drawing.py makes of the paths of an SVG file, and what it says to those that it cannot read.
+"""What path() of drawing.py makes of the paths of an SVG file, and what it says to those that it cannot read. And how
+the colours of an iris are read.
 
     python tools/eyes/drawing_test.py
 """
 
 import math
 
-from drawing import Wrong, path
+from drawing import MIDDLE_AT, RED, Wrong, path, stops, three
 
 
 def same(a, b, apart=1e-9):
@@ -112,10 +113,19 @@ def refused():
             raise AssertionError(f"path() took {d!r}")
 
 
+def colours():
+    """Three colours stay as they are. Of a list with distances, the watch also gets the three at its own distances."""
+    assert stops(RED) == [] and three(RED) == tuple(RED)
+    line = [(0, (0, 0, 0)), (MIDDLE_AT - 0.05, (100, 0, 0)), (MIDDLE_AT + 0.05, (200, 50, 0)), (1, (0, 0, 255))]
+    assert stops(line) == line
+    assert three(line) == ((0, 0, 0), (150, 25, 0), (0, 0, 255))
+
+
 if __name__ == "__main__":
     lines()
     curves()
     arcs()
     ellipses()
     refused()
+    colours()
     print("ok")

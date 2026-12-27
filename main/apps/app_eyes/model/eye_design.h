@@ -36,6 +36,12 @@ struct Ring {
     float radius, width, strength;
 };
 
+// A colour of the iris at a distance from the middle, in radii of the iris.
+struct Stop {
+    float at;
+    Rgb colour;
+};
+
 enum class Level : uint8_t { Tomoe, Mangekyo, Eternal, Rinnegan };
 
 /**
@@ -49,6 +55,9 @@ struct EyeDesign {
     std::span<const Ring> rings;
     float pupil;              // Radius of the black middle, 0 without one.
     float core_in, core_out;  // This ring stays red above the black shapes.
+    // The iris of an eye that has more than these three colours, or has them at other distances: from the middle to
+    // the rim, and even from one to the next. The three colours above are then those that it has at their distances.
+    std::span<const Stop> stops = {};
 };
 
 // The eyes of the watch, in their order.

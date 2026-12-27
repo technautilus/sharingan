@@ -14,6 +14,7 @@ from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 MIDDLE = (150, 150)
+MIDDLE_AT = 0.55  # Of the radius: where the second of three colours is. As MiddleAt in view/iris.cpp.
 LEVELS = ("Tomoe", "Mangekyo", "Eternal", "Rinnegan")  # As `Level` in main/apps/app_eyes/model/eye_design.h.
 
 
@@ -23,12 +24,34 @@ class Eye:
 
     name: str  # As the films and the tests call it: the watch shows no names.
     level: str  # One of LEVELS: what its power costs it, and which change leads to it and away from it.
-    colours: tuple  # Of the iris: in the middle, half way out and at the rim, each (red, green, blue) up to 255.
+    # Of the iris: in the middle, half way out and at the rim, each (red, green, blue) up to 255. Or as many as you like
+    # at the distances you like: a list of (distance, colour) from the middle, 0, to the rim, 1. Two that lie 0.02 apart
+    # make a clean edge, so a ring of any colour is four of them.
+    colours: tuple
     shapes: list = field(default_factory=list)  # The black shapes: (shape, how often it is repeated around the middle).
     rings: list = field(default_factory=list)  # Thin dark circles: (radius, width, strength from 0 to 1).
     pupil: float = 0  # The radius of the black middle, 0 without one.
     core: tuple = (0, 0)  # Between these two distances from the middle the iris stays red above the black shapes.
     about: str = ""  # A line under the name in the picture of overview.py.
+
+
+def stops(colours):
+    """The colours of an iris as (distance, colour), if they are given that way, and else nothing."""
+    return list(colours) if colours and len(colours[0]) == 2 else []
+
+
+def colour_at(line, place):
+    """The colour at a distance, on the way between the two stops around it."""
+    for (a, one), (b, other) in zip(line, line[1:]):
+        if a <= place <= b:
+            return tuple(round(x + (y - x) * (place - a) / (b - a)) for x, y in zip(one, other))
+    return line[-1][1]
+
+
+def three(colours):
+    """The three colours of an iris at the distances where the watch has them."""
+    line = stops(colours)
+    return tuple(colour_at(line, place) for place in (0, MIDDLE_AT, 1)) if line else tuple(colours)
 
 
 # ------------------------------------------------- Reading shapes -------------------------------------------------

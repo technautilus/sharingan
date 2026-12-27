@@ -202,6 +202,8 @@ Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patter
 
 [`tools/eyes/order.py`](../../../tools/eyes/order.py) names the eyes of the watch in their order, one line each. Eyes that belong together are neighbours there. A file of `patterns/` that it does not name is not on the watch: `example.py`, the smallest eye, is one.
 
+[The README of `patterns/`](../../../tools/eyes/patterns/README.md) shows every eye there is, says who made it, and how to build a watch with other eyes or in another order.
+
 The table is committed, and not made when the firmware is built. So a build needs neither Python nor the two libraries of the tool, and every build has the same outlines, whatever its builder has installed. The price is that the table must be made again when a drawing or the order has changed: `python tools/eyes/bake_eyes.py --check` says whether it is what the drawings give.
 
 The app takes a new eye as it comes, by what it is and not by its number:
@@ -237,6 +239,8 @@ The app takes a new eye as it comes, by what it is and not by its number:
    The sheet is 300 units wide and high, the middle of the eye is at (150, 150), and y runs downwards, as in an SVG file. The iris is the circle of 150 units around the middle: it touches the four sides of the sheet. What a shape has beyond that rim is not drawn, so a shape that ends at the rim may go a little over it; the tool refuses what reaches further than 173 units from the middle. For a sense of size: the pupil of the eyes with tomoe has a radius of 25 units, their tomoe lie between 70 and 132 units from the middle, and the shapes of many Mangekyo reach the rim.
 
    A shape is given once, with the number of times the watch repeats it around the middle. `path()` reads the `d` of a path as a drawing program writes it, with all its commands: `M L H V C S Q T A Z` and their small letters. It takes one closed outline. If your shape has several, a hole for example, give each of them to `path()` by itself, and join them with `a.union(b)` or cut one out of the other with `a.difference(b)`. The numbers are taken as they stand: scale your drawing to a sheet of 300 before you copy a path, and mind that a `transform` in the file is not applied. What `path()` cannot read it names, with the place.
+
+   `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
 2. The tool needs Python with numpy and shapely. This makes an environment for it in `build/`, once:

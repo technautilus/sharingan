@@ -11,7 +11,7 @@ what of it lies beyond the rim and is not drawn. patterns/example.svg is made wi
 import sys
 
 from bake_eyes import HERE, load
-from drawing import MIDDLE, Wrong
+from drawing import MIDDLE, Wrong, stops
 
 RIM = 150  # The radius of the iris, in the units of the drawing.
 ROOM = 40  # Around the sheet, for what is written there.
@@ -26,15 +26,15 @@ def outline(shape):
 
 def sketch(eye):
     x, y = MIDDLE
-    tones = ["rgb(%d,%d,%d)" % colour for colour in eye.colours]
+    line = stops(eye.colours) or list(zip((0, 0.5, 1), eye.colours))
+    tones = "".join('<stop offset="%g" stop-color="rgb(%d,%d,%d)"/>' % (at, *colour) for at, colour in line)
     size = 300 + 2 * ROOM
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-ROOM} {-ROOM} {size} {size}" width="{size}" '
         f'height="{size}" font-family="sans-serif" font-size="10">',
         f'<rect x="{-ROOM}" y="{-ROOM}" width="{size}" height="{size}" fill="#f2f2f2"/>',
         "<defs>",
-        f'<radialGradient id="iris"><stop offset="0" stop-color="{tones[0]}"/>'
-        f'<stop offset="0.5" stop-color="{tones[1]}"/><stop offset="1" stop-color="{tones[2]}"/></radialGradient>',
+        f'<radialGradient id="iris">{tones}</radialGradient>',
         f'<clipPath id="rim"><circle cx="{x}" cy="{y}" r="{RIM}"/></clipPath>',
         "</defs>",
         f'<circle cx="{x}" cy="{y}" r="{RIM}" fill="url(#iris)"/>',
