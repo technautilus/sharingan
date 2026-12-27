@@ -313,17 +313,40 @@ name that the build does not have is skipped, as a word that nobody has is. If a
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
 
+## Two places on the watch
+
+The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
+file lies in a place from its first byte on, with nothing before it.
+
+A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the app is opened for the first time:
+
+1. The file in the first place is shown, if it is sound.
+2. Else the file in the second place, if that is sound.
+3. Else the file that was compiled into the firmware.
+
+- A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
+- The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
+  `characters`: else its eyes would wear those of the pack in the firmware.
+- Its effects and changes are those of the firmware. See below.
+- The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
+
+Who writes a new file never leaves the watch without a sound one:
+
+- **The first place is empty or broken:** write the first place, and its first 4 KB last. As soon as they are there, the
+  new file is the one that counts. The old one stays behind it.
+- **The first place has the file that is shown:** write the second place. Then erase the first 4 KB of the first one.
+
+Nothing writes there yet. The measuring firmware does not look there: it names the eyes that it measures by the pack that it
+was built with.
+
 ## What is open
 
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
-  styles and the characters that were compiled with it. A build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch. A pack of this repository has the same in its file. So a file with
-  as many eyes and with other looks is not refused, and its eyes are shown in the looks of the build.
-
+  styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
+  and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
+  file, and makes its tables for the size of the iris that the file says. It has not been measured on a watch.
 - **Effects and changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so
   a file may list any words. But an effect or a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
   eyes by it: `effects/blood.h` and `changes/kamui.h`.
-- **Two places in the partition.** The file does not know of them. The front end of the watch keeps two places,
-  each with a counter before the file, and shows the sound file with the higher counter.
 - **The seed of the life** is not in the file: it belongs to the device.
