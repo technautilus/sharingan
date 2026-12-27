@@ -130,7 +130,7 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py page` | The living page draws the pictures that the tests look at, and says everything in each of its languages | Emscripten, Node | Minutes |
 | `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py soak` | The six long tests of the watch compile | ESP-IDF v5.5.5 | Many minutes |
-| `python3 tools/check.py` | All of it but the sheets, which refuse two packs until these have characters. Names what it left out for want of a tool | | About ten minutes on 12 cores |
+| `python3 tools/check.py` | All of it. Names what it left out for want of a tool | | About ten minutes on 12 cores |
 
 `CHECK_JOBS=3 python3 tools/check.py <part>` keeps to 3 jobs at a time. Do that on a computer on which somebody works.
 
