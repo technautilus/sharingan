@@ -711,6 +711,16 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
 )})
+# The tables in the fast memory: a build with the largest ones that a pack can have, and the watch as it comes.
+MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
+CROWDED = ["-DEYES_STYLE=../../../../tests/eye_crowded", "-DFIGURE_IN_FAST=false"]
+ELSEWHERE.update({name: ((file, old, new), "eye_tables_test", flags) for name, file, old, new, flags in (
+    ("the figure stays in the fast memory although it is crowded", SCREEN_H, "if (taken > MostTaken) sizes[FigureTable] = 0;", "", CROWDED),
+    ("the figure is asked for in the fast memory although it should not be", SCREEN_H, "FigureInFast ? make_fast<EyeFigure>() : make_slow<EyeFigure>()", "make_fast<EyeFigure>()", CROWDED),
+    ("the log asks where the figure lies although it should be outside", SCREEN_H, "if constexpr (FigureInFast) each(", "each(", CROWDED),
+    ("the figure of the watch as it comes lies in the slow memory", SCREEN_H, "= 144 * 1024;", "= 128 * 1024;", ["-DFIGURE_IN_FAST=true"]),
+    ("a table takes only its own bytes", MEMORY, "return (whole + step - 1) / step * step + 4;", "return whole + 4;", ["-DFIGURE_IN_FAST=true"]),
+)})
 # Faults in what the engine may know of the content: tests/folders_test.py finds these, and nothing is compiled. The first
 # ones are one more #include each.
 ONCE = "#pragma once\n"
