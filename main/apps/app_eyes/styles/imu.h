@@ -31,7 +31,7 @@ inline constexpr float FightDown = 0.38f;
 
 // No white is seen in this eye: its ball has the yellow of the outer ring, from corner to corner. The iris ends with
 // the amber, and the bold line between amber and yellow is the line around it.
-inline constexpr Rgb White     = {248, 232, 0};
+inline constexpr Rgb White     = {248, 216, 8};
 inline constexpr float RimLine = 5.5f;
 
 // Bold black lines, as the author inks them, heavier above.
@@ -45,6 +45,6 @@ inline constexpr float LowerLineOut = 0.10f;
 inline constexpr float TipIn        = 0.00f;
 inline constexpr float TipOut       = 0.06f;
 
-inline constexpr Rgb Skin = {176, 96, 88};  // The red of the face on the cover.
+inline constexpr Rgb Skin = {192, 96, 88};  // The red of the face on the cover.
 
 }  // namespace eyes::feel
