@@ -524,7 +524,8 @@ A pack has one character, and may give single eyes another: [A character for sin
 
 1. Copy `characters/uchiha.h` to `characters/<name>.h` and change the numbers. A character for single eyes of a pack may say only what it changes: copy `characters/still.h`.
 2. Build with it: `-DEYES_CHARACTER=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_CHARACTER`: see [The packs](packs/README.md).
-3. Look at it for a while. Pauses say more than movement:
+3. Say which effects of the pack are its own: [The effects of a character](#the-effects-of-a-character). Without a list it has all of them, as every other eye of the pack, and that is how eyes come to look alike.
+4. Look at it for a while. Pauses say more than movement:
 
    ```bash
    cmake -S tools/eyes_preview -B build/preview_<name> -G Ninja -DEYES_CHARACTER=<name> && cmake --build build/preview_<name>
@@ -534,8 +535,8 @@ A pack has one character, and may give single eyes another: [A character for sin
    ```
 
    A minute is mostly chance. `count` plays eighty of them in a moment, without drawing, and says how often the eye shuts, sinks half way, looks aside, stares, glows and uses its power, and how much of the time it is shut. [The page of the characters](characters/README.md) has these numbers for the others.
-4. Run `build/eyes_preview/eye_character_test_<name>` in the usual build. It tests what a character must keep.
-5. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
+5. Run `build/eyes_preview/eye_character_test_<name>` in the usual build. It tests what a character must keep.
+6. Build the firmware: `idf.py -B build/<name> -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=<name> build`. It has your character. [What a part costs](#what-a-part-costs) says whether it asks the drawing for more than the one of the watch.
 
 Most numbers of a character cost the watch nothing. These ask for more in a picture, so leave them near those of `uchiha`, or read the cost sheet: `Powers`, whose first number opens the lids and whose pace says how long an effect stays; `StareNear`, which makes the ball larger; and `GlareGlow` and `Ember…`, as a glow is the heaviest thing that is laid over an eye.
 
@@ -547,6 +548,27 @@ A character must keep this, and the test says which of it yours does not:
 - A tap makes every kind of eye use its power, and a key ends that at once.
 - Shaken, it fights; then it finds you, glares, and a blink ends it.
 - Every pose that it takes is one that the drawing can draw.
+
+#### The effects of a character
+
+<img src="../../../docs/images/character-effects.gif" width="360" alt="Two eyes of the pack example, side by side: the left one glows, then turns its pattern and glows; the right one glows both times">
+
+*Two eyes of the pack `example`, tapped again and again. The left one has the character `restless`, which shows whatever the pack has: a glow, or a turn and a glow. The right one has `still`, whose list has one name: it glows and does nothing else.*
+
+What an eye shows of its power belongs to whom the eye belongs to. `EYES_EFFECTS` of a pack says which effects are built. The list `Effects` in the file of a character says which of them are its own, and how often each comes:
+
+```cpp
+inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "Negative", .closes_of = 10}};
+```
+
+- The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
+- The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1. The one with the largest share is what people will know the eye by.
+- An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
+- An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
+- `{{"none"}}` is no effect: a tap only makes the eye look at you. Without a list, or with `{{"every"}}`, an eye has every effect of its pack that it can show, each as often as the others.
+- What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
+
+An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
 
 **A new number for all characters** is one line in the list `EYES_HABITS` of [`engine/kinds/habits.h`](engine/kinds/habits.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the life of today, so that no character of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. Write it in `characters/uchiha.h` too, where people look for it: a test compares the two.
 
