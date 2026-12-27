@@ -564,6 +564,8 @@ ELSEWHERE = {
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting())) plan();", ") plan();"), SHAKEN_TEST, SHAKEN),
     "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
     "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return std::max(hold, _effects.left());", "        my.on = false;\n        return hold;"), GESTURE_TEST, GESTURES),
+    "the gesture of an answer is cut when the shaking begins or ends": ((LIFE, " && !acts(_gesture, my)) plan();", ") plan();"), GESTURE_TEST, GESTURES),
+    "the gestures of an answer come without a pause": ((LIFE, "first ? 0.0f : between(feel::AgainFrom, feel::AgainTo)", "0.0f"), GESTURE_TEST, GESTURES),
     "gestures come one after the other": ((LIFE, "!my.on && my.since >= _habits->gesture_every;", "!my.on;"), GESTURE_TEST, GESTURES),
     "a gesture that glows is no heavy scene": ((LIFE, " || lit(_gesture)) return true;", ") return true;"), GESTURE_TEST, GESTURES),
     "each gesture comes as often as the others": ((EFFECTS, "fits(i, eye) ? uint32_t(given.share[i]) : 0u;", "fits(i, eye) && given.share[i] > 0 ? 1u : 0u;"), GESTURE_TEST, GESTURES),
