@@ -54,8 +54,9 @@ constexpr bool has_tall(const Style& style)
     return feel::Alive && style.whole_eye && style.iris_tall != 1.0f;
 }
 // Whether an eye of the build has one: a switch of the build like Sized. A watch without one has nothing of it, and
-// its poses are the values that they were (PressedAndTall, below).
-inline constexpr bool Tall = std::any_of(All.begin(), All.end(), has_tall);
+// its poses are the values that they were (PressedAndTall, below). A build that is given styles while it runs has it:
+// any of them may be tall.
+inline constexpr bool Tall = Live || std::any_of(All.begin(), All.end(), has_tall);
 // By which part the iris of a whole eye of a style is higher than wide.
 constexpr float taller(const Style& style)
 {
