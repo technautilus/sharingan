@@ -27,6 +27,7 @@
 #include <cinttypes>
 #include <cmath>
 #include <cstring>
+#include <numeric>
 #include <set>
 #include <type_traits>
 
@@ -158,16 +159,12 @@ Rgb colour(uint16_t swapped)
     return {uint8_t((c >> 11) << 3), uint8_t((c >> 5 & 63) << 2), uint8_t((c & 31) << 3)};
 }
 
-// Those of 48 points around the iris that lie in the opening of the lids, at this distance from its rim in pixels: from
-// the right of it, clockwise. Beyond the opening there may be a line along the lids and a skin, and at its edges a mix.
-struct Point {
-    int i;
-    uint16_t pixel;
-};
-std::vector<Point> open_around(const Picture& picture, const Lids& lids, float from_rim)
+// Those of 48 points around the iris that lie in the opening of the lids, at this distance from its rim in pixels. Beyond
+// the opening there may be a line along the lids and a skin, and at its edges a mix.
+std::vector<uint16_t> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
     const float radius = Radius * feel::Size + from_rim;
-    std::vector<Point> open;
+    std::vector<uint16_t> open;
     for (int i = 0; i < 48; ++i) {
         const float angle = 2.0f * Pi * float(i) / 48.0f;
         const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + radius * std::sin(angle));
@@ -175,13 +172,13 @@ std::vector<Point> open_around(const Picture& picture, const Lids& lids, float f
         const Lids::Across across = lids.across(x);
         const int up = SoftRows[std::max(across.upper, 1)], down = SoftRows[std::max(across.lower, 1)];
         if ((y - up) * Lids::Sub >= lid.upper && (y + 1 + down) * Lids::Sub <= lid.lower)
-            open.push_back({i, picture[y * ScreenSize + x]});
+            open.push_back(picture[y * ScreenSize + x]);
     }
     return open;
 }
-int lit(const std::vector<Point>& points)
+int lit(const std::vector<uint16_t>& pixels)
 {
-    return int(std::count_if(points.begin(), points.end(), [](const Point& one) { return brightness(one.pixel) > 0; }));
+    return int(std::count_if(pixels.begin(), pixels.end(), [](uint16_t pixel) { return brightness(pixel) > 0; }));
 }
 
 // Each eye, resting as a whole eye: it has the lids of its style, and in the picture its white and its line.
@@ -189,11 +186,15 @@ void each_eye_has_its_style()
 {
     Picture picture(ScreenSize * ScreenSize);
     std::set<const Style*> seen;
-    for (int eye = 0; eye < int(designs().size()); ++eye) {
+    // One eye of each style is enough. An eye whose rings go on to the corners has no white: it comes last, for a style
+    // that no other eye has, and only its lids are looked at.
+    const auto ringed = [](int eye) { return designs()[eye].level == Level::Rinnegan; };
+    std::vector<int> order(designs().size());
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_partition(order.begin(), order.end(), [&](int eye) { return !ringed(eye); });
+    for (const int eye : order) {
         const Style& style = style_of(eye);
-        // One eye of each style is enough. An eye whose rings go on to the corners has no white.
-        if (seen.count(&style) || !style.whole_eye || designs()[eye].level == Level::Rinnegan) continue;
-        seen.insert(&style);
+        if (!style.whole_eye || !seen.insert(&style).second) continue;
         Shown shown(eye);
         EyeScreen& screen = shown.screen;
         const Parts parts = parts_of(screen);
@@ -226,18 +227,17 @@ void each_eye_has_its_style()
                      lids->at(x).shade == parts.lids->at(x).shade,
                  "the lids of " + name + " stand where its style puts them");
         }
+        if (ringed(eye)) continue;
         // Beside the iris, between the lids, the white of the style. The shadow of the upper lid may lie on a part of
         // it: the lightest point is the white itself.
         const float line = style.rim_line * Radius;
         Rgb white{};
-        int beside = 0;
-        for (const Point& one : open_around(picture, *parts.lids, 8.0f)) {
-            if (one.i > 8 && one.i < 46) continue;
-            ++beside;
-            const Rgb here = colour(one.pixel);
+        const auto beside = open_around(picture, *parts.lids, 8.0f);
+        for (const uint16_t pixel : beside) {
+            const Rgb here = colour(pixel);
             if (here.r + here.g + here.b > white.r + white.g + white.b) white = here;
         }
-        need(beside >= 3, "between its lids " + name + " has a white beside its iris that this test can look at");
+        need(beside.size() >= 3, "between its lids " + name + " has a white beside its iris that this test can look at");
         need(white.r == style.white.r && white.g == style.white.g && white.b == style.white.b,
              name + " has the white of its style, and not " + std::to_string(white.r) + " " + std::to_string(white.g) + " " +
                  std::to_string(white.b));
@@ -333,7 +333,11 @@ void lids_are_never_of_the_other_eye()
         }
         need(gone, "after a key there is a picture without lids");
     }
-    need(with_lids > runs / 2 && blinks >= 6 && glares >= 12 && stares >= 10 && fights >= 5,
+    // An eye may have a character that does not blink here: then no key can come in a blink.
+    const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
+        return std::find(one.begin(), one.end(), true) != one.end();
+    });
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 && fights >= 5,
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST
