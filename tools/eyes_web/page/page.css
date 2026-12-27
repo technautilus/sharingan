@@ -23,6 +23,12 @@ h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .01em; }
 #packs button:hover { color: var(--text); }
 #packs button[aria-pressed=true] { background: var(--raised); color: var(--text); }
 
+#languages { margin-left: auto; display: flex; white-space: nowrap; font-size: 13px; }
+#languages button { padding: 4px 8px; color: var(--quiet); }
+#languages button + button { border-left: 1px solid var(--line); }
+#languages button:hover, #languages button[aria-pressed=true] { color: var(--text); }
+#languages button[aria-pressed=true] { font-weight: 600; }
+
 main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 16px 8px; }
 
@@ -104,7 +110,7 @@ input[type=range] { width: 100%; accent-color: var(--text); }
 .heavy { color: #ffb454; }
 #cost.old { opacity: .4; }
 .count { display: grid; grid-template-columns: 1fr auto; font-size: 13px; color: var(--quiet); margin-top: 6px; }
-.count span { font-variant-numeric: tabular-nums; }
+.count output { font-variant-numeric: tabular-nums; }
 .count b { grid-column: 1 / 3; position: relative; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--raised); }
 .count b::after { content: ""; position: absolute; left: 66.67%; top: -2px; height: 8px; width: 1px; background: var(--quiet); }
 .count i { display: block; height: 100%; border-radius: 2px; background: #6f9bd8; }
@@ -124,6 +130,7 @@ pre { margin: 0; padding: 12px; background: var(--ground); border-radius: 10px; 
 
 /* On a small screen the eye stays in view above the controls. */
 @media (max-width: 860px) {
+  #packs { order: 1; flex-basis: 100%; }
   .editing main { flex-direction: column; align-items: center; justify-content: flex-start; }
   .editing #stage { flex: none; width: 100%; position: sticky; top: 0; background: var(--ground); z-index: 2; }
   .editing #watch { width: 250px; }
