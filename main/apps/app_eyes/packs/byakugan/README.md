@@ -207,6 +207,25 @@ Without the line and the skin most of what is more comes from the large iris: th
 | `tenseigan` | Tenseigan (Toneri) | 转生眼（大筒木舍人） | 転生眼（大筒木トネリ） |
 | `jogan` | Jōgan (Boruto) | 净眼（漩涡博人） | 浄眼（うずまきボルト） |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `byakugan` | Signature | It cannot hold your look: its own slips down and aside, and comes back. After a tap it stays on you, and the iris swells twice, softly. | 它不敢一直与你对视：视线向斜下方滑开，又回来。点一下之后，它会一直看着你，虹膜轻轻胀大两次。 | 目を合わせ続けられず、視線が斜め下へそれては戻ります。タップするとあなたを見つめたまま、虹彩が二度、やわらかく膨らみます。 |
+| | Never | Stares at you of its own accord. | 主动盯着你看。 | 自分からあなたをじっと見据えること。 |
+| | Shaken | Its look jumps from point to point, and the lids sink. Then it looks at you again and holds that. | 视线从一点跳到另一点，眼睑下沉。停下后，它重新看向你，并保持不动。 | 視線が点から点へ跳び、まぶたが下がります。収まると再びあなたを見て、そのまま見つめます。 |
+| `byakugan_active` | Signature | It hardly ever looks aside. Its power is the far sight: the iris comes nearer in two short pulls and goes back softly. | 它几乎不看别处。它的力量是远视：虹膜分两次短促地靠近，再轻轻退回。 | ほとんど目をそらしません。力は遠くを見ることです。虹彩が二度短く近づき、静かに戻ります。 |
+| | Never | Looks at your finger. | 看向你的手指。 | あなたの指を見ること。 |
+| | Shaken | Light shaking does not move it. When it is hard, its look follows with short jumps, and one quick blink ends that. | 轻轻摇晃时它不动。用力摇晃时，视线以短促的跳动跟随，停下后快速眨一次眼。 | 軽く揺さぶっても動きません。強く揺さぶると視線が短く跳んで追い、最後に一度素早くまばたきします。 |
+| `tenseigan` | Signature | It rests nearly shut and opens slowly now and then. Its power is three swells of light, each larger than the last. | 平时几乎闭着，偶尔慢慢睁开。它的力量是三次涌起的光，一次比一次强。 | ふだんはほとんど閉じていて、ときどきゆっくり開きます。力は三度の光のうねりで、だんだん大きくなります。 |
+| | Never | Blinks fast. | 快速眨眼。 | 素早くまばたきすること。 |
+| | Shaken | Light shaking does not move it. When it is hard, it fights, and then its lids hang down to a slit for about two seconds, without a light. | 轻轻摇晃时它不动。用力摇晃时它会战斗，之后眼睑垂成一条缝，约两秒，没有光。 | 軽く揺さぶっても動きません。強く揺さぶると戦い、そのあと二秒ほど、光のないまま細い隙間までまぶたが下がります。 |
+| `jogan` | Signature | It lights up by itself. With its power it shines, and mostly it also looks at a place beside you where you see nothing. | 它会自己亮起来。发动力量时它发光，而且多半会看向你身旁一个你什么也看不到的地方。 | ひとりでに光ります。力を使うと光り、たいてい、あなたには何も見えないすぐ横の場所も見ます。 |
+| | Never | Turns its pattern, by itself or under a finger. | 让花纹转动，无论是自己转，还是被手指拨转。 | 模様が回ること。ひとりでに回ることも、指で回ることもありません。 |
+| | Shaken | It fights, whether you shake lightly or hard: its look jumps from point to point. Then it narrows its lids and shines. | 无论轻摇还是用力摇，它都会战斗：视线从一点跳到另一点。停下后，它眯起眼睛并发光。 | 軽くても強くても戦い、視線が点から点へ跳びます。収まると目を細めて光ります。 |
+
 ## Made by
 
 Yunho Ding, with Claude. The code and the drawings are under the MIT licence. They were drawn for this app after stills from the anime: see [CREDITS.md](../../CREDITS.md). The designs of the eyes and the names belong to Naruto and Boruto by Masashi Kishimoto. This is a fan project, and it is not affiliated with their rights holders.

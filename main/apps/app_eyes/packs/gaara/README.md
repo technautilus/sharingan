@@ -99,6 +99,16 @@ He is still known by that ring. It takes a third off the line, 17,862 pixels aga
 | The pack | Gaara | 我爱罗 | 我愛羅 |
 | `gaara` | Gaara | 我爱罗 | 我愛羅 |
 
+## On the living page
+
+The [living page](https://yunho7687.github.io/irisling/) says under an eye who it is, with these sentences. They say only what the eye does today, and [the page of the example](../example/README.md#on-the-living-page) says what the lines are.
+
+| Eye | | English | Chinese | Japanese |
+| --- | --- | --- | --- | --- |
+| `gaara` | Signature | It rests on you for sixteen seconds or longer, and its blinks are so fast that you may miss them. Its power closes the iris in slowly, as sand does, and then presses once. | 它注视你十六秒或更久，眨眼快得可能看不到。发动力量时，虹膜像被沙子围住一样慢慢收拢，然后猛地一压。 | 十六秒以上あなたを見つめ、まばたきは見逃すほど速いです。力を使うと、砂に囲まれるように虹彩がゆっくり縮み、最後に一度強く締まります。 |
+| | Never | Blinks slowly, or only half way. | 慢慢眨眼，或者只眨到一半。 | ゆっくりまばたきすることや、途中までしか閉じないこと。 |
+| | Shaken | Light shaking does not move it. When it is hard, its lids open wide and it stares at one point and then at another. | 轻轻摇晃时它不动。用力摇晃时，它睁大眼睛，盯住一点，再盯住另一点。 | 軽く揺さぶっても動きません。強く揺さぶると目を見開き、一点を見据えては、また別の一点を見据えます。 |
+
 ## Made by
 
 Yunho Ding, with Claude. The files are under the MIT licence. Gaara belongs to Masashi Kishimoto's Naruto and its publishers: this is a fan's drawing of the eye, made by looking at the series, and no picture of the series is in the repository.
