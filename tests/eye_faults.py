@@ -42,7 +42,7 @@ RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
 BLOOD, TEARS, TEARS_H = "effects/blood.h", "engine/view/tears.cpp", "engine/view/tears.h"
 CHANGES, AWAKENING, ETERNAL = "changes/changes.h", "changes/awakening.h", "changes/eternal.h"
-CHANGE = "engine/kinds/change.h"
+CHANGE, CHANGE_LIMITS = "engine/kinds/change.h", "engine/kinds/change_limits.h"
 SURFACE, KINDLE, BLOOM = ([f"-DEYES_CHANGES={own},Rings"] for own in ("Surface,Bloom", "Kindle,Bloom", "Bloom"))
 LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "engine/view/lids.h"
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
@@ -897,6 +897,17 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
     ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
+)})
+
+# What the numbers of a change may be, and how long it takes.
+ELSEWHERE.update({name: ((file, old, new), "eye_changes_test", []) for name, file, old, new in (
+    ("a change of the build turns ten times around", AWAKENING, "380.0f * feel::Degree", "3800.0f * feel::Degree"),
+    ("a change may be too stiff for the steps of its spring", CHANGE_LIMITS, "FastestPace = 25.0f", "FastestPace = 1000.0f"),
+    ("a change may have a number that is none", CHANGE_LIMITS, "return number >= least && number <= most;", "return !(number < least || number > most);"),
+    ("a change may go on after the end of the way", CHANGE_LIMITS, "if (!(change.formed() <= 1.0f))", "if (false)"),
+    ("a shape may be told to do two things", CHANGE_LIMITS, "int(change.sinks()) > 1", "int(change.sinks()) > 2"),
+    ("a change takes as long with a bounce as without", CHANGE_LIMITS, "damping(change.bounce)", "damping(0.0f)"),
+    ("a change may take ten seconds", CHANGE_LIMITS, "LongestChange = 4.0f", "LongestChange = 10.0f"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
