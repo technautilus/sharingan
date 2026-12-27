@@ -52,14 +52,19 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
     <td>Byakugan, Byakugan (activated), Tenseigan, Jōgan</td>
   </tr>
   <tr>
+    <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="The eyes of the pack gaara"></td>
+    <td>Gaara</td>
+  </tr>
+  <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="The eyes of the pack naruto"></td>
     <td>Naruto, Naruto (Nine-Tails), Naruto (Sage Mode), Naruto (Nine-Tails and Sage Mode)</td>
   </tr>
   <tr>
     <td><b>Naruto</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="The eyes of the pack orochimaru"></td>
-    <td>Orochimaru</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="The eyes of the pack orochimaru"></td>
+    <td>Orochimaru, Sakura</td>
   </tr>
   <tr>
     <td><b>Bleach</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>

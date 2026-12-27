@@ -52,14 +52,19 @@
     <td>白眼、白眼（发动）、转生眼、净眼</td>
   </tr>
   <tr>
+    <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/gaara/README.md">gaara</a></td>
+    <td width="400"><img src="docs/images/eyes/gaara.png" width="58" alt="gaara 包里的眼睛"></td>
+    <td>我爱罗</td>
+  </tr>
+  <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/naruto/README.md">naruto</a></td>
     <td width="400"><img src="docs/images/eyes/naruto.png" width="250" alt="naruto 包里的眼睛"></td>
     <td>鸣人、鸣人（九尾）、鸣人（仙人模式）、鸣人（九尾加仙人模式）</td>
   </tr>
   <tr>
     <td><b>火影忍者</b><br><a href="main/apps/app_eyes/packs/orochimaru/README.md">orochimaru</a></td>
-    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="58" alt="orochimaru 包里的眼睛"></td>
-    <td>大蛇丸</td>
+    <td width="400"><img src="docs/images/eyes/orochimaru.png" width="122" alt="orochimaru 包里的眼睛"></td>
+    <td>大蛇丸、春野樱</td>
   </tr>
   <tr>
     <td><b>死神</b><br><a href="main/apps/app_eyes/packs/espada/README.md">espada</a></td>

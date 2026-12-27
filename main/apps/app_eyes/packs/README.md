@@ -11,7 +11,8 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, and Ulquiorra in his second release, with a black ball of the eye. | 2 | No |
 | [`byakugan`](byakugan/README.md) | The Byakugan and its family, from Naruto and Boruto: at rest, activated, the Tenseigan and the Jōgan. | 4 | Once, but changed since |
 | [`naruto`](naruto/README.md) | The four eyes of Naruto Uzumaki: his own, the Nine-Tails', that of Sage Mode, and the last two together. | 4 | No |
-| [`orochimaru`](orochimaru/README.md) | Orochimaru of Naruto: a snake's slit in brown and gold. | 1 | No |
+| [`orochimaru`](orochimaru/README.md) | Two eyes of Naruto: Orochimaru's slit in brown and gold, and Sakura's clear green. | 2 | No |
+| [`gaara`](gaara/README.md) | Gaara of Naruto: a small pale iris in a wide white, in a broad black ring. | 1 | No |
 | [`grandline`](grandline/README.md) | The hawk eyes of Mihawk, of One Piece: a gold iris with two bold rings, in a long slit. | 1 | No |
 | [`nova`](nova/README.md) | A compass rose in a violet iris. A tap brings two glints of light. | 1 | Yes, in time |
 | [`example`](example/README.md) | The example of a pack, with every line that a pack can have. | 3 | No |
