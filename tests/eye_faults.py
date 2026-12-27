@@ -36,6 +36,7 @@ HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", 
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
+PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
@@ -554,6 +555,8 @@ AT_30 = ["-DEYES_AT_30=Heavy"]
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
 STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
+# The pack of tests/CMakeLists.txt that is broken in every way.
+BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -598,7 +601,7 @@ ELSEWHERE = {
     "a change that an eye names has to be meant for its kind": ((CHANGES, "                if (!Kind::can(from, to)) return Way::None;\n            return upward(from, to);", "                if (!Kind::can(from, to)) return Way::None;\n            return Way::None;"), OWN_CHANGE_TEST, OWN_CHANGES),
     "a change that an eye names is not asked whether it can be drawn": ((CHANGES, "if (!Kind::can(from, to)) return Way::None;", "{}"), OWN_CHANGE_TEST, OWN_CHANGES),
     "an eye that does not turn has a change that lives by its turn if it names it": ((CHANGES, "if (!turns && Kind::How.lives_by_its_turn()) return Way::None;", ""), OWN_CHANGE_TEST, OWN_CHANGES),
-    "a change that a file names twice takes the place of another": ((LISTED, "again = again || all.at[i] == place;", "{}"), "pack_broken_test", ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]),
+    "a change that a file names twice takes the place of another": ((LISTED, "again = again || all.at[i] == place;", "{}"), "pack_broken_test", BROKEN_PACK),
     "a finger turns the pattern of every eye": ((TURNTABLE, "_fixed = !may;", "_fixed = false;"), FINGER_TEST, FINGERS),
     "an upright eye that does not turn is aslant under a finger": ((TURNTABLE, "if (!_fixed) _behind += turned;", "_behind += turned;"), FINGER_TEST, FINGERS),
     "a finger puts an eye that does not turn to rest": ((TURNTABLE, "if (_fixed) return _speed == 0.0f && !_aslant;", ""), FINGER_TEST, FINGERS),
@@ -819,6 +822,20 @@ ELSEWHERE.update({
     "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
+
+# The effects in the file of a pack.
+ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
+    ("a file has an effect that nobody can play", PACK_CHECK, "if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);", "", "pack_broken_test"),
+    ("a file has an effect that lasts for an hour", PACK_CHECK, "return play::longest(one) <= MostSeconds ||", "return true ||", "pack_broken_test"),
+    ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
+    ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
+    ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),
+    ("who does not say it has its heavy scenes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f,', "pack_broken_test"),
+    ("an effect of a file forgets which eyes it is for", PACK_FIELDS, "own.tags         = tags;", "", "eye_bytes_test"),
+    ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
+    ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
+    ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
+)})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
 # The compiler watches the memory: the tables are only as long as the size asks for.

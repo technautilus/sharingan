@@ -399,6 +399,8 @@ class PlayedAs final : public PlayerOf<Described> {
                   "This description cannot be played: broken() in engine/play/track.h lists what it must keep.");
 
 public:
+    static constexpr const play::Effect& Description = Described;
+
     PlayedAs() : PlayerOf<Described>(Described)
     {
     }
