@@ -160,15 +160,16 @@ Rgb colour(uint16_t swapped)
     return {uint8_t((c >> 11) << 3), uint8_t((c >> 5 & 63) << 2), uint8_t((c & 31) << 3)};
 }
 
-// Those of 48 points around the iris that lie in the opening of the lids, at this distance from its rim in pixels. Beyond
-// the opening there may be a line along the lids and a skin, and at its edges a mix.
+// Those of 192 points around the iris that lie in the opening of the lids, at this distance from its rim in pixels.
+// Beyond the opening there may be a line along the lids and a skin, and at its edges a mix. There are so many points,
+// as the lids of a narrow eye at rest leave little of the rim free.
 std::vector<uint16_t> open_around(const Picture& picture, const Lids& lids, float from_rim)
 {
     // An eye with a size of its own has its rim where its style says (engine/model/sized.h).
     const float radius = styles::iris_radius(lids.style()) + from_rim;
     std::vector<uint16_t> open;
-    for (int i = 0; i < 48; ++i) {
-        const float angle = 2.0f * Pi * float(i) / 48.0f;
+    for (int i = 0; i < 192; ++i) {
+        const float angle = 2.0f * Pi * float(i) / 192.0f;
         const int x = int(Radius + radius * std::cos(angle)), y = int(Radius + radius * std::sin(angle));
         const Lids::Edges lid     = lids.at(x);
         const Lids::Across across = lids.across(x);
@@ -348,7 +349,13 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= 12 && stares >= 10 && fights >= 5,
+    // The same for a pack in which no eye fights when it is shaken, or none glares after it.
+    const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
+    });
+    const bool glarer  = std::any_of(characters::All.begin(), characters::All.end(),
+                                     [](const Habits& one) { return one.after_shake == After::Glare; });
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && (glares >= 12 || !glarer) && stares >= 10 && (fights >= 5 || !fighter),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
              std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST
