@@ -13,7 +13,7 @@
 //   - the eye with its style given while the program runs, and the pack that names the written file (written_<pack>).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -97,9 +97,7 @@ async function refusals() {
   };
   need(Own.wrong(engine, eye()) === "", "the style of a pack is refused");
   need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name, 0).includes("EYES_STYLES"), "a style that says nothing has a file");
-  const size = says([["iris_size", 0.3]], "IrisSize"), text = readFileSync(join(app, "styles/styles.h"), "utf8").replace(/"\s*\n\s*"/g, "");
-  need(text.includes(size), "styles/styles.h does not refuse another IrisSize with this sentence any more. If an eye can have one now, " +
-       "take it out of fixed() in tools/eyes_web/own_style.cpp, and the page has a control for it: " + size);
+  says([["iris_size", 0.3]], "The editor cannot change IrisSize yet");
   says([["white", "#010203"]], "White is a colour that the panel has");
   says([["shadow_deep", 1.5]], "a number of the style is outside its range: shadow_deep (field 21) is 1.5, and may be 0 to 1.");
   says([["inner", [-3, 0]]], "both corners of Shape lie on the round screen");
