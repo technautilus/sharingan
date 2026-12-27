@@ -376,12 +376,11 @@ add_alike_pictures(eye_sizes_alike_small eye_sizes_test_small eye_sizes_test_thr
 add_alike_pictures(eye_sizes_alike_smallest eye_sizes_test_smallest eye_sizes_test_three_sizes 2 3)
 # And the eyes at the places 0, 3, 6, ..., which have the size of the pattern, are those of a pack whose only style is
 # that of the pack, to the pixel and to the bit of their life: a build with sizes draws an eye without one as a build
-# without sizes does. The films are those of eye_styles_test.
+# without sizes does. The films are those of eye_styles_test, which looks at the styles of both as at those of a pack.
 foreach(library skinned three_sizes)
-    add_executable(eye_styles_films_${library} "${repo}/tests/eye_styles_test.cpp")
-    target_link_libraries(eye_styles_films_${library} PRIVATE eyes_${library})
+    add_eye_test(eye_styles_test_${library} eyes_${library} eye_styles_test)
 endforeach()
-add_same_films(eye_sizes_same_pattern eye_styles_films_skinned eye_styles_films_three_sizes 0 3)
+add_same_films(eye_sizes_same_pattern eye_styles_test_skinned eye_styles_test_three_sizes 0 3)
 # The characters of single eyes: for the eye as it is, for every pack, and for the packs of the tests.
 add_eye_test(eye_characters_test eyes eye_characters_test)
 foreach(pack ${packs})
