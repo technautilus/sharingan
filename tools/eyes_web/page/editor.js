@@ -274,8 +274,8 @@ const Editor = (() => {
 
   // Every control here is made from the table of the engine. What is not in one of these groups is under More: so a new
   // number is there without a line in this file.
-  const Groups = [["groupWhite", /^(white|rim_line)$/], ["groupShadow", /^shadow_/], ["groupSkin", /^skin/],
-                  ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
+  const Groups = [["groupIris", /^iris_/], ["groupWhite", /^(white|rim_line)$/], ["groupShadow", /^shadow_/],
+                  ["groupSkin", /^skin/], ["groupLids", /^(lid_line|tip_.*|(upper|lower)_line.*)$/]];
   const Poses = { rest: "poseRest", wide: "poseWide", glare: "poseGlare", shut: "poseShut" };
   // A skin is one tone as far as the rim of the screen: how it fades is not for this page yet.
   const SkinTo = 8, Skin = { colour: "skin", ends: ["skin_full", "skin_end"] };

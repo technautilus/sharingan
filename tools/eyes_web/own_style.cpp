@@ -196,6 +196,7 @@ void posed(int eye, int arc, std::vector<uint16_t>& picture)
     if (name.starts_with("wide")) pose.upper = pose.lower = 0.0f;
     if (name.starts_with("glare")) pose.glare = 1.0f;
     if (name.starts_with("shut")) pose.upper = 1.0f;
+    heighten(pose, 1.0f);  // With all of its white an eye has all of its height.
     PosedEye(eye).draw(pose, picture);
 }
 
