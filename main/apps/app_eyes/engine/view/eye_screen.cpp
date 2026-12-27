@@ -20,7 +20,7 @@ constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
 
-// The contours of an eye that are its own: the rest of an Eternal Mangekyo is the brother's.
+// The contours of an eye that are its own: the rest is what it has gained over an eye that it grew out of.
 int own_contours(const EyeDesign& design)
 {
     for (const EyeDesign& other : designs())
@@ -60,7 +60,7 @@ void EyeScreen::show(int direction)
     _index                = ((_index + direction) % count + count) % count;
     const EyeDesign& to   = all[_index];
     // A change in the middle of another one goes on from what is on the screen. Ripples need a whole eye to push
-    // out, and a brother's part needs the own pattern to join: without that it goes through the rings.
+    // out, and shapes that join a pattern need that pattern to be there: without it it goes through the rings.
     const changes::Pick kind = changes::Roster::pick(from, to);
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)

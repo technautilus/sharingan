@@ -249,7 +249,7 @@ FAULTS = {
     "night that the picture comes back into is taken for grey": (INVERSION_H, "return _to >= Rim && nearest(top, rows) >= _from;", "return _to >= Rim;"),
     "grey on the panel is taken for the black of the night": (NIGHT, "ground != Ground::None && _shown[strip] == ground", "ground != Ground::None && _shown[strip] != Ground::None"),
     "a ring is not asked where its edge still lies": (IRIS, "if (std::fabs(d - radius) > like.width / 2 + Reach) return;", "if (std::fabs(d - radius) > like.width / 2 - 0.5f * Reach) return;"),
-    "any eye bleeds": (BLOOD, "return std::find(Eyes.begin(), Eyes.end(), std::string_view(eye.name)) != Eyes.end();", "return true;"),
+    "any eye bleeds": (BLOOD, '    .fits      = {.tags = tag_of("bleeds")},\n', ""),
     "all of the blood is there at once": (MOVED, "_to = std::min(_to + seconds / moves().out, 1.0f);", "_to = 1.0f;"),
     "the blood never runs off": (BLOOD, ".held   = {0.9f, 2.0f},", ".held   = {1000.0f, 1000.0f},"),
     "blood that is cut short stays": (MOVED, "if (_leaving) _from += seconds / moves().back;", "if (_time > _leave) _from += seconds / moves().back;"),
@@ -401,7 +401,10 @@ ELSEWHERE.update({name: ((file, ONCE, f"{ONCE}#include {what}\n"), "folders_test
     ("the engine includes the display of the watch", HALO_H, "<hal/direct_display.h>"))})
 ELSEWHERE.update({
     "the engine names an eye": ((IRIS, "!design.white && ", 'std::string_view(design.name) != "宇智波斑" && !design.white && '), "folders_test", []),
-    "the engine asks for the kind of an eye once more": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (level_of(eye) == Level::Eternal) return;"), "folders_test", []),
+    "the engine asks for a kind of eye by its word": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (is_kind(eye, kind_of(\"eternal\"))) return;"), "folders_test", []),
+    "a comment of the engine speaks of one series": ((IRIS, "// An eye without a white is", "// A Rinnegan is"), "folders_test", []),
+    "a comment of the engine has a word that is not Latin": ((IRIS, "// An eye without a white is", "// 轮回眼 is"), "folders_test", []),
+    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(Measured, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, 'tag_of("bleeds")', 'tag_of("itachi")'), "folders_test", []),
 })
 

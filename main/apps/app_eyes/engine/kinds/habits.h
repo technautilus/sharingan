@@ -195,7 +195,7 @@
 namespace eyes {
 
 // The engine's own numbers, as a file of characters/ says them: what a character leaves out is found here. They are
-// those of the watch as it comes; characters/uchiha.h says what they do together.
+// those of the watch as it comes; the file of its character says what they do together.
 namespace characters {
 inline constexpr int Kinds      = 4;  // Of eyes: so many lines has the table of what the power costs.
 inline constexpr Power Powers[] = {

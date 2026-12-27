@@ -11,7 +11,7 @@ namespace effects {
 
 // clang-format off
 /**
- * @brief The power of the last eyes. They are rings from corner to corner, and their lids hardly move: a turn alone,
+ * @brief The power of the eyes without a white. They are rings from corner to corner, and their lids hardly move: a turn alone,
  * of the little that turns in them, would not be seen. The rings around the pupil draw together slowly, like a
  * breath that is taken. Then all of them are pushed out at once, as far as the corners, and come back.
  *

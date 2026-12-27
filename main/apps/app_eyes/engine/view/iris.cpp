@@ -261,7 +261,7 @@ void Iris::lookBeyond()
         const float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * feel::Size, 1.0f);
         _beyond[i]       = uint8_t(255.0f * part + 0.5f);
     }
-    // The last eyes are of one colour from the middle of the iris on, with their rings.
+    // An eye without a white is of one colour from the middle of the iris on, with its rings.
     const Light middle{float(design.middle.r), float(design.middle.g), float(design.middle.b)};
     for (int s = LiftStep; s < Steps; ++s) _lifted[s - LiftStep] = round(middle, ringed(design, distance(s), &onward));
 }
@@ -360,7 +360,7 @@ void Iris::make(int job)
         }
         return true;
     };
-    // The eye as a whole: the last eyes lose their dark rim, and are of one colour. The others get a white, and their
+    // The eye as a whole: one without a white loses its dark rim, and is of one colour. The others get a white, and their
     // soft dark rim becomes a clean black line before it.
     const int whole   = _whole;
     const bool lifted = whole > 0 && _ringed;

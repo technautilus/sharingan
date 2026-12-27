@@ -129,8 +129,8 @@ enum class Needs : uint8_t {
     Own,    // The shapes of the lesser of the two eyes, which the other shapes join.
 };
 
-// Whether an eye has all shapes of another one, and more: it is the Eternal Mangekyo of that person. Its first contours
-// are the person's own.
+// Whether an eye has all shapes of another one, and more: it is what that one has grown into. Its first contours are
+// those that it had before.
 inline bool contains(const EyeDesign& eye, const EyeDesign& own)
 {
     return !own.contours.empty() && own.contours.size() < eye.contours.size() &&

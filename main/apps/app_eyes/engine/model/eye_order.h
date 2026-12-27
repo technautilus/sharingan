@@ -18,7 +18,7 @@ inline constexpr std::string_view Order = EYES_TEXT(EYES_ORDER);
 inline constexpr int FileLetters = 31;  // Of the name of a file, as tools/eyes/bake_eyes.py allows them.
 using FileName = std::array<char, FileLetters + 1>;
 
-// How many names a list has, as the compiler writes it out: "itachi, sasuke" has two.
+// How many names a list has, as the compiler writes it out: "one, two" has two.
 constexpr int names_in(std::string_view list)
 {
     int count = list.empty() ? 0 : 1;
