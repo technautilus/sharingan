@@ -20,7 +20,7 @@
 // eye_sheet_pack_<name> numbers prints one line for each character, its file, its numbers and its effects: by these
 // lines check.py finds two packs that have one character under two names.
 //
-// eye_sheet_own_lists idle tries out which numbers count for nothing: see Idle.
+// eye_sheet_given_characters idle tries out which numbers count for nothing: see Idle.
 //
 // The pack is read once before choice.h reads it: only here can be told what a pack leaves out from what it says.
 #ifdef EYES_PACK
@@ -83,6 +83,53 @@ std::string written(uint32_t number)
 std::string written(bool flag)
 {
     return flag ? "true" : "false";
+}
+// A name of engine/kinds/answers.h.
+std::string written(Shake answer)
+{
+    switch (answer) {
+        case Shake::Disturbed:
+            return "Shake::Disturbed";
+        case Shake::Fight:
+            return "Shake::Fight";
+        case Shake::Unmoved:
+            return "Shake::Unmoved";
+        case Shake::Rocked:
+            return "Shake::Rocked";
+        case Shake::Shut:
+            return "Shake::Shut";
+        case Shake::AsWeak:
+            return "Shake::AsWeak";
+    }
+    return "?";
+}
+std::string written(After end)
+{
+    switch (end) {
+        case After::Blink:
+            return "After::Blink";
+        case After::Glare:
+            return "After::Glare";
+        case After::SlowBlink:
+            return "After::SlowBlink";
+        case After::Gaze:
+            return "After::Gaze";
+        case After::Sleep:
+            return "After::Sleep";
+    }
+    return "?";
+}
+std::string written(Finger answer)
+{
+    switch (answer) {
+        case Finger::Look:
+            return "Finger::Look";
+        case Finger::Push:
+            return "Finger::Push";
+        case Finger::Nothing:
+            return "Finger::Nothing";
+    }
+    return "?";
 }
 std::string written(Rgb colour)
 {
@@ -409,8 +456,11 @@ Lived lived(const EyeDesign& eye)
     life.be(eye);
     Lived seen;
     bool shut = false, stares = false, lit = false, uses = false;
-    float moves =
-        0.0f;  // Seconds that its look is on the way: a jump takes a tenth of one, and a look that wanders one.
+    // A look that wanders is longer on its way than a jump, unless this eye jumps slowly: then no jump takes longer
+    // than the one from one side to the other. One that never loses interest has only jumps.
+    const Habits& habits = life.habits();
+    const float longest  = std::max(0.5f, habits.jump_least + habits.jump_each * 2.0f * style.look_wide);
+    float moves          = 0.0f;  // Seconds that its look is on the way.
     Look look{0.0f, 0.0f};
     // Counts the beginning of something, and not every picture of it.
     const auto begins = [](bool& was, bool is) { return !std::exchange(was, is) && is; };
@@ -430,7 +480,7 @@ Lived lived(const EyeDesign& eye)
         if (way > 0.0005f) {
             moves += Refresh;
         } else {
-            if (moves > 0.5f)
+            if (habits.away_of > 0 && moves > longest)
                 ++seen.away;
             else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f)
                 ++seen.glances;
@@ -553,11 +603,17 @@ void show(int number)
                           (habits.ember_of == 0 ? "never"
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
-    line("finger",
-         "turns its pattern" + (eye.upright == 0 ? std::string(", which stays as it is left")
-                                                 : ", which swings back upright, in " + std::to_string(eye.upright) +
-                                                       (eye.upright == 1 ? " position" : " positions")));
-    line("turning", eye.turns ? "its power may turn its pattern" : "its power does not turn its pattern");
+    line("shaken", written(habits.on_shake) + ", hard " + written(habits.on_shake_hard) + ", then " +
+                       written(habits.after_shake));
+    line("finger", habits.turns == 0
+                       ? written(habits.on_finger)
+                       : "turns its pattern" + (eye.upright == 0
+                                                    ? std::string(", which stays as it is left")
+                                                    : ", which swings back upright, in " + std::to_string(eye.upright) +
+                                                          (eye.upright == 1 ? " position" : " positions")));
+    line("turning", habits.turns == 0 ? "nothing turns its pattern"
+                    : eye.turns       ? "its power may turn its pattern"
+                                      : "its power does not turn its pattern");
     if (count > 1)
         line("next eye", change(number, (number + 1) % count) + ", into " + design_file((number + 1) % count));
     line("never", never(number).names.empty() ? "nothing is said" : joined(never(number).names));
@@ -573,6 +629,7 @@ struct Idle {
     bool (*never)(const Habits&);
     void (*stop)(Habits&);     // Makes it never happen.
     std::string_view numbers;  // As a file writes them.
+    void (*start)(Habits&) = [](Habits&) {};  // Makes it happen, where the character of the watch does not do it.
 };
 constexpr float NoJump = 100.0f;  // Further than any look goes.
 constexpr Idle Idles[] = {
@@ -593,6 +650,23 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
+    {[](const Habits& h) { return h.on_shake != Shake::Fight && h.on_shake_hard != Shake::Fight; },
+     [](Habits& h) { h.on_shake = Shake::Disturbed, h.on_shake_hard = Shake::AsWeak; },
+     "LockFrom, LockTo, FightNear, FightReach, FightLids, FightBall, FightHome"},
+    {[](const Habits& h) { return h.on_shake != Shake::Rocked && h.on_shake_hard == Shake::AsWeak; },
+     [](Habits& h) { h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak; }, "HardFrom",
+     [](Habits& h) { h.on_shake_hard = Shake::Unmoved; }},
+    {[](const Habits& h) { return h.after_shake != After::Glare; }, [](Habits& h) { h.after_shake = After::Blink; },
+     "GlarePace, GlareFrom, GlareTo, AlertTime, GlareGlow"},
+    {[](const Habits& h) { return h.after_shake != After::Gaze && h.after_shake != After::Sleep; },
+     [](Habits& h) { h.after_shake = After::Blink; }, "AfterFrom, AfterTo",
+     [](Habits& h) { h.after_shake = After::Sleep; }},
+    {[](const Habits& h) { return h.turns != 0; }, [](Habits& h) { h.turns = 1; },
+     "OnFinger, FingerPace, FingerBack, FingerFar, FingerTight, FingerBlinks, FingerCasts",
+     [](Habits& h) { h.turns = 0; }},
+    {[](const Habits& h) { return h.on_finger == Finger::Nothing; },
+     [](Habits& h) { h.turns = 0, h.on_finger = Finger::Nothing; }, "FingerPace, FingerFar",
+     [](Habits& h) { h.turns = 0; }},
 };
 bool idle(const EyeDesign& eye, std::string_view name)
 {
@@ -618,7 +692,8 @@ const HabitField& field_of(std::string_view name)
     std::printf("no number is called %s\n", std::string(name).c_str());
     std::exit(2);
 }
-// Ten minutes of the first eye with this character: left alone, tapped now and then, and shaken now and then.
+// Ten minutes of the first eye with this character: left alone, touched now and then by a finger that moves, tapped now
+// and then, and shaken now and then.
 std::vector<Pose> life_with(const Habits& habits)
 {
     constexpr float Refresh = 0.016822f;
@@ -628,6 +703,9 @@ std::vector<Pose> life_with(const Habits& habits)
     std::vector<Pose> poses;
     for (int picture = 0; picture < 36000; ++picture) {
         if (picture > 24000 && picture % 700 == 0) life.cast();
+        // For two seconds, and after a third of one it is more than a tap.
+        const int held = picture > 18000 && picture < 24000 ? picture % 900 : 900;
+        life.touch({held < 120, held >= 20 && held < 120, {float(held), 60.0f}});
         life.update(Refresh, true, picture > 30000 && picture % 1500 < 120 ? 1.0f : 0.0f);
         poses.push_back(life.pose());
     }
@@ -637,27 +715,32 @@ int idle_is_idle()
 {
     // Where the build has one character, the life has its numbers as constants, and nobody can change them.
     if (characters::Beside == 0) return std::puts("This build has one character: nothing to try"), 2;
+    if (!characters::Answers || characters::AllTurn)
+        return std::puts("Every eye of this build fights, or turns under a finger: not all can be tried"), 2;
     int tried = 0, wrong = 0, moved = 0;
     for (const Idle& one : Idles) {
         Habits calm = characters::All[0];
         one.stop(calm);
-        const std::vector<Pose> usual = life_with(calm), lively = life_with(characters::All[0]);
+        Habits busy = characters::All[0];
+        one.start(busy);
+        const std::vector<Pose> usual = life_with(calm), lively = life_with(busy);
         for (int i = 0; i < names_in(one.numbers); ++i) {
             const std::string_view name = name_in(one.numbers, i);
             const HabitField& field     = field_of(name);
-            // To both ends of its range, here where it is to count for nothing, and in the usual character.
+            // To both ends of its range, here where it is to count for nothing, and where the thing happens.
             bool counts = false;
             for (const float end : {field.least, field.greatest}) {
                 const auto with = [&](Habits habits) {
                     auto* const at   = reinterpret_cast<unsigned char*>(&habits) + field.place;
                     const auto whole = uint32_t(end);
-                    std::memcpy(at, field.type == HabitField::Type::Count ? static_cast<const void*>(&whole) : &end, 4);
+                    std::memcpy(at, field.type == HabitField::Type::Number ? static_cast<const void*>(&end) : &whole,
+                                4);
                     return life_with(habits);
                 };
                 ++tried;
                 if (with(calm) != usual && ++wrong)
                     std::printf("%s counts, and is called idle\n", std::string(name).c_str());
-                counts = counts || with(characters::All[0]) != lively;
+                counts = counts || with(busy) != lively;
             }
             moved += counts;
             if (!counts)
@@ -665,7 +748,7 @@ int idle_is_idle()
                             std::string(name).c_str());
         }
     }
-    std::printf("%d tried, %d wrong, %d numbers that count in the usual character\n", tried, wrong, moved);
+    std::printf("%d tried, %d wrong, %d numbers that count where the thing happens\n", tried, wrong, moved);
     return wrong > 0;
 }
 
@@ -733,19 +816,6 @@ void effects_are_built()
     }
 }
 
-// Whether a character says that its pattern turns: under a finger, with its power, in a change. An engine without that
-// number does not know the word "turns".
-template <typename Numbers>
-constexpr bool says_turns()
-{
-    return requires(Numbers habits) { habits.turns; };
-}
-template <typename Numbers>
-bool may_turn(const Numbers& habits)
-{
-    if constexpr (says_turns<Numbers>()) return habits.turns != 0;
-    return true;
-}
 // What the engine knows of all that an eye may do: the words that a list Never may have, beside the names of effects
 // and changes. Each is broken for a reason, which says what to write instead, or holds.
 std::string broken(std::string_view word, int number)
@@ -760,15 +830,15 @@ std::string broken(std::string_view word, int number)
     const Lived& seen = all[number];
     if (word == "stares" && (habits.stare_of > 0 || seen.stares > 0))
         return "it stares by itself. Write: inline constexpr uint32_t StareOf = 0;";
-    if (word == "looks away" && (habits.away_of > 0 || seen.away > 0))
+    if (word == "looks away" && habits.away_of > 0)
         return "it loses interest and looks away. Write: inline constexpr uint32_t AwayOf = 0;";
     if (word == "power by itself" && ((habits.stare_of > 0 && habits.cast_every < 3600.0f) || seen.power > 0))
         return "a stare may go on to its power. Write: inline constexpr uint32_t StareOf = 0; or, if it is to stare, "
                "inline constexpr float CastEvery = 3600.0f;";
     if (word == "tires" && habits.power(eye.kind).tires)
         return "its lids sink after its power. Write false at the end of the line of its kind in Powers";
-    if (word == "turns" && says_turns<Habits>() && may_turn(habits))
-        return "a finger, its power or a change may turn its pattern. Write: inline constexpr uint32_t Turns = 0;";
+    if (word == "turns" && habits.turns != 0)
+        return "a finger, its power or a change may turn its pattern. Write: inline constexpr bool Turns = false;";
     if (word == "light") {
         if (habits.ember_of > 0 || seen.light > 0)
             return "it glows by itself. Write: inline constexpr uint32_t EmberOf = 0;";
@@ -788,9 +858,7 @@ std::string broken(std::string_view word, int number)
                        ". Write another change for the two before it in EYES_CHANGES of the pack";
     return "";
 }
-constexpr std::string_view NeverWords = says_turns<Habits>()
-                                            ? "light, stares, looks away, tires, power by itself, turns"
-                                            : "light, stares, looks away, tires, power by itself";
+constexpr std::string_view NeverWords = "light, stares, looks away, tires, power by itself, turns";
 void never_holds()
 {
     // One line for all eyes of which the same is wrong.

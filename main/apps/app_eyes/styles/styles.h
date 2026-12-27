@@ -116,8 +116,10 @@ namespace styles {
 
 inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside its own.
 #ifdef EYES_STYLES_LIVE
-// A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): the style of an eye
-// that is not one of the pack. Who gives the styles says it. The watch is never built so.
+// A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): whoever gives them
+// says which one an eye has. This is asked for every eye, those of the pack too, and built() below says what the build
+// would have said. The same eye gets the same style at the same place, for as long as it is the same: by the place a
+// part knows whether it has to make its tables anew. The watch is never built so.
 const Style& given(const EyeDesign& eye);
 // Any number can change here, so nothing may be left out because no style of the pack has it. Every switch that is asked
 // of All when the code is compiled begins with "Live ||": Lined (lid_line.h), Skinned (skin.h) and RimCuts (lids.cpp)
@@ -173,16 +175,22 @@ static_assert(!sizes_are(SizeOf::NoWhite),
               "eye has a size of its own, as it draws to it when its white comes: leave the line IrisSize out of that "
               "style.");
 
-// The style of an eye of the build. An eye that is not one of the pack has that of the pack, or the one it is given.
-inline const Style& of(const EyeDesign& eye)
+// The style that the pack of the build gives an eye. An eye that is not one of designs() has that of the pack.
+inline const Style& built(const EyeDesign& eye)
 {
     const auto eyes = designs();
     const auto at = std::uintptr_t(&eye), first = std::uintptr_t(eyes.data());
     const std::size_t place = (at - first) / sizeof(EyeDesign);
-#ifdef EYES_STYLES_LIVE
-    if (at < first || place >= eyes.size() || place >= Worn_by.of.size()) return given(eye);
-#endif
     return All[at >= first && place < eyes.size() && place < Worn_by.of.size() ? Worn_by.of[place] : 0];
+}
+// The style of an eye.
+inline const Style& of(const EyeDesign& eye)
+{
+#ifdef EYES_STYLES_LIVE
+    return given(eye);
+#else
+    return built(eye);
+#endif
 }
 
 }  // namespace styles

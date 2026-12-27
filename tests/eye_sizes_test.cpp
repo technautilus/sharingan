@@ -32,6 +32,7 @@
 //
 // With EYES_SAY in the environment the test prints what it measured of each eye.
 #include "eye_pictures.h"
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -123,17 +124,18 @@ void a_build_holds_what_it_needs()
          "the style of the pack has the size of the pattern");
     constexpr std::size_t Number = sizeof(float);
     if (!styles::Sized) {
-        need(sizeof(Eyeball::Pose) == 5 * Number && sizeof(Lids::Pose) == 4 * Number && sizeof(LidSlopes) == 4 * Number,
+        need(sizeof(Eyeball::Pose) == 5 * Number && sizeof(Lids::Pose) == 6 * Number && sizeof(LidSlopes) == 6 * Number,
              "with one size in the build no pose holds a number for a size");
-        need(sizeof(Pose) == 17 * Number, "and neither does the pose of the life");
+        need(sizeof(Pose) == 20 * Number, "and neither does the pose of the life");
         need(std::is_empty_v<SizeNumber>, "with one size in the build a number for a size is nothing at all");
         for (const Style& style : styles::All)
             need(styles::larger(style) == 0.0f && styles::iris_radius(style) == Radius * feel::Size,
                  "with one size in the build every eye has the radius of the pattern, as a constant");
     } else {
-        need(sizeof(Eyeball::Pose) == 6 * Number && sizeof(Lids::Pose) == 5 * Number && sizeof(LidSlopes) == 5 * Number,
-             "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as one number");
-        need(sizeof(Pose) == 18 * Number, "and so has the pose of the life: how much of its own size the eye has");
+        need(sizeof(Eyeball::Pose) == 6 * Number && sizeof(Lids::Pose) == 7 * Number && sizeof(LidSlopes) == 7 * Number,
+             "the pose of the ball, that of the lids, and what the line along the lids is told, each have the size as "
+             "one number");
+        need(sizeof(Pose) == 21 * Number, "and so has the pose of the life: how much of its own size the eye has");
         for (const Style& style : styles::All) {
             need(std::fabs(styles::iris_radius(style) - Radius * style.iris_size) < 0.01f,
                  "the iris of a style has the radius that it has in a build whose only style it is");
@@ -381,6 +383,73 @@ void the_whole_eye_has_its_size()
     }
 }
 
+// The lids of a face, and where the line along them has its two tips.
+struct Faced {
+    std::array<float, 9> upper, lower;  // The lids at nine places between the corners, in pixels from the middle.
+    float tips[2] = {0.0f, 0.0f};  // The row in which the line begins at the left and at the right, from the middle.
+};
+Faced measure_face(int eye, float smile, float slant, float times)
+{
+    const Style& style = style_of(eye);
+    Faced is;
+    PosedEye posed(eye);
+    Picture picture;
+    const Pose face{
+        .upper = style.upper_rest, .lower = style.lower_rest, .white = 1.0f, .smile = smile, .slant = slant};
+    for (int i = 0; i < 2 * Skin::Steps; ++i) posed.pose(face);
+    posed.draw(face, picture);
+    for (int place = 0; place < int(is.upper.size()); ++place) {
+        const int column = int(Middle + times * 20.0f * float(place - 4));
+        is.upper[place]  = posed.lids->at(column).upper / float(Sub) - Middle;
+        is.lower[place]  = posed.lids->at(column).lower / float(Sub) - Middle;
+    }
+    if (!styles::has_line(style)) return is;
+    for (int side = 0; side < 2; ++side) {
+        int rows = 0, count = 0;
+        for (int i = 0; i < ScreenSize && count == 0; ++i) {
+            const int x = side == 0 ? i : ScreenSize - 1 - i;
+            for (int y = 0; y < ScreenSize; ++y)
+                if (of_the_line(style, colour(picture[y * ScreenSize + x]))) rows += y, ++count;
+        }
+        if (count > 0) is.tips[side] = float(rows) / float(count) + 0.5f - Middle;
+    }
+    return is;
+}
+
+void the_faces_have_its_size()
+{
+    const int packs = eye_with(styles::All[0]);
+    if (packs < 0) return;
+    const Style& pack                         = styles::All[0];
+    constexpr std::pair<float, float> Faces[] = {
+        {0.35f, 0.0f}, {0.7f, 0.0f}, {1.0f, 0.0f}, {0.0f, -1.0f}, {0.0f, 1.0f}};
+    for (const Sized& one : sized_styles()) {
+        const Style& style = *one.style;
+        if (std::memcmp(&style.shape, &pack.shape, sizeof(Outline)) != 0 || style.upper_rest != pack.upper_rest ||
+            style.lower_rest != pack.lower_rest)
+            continue;
+        const float times = 1.0f + styles::larger(style);
+        for (const auto [smile, slant] : Faces) {
+            const std::string of = std::string(" of ") + design_file(one.eye) + " with a smile of " +
+                                   std::to_string(smile) + " and a slant of " + std::to_string(slant);
+            const Faced whole    = measure_face(packs, smile, slant, 1.0f),
+                        is       = measure_face(one.eye, smile, slant, times);
+            float far            = 0.0f;
+            for (int place = 0; place < int(is.upper.size()); ++place)
+                far = std::max({far, std::fabs(is.upper[place] - times * whole.upper[place]),
+                                std::fabs(is.lower[place] - times * whole.lower[place])});
+            float tip = 0.0f;
+            for (int side = 0; side < 2; ++side)
+                tip = std::max(tip, std::fabs(is.tips[side] - times * whole.tips[side]));
+            if (std::getenv("EYES_SAY") != nullptr)
+                std::printf("the face%s: the lids are %.2f pixels off, and the tips %.2f\n", of.c_str(), far, tip);
+            need(far < 1.0f, "the lids" + of + " are those of the pattern, as many times as large as the eye is");
+            if (styles::has_line(style) && styles::has_line(pack))
+                need(tip < 2.5f, "the line along the lids" + of + " begins at the corners of its own eye");
+        }
+    }
+}
+
 // Says in a pose how much of its own size the eye has: only a build with sizes has the number.
 template <typename Posed>
 void say_size(Posed& pose, float part)
@@ -518,6 +587,11 @@ std::vector<Pose> poses_of(const Style& style)
         {.look = {0.3f, 0.0f}, .upper = U, .lower = L, .white = 1, .glow = 1},
         {.upper = U, .lower = L, .white = 1, .blood = {0.1f, 0.6f}},
         {.upper = U, .lower = L, .white = 1, .blood = {0.85f, 1.0f}},
+        {.upper = U, .lower = L, .white = 1, .smile = 0.35f},
+        {.upper = U, .lower = L, .white = 1, .smile = 1},
+        {.upper = 0.95f, .lower = 0.95f, .white = 1, .smile = 1},
+        {.upper = U, .lower = L, .white = 1, .slant = -1},
+        {.upper = U, .lower = L, .white = 1, .slant = 1},
     };
 }
 
@@ -652,6 +726,7 @@ int main(int count, char** arguments)
         the_ball_has_its_size();
         the_pattern_alone_is_the_packs();
         the_whole_eye_has_its_size();
+        the_faces_have_its_size();
         the_drawing_reads_the_size_of_the_pose();
         the_life_says_the_size();
         the_panel_shows_the_picture();

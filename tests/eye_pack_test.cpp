@@ -109,11 +109,11 @@ void used()
         // As Effects::pick() counts them: what joins another effect that the eye can show only comes together with that.
         const auto joins = [&](int8_t effect) {
             const int8_t other = effects[effect].joins() ? effects.named(effects[effect].joins()) : Effects::None;
-            return other != Effects::None && effects[other].fits(all[eye]);
+            return other != Effects::None && effects.fits(other, all[eye]);
         };
         int first = 0;
         for (int8_t i = 0; i < Effects::Count; ++i)
-            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !joins(i);
+            first += effects[i].closes() == 0 && effects.fits(i, all[eye]) && !joins(i);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
                              " can show first. It needs two: with " +

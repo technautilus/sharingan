@@ -19,6 +19,15 @@
 // Its character, what it does and how often: a file of characters/.
 #ifndef EYES_CHARACTER
 #define EYES_CHARACTER uchiha
+// Ten of its eyes are somebody with a character of their own, which says what differs from that one: (a file of
+// characters/, the eye). They are for this pack alone: a pack that names a character or its eyes does not get them, and
+// a build that names one character has it in all eyes.
+#if !defined(EYES_CHARACTERS) && !defined(EYES_ORDER) && !defined(EYES_BUILD_CHARACTER)
+#define EYES_CHARACTERS                                                                                                \
+    (itachi, itachi), (sasuke_boy, one_tomoe), (sasuke_team, two_tomoe), (sasuke_leaving, three_tomoe),                \
+    (sasuke_eternal, sasuke_eternal), (shisui, shisui), (kakashi, obito_kakashi), (madara, madara_eternal),            \
+    (nagato, nagato), (kaguya, kaguya)
+#endif
 #endif
 
 // What its power shows: classes of effects/, in the order in which the dice pick them.

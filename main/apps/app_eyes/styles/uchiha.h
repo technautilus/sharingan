@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// The shape of the eye: the style of the watch as it comes, and of every pack that names no other. To make your own,
+// The shape of the eye: the style of the watch as it comes. A pack that names no style has plain.h. To make your own,
 // copy this file, change the numbers, and name your file in a pack or in the build. Lengths are in radii of the iris.
 //
 // "Make a style" in the README of the app says what a style must keep, and tests/eye_style_test.cpp looks whether it

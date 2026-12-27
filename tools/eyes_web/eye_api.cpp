@@ -173,7 +173,7 @@ float eye_shaken()
 
 int eye_fights()
 {
-    return screen->life().fighting();
+    return screen->life().answering();
 }
 
 void eye_draw(float seconds)
@@ -408,6 +408,10 @@ const char* pack_style()
 const char* pack_character()
 {
     return EYES_TEXT(EYES_CHARACTER);
+}
+int pack_turns()
+{
+    return characters::All[0].turns != 0;
 }
 const char* pack_effects(int eye)
 {

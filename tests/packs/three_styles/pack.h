@@ -14,3 +14,6 @@
     (uchiha, two_tomoe, sasuke, fugaku, shin, rai, indra, madara_eternal, momoshiki, urashiki_blue),                    \
         (../../../../tests/eye_bright_ball, three_tomoe, sasuke_eternal, shisui, naori, baru, izuna, nagato,           \
          momoshiki_gold, kaguya)
+
+// All that is not said here is as in the watch as it comes.
+#include "../../../main/apps/app_eyes/packs/uchiha/pack.h"

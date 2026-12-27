@@ -125,9 +125,14 @@ inline constexpr float GlareFrom = 0.8f;   // hold the glare for so long,
 inline constexpr float GlareTo   = 1.7f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
+// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+inline constexpr Shake OnShake    = Shake::Fight;
+inline constexpr After AfterShake = After::Glare;
+
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
 inline constexpr float GlareGlow     = 0.45f;  // In the glare it glows so much.
+inline constexpr float GlareLight    = 0.30f;  // And without a glow too the iris is so much lighter when the lids narrow.
 inline constexpr float EmberEvery    = 28.0f;  // By itself not more often than this,
 inline constexpr float EmberFrom     = 0.35f;  // so much,
 inline constexpr float EmberTo       = 0.60f;
@@ -136,5 +141,8 @@ inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
+
+// Which effects its power shows, each as often as the others.
+inline constexpr Listed Effects[] = {{"ChakraSurge"}, {"Heartbeat"}, {"Glow"}};
 
 }  // namespace eyes::feel

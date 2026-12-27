@@ -60,6 +60,12 @@ public:
     {
         return false;
     }
+    // Whether it turns the pattern further than a tremble. It is not for an eye whose character says that its pattern
+    // does not turn: Habits::turns.
+    virtual bool turns() const
+    {
+        return false;
+    }
     // It will be used: it throws the dice for how it will be this time, and says how long that takes.
     virtual Times plan(const Cue& cue, Dice& dice) = 0;
     // It begins, as planned. The picture in which it begins counts in full.
