@@ -113,11 +113,11 @@ async function refusals() {
     } catch (error) { need(error.message.includes(words), `${JSON.stringify(style)} gives: ${error.message}`); }
   };
   refused({ shadow_deep: 1.5 }, "outside its range");
-  refused({ shadow_deep: "1" }, "no sound");
-  refused({ white: "white" }, "no sound");
-  refused({ inner: [-2, 0.3] }, "not whole");
-  refused({ eyelashes: 3 }, "not known here");
-  refused([], "no sound style");
+  refused({ shadow_deep: "1" }, "styleValue");
+  refused({ white: "white" }, "styleValue");
+  refused({ inner: [-2, 0.3] }, "outlineWhole");
+  refused({ eyelashes: 3 }, "styleUnknown");
+  refused([], "noStyle");
 }
 
 // ---------------------------------------------------- Compared -------------------------------------------------------

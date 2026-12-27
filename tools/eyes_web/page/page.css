@@ -100,8 +100,8 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 #shape, #ring { margin-top: 10px; }
 #shelf { max-height: 236px; overflow-y: auto; margin-top: 10px; padding: 8px; background: #0f0f12; border-radius: 12px; }
 
-.slider { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; min-height: 30px; }
-.slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.slider { display: grid; grid-template-columns: 96px 1fr minmax(52px, auto); align-items: center; gap: 8px; min-height: 30px; }
+.slider output { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
 
@@ -120,7 +120,7 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 #style-wrong { color: #ffb454; margin: 6px 0 0; font-size: 13px; }
 #style-wrong:empty { display: none; }
 #style p { margin: 4px 0; font-size: 13px; }
-#style .slider { grid-template-columns: 112px 1fr 48px; }
+#style .slider { grid-template-columns: 112px 1fr minmax(48px, auto); }
 #style > div { margin-top: 10px; }
 .tint { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
 .tint input { width: 48px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
