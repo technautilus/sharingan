@@ -239,13 +239,16 @@ void Lids::set(const Pose& pose, int from, int to)
                       int16_t(ScreenSize), 0};
             if (column.lower <= column.upper) continue;
             const Zones zones = zonesOf(column);
-            column.top        = int16_t(std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize));
-            column.bottom     = int16_t(std::clamp(zones.clear_to + 2 * Soft[down] + 1, int(column.top), ScreenSize));
+            int top           = std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize);
+            int bottom        = std::clamp(zones.clear_to + 2 * Soft[down] + 1, top, ScreenSize);
             if constexpr (RimCuts) {
                 const int rows = rim_in(x);
-                column.top     = std::max(column.top, int16_t(ScreenSize / 2 - rows));
-                column.bottom  = std::max(column.top, std::min(column.bottom, int16_t(ScreenSize / 2 + rows)));
+                top = std::max(top, ScreenSize / 2 - rows), bottom = std::min(bottom, ScreenSize / 2 + rows);
+                // All of its opening lies beyond the rim, as at a corner that is out there. It stays a column without
+                // light then, and says nothing to those beside it: they would get their light out there too.
+                if (bottom < top) continue;
             }
+            column.top = int16_t(top), column.bottom = int16_t(bottom);
         }
     }
     // Then all together. The light of a row must be one piece, as it is put from a first column to a last one: so the
