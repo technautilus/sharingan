@@ -152,6 +152,7 @@ inline constexpr Shake OnShake     = Shake::Fight;
 inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.
 inline constexpr float HardFrom    = 0.60f;          // It would be hard when so much of it has got to the eye.
 inline constexpr After AfterShake  = After::Glare;
+inline constexpr After AfterShakeHard = After::AsWeak;  // And after hard shaking.
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
 // Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
@@ -159,6 +160,11 @@ inline constexpr Sign Daze       = Sign::Spiral;  // this one turns while it is 
 inline constexpr float SpinPace  = 1.7f;          // so many times in a second at most,
 inline constexpr Sign KnockOut   = Sign::Cross;   // and this one stands there when it is knocked out,
 inline constexpr float KnockHeld = 0.9f;          // for so long.
+// Only who does not fight has something of these three when the shaking becomes hard.
+inline constexpr float SpringOpen  = 0.0f;   // The lids spring open once, so far on the way to wide open,
+inline constexpr float SpringHeld  = 0.35f;  // and stay so for so long.
+inline constexpr float BlowTight   = 0.0f;   // Unmoved, each blow draws the pattern in by this part,
+inline constexpr float BlowGathers = 0.0f;   // and this part of that stays until it is over.
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.

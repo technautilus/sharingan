@@ -223,6 +223,16 @@
            "Knocked out: it stands there for so long")                                                                 \
     number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
            "Dizzy: it turns so many times in a second at most")                                                        \
+    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 5,                                  \
+           "What it does when the shaking is over and has been hard")                                                  \
+    number(125, float, spring_open, SpringOpen, 0.0f, Part, 0.0f, 1.0f,                                                \
+           "When the shaking becomes hard the lids spring open once, so far on the way to wide open")                  \
+    number(126, float, spring_held, SpringHeld, 0.35f, Seconds, 0.05f, 5.0f,                                           \
+           "They stay so for so long, and come back")                                                                  \
+    number(127, float, blow_tight, BlowTight, 0.0f, Part, -0.2f, 0.2f,                                                 \
+           "Unmoved, but shaken hard: each blow draws the pattern in by this part, or pushes it out if below 0")       \
+    number(128, float, blow_gathers, BlowGathers, 0.0f, Part, 0.0f, 1.0f,                                              \
+           "This part of it stays, blow after blow, until the shaking is over")                                        \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
     number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \

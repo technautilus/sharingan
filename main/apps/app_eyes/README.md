@@ -644,6 +644,7 @@ A character must keep this, and the test says which of it yours does not:
 | `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern |
 | `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
 | `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds |
+| `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
 
@@ -670,6 +671,19 @@ inline constexpr float AfterTo     = 6.0f;            // to six.
 
 Rengoku has 2.4, 0.22, 0.08 and 0 here, Tanjiro 2.3, 0.40, 0.05 and 50. How much of the eye changes in a second was counted in these films, in areas of the eye: 6.9 in the Uchiha; in Rengoku 6.9 before and 11.0 with the numbers; in Tanjiro 5.7 and 8.4.
 
+**An eye that does not fight** can still show that the shaking has become hard. All four numbers are off by default.
+
+| Number | What it does |
+| --- | --- |
+| `SpringOpen` | The lids spring open once, this part of the way from their rest to wide open. They do so for every answer but `Fight`, `Shut` and `Dizzy` |
+| `SpringHeld` | They stay open for so many seconds, and come back. 0.35 |
+| `BlowTight` | Only `Unmoved`: with each blow the pattern draws in by this part and is let go again, while the look stays on you. 0.08 to 0.12 is seen well. Below 0 the blow pushes the pattern out. 0.2 is the most, in either direction |
+| `BlowGathers` | This part of it stays, blow after blow, until the shaking is over. At 0.25 the pattern is drawn in as far as it goes after some two seconds |
+
+![Three eyes that are shaken hard: the lids of the first spring open once, the rings of the second are drawn in further with each blow, the pattern of the third is drawn in and let go with each blow](../../../docs/images/spring-and-blows.gif)
+
+The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`; the second has 0.09 and 0.25 for the blows, the third 0.12 and 0. They are an example, and not the characters that these eyes have. A blow is as long as a stop in a fight, `LockFrom` to `LockTo`, and never shorter than 0.26 seconds: the engine sets this beat. The single strokes of the hand cannot be told apart when the shaking is as hard as can be.
+
 **A dizzy eye** shows a sign in the place of its pattern. The sign comes and goes behind a blink. It is drawn in the colour that the iris has in its middle and in that of its rim, so it needs no drawing of its own.
 
 | Line | What it says |
@@ -692,7 +706,7 @@ inline constexpr float HardFrom    = 0.72f;  // The spiral stands in the eye fro
 
 An eye is knocked out only after what it did before has been seen for 0.7 seconds, and not again within three seconds. While a sign is there a key, a tap and a finger work as ever: a key turns the sign into the next eye, a finger has the pattern back in less than half a second, and a tap waits for a blink that has begun, less than half a second. Not every eye suits a sign: an X makes a proud character ridiculous. The page of the pack says why an eye has one. In an eye whose rings go on to the corners the spiral and the X stand among the rings, and the dot in an eye of one colour.
 
-A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
+A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. Only an eye whose pattern [does not turn](#the-finger-and-who-turns) finishes its answer first, and then looks at the finger. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
 #### The finger, and who turns
 

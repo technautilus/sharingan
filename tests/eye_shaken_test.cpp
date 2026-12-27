@@ -21,7 +21,8 @@ using namespace eyes;
 
 namespace {
 
-constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke", "one_tomoe", "madara", "sarada"};
+constexpr const char* Names[] = {"itachi", "shisui", "izuna",  "nagato", "sasuke", "one_tomoe",
+                                 "madara", "sarada", "fugaku", "shin",   "naori"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -351,6 +352,75 @@ void knocked()
     std::puts("knocked out: it fights, is gone for a moment, and fights on");
 }
 
+// The lids spring open once when the shaking becomes hard, and are back at their rest while it goes on.
+void springs()
+{
+    Watched weak(Names[8]);
+    weak.settle();
+    for (int i = 0; i < 300; ++i) weak.step(0.4f), assert(weak.pose.upper > weak.style.upper_rest - 0.03f);
+
+    Watched eye(Names[8]);
+    eye.settle();
+    const float open = eye.style.upper_rest + 0.8f * (eye.style.upper_wide - eye.style.upper_rest);
+    int times        = 0;
+    float held       = 0.0f;
+    bool wide        = false;
+    for (int i = 0; i < 400; ++i) {
+        eye.step(1.0f);
+        const bool now = eye.pose.upper < open;
+        times += now && !wide, wide = now, held += now ? Refresh : 0.0f;
+        assert(!eye.life.fighting() && eye.far() < 0.1f + eye.habits.tiny_jump);
+    }
+    need(times == 1, "the lids spring open once");
+    assert(held > 0.3f && held < 0.7f && eye.pose.upper > eye.style.upper_rest - 0.03f);
+    // The next time that it is shaken they do so again.
+    eye.live(6.0f), eye.settle();
+    for (wide = false; !wide;) eye.step(1.0f), wide = eye.pose.upper < open, assert(eye.life.answering());
+    std::puts("springs: when the shaking becomes hard the lids fly open once");
+}
+
+// Each blow of hard shaking draws the pattern in. A part of that stays until it is over.
+void gathers()
+{
+    Watched weak(Names[9]);
+    weak.settle();
+    for (int i = 0; i < 300; ++i) weak.step(0.4f), assert(i < 60 || std::fabs(weak.pose.tight) < 0.002f);
+
+    Watched eye(Names[9]);
+    eye.settle();
+    int blows    = 0;
+    bool rises   = false;
+    float before = 0.0f, low = 0.0f;
+    for (int i = 0; i < 300; ++i) {
+        eye.step(1.0f);
+        const float tight = eye.pose.tight;
+        if (tight > before + 0.004f && !rises) rises = true, ++blows, low = before;
+        if (tight < before) rises = false;
+        before = tight;
+        assert(tight < TightBounds.greatest + 0.01f && eye.far() < 0.1f && !eye.life.fighting());
+    }
+    need(blows > 12, "every blow draws the pattern in");
+    need(low > 0.1f, "a part of it stays from blow to blow");
+    eye.live(1.5f);
+    need(std::fabs(eye.pose.tight) < 0.01f, "it is let go when the shaking is over");
+    std::puts("gathers: each blow of hard shaking draws the pattern in, and a part of that stays");
+}
+
+// It ends in another way when the shaking has been hard.
+void glares()
+{
+    for (const bool hard : {false, true}) {
+        Watched eye(Names[10]);
+        eye.settle();
+        eye.live(2.5f, hard ? 1.0f : 0.35f);
+        assert(eye.life.fighting() == hard);
+        float most = 0.0f;
+        for (int i = 0; i < 180; ++i) eye.step(), most = std::max(most, eye.pose.glare);
+        need((most > 0.9f) == hard, "it glares after hard shaking only");
+    }
+    std::puts("glares: a glare after hard shaking, and a slow blink after weak");
+}
+
 // An eye whose pattern does not turn looks at a finger. But a sign goes behind a blink first, whenever the finger comes.
 void under_a_finger()
 {
@@ -555,6 +625,9 @@ int main()
     bold();
     dizzy();
     knocked();
+    springs();
+    gathers();
+    glares();
     under_a_finger();
     on_screen();
     hand();

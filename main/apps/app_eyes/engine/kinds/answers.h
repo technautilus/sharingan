@@ -32,6 +32,7 @@ enum class After : uint32_t {
     SlowBlink = 2,  // It waits a moment and blinks once, slowly.
     Gaze      = 3,  // It looks at you for long, blinks slowly and looks away.
     Sleep     = 4,  // The lids sink shut, stay so for some seconds, and open slowly.
+    AsWeak    = 5,  // Only after hard shaking: the same as after weak.
 };
 
 // What may stand in the place of the pattern for a while, in the colours of the eye itself: engine/view/signs.h. It

@@ -345,6 +345,8 @@ private:
         bool begun = false;
         bool nods  = false;  // The lids have sunk with a nod, and come up a little.
         bool over  = false;  // The shaking is over, and the end of the answer has not been shown.
+        bool sprung = false;  // The lids have sprung open in this shaking.
+        float drawn = 0.0f;   // The blows have drawn the pattern in by this part, and it has stayed so.
         Shake now  = Shake::Disturbed;
         float worn = 0.0f;  // How much of the shaking has got to it: feel::WornIn.
         // Of an eye that gets dizzy, or is knocked out.
@@ -428,6 +430,7 @@ private:
                          (characters::Signs && was && my.begun && my.now == Shake::Dizzy && my.worn > feel::DazeOut);
         if (my.on) {
             my.hard = (was && my.hard) || my.worn >= _habits->hard_from;
+            if (!was) my.sprung = false, my.drawn = 0.0f;
             const Shake hard = _habits->on_shake_hard;
             const Shake now  = my.hard && hard != Shake::AsWeak && hard != Shake::KnockedOut ? hard : _habits->on_shake;
             if (!was || now != my.now) {
@@ -595,12 +598,13 @@ private:
                 add(Act::Away, 0.25f, {0.0f, 0.0f});
                 behind(Sign::None);
                 add(Act::Wait, 0.4f);
-                if (_habits->after_shake == After::Blink) my.over = false, _last = 0;
+                if (after(my) == After::Blink) my.over = false, _last = 0;
                 return true;
             }
         }
         if (my.over) {
             my.over = my.due = false;
+            if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);
             if (my.now == Shake::Shut) {
                 // It opens again when it has been quiet for a while, and is on you.
                 _look = _from = {0.0f, 0.0f};
@@ -627,6 +631,15 @@ private:
         }
         const bool first = !my.begun;
         my.due = false, my.begun = true;
+        if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Shake::Shut &&
+            my.now != Shake::Dizzy) {
+            my.sprung = _seen = true;
+            spring(_habits->spring_open);
+            add(Act::See, 0.0f);
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+            add(Act::Lock, _habits->spring_held);
+            return true;
+        }
         switch (my.now) {
             case Shake::Shut:
                 if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
@@ -635,6 +648,11 @@ private:
                 break;
             case Shake::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                if (_habits->blow_tight != 0.0f && my.hard) {
+                    if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+                    draw(my);
+                    break;
+                }
                 add(Act::See, 0.0f);
                 if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
                 add(Act::Lock, 0.1f);
@@ -805,10 +823,43 @@ private:
         _glare_to = 0.0f;
         _lid_pace = pace;
     }
-    // What a character does when the shaking is over: AfterShake. The look is on you.
+    // The lids spring open, this part of the way from their rest to wide open.
+    void spring(float part)
+    {
+        _upper_to = _style->upper_rest + (_style->upper_wide - _style->upper_rest) * part;
+        _lower_to = _style->lower_rest + (_style->lower_wide - _style->lower_rest) * part;
+        _glare_to = 0.0f;
+        _lid_pace = _habits->snap_pace;
+    }
+    // How long the look stays on a point in a fight, and how soon a blow follows the one before.
+    float beat()
+    {
+        return (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f);
+    }
+    // A blow that moves nothing but the pattern. Some of it may stay.
+    void draw(Answering& my)
+    {
+        const float time = std::max(beat(), feel::BlowLeast), blow = _habits->blow_tight;
+        const float room = TightBounds.greatest - std::fabs(blow);  // The next blow is seen too.
+        add(Act::See, 0.0f, {0.0f, my.drawn + blow}, Lid::Calm, _habits->snap_pace);
+        my.drawn = std::clamp(my.drawn + blow * _habits->blow_gathers, -room, room);
+        add(Act::Lock, feel::BlowIn);
+        add(Act::See, 0.0f, {0.0f, my.drawn}, Lid::Calm, feel::BlowBack);
+        add(Act::Lock, time - feel::BlowIn);
+    }
+    // What a character does when the shaking is over: AfterShake, or AfterShakeHard. The look is on you.
+    After after(const Fights&) const
+    {
+        return _habits->after_shake;
+    }
+    After after(const Answering& my) const
+    {
+        const After hard = _habits->after_shake_hard;
+        return my.hard && hard != After::AsWeak ? hard : _habits->after_shake;
+    }
     void ends()
     {
-        switch (_habits->after_shake) {
+        switch (after(_answering)) {
             case After::Glare:
                 glare();
                 break;
@@ -1129,7 +1180,7 @@ private:
                 lids(Lid::Wide, _habits->snap_pace);
                 add(Act::See, 0.0f, {0.0f, 0.0f}, Lid::Calm, _habits->snap_pace);
             }
-            add(Act::Lock, (_habits->lock_to + (_habits->lock_from - _habits->lock_to) * _shaken) * between(0.8f, 1.2f));
+            add(Act::Lock, beat());
             _seen = true;
             return;
         }

@@ -161,6 +161,7 @@ inline constexpr std::array<std::string_view, 1 + Beside> NotBuilt =
 constexpr bool only_fights(const Habits& habits)
 {
     return habits.on_shake == Shake::Fight && habits.after_shake == After::Glare &&
+           (habits.after_shake_hard == After::AsWeak || habits.after_shake_hard == After::Glare) &&
            (habits.on_shake_hard == Shake::AsWeak || habits.on_shake_hard == Shake::Fight);
 }
 constexpr bool only_fight()
