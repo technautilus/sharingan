@@ -99,7 +99,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 ## Measured on the watch
 
-**Measured** on 28 December 2026, at commit f0b9404f, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its nine scenes, all at 59 pictures a second. The heaviest took 16.53 ms, in the Cero. There the least room was left: every picture could have borne 1 ms more work, and in the fights 4 ms. 15,035 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it. The power of the second release was `Recede` then. `Eclipse`, which it has now, is not measured.
+**Measured** on 28 December 2026, at commit 1afa2070, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its nine scenes, all at 59 pictures a second. The heaviest took 16.67 ms, in the Cero. There the least room was left: every picture could have borne 1 ms more work. `Eclipse` took 15.77 ms at the most and left 3 ms, and the fights left 4 ms or more. 15,019 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
 
 This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says against the watch as it comes:
 
