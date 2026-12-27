@@ -318,6 +318,8 @@ add_eye_test(eye_styles_test_same_styles eyes_same_styles eye_styles_test)
 add_eye_test(eye_styles_test_three_styles eyes_three_styles eye_styles_test)
 # A style with a line along the lids, which lies over the rim of the iris, and with a skin that is lighter than the white.
 add_eye_test(eye_styles_test_six_eyes eyes_six_eyes eye_styles_test)
+add_eye_test(eye_styles_test_two_lines eyes_two_lines eye_styles_test)
+add_eye_test(eye_styles_test_two_skins eyes_two_skins eye_styles_test)
 add_eye_test(eye_styles_test_cold eyes_style_cold eye_styles_test)
 add_eye_test(eye_styles_test_bright_ball eyes_bright_ball eye_styles_test)
 # A build with one style has its numbers as constants, and one with more has them as variables: both draw the same.

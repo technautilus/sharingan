@@ -181,17 +181,22 @@ int lit(const std::vector<uint16_t>& pixels)
     return int(std::count_if(pixels.begin(), pixels.end(), [](uint16_t pixel) { return brightness(pixel) > 0; }));
 }
 
+// Whether there is a white around the iris of an eye. Without one its rings go on to the corners.
+bool has_white(int eye)
+{
+    return designs()[eye].level != Level::Rinnegan;
+}
+
 // Each eye, resting as a whole eye: it has the lids of its style, and in the picture its white and its line.
 void each_eye_has_its_style()
 {
     Picture picture(ScreenSize * ScreenSize);
     std::set<const Style*> seen;
-    // One eye of each style is enough. An eye whose rings go on to the corners has no white: it comes last, for a style
-    // that no other eye has, and only its lids are looked at.
-    const auto ringed = [](int eye) { return designs()[eye].level == Level::Rinnegan; };
+    // One eye of each style is enough. An eye without a white comes last, for a style that no other eye has, and only its
+    // lids are looked at.
     std::vector<int> order(designs().size());
     std::iota(order.begin(), order.end(), 0);
-    std::stable_partition(order.begin(), order.end(), [&](int eye) { return !ringed(eye); });
+    std::stable_partition(order.begin(), order.end(), has_white);
     for (const int eye : order) {
         const Style& style = style_of(eye);
         if (!style.whole_eye || !seen.insert(&style).second) continue;
@@ -227,7 +232,7 @@ void each_eye_has_its_style()
                      lids->at(x).shade == parts.lids->at(x).shade,
                  "the lids of " + name + " stand where its style puts them");
         }
-        if (ringed(eye)) continue;
+        if (!has_white(eye)) continue;
         // Beside the iris, between the lids, the white of the style. The shadow of the upper lid may lie on a part of
         // it: the lightest point is the white itself.
         const float line = style.rim_line * Radius;
