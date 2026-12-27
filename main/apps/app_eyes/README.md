@@ -366,7 +366,7 @@ What every change must keep:
 - Two eyes have the same change there and back, forward one way and backward the other.
 - It ends, with the right eye, also when a key comes in the middle of it.
 - At least two eyes get it.
-- It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late.
+- It costs no more time than a picture has. The measuring firmware presses a key through all the eyes and back, and prints a `PRESS` line for each change: no picture of it may be late. A picture is late by its own pace, and `slow=` says how many had 30 pictures a second.
 
 ## The patterns of the eyes
 

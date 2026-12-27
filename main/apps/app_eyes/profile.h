@@ -116,6 +116,12 @@ protected:
     uint32_t _before = 0;  // When the refresh of the last picture began, 0 if the time since then does not count.
     Room _room;            // Of the pictures since its beginning.
 
+    // It came later than its own pace asks: a picture that has two refreshes is not late when it takes both.
+    bool came_late(const Frame& frame) const
+    {
+        return frame.gap > period * (frame.shown.rhythm + 0.3f);
+    }
+
     Frame close(const Shown& shown)
     {
         const uint32_t now  = uint32_t(esp_timer_get_time());
@@ -328,7 +334,7 @@ private:
     void count(Band& band, const Frame& frame, bool keep = true)
     {
         const uint32_t work = frame.prepare + frame.draw;
-        const bool late     = frame.gap > period * (frame.shown.rhythm + 0.3f);
+        const bool late     = came_late(frame);
         ++band.frames;
         band.late += late;
         band.torn += frame.torn;
@@ -555,7 +561,7 @@ private:
         _before = 0;
     }
 
-    int _all = 0, _all_torn = 0, _all_late = 0;
+    int _all = 0, _all_torn = 0, _all_late = 0, _all_slow = 0;
     uint64_t _sum_work = 0, _sum_gap = 0;
     uint32_t _max_work = 0, _max_gap = 0;
 
@@ -579,35 +585,37 @@ private:
 
     void report()
     {
-        int torn = 0, late = 0;
+        int torn = 0, late = 0, slow = 0;
         uint32_t most = 0;
         for (int i = 1; i < _count; ++i) {
             const Frame& f      = _frames[i];
             const uint32_t work = f.prepare + f.draw;
             torn += f.torn;
-            late += f.gap > period * 1.3f;
+            late += came_late(f);
+            slow += f.shown.rhythm > 1;
             most = work > most ? work : most;
             _sum_work += work, _sum_gap += f.gap;
             _max_work = work > _max_work ? work : _max_work;
             _max_gap  = f.gap > _max_gap ? f.gap : _max_gap;
         }
-        std::printf("PRESS %d frames=%d torn=%d late=%d work max=%.1f ms\n", _presses, _count, torn, late,
+        std::printf("PRESS %d frames=%d torn=%d late=%d slow=%d work max=%.1f ms\n", _presses, _count, torn, late, slow,
                     most / 1000.0);
         // Every late or torn picture, with those around it.
         for (int i = 1, next = 0; i < _count; ++i) {
-            if (!_frames[i].torn && _frames[i].gap <= period * 1.3f) continue;
+            if (!_frames[i].torn && !came_late(_frames[i])) continue;
             for (next = std::max(next, i - 3); next < std::min(i + 4, _count); ++next) print("F", next, _frames[next]);
         }
-        _all += _count - 1, _all_torn += torn, _all_late += late;
+        _all += _count - 1, _all_torn += torn, _all_late += late, _all_slow += slow;
         _count  = 0;
         _before = 0;
     }
     void total()
     {
-        std::printf("ALL frames=%d torn=%d late=%d work avg=%.1f max=%.1f ms, gap avg=%.1f max=%.1f ms" EYES_ONLY_PART
-                    "\n", _all,
-                    _all_torn, _all_late, _sum_work / 1000.0 / _all, _max_work / 1000.0, _sum_gap / 1000.0 / _all,
-                    _max_gap / 1000.0);
+        std::printf(
+            "ALL frames=%d torn=%d late=%d slow=%d work avg=%.1f max=%.1f ms, gap avg=%.1f max=%.1f ms" EYES_ONLY_PART
+            "\n",
+            _all, _all_torn, _all_late, _all_slow, _sum_work / 1000.0 / _all, _max_work / 1000.0,
+            _sum_gap / 1000.0 / _all, _max_gap / 1000.0);
     }
 };
 
