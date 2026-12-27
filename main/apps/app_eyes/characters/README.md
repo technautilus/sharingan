@@ -15,6 +15,10 @@ The numbers are means of eighty minutes in which nobody touches the eye. Chance 
 
 Four are the habits of characters of Bleach: `ulquiorra`, whom nothing moves, comes with the pack [`espada`](../packs/espada/README.md), and `hollow_ichigo`, who has no rest, with the pack [`hollow`](../packs/hollow/README.md). Two are for single eyes and say only what they change: `ulquiorra_segunda`, whose look stays on you while his lids sink and come back, and `grimmjow`, who lies still and then jumps.
 
+![One plain yellow eye four times, side by side, each with one of the four characters](../../../../docs/images/characters-bleach.gif)
+
+*From the left: `ulquiorra`, `ulquiorra_segunda`, `hollow_ichigo` and `grimmjow`, all in one and the same plain eye. All four are tapped when the clock in the corner says 24 seconds.*
+
 One more character, `hyuga`, comes with the [pack](../packs/byakugan/README.md) `byakugan`: calm, with a long gaze and a sudden stare, and it hardly ever looks aside.
 
 `naruto`, who never sits still and glares longer than others, comes with the four eyes of [its pack](../packs/naruto/README.md): he shuts 17 times in a minute and looks aside 7 times.

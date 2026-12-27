@@ -107,10 +107,10 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | Pixels dimmed by the lids | 8,234 | 9,837 | 16 % less |
 | Pixels filled with colour | 67,591 | 90,755 | 26 % less |
 | Outlines | 2 | 30 | 93 % less |
-| Fast memory of its tables | 136,074 bytes | 131,328 bytes | 4 % more |
+| Fast memory of its tables | 137,810 bytes | 131,328 bytes | 5 % more |
 | Pixels of the skin | 149,636 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids, so nobody has measured there what they take. It leaves 19,875 bytes of the fast memory free, and the tables of this pack take 4,746 of them; the code for the line and the skin comes on top.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin and no line along the lids. Of the packs with both only the test pack `drawn` was measured: with its heavy scenes at 30 pictures a second (`EYES_AT_30`) none was late. This pack has no such line yet, and a run on a watch has to say whether it needs one. The watch as it comes leaves 19,875 bytes of the fast memory free, and the tables of this pack take 6,482 of them; the code for the line and the skin comes on top.
 
 [Measured, or not](../README.md#measured-or-not) says how a watch is asked.
 
