@@ -95,8 +95,8 @@ inline constexpr Power Powers[] = {
     {0.95f, 0.30f, 5.4f, false},
     {0.95f, 0.30f, 5.4f, false},
 };
-// How far his lids go with a face that an effect gives them. He smiles with all of his eye, laughs with shut lids, and is
-// angry or worried by a half.
+// How far his lids go with a face that an effect gives them. He smiles with all of his eye, laughs with shut lids, and
+// is angry or worried by a half.
 inline constexpr float SmileMost = 1.0f;
 inline constexpr float LaughMost = 1.0f;
 inline constexpr float WorryMost = 0.5f;
@@ -134,14 +134,18 @@ inline constexpr int BlinkAfterPower = 2;
 inline constexpr float FightFrom  = 0.15f;  // From here on the eye answers,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
 // He gets dizzy: the look swims, then a spiral turns in his eye. Shaken hard he is knocked out for a moment, with an X.
-// No cold look at the end: he blinks it away, grins, and is himself again. By itself the grin does not come.
+// No cold look at the end: he blinks it away, laughs, and is himself again: his gesture.
 inline constexpr Shake OnShake     = Shake::Dizzy;
 inline constexpr Shake OnShakeHard = Shake::KnockedOut;
 inline constexpr After AfterShake  = After::Gesture;
-inline constexpr Listed Gestures[] = {{"Grin"}};
 inline constexpr Sign Daze         = Sign::Spiral;
 inline constexpr Sign KnockOut     = Sign::Cross;
 inline constexpr float HardFrom    = 0.72f;
+
+// He wants to be noticed. So now and then, when nobody has touched him, he blinks, laughs and grins at you.
+inline constexpr int GestureOf      = 14;     // Of a hundred next things so many are this one,
+inline constexpr float GestureEvery = 20.0f;  // and not sooner than this after the last one.
+inline constexpr Listed Gestures[]  = {{"Cheer"}};
 
 // The eye glows by itself now and then while it rests on you. The light is never all that the power has.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.

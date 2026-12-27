@@ -96,6 +96,15 @@ inline constexpr float FightSlant = 1.0f;
 // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
 // wakes.
 inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};
-inline constexpr Listed Gestures[] = {{"none"}};  // The grin after the shaking is that of Naruto himself.
+inline constexpr int FollowOf     = 0;  // Afterwards he is spent: nothing follows.
+// A tap provokes him, and he answers at once: no blink before it, and his look does not leave you for it either.
+inline constexpr int BlinkBefore = 0;
+inline constexpr int AsideBefore = 0;
+// He does not let himself be turned: the slit stays upright and trembles under the finger, and his look stays on you.
+inline constexpr Finger OnFinger = Finger::Nothing;
+// Now and then he sneers.
+inline constexpr int GestureOf      = 30;
+inline constexpr float GestureEvery = 25.0f;
+inline constexpr Listed Gestures[]  = {{"Sneer"}};
 
 }  // namespace eyes::feel
