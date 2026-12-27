@@ -10,6 +10,7 @@
 #include "kamui.h"
 #include "rings.h"
 #include "ripples.h"
+#include "snap.h"
 #include "tomoe.h"
 #include <array>
 
@@ -18,8 +19,8 @@
 //
 // A build may give another list to the compiler, as it may give other effects: -DEYES_CHANGES=Tomoe,Rings.
 //
-// Kamui is not on the watch. With it the list is:
-// Ripples, Tomoe, Awakening, Eternal, Kamui, Rings
+// Kamui and Snap are not on the watch. With both of them the list is:
+// Ripples, Tomoe, Awakening, Eternal, Kamui, Snap, Rings
 #ifndef EYES_CHANGES
 #define EYES_CHANGES Ripples, Tomoe, Awakening, Eternal, Rings
 #endif

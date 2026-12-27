@@ -39,7 +39,7 @@ target_compile_definitions(eyes_still PUBLIC STOPWATCH_EYES_STILL)
 target_compile_definitions(eyes_round PUBLIC EYES_STYLE=round)
 target_compile_definitions(eyes_restless PUBLIC EYES_CHARACTER=restless)
 target_compile_definitions(eyes_all_changes PUBLIC
-                           EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Rings)
+                           EYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings)
 target_compile_definitions(eyes_six_effects PUBLIC EYES_EFFECTS=Turn,Afterimage,RingPush,Glow,Negative,Blood)
 
 foreach(changes "" _all_changes)
