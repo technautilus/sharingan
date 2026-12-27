@@ -563,7 +563,7 @@ Lived lived(const EyeDesign& eye)
         if (way > 0.0005f) {
             moves += Refresh;
         } else {
-            if (habits.away_of > 0 && moves > longest)
+            if (std::max(habits.away_of, habits.away_most) > 0 && moves > longest)
                 ++seen.away;
             else if (moves > 0.0f && std::hypot(look.x, look.y) > 0.1f &&
                      std::hypot(look.x - from.x, look.y - from.y) > 0.1f)
@@ -689,7 +689,8 @@ void show(int number)
     line("style", source(Styles, styles::Worn_by.of[number]));
     if (eye.kind != NoKind) line("kind", std::string(word_in(KindWords, eye.kind)));
     line("next", "glance " + std::to_string(habits.glance_of) + ", look away " + std::to_string(habits.away_of) +
-                     ", stare " + std::to_string(habits.stare_of) + ", glow " + std::to_string(habits.ember_of) +
+                     (habits.away_most > 0 ? " to " + std::to_string(habits.away_most) : "") + ", stare " +
+                     std::to_string(habits.stare_of) + ", glow " + std::to_string(habits.ember_of) +
                      "  (of 100; else it blinks)");
     line("rests", part(habits.hold_from) + " to " + part(habits.hold_to) + " s before that");
     const Lived seen = lived(eye);
@@ -761,7 +762,8 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.long_of == 0; }, [](Habits& h) { h.long_of = 0; }, "LongTo, LongTwiceOf"},
     {[](const Habits& h) { return h.blink_jump >= NoJump; }, [](Habits& h) { h.blink_jump = NoJump; },
      "BlinkDip, DipTime"},
-    {[](const Habits& h) { return h.away_of == 0; }, [](Habits& h) { h.away_of = 0; },
+    {[](const Habits& h) { return h.away_most == 0; }, [](Habits& h) { h.away_most = 0; }, "BoredAfter"},
+    {[](const Habits& h) { return h.away_of == 0 && h.away_most == 0; }, [](Habits& h) { h.away_of = h.away_most = 0; },
      "AwayFrom, AwayTo, AwayHeldFrom, AwayHeldTo"},
     {[](const Habits& h) { return h.stare_of == 0; }, [](Habits& h) { h.stare_of = 0; },
      "StareFrom, StareTo, StareEvery, CastEvery, CastOf"},
@@ -1047,8 +1049,8 @@ std::string broken(std::string_view word, int number)
     const Lived& seen = all[number];
     if (word == "stares" && (habits.stare_of > 0 || seen.stares > 0))
         return "it stares by itself. Write: inline constexpr uint32_t StareOf = 0;";
-    if (word == "looks away" && habits.away_of > 0)
-        return "it loses interest and looks away. Write: inline constexpr uint32_t AwayOf = 0;";
+    if (word == "looks away" && (habits.away_of > 0 || habits.away_most > 0))
+        return "it loses interest and looks away. Write 0 for AwayOf and AwayMost.";
     if (word == "power by itself" && ((habits.stare_of > 0 && habits.cast_every < 3600.0f) || seen.power > 0))
         return "a stare may go on to its power. Write: inline constexpr uint32_t StareOf = 0; or, if it is to stare, "
                "inline constexpr float CastEvery = 3600.0f;";

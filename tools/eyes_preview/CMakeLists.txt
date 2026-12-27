@@ -762,6 +762,7 @@ add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
 # When it blinks.
 add_eye_test(eye_blinks_test eyes_blinks eye_blinks_test)
+add_eye_test(eye_bored_test eyes_blinks eye_bored_test)
 add_eye_test(eye_characters_test_blinks eyes_blinks eye_characters_test)
 add_eye_test(eye_characters_test_gestures eyes_gestures eye_characters_test)
 add_eye_test(effect_effects_test_leaning eyes_leaning effects/effects_test)

@@ -48,8 +48,13 @@ inline std::string outside(const Habits& habits)
 // time of one, in seconds.
 inline std::string broken(const Habits& habits, float picture)
 {
-    if (habits.glance_of + habits.away_of + habits.stare_of + habits.ember_of + habits.gesture_of > 90)
-        return "GlanceOf, AwayOf, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on "
+    if (habits.away_most > 0 && habits.away_most <= habits.away_of)
+        return "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow";
+    if (habits.glance_of + std::max(habits.away_of, habits.away_most) + habits.stare_of + habits.ember_of +
+            habits.gesture_of >
+        90)
+        return "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times "
+               "it rests on "
                "you and blinks";
     if (habits.quick_of + habits.slow_of + habits.half_of > 100) return "QuickOf, SlowOf and HalfOf are 100 together at most";
     if (habits.brief_of + habits.long_of > 100) return "BriefOf and LongOf are 100 together at most";
