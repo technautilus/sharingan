@@ -14,9 +14,11 @@
 #include "inversion.h"
 #include "iris.h"
 #include "lids.h"
+#include "signs.h"
 #include "skin.h"
 #include "tears.h"
 #include <cstdint>
+#include <type_traits>
 
 namespace eyes {
 
@@ -217,7 +219,35 @@ private:
     std::array<PartTimes, Halves> _times{};
     std::array<uint32_t, TintJobs> _tinted{};  // Each job for itself: two cores may be at two jobs of one half.
 
+    // What stands in the place of the pattern now, and the angle at which the pattern comes back. A build whose eyes
+    // show no sign has nothing of it.
+    struct Plain {};
+    struct Shown {
+        Sign sign  = Sign::None;
+        float hand = 0.0f;
+        signs::Signed eye;
+    };
+    static bool covered(const Plain&)
+    {
+        return false;
+    }
+    static bool covered(const Shown& shown)
+    {
+        return shown.sign != Sign::None;
+    }
+    [[no_unique_address]] std::conditional_t<characters::Signs, Shown, Plain> _shown;
+
     void show(int direction);
+    void uncover(Plain&)
+    {
+    }
+    template <typename Its>
+    void uncover(Its& shown);
+    void sign(Plain&, bool)
+    {
+    }
+    template <typename Its>  // Shown. As a template it is not in a build that has no use for it.
+    void sign(Its& shown, bool rest);
 };
 
 }  // namespace eyes

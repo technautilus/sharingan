@@ -9,9 +9,11 @@
 #include "../main/apps/app_eyes/engine/model/life.h"
 #include "../main/apps/app_eyes/engine/model/shaking.h"
 #include "eye_pictures.h"
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <numbers>
 #include <string>
 
@@ -19,7 +21,7 @@ using namespace eyes;
 
 namespace {
 
-constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke"};
+constexpr const char* Names[] = {"itachi", "shisui", "izuna", "nagato", "sasuke", "one_tomoe", "madara"};
 
 // One eye, picture by picture.
 struct Watched {
@@ -233,6 +235,201 @@ void bold()
     std::puts("bold: a fight with the whole eye");
 }
 
+// The sign that is there changes behind shut lids only, or because a key or a finger ends everything.
+struct Signed : Watched {
+    int changes = 0;
+    float since = 0.0f;  // Seconds that the sign has been there.
+
+    using Watched::Watched;
+    void see(float shaken)
+    {
+        const Sign before = life.sign();
+        step(shaken);
+        since += Refresh;
+        if (life.sign() == before) return;
+        need(pose.upper > 0.995f, "a sign comes and goes behind shut lids");
+        need(pose.turn == 0.0f, "what comes behind the lids stands as it is drawn");
+        ++changes, since = 0.0f;
+    }
+};
+
+void dizzy()
+{
+    // Weakly: the look swims all around, the lids hang unevenly, and no sign comes.
+    Signed weak(Names[5]);
+    weak.settle();
+    for (int i = 0; i < 40; ++i) weak.see(0.3f);
+    std::array<bool, 4> been{};
+    float most = 0.0f, least = 1.0f, furthest = 0.0f;
+    for (int i = 0; i < 240; ++i) {
+        weak.see(0.3f);
+        const Look& look = weak.pose.look;
+        if (weak.far() > 0.08f) been[2 * (look.x > 0.0f) + (look.y > 0.0f)] = true;
+        most = std::max(most, weak.pose.upper), least = std::min(least, weak.pose.upper);
+        furthest = std::max(furthest, weak.far());
+        assert(weak.life.answering() && !weak.life.fighting() && weak.life.sign() == Sign::None);
+    }
+    assert(been[0] && been[1] && been[2] && been[3] && furthest > 0.25f * weak.style.look_wide);
+    assert(most - least > 0.3f * weak.style.upper_rest && most < 0.8f);
+
+    // Hard: the spiral, the X for a moment, the spiral again, and the X not before some seconds.
+    Signed eye(Names[5]);
+    eye.settle();
+    const auto until = [&](Sign sign, float shaken) {
+        float time = 0.0f;
+        while (eye.life.sign() != sign) eye.see(shaken), time += Refresh, need(time < 12.0f, "the sign comes");
+        return time;
+    };
+    float time = until(Sign::Spiral, 1.0f);
+    assert(time > 0.2f && time < 1.0f);
+    float turned = 0.0f;
+    while (eye.life.sign() == Sign::Spiral) turned += eye.pose.turn, eye.see(1.0f), time += Refresh;
+    assert(eye.life.sign() == Sign::Cross && time > 1.0f && time < 2.2f && turned > 1.0f);
+    for (time = 0.0f; eye.life.sign() == Sign::Cross; time += Refresh) {
+        assert(eye.pose.turn == 0.0f && eye.far() <= feel::Tremble && eye.life.answering());
+        eye.see(1.0f);
+    }
+    assert(eye.life.sign() == Sign::Spiral && std::fabs(time - eye.habits.knock_held - 0.4f) < 0.2f);
+    time = until(Sign::Cross, 1.0f);
+    assert(time > feel::KnockAgain && time < feel::KnockAgain + 1.0f);
+    until(Sign::Spiral, 1.0f);
+    // It is over: the spiral slows down, and the blink that ends it brings the pattern back. No other one comes.
+    for (int i = 0; i < 60; ++i) eye.see(1.0f);
+    const float fast = eye.pose.turn;
+    float slow       = fast;
+    const int blinks = eye.blinks;
+    for (time = 0.0f; eye.life.sign() == Sign::Spiral; time += Refresh) {
+        if (eye.pose.turn > 0.0f) assert(eye.pose.turn <= slow + 1e-5f), slow = eye.pose.turn;
+        eye.see(0.0f);
+        assert(eye.pose.glow == 0.0f && !eye.life.fighting());
+    }
+    assert(fast > 0.0f && slow < 0.4f * fast && time > 1.5f && time < feel::WornOut + 0.5f);
+    eye.live(0.5f);
+    assert(eye.blinks == blinks + 1 && eye.life.sign() == Sign::None && eye.far() < 0.1f && !eye.life.answering());
+
+    // A tap clears its head: the pattern is back before anything of its power is seen, and the power is not cut short.
+    Signed asked(Names[5]);
+    asked.settle();
+    while (asked.life.sign() != Sign::Spiral || asked.since < 0.5f) asked.see(1.0f);
+    assert(asked.life.cast());
+    for (int i = 0; i < 30; ++i) asked.see(0.0f);
+    assert(asked.life.sign() == Sign::None && asked.life.casting() && !asked.life.answering());
+    const float close = asked.pose.near;
+    assert(close > 0.0f);
+    for (time = 0.0f; asked.life.casting(); time += Refresh) asked.see(0.0f);
+    assert(time > 1.0f && !asked.life.answering());
+    std::puts("dizzy: the look swims, a spiral turns in the eye, an X for a moment, and a blink ends it");
+}
+
+void knocked()
+{
+    // Weak shaking: a fight like every other.
+    Signed weak(Names[6]);
+    weak.settle();
+    for (int i = 0; i < 400; ++i) weak.see(0.4f), assert(weak.life.fighting() && weak.changes == 0);
+
+    Signed eye(Names[6]);
+    eye.settle();
+    float time = 0.0f;
+    for (; eye.life.sign() == Sign::None; time += Refresh) {
+        eye.see(1.0f);
+        if (time > 0.02f && time < feel::KnockLeast - 0.02f) assert(eye.life.fighting());
+        need(time < 3.0f, "hard shaking knocks it out");
+    }
+    assert(time > feel::KnockLeast && eye.life.sign() == Sign::Pinpoint);
+    for (time = 0.0f; eye.life.sign() == Sign::Pinpoint; time += Refresh) assert(!eye.life.fighting()), eye.see(1.0f);
+    assert(std::fabs(time - eye.habits.knock_held - 0.4f) < 0.2f);
+    // It looks at you, and fights on if it is still shaken.
+    assert(eye.far() < 0.05f);
+    for (time = 0.0f; !eye.life.fighting(); time += Refresh) eye.see(1.0f), assert(time < 0.6f);
+    // If not, it is over with the blink: it does not fight against nothing.
+    Signed left(Names[6]);
+    left.settle();
+    while (left.life.sign() != Sign::Pinpoint) left.see(1.0f);
+    for (int i = 0; i < 120; ++i) left.see(0.0f), assert(!left.life.fighting());
+    assert(left.life.sign() == Sign::None && left.pose.glare > 0.9f && left.far() < 0.05f);
+    std::puts("knocked out: it fights, is gone for a moment, and fights on");
+}
+
+// The same on the screen: the pattern goes and comes back as it stood, and a key, a finger or a tap has it back at
+// once.
+void on_screen()
+{
+    const auto shaken = [](EyeScreen& screen, float how, uint32_t& now) {
+        screen.touch(false, 0, 0, now += 17), screen.shake(how);
+        screen.move(Refresh), screen.pose();
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+        screen.finish();
+    };
+    const auto turn = [](EyeScreen& screen, uint32_t& now, int pictures) {
+        static float angle = 0.0f;
+        for (; pictures > 0; --pictures, angle += 0.1f) {
+            screen.touch(true, int(233.0f + 150.0f * std::cos(angle)), int(233.0f + 150.0f * std::sin(angle)),
+                         now += 17);
+            screen.move(Refresh), screen.pose();
+            for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+            screen.finish();
+        }
+    };
+    static Picture picture;
+    for (const char* name : {Names[5], Names[6]}) {
+        const auto eye       = std::make_unique<EyeScreen>(eye_named(name));
+        const EyeDesign& own = designs()[eye_named(name)];
+        uint32_t now         = 0;
+        while (!eye->life().awake()) shaken(*eye, 0.0f, now);
+        for (int i = 0; i < 60; ++i) shaken(*eye, 0.0f, now);
+        assert(eye->figure().holds(own.contours));
+        // Turned by a finger first: an eye that is free stays so, and that is how it comes back.
+        turn(*eye, now, 24);
+        while (!eye->life().awake() || !eye->still()) shaken(*eye, 0.0f, now);
+        for (int i = 0; i < 60; ++i) shaken(*eye, 0.0f, now);
+        const float stood = eye->figure().turned();
+        assert(std::fabs(stood) > 0.3f);
+        bool gone = false;
+        int white = 0;
+        for (int i = 0; i < 260; ++i) {
+            shaken(*eye, 1.0f, now);
+            // What is drawn is what the life says, in every picture.
+            const bool sign = eye->life().sign() != Sign::None;
+            assert(eye->figure().holds(own.contours) != sign && eye->still());
+            gone = gone || sign;
+            // The white eye with the dot: on the row through its middle everything else is of one colour.
+            if (eye->life().sign() != Sign::Pinpoint || eye->life().pose().upper > 0.01f) continue;
+            ++white;
+            assemble(picture, [&](int strip, uint16_t* pixels) {
+                for (int half = 0; half < EyeScreen::Halves; ++half) eye->draw(strip, half, pixels);
+            });
+            const float size          = eye->life().style().iris_size * ScreenSize / 2;
+            const uint16_t* const row = &picture[ScreenSize / 2 * ScreenSize + ScreenSize / 2];
+            assert(row[0] == 0);
+            for (int x = int(0.2f * size); x < int(1.15f * size); ++x)
+                assert(row[x] == row[int(1.1f * size)] && row[-x] == row[x]);
+        }
+        assert(gone && (white > 20) == (eye->life().habits().knock_out == Sign::Pinpoint));
+        for (int i = 0; i < 330; ++i) shaken(*eye, 0.0f, now);
+        assert(eye->figure().holds(own.contours) && eye->figure().turned() == stood);
+
+        // A key in the middle of a sign: the next eye, whole, as soon as without one.
+        while (eye->life().sign() == Sign::None) shaken(*eye, 1.0f, now);
+        for (int i = 0; i < 20; ++i) shaken(*eye, 1.0f, now);
+        eye->step(1);
+        for (int i = 0; i < 240; ++i) shaken(*eye, 0.0f, now);
+        assert(eye->current() == eye_named(name) + 1 && eye->life().sign() == Sign::None);
+        assert(eye->figure().holds(designs()[eye->current()].contours));
+        eye->step(-1);
+        for (int i = 0; i < 700; ++i) shaken(*eye, 0.0f, now);
+
+        // A finger that turns it: the pattern is under it within a quarter of a second.
+        while (eye->life().sign() == Sign::None) shaken(*eye, 1.0f, now);
+        for (int i = 0; i < 20; ++i) shaken(*eye, 1.0f, now);
+        turn(*eye, now, 4);
+        assert(eye->figure().changing());  // Before open lids it does not jump: it turns into the pattern.
+        turn(*eye, now, 20);
+        assert(eye->life().sign() == Sign::None && eye->figure().holds(own.contours));
+    }
+    std::puts("on the screen: the pattern comes back as it stood, and nothing keeps a key or a finger waiting");
+}
+
 // A hand is never even: its strength rises and falls with every stroke. An answer follows how much of it has got to the
 // eye, and does not go to and fro.
 void hand()
@@ -261,8 +458,10 @@ void hand()
                 shuts += now && !shut, shut = now;
             }
             if (eye.habits.fight_lids > 0.0f) continue;  // Its lids move with each blow.
+            // Knocked out it is shut twice, and after four seconds that may happen again.
+            const bool falls = eye.habits.on_shake_hard == Shake::KnockedOut;
             // Pauses of the hand may end it and begin it again, seldom.
-            need(fights <= 3 && shuts <= 5,
+            need(fights <= 3 + 2 * falls && shuts <= 5 + 4 * falls,
                  std::string(name) + " changes its mind too often under an uneven hand: " + std::to_string(fights) +
                      " fights, shut " + std::to_string(shuts) + " times");
         }
@@ -287,8 +486,11 @@ void anywhere()
                     eye.step(strength, false), ++left, assert(left * Refresh < feel::QuickEnd + 2.0f * Refresh);
                 assert(held >= 0.0f);
             } else if (at % 3 == 1 && eye.life.cast()) {
-                eye.step(strength);
-                assert(eye.life.casting());
+                // At once, or as soon as a blink is over that changes a sign.
+                const bool signs = eye.habits.on_shake_hard == Shake::KnockedOut;
+                float time       = 0.0f;
+                do eye.step(strength), time += Refresh, assert(time < (signs ? 0.45f : 1.5f * Refresh));
+                while (!eye.life.casting());
             }
             eye.live(12.0f);
             assert(eye.life.awake() && !eye.life.fighting());
@@ -322,6 +524,9 @@ int main()
     shuts();
     rocked();
     bold();
+    dizzy();
+    knocked();
+    on_screen();
     hand();
     anywhere();
     again();

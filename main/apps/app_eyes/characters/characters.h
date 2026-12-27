@@ -134,6 +134,16 @@ constexpr bool only_fight()
     return true;
 }
 inline constexpr bool Answers = !only_fight();
+// Whether some eye of the build may show a sign in the place of its pattern. If not, the drawing knows nothing of them.
+constexpr bool some_sign()
+{
+    for (const Habits& habits : All)
+        if (habits.on_shake == Shake::Dizzy || habits.on_shake_hard == Shake::Dizzy ||
+            habits.on_shake_hard == Shake::KnockedOut)
+            return true;
+    return false;
+}
+inline constexpr bool Signs = some_sign();
 
 // Which eye has which: for each eye of EYES_ORDER the place of its character in All (engine/beside.h).
 #ifdef EYES_CHARACTERS

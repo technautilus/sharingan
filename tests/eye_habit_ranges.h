@@ -59,6 +59,8 @@ inline std::string broken(const Habits& habits, float picture)
         return "FightUntil is less than FightFrom, or a fight would begin and end in every picture";
     if (habits.after_from > habits.after_to) return "AfterFrom is AfterTo at most";
     if (habits.on_shake == Shake::AsWeak) return "OnShake names an answer: AsWeak is only for OnShakeHard";
+    if (habits.on_shake == Shake::KnockedOut) return "OnShake names an answer: KnockedOut is only for OnShakeHard";
+    if (habits.on_shake_hard == Shake::KnockedOut && habits.knock_out == Sign::None) return "KnockOut names a sign";
     return {};
 }
 

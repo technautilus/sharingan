@@ -384,10 +384,13 @@ void Iris::make(int job)
     constexpr int HotStep = int(MiddleAt * Steps), HotSteps = Steps - HotStep;
     const int heat        = _heat;
     const float shining   = _light * _shine;
+    // An eye without an iris is one even tone, like the white beyond the rim.
+    const bool bare = _bare.on && whole > 0;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
             light = uint32_t(256.0f * shining * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            if (bare) light = uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))), even = true;
             const int piece = s / LightEach, last = std::min(s + LightEach, Steps) - 1;
             const bool lost = taken && s < NearSteps && end(last, FarShift, FarCount) > FarBegin;
             if (stands(!lost && (s < NearSteps ? inner_stands : outer_stands), piece, light)) {
@@ -404,7 +407,7 @@ void Iris::make(int job)
             if (s < CoreSteps) reached[piece] = 0;
         }
         gain = light;
-        if (s >= RimStep) {
+        if (s >= RimStep && !bare) {
             const int rim = _rim[s - RimStep];
             const int to  = lifted ? 256 : lined ? _line[s - RimStep] : rim;
             gain          = light * uint32_t(rim + ((to - rim) * whole >> 8)) >> 8;
@@ -466,7 +469,7 @@ void Iris::make(int job)
             }
             const int far_end = end(s, FarShift, FarCount);
             if (far_end <= far.at) continue;
-            gain = piece * _beyond[i] >> 8;
+            gain          = piece * (bare ? 256 : _beyond[i]) >> 8;
             const int lit = halo * left * left / (HaloSteps * HaloSteps);
             write(far, far_end, lit > 0 ? mixed(_outside, _aglow, lit) : _outside);
             // The edge is done, and the halo: all the rest is the same.

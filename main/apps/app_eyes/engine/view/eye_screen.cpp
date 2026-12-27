@@ -52,6 +52,14 @@ bool whole_eye(const Life::Pose& pose, bool lidded, const Whose& whose)
 
 EyeScreen::EyeScreen(int first, uint32_t seed) : _index(first), _life(seed) {}
 
+// A key takes a sign along: it turns into the next eye.
+template <typename Its>
+void EyeScreen::uncover(Its& shown)
+{
+    if (shown.sign != Sign::None) _iris->bare(false);
+    shown.sign = Sign::None;
+}
+
 void EyeScreen::show(int direction)
 {
     const auto all        = designs();
@@ -67,8 +75,37 @@ void EyeScreen::show(int direction)
                                                           : true;
     const Change& change     = possible ? kind.change : changes::Roster::plain();
     const bool backward      = possible && kind.backward;
+    uncover(_shown);
     _figure->show(to, direction > 0 ? 1 : -1, change, backward, own_contours(to));
     _iris->show(to, change.colours, backward);
+}
+
+// The life has put a sign in the place of the pattern, or taken it away. Behind the shut lids nobody sees that. A
+// finger or the end of the app takes it away before open lids: then its shapes turn into those of the eye, and quickly.
+template <typename Its>
+void EyeScreen::sign(Its& shown, bool rest)
+{
+    const Sign now = _life.sign();
+    if (now == shown.sign) return;
+    const EyeDesign& eye = designs()[_index];
+    if (shown.sign == Sign::None) shown.hand = _figure->turnedByHand();
+    shown.sign = now;
+    if (now != Sign::None) shown.eye.make(eye, now, _iris->outside());
+    const EyeDesign& next = now == Sign::None ? eye : shown.eye.design;
+    _iris->bare(now == Sign::Pinpoint);
+    if (rest) {
+        _figure->put(next, now == Sign::None ? shown.hand : 0.0f, own_contours(eye));
+        _iris->show(next);
+        return;
+    }
+    constexpr Change Quick{.turn    = 0.0f,
+                           .pace    = 16.0f,
+                           .bounce  = 0.0f,
+                           .morph   = {0.0f, 0.9f},
+                           .shutter = feel::Shutter,
+                           .spread  = {0.0f, 0.9f}};
+    _figure->show(next, 1, Quick, false, own_contours(eye));
+    _iris->show(next, Quick.colours);
 }
 
 void EyeScreen::step(int eyes)
@@ -105,13 +142,15 @@ void EyeScreen::move(float seconds)
     const EyeDesign& eye = designs()[_index];
     // An eye that stands upright swings back to that when the finger has gone. Not while its power turns the pattern:
     // that brings it back itself. How fast is a matter of its character.
-    const float turned =
-        _wheel.advance(seconds, {_life.casting() ? 0 : eye.upright, _life.habits().upright_pace, _figure->turnedByHand()});
+    const float turned = _wheel.advance(seconds, {_life.casting() || covered(_shown) ? 0 : eye.upright,
+                                                  _life.habits().upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
     _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
 
     _life.be(eye);
-    _life.update(seconds, idle(), _shaken);
+    const bool rest = idle();
+    _life.update(seconds, rest, _shaken);
+    sign(_shown, rest);
     _pose   = held(_life.pose());  // All that is drawn is drawn from this one.
     _lidded = !_life.quiet();
     // The life has the style of its eye from the moment it is that eye. The drawing puts it on in a picture without

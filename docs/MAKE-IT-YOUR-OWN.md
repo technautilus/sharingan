@@ -70,7 +70,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **How.** From the profile: [What suits whom](DEVELOPMENT.md#what-suits-whom) says for ten kinds of characters where to begin. By hand: copy `characters/uchiha.h` and go through every number, or the short `characters/still.h` if you change only a few numbers: [Make a character](../main/apps/app_eyes/README.md#make-a-character). [The characters](../main/apps/app_eyes/characters/README.md) shows those that are there. It works for single eyes as well: `EYES_CHARACTERS`.
 
-**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen. Gestures of its own, and other answers to shaking than a fight, are in work.
+**Not yet:** new kinds of behaviour. A character sets how often and how fast the existing ones happen. Gestures of its own are in work. For shaking it chooses among [seven answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
