@@ -58,16 +58,48 @@ int main()
     pack::Pack<pack::Eye> other = compiled.pack;
     other.eyes.eyes = other.eyes.eyes.first(1);
     refused(pack::write(other), "another pack");
+#ifdef EYES_STYLES_LIVE
+    // The engine makes its tables for one size of the iris: a file with another one is refused.
+    std::vector<Style> looks(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
+    for (Style& one : looks) one.iris_size = 0.5f;
+    other = compiled.pack, other.looks.looks = looks, other.sizes.iris = 0.5f;
+    refused(pack::write(other), "its iris has another size");
+    // One with other styles and characters is shown with these: the eyes wear what the file says, and not the build.
+    looks.assign(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
+    looks[0].upper_rest += 0.05f;
+    std::vector<pack::Character> characters(compiled.characters);
+    characters[0].habits.lid_shut += 0.05f;
+    const Listed glow[]   = {{"Glow", 3}};
+    characters[0].effects = glow;
+    other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
+    other.sizes                        = pack::sizes_of(other);
+    const std::vector<uint8_t> dressed = pack::write(other);
+#else
+    const std::vector<uint8_t>& dressed = good;
+#endif
     chip_heap_full = true;
     refused(good, "there is no room for it");
     chip_heap_full = false;
 
     // The eyes come once, and stay.
-    put(good);
+    put(dressed);
     assert(open_pack() && int(designs().size()) == names_in(Order) && first_eye() == FirstEye && chip_rooms == 1);
     const EyeDesign* const first = designs().data();
     assert(open_pack() && designs().data() == first && chip_rooms == 1);
     for (std::size_t i = 0; i < designs().size(); ++i)
         assert(std::string_view(designs()[i].name) == compiled.eyes[i].design.name);
+#ifdef EYES_STYLES_LIVE
+    for (const EyeDesign& eye : designs()) {
+        assert(&styles::of(eye) == &styles::of(*first) && styles::of(eye).upper_rest == looks[0].upper_rest);
+        assert(&characters::of(eye) == &characters::of(*first) &&
+               characters::of(eye).lid_shut == characters[0].habits.lid_shut);
+        const Shares& shares = characters::shares_of(eye);
+        const int at         = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
+        for (int i = 0; i < names_in(EYES_TEXT(EYES_EFFECTS)); ++i)
+            assert(shares.share[std::size_t(i)] == (i == at ? 3 : 0));
+    }
+    const EyeDesign stranger = *first;
+    assert(&styles::of(stranger) == &styles::All[0] && &characters::of(stranger) == &characters::All[0]);
+#endif
     std::printf("%zu eyes are there\n", designs().size());
 }

@@ -136,9 +136,9 @@ namespace characters {
 inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack names beside its own.
 #ifdef EYES_CHARACTERS_LIVE
 // A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
-// eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same character
-// at the same place, for as long as it is the same: by the place the life knows whether the next eye has another one. The
-// watch is never built so.
+// eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same
+// character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
+// another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power.
 #endif
