@@ -70,6 +70,10 @@ void AppEyes::onOpen()
     _panel            = {};
     _shaking          = {};
 
+#ifdef STOPWATCH_EYES_PROFILE_FROM
+    eyes::ProfilePart::tell();
+    _eye = eyes::ProfilePart::First;
+#endif
 #ifdef STOPWATCH_EYES_SOAK
     profile.memory("on open");
 #endif

@@ -10,6 +10,7 @@
 #include "engine/model/room.h"
 #include "engine/view/eye_screen.h"
 #include "engine/view/part_times.h"
+#include "profile_part.h"
 #include <esp_timer.h>
 #include <algorithm>
 #include <array>
@@ -255,7 +256,7 @@ public:
     void done(uint32_t now, uint32_t stack)
     {
         if (_flick != 5 || _ended || now - _last < 100) return;
-        std::printf("STACK of the other core: %lu bytes left\n", stack);
+        std::printf("STACK of the other core: %lu bytes left" EYES_ONLY_PART "\n", stack);
         total();
         _ended = true;
     }
@@ -282,10 +283,11 @@ public:
     }
 
 private:
-    // As many as the table holds: nobody counts them by hand.
+    // As many as the table holds: nobody counts them by hand. Of a part of the pack, as many as are in it: the keys go
+    // from its first eye to the one behind its last, and back. So the parts of a pack have each change once.
     static int eyeCount()
     {
-        return int(designs().size());
+        return ProfilePart::Given ? ProfilePart::Count : int(designs().size());
     }
     // Through all eyes and back, and sixteen quick presses after that.
     static int allPresses()
@@ -355,8 +357,9 @@ private:
     // their names in the designs. A pack with many eyes that has neither is measured in its first and its last eye.
     static constexpr const char* Chosen[] = {"佐助 · 永恒", "长门 · 斑"};
     static constexpr int MostEyes         = 4;
+    // A part of a pack (profile_part.h) is chosen from in the same way.
     // The glow and the fight of the first of these eyes are the heaviest scenes, and no two uses of the power are
-    // the same: they are played so many times.
+    // the same: they are played so many times. In a part only if this eye is in it, as in a run of the whole pack.
     static constexpr int Times = 3;
 
     std::array<int, MostEyes> _eyes{};  // Their numbers in the designs.
@@ -375,25 +378,36 @@ private:
     void next()
     {
         constexpr int Glows = place_of<Glow>(static_cast<Effects::Roster*>(nullptr));
-        const bool heavy    = _at.eye == 0 && (fight() || _at.effect == Glows);
+        const bool first    = ProfilePart::Given ? _eyes[_at.eye] == first_of_all() : _at.eye == 0;
+        const bool heavy    = first && (fight() || _at.effect == Glows);
         if (++_at.time < (heavy ? Times : 1)) return;
         _at = fight() ? At{.eye = _at.eye + 1} : At{.eye = _at.eye, .effect = _at.effect + 1};
     }
+    // The first eye that a run of the whole pack is measured in.
+    static int first_of_all()
+    {
+        if (int(designs().size()) > MostEyes)
+            for (const char* name : Chosen)
+                if (const int eye = eye_named(name); eye >= 0) return eye;
+        return 0;
+    }
     void choose()
     {
-        const auto all = designs();
-        const int eyes = int(all.size());
-        _eye_count     = 0;
-        if (eyes <= MostEyes) {
-            for (int i = 0; i < eyes; ++i) _eyes[_eye_count++] = i;
+        const auto all  = designs();
+        const int eyes  = int(all.size());
+        const int count = ProfilePart::Given ? ProfilePart::Count : eyes;
+        _eye_count      = 0;
+        if (count <= MostEyes) {
+            for (int i = 0; i < count; ++i) _eyes[_eye_count++] = ProfilePart::First + i;
         } else {
             for (const char* name : Chosen) {
                 const int eye = eye_named(name);
+                if (ProfilePart::Given && eye >= 0 && !ProfilePart::has(eye)) continue;
                 if (eye >= 0) _eyes[_eye_count++] = eye;
                 if (eye < 0) std::printf("SCENES this pack has no eye %s\n", name);
             }
             if (_eye_count == 0) {
-                _eyes      = {0, eyes - 1};
+                _eyes      = {ProfilePart::First, ProfilePart::First + count - 1};
                 _eye_count = 2;
             }
         }
@@ -549,7 +563,8 @@ private:
     }
     void total()
     {
-        std::printf("ALL frames=%d torn=%d late=%d work avg=%.1f max=%.1f ms, gap avg=%.1f max=%.1f ms\n", _all,
+        std::printf("ALL frames=%d torn=%d late=%d work avg=%.1f max=%.1f ms, gap avg=%.1f max=%.1f ms" EYES_ONLY_PART
+                    "\n", _all,
                     _all_torn, _all_late, _sum_work / 1000.0 / _all, _max_work / 1000.0, _sum_gap / 1000.0 / _all,
                     _max_gap / 1000.0);
     }
