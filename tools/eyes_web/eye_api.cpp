@@ -445,7 +445,7 @@ const char* pack_effects(int eye)
     text.clear();
     constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
     const Effects effects;
-    for (int i = 0; i < Effects::Count; ++i)
+    for (int i = 0; i < Effects::Built; ++i)  // Those of a file have no name here, and no pack.h can name them.
         if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
     return text.c_str();
 }

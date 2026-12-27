@@ -70,6 +70,27 @@ function placeOf(bytes, record, field, before = 4 + 4 + 4 + 4) {
   }
   return at + 4;
 }
+// Where the values of a field begin, by a path of fields and places in their lists: record 8, [2, i, 1] is the name of effect i.
+// Without such a field it is null.
+function fieldAt(bytes, record, path) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset), sizes = [0, 1, 2, 2, 4, 4, 4], units = (at) => 4 * view.getUint16(at + 2, true);
+  let at = 24;
+  while (view.getUint16(at, true) !== record) at += 8 + Math.ceil(view.getUint32(at + 4, true) / 4) * 4;
+  at += 8;
+  for (let i = 0; i < path.length; i += 2) {
+    const end = at + units(at);
+    let field = at + 4;
+    while (field < end && view.getUint16(field, true) !== path[i]) {
+      const type = bytes[field + 2], many = view.getUint32(field + 4, true);
+      if (type === 8) { field += 8; for (let k = 0; k < many; ++k) field += units(field); }
+      else field += type === 7 || type === 9 ? 8 + Math.ceil(many * (type === 9 ? 2 : 1) / 4) * 4 : 4 + Math.ceil(sizes[type] * bytes[field + 3] / 4) * 4;
+    }
+    if (field >= end) return null;
+    if (i + 1 === path.length) return field + 4;
+    if (path[i + 1] >= view.getUint32(field + 4, true)) return null;
+    for (at = field + 8; path[i + 1]--;) at += units(at);
+  }
+}
 for (const pack of PACKS) {
   const engine = engines[pack], built = played(engine), shown = shownAs(engine, good[pack]);
   need(shown === built, `${pack}/pack.bin shows other pictures than the build`);
@@ -102,6 +123,40 @@ for (const pack of PACKS) {
   }
 }
 need(PACKS.length < 12 || sizes > 0, "no file is compared in a pack with another iris");
+// Its powers are its own, too. In a pack with the same changes and with other powers a file lives as in its own pack.
+const lineOf = (pack, name) => readFileSync(join(root, `main/apps/app_eyes/packs/${pack}/pack.h`), "utf8").match(new RegExp(`^#define ${name} +(.*)$`, "m"))?.[1].trim();
+let strange = 0;
+for (const pack of PACKS) {
+  const file = PackFile.read(engines[pack], good[pack]), powers = lineOf(pack, "EYES_EFFECTS").split(/, */);
+  need(file.effects === powers.length, `${pack}/pack.bin has ${file.effects} effects, and its pack ${powers.length}`);
+  need(["Never", "Heavy", "Always"][file.at_30] === (lineOf(pack, "EYES_AT_30") ?? "Never"), `${pack}/pack.bin says ${file.at_30} of the heavy scenes`);
+  const alike = PACKS.filter((other) => changesOf(other) === changesOf(pack) && lineOf(other, "EYES_EFFECTS") !== lineOf(pack, "EYES_EFFECTS"));
+  if (!alike.length) continue;
+  const other = alike[(alike.findIndex((name) => name > pack) + alike.length) % alike.length], engine = engines[other], built = played(engine);
+  need(shownAs(engine, good[pack]) === played(engines[pack]), `${pack}/pack.bin does not live in ${other} as in its own pack`);
+  engine._file_hide(), ++strange;
+  need(played(engine) === built, `${other} keeps the powers of ${pack}/pack.bin`);
+}
+need(PACKS.length < 12 || strange >= 5, `only ${strange} files are seen in a pack with other powers`);
+{
+  // Half of what every power does is another life; and a file from before there were powers in it has those of its pack.
+  const pack = PACKS[0], engine = engines[pack], half = good[pack].slice(), view = new DataView(half.buffer);
+  let numbers = 0;
+  for (let i = 0; i < 32; ++i) for (let track = 0; track < 4; ++track) for (let out = 0; out < 4; ++out) {
+    const at = fieldAt(half, 8, [2, i, 7, track, 2, out, 3]);
+    if (at) view.setFloat32(at, view.getFloat32(at, true) / 2, true), ++numbers;
+  }
+  const file = PackFile.read(engine, seal(half)), built = played(engine);
+  need(numbers > 0 && !file.fault, `with half of its ${numbers} numbers ${pack}/pack.bin is refused: ${JSON.stringify(file.fault)}`);
+  need(shownAs(engine, half) !== built, `half of what a power does looks as all of it in ${pack}`);
+  let at = 24;
+  while (new DataView(good[pack].buffer).getUint16(at, true) !== 8) at += 8 + new DataView(good[pack].buffer).getUint32(at + 4, true);
+  const after = at + 8 + new DataView(good[pack].buffer).getUint32(at + 4, true);
+  const old = seal(new Uint8Array([...good[pack].subarray(0, at), ...good[pack].subarray(after)])), said = PackFile.read(engine, old);
+  need(!said.fault && said.effects === null && said.at_30 === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? [said.effects, said.at_30])}`);
+  need(shownAs(engine, old) === built, `an older file has other powers than ${pack}`);
+  engine._file_hide();
+}
 for (const [record, field, factor] of [[6, 23, 0.5], [7, 21, 3]]) {  // The light in the shadow, and how long a lid is shut.
   const pack = PACKS[0], other = good[pack].slice(), view = new DataView(other.buffer), at = placeOf(other, record, field);
   view.setFloat32(at, view.getFloat32(at, true) * factor, true), seal(other);
@@ -199,6 +254,7 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   need(!file.fault, `the page writes a file that is refused: ${JSON.stringify(file.fault)}`);
   if (!file.fault) {
     need(engine._file_again() && JSON.stringify(PackFile.read(engine, bytes)) === JSON.stringify(file), "the file is not what the page has said of it");
+    need(file.effects === lineOf(pack, "EYES_EFFECTS").split(",").length && file.at_30 === 1, `the file has ${file.effects} effects, and says ${file.at_30} of the heavy scenes`);
     need(file.title === about.title && file.author === "a b", "the title and the author are not in the file");
     need(file.licence === `(MIT OR Apache-2.0) AND ${CREDITS.licence}`, `the licence has become "${file.licence}"`);
     need(file.first === 3 && file.eyes.length === eyes.length && new Set(file.eyes.map(({ id }) => id)).size === eyes.length, "the eyes are not all there");
@@ -263,6 +319,8 @@ for (const pack of PACKS) {
     if (said.fault) continue;
     PackFile.read(engine, bytes), engine._file_show();
     if (other !== place) need(lives(engine, other, long) === next, `${pack}: with another ${file.eyes[place].id} the eye after it is another one, too`);
+    // Nobody has measured an eye that was made here: so its file asks for the even 30 at least.
+    need(said.effects === file.effects && said.at_30 === Math.max(file.at_30, 1), `${pack}: with another ${file.eyes[place].id} the file has ${said.effects} effects and says ${said.at_30} of the heavy scenes`);
     const all = ({ eyes }) => JSON.stringify(eyes.map((one, i) => i === place ? { id: one.id, character: one.character } : one));
     need(all(said) === all(file) && said.eyes[place].name === eye.name && said.looks === file.looks + 1 && said.eyes[place].look === file.looks &&
          said.characters === file.characters && said.first === file.first && said.kinds === file.kinds && said.tags === file.tags && said.iris === file.iris,
@@ -322,8 +380,8 @@ const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({
 // The eyes of a file cost what they cost in a build. An eye has the one of the table before it, and the first one the last: a
 // change of a watch goes round.
 {
-  const sheet = async (bytes, eye) => {
-    const engine = await require(join(page, `cost_${PACKS[0]}.js`))();
+  const sheet = async (bytes, eye, pack = PACKS[0]) => {
+    const engine = await require(join(page, `cost_${pack}.js`))();
     if (bytes) PackFile.read(engine, bytes), engine._file_show();
     engine._cost_begin(eye), engine._cost_play(0), engine._cost_play(1);  // The two changes: to the eye before it, and to it.
     return engine.UTF8ToString(engine._cost_sheet());
@@ -331,6 +389,20 @@ const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({
   const [built, its, another] = await Promise.all([sheet(null, first), sheet(good[PACKS[0]], first), sheet(good[PACKS[0]], first + 1)]);
   need(built === its, `eye ${first} of ${PACKS[0]}/pack.bin costs other than in the build:\n${built}\n${its}`);
   need(its !== another, "two eyes of a file cost the same");
+
+  // Its powers are counted, and not those of the pack that shows it.
+  const alike = PACKS.filter((pack) => PACKS.includes("gaara") && changesOf(pack) === changesOf("gaara"));
+  if (alike.length > 1) {
+    const other = alike.find((pack) => pack !== "gaara"), power = async (pack, bytes) => {
+      const engine = await require(join(page, `cost_${pack}.js`))();
+      if (bytes) PackFile.read(engine, bytes), engine._file_show();
+      const scenes = engine._cost_begin(0);
+      return engine._cost_play(3), `${scenes} ${engine.UTF8ToString(engine._cost_sheet())}`;  // Behind two changes and a fight.
+    };
+    const [built, there, its] = await Promise.all([power("gaara"), power(other, good.gaara), power(other)]);
+    need(built === there, `the first power of gaara/pack.bin costs other in ${other}:\n${built}\n${there}`);
+    need(there !== its, `the first power of gaara/pack.bin costs what that of ${other} does`);
+  }
 
   // An eye that never fights is shaken, too, and the sheet goes on.
   const calm = good[PACKS[0]].slice();
@@ -444,7 +516,8 @@ for (const language of languages) {
   say(its.first, { part: 0.5 }), need(verdict().includes(words.notHeavierYet), `${language}: half an eye gives "${verdict()}"`);
   say(its.first), need(all === 1 || verdict() === fill(words.eyesCounted, { verdict: words.notHeavierYet, done: 1, all }), `${language}: one eye gives "${verdict()}"`);
   const last = (its.first + 1) % all;
-  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
+  need(get("visitor-lines").textContent.includes(fill(words.packFrom, { pack: ask("packName")(ask("pack")) })), `${language}: the page does not say what is from the file`);
+  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(its.at_30 ? words.eyesAt30 : words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
   const before = jobs();
   const title = get("visitor-title").textContent, at = () => ask("[pack, !!visitor, items.length].join()"), there = at();
   // Another file is refused, and this one stays. Then to the pack, back to the file, and away with it.

@@ -178,7 +178,9 @@ WORDS.en = {
   packUnread: "The browser could not read it.",
   packStyle: "A shape of the eye in it breaks a rule. {reason}",
   packWent: "The page has switched to the pack \"{pack}\", which fits this file best.",
-  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
+  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character, powers. From the pack \"{pack}\": changes.",
+  // The same of an older file, which has no powers.
+  packFromOld: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
   packNoTitle: "A pack without a title",
   packAuthor: "Author: {author}",
   packLicence: "Licence: {licence}",
@@ -207,6 +209,8 @@ WORDS.en = {
   packOfFile: "The file has all its eyes ({n}), the changed ones as you see them now. Their characters are those of the file.",
   creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
   eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. A pack with them needs the line EYES_AT_30 in its pack.h. A watch then shows its powers and its fights at 30 pictures a second, and all else at 59.",
+  // The same of a file that says itself which scenes have 30 pictures a second.
+  eyesAt30: "These eyes take more work to draw than the default watch, which was measured: {eyes}. The file has a watch show its powers and its fights at 30 pictures a second. The movement is less smooth there, but even. This page always shows 59.",
 
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},

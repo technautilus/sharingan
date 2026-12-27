@@ -145,8 +145,8 @@ EYE_API uint8_t* file_room(int size);
 EYE_API const char* file_open(int size);
 // All that may be wrong with a file, in the words of the engine: a text of an array. The page has its own for each.
 EYE_API const char* file_reasons();
-// Puts the eyes of the file that was opened last in the place of those of the pack, with their styles and characters. The
-// effects and the changes stay those of the pack. file_hide() brings the eyes of the pack back. After both the watch is
+// Puts the eyes of the file that was opened last in the place of those of the pack, with their styles, characters
+// and effects. The changes stay those of the pack, and so do the effects if the file has none. file_hide() brings the eyes of the pack back. After both the watch is
 // off: eye_open() switches it on.
 EYE_API void file_show();
 EYE_API void file_hide();

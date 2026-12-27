@@ -170,7 +170,8 @@ WORDS.zh = {
   packUnread: "浏览器无法读取这个文件。",
   packStyle: "其中一种眼形违反了规则。{reason}",
   packWent: "网页已切换到最适合这个文件的包“{pack}”。",
-  packFrom: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：力量和变化。",
+  packFrom: "来自文件：眼睛、种类和标签、眼形、性格、力量。来自包“{pack}”：变化。",
+  packFromOld: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：力量和变化。",
   packNoTitle: "没有标题的包",
   packAuthor: "作者：{author}",
   packLicence: "许可：{licence}",
@@ -199,6 +200,7 @@ WORDS.zh = {
   packOfFile: "文件包含它的全部眼睛（{n} 只），修改过的与现在显示的相同。性格仍用文件中的。",
   creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
   eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动力量和战斗时每秒显示 30 帧，其余时候 59 帧。",
+  eyesAt30: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。文件要求手表在发动力量和战斗时每秒显示 30 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
 
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
