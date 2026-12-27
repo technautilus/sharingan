@@ -272,28 +272,35 @@ FAST_CODE void Lids::draw(int top, int rows, int left, int width, uint16_t* pixe
             const Zones zones  = zonesOf(edge);
             const int upper = edge.upper, lower = edge.lower, shade = edge.shade;
             const int shade_to = std::min(zones.shade_to, zones.clear_to);  // Up to here only the shadow lies on it.
-            uint16_t* pixel = pixels + (x - left);
-            int y = std::max<int>(edge.top, top);
-            pixel += (y - top) * width;
-            for (const int until = std::min<int>(edge.bottom, end); y < until; ++y, pixel += width) {
+            const int until    = std::min<int>(edge.bottom, end);
+            int y              = std::max<int>(edge.top, top);
+            uint16_t* pixel    = pixels + (y - top) * width + (x - left);
+            while (y < until) {
                 if (y >= zones.shade_from && y < shade_to) {
-                    *pixel = dim(*pixel, tone);
+                    // Most of the pixels: each is the same few steps, with nothing to ask.
+                    for (int many = std::min(shade_to, until) - y; many > 0; --many, ++y, pixel += width)
+                        *pixel = dim(*pixel, tone);
                     continue;
                 }
                 if (y >= zones.clear_from && y < zones.clear_to) {
                     // All of it is lit from here to the lower lid.
-                    const int skip = std::min(zones.clear_to, until) - 1 - y;
+                    const int skip = std::min(zones.clear_to, until) - y;
                     y += skip, pixel += skip * width;
                     continue;
                 }
                 // Half of a pixel is lit whose middle is at the edge of a lid, and half of one at the edge of the
-                // shadow is in it.
-                const int middle = y * Sub + Sub / 2;
-                const int above  = (middle - upper) * edge.up / Sub + Sub / 2;
-                const int below  = (lower - middle) * edge.down / Sub + Sub / 2;
-                const int shaded = std::clamp((shade - middle) * edge.up / Sub + Sub / 2, 0, Sub);
-                const int part   = std::clamp(std::min(above, below), 0, Sub) / 2 * (32 * Sub - (32 - tone) * shaded) >> 11;
-                if (part < 32) *pixel = dim(*pixel, uint32_t(part));
+                // shadow is in it. That goes on evenly from row to row, up to where the next of these pieces may begin.
+                const int to = y < zones.shade_from   ? std::min(zones.shade_from, until)
+                               : y < zones.clear_from ? std::min(zones.clear_from, until)
+                                                      : until;
+                const int middle = y * Sub + Sub / 2, up = edge.up, down = edge.down;
+                int above = (middle - upper) * up, below = (lower - middle) * down, shaded = (shade - middle) * up;
+                for (; y < to; ++y, pixel += width, above += Sub * up, below -= Sub * down, shaded -= Sub * up) {
+                    const int lit  = std::clamp(std::min(above, below) / Sub + Sub / 2, 0, Sub);
+                    const int dark = std::clamp(shaded / Sub + Sub / 2, 0, Sub);
+                    const int part = lit / 2 * (32 * Sub - (32 - tone) * dark) >> 11;
+                    if (part < 32) *pixel = dim(*pixel, uint32_t(part));
+                }
             }
         }
     }

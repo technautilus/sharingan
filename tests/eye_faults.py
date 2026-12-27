@@ -43,6 +43,7 @@ LINE, LINE_H, LIDS_H = "engine/view/lid_line.cpp", "engine/view/lid_line.h", "en
 # A fault that the watch as it comes cannot show names another build, and the tests that look for it with that. The paths
 # are from styles/ and from packs/.
 STEEP = ("EYES_STYLE=../../../../tests/eye_steep", ["eye_style_test"])
+KIMETSU_LIDS = ("EYES_STYLE=kimetsu", ["eye_style_test"])
 LINED = ("EYES_STYLE=../../../../tests/eye_lined", ["eye_lid_line_test", "eye_style_test"])
 SKIN, SKIN_H = "engine/view/skin.cpp", "engine/view/skin.h"
 SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
@@ -194,6 +195,11 @@ FAULTS = {
     "the last eyes are seen twice": (AFTERIMAGE, ".shapes = true, .white = 1", ".shapes = true"),
     "the iris is not narrower where it looks": (BALL, "_cosine = quick_root(1.0f - _sine * _sine);", "_cosine = 1.0f;"),
     "an old look is kept at rest": (RASTER, " || !_kept || moved || plain", " || !_kept || plain"),
+    "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
+    "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
+    "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
+    "the edge of the shadow does not go on from row to row": (LIDS, ", shaded -= Sub * up)", ")", STEEP),
+    "the pixels at an edge have the shadow of the pack before": (LIDS, "(32 - tone) * dark", "8 * dark", KIMETSU_LIDS),
     "the lids cut the resting iris": (LIDS, "way(pose.upper, _style->upper_rest);", "way(pose.upper + 0.2f, _style->upper_rest);"),
     "light between the closed lids": (LIDS, "const int over = int(Over * up.closed * low.closed);", "const int over = -int(Over * up.closed * low.closed);"),
     "an eye fills the room for its edges": (RASTER_H, "MaxLinks = int(12000 * feel::Size)", "MaxLinks = 3300"),
